@@ -85,7 +85,7 @@ class BinarySearchTest {
 
     @Test fun `the readable text renders the halving step`() {
         val spoken = dev.panini.execution.PvmUktiSadhaka().sadhayaScript(example)
-        assertTrue("आदिम् अन्तं च योजय ततः योजनस्य फलं द्वे च विभाजय" in spoken, spoken)
+        assertTrue("आदिम् अन्तं च योजय ततः योजनस्य फलं द्वे च विभाज्य मध्ये स्थापय ।" in spoken, spoken)
         assertTrue("यावद् आदिः अन्ताद् न्यूनः अस्ति तावद् भेदनेन कुरु ।" in spoken, spoken)
     }
 }

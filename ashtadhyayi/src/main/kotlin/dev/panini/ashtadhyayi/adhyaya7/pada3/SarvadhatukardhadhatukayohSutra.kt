@@ -4,6 +4,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya1.pada2.AsamyogallitKitSutra
 import dev.panini.core.DhatuGana
 import dev.panini.core.ItMarker
+import dev.panini.core.KrtAffix
 import dev.panini.core.Lakara
 import dev.panini.core.PadaType
 import dev.panini.core.TingAffix
@@ -143,6 +144,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         val nicIndex = context.terms.indexOfFirst { it.id == nicId }
         if (nicIndex < 0) return false
         val followingAffix = context.terms.drop(nicIndex + 1).lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        // 1.1.5 क्ङिति च: ल्यप्, the substitute of kit क्त्वा, gives no guṇa to णि, so 6.4.51 can delete it (विभाज्य).
+        if (followingAffix.matchesAffix(KrtAffix.LYAP)) return false
         val isArdhadhatukaKrt = followingAffix.upadesha in setOf(
             "क्त", "क्तवतुँ", "क्त्वा", "ल्यप्", "तुमुँन्", "तव्यत्", "अनीयर्", "ण्यत्", "ण्वुल्", "तृच्", "घञ्", "ल्युट्",
         )

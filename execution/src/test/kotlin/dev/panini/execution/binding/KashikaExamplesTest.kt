@@ -70,6 +70,14 @@ class KashikaExamplesTest {
         assertEquals(FrameKarakaResolution.Resolved(Karaka.KARMAN), motion.relations.single { it.participant.pada.sourceText == "ग्राम+अम्" }.resolution)
     }
 
+    @Test fun `an akarmaka causative passive expresses its causee beside a time object`() {
+        // प्रयोज्यकर्मण्यन्येषां ण्यन्तानां लादयो मताः; मासम् stays a time accusative by 2.3.5, not a second karman.
+        val sitting = frame("राम + टा देवदत्त + सुँ मास + अम् आसँ + णिच् + यक् + लट् + त")
+        val causee = sitting.relations.single { it.participant.pada.sourceText == "देवदत्त+सुँ" }
+        assertEquals(FrameKarakaResolution.Resolved(Karaka.KARMAN), causee.resolution)
+        assertTrue(causee.evidence.any { it.sutra == "1.4.52" }, causee.evidence.toString())
+    }
+
     @Test fun `upapadas govern the case beside them`() {
         fun chain(source: String, pada: String) = frame(source).relations.single { it.participant.pada.sourceText == pada }.evidence.map { it.sutra }
         assertEquals(listOf("2.3.19"), chain("राम + टा सह सीता + सुँ वन + अम् गम् + लट् + तिप्", "राम+टा"))

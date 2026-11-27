@@ -47,8 +47,7 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         val vowelInitialAfterItProcessing = following.varnas.firstOrNull() is Svara ||
             following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT)
         // ल्यप् is consonant-initial but aniṭ. The heavy preceding syllable
-        // avoids the distinct light-syllable अय् replacement of 6.4.56, which
-        // is not yet implemented here.
+        // leaves the light-syllable अय् replacement to 6.4.56.
         val base = context.terms.take(nicIndex).lastOrNull { it.kind == TermKind.DHATU }
         val vowelIndex = base?.varnas?.indexOfLast { it is Svara } ?: -1
         val heavyLyap = following.matchesAffix(KrtAffix.LYAP) && vowelIndex >= 0 &&

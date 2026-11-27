@@ -546,6 +546,8 @@ enum class MulaPratipadikaIdentity {
     PHALA,
     PARINAMA,
     PURVA,
+    /** पूरण, the ordinal sense of 5.2.48 तस्य पूरणे डट्: a declared ordinal value. */
+    PURANA,
     ORDINAL_FIRST,
     ORDINAL_SECOND,
     ORDINAL_THIRD,
@@ -581,6 +583,7 @@ enum class MulaPratipadikaIdentity {
             "फल" -> PHALA
             "परिणाम" -> PARINAMA
             "पूर्व" -> PURVA
+            "पूरण" -> PURANA
             "प्रथम", "प्रथमा" -> ORDINAL_FIRST
             "द्वितीय", "द्वितीया" -> ORDINAL_SECOND
             "तृतीय", "तृतीया" -> ORDINAL_THIRD

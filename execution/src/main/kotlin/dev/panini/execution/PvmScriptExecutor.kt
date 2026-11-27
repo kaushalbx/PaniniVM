@@ -995,15 +995,18 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         retainResult: Boolean = true,
     ): List<ExecutionResult> {
         vm.executionMetrics.recordPrakriyaCall()
-        val localStructStore = context.structStore.toMutableMap()
+        // A procedure without parameters is a named part of its caller: what it sets stays with the caller.
+        // An invalid signature is reported by the executor itself.
+        val ownsCall = runCatching { invocation.kriya.signature.parameters.isNotEmpty() }.getOrDefault(true)
+        val localStructStore = if (ownsCall) context.structStore.toMutableMap() else context.structStore
         // Each call owns what it assigns: it starts from the caller's values in its own session, so a
         // recursive call cannot overwrite its caller's working values. Only the result returns.
-        val callKey = "${context.sessionKey}#${invocation.kriya.nameStem}-${callCounter.incrementAndGet()}"
-        vm.forkSession(context.sessionKey, callKey)
+        val callKey = if (!ownsCall) context.sessionKey else "${context.sessionKey}#${invocation.kriya.nameStem}-${callCounter.incrementAndGet()}"
+        if (ownsCall) vm.forkSession(context.sessionKey, callKey)
         // Program state is fixed when the outermost call begins: what the program had set, and its inputs.
         val program = programNames[context.sessionKey]
             ?: (vm.sessionNames(context.sessionKey) + context.scope.environment.values.keys)
-        programNames[callKey] = program
+        if (ownsCall) programNames[callKey] = program
         val results = try {
             prakriyaExecutor.execute(
             PrakriyaExecutor.Request(
@@ -1017,7 +1020,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                         program,
                         context.copy(
                             sessionKey = callKey,
-                            persistSession = false,
+                            persistSession = !ownsCall && context.persistSession,
                             scope = scope,
                             sourceFile = sourceFile,
                             structStore = localStructStore,
@@ -1029,9 +1032,11 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             ),
             )
         } finally {
-            vm.returnFromCall(callKey, context.sessionKey, program)
-            vm.discardSession(callKey)
-            programNames.remove(callKey)
+            if (ownsCall) {
+                vm.returnFromCall(callKey, context.sessionKey, program)
+                vm.discardSession(callKey)
+                programNames.remove(callKey)
+            }
         }
         if (retainResult) (results.lastOrNull() as? ExecutionResult.Success)?.let { result ->
             vm.retainStructuredResult(context.sessionKey, result.typedValue ?: SanskritValue.of(result.value),
@@ -1056,7 +1061,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     listOfNotNull(context.registry.resolve(name, context.sourceFile)?.let { kriya ->
                         DhatuOperation(
                             signature = OperationSignature(listOf(KarakaRequirement(dev.panini.core.Karaka.KARMAN,
-                                maximumMembers = 1))),
+                                maximumMembers = kriya.signature.parameters.size.coerceAtLeast(1)))),
                             action = ProcedureCallback(kriya, context),
                         )
                     })
@@ -1073,13 +1078,17 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         private val caller: ExecutionContext,
     ) : DhatuAction(kriya.nameStem, "प्रक्रिया ${kriya.nameStem}") {
         override fun execute(context: dev.panini.execution.ExecutionContext, operation: DhatuOperation): ExecutionResult {
-            val member = context.bindings[dev.panini.core.Karaka.KARMAN]?.let(context::resolveValues)?.singleOrNull()
-                ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
-                    "प्रक्रिया ${kriya.nameStem} takes the visited member as its one कर्मन्.")
-            val invocation = PrakriyaInvocation(kriya, karmaText = member.toDisplayText(), fullText = kriya.nameSegmented,
-                argumentValues = listOf(member),
-                arguments = listOf(PrakriyaArgument(member.toDisplayText(), value = member,
-                    origin = PrakriyaArgumentOrigin.PIPE)))
+            // A unary action passes the visited member; a fold passes its accumulator and the member, in that
+            // order, to a procedure that declares two parameters.
+            val arity = kriya.signature.parameters.size.coerceAtLeast(1)
+            val members = context.bindings[dev.panini.core.Karaka.KARMAN]?.let(context::resolveValues).orEmpty()
+            if (members.size != arity) return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
+                "प्रक्रिया ${kriya.nameStem} declares $arity parameter(s) but the action passes ${members.size}.")
+            val invocation = PrakriyaInvocation(kriya, karmaText = members.joinToString(" ") { it.toDisplayText() },
+                fullText = kriya.nameSegmented,
+                argumentValues = members,
+                arguments = members.map { PrakriyaArgument(it.toDisplayText(), value = it,
+                    origin = PrakriyaArgumentOrigin.PIPE) })
             val results = executePrakriyaInvocation(invocation, caller.copy(onResult = null), retainResult = false)
             return results.firstOrNull { it !is ExecutionResult.Success } ?: results.lastOrNull()
                 ?: ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "प्रक्रिया ${kriya.nameStem} produced no result.")

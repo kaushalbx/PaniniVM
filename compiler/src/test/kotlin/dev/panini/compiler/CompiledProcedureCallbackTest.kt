@@ -40,4 +40,33 @@ class CompiledProcedureCallbackTest {
         assertEquals(listOf(10L, 2L, 8L, 4L),
             (agree(source, "CompiledCallbackMap") as SanskritValue.Suchi).items.map { (it as SanskritValue.Sankhya).value })
     }
+
+    @Test fun `fold by a two-parameter procedure, accumulator first`() {
+        fun fold(name: String, body: String) = "$name + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "सञ्चित + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "सदस्य + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" + body + list +
+            "दत्त + अम् $name + टा शून्य + ङे सम् + क्षिपँ + लोट् + सिप् ।"
+        assertEquals("द्वादश", agree(fold("योग", "सञ्चित + अम् सदस्य + अम् च युज् + णिच् + लोट् + सिप् ॥\n"),
+            "CompiledCallbackFoldSum").toDisplayText())
+        assertEquals("द्वि", agree(fold("नवीन", "फल + सुँ सदस्य + सुँ असँ + लट् + तिप् ॥\n"),
+            "CompiledCallbackFoldOrder").toDisplayText())
+    }
+
+    @Test fun `order by a procedure`() {
+        val source = "बृहत्तर + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "प्रथम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "द्वितीय + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "यदि प्रथम + सुँ द्वितीय + ङसिँ अधिक + सुँ असँ + लट् + तिप् तर्हि फल + सुँ सत्य + सुँ असँ + लट् + तिप्\n" +
+            "अन्यथा फल + सुँ असत्य + सुँ असँ + लट् + तिप् ॥\n" + list +
+            "दत्त + अम् बृहत्तर + टा अनु + क्रमुँ + णिच् + लोट् + सिप् ।"
+        assertEquals("[पञ्चन्, चतुर्, द्वि, एक]", agree(source, "CompiledCallbackOrder").toDisplayText())
+    }
+
+    @Test fun `the ordering example prints the ordered list, then its sum`() {
+        val source = java.io.File("examples/collections/order_by_procedure.pvm").readText(Charsets.UTF_8)
+        val printed = PaniniVM().evalScript(source).filterIsInstance<ExecutionResult.Success>()
+            .filter { it.outputKind == dev.panini.execution.OutputKind.CONSOLE }.map { it.value }
+        assertEquals(listOf("[पञ्चन्, चतुर्, द्वि, एक]", "द्वादश"), printed)
+        assertEquals("द्वादश", agree(source, "CompiledOrderExample").toDisplayText())
+    }
 }

@@ -1,5 +1,6 @@
 package dev.panini.dhatupatha.bhvadi
 
+import dev.panini.actions.collection.ListOrderByAction
 import dev.panini.actions.collection.ListSortAction
 import dev.panini.core.DhatuGana
 import dev.panini.core.Karaka
@@ -27,6 +28,12 @@ class KramDhatu : Dhatu(
     karmatva = Karmatva.SAKARMAKA,
     svara = Accent.UDATTA,
     operations = listOf(
+        ListOrderByAction.op {
+            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.ANU), requiredSanadiIdentities = setOf(dev.panini.core.SanadiAffix.NIC))
+            requires(Karaka.KARMAN)
+            requires(Karaka.KARANA) // binary truth operation: does the first member come before the second?
+            returns(Samjna.GANA)
+        },
         ListSortAction.Ascending.op {
             triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.ANU), requiredSanadiIdentities = setOf(dev.panini.core.SanadiAffix.NIC))
             requires(Karaka.KARMAN)

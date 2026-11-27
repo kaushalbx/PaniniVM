@@ -1,0 +1,7 @@
+# Reverse a list two ways: प्रतिवर्तय turns the whole list back at once;
+# the loop places each member before the first place of a new list.
+एकं द्वे त्रीणि चत्वारि इति दत्तसूची नाम सङ्ख्यानां सूची अस्ति ।
+दत्तसूचीं प्रतिवर्तय ततः मुद्रय ।
+विपरीतः नाम सङ्ख्यानां सूची अस्ति ।
+दत्तसूच्याः सदस्यं प्रति विपरीतस्य प्रथमे सदस्यं निक्षिप्य विपरीते स्थापय ।
+विपरीतं मुद्रय ।

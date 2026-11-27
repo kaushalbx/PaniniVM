@@ -101,6 +101,10 @@ internal object VoiceRoleConstruction {
     private fun passiveObjects(frame: KriyaFrame, dhatu: Dhatu, written: String, causative: Boolean, nominative: Int?, accusative: Int?): Map<Int, Set<SemanticRelation>> {
         // पञ्च मुद्र्यन्ते: with no second object, the nominative of a passive is simply what the passive expresses.
         if (frame.prayoga == Prayoga.KARMANI && nominative != null && accusative == null && !causative) return mapOf(nominative to setOf(SemanticRelation.DESIRED_OBJECT))
+        // A causative with one object: 1.4.52 makes an akarmaka root's causee the karman (एकः राशौ स्थाप्यताम्, as
+        // एकं राशौ स्थापय); a sakarmaka root's causee stays tṛtīyā, so the passive expresses its object (ओदनः पाच्यते).
+        if (frame.prayoga == Prayoga.KARMANI && nominative != null && accusative == null) return mapOf(nominative to setOf(
+            if (dhatu.karmatva == Karmatva.AKARMAKA) SemanticRelation.CAUSEE_AGENT else SemanticRelation.DESIRED_OBJECT))
         if (frame.prayoga != Prayoga.KARMANI || nominative == null || accusative == null) return emptyMap()
         fun pair(expressed: SemanticRelation, other: SemanticRelation) = mapOf(nominative to setOf(expressed, SemanticRelation.DVIKARMAKA_ACTION_SENSE),
             accusative to setOf(other, SemanticRelation.DVIKARMAKA_ACTION_SENSE))

@@ -2985,11 +2985,20 @@
     {
       "id": "judged_examples_algorithms_bubble_sort_pvm_item_1_clause_0",
       "path": "examples/algorithms/bubble_sort.pvm",
-      "clause": "क्रम+अम्एक+अम्चयुज्+णिच्+लोट्+सिप्",
+      "clause": "क्रम+अम्एक+अम्चयुज्+णिच्+क्त्वाअनन्तरक्रम+ङिस्था+णिच्+लोट्+सिप्",
       "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked. Coordination records are written structure taken from the corpus report, not role judgments.",
+      "rationale": "The earlier separate judgments of the two actions, re-read by hand after the first became a prior action (3.4.21): its operands precede the kṛdanta, and the placing action has only the written locus. No object is supplied to the grammar.",
       "wordOrders": [],
-      "participants": [
+      "priorActionLinks": [{"source": 0, "target": 1}],
+      "frames": [
+        {"id": "prior युज्+णिच्+क्त्वा", "headKind": "NONFINITE", "headSource": "युज्+णिच्+क्त्वा", "qualifications": [
+        {
+          "kind": "OTHER",
+          "function": null,
+          "scopes": null,
+          "repetitionCount": null
+        }
+      ], "participants": [
         {
           "source": "क्रम+अम्",
           "resolution": "RESOLVED",
@@ -3016,51 +3025,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "युज्+णिच्+लोट्+सिप्",
-      "qualifications": [
-        {
-          "kind": "OTHER",
-          "function": null,
-          "scopes": null,
-          "repetitionCount": null
-        }
-      ]
-    },
-    {
-      "id": "judged_examples_algorithms_bubble_sort_pvm_item_1_clause_1",
-      "path": "examples/algorithms/bubble_sort.pvm",
-      "clause": "युज्+णिच्+ल्युट्+ङस्फल+अम्अनन्तरक्रम+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after the result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "युज्+णिच्+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
+      ]},
+        {"headKind": "FINITE", "headSource": "स्था+णिच्+लोट्+सिप्", "participants": [
         {
           "source": "अनन्तरक्रम+ङि",
           "resolution": "RESOLVED",
@@ -3074,9 +3040,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
+      ]}
+      ]
     },
     {
       "id": "judged_examples_algorithms_bubble_sort_pvm_item_1_clause_2",
@@ -3137,11 +3102,20 @@
     {
       "id": "judged_examples_algorithms_bubble_sort_pvm_item_1_clause_3",
       "path": "examples/algorithms/bubble_sort.pvm",
-      "clause": "दत्तसूची+ङस्क्रम+ङिअनन्तरक्रम+ङिचसदस्य+औट्वि+नि+मे+लोट्+थास्",
+      "clause": "दत्तसूची+ङस्क्रम+ङिअनन्तरक्रम+ङिचसदस्य+औट्वि+नि+मे+ल्यप्दत्तसूची+ङिस्था+णिच्+लोट्+सिप्",
       "occurrence": 0,
-      "rationale": "Re-reviewed after the exchanged members were written: सदस्यौ is the karman. Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked. Coordination records are written structure taken from the corpus report, not role judgments.",
+      "rationale": "The earlier separate judgments of the two actions, re-read by hand after the first became a prior action (3.4.21): its operands precede the kṛdanta, and the placing action has only the written locus. No object is supplied to the grammar.",
       "wordOrders": [],
-      "participants": [
+      "priorActionLinks": [{"source": 0, "target": 1}],
+      "frames": [
+        {"id": "prior वि+नि+मे+ल्यप्", "headKind": "NONFINITE", "headSource": "वि+नि+मे+ल्यप्", "qualifications": [
+        {
+          "kind": "OTHER",
+          "function": null,
+          "scopes": null,
+          "repetitionCount": null
+        }
+      ], "participants": [
         {
           "source": "दत्तसूची+ङस्",
           "resolution": "RESOLVED",
@@ -3193,51 +3167,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "वि+नि+मे+लोट्+थास्",
-      "qualifications": [
-        {
-          "kind": "OTHER",
-          "function": null,
-          "scopes": null,
-          "repetitionCount": null
-        }
-      ]
-    },
-    {
-      "id": "judged_examples_algorithms_bubble_sort_pvm_item_1_clause_4",
-      "path": "examples/algorithms/bubble_sort.pvm",
-      "clause": "वि+नि+मे+ल्युट्+ङस्फल+अम्दत्तसूची+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after the result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "वि+नि+मे+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
+      ]},
+        {"headKind": "FINITE", "headSource": "स्था+णिच्+लोट्+सिप्", "participants": [
         {
           "source": "दत्तसूची+ङि",
           "resolution": "RESOLVED",
@@ -3251,9 +3182,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
+      ]}
+      ]
     },
     {
       "id": "judged_examples_algorithms_bubble_sort_pvm_item_2_clause_0",
@@ -12744,18 +12674,13 @@
     {
       "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_0_clause_0",
       "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "पेटिकाक्रम+ङसिँपेटिकाक्रमाङ्क+ङिमूल्य+अम्ग्रहँ+श्ना+लोट्+सिप्",
+      "clause": "पेटिकाक्रम+ङसिँपेटिकाक्रमाङ्क+ङिमूल्य+अम्ग्रहँ+क्त्वापेटिकाक्रमाङ्क+ङिस्था+णिच्+लोट्+सिप्",
       "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          3,
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
+      "rationale": "The earlier separate judgments of the two actions, re-read by hand after the first became a prior action (3.4.21): its operands precede the kṛdanta, and the placing action has only the written locus. No object is supplied to the grammar.",
+      "wordOrders": [],
+      "priorActionLinks": [{"source": 0, "target": 1}],
+      "frames": [
+        {"headKind": "NONFINITE", "headSource": "ग्रहँ+क्त्वा", "participants": [
         {
           "source": "पेटिकाक्रम+ङसिँ",
           "resolution": "RESOLVED",
@@ -12795,43 +12720,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "ग्रहँ+श्ना+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_0_clause_1",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "ग्रह्+ल्युट्+ङस्फल+अम्पेटिकाक्रमाङ्क+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after each result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "ग्रह्+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
+      ]},
+        {"headKind": "FINITE", "headSource": "स्था+णिच्+लोट्+सिप्", "participants": [
         {
           "source": "पेटिकाक्रमाङ्क+ङि",
           "resolution": "RESOLVED",
@@ -12845,9 +12735,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
+      ]}
+      ]
     },
     {
       "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_0_clause_2",
@@ -13240,11 +13129,20 @@
     {
       "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_1_clause_7",
       "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "बन्दि-सङ्ख्या+अम्एक+अम्चयुज्+णिच्+लोट्+सिप्",
+      "clause": "बन्दि-सङ्ख्या+अम्एक+अम्चयुज्+णिच्+क्त्वाबन्दि-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
       "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked. Coordination records are written structure taken from the corpus report, not role judgments.",
+      "rationale": "The earlier separate judgments of the two actions, re-read by hand after the first became a prior action (3.4.21): its operands precede the kṛdanta, and the placing action has only the written locus. No object is supplied to the grammar.",
       "wordOrders": [],
-      "participants": [
+      "priorActionLinks": [{"source": 0, "target": 1}],
+      "frames": [
+        {"id": "prior युज्+णिच्+क्त्वा", "headKind": "NONFINITE", "headSource": "युज्+णिच्+क्त्वा", "qualifications": [
+        {
+          "kind": "OTHER",
+          "function": null,
+          "scopes": null,
+          "repetitionCount": null
+        }
+      ], "participants": [
         {
           "source": "बन्दि-सङ्ख्या+अम्",
           "resolution": "RESOLVED",
@@ -13271,51 +13169,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "युज्+णिच्+लोट्+सिप्",
-      "qualifications": [
-        {
-          "kind": "OTHER",
-          "function": null,
-          "scopes": null,
-          "repetitionCount": null
-        }
-      ]
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_1_clause_8",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "युज्+णिच्+ल्युट्+ङस्फल+अम्बन्दि-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after each result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "युज्+णिच्+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
+      ]},
+        {"headKind": "FINITE", "headSource": "स्था+णिच्+लोट्+सिप्", "participants": [
         {
           "source": "बन्दि-सङ्ख्या+ङि",
           "resolution": "RESOLVED",
@@ -13329,259 +13184,19 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_0",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "चिञ्+श्नु+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [],
-      "participants": [],
-      "headKind": "FINITE",
-      "headSource": "चिञ्+श्नु+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_1",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "चि+ल्युट्+ङस्फल+अम्चित-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after each result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "चि+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "चित-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
+      ]}
+      ]
     },
     {
       "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_2",
       "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "चित-सङ्ख्या+अम्सम्+ग्रहँ+श्ना+लोट्+सिप्",
+      "clause": "चित-सङ्ख्या+अम्सम्+ग्रहँ+ल्यप्पेटिकाक्रम+ङिस्था+णिच्+लोट्+सिप्",
       "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "चित-सङ्ख्या+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "सम्+ग्रहँ+श्ना+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_3",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "सम्+ग्रह्+ल्युट्+ङस्फल+अम्पेटिकाक्रम+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after each result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
+      "rationale": "The earlier separate judgments of the two actions, re-read by hand after the first became a prior action (3.4.21): its operands precede the kṛdanta, and the placing action has only the written locus. No object is supplied to the grammar.",
       "wordOrders": [],
-      "participants": [
-        {
-          "source": "सम्+ग्रह्+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "पेटिकाक्रम+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_4",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "नवन्+नवति+कृत्वसुच्पेटिकाक्रम+अम्वृज्+णिच्+क्त्वाचिञ्+श्नु+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked. Coordination records are written structure taken from the corpus report, not role judgments.",
-      "wordOrders": [],
+      "priorActionLinks": [{"source": 0, "target": 1}],
       "frames": [
-        {
-          "participants": [
-            {
-              "source": "पेटिकाक्रम+अम्",
-              "resolution": "RESOLVED",
-              "karaka": "KARMAN",
-              "case": "DVITIYA",
-              "chain": [
-                "1.4.49",
-                "2.3.2"
-              ],
-              "candidates": [],
-              "alternatives": [],
-              "additionalDesignations": []
-            }
-          ],
-          "headKind": "NONFINITE",
-          "headSource": "वृज्+णिच्+क्त्वा",
-          "qualifications": [
-            {
-              "kind": "OTHER",
-              "function": null,
-              "scopes": null,
-              "repetitionCount": null
-            }
-          ],
-          "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_4"
-        },
-        {
-          "participants": [],
-          "headKind": "FINITE",
-          "headSource": "चिञ्+श्नु+लोट्+सिप्",
-          "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_4"
-        }
-      ]
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_5",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "चि+ल्युट्+ङस्फल+अम्चित-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 1,
-      "rationale": "Re-reviewed after each result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "चि+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "चित-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_6",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "चित-सङ्ख्या+अम्पेटिकाक्रम+ङिनि+क्षिप्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
+        {"headKind": "NONFINITE", "headSource": "सम्+ग्रहँ+ल्यप्", "participants": [
         {
           "source": "चित-सङ्ख्या+अम्",
           "resolution": "RESOLVED",
@@ -13594,7 +13209,9 @@
           "candidates": [],
           "alternatives": [],
           "additionalDesignations": []
-        },
+        }
+      ]},
+        {"headKind": "FINITE", "headSource": "स्था+णिच्+लोट्+सिप्", "participants": [
         {
           "source": "पेटिकाक्रम+ङि",
           "resolution": "RESOLVED",
@@ -13608,59 +13225,8 @@
           "alternatives": [],
           "additionalDesignations": []
         }
-      ],
-      "headKind": "FINITE",
-      "headSource": "नि+क्षिप्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_7",
-      "path": "projects/hundred-prisoners/hundred_prisoners.pvm",
-      "clause": "नि+क्षिप्+ल्युट्+ङस्फल+अम्पेटिकाक्रम+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Re-reviewed after each result was named by its action: the genitive action noun relates to फल (2.3.50). Judged from endings and clause type by the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "नि+क्षिप्+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "पेटिकाक्रम+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
+      ]}
+      ]
     },
     {
       "id": "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_4_clause_0",
@@ -14560,88 +14126,6 @@
       ],
       "headKind": "FINITE",
       "headSource": "मुद्र्+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_number_guessing_game_number_guessing_game_pvm_item_1_clause_0",
-      "path": "projects/number-guessing-game/number_guessing_game.pvm",
-      "clause": "एक+ङसिँदशन्+शस्परि+अन्त+अम्सङ्ख्या+अम्चिञ्+श्नु+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [],
-      "participants": [
-        {
-          "source": "सङ्ख्या+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "चिञ्+श्नु+लोट्+सिप्"
-    },
-    {
-      "id": "judged_projects_number_guessing_game_number_guessing_game_pvm_item_1_clause_1",
-      "path": "projects/number-guessing-game/number_guessing_game.pvm",
-      "clause": "चिञ्+ल्युट्+ङस्फल+अम्रहस्य+ङिस्थाञँ+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          3,
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "चिञ्+ल्युट्+ङस्",
-          "resolution": "RESOLVED",
-          "karaka": "SAMBANDHA",
-          "case": "SASTHI",
-          "chain": [
-            "2.3.50"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "रहस्य+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्थाञँ+णिच्+लोट्+सिप्"
     },
     {
       "id": "judged_projects_number_guessing_game_number_guessing_game_pvm_item_2_clause_0",
@@ -19045,6 +18529,269 @@
           "alternatives": []
         }
       ]
+    },
+    {
+      "clause" : "पेटिकाक्रम+अम्वृज्+णिच्+क्त्वाचिञ्+क्त्वाचित-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
+      "frames" : [
+        {
+          "headKind" : "NONFINITE",
+          "headSource" : "वृज्+णिच्+क्त्वा",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "DVITIYA",
+              "chain" : [
+                "1.4.49",
+                "2.3.2"
+              ],
+              "karaka" : "KARMAN",
+              "resolution" : "RESOLVED",
+              "source" : "पेटिकाक्रम+अम्"
+            }
+          ]
+        },
+        {
+          "headKind" : "NONFINITE",
+          "headSource" : "चिञ्+क्त्वा",
+          "participants" : []
+        },
+        {
+          "headKind" : "FINITE",
+          "headSource" : "स्था+णिच्+लोट्+सिप्",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "SAPTAMI",
+              "chain" : [
+                "1.4.45",
+                "2.3.36"
+              ],
+              "karaka" : "ADHIKARANA",
+              "resolution" : "RESOLVED",
+              "source" : "चित-सङ्ख्या+ङि"
+            }
+          ]
+        }
+      ],
+      "id" : "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_0_prior_action",
+      "occurrence" : 0,
+      "path" : "projects/hundred-prisoners/hundred_prisoners.pvm",
+      "priorActionLinks" : [
+        {
+          "source" : 0,
+          "target" : 1
+        },
+        {
+          "source" : 1,
+          "target" : 2
+        }
+      ],
+      "rationale" : "Read by hand after the result chain became prior actions (3.4.21): each accusative is the karman of the verb it precedes and each locative the adhikarana; the placing verb has only its written locus, and a choice after वर्जयित्वा is that exclusion's choice. The same author wrote the sentence and this review.",
+      "wordOrders" : []
+    },
+    {
+      "clause" : "चित-सङ्ख्या+अम्पेटिकाक्रम+ङिनि+क्षिप्+ल्यप्पेटिकाक्रम+ङिस्था+णिच्+लोट्+सिप्",
+      "frames" : [
+        {
+          "headKind" : "NONFINITE",
+          "headSource" : "नि+क्षिप्+ल्यप्",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "DVITIYA",
+              "chain" : [
+                "1.4.49",
+                "2.3.2"
+              ],
+              "karaka" : "KARMAN",
+              "resolution" : "RESOLVED",
+              "source" : "चित-सङ्ख्या+अम्"
+            },
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "SAPTAMI",
+              "chain" : [
+                "1.4.45",
+                "2.3.36"
+              ],
+              "karaka" : "ADHIKARANA",
+              "resolution" : "RESOLVED",
+              "source" : "पेटिकाक्रम+ङि"
+            }
+          ]
+        },
+        {
+          "headKind" : "FINITE",
+          "headSource" : "स्था+णिच्+लोट्+सिप्",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "SAPTAMI",
+              "chain" : [
+                "1.4.45",
+                "2.3.36"
+              ],
+              "karaka" : "ADHIKARANA",
+              "resolution" : "RESOLVED",
+              "source" : "पेटिकाक्रम+ङि"
+            }
+          ]
+        }
+      ],
+      "id" : "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_3_clause_1_prior_action",
+      "occurrence" : 0,
+      "path" : "projects/hundred-prisoners/hundred_prisoners.pvm",
+      "priorActionLinks" : [
+        {
+          "source" : 0,
+          "target" : 1
+        }
+      ],
+      "rationale" : "Read by hand after the result chain became prior actions (3.4.21): each accusative is the karman of the verb it precedes and each locative the adhikarana; the placing verb has only its written locus, and a choice after वर्जयित्वा is that exclusion's choice. The same author wrote the sentence and this review.",
+      "wordOrders" : []
+    },
+    {
+      "clause" : "चिञ्+क्त्वाचित-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
+      "frames" : [
+        {
+          "headKind" : "NONFINITE",
+          "headSource" : "चिञ्+क्त्वा",
+          "participants" : []
+        },
+        {
+          "headKind" : "FINITE",
+          "headSource" : "स्था+णिच्+लोट्+सिप्",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "SAPTAMI",
+              "chain" : [
+                "1.4.45",
+                "2.3.36"
+              ],
+              "karaka" : "ADHIKARANA",
+              "resolution" : "RESOLVED",
+              "source" : "चित-सङ्ख्या+ङि"
+            }
+          ]
+        }
+      ],
+      "id" : "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_4_clause_0_prior_action",
+      "occurrence" : 0,
+      "path" : "projects/hundred-prisoners/hundred_prisoners.pvm",
+      "priorActionLinks" : [
+        {
+          "source" : 0,
+          "target" : 1
+        }
+      ],
+      "rationale" : "Read by hand after the result chain became prior actions (3.4.21): each accusative is the karman of the verb it precedes and each locative the adhikarana; the placing verb has only its written locus, and a choice after वर्जयित्वा is that exclusion's choice. The same author wrote the sentence and this review.",
+      "wordOrders" : []
+    },
+    {
+      "clause" : "नवन्+नवति+कृत्वसुच्चयन+टाडुकृञ्+उ+लोट्+सिप्",
+      "frames" : [
+        {
+          "headKind" : "FINITE",
+          "headSource" : "डुकृञ्+उ+लोट्+सिप्",
+          "id" : "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_4_clause_2_prior_action",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "TRTIYA",
+              "chain" : [
+                "1.4.42",
+                "2.3.18"
+              ],
+              "karaka" : "KARANA",
+              "resolution" : "RESOLVED",
+              "source" : "चयन+टा"
+            }
+          ],
+          "qualifications" : [
+            {
+              "function" : null,
+              "kind" : "OTHER",
+              "repetitionCount" : null,
+              "scopes" : null
+            }
+          ]
+        }
+      ],
+      "id" : "judged_projects_hundred_prisoners_hundred_prisoners_pvm_item_4_clause_2_prior_action",
+      "occurrence" : 0,
+      "path" : "projects/hundred-prisoners/hundred_prisoners.pvm",
+      "priorActionLinks" : [],
+      "rationale" : "Read by hand after the result chain became prior actions (3.4.21): each accusative is the karman of the verb it precedes and each locative the adhikarana; the placing verb has only its written locus, and a choice after वर्जयित्वा is that exclusion's choice. The same author wrote the sentence and this review.",
+      "wordOrders" : []
+    },
+    {
+      "clause" : "एक+ङसिँदशन्+शस्परि+अन्त+अम्सङ्ख्या+अम्चिञ्+क्त्वारहस्य+ङिस्थाञँ+णिच्+लोट्+सिप्",
+      "frames" : [
+        {
+          "headKind" : "NONFINITE",
+          "headSource" : "चिञ्+क्त्वा",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "DVITIYA",
+              "chain" : [
+                "1.4.49",
+                "2.3.2"
+              ],
+              "karaka" : "KARMAN",
+              "resolution" : "RESOLVED",
+              "source" : "सङ्ख्या+अम्"
+            }
+          ]
+        },
+        {
+          "headKind" : "FINITE",
+          "headSource" : "स्थाञँ+णिच्+लोट्+सिप्",
+          "participants" : [
+            {
+              "additionalDesignations" : [],
+              "alternatives" : [],
+              "candidates" : [],
+              "case" : "SAPTAMI",
+              "chain" : [
+                "1.4.45",
+                "2.3.36"
+              ],
+              "karaka" : "ADHIKARANA",
+              "resolution" : "RESOLVED",
+              "source" : "रहस्य+ङि"
+            }
+          ]
+        }
+      ],
+      "id" : "judged_projects_number_guessing_game_number_guessing_game_pvm_item_1_clause_0_prior_action",
+      "occurrence" : 0,
+      "path" : "projects/number-guessing-game/number_guessing_game.pvm",
+      "priorActionLinks" : [
+        {
+          "source" : 0,
+          "target" : 1
+        }
+      ],
+      "rationale" : "Read by hand after the result chain became prior actions (3.4.21): each accusative is the karman of the verb it precedes and each locative the adhikarana; the placing verb has only its written locus, and a choice after वर्जयित्वा is that exclusion's choice. The same author wrote the sentence and this review.",
+      "wordOrders" : []
     }
   ]
 }

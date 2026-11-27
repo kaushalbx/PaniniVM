@@ -96,48 +96,48 @@ class SankhyaEvaluator {
         // Square: ["वर्ग", "कृत", ...] or ["वर्ग", ...]
         if (stems.isNotEmpty() && SankhyaOperationMarkers.isSquare(stems[0])) {
             val startIndex = if (stems.size >= 2 && SankhyaOperationMarkers.isConstruction(stems[1])) 2 else 1
-            val operand = if (startIndex < stems.size) evaluateStems(stems.subList(startIndex, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.EKA)
+            val operand = evaluateStems(operandStems(stems, startIndex))
             return SankhyaExpression.Square(operand)
         }
 
         // Cube: ["घन", "कृत", ...] or ["घन", ...]
         if (stems.isNotEmpty() && SankhyaOperationMarkers.isCube(stems[0])) {
             val startIndex = if (stems.size >= 2 && SankhyaOperationMarkers.isConstruction(stems[1])) 2 else 1
-            val operand = if (startIndex < stems.size) evaluateStems(stems.subList(startIndex, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.EKA)
+            val operand = evaluateStems(operandStems(stems, startIndex))
             return SankhyaExpression.Cube(operand)
         }
 
         // SquareRoot: ["मूल", ...] or ["पद", ...]
         if (stems.isNotEmpty() && SankhyaOperationMarkers.isSquareRoot(stems[0])) {
-            val operand = if (stems.size >= 2) evaluateStems(stems.subList(1, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.EKA)
+            val operand = evaluateStems(operandStems(stems, 1))
             return SankhyaExpression.SquareRoot(operand)
         }
 
         // Trigonometric: "ज्या", "कोटि" + "ज्या", "स्पर्श" + "ज्या", "उत्क्रम" + "ज्या"
         if (stems.size >= 2 && (stems[0] == "कोटि" || stems[0] == "कोटी") && stems[1] == "ज्या") {
-            val operand = if (stems.size >= 3) evaluateStems(stems.subList(2, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.SHUNYA)
+            val operand = evaluateStems(operandStems(stems, 2))
             return SankhyaExpression.Cos(operand)
         }
         if (stems.size >= 2 && stems[0] == "स्पर्श" && stems[1] == "ज्या") {
-            val operand = if (stems.size >= 3) evaluateStems(stems.subList(2, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.SHUNYA)
+            val operand = evaluateStems(operandStems(stems, 2))
             return SankhyaExpression.Tan(operand)
         }
         if (stems.size >= 2 && stems[0] == "उत्क्रम" && stems[1] == "ज्या") {
-            val operand = if (stems.size >= 3) evaluateStems(stems.subList(2, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.SHUNYA)
+            val operand = evaluateStems(operandStems(stems, 2))
             return SankhyaExpression.Versin(operand)
         }
         if (stems.isNotEmpty() && stems[0] == "ज्या") {
-            val operand = if (stems.size >= 2) evaluateStems(stems.subList(1, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.SHUNYA)
+            val operand = evaluateStems(operandStems(stems, 1))
             return SankhyaExpression.Sin(operand)
         }
 
         // Geometric: "परिधि", "क्षेत्रफल", "कर्ण"
         if (stems.isNotEmpty() && stems[0] == "परिधि") {
-            val radius = if (stems.size >= 2) evaluateStems(stems.subList(1, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.EKA)
+            val radius = evaluateStems(operandStems(stems, 1))
             return SankhyaExpression.CircleCircumference(radius)
         }
         if (stems.isNotEmpty() && stems[0] == "क्षेत्रफल") {
-            val radius = if (stems.size >= 2) evaluateStems(stems.subList(1, stems.size)) else SankhyaExpression.Primitive(PrimitiveSankhya.EKA)
+            val radius = evaluateStems(operandStems(stems, 1))
             return SankhyaExpression.CircleArea(radius)
         }
         if (stems.size >= 3 && stems[0] == "कर्ण") {
@@ -233,6 +233,12 @@ class SankhyaEvaluator {
         }
 
         error("Complex stem sequence evaluation failed for: $stems")
+    }
+
+    /** An operator word without an operand (मूल, पद, परिधि) is an ordinary word, not a number. */
+    private fun operandStems(stems: List<String>, from: Int): List<String> {
+        require(from < stems.size) { "'${stems.joinToString(" + ")}' requires an operand numeral." }
+        return stems.subList(from, stems.size)
     }
 
     private fun parseStandaloneFrequency(stem: String): SankhyaExpression.Frequency? = when (stem) {

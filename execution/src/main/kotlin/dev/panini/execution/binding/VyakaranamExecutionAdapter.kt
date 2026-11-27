@@ -570,7 +570,9 @@ object VyakaranamExecutionAdapter {
                 environment = environment,
                 previousActionIdentities = previousActionIdentities,
             )
-            val invocation = try { buildDhatuInvocation(
+            val invocation = try {
+                requireNameTarget(padas, tinganta)
+                buildDhatuInvocation(
                 index = index,
                 padas = padas,
                 ctx = ctx,
@@ -624,6 +626,19 @@ object VyakaranamExecutionAdapter {
             ),
             listOf("Bound canonical vyākaraṇa AST with ${ukti.grammaticalVakyas().size} clause(s) directly to execution."),
         ), utteranceAnalysis)
+    }
+
+    /** पञ्च शते स्थापय: a cardinal is always read as its number, so a value placed under it could not be read back. */
+    private fun requireNameTarget(padas: List<Pada>, tinganta: TingantaPada?) {
+        if (tinganta == null || tinganta.upasargas.isNotEmpty() ||
+            tinganta.canonicalDhatuIdentity() != CanonicalDhatuIdentity.STHA ||
+            dev.panini.core.SanadiAffix.NIC !in tinganta.dhatu.sanadiAffixes) return
+        fun dev.panini.vyakaranam.ast.SupBearingPada.allIn(vibhakti: Vibhakti) =
+            dev.panini.core.SupAffix.candidates(sup.text).let { c -> c.isNotEmpty() && c.all { it.vibhakti == vibhakti } }
+        val nominals = padas.filterIsInstance<dev.panini.vyakaranam.ast.SupBearingPada>()
+        if (nominals.any { pada -> dev.panini.core.SupAffix.candidates(pada.sup.text).any { it.vibhakti == Vibhakti.SASTHI } }) return
+        nominals.firstOrNull { it.allIn(Vibhakti.SAPTAMI) && NumeralPadaBinder.extractNumeralValue(it) != null }
+            ?.let { throw dev.panini.execution.NumeralDiagnostics.reservedNumeral(it) }
     }
 
     private fun buildExecutionControl(root: ProgramNode): ExecutionNode {

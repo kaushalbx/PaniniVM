@@ -10,6 +10,8 @@ import dev.panini.vyakaranam.ast.SourceLocatedNode
 internal object NumeralDiagnostics {
     const val SEGMENTED_NUMERAL: String = "SEGMENTED_NUMERAL"
 
+    const val RESERVED_NUMERAL_NAME: String = "RESERVED_NUMERAL_NAME"
+
     private fun spanOf(pada: Pada) = (pada as? SourceLocatedNode)?.sourceSpan
 
     /** A cardinal whose written sup has no reading in the numeral's own number. */
@@ -27,6 +29,15 @@ internal object NumeralDiagnostics {
             corrections = corrections,
         ))
     }
+
+    /** A cardinal written as the name a value is placed under. */
+    fun reservedNumeral(pada: Pada): PvmSemanticException = PvmSemanticException(ExecutionDiagnostic(
+        code = RESERVED_NUMERAL_NAME,
+        message = "'${pada.sourceText}' सङ्ख्या अस्ति, नाम न भवितुम् अर्हति। " +
+            "(This word is a number, so it is reserved and cannot name a value; choose another name.)",
+        span = spanOf(pada),
+        offendingText = pada.sourceText,
+    ))
 
     /** A one-word compound number (एकादशन्), which PVM writes segmented. */
     fun segmentedNumeral(stem: String, segmented: String): PvmSemanticException =

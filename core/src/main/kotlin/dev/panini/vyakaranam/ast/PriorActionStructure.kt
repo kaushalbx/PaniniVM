@@ -65,8 +65,6 @@ object PriorActionStructure {
         }
         if (boundaries.isEmpty()) return null
         val passiveMain = sentence.tinganta.vikarana == Vikarana.YAK
-        requireStructure(!passiveMain || !shareOmittedAgents, "PRIOR_ACTION_PASSIVE_AGENT_SHARING",
-            "Passive agents cannot be shared by copying nominative case forms.")
         fun established(pada: Pada): Boolean = when (pada) {
             is SupBearingPada -> establishedFiniteAgents.any { it === pada }
             is SamuccitaSubanta -> pada.members.isNotEmpty() && pada.members.all { member -> establishedFiniteAgents.any { it === member } }
@@ -117,7 +115,9 @@ object PriorActionStructure {
                     vikarana = null, priorAction = derivation).locatedAt(avyaya.sourceSpan)
             }
             val operands = if (index == groups.lastIndex) group else group.dropLast(1) + head
-            val boundPadas = if (shareOmittedAgents) {
+            // A passive finite verb's nominative is its patient, never the agent of the prior actions,
+            // so nothing is copied to them: योजयित्वा फलं मुद्र्यताम्.
+            val boundPadas = if (shareOmittedAgents && !passiveMain) {
                 if (nominatives(group).isEmpty()) sharedSubjects + operands else operands
             } else if (index == groups.lastIndex) {
                 // The finite action licenses the nominative: an active controller

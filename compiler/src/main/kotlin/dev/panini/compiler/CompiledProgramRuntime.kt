@@ -93,7 +93,8 @@ class CompiledProgramRuntime private constructor(
 
     fun enterFrame(names: Array<String>, argumentValues: Array<SanskritValue>) {
         enterFrame(names, argumentValues, positionalAliases = true)
-        beginCall()
+        // A procedure without parameters is a named part of its caller: what it sets stays with the caller.
+        if (names.isNotEmpty()) beginCall()
     }
 
     /**
@@ -203,7 +204,8 @@ class CompiledProgramRuntime private constructor(
                     listOfNotNull(procedureCallbacks[name]?.let { target ->
                         dev.panini.execution.DhatuOperation(
                             signature = dev.panini.execution.OperationSignature(listOf(
-                                dev.panini.execution.KarakaRequirement(Karaka.KARMAN, maximumMembers = 1))),
+                                dev.panini.execution.KarakaRequirement(Karaka.KARMAN,
+                                    maximumMembers = target.parameterNames.size.coerceAtLeast(1)))),
                             action = CompiledProcedureCallback(name, target),
                         )
                     })
@@ -213,15 +215,17 @@ class CompiledProgramRuntime private constructor(
         )
     }
 
-    /** Calls a compiled procedure as an ordinary call, the visited member as its one argument. */
+    /** Calls a compiled procedure as an ordinary call: the visited member, or a fold's accumulator and member. */
     private inner class CompiledProcedureCallback(name: String, private val target: ProcedureCallbackTarget) :
         dev.panini.execution.DhatuAction(name, "प्रक्रिया $name") {
         override fun execute(context: dev.panini.execution.ExecutionContext,
             operation: dev.panini.execution.DhatuOperation): dev.panini.execution.ExecutionResult {
-            val member = context.bindings[Karaka.KARMAN]?.let(context::resolveValues)?.singleOrNull()
-            if (member == null || target.parameterNames.size != 1) return dev.panini.execution.ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE, "प्रक्रिया $name takes the visited member as its one कर्मन्.")
-            enterFrame(target.parameterNames, arrayOf(member))
+            val members = context.bindings[Karaka.KARMAN]?.let(context::resolveValues).orEmpty()
+            val arity = target.parameterNames.size.coerceAtLeast(1)
+            if (members.size != arity || target.parameterNames.isEmpty()) return dev.panini.execution.ExecutionResult.Failure(
+                ExecutionError.INVALID_VALUE,
+                "प्रक्रिया $name declares $arity parameter(s) but the action passes ${members.size}.")
+            enterFrame(target.parameterNames, members.toTypedArray())
             return try {
                 target.owner.getMethod(target.methodName, CompiledProgramRuntime::class.java).invoke(null, this@CompiledProgramRuntime)
                 val result = loadValue("LastResult")

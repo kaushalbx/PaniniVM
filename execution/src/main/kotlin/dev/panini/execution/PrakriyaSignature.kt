@@ -33,7 +33,7 @@ enum class PrakriyaValueType {
         get() = when (this) {
             UNCONSTRAINED -> "unconstrained"
             SANKHYA -> "सङ्ख्या"
-            PURANA -> "पूरणसङ्ख्या"
+            PURANA -> "पूरण"
             SHABDA -> "शब्द"
             SUCHI -> "सूची"
             SIMA -> "सीमा"
@@ -240,6 +240,8 @@ object PrakriyaSignatureDeclarationParser {
         MulaPratipadikaIdentity.SANKHYA -> PrakriyaValueType.SANKHYA
         MulaPratipadikaIdentity.SHABDA -> PrakriyaValueType.SHABDA
         MulaPratipadikaIdentity.SUCHI -> PrakriyaValueType.SUCHI
+        MulaPratipadikaIdentity.SIMA -> PrakriyaValueType.SIMA
+        MulaPratipadikaIdentity.PURANA -> PrakriyaValueType.PURANA
         else -> null
     }
 

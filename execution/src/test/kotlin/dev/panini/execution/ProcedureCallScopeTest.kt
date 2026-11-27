@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A call owns the values it introduces, so recursion keeps its own working values; program state (set at
+ * A call with parameters owns the values it introduces, so recursion keeps its own working values; program state (set at
  * top level before the call) is shared, and the call's result returns to its caller.
  */
 class ProcedureCallScopeTest {
@@ -18,16 +18,22 @@ class ProcedureCallScopeTest {
     private val setsMeasure = "परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
         "एक + अम् परिमाण + ङि स्था + णिच् + लोट् + सिप् ॥\n"
 
-    @Test fun `a value first set inside a call stays with that call`() {
-        val inside = printed(setsMeasure + "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।\n" +
+    @Test fun `a value first set inside a call with parameters stays with that call`() {
+        val takesInput = setsMeasure.replaceFirst("असँ + लट् + तिप् ।\n", "असँ + लट् + तिप् ।\n" +
+            "मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n")
+        val call = "त्रि + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।\n"
+        val inside = printed(takesInput + call +
             "पञ्चन् + शस् परिमाण + ङि स्था + णिच् + लोट् + सिप् ।\nपरिमाण + अम् मुद्र् + णिच् + लोट् + सिप् ।")
         assertEquals(listOf("पञ्चन्"), inside)
         // The caller never set परिमाण before the call, so the call's एक does not reach it.
-        val after = PaniniVM().evalScript(setsMeasure + "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।\n" +
-            "परिमाण + अम् मुद्र् + णिच् + लोट् + सिप् ।")
+        val after = PaniniVM().evalScript(takesInput + call + "परिमाण + अम् मुद्र् + णिच् + लोट् + सिप् ।")
         val shown = after.filterIsInstance<ExecutionResult.Success>().filter { it.outputKind == OutputKind.CONSOLE }.map { it.value }
         assertTrue("एक" !in shown, shown.toString())
     }
+
+    @Test fun `a value first set by a procedure without parameters is its caller's`() =
+        assertEquals(listOf("एक"), printed(setsMeasure + "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।\n" +
+            "परिमाण + अम् मुद्र् + णिच् + लोट् + सिप् ।"))
 
     @Test fun `program state set at top level is changed by the call`() {
         val source = setsMeasure + "पञ्चन् + शस् परिमाण + ङि स्था + णिच् + लोट् + सिप् ।\n" +

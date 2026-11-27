@@ -122,7 +122,7 @@ The complete source is segmented Sanskrit; comments remain in English.
 यदि ग्रह् + ल्युट् + ङस् फल + सुँ रहस्य + टा सम + सुँ असँ + लट् + तिप् तर्हि विजय + सुँ अन्यथा यदि ग्रह् + ल्युट् + ङस् फल + सुँ रहस्य + ङसिँ न्यून + सुँ असँ + लट् + तिप् तर्हि लघु अन्यथा गुरु ततः फल + अम् मुद्र् + णिच् + लोट् + सिप् ॥
 
 # 1. Choose a number from the explicit inclusive range and store it as the secret.
-एक + ङसिँ दशन् + शस् परि + अन्त + अम् सङ्ख्या + अम् चिञ् + श्नु + लोट् + सिप् ततः चिञ् + ल्युट् + ङस् फल + अम् रहस्य + ङि स्थाञँ + णिच् + लोट् + सिप् ।
+एक + ङसिँ दशन् + शस् परि + अन्त + अम् सङ्ख्या + अम् चिञ् + क्त्वा रहस्य + ङि स्थाञँ + णिच् + लोट् + सिप् ।
 
 # 2. Quote a grammatical command; iti makes mudr print it without executing it.
 सङ्ख्या + अम् ऊहँ + लोट् + थास् इति मुद्र् + णिच् + लोट् + सिप् ।
@@ -142,8 +142,8 @@ The complete source is segmented Sanskrit; comments remain in English.
 | `निवेश + अम्` | Marks the input value as *karman* through the accusative ending. |
 | `सङ्ख्या + टा ग्रहँ + श्ना + लोट् + सिप्` | Reads the input as a number using the grammatical instrumental type relation. |
 | `एक + ङसिँ दशन् + शस् परि + अन्त + अम्` | Expresses the inclusive bounds “from one through ten” inside the choice sentence. |
-| `सङ्ख्या + अम् चिञ् + श्नु + लोट् + सिप्` | Commands the VM to choose a number from those explicit bounds. |
-| `चिञ् + ल्युट् + ङस् फल + अम् रहस्य + ङि स्थाञँ ...` | Stores the typed result of choosing in `रहस्य`. |
+| `सङ्ख्या + अम् चिञ् + क्त्वा` | "Having chosen a number": the choice from those bounds, as a prior action. |
+| `रहस्य + ङि स्थाञँ + णिच् + लोट् + सिप्` | Places that choice in `रहस्य`. |
 | `यदि ... तर्हि ... अन्यथा` | Selects success, low, or high feedback conditionally. |
 | `सङ्ख्या + अम् ऊहँ + लोट् + थास् इति` | Quotes the grammatical command `सङ्ख्याम् ऊहस्व` instead of executing it. |
 | `यावत् विजय + सुँ न भू + लट् + तिप् तावत्` | Continues while victory has not occurred. |

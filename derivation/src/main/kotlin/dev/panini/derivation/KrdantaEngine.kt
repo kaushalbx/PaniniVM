@@ -68,10 +68,11 @@ class KrdantaEngine(
             ),
         )
         if (result.final.terms.any { it.matchesAffix(KrtAffix.LYAP) } &&
-            result.final.terms.any { it.matchesAffix(SanadiAffix.NIC) }
+            result.final.terms.any { it.matchesAffix(SanadiAffix.NIC) } &&
+            result.applications.none { it.sutra == "6.4.56" }
         ) {
-            // The remaining णिच् requires an additional context-sensitive rule
-            // (notably 6.4.56). Do not advertise mechanical sandhi as a form.
+            // A णिच् neither deleted (6.4.51) nor replaced (6.4.56) is an underived form.
+            // Do not advertise mechanical sandhi as a form.
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INCOMPLETE_DERIVATION)
         }
         return KrdantaSourceStem.Productive(

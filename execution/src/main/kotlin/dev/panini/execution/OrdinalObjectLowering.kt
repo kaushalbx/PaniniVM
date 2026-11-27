@@ -62,8 +62,7 @@ object OrdinalObjectLowering {
         if (sentence.tinganta.canonicalDhatuIdentity() != CanonicalDhatuIdentity.GRAH ||
             sentence.tinganta.upasargas.isNotEmpty()) return null
         val head = sentence.padas.filterIsInstance<SubantaPada>().singleOrNull {
-            (it.pratipadika as? MulaPratipadika)?.lexicalIdentity == MulaPratipadikaIdentity.MULYA &&
-                it.sup.affixCandidates == listOf(SupAffix.AM)
+            isMemberNoun(it) && it.sup.affixCandidates == listOf(SupAffix.AM)
         } ?: return null
         val ordinals = sentence.padas.filter {
             val nominalSup = when (it) {
@@ -98,9 +97,12 @@ object OrdinalObjectLowering {
         ) {
             "The ordinal must agree with its singular accusative object."
         }
-        val headGenders = dev.panini.execution.binding.NominalGenderAgreement.genders(head)
-        requireOrdinal(dev.panini.core.Linga.NAPUMSAKA in headGenders, "ORDINAL_OBJECT_HEAD_GENDER") {
-            "The value object must retain its neuter lexical gender."
+        // सूच्याः द्वितीयां सङ्ख्यां गृहाण: the ordinal takes the gender of the member it names.
+        val feminineHead = dev.panini.core.Linga.STRI in dev.panini.execution.binding.NominalGenderAgreement.genders(head)
+        if (ordinal is SankhyaPuranaPada) {
+            requireOrdinal((ordinal.striAffix != null) == feminineHead, "ORDINAL_OBJECT_GENDER_AGREEMENT") {
+                "The ordinal gender must agree with its value object."
+            }
         }
         if (ordinal is SubantaPada) {
             requireOrdinal(dev.panini.execution.binding.NominalGenderAgreement.compatible(ordinal, head),
@@ -136,6 +138,13 @@ object OrdinalObjectLowering {
             }
         }
         return Sequence(node.sourceText, listOf(Invocation(sentence.copy(padas = projected))), emptyList())
+    }
+
+    /** The nouns that name a member taken from a list: मूल्य (value), सदस्य (member), सङ्ख्या (number). */
+    private fun isMemberNoun(pada: SubantaPada): Boolean {
+        val stem = pada.pratipadika as? MulaPratipadika ?: return false
+        return stem.lexicalIdentity in setOf(MulaPratipadikaIdentity.MULYA, MulaPratipadikaIdentity.SANKHYA) ||
+            stem.text == "सदस्य"
     }
 
     private fun ordinalCorrection(ordinal: Pada, expected: SupPratyaya): SourceCorrection? {

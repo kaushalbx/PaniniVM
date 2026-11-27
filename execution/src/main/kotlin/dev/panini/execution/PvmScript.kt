@@ -135,7 +135,7 @@ object PvmScript {
                         document.sourceText.substring(span.start, span.endExclusive)
                     } ?: node.domain))
                 is dev.panini.vyakaranam.ast.RangeDeclaration -> PvmScriptStatement.RangeDefinition(
-                    evaluateRange(node.boundary), originalText,
+                    RangeDeclarationReading.evaluate(node.boundary), originalText,
                 )
                 is dev.panini.vyakaranam.ast.Ukti -> nativeSentence(node.copy(sourceText = originalText))
                 else -> error("Unsupported native document item: ${node::class.simpleName}")
@@ -151,17 +151,6 @@ object PvmScript {
         val isNishedha = isProhibitionSentence(ukti)
         val sentence = PvmScriptStatement.Sentence(original.sourceText, ukti, isNishedha)
         return sentence.copy(semantics = PvmSentenceClassifier.classify(sentence))
-    }
-
-    private fun evaluateRange(explicitRange: ParyantaRangePada): SanskritValue.Range {
-        val generator = SankhyaGenerator()
-        fun value(pada: SankhyaBoundaryPada): SanskritValue.Sankhya {
-            val numericValue = requireNotNull(NaturalSemanticNormalizer.boundaryValue(pada)) {
-                "A सीमा bound must be a numeric cardinal or ordinal."
-            }
-            return SanskritValue.Sankhya(numericValue, generator.cardinal(numericValue).final.surface.removeSuffix("न्"))
-        }
-        return SanskritValue.Range(value(explicitRange.lowerLimit), value(explicitRange.upperLimit))
     }
 
     private val parser = dev.panini.vyakaranam.parser.PaniniParser()

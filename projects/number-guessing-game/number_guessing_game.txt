@@ -8,7 +8,7 @@
 यदि ग्रहणस्य फलं रहस्येन समम् अस्ति तर्हि विजयः अस्ति अन्यथा यदि ग्रहणस्य फलं रहस्याद् न्यूनम् अस्ति तर्हि लघुः अस्ति अन्यथा गुरुः अस्ति ततः फलं मुद्रय ॥
 
 # 1. Choose a number from the explicit inclusive range and store it as the secret.
-एकस्माद् दशपर्यन्तं सङ्ख्यां चिनु ततः चयनस्य फलं रहस्ये स्थापय ।
+एकस्माद् दशपर्यन्तं सङ्ख्यां चित्वा रहस्ये स्थापय ।
 
 # 2. Quote a grammatical command; iti makes mudr print it without executing it.
 सङ्ख्याम् ऊहस्व इति मुद्रय ।

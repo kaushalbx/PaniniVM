@@ -1,17 +1,19 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
 import dev.panini.shiksha.toVarnas
+import dev.panini.core.KrtAffix
 import dev.panini.derivation.*
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.sutra.*
 
-/** Executable grah branch of 6.1.16 before the ṅ-it śnā suffix. */
+/** Executable grah branch of 6.1.16 before ṅit śnā and the kit kṛt affixes. */
 object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
     "6.1.16", "ग्रहिज्यावयिव्यधिवष्टिविचतिवृश्चतिपृच्छतिभृज्जतीनां ङिति च",
     "ग्रह् आदि धातुओं को कित् अथवा ङित् प्रत्यय परे सम्प्रसारण होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 1, optional = false, kramaValue = 610016,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+    stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     private val pracch = "प्रच्छ्".toVarnas()
 
@@ -22,6 +24,9 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         // प्रच्छ् takes samprasāraṇa before ṅit श: पृच्छति.
         if (context.terms[index].varnas == pracch && following?.matchesUpadesha("श") == true) return true
         if (context.terms[index].varnas != listOf(Vyanjana.GA, Vyanjana.RA, Svara.A, Vyanjana.HA)) return false
+        // क्त, क्तवतु, क्त्वा (kit even with iṭ by 1.2.8) and its substitute ल्यप्: गृहीत, गृहीत्वा, सङ्गृह्य.
+        val affix = context.terms.drop(index + 1).firstOrNull { it.kind != TermKind.AGAMA }
+        if (affix != null && affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA, KrtAffix.LYAP)) return true
         return following?.matchesUpadesha("श्ना") == true
     }
     override fun apply(context: DerivationState): DerivationChange {
@@ -30,7 +35,7 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
             context.replaceTermVarnaRange(root.id, 0, root.varnas.size, "पृच्छ्".toVarnas(), emptyMap(), sutra),
             "6.1.16 gives samprasāraṇa to प्रच्छ् before ṅit श.")
         return DerivationChange(context.replaceTermVarna(root.id, 1, listOf(Svara.R), sutra),
-            "6.1.16 gives samprasāraṇa to grah before ṅ-it śnā.")
+            "6.1.16 gives samprasāraṇa to grah before a kit or ṅit affix.")
     }
 }
 
@@ -39,6 +44,7 @@ object SamprasaranacCaSutra : Sutra<DerivationState, DerivationChange>(
     "6.1.108", "सम्प्रसारणाच्च", "सम्प्रसारण के परे स्वर होने पर पूर्वरूप एकादेश होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 1, optional = false, kramaValue = 610108,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+    stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     // This executable branch follows the implemented grah operation above.
     // A bare vocalic ṛ elsewhere is not proof of samprasāraṇa.

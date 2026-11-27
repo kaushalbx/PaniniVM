@@ -70,9 +70,15 @@ internal class PrakriyaExecutor {
             )
         }
         repeat(repetitionCount) {
+            // A सीमा declared in the body is this call's active range from that sentence on.
+            var localScope = callFrame.localScope
             boundBodies.forEach { boundProgram ->
+                RangeDeclarationReading.range(boundProgram)?.let { range ->
+                    localScope = localScope.copy(environment = localScope.environment.with(ACTIVE_RANGE_NAME, range))
+                    return@forEach
+                }
                 val sourceFile = invocation.kriya.sourceFile ?: request.callerSourceFile
-                val produced = request.executeBody(boundProgram, callFrame.localScope, sourceFile)
+                val produced = request.executeBody(boundProgram, localScope, sourceFile)
                 results += produced
                 // Failure and suspension are not completed procedure results.
                 if (produced.any { it !is ExecutionResult.Success }) return results

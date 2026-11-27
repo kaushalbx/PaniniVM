@@ -1,0 +1,22 @@
+# Ordering by a procedure: अनु + क्रमुँ + णिच् with an instrumental arranges a
+# list by means of that procedure (1.4.42 साधकतमं करणम्). The procedure takes two
+# members and answers whether the first comes before the second. Members it does
+# not separate keep their written order.
+
+# Does the first member come before the second? Here, when it is greater.
+बृहत्तरः नाम प्रक्रिया अस्ति ।
+प्रथमः नाम मानं सङ्ख्या अस्ति ।
+द्वितीयः नाम मानं सङ्ख्या अस्ति ।
+यदि प्रथमः द्वितीयाद् अधिकः अस्ति तर्हि फलं सत्यम् अस्ति अन्यथा फलम् असत्यम् अस्ति ॥
+
+# Add the accumulated value and the member, for a fold.
+योगः नाम प्रक्रिया अस्ति ।
+सञ्चितः नाम मानं सङ्ख्या अस्ति ।
+सदस्यः नाम मानं सङ्ख्या अस्ति ।
+सञ्चितं सदस्यं च योजय ॥
+
+पञ्च एकं चत्वारि द्वे इति दत्तः नाम सङ्ख्यानां सूची अस्ति ।
+दत्तं बृहत्तरेण अनुक्रमय ।
+फलं मुद्रय ।
+दत्तं योगेन शून्याय सङ्क्षिप ।
+फलं मुद्रय ।

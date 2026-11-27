@@ -13,6 +13,17 @@ class KrdantaEngineTest {
 
     private val engine = KrdantaEngine()
 
+    @Test fun `grah takes samprasarana before kit affixes and a long it`() {
+        fun stem(affix: String, vararg prefixes: String) =
+            engine.deriveSourceStem("ग्रहँ", affix, upasargas = prefixes.toList()).surface
+        // 6.1.16 with 6.1.108, and 7.2.37 ग्रहोऽलिटि दीर्घः.
+        assertEquals("गृहीत्वा", stem("क्त्वा"))
+        assertEquals("गृहीत", stem("क्त"))
+        assertEquals("ग्रहीतुम्", stem("तुमुँन्"))
+        assertEquals("अनुगृह्य", stem("ल्यप्", "अनु"))
+        assertEquals("ग्रहण", stem("ल्युट्"))
+    }
+
     @Test
     fun `marker free root does not select a prederived causative homonym`() {
         assertEquals("चरण", engine.derive(KrdantaDerivationRequest("चर्", Samjna.LYUT)).final.surface)

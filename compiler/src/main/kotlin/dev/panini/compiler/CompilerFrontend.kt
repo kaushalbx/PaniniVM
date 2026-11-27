@@ -315,7 +315,9 @@ internal object CompilerFrontend {
             } else lowerInvocation(node, exactSource, allowDirectStore = allowDirectStore)
             is Sequence -> lowerSequence(node, exactSource)
             is Pipeline -> lowerPipeline(node)
-            is Quotation -> when (val analysis = dev.panini.execution.ListDeclarationLowering.analyze(node)) {
+            is Quotation -> dev.panini.execution.RangeDeclarationReading.range(node)?.let { range ->
+                listOf(CompilerInstruction.Constant(range), CompilerInstruction.Store(dev.panini.execution.ACTIVE_RANGE_NAME))
+            } ?: when (val analysis = dev.panini.execution.ListDeclarationLowering.analyze(node)) {
                 dev.panini.execution.ListDeclarationLowering.Analysis.NotDeclaration -> lowerPlannedNode(node)
                 is dev.panini.execution.ListDeclarationLowering.Analysis.Resolved -> lowerSequence(analysis.sequence, null)
                 is dev.panini.execution.ListDeclarationLowering.Analysis.Invalid ->
