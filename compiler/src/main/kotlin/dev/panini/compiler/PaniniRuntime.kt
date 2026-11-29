@@ -151,6 +151,28 @@ object PaniniRuntime {
             .first { it.name == operationName && it.trigger.requiredSanadi == sanadi }
     }
 
+    /**
+     * Effects compiled programs may perform: those a default PaniniVM grants. A host that has approved
+     * more (NETWORK, SEND_MESSAGE, EXECUTE_PROCESS, DELETE_RESOURCE) widens this before running a program.
+     */
+    @JvmStatic
+    @Volatile
+    var grantedEffects: Set<dev.panini.execution.ExecutionEffect> = setOf(
+        dev.panini.execution.ExecutionEffect.PURE,
+        dev.panini.execution.ExecutionEffect.READ_MEMORY,
+        dev.panini.execution.ExecutionEffect.WRITE_MEMORY,
+        dev.panini.execution.ExecutionEffect.READ_RESOURCE,
+        dev.panini.execution.ExecutionEffect.WRITE_RESOURCE,
+    )
+
+    /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
+    @JvmStatic
+    fun callStackExhausted(): RuntimeException = CompiledPaniniExecutionException(
+        dev.panini.execution.ExecutionError.ACTION_FAILED, "Procedure calls exhausted the host stack.")
+
+    /** The same sandhi, subanta and summary services the interpreter gives its actions. */
+    private val linguisticServices by lazy { dev.panini.derivation.LinguisticActionsInitializer.services() }
+
     @JvmStatic
     val defaultDispatcher = dev.panini.execution.external.ExternalCapabilityDispatcher().apply {
         register(dev.panini.execution.ExecutionEffect.NETWORK) { payload, _ ->
@@ -178,6 +200,10 @@ object PaniniRuntime {
         dev.panini.sankhya.SankhyaCountingFormRenderer.init()
         val operation = resolveOperation(dhatuUpadesha, operationName, requiredSanadi)
         val action = operation.action
+        // The same authority as the interpreter: an effect the host has not granted is not performed.
+        val missing = operation.effects - grantedEffects
+        if (missing.isNotEmpty()) throw CompiledPaniniExecutionException(dev.panini.execution.ExecutionError.ACTION_FAILED,
+            "${operation.name} needs approval for ${missing.joinToString()}.")
         val context = ExecutionContext(
             bindings = bindings,
             variables = variables,
@@ -185,6 +211,7 @@ object PaniniRuntime {
             nominalBindings = nominalBindings,
             copularPredicate = copularPredicate,
             operationCatalog = operationCatalog,
+            linguisticServices = linguisticServices,
         )
         return when (val result = action.execute(context, operation)) {
             is ExecutionResult.Success -> {

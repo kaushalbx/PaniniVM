@@ -93,7 +93,7 @@ class NaturalListGroupByCompilerTest {
         )
         for ((index, case) in listOf(
             "सूची + अम् एधँ + टा सम् + यु + लोट् + सिप् ।" to listOf(2L, 4L, 6L, 8L),
-            "सूची + अम् यु + टा वि + वृजीँ + लोट् + सिप् ।" to listOf(2L, 4L),
+            "सूची + अम् यु + टा वि + वृजीँ + लोट् + थास् ।" to listOf(2L, 4L),
         ).withIndex()) {
             val generated = BytecodeCompiler.compileAndLoad(case.first, "CompiledTransform$index")
             val sentinel = SanskritValue.Shabda("बाह्य")

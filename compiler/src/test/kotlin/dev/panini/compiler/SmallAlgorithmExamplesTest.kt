@@ -48,4 +48,178 @@ class SmallAlgorithmExamplesTest {
     }
 
     @Test fun `three members are even`() = check(example("count_matching"), "CountMatching", "त्रीणि")
+
+    @Test fun `आशा is a palindrome by varṇa and राम is not`() {
+        val verdicts = interpreted(example("palindrome")).filter { it.endsWith("सत्यम्") }
+        assertEquals("सत्यम्" to "असत्यम्", verdicts.first() to verdicts.last())
+        assertEquals("असत्यम्", compiledLast(example("palindrome"), "Palindrome"))
+        val single = example("palindrome").replace("आशा + सुँ राम + सुँ इति", "आशा + सुँ इति")
+        assertEquals("सत्यम्", compiledLast(single, "PalindromeSingle"))
+    }
+
+    private val word = "राम + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+        "जन + ङसिँ प्रथम + ङि मूल्य + अम् ग्रहँ + क्त्वा पद + ङि स्था + णिच् + लोट् + सिप् ।\n"
+
+    @Test fun `a word's varṇas are taken from it`() =
+        check(word + "पद + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।", "WordVarnas", "[र्, आ, म्, अ]")
+
+    @Test fun `a written word gives its own varṇas`() =
+        check("सीता + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।", "LiteralWordVarnas", "[स्, ई, त्, आ]")
+
+    @Test fun `words reverse by their varṇas`() {
+        assertEquals(listOf("आतीस्", "अमार्"), interpreted(example("word_reverse")).filter { it == "आतीस्" || it == "अमार्" }.distinct())
+        assertEquals("अमार्", compiledLast(example("word_reverse"), "WordReverse"))
+    }
+
+    @Test fun `joined varṇas are the word again`() = check(
+        "सीता + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ततः फल + अम् सम् + डुधाञ् + लोट् + सिप् ।", "VarnaRoundTrip", "सीता")
+
+    @Test fun `only single varṇas are joined`() {
+        val source = "राम + सुँ सीता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "जन + अम् सम् + डुधाञ् + लोट् + सिप् ।"
+        assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "JoinWords") }
+    }
+
+    @Test fun `varṇas are taken only from a word`() {
+        val source = "पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।\nसङ्ख्या + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।"
+        assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "VarnasOfNumber") }
+    }
+
+    @Test fun `euclid finds six for forty-eight and eighteen`() = check(example("gcd"), "Gcd", "षट्")
+
+    @Test fun `भारत has three vowels`() = check(example("vowel_count"), "VowelCount", "त्रीणि")
+
+    @Test fun `a pratyāhāra denotes its varṇas with their long savarṇas`() =
+        check("अच् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "AcSounds", "अ आ इ ई उ ऊ ऋ ॠ ऌ ए ओ ऐ औ")
+
+    @Test fun `a long vowel is in इक् and a consonant is not`() {
+        val test = { member: String -> "यदि $member + सुँ इक् + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+            "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।" }
+        check(test("ई"), "IkLong", "सत्यम्")
+        check(test("आ"), "IkA", "असत्यम्")
+    }
+
+    @Test fun `the least subset difference is computed from reachable sums`() {
+        check(example("min_subset_sum_diff"), "MinSubset", "एकम्")
+        // {1, 2, 3, 9}: total 15, best part 6, difference 3.
+        check(example("min_subset_sum_diff").replace("एक + सुँ षष् + जस् एक + दशन् + जस् पञ्चन् + जस्",
+            "एक + सुँ द्वि + औ त्रि + जस् नवन् + जस्"), "MinSubsetOther", "त्रीणि")
+    }
+
+    @Test fun `the dot product multiplies place by place`() {
+        check(example("vector_dot_product"), "DotProduct", "त्रयोविंशतिः")
+        // (2, 3) · (1, 5) = 2 + 15 = 17.
+        check(example("vector_dot_product").replace("चतुर् + जस् पञ्चन् + जस् इति दक्षिण", "एक + सुँ पञ्चन् + जस् इति दक्षिण"),
+            "DotProductOther", "सप्तदश")
+    }
+
+    @Test fun `modular exponentiation squares and halves`() {
+        check(example("modulo_exponentiation"), "ModExp", "पञ्च")
+        // (3 ^ 6) mod 7 = 729 mod 7 = 1.
+        check(example("modulo_exponentiation").replace("पञ्चन् + शस् घात", "षष् + शस् घात"), "ModExpOther", "एकम्")
+    }
+
+    @Test fun `fibonacci runs to the stated term`() {
+        check(example("fibonacci"), "Fibonacci", "एकविंशतिः")
+        check(example("fibonacci").replace("अष्टन् + शस् लक्ष्यपद", "दशन् + शस् लक्ष्यपद"), "FibonacciTen", "पञ्चपञ्चाशत्")
+    }
+
+    @Test fun `a loop keeps a value named परिणाम apart from its own record`() = check(
+        "सप्तन् + शस् परिणाम + ङि स्था + णिच् + लोट् + सिप् ।\nशून्य + अम् गणना + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "यावत् गणना + सुँ द्वि + भ्याम् न्यून + सुँ असँ + लट् + तिप् तावत् गणना + अम् एक + अम् च युज् + णिच् + क्त्वा गणना + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "परिणाम + अम् मुद्र् + णिच् + लोट् + सिप् ।", "LoopResultName", "सप्तन्")
+
+    @Test fun `the hypotenuse is computed from named sides`() = check(example("pythagorean_triplet"), "Hypotenuse", "पञ्च")
+
+    @Test fun `a pratyāhāra cannot name a stored value`() {
+        val source = "पञ्चन् + शस् अच् + ङि स्था + णिच् + लोट् + सिप् ।"
+        assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "StoreInAc") }
+    }
+
+    @Test fun `a piped absolutive clause with its own object takes no second copy`() = check(word +
+        "पद + ङसिँ वर्ण + शस् ग्रहँ + क्त्वा पङ्क्ति + ङि स्था + णिच् + लोट् + सिप् " +
+        "ततः पङ्क्ति + अम् प्रति + वृताँ + णिच् + क्त्वा विलोम + ङि स्था + णिच् + लोट् + सिप् ततः विलोम + अम् मुद्र् + णिच् + लोट् + सिप् ।",
+        "PipedOwnObject", "[अ, म्, आ, र्]")
+
+    private val runaway = "अनन्त + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\nअनन्त + टा डुकृञ् + उ + लोट् + सिप् ॥\n" +
+        "अनन्त + टा डुकृञ् + उ + लोट् + सिप् ।"
+
+    @Test fun `runaway recursion fails instead of crashing`() {
+        val last = PaniniVM().evalScript(runaway).last()
+        assertTrue(last is ExecutionResult.Failure && "host stack" in last.message, last.toString())
+        val compiled = kotlin.test.assertFailsWith<java.lang.reflect.InvocationTargetException> { compiledLast(runaway, "Runaway") }
+        assertTrue(compiled.targetException is CompiledPaniniExecutionException, compiled.targetException.toString())
+    }
+
+    @Test fun `a host may cap the call depth`() {
+        val vm = PaniniVM(executionLimits = dev.panini.execution.ExecutionLimits(maxCallDepth = 5))
+        val last = vm.evalScript(runaway).last()
+        assertTrue(last is ExecutionResult.Failure && "depth limit of 5" in last.message, last.toString())
+    }
+
+    @Test fun `a verb ending must match its root's pada`() {
+        // विदँ विचारणे (rudhādi) is ātmanepada, so सिप् is wrong and थास् is right.
+        assertTrue(PaniniVM().evalScript("त्रि + शस् द्वि + औट् च विद् + लोट् + सिप् ।").last() is ExecutionResult.Failure)
+        check("त्रि + शस् द्वि + औट् च विद् + लोट् + थास् ।", "VidAtmanepada", "सत्यम्")
+    }
+
+    @Test fun `a compiled effect needs the host's approval`() {
+        val source = "वार्ता + अम् प्रेष् + णिच् + लोट् + सिप् ।"
+        assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.NeedsApproval)
+        val refused = kotlin.test.assertFailsWith<java.lang.reflect.InvocationTargetException> { compiledLast(source, "SendUnapproved") }
+        assertTrue("needs approval for" in refused.targetException.message.orEmpty(), refused.targetException.toString())
+        val granted = PaniniRuntime.grantedEffects
+        try {
+            PaniniRuntime.grantedEffects = dev.panini.execution.ExecutionEffect.entries.toSet()
+            assertTrue("वार्ता" in compiledLast(source, "SendApproved"))
+        } finally {
+            PaniniRuntime.grantedEffects = granted
+        }
+    }
+
+    @Test fun `अम् names its pratyāhāra before a case ending`() {
+        check("अम् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "AmSounds", "अ आ इ ई उ ऊ ऋ ॠ ऌ ए ओ ऐ औ ह् य् व् र् ल् ञ् म् ङ् ण् न्")
+        val test = { member: String -> "यदि $member + सुँ अम् + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+            "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।" }
+        check(test("ऊ"), "AmLongU", "सत्यम्")
+        check(test("क्"), "AmKa", "असत्यम्")
+    }
+
+    private fun file(path: String) = File("examples/$path.pvm").readText(Charsets.UTF_8)
+
+    @Test fun `a kośa keeps values under word keys`() {
+        check(file("collections/kosha"), "Kosha", "पञ्चन्")
+        check(file("collections/kosha").replace("लता + ङि मूल्य", "राम + ङि मूल्य"), "KoshaRama", "दशन्")
+        // A key held in a name is looked up by its value.
+        check(file("collections/kosha") + "\nलता + अम् अन्वेष्य + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "मूल्यकोश + ङसिँ अन्वेष्य + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "KoshaNamedKey", "पञ्चन्")
+    }
+
+    @Test fun `a missing kośa key is an error`() {
+        val source = file("collections/kosha").replace("लता + ङि मूल्य", "लक्ष्मण + ङि मूल्य")
+        val last = PaniniVM().evalScript(source).last()
+        assertTrue(last is ExecutionResult.Failure && "no key लक्ष्मण" in last.message, last.toString())
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "KoshaMissing") }
+    }
+
+    @Test fun `कोश cannot name a stored value`() {
+        val source = "पञ्चन् + शस् कोश + ङि स्था + णिच् + लोट् + सिप् ।"
+        assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "StoreInKosha") }
+    }
+
+    @Test fun `आदि and अन्त compare a word's varṇas`() {
+        val printed = interpreted(file("linguistic/word_boundary")).filter { it.endsWith("सत्यम्") }
+        assertEquals(listOf("सत्यम्", "असत्यम्", "सत्यम्"), printed.chunked(2).map { it.last() })
+        assertEquals("सत्यम्", compiledLast(file("linguistic/word_boundary"), "WordBoundary"))
+        val condition = { part: String, whole: String, side: String ->
+            "यदि $part + सुँ $whole + ङस् $side + सुँ असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+                "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।" }
+        check(condition("सीता", "राम", "आदि"), "NotPrefix", "असत्यम्")
+        check(condition("रामायण", "राम", "आदि"), "LongerThanWhole", "असत्यम्")
+        check(condition("आ", "सीता", "अन्त"), "VowelSuffix", "सत्यम्")
+    }
 }

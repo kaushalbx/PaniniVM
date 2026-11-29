@@ -18,6 +18,8 @@ object NominalValueAnalysis {
     fun literalValue(pada: Pada): SanskritValue? {
         val nominal = (pada as? SubantaPada)?.pratipadika
         nominal?.let(::nominalTruthValue)?.let { return it }
+        // A pratyāhāra is a saṃjñā (1.1.71): its name always denotes its varṇas.
+        (nominal as? MulaPratipadika)?.takeIf { it.vikaras.isEmpty() }?.let { PratyaharaMembership.group(it.text) }?.let { return it }
         if ((nominal as? MulaPratipadika)?.lexicalOrdinalValue != null) return null
         PuranaPratyayaResolver.semanticValue(pada)?.let { return it }
         return numericFallback(pada)

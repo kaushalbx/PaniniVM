@@ -5,6 +5,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya6.pada1.SavarnaDirghaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.JhalamJashonteSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada3.MonusvarahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.TorliSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.JhayoHonyatarasyamSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.VaPadantasyaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.KhariCaSutra
@@ -14,6 +15,8 @@ import dev.panini.shiksha.AbhyantaraPrayatna
 import dev.panini.shiksha.Vyanjana
 
 /** Applies the implemented external-sandhi rules to two fully formed padas. */
+private val TU_VARGA = setOf(Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA, Vyanjana.NA)
+
 class SandhiEngine(
     private val engine: DerivationEngine = DerivationEngine(Ashtadhyayi.executableSutras)
 ) {
@@ -157,7 +160,8 @@ class SandhiEngine(
         if (JhayoHonyatarasyamSutra.matches(state)) {
             state = JhayoHonyatarasyamSutra.apply(state).state
         }
-        return state.terms.joinToString("") { it.surface }
+        // The joined varṇas are written as one word: उद् + आहरण is उदाहरण, not उद्आहरण.
+        return state.surface
     }
 
     /**
@@ -229,6 +233,15 @@ class SandhiEngine(
             leftState = JhalamJashonteSutra.apply(leftState).state
         }
         state = state.replaceTerm(leftState.terms.single().id, leftState.terms.single())
+        // 8.4.60 तोर्लि is as obligatory at the seam as 8.3.23: मूल्यकोशाद् लतायाम् is मूल्यकोशाल् लतायाम्.
+        // Only the seam is assimilated; a ta-varga before ल inside the left pada was settled when it was derived.
+        val seamVarnas = state.terms.flatMap { it.varnas }
+        val leftLength = leftState.terms.single().varnas.size
+        if (follower == Vyanjana.LA && TorliSutra.matches(state) &&
+            seamVarnas.take(leftLength).zipWithNext().none { (a, b) -> b == Vyanjana.LA && a in TU_VARGA } &&
+            leftState.terms.single().varnas.lastOrNull() in TU_VARGA) {
+            state = TorliSutra.apply(state).state
+        }
         if (MonusvarahSutra.matches(state)) state = MonusvarahSutra.apply(state).state
         return state.terms
             .map { it.surface }

@@ -50,6 +50,7 @@ internal object ExpressionBuilder {
         (literalValue as? SanskritValue.Satya)?.let { value ->
             return ExecutionExpression.Pada(text, value.samjnas, value = value)
         }
+        (literalValue as? SanskritValue.Gana)?.let { value -> return ExecutionExpression.Pada(text, value.samjnas, value = value) }
         val nominal = normalized.pratipadika as? MulaPratipadika
         if (collectionMemberFrame) {
             dev.panini.execution.CollectionMemberMorphology.ordinalExpression(pada)?.let { return it }

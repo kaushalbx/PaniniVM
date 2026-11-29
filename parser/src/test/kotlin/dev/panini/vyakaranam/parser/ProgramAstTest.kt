@@ -46,7 +46,7 @@ class ProgramAstTest {
     }
 
     @Test fun `bare nominal branch retains the written word span through implicit nominative lowering`() {
-        val source = "# परीक्षण\nयदि एक + अम् द्वि + औट् च विद् + लोट् + सिप् तर्हि लघु + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् ।"
+        val source = "# परीक्षण\nयदि एक + अम् द्वि + औट् च विद् + लोट् + थास् तर्हि लघु + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् ।"
         val document = PaniniParser().parseDocument(source)
         val clauses = document.items.filterIsInstance<dev.panini.vyakaranam.ast.Ukti>().single()
             .grammaticalVakyas().filterIsInstance<NamaVakya>()
@@ -348,7 +348,7 @@ class ProgramAstTest {
     fun `otherwise may contain a nested conditional`() {
         val ukti = parser.parse(
             "यदि एक + अम् एक + अम् च अस् + लोट् + सिप् तर्हि जय + अम् मुद्र् + लोट् + सिप् " +
-                "अन्यथा यदि एक + अम् द्वि + औट् च नि + विद् + लोट् + सिप् तर्हि लघु + अम् मुद्र् + लोट् + सिप् " +
+                "अन्यथा यदि एक + अम् द्वि + औट् च नि + विद् + लोट् + थास् तर्हि लघु + अम् मुद्र् + लोट् + सिप् " +
                 "अन्यथा गुरु + अम् मुद्र् + लोट् + सिप् ।",
         )
 
@@ -362,7 +362,7 @@ class ProgramAstTest {
     fun `conditional result may flow to one tatah target`() {
         val conditional = assertIs<Conditional>(
             parser.parse(
-                "यदि द्वि + औट् एक + अम् च विद् + लोट् + सिप् " +
+                "यदि द्वि + औट् एक + अम् च विद् + लोट् + थास् " +
                     "तर्हि लघु + अम् दा + लोट् + सिप् अन्यथा गुरु + अम् दा + लोट् + सिप् " +
                     "ततः मुद्र् + लोट् + सिप् ।",
             ).body,
@@ -406,7 +406,7 @@ class ProgramAstTest {
         val sequence = assertIs<Sequence>(
             parser.parse(
                 "त्रि + शस् द्वि + औट् च गण् + णिच् + लोट् + सिप् " +
-                    "ततः यदि फल + अम् द्वि + औट् च विद् + लोट् + सिप् " +
+                    "ततः यदि फल + अम् द्वि + औट् च विद् + लोट् + थास् " +
                     "तर्हि जय + अम् मुद्र् + लोट् + सिप् अन्यथा पराजय + अम् मुद्र् + लोट् + सिप् ।",
             ).body,
         )
@@ -420,7 +420,7 @@ class ProgramAstTest {
     fun `conditional consequent may contain an action pipeline ending in a nested conditional`() {
         val outer = assertIs<Conditional>(
             parser.parse(
-                "यदि एक + अम् द्वि + औट् च विद् + लोट् + सिप् " +
+                "यदि एक + अम् द्वि + औट् च विद् + लोट् + थास् " +
                     "तर्हि द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् " +
                     "ततः यदि फल + सुँ पञ्चन् + भिस् सम + सुँ असँ + लट् + तिप् " +
                     "तर्हि जय + अम् मुद्र् + लोट् + सिप् अन्यथा पराजय + अम् मुद्र् + लोट् + सिप् ।",
@@ -436,7 +436,7 @@ class ProgramAstTest {
     fun `conditional consequent may coordinate independent actions`() {
         val conditional = assertIs<Conditional>(
             parser.parse(
-                "यदि एक + अम् एक + अम् च विद् + लोट् + सिप् " +
+                "यदि एक + अम् एक + अम् च विद् + लोट् + थास् " +
                     "तर्हि सत्य + अम् प्राप्त + ङि स्था + णिच् + लोट् + सिप् " +
                     "अथ एक + अम् मुद्र् + णिच् + लोट् + सिप् " +
                     "अथ वि + स्था + लोट् + सिप् अन्यथा असत्य + सुँ असँ + लट् + तिप् ।",
@@ -802,7 +802,7 @@ class ProgramAstTest {
     fun `conditional arms may be bare nominal values`() {
         val conditional = assertIs<Conditional>(
             parser.parse(
-                "यदि द्वि + औट् एक + अम् च विद् + लोट् + सिप् " +
+                "यदि द्वि + औट् एक + अम् च विद् + लोट् + थास् " +
                     "तर्हि लघु + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् ततः मुद्र् + लोट् + सिप् ।",
             ).body,
         )

@@ -36,7 +36,7 @@ class PvmSentenceClassificationTest {
         )
         assertIs<PvmSentenceSemantics.StructuredConditional>(
             sentence(
-                "यदि परिणाम + मतुप् + ङस् प्रयत्न-सङ्ख्या + अम् द्वि + औट् च विद् + लोट् + सिप् " +
+                "यदि परिणाम + मतुप् + ङस् प्रयत्न-सङ्ख्या + अम् द्वि + औट् च विद् + लोट् + थास् " +
                     "तर्हि जय + अम् मुद्र् + लोट् + सिप् अन्यथा पराजय + अम् मुद्र् + लोट् + सिप् ।",
             ).semantics,
         )

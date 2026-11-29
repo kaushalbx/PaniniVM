@@ -7,7 +7,7 @@ class ReviewedScalarExamplesTest {
     @Test fun `subset sum examples print their independently stated algorithm results`() {
         for ((name, expected) in mapOf(
             "min_subset_sum_diff" to listOf("एकम्"),
-            "double_danda_problems" to listOf("एकम्", "त्रयोविंशतिः", "द्वे", "सप्तविंशतिः", "पञ्च"))) {
+            "double_danda_problems" to listOf("त्रयोविंशतिः", "त्रयोविंशतिः", "द्वे", "सप्तविंशतिः", "पञ्च"))) {
             val results = PaniniVM().evalScript(File("examples/algorithms/$name.pvm").readText())
             assertTrue(results.all { it is ExecutionResult.Success }, "$name: $results")
             val successes = results.filterIsInstance<ExecutionResult.Success>()

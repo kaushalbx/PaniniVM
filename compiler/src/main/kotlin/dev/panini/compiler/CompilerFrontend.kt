@@ -374,7 +374,9 @@ internal object CompilerFrontend {
         }
 
         private fun lowerFieldAccess(access: dev.panini.execution.TaddhitaAttributeAccess): List<CompilerInstruction> = buildList {
-            add(CompilerInstruction.Load(access.chain.first()))
+            // परिणामवतः … reads the loop record (§12.3), kept apart from a value named परिणाम.
+            val root = access.chain.first()
+            add(CompilerInstruction.Load(if (root == "परिणाम") CompilerIrLowering.LOOP_RECORD else root))
             access.chain.drop(1).dropLast(1).forEach { field ->
                 add(CompilerInstruction.LoadField(field))
                 add(CompilerInstruction.ResolveRecordReference)

@@ -53,7 +53,7 @@ class TatahResultPipelineTest {
     @Test
     fun `tatah joins the result of either conditional branch`() {
         val result = PaniniVM().eval(
-            "यदि द्वि + औट् एक + अम् च विद् + लोट् + सिप् " +
+            "यदि द्वि + औट् एक + अम् च विद् + लोट् + थास् " +
                 "तर्हि लघु + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् " +
                 "ततः मुद्र् + णिच् + लोट् + सिप् ।",
         )

@@ -25,6 +25,12 @@ object ListReplaceAction : DhatuAction("सूचीप्रतिस्था�
         val replacement = context.resolveCompleteValues(frame.replacement)?.singleOrNull()
             ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
                 "Indexed replacement requires exactly one replacement value.")
+        // A kośa keeps its keys in order; placing a value under a new key adds it at the end.
+        dev.panini.execution.Kosha.of(collection)?.let { kosha ->
+            val updated = dev.panini.execution.Kosha.place(kosha, index, replacement)
+            return ExecutionResult.Success(updated.toDisplayText(), operation.name,
+                listOf("Returned a kośa with the value of ${index.toDisplayText()} set."), updated)
+        }
         val result = try {
             replaceListMember(collection, index, replacement)
         } catch (error: PersistentListOperationException) {

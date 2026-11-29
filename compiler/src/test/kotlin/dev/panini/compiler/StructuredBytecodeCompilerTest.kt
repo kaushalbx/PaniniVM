@@ -266,7 +266,7 @@ class StructuredBytecodeCompilerTest {
             val outcome = PaniniVM().evalScript(loop).filterIsInstance<ExecutionResult.Success>().last().typedValue as SanskritValue.Rupa
             assertEquals(if (case.second == 5L) 2L else 0L,
                 (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
-            assertEquals(outcome, compileAndInspect(loop, "CompiledTruthFieldLoop$index").values.getValue("परिणाम"))
+            assertEquals(outcome, compileAndInspect(loop, "CompiledTruthFieldLoop$index").values.getValue(CompilerIrLowering.LOOP_RECORD))
             val invalid = source.replace("अवस्था + सुँ ${case.first} + सुँ", "अवस्था + सुँ द्वि + औ")
             assertTrue(PaniniVM().evalScript(invalid).last() is ExecutionResult.Failure)
             assertFailsWith<InvocationTargetException> {
@@ -290,7 +290,7 @@ class StructuredBytecodeCompilerTest {
             assertTrue(interpreted.none { it is ExecutionResult.Failure }, interpreted.toString())
             val outcome = interpreted.filterIsInstance<ExecutionResult.Success>().last().typedValue as SanskritValue.Rupa
             assertEquals(case.second, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
-            assertEquals(outcome, compileAndInspect(source, "CompiledFieldLoop$index").values.getValue("परिणाम"))
+            assertEquals(outcome, compileAndInspect(source, "CompiledFieldLoop$index").values.getValue(CompilerIrLowering.LOOP_RECORD))
         }
         val missing = program("नवन् + भिस्").replace("मान + मतुप्", "अन्य + मतुप्")
         assertTrue(PaniniVM().evalScript(missing).last() is ExecutionResult.Failure)
@@ -1427,7 +1427,7 @@ class StructuredBytecodeCompilerTest {
             val expectedIterations = if (qualifier.isEmpty()) 1L else 2L
             assertEquals(expectedIterations, completion.iterationCount)
             val compiled = compileAndInspect(source, "CompiledNamedLoop$index")
-            val outcome = compiled.values.getValue("परिणाम") as SanskritValue.Rupa
+            val outcome = compiled.values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
             assertEquals(expectedIterations, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
         }
     }
@@ -1460,7 +1460,7 @@ class StructuredBytecodeCompilerTest {
         assertTrue(results.none { it is ExecutionResult.Failure }, results.toString())
         val completion = results.filterIsInstance<ExecutionResult.Success>().last { it.operation == "pvm.while" }
         assertEquals(2L, completion.iterationCount)
-        val outcome = compileAndInspect(loop, "CompiledOrdinalLoop").values.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = compileAndInspect(loop, "CompiledOrdinalLoop").values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
         assertEquals(2L, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
     }
     @Test
@@ -1476,7 +1476,7 @@ class StructuredBytecodeCompilerTest {
             val completion = results.filterIsInstance<ExecutionResult.Success>().last { it.operation == "pvm.while" }
             assertEquals(1L, completion.iterationCount)
             val outcome = compileAndInspect(source, "CompiledReloadedHistory$index")
-                .values.getValue("परिणाम") as SanskritValue.Rupa
+                .values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
             assertEquals(1L, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
         }
     }
@@ -1635,7 +1635,7 @@ class StructuredBytecodeCompilerTest {
     @Test
     fun `bare numeric conditional values remain typed compiler constants`() {
         val source =
-            "यदि एक + अम् एक + अम् च विद् + लोट् + सिप् " +
+            "यदि एक + अम् एक + अम् च विद् + लोट् + थास् " +
                 "तर्हि द्वि + औ असँ + लट् + तस् अन्यथा त्रि + जस् असँ + लट् + झि ।"
 
         val compiled = compileAndInspect(source, "CompiledBareNumericConditional")
@@ -1773,7 +1773,7 @@ class StructuredBytecodeCompilerTest {
         assertEquals(interpreted, compiled.values.getValue("LastResult"))
         assertEquals(16L, (compiled.values.getValue("LastResult") as SanskritValue.Sankhya).value)
         assertEquals(3, compiled.runtimeCalls.count { it == "storeValue" })
-        assertEquals(2, compiled.runtimeCalls.count { it == "executeDirectValue" })
+        assertEquals(1, compiled.runtimeCalls.count { it == "executeDirectValue" })
         assertTrue("evaluate" !in compiled.runtimeCalls, compiled.runtimeCalls.toString())
     }
 
@@ -1839,7 +1839,7 @@ class StructuredBytecodeCompilerTest {
         val flattened = compiled.values.getValue("LastResult") as SanskritValue.Suchi
         assertEquals(listOf(1L, 2L, 3L, 4L), flattened.items.map { (it as SanskritValue.Sankhya).value })
         assertEquals(7, compiled.runtimeCalls.count { it == "storeValue" })
-        assertEquals(2, compiled.runtimeCalls.count { it == "executeDirectValue" })
+        assertEquals(0, compiled.runtimeCalls.count { it == "executeDirectValue" })
         assertTrue("evaluate" !in compiled.runtimeCalls, compiled.runtimeCalls.toString())
     }
 
@@ -1873,7 +1873,7 @@ class StructuredBytecodeCompilerTest {
             assertEquals(interpreted, compiled.values.getValue("LastResult"), case.name)
             val result = compiled.values.getValue("LastResult") as SanskritValue.Suchi
             assertEquals(case.expected, result.items.map { (it as SanskritValue.Sankhya).value }, case.name)
-            assertEquals(1, compiled.runtimeCalls.count { it == "executeDirectValue" }, case.name)
+            assertEquals(0, compiled.runtimeCalls.count { it == "executeDirectValue" }, case.name)
             assertTrue("evaluate" !in compiled.runtimeCalls, "$case: ${compiled.runtimeCalls}")
         }
     }
@@ -1889,7 +1889,7 @@ class StructuredBytecodeCompilerTest {
         assertEquals(interpreted, compiled.values.getValue("LastResult"))
         assertEquals(3L, (compiled.values.getValue("LastResult") as SanskritValue.Sankhya).value)
         assertEquals(listOf(1L, 2L, 3L), (compiled.values.getValue("सूची") as SanskritValue.Suchi).items.map { (it as SanskritValue.Sankhya).value })
-        assertEquals(1, compiled.runtimeCalls.count { it == "executeDirectValue" })
+        assertEquals(0, compiled.runtimeCalls.count { it == "executeDirectValue" })
         assertTrue("evaluate" !in compiled.runtimeCalls, compiled.runtimeCalls.toString())
     }
 
@@ -1936,7 +1936,7 @@ class StructuredBytecodeCompilerTest {
         val list = compiled.values.getValue("सूची") as SanskritValue.Suchi
         assertEquals(listOf(1L, 2L, 3L), list.items.map { (it as SanskritValue.Sankhya).value })
         assertEquals(3, compiled.runtimeCalls.count { it == "storeValue" })
-        assertEquals(1, compiled.runtimeCalls.count { it == "executeDirectValue" })
+        assertEquals(0, compiled.runtimeCalls.count { it == "executeDirectValue" })
         assertTrue("evaluate" !in compiled.runtimeCalls, compiled.runtimeCalls.toString())
     }
 
@@ -1956,7 +1956,7 @@ class StructuredBytecodeCompilerTest {
 
         assertEquals(interpreted, compiled.values.getValue("LastResult"))
         assertEquals(20L, (compiled.values.getValue("LastResult") as SanskritValue.Sankhya).value)
-        assertEquals(1, compiled.runtimeCalls.count { it == "executeDirectValue" })
+        assertEquals(0, compiled.runtimeCalls.count { it == "executeDirectValue" })
         assertTrue("evaluate" !in compiled.runtimeCalls, compiled.runtimeCalls.toString())
     }
 
@@ -1974,7 +1974,7 @@ class StructuredBytecodeCompilerTest {
 
         assertEquals(interpreted, compiled.values.getValue("LastResult"))
         assertEquals(20L, (compiled.values.getValue("LastResult") as SanskritValue.Sankhya).value)
-        assertEquals(2, compiled.runtimeCalls.count { it == "executeDirectValue" })
+        assertEquals(0, compiled.runtimeCalls.count { it == "executeDirectValue" })
         assertTrue("evaluate" !in compiled.runtimeCalls, compiled.runtimeCalls.toString())
     }
 
@@ -2104,7 +2104,7 @@ class StructuredBytecodeCompilerTest {
         assertEquals(7L, (values.getValue("अवस्था") as SanskritValue.Sankhya).value)
         assertEquals("सप्त", values.getValue("LastResult").toDisplayText())
         assertTrue("storeValue" in runtimeCalls, runtimeCalls.toString())
-        assertTrue("executeDirectValue" in runtimeCalls, runtimeCalls.toString())
+        assertTrue("executeDirectValue" !in runtimeCalls, runtimeCalls.toString())
         assertTrue("evaluate" !in runtimeCalls, runtimeCalls.toString())
         assertTrue(referencesState)
     }
@@ -2318,7 +2318,7 @@ class StructuredBytecodeCompilerTest {
         assertEquals(3L, (values.getValue("LastResult") as SanskritValue.Sankhya).value)
         assertEquals(2L, (values.getValue("अवस्था") as SanskritValue.Sankhya).value)
         assertTrue(executeCalls.count { it == "storeValue" } == 3, executeCalls.toString())
-        assertTrue(executeCalls.count { it == "executeDirectValue" } == 1, executeCalls.toString())
+        assertTrue(executeCalls.count { it == "executeDirectValue" } == 0, executeCalls.toString())
         assertTrue("evaluate" !in executeCalls, executeCalls.toString())
     }
 
@@ -2329,7 +2329,7 @@ class StructuredBytecodeCompilerTest {
             एक + अम् मुद्र् + लोट् + सिप् ॥
 
             द्वि + औट् अवस्था + ङे दा + लोट् + सिप् ।
-            त्रि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् शून्य + अम् अवस्था + ङे दा + लोट् + सिप् ततः परिणाम + ङे दा + लोट् + सिप् ।
+            त्रि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् शून्य + अम् अवस्था + ङे दा + लोट् + सिप् ततः परिणाम + ङे दा + लोट् + सिप् ।
         """.trimIndent()
         val bytes = BytecodeCompiler.compile(source, "CompiledDirectLoopTarget")
         val executeCalls = mutableListOf<String>()
@@ -2364,7 +2364,7 @@ class StructuredBytecodeCompilerTest {
             .loadFromBytes("CompiledDirectLoopTarget", bytes)
         @Suppress("UNCHECKED_CAST")
         val values = generated.getMethod("execute").invoke(null) as Map<String, SanskritValue>
-        val outcome = values.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
 
         assertEquals(outcome, values.getValue("LastResult"))
         assertEquals("विजय", outcome.fields.getValue("अवस्था").toDisplayText())
@@ -2383,7 +2383,7 @@ class StructuredBytecodeCompilerTest {
             एक + अम् मुद्र् + लोट् + सिप् ॥
 
             द्वि + औट् अवस्था + ङे दा + लोट् + सिप् ।
-            एक + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् एक + अम् अवस्था + ङे दा + लोट् + सिप् अन्यथा द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
+            एक + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् एक + अम् अवस्था + ङे दा + लोट् + सिप् अन्यथा द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue
@@ -2423,11 +2423,11 @@ class StructuredBytecodeCompilerTest {
 
         assertEquals(interpreted, values.getValue("LastResult"))
         assertEquals(1L, (values.getValue("अवस्था") as SanskritValue.Sankhya).value)
-        val outcome = values.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
         assertEquals("समाप्ति", outcome.fields.getValue("अवस्था").toDisplayText())
         assertEquals(1L, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
         assertTrue(executeCalls.count { it == "storeValue" } == 11, executeCalls.toString())
-        assertTrue(executeCalls.count { it == "executeDirectValue" } == 2, executeCalls.toString())
+        assertTrue(executeCalls.count { it == "executeDirectValue" } == 0, executeCalls.toString())
         assertTrue("executeDirectBoolean" !in executeCalls, executeCalls.toString())
         assertTrue("evaluateBoolean" !in executeCalls, executeCalls.toString())
         assertTrue("evaluate" !in executeCalls, executeCalls.toString())
@@ -2436,7 +2436,7 @@ class StructuredBytecodeCompilerTest {
     @Test
     fun `bounded loop reads a negated named truth state directly`() {
         val source = """
-            शून्य + अम् एक + अम् च विद् + लोट् + सिप् ।
+            शून्य + अम् एक + अम् च विद् + लोट् + थास् ।
             फल + अम् अवस्था + ङे दा + लोट् + सिप् ।
             त्रि + कृत्वसुच् यावत् अवस्था + सुँ न भू + लट् + तिप् तावत् एक + अम् मुद्र् + लोट् + सिप् ।
         """.trimIndent()
@@ -2461,7 +2461,7 @@ class StructuredBytecodeCompilerTest {
             एक + अम् मुद्र् + लोट् + सिप् ॥
 
             द्वि + औट् अवस्था + ङे दा + लोट् + सिप् ।
-            त्रि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् शून्य + अम् अवस्था + ङे दा + लोट् + सिप् ।
+            त्रि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् शून्य + अम् अवस्था + ङे दा + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue
@@ -2501,7 +2501,7 @@ class StructuredBytecodeCompilerTest {
 
         assertEquals(interpreted, values.getValue("LastResult"))
         assertEquals(0L, (values.getValue("अवस्था") as SanskritValue.Sankhya).value)
-        val outcome = values.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
         assertEquals("विजय", outcome.fields.getValue("अवस्था").toDisplayText())
         assertEquals(1L, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
         assertTrue(executeCalls.count { it == "storeValue" } == 10, executeCalls.toString())
@@ -2517,7 +2517,7 @@ class StructuredBytecodeCompilerTest {
             एक + अम् मुद्र् + लोट् + सिप् ॥
 
             द्वि + औट् अवस्था + ङे दा + लोट् + सिप् ।
-            यदि अवस्था + अम् एक + अम् च विद् + लोट् + सिप् तर्हि द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् अन्यथा शून्य + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।
+            यदि अवस्था + अम् एक + अम् च विद् + लोट् + थास् तर्हि द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् अन्यथा शून्य + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue
@@ -2626,7 +2626,7 @@ class StructuredBytecodeCompilerTest {
         assertEquals(3L, (values.getValue("अवस्था") as SanskritValue.Sankhya).value)
         assertEquals(5L, (values.getValue("LastResult") as SanskritValue.Sankhya).value)
         assertTrue("storeValue" in executeCalls, executeCalls.toString())
-        assertTrue(executeCalls.count { it == "executeDirectValue" } == 1, executeCalls.toString())
+        assertTrue(executeCalls.count { it == "executeDirectValue" } == 0, executeCalls.toString())
         assertTrue("evaluate" !in executeCalls, executeCalls.toString())
         assertTrue("evaluateAndStore" !in executeCalls, executeCalls.toString())
     }
@@ -2687,7 +2687,7 @@ class StructuredBytecodeCompilerTest {
             परिचय + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             एक + अम् मुद्र् + लोट् + सिप् ॥
 
-            यदि द्वि + औट् एक + अम् च विद् + लोट् + सिप् तर्हि द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् अन्यथा शून्य + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।
+            यदि द्वि + औट् एक + अम् च विद् + लोट् + थास् तर्हि द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् अन्यथा शून्य + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue
@@ -2827,7 +2827,7 @@ class StructuredBytecodeCompilerTest {
     fun `large grammatical loop bounds use explicit numeric value comparison`() {
         val source = """
             शून्य + अम् अवस्था + ङे दा + लोट् + सिप् ।
-            कोटि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् एक + अम् अवस्था + ङे दा + लोट् + सिप् ।
+            कोटि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् एक + अम् अवस्था + ङे दा + लोट् + सिप् ।
         """.trimIndent()
         val bytes = BytecodeCompiler.compile(source, "CompiledLargeLoopBound")
         val instructions = mutableListOf<Int>()
@@ -2868,7 +2868,7 @@ class StructuredBytecodeCompilerTest {
             .loadFromBytes("CompiledLargeLoopBound", bytes)
         @Suppress("UNCHECKED_CAST")
         val result = generated.getMethod("execute").invoke(null) as Map<String, SanskritValue>
-        val outcome = result.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = result.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
 
         assertTrue(ALOAD in instructions)
         assertTrue("lessThan" in valueCalls, valueCalls.toString())
@@ -2886,7 +2886,7 @@ class StructuredBytecodeCompilerTest {
 
             अन्तरचक्र + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             द्वि + औट् अन्तरावस्था + ङे दा + लोट् + सिप् ।
-            यावत् अन्तरावस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् हृ + ल्युट् + टा कृ + लोट् + सिप् ॥
+            यावत् अन्तरावस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् हृ + ल्युट् + टा कृ + लोट् + सिप् ॥
 
             बाह्यचक्र + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             अन्तरचक्र + टा कृ + लोट् + सिप् ।
@@ -2894,7 +2894,7 @@ class StructuredBytecodeCompilerTest {
 
             शून्य + अम् अन्तरावस्था + ङे दा + लोट् + सिप् ।
             द्वि + औट् बाह्यावस्था + ङे दा + लोट् + सिप् ।
-            यावत् बाह्यावस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् बाह्यचक्र + टा कृ + लोट् + सिप् ।
+            यावत् बाह्यावस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् बाह्यचक्र + टा कृ + लोट् + सिप् ।
             मुद्र् + णिच् + लोट् + सिप् बाह्यावस्था + अम् ।
         """.trimIndent()
         // Both counters are program state, set at top level, so the procedures that count them down share them.
@@ -2917,7 +2917,7 @@ class StructuredBytecodeCompilerTest {
             गण् + ल्युट् + टा कृ + लोट् + सिप् ॥
 
             गण् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            यदि अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तर्हि हृ + ल्युट् + टा कृ + लोट् + सिप् अन्यथा वि + स्था + लोट् + सिप् ॥
+            यदि अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तर्हि हृ + ल्युट् + टा कृ + लोट् + सिप् अन्यथा वि + स्था + लोट् + सिप् ॥
 
             त्रि + शस् अवस्था + ङे दा + लोट् + सिप् ।
             गण् + ल्युट् + टा कृ + लोट् + सिप् ।
@@ -2978,12 +2978,12 @@ class StructuredBytecodeCompilerTest {
 
         val exhausted = """
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            एक + अम् द्वि + औट् च विद् + लोट् + सिप् ॥
+            एक + अम् द्वि + औट् च विद् + लोट् + थास् ॥
             द्वि + कृत्वसुच् यावत् फल + सुँ न तावत् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()
         val victory = """
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            द्वि + औट् एक + अम् च विद् + लोट् + सिप् ॥
+            द्वि + औट् एक + अम् च विद् + लोट् + थास् ॥
             पञ्च + कृत्वसुच् यावत् फल + सुँ न तावत् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
@@ -3008,14 +3008,14 @@ class StructuredBytecodeCompilerTest {
             अवस्था + अम् एक + अम् च वि + युज् + णिच् + लोट् + सिप् ततः दा + लोट् + सिप् फल + अम् अवस्था + ङे ॥
 
             त्रि + शस् अवस्था + ङे दा + लोट् + सिप् ।
-            द्वि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् हृ + ल्युट् + टा कृ + लोट् + सिप् अन्यथा समाप्तम् + अम् मुद्र् + लोट् + सिप् ततः मुद्र् + लोट् + सिप् ।
+            द्वि + कृत्वसुच् यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् हृ + ल्युट् + टा कृ + लोट् + सिप् अन्यथा समाप्तम् + अम् मुद्र् + लोट् + सिप् ततः मुद्र् + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue
         val generated = BytecodeCompiler.compileAndLoad(source, "CompiledLoopOutcome")
         @Suppress("UNCHECKED_CAST")
         val values = generated.getMethod("execute").invoke(null) as Map<String, SanskritValue>
-        val outcome = values.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
 
         assertEquals(interpreted, values.getValue("LastResult"))
         assertEquals("समाप्ति", outcome.fields.getValue("अवस्था").toDisplayText())
@@ -3075,7 +3075,7 @@ class StructuredBytecodeCompilerTest {
     fun `compiled non-halting loop obeys an explicit host budget`() {
         val source = """
             एक + अम् अवस्था + ङे दा + लोट् + सिप् ।
-            यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + सिप् तावत् एक + अम् अवस्था + ङे दा + लोट् + सिप् ।
+            यावत् अवस्था + अम् शून्य + अम् च विद् + लोट् + थास् तावत् एक + अम् अवस्था + ङे दा + लोट् + सिप् ।
         """.trimIndent()
         val generated = BytecodeCompiler.compileAndLoad(source, "CompiledBudgetedLoop")
 
@@ -3196,7 +3196,7 @@ class StructuredBytecodeCompilerTest {
         assertTrue(IFEQ in jumps, "Conditional and loop exits must use JVM conditional branches.")
         assertTrue(GOTO in jumps, "The unbounded loop must contain a JVM backward branch.")
         assertEquals("त्रीणि", values.getValue("LastResult").toDisplayText())
-        val outcome = values.getValue("परिणाम") as SanskritValue.Rupa
+        val outcome = values.getValue(CompilerIrLowering.LOOP_RECORD) as SanskritValue.Rupa
         assertEquals("विजय", outcome.fields.getValue("अवस्था").toDisplayText())
         assertEquals(7L, (outcome.fields.getValue("प्रयत्न-सङ्ख्या") as SanskritValue.Sankhya).value)
     }

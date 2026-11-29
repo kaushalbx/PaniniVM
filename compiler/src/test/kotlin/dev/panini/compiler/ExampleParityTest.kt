@@ -1,0 +1,33 @@
+package dev.panini.compiler
+
+import dev.panini.execution.ExecutionResult
+import dev.panini.execution.PaniniVM
+import dev.panini.execution.SanskritValue
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Every example ends with the same result in the interpreter and the compiler. */
+class ExampleParityTest {
+    // Random draws and a stop marker (NaturalScriptStopTest) differ by design; an unapproved effect fails
+    // differently in each (NeedsApproval, a refused call), as SmallAlgorithmExamplesTest checks.
+    private val apart = setOf("dice_opposite_face", "lotto_guesser", "random_demo", "two_sum", "external_demo")
+
+    @Test fun `examples agree in both backends`() {
+        val files = File("examples").walkTopDown().filter { it.extension == "pvm" && it.nameWithoutExtension !in apart }.sorted().toList()
+        assertTrue(files.size > 80)
+        val differences = files.mapIndexedNotNull { index, file ->
+            val source = file.readText(Charsets.UTF_8)
+            val results = PaniniVM().evalScript(source)
+            val interpreted = (results.last() as? ExecutionResult.Success)?.value ?: results.last().toString()
+            @Suppress("UNCHECKED_CAST")
+            val compiled = runCatching {
+                (BytecodeCompiler.compileAndLoad(source, "ExampleParity$index").getMethod("execute").invoke(null)
+                    as Map<String, SanskritValue>).getValue("LastResult").toDisplayText()
+            }.getOrElse { "${(it.cause ?: it).message}" }
+            "${file.path}: $interpreted ≠ $compiled".takeIf { interpreted != compiled }
+        }
+        assertEquals(emptyList(), differences)
+    }
+}

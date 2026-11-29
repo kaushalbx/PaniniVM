@@ -18,10 +18,15 @@ import dev.panini.core.Karaka
  */
 data class ExecutionLimits(
     val maxConditionIterations: Long? = null,
+    // Recursion is unbounded in the language; a host may cap the depth of active procedure calls.
+    val maxCallDepth: Int? = null,
 ) {
     init {
         require(maxConditionIterations == null || maxConditionIterations > 0L) {
             "The condition-loop execution budget must be positive when specified."
+        }
+        require(maxCallDepth == null || maxCallDepth > 0) {
+            "The procedure call depth limit must be positive when specified."
         }
     }
 }

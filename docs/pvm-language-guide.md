@@ -52,7 +52,9 @@ sharpens editor diagnostics):
 Write the root or its upadeśa before verbal suffixes, never an inflected verb or
 a derived noun: `स्था + णिच् + लोट् + सिप्`, not `तिष्ठति + लोट् + सिप्` or
 `स्थानम् + लोट् + सिप्`. Write required upasargas, sanādi affixes and vikaraṇas
-explicitly; incompatible morphology is rejected, not replaced. Rendering limits
+explicitly; incompatible morphology is rejected, not replaced. Write an upasarga
+in its upadeśa, so `आङ्`, not `आ`: `उद् + आङ् + हृ + ल्युट्` renders उदाहरणम्,
+the ङ् dropping as an it (1.3.3, 1.3.9). Several upasargas may precede one root. Rendering limits
 are listed in [`sandhi-modeling-gaps.md`](sandhi-modeling-gaps.md).
 
 ### 2.2 Sentence terminators
@@ -219,7 +221,7 @@ An imperative uses `लोट् + सिप्`, with `णिच्` for causat
 त्रि + शस् द्वि + औट् च गुण + णिच् + लोट् + सिप् ।
 
 # Is three greater than two?
-त्रि + शस् द्वि + औट् च विद् + लोट् + सिप् ।
+त्रि + शस् द्वि + औट् च विद् + लोट् + थास् ।
 ```
 
 Bare `विद्` over coordinated numbers is greater-than and returns typed `सत्य`;
@@ -320,7 +322,9 @@ word can name a value. Cardinals and truth words always keep their literal value
 ```
 
 A stage that writes `फल` or any other object takes no second, implicit copy;
-this includes a display verb with its own object. Assignment after `ततः` places
+this includes a display verb with its own object, and an absolutive clause with
+its own object (`ततः पङ्क्तिं प्रतिवर्त्य विलोमे स्थापय`). An open coordination
+(`ततः द्वे च योजयित्वा …`) still takes the result. Assignment after `ततः` places
 the result directly:
 
 ```pvm
@@ -549,7 +553,7 @@ order and keeps the member type: `सूची + अम् प्रति + व
 सूची + अम् एधँ + टा सम् + यु + लोट् + सिप् ।
 
 # filter: keep members for which यु (evenness) is true
-सूची + अम् यु + टा वि + वृजीँ + लोट् + सिप् ।
+सूची + अम् यु + टा वि + वृजीँ + लोट् + थास् ।
 
 # partition: both sides
 सूची + अम् यु + टा प्रति + वि + भजँ + लोट् + सिप् ।
@@ -562,7 +566,7 @@ scalar, and report the position where the callback failed. The loop names
 `loop_element`, `loop_index` and `loop_result` do not leak.
 
 **Procedure callbacks.** The callback may be a declared procedure, named in the
-instrumental (`सूची + अम् लघु + टा वि + वृजीँ + लोट् + सिप्`). Each member is
+instrumental (`सूची + अम् लघु + टा वि + वृजीँ + लोट् + थास्`). Each member is
 its parameter, and each call follows §11.5: it reads its caller's values, such as
 a bound set before the action, and keeps what it assigns. A Dhātupāṭha operation
 of the same name is preferred.
@@ -685,6 +689,27 @@ name to keep it.
 An empty list fails. See
 [`persistent_updates.pvm`](../examples/collections/persistent_updates.pvm).
 
+#### 7.10.2 Kośas: values under word keys
+
+A kośa keeps values under word keys, in the order the keys were first placed. The
+bare noun `कोश` is an empty kośa, so it cannot name a stored value. A key stands
+where a position stands in a list, so the frames of §7.10 and §7.10.1 serve:
+
+```pvm
+# Place values: the kośa genitive, the key locative, the value accusative.
+कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + लोट् + सिप्
+    ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा मूल्यकोश + ङि स्था + णिच् + लोट् + सिप् ।
+
+# Take a value: the kośa ablative, the key locative.
+मूल्यकोश + ङसिँ लता + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
+```
+
+(`कोशस्य रामे दश स्थापय …`, `मूल्यकोशात् लतायां मूल्यं गृहाण`.) A key that names a
+stored value is looked up by that value; any other word is the key itself. Placing
+under an existing key replaces its value and returns a new kośa. A missing key is
+an error that lists the keys present. A record held as a value, such as a
+`वर्ग` class from grouping (§7.3), is read the same way; `मतुप्` records (§12.1) are not values. See [`kosha.pvm`](../examples/collections/kosha.pvm).
+
 ### 7.11 Taking out a member
 
 ```pvm
@@ -710,6 +735,63 @@ accusative result:
 
 (`सूच्यां लक्ष्यस्य स्थानमन्विच्छ`.) The result is the first one-based position,
 by typed equality. A missing item is an error.
+
+### 7.12.1 Varṇas of a word
+
+The word is the apādāna the varṇas are taken from (1.4.24 ध्रुवमपायेऽपादानम्),
+and `वर्ण` is the karman:
+
+```pvm
+सीता + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।
+```
+
+(`सीतायाः वर्णान् गृहाण`.) It returns a list of words, one per varṇa in order, with each consonant written
+alone: `[स्, ई, त्, आ]`. A named word gives the varṇas of its value. Count,
+reverse or compare the list with the list operations; anything but a word is an
+error. See [`palindrome.pvm`](../examples/algorithms/palindrome.pvm).
+
+`सम् + डुधाञ्` with one list joins its varṇas back into a word:
+
+```pvm
+पङ्क्ति + अम् सम् + डुधाञ् + लोट् + सिप् ।
+```
+
+(`पङ्क्तिं सन्धेहि`.) Saṃhitā is the varṇas' closest contiguity (1.4.109 परः
+सन्निकर्षः संहिता), so no sandhi acts between them: `[आ, त्, ई, स्]` is आतीस्.
+Every member must be one varṇa. With coordinated words (`रामम् अवतारं च
+सन्धेहि`), the same verb joins whole words with sandhi. See
+[`word_reverse.pvm`](../examples/algorithms/word_reverse.pvm).
+
+### 7.12.2 Pratyāhāras
+
+A pratyāhāra is a saṃjñā (1.1.71 आदिरन्त्येन सहेता), so its name denotes the
+varṇas it covers, not its own form (1.1.68 स्वं रूपं शब्दस्याशब्दसंज्ञा). Each short
+vowel brings its long savarṇa (1.1.69 अणुदित्सवर्णस्य चाप्रत्ययः): `अच्` is the group
+`अ आ इ ई उ ऊ ऋ ॠ ऌ ए ओ ऐ औ`. Any attested name works (`अच्`, `हल्`, `इक्`, `यण्`,
+`झल्`, …). `अम्` is read as the pratyāhāra when it is a stem (`अम् + ङि`) and as the accusative ending after `+`. It cannot name a stored value (`RESERVED_PRATYAHARA_NAME`). Test a varṇa with locative
+membership (§7.1):
+
+```pvm
+यदि सदस्य + सुँ अच् + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`यदि सदस्यः अचि अस्ति …`.) See
+[`vowel_count.pvm`](../examples/algorithms/vowel_count.pvm).
+
+### 7.12.3 Beginning and end of a word
+
+`आदि` (beginning) and `अन्त` (end) are copular predicates beside a genitive word,
+with the part as the nominative subject:
+
+```pvm
+यदि राम् + सुँ रामायण + ङस् आदि + सुँ असँ + लट् + तिप् तर्हि …
+यदि यण + सुँ रामायण + ङस् अन्त + सुँ असँ + लट् + तिप् तर्हि …
+```
+
+(`यदि राम् रामायणस्य आदिः अस्ति …`.) Both words are compared as varṇas (§7.12.1),
+so `राम्` begins रामायण but `राम` does not: रामायण continues with आ, not अ. Put the
+subject first; `आदि` or `अन्त` with no genitive, or beside `सम`/`न्यून`/`अधिक`, is
+an ordinary name. See [`word_boundary.pvm`](../examples/linguistic/word_boundary.pvm).
 
 ### 7.13 Each member with its neighbours
 
@@ -1164,6 +1246,10 @@ validator, interpreter and compiler.
 Recursion therefore keeps working values per level. Output and other effects are
 not undone, and the interpreter and compiler apply the same rule.
 
+Recursion has no depth bound in the language. A call chain that exhausts the host
+stack fails with `ACTION_FAILED` in both backends instead of crashing, and an
+embedder may cap the depth of active calls with `ExecutionLimits(maxCallDepth = n)`.
+
 `अन्तरङ्गा` makes a definition file-private:
 
 ```pvm
@@ -1310,6 +1396,8 @@ It also offers quick fixes:
 | A structured result is rejected | Declare the schema first (`…स्य क्षेत्राणि सन्ति`) and return exactly its fields. |
 | An ambiguous role | More than one complete assignment fits, or the analysis budget ran out. Choose an unambiguous ending or name. |
 | `RESERVED_NUMERAL_NAME` | A cardinal was used as a name; choose another (§7). |
+| `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga may change the pada (1.3.17 onward), so forms with one are not checked. |
+| `… needs approval for …` in a compiled program | The action's effects are not granted. A host that approves them widens `PaniniRuntime.grantedEffects`, as the interpreter's scope does. |
 | Output appears after an input prompt | Use the installed launcher; Gradle buffers stdin. |
 
 ### 16.1 Compatibility forms
@@ -1475,6 +1563,10 @@ sorting-specific action.
 | [`prime_check.pvm`](../examples/algorithms/prime_check.pvm) | Trial division: a procedure takes `लक्ष्य` modulo each `भाजक` below it and counts the zero remainders, so `सत्यम्` means prime. |
 | [`list_reverse.pvm`](../examples/algorithms/list_reverse.pvm) | Reverses with `प्रतिवर्तय`, then again by placing each member at `प्रथम + ङि` of an empty typed list. |
 | [`stack.pvm`](../examples/algorithms/stack.pvm) | Pushes with `नि + क्षिप्` and pops with `निस् + हृ`, reading the popped value and the rest from the result record (§7.10.1). |
+| [`palindrome.pvm`](../examples/algorithms/palindrome.pvm) | Takes each word's varṇas (§7.12.1), turns them back with `प्रतिवर्तय` and compares the two lists. |
+| [`word_reverse.pvm`](../examples/algorithms/word_reverse.pvm) | Takes each word's varṇas, turns them back and joins them with `सन्धेहि` (§7.12.1). |
+| [`vowel_count.pvm`](../examples/algorithms/vowel_count.pvm) | Keeps the varṇas in `अच्` (§7.12.2) with a procedure filter and counts them. |
+| [`gcd.pvm`](../examples/algorithms/gcd.pvm) | Euclid's algorithm: a `यावत्` loop replaces the pair by the divisor and the remainder. |
 | [`count_matching.pvm`](../examples/algorithms/count_matching.pvm) | Filters by evenness (§7.6), then counts the result (§7.8). |
 | [`two_sum.pvm`](../examples/algorithms/two_sum.pvm) | Adds every unordered pair through `तदुत्तर` (§7.13). On a match, `मुद्रयित्वा विरम` prints the addition's remembered operands and stops. |
 

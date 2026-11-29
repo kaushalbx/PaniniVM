@@ -18,6 +18,16 @@ object ListIndexAction : DhatuAction("सूचीस्थानम्", "स�
                 "Indexed retrieval requires a source collection, a locative position and a result object."
             )
         val list = context.resolveValues(naturalFrame.collection)
+        // A record is a kośa: the locative names the key whose value is taken, as a position does in a list.
+        dev.panini.execution.Kosha.of(list.singleOrNull())?.let { kosha ->
+            val key = context.resolveValues(naturalFrame.index).singleOrNull()
+                ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "A kośa lookup requires exactly one key.")
+            val value = try { dev.panini.execution.Kosha.lookup(kosha, key) } catch (error: dev.panini.execution.PersistentListOperationException) {
+                return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            }
+            return ExecutionResult.Success(value.toDisplayText(), operation.name,
+                listOf("Selected operation ${operation.name}.", "Took the value of ${key.toDisplayText()} from ${kosha.schema}."), value)
+        }
         val listItems = when (val whole = list.singleOrNull()) {
             is SanskritValue.Suchi -> whole.items
             is SanskritValue.Gana -> whole.elements

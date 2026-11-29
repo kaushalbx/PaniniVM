@@ -818,7 +818,7 @@ class CompilerIrTest {
                 CompilerInstruction.Store("प्रयत्न-सङ्ख्या"),
                 CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्न-सङ्ख्या")),
                 CompilerInstruction.Duplicate,
-                CompilerInstruction.Store("परिणाम"),
+                CompilerInstruction.Store(CompilerIrLowering.LOOP_RECORD),
                 CompilerInstruction.Store("LastResult"),
                 CompilerInstruction.Jump("test-while_target"),
                 CompilerInstruction.Label("test-while_target"),
@@ -850,7 +850,7 @@ class CompilerIrTest {
                 CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्न-सङ्ख्या")),
             ),
         )
-        assertTrue(instructions.contains(CompilerInstruction.Store("परिणाम")))
+        assertTrue(instructions.contains(CompilerInstruction.Store(CompilerIrLowering.LOOP_RECORD)))
         assertEquals(CompilerInstruction.Label("bounded_return_exit"), instructions.last())
         assertEquals(CompilerInstruction.Store("LastResult"), instructions[instructions.lastIndex - 1])
         CompilerIrVerifier.verify(instructions)
@@ -1053,10 +1053,10 @@ class CompilerIrTest {
     @Test
     fun `numeric condition lowers operands and comparison without a runtime call`() {
         val greater = requireNotNull(ResolvedLeafPlanner.planAny(
-            "द्वि + औट् एक + अम् च विद् + लोट् + सिप् ।",
+            "द्वि + औट् एक + अम् च विद् + लोट् + थास् ।",
         ))
         val less = requireNotNull(ResolvedLeafPlanner.planAny(
-            "एक + अम् द्वि + औट् च नि + विद् + लोट् + सिप् ।",
+            "एक + अम् द्वि + औट् च नि + विद् + लोट् + थास् ।",
         ))
 
         val greaterInstructions = CompilerIrLowering.lowerCondition(greater)
@@ -1095,7 +1095,7 @@ class CompilerIrTest {
     @Test
     fun `boolean and loop target behavior lowers to ordinary value IR`() {
         val condition = requireNotNull(ResolvedLeafPlanner.planAny(
-            "द्वि + औट् एक + अम् च विद् + लोट् + सिप् ।",
+            "द्वि + औट् एक + अम् च विद् + लोट् + थास् ।",
         ))
         val target = requireNotNull(ResolvedLeafPlanner.planAny(
             "चक्रफल + अम् मुद्र् + लोट् + सिप् ।",

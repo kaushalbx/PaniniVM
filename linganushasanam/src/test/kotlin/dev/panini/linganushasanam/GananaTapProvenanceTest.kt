@@ -27,6 +27,29 @@ class GananaTapProvenanceTest {
         }
     }
 
+    @Test fun `newly declared aap stems are feminine through rule 11`() {
+        for (stem in listOf("कथा", "विद्या", "भाषा", "सीता", "माला", "कन्या", "ज्या")) {
+            val entry = assertNotNull(PaninianPratipadikaLexicon.findPratipadika(stem), stem)
+            assertEquals("टाप्", entry.lingaPratyaya, stem)
+            assertEquals(setOf(Linga.STRI), entry.linga, stem)
+            assertEquals(setOf("11"), entry.lingaRuleIds, stem)
+            assertEquals(dev.panini.derivation.NominalStemFormation.AP, entry.stemFormation, stem)
+        }
+    }
+
+    @Test fun `unadi attestations give gender, with an attested aa feminine taking tap`() {
+        // 1.120 गन् गम्यद्योः derives गङ्ग; the cited feminine गङ्गा is गङ्ग + टाप् (4.1.4), so rule 11 decides.
+        val ganga = assertNotNull(PaninianPratipadikaLexicon.findPratipadika("गङ्गा"))
+        assertEquals(setOf(Linga.STRI), ganga.linga)
+        assertEquals("टाप्", ganga.lingaPratyaya)
+        assertEquals(dev.panini.derivation.NominalStemFormation.AP, ganga.stemFormation)
+        assertEquals(setOf("11"), ganga.lingaRuleIds - ganga.lingaRuleIds.filter { it.startsWith("उणादि") }.toSet())
+        // अद्ग is cited masculine by the same sūtra; no affix is inferred, the citation itself is the evidence.
+        val adga = assertNotNull(PaninianPratipadikaLexicon.findPratipadika("अद्ग"))
+        assertEquals(setOf(Linga.PUMS), adga.linga)
+        assertEquals(setOf("उणादि 1.120"), adga.lingaRuleIds)
+    }
+
     @Test fun `an undeclared aa final stem is not made feminine by its spelling`() {
         assertNull(LinganushasanamEngine().resolveOrNull(LingaRuleContext("गणना")))
     }

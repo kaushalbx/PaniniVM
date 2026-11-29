@@ -1,15 +1,11 @@
 # Suite of 5 Algorithm Examples demonstrating Single Danda (।) and Double Danda (॥)
 # Written in fully segmented Lyut (ल्युट्) nominalization form (dhātu + lyuṭ + vibhakti)
 
-# Example 1: Minimum Subset Sum Difference for S = {1, 6, 11, 5} -> Result = 1 (एकम्)
-एकम् एकादश च योजय ।
-फलं धरणे स्थापय ।
-षट् पञ्च च योजय ।
-फलं स्थाने स्थापय ।
-धरणं स्थानं च वियोजय ।
-वियोजनस्य फलं मुद्रय ॥
+# Example 1: Sum of a list {1, 6, 11, 5} -> 23 (त्रयोविंशतिः), read from its members
+एकं षट् एकादश पञ्च इति योज्यसूची नाम सङ्ख्यानां सूची अस्ति ।
+योज्यसूच्याः सङ्ख्याः योजयित्वा मुद्रय ॥
 
-# Example 2: Vector Dot Product for u=(2,3), v=(4,5) -> 2*4 + 3*5 = 23 (त्रयोविंशतिः)
+# Example 2: The expression 2*4 + 3*5 = 23 (त्रयोविंशतिः); vector_dot_product.pvm computes it from two lists
 द्वे चत्वारि च गुणय ।
 फलं धरणे स्थापय ।
 त्रीणि पञ्च च गुणय ।

@@ -1,0 +1,31 @@
+package dev.panini.execution
+
+import dev.panini.shiksha.toDevanagari
+import dev.panini.shiksha.toVarnas
+
+/** शब्दात् वर्णान् गृहाण and its converse, वर्णान् सन्धेहि. */
+object WordVarnas {
+    /** A word's varṇas in order, each written alone (र्, आ, म्, अ). */
+    fun of(value: SanskritValue): SanskritValue.Suchi {
+        val word = value as? SanskritValue.Shabda
+            ?: throw IllegalArgumentException("वर्णाः शब्दादेव गृह्यन्ते; '${value.toDisplayText()}' शब्दः न।")
+        return SanskritValue.Suchi(word.text.toVarnas().map { SanskritValue.Shabda(listOf(it).toDevanagari()) }, ListMemberType.TEXT)
+    }
+
+    /**
+     * 1.4.109 परः सन्निकर्षः संहिता: the varṇas in their closest contiguity are the word. They are already
+     * the word's sounds, so no sandhi rule acts between them: [र्, आ, म्, अ] is राम.
+     */
+    fun join(value: SanskritValue): SanskritValue.Shabda {
+        val members = (value as? SanskritValue.Suchi)?.items
+            ?: throw IllegalArgumentException("संहितायै वर्णानां सूची अपेक्षिता; '${value.toDisplayText()}' सूची न।")
+        require(members.isNotEmpty()) { "संहितायै न्यूनातिन्यूनम् एकः वर्णः अपेक्षितः।" }
+        val varnas = members.flatMap { member ->
+            val text = (member as? SanskritValue.Shabda)?.text
+            val sounds = text?.toVarnas()
+            require(sounds?.size == 1) { "सूच्याः प्रत्येकं सदस्यः एकः वर्णः भवेत्; '${member.toDisplayText()}' न।" }
+            sounds!!
+        }
+        return SanskritValue.Shabda(varnas.toDevanagari())
+    }
+}

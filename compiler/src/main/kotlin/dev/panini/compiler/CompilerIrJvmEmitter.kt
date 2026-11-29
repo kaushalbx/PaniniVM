@@ -34,7 +34,7 @@ internal class CompilerIrJvmEmitter(
         instructions.forEach { instruction ->
             when (instruction) {
                 is CompilerInstruction.Constant -> StructuredValueBytecodeEmitter.emit(mv, instruction.value)
-                is CompilerInstruction.Load -> emitLoad(instruction.name)
+                is CompilerInstruction.Load -> emitLoad(instruction.name, instruction.orWord)
                 is CompilerInstruction.Store -> emitStore(instruction.name)
                 is CompilerInstruction.RecordActionResult -> {
                     emitStore(instruction.dhatuUpadesha, "recordActionResult")
@@ -307,13 +307,13 @@ internal class CompilerIrJvmEmitter(
         }
     }
 
-    private fun emitLoad(name: String) {
+    private fun emitLoad(name: String, orWord: Boolean = false) {
         mv.visitVarInsn(ALOAD, 0)
         mv.visitLdcInsn(name)
         mv.visitMethodInsn(
             INVOKEVIRTUAL,
             RUNTIME,
-            "loadValue",
+            if (orWord) "loadValueOrWord" else "loadValue",
             "(Ljava/lang/String;)Ldev/panini/execution/SanskritValue;",
             false,
         )
@@ -419,6 +419,8 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.SUM_NUMBER_MEMBERS -> "listNumberMemberSum"
             CollectionOperator.LENGTH -> "listLength"
             CollectionOperator.REVERSE -> "listReverse"
+            CollectionOperator.VARNAS -> "wordVarnas"
+            CollectionOperator.SAMHITA -> "varnaSamhita"
             CollectionOperator.CONCAT -> "listConcat"
             CollectionOperator.INDEX -> "listIndex"
             CollectionOperator.INDEX_OF -> "listIndexOf"
@@ -455,6 +457,8 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.SUM,
             CollectionOperator.SUM_NUMBER_MEMBERS,
             CollectionOperator.REVERSE,
+            CollectionOperator.VARNAS,
+            CollectionOperator.SAMHITA,
             CollectionOperator.POP,
             CollectionOperator.POP_PAIR,
             CollectionOperator.FLATTEN,

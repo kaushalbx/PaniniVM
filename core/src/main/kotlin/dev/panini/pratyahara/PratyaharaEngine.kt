@@ -3,6 +3,7 @@ package dev.panini.pratyahara
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Varnamala
 import dev.panini.shiksha.Svara
+import dev.panini.shiksha.toDevanagari
 
 class PratyaharaEngine(
     sutras: List<MaheshvaraSutra> = MaheshvaraSutras.all,
@@ -40,6 +41,11 @@ class PratyaharaEngine(
         val sound = pratyahara.start
         (if (sound is Svara) listOf(sound) else listOf(sound, Svara.A)) + pratyahara.end.varna
     }.distinct()
+
+    /** The attested pratyāhāra whose 1.1.71 name is [name] (अच्, हल्, इक्), if any. */
+    fun named(name: String): Pratyahara? = Pratyahara.ATTESTED.firstOrNull { pratyahara ->
+        derive(pratyahara).isNotEmpty() && names(listOf(pratyahara)).single().toDevanagari() == name
+    }
 
     fun contains(pratyahara: Pratyahara, char: Char): Boolean {
         val normalizedChar = Varnamala.normalize(char)

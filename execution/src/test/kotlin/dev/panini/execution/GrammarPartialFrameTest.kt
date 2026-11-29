@@ -11,7 +11,7 @@ import kotlin.test.*
 class GrammarPartialFrameTest {
     @Test fun `explicit non executable root has a lexical grammar identity without an invented operation`() {
         for ((root, identity) in listOf("रमुँ" to "01.0989", "रमँ" to "01.0953")) {
-            val source = "$root + लोट् + सिप् ।"
+            val source = "$root + लोट् + थास् ।"
             val ukti = PaniniParser().parse(source)
             val grammar = assertNotNull(VyakaranamExecutionAdapter.analyzeGrammar(ukti))
             val dhatu = assertNotNull(grammar.frames.single().kriya?.dhatu)

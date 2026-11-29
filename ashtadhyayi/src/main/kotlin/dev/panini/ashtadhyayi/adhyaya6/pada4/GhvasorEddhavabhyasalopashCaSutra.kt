@@ -36,7 +36,9 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
         val ending = context.terms.lastOrNull { it.kind != TermKind.DHATU }
         val dhiEnvironment = ending?.varnas == dhi ||
             context.allEffectiveTerms.any { it.upadesha == "सिप्" && it.varnas.isEmpty() }
-        return dhatu.upadesha == "डुदाञ्" && dhatu.varnas !in completedForms && dhiEnvironment
+        // हौ: the root stands directly before हि; a णिच् or vikaraṇa between them (धापय) is not this site.
+        val beforeEnding = context.terms.getOrNull(context.terms.indexOf(ending) - 1)
+        return beforeEnding === dhatu && dhatu.upadesha in juhotyadiGhu && !completed(dhatu.varnas) && dhiEnvironment
     }
 
     override fun apply(context: DerivationState): DerivationChange {
@@ -45,7 +47,7 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
         val endingSurvives = ending?.varnas == dhi
         var state = context.substituteTermVarnas(
             dhatu.id,
-            if (endingSurvives) listOf(Vyanjana.DA, Svara.E) else listOf(Vyanjana.DA, Svara.E, Vyanjana.HA, Svara.I),
+            if (endingSurvives) listOf(dhatu.varnas.first(), Svara.E) else listOf(dhatu.varnas.first(), Svara.E, Vyanjana.HA, Svara.I),
             Svara.AA,
             listOf(Svara.E),
             sutra,
@@ -60,12 +62,14 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
             )
         }
         if (state.terms.any { it.id == "abhyasa" }) state = state.removeTerm("abhyasa", sutra = sutra)
-        return DerivationChange(state, "6.4.119 forms देहि from the ghu root दा before धि.")
+        return DerivationChange(state, "6.4.119 forms देहि, धेहि from the ghu roots दा, धा before धि.")
     }
 
     private val dhi = listOf(Vyanjana.DHA, Svara.I)
-    private val completedForms = setOf(
-        listOf(Vyanjana.DA, Svara.E),
-        listOf(Vyanjana.DA, Svara.E, Vyanjana.HA, Svara.I),
-    )
+    /** 1.1.20 दाधा घ्वदाप्: the ghu roots of the juhotyādi class, where श्लु leaves the root directly before हि. */
+    private val juhotyadiGhu = setOf("डुदाञ्", "डुधाञ्")
+
+    /** दे, धे or देहि, धेहि: the ए already stands, with or without the ending. */
+    private fun completed(varnas: List<dev.panini.shiksha.Varna>) = varnas.size >= 2 && varnas[1] == Svara.E &&
+        (varnas.size == 2 || varnas.drop(2) == listOf(Vyanjana.HA, Svara.I))
 }

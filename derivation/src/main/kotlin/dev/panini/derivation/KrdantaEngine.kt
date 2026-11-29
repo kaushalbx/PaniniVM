@@ -59,11 +59,14 @@ class KrdantaEngine(
         if (samjna == null) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_KRT_AFFIX)
         if (!hasDhatu) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_DHATU)
 
+        // The upasarga next to the root goes through the derivation (ṇatva 8.4.14, 6.1.91 act there);
+        // each outer one then joins the result as a prefix: उद् + आहरण → उदाहरण.
+        val inner = upasargas.lastOrNull()
         val result = derive(
             KrdantaDerivationRequest(
                 dhatu = dhatu,
                 samjna = samjna,
-                upasarga = upasargas.joinToString("").ifBlank { null },
+                upasarga = inner,
                 sanadiPratyayas = sanadiPratyayas,
             ),
         )
@@ -76,7 +79,9 @@ class KrdantaEngine(
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INCOMPLETE_DERIVATION)
         }
         return KrdantaSourceStem.Productive(
-            surface = joinedPrefixes(upasargas, result.final, findDhatu(dhatu)),
+            surface = upasargas.dropLast(1).foldRight(joinedPrefixes(listOfNotNull(inner), result.final, findDhatu(dhatu))) {
+                outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
+            },
             supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.LYUT),
             derivation = result,
         )
@@ -94,6 +99,10 @@ class KrdantaEngine(
         if (rest.isEmpty()) return final.surface
         return SandhiEngine().joinPrefix(prefix.surface, rest, dhatu)
     }
+
+    /** आङ्'s ङ् is an it (1.3.3 हलन्त्यम्, 1.3.9 तस्य लोपः); the term keeps आङ् as its upadeśa, as 6.1.95 reads it. */
+    private fun upasargaSurface(upadesha: String): String =
+        if (dev.panini.core.Upasarga.fromUpadesha(upadesha) == dev.panini.core.Upasarga.ANG) "आ" else upadesha
 
     private fun sourceAffixSamjna(pratyaya: String): Samjna? = when (KrtAffix.fromUpadesha(pratyaya)) {
         KrtAffix.KTA -> Samjna.KTA
@@ -178,7 +187,7 @@ class KrdantaEngine(
         val terms = mutableListOf<DerivationTerm>()
         val samjnas = mutableSetOf<SamjnaAssignment>()
         request.upasarga?.takeIf(String::isNotBlank)?.let { value ->
-            val term = DerivationTerm("upasarga_1", value, TermKind.PRATIPADIKA, upadesha = value)
+            val term = DerivationTerm("upasarga_1", upasargaSurface(value), TermKind.PRATIPADIKA, upadesha = value)
             terms += term
             samjnas += SamjnaAssignment(term.id, Samjna.UPASARGA)
         }

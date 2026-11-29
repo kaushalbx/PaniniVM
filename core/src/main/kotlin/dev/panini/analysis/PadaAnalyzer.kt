@@ -225,6 +225,8 @@ class PadaAnalyzer(
             !validatePadaCompatibility ||
                 pada.priorAction != null ||
                 passive ||
+                // Upasargas can fix the pada of a root (1.3.17 नेर्विशः onward); those niyamas are not modelled here.
+                pada.upasargas.isNotEmpty() ||
                 pada.dhatu.sanadiPratyayas.isNotEmpty() ||
                 dhatu?.pada == null ||
                 dhatu.pada == PadaType.UBHAYAPADA ||

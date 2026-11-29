@@ -194,7 +194,8 @@ internal object CompilerProgramVerifier {
 internal sealed interface CompilerInstruction {
     data class Constant(val value: SanskritValue) : CompilerInstruction
 
-    data class Load(val name: String) : CompilerInstruction
+    /** [orWord]: a name with no stored value is the word itself (a kośa key), as in the interpreter. */
+    data class Load(val name: String, val orWord: Boolean = false) : CompilerInstruction
 
     data class Store(val name: String) : CompilerInstruction
 
@@ -421,6 +422,10 @@ internal enum class CollectionOperator {
     SUM_NUMBER_MEMBERS,
     LENGTH,
     REVERSE,
+    /** शब्दात् वर्णान् गृहाण: a word to the list of its varṇas. */
+    VARNAS,
+    /** वर्णान् सन्धेहि: a list of varṇas to the word they form (1.4.109). */
+    SAMHITA,
     CONCAT,
     INDEX,
     INDEX_OF,
@@ -589,7 +594,7 @@ internal object CompilerIrLowering {
         CompilerInstruction.Store("प्रयत्न-सङ्ख्या"),
         CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्न-सङ्ख्या")),
         CompilerInstruction.Duplicate,
-        CompilerInstruction.Store("परिणाम"),
+        CompilerInstruction.Store(LOOP_RECORD),
         CompilerInstruction.Store("LastResult"),
     )
 
@@ -676,13 +681,16 @@ internal object CompilerIrLowering {
         }.also(CompilerIrVerifier::verify)
     }
 
+    /** The loop's परिणाम record lives apart from values, as the interpreter keeps it in its record store, so a value named परिणाम is never overwritten. */
+    const val LOOP_RECORD: String = "__pvm_loop_record"
+
     fun lowerLoopTarget(plan: ExecutionPlan): List<CompilerInstruction> = buildList {
-        add(CompilerInstruction.Load("परिणाम"))
+        add(CompilerInstruction.Load(LOOP_RECORD))
         add(CompilerInstruction.LoadField("अवस्था"))
         add(CompilerInstruction.Store("चक्रफल"))
         add(lowerLeaf(plan))
         add(CompilerInstruction.Pop)
-        add(CompilerInstruction.Load("परिणाम"))
+        add(CompilerInstruction.Load(LOOP_RECORD))
         add(CompilerInstruction.Store("LastResult"))
     }.also(CompilerIrVerifier::verify)
 
@@ -825,6 +833,19 @@ internal object CompilerIrLowering {
                     add(CompilerInstruction.Arithmetic(arithmetic))
                 }
             }
+            operation == "वर्णसंहिता" -> {
+                val list = plan.resolved.context.bindings[Karaka.KARMAN]?.let(::lowerSingleCollectionValue) ?: return null
+                list + CompilerInstruction.Collection(CollectionOperator.SAMHITA)
+            }
+            operation == "वर्णविभागः" -> {
+                // सदस्याद् वर्णान्: a self-form word names a bound value when one exists, as the interpreter resolves it.
+                val source = plan.resolved.context.bindings[Karaka.APADANA] ?: return null
+                val word = (source as? ExecutionExpression.Pada)?.takeIf { pada ->
+                    Samjna.REFERENCE !in pada.samjnas && (pada.value == null || (pada.value as? SanskritValue.Shabda)?.text == pada.prakriti)
+                }?.let { pada -> listOf(CompilerInstruction.ResolveArgument(pada.prakriti, SanskritValue.Shabda(pada.prakriti))) }
+                    ?: lowerOperand(source) ?: return null
+                word + CompilerInstruction.Collection(CollectionOperator.VARNAS)
+            }
             naturalOperation is NaturalOperation.CollectionCardinality -> {
                 val list = lowerSingleCollectionValue(naturalOperation.collection) ?: return null
                 list + CompilerInstruction.Collection(CollectionOperator.LENGTH)
@@ -846,8 +867,7 @@ internal object CompilerIrLowering {
                 val naturalFrame = naturalOperation as? NaturalOperation.IndexedRetrieval ?: return null
                 val list = lowerSingleCollectionValue(naturalFrame.collection)
                     ?: return null
-                val index = lowerNumericOperand(naturalFrame.index, allowOrdinal = true)
-                    ?: return null
+                val index = lowerPositionOrKey(naturalFrame.index) ?: return null
                 list + index + CompilerInstruction.Collection(CollectionOperator.INDEX)
             }
             collection == CollectionOperator.INDEX_OF -> {
@@ -889,7 +909,7 @@ internal object CompilerIrLowering {
             collection == CollectionOperator.REPLACE -> {
                 val frame = naturalOperation as? NaturalOperation.IndexedReplacement ?: return null
                 val list = lowerSingleCollectionValue(frame.collection) ?: return null
-                val index = lowerNumericOperand(frame.index, allowOrdinal = true) ?: return null
+                val index = lowerPositionOrKey(frame.index) ?: return null
                 val replacement = lowerOperand(frame.replacement) ?: return null
                 list + index + replacement + CompilerInstruction.Collection(CollectionOperator.REPLACE)
             }
@@ -1037,6 +1057,13 @@ internal object CompilerIrLowering {
     }
 
     /** A collection position is numeric: unresolved/self-form padas are state references, not text literals. */
+    // A position, or a kośa key: a plain word with no stored value is the key itself, as in the interpreter.
+    private fun lowerPositionOrKey(expression: ExecutionExpression): List<CompilerInstruction>? =
+        if (expression is ExecutionExpression.Pada && Samjna.REFERENCE !in expression.samjnas &&
+            (expression.value == null || expression.value is SanskritValue.Shabda))
+            listOf(CompilerInstruction.Load(expression.prakriti, orWord = true))
+        else lowerNumericOperand(expression, allowOrdinal = true)
+
     private fun lowerNumericOperand(expression: ExecutionExpression, allowOrdinal: Boolean = false): List<CompilerInstruction>? = when (expression) {
         is ExecutionExpression.Pada -> if (Samjna.REFERENCE in expression.samjnas) {
             listOf(CompilerInstruction.LoadLastResult)
@@ -1080,8 +1107,17 @@ internal object CompilerIrLowering {
     }
 
     private fun lowerAssignmentOperand(expression: ExecutionExpression): List<CompilerInstruction>? = when (expression) {
-        is ExecutionExpression.Reference -> lowerOperand(expression)
-        is ExecutionExpression.Pada -> expression.takeIf { it.value == null }?.let(::lowerOperand)
+        is ExecutionExpression.Reference -> if (expression.name == "LastResult" || expression.name.startsWith("__")) lowerOperand(expression)
+            else listOf(CompilerInstruction.Load(expression.name, orWord = true))
+        is ExecutionExpression.Pada -> when (expression.value) {
+            // An unstored word is stored as itself, as in the interpreter.
+            null -> if (Samjna.REFERENCE in expression.samjnas) lowerOperand(expression)
+                else listOf(CompilerInstruction.Load(expression.prakriti, orWord = true))
+            // An intrinsic literal (a number, a truth value, a pratyāhāra's varṇas) is stored as it is.
+            is SanskritValue.Sankhya, is SanskritValue.Satya, is SanskritValue.Gana ->
+                expression.takeUnless { Samjna.REFERENCE in it.samjnas }?.let(::lowerOperand)
+            else -> null
+        }
         is ExecutionExpression.Coordination -> buildList {
             expression.members.forEach { member ->
                 addAll(lowerAssignmentOperand(member) ?: return null)
@@ -1366,6 +1402,8 @@ internal object CompilerIrVerifier {
                     CollectionOperator.SUM,
                     CollectionOperator.SUM_NUMBER_MEMBERS,
                     CollectionOperator.REVERSE,
+                    CollectionOperator.VARNAS,
+                    CollectionOperator.SAMHITA,
                     CollectionOperator.POP,
                     CollectionOperator.POP_PAIR,
                     CollectionOperator.FLATTEN,
@@ -1383,7 +1421,7 @@ internal object CompilerIrVerifier {
                         "IR collection operation requires $expected but found $actual at instruction $index: $instruction"
                     }
                 }
-                requireKind(0, ValueKind.LIST)
+                if (instruction.operator == CollectionOperator.VARNAS) requireKind(0, ValueKind.TEXT) else requireKind(0, ValueKind.LIST)
                 when (instruction.operator) {
                     CollectionOperator.CONCAT -> requireKind(1, ValueKind.LIST)
                     CollectionOperator.INDEX -> require(operands[1] in setOf(
@@ -1408,8 +1446,11 @@ internal object CompilerIrVerifier {
                     CollectionOperator.CONTAINS -> ValueKind.BOOLEAN
                     // Member type is determined by the collection's runtime
                     // payload, not an opaque scalar type or an integer guess.
-                    CollectionOperator.INDEX, CollectionOperator.POP -> ValueKind.UNKNOWN
+                    // A superlative chooses one member, so it is typed like an indexed read.
+                    CollectionOperator.INDEX, CollectionOperator.POP,
+                    CollectionOperator.LEAST, CollectionOperator.GREATEST -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
+                    CollectionOperator.SAMHITA -> ValueKind.TEXT
                     else -> ValueKind.LIST
                 }
             }

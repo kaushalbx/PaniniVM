@@ -504,6 +504,8 @@ pratipadikaVikara
 
 mulaPratipadika
     : IDENTIFIER
+    | AC | AT | AN | UK   // pratyāhāra names, homophonous with kṛt affixes (1.1.71)
+    | SUP_AM              // अम् (अ … म्), homophonous with the accusative ending
     | EKAIKA
     | NAAMA
     | PRAKRIYA_NOUN

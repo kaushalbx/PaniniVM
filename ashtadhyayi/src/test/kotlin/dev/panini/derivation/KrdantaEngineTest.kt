@@ -309,4 +309,17 @@ class KrdantaEngineTest {
         assertEquals("रच", engine.derive(KrdantaDerivationRequest("रच", Samjna.GHAN, sanadiPratyayas = listOf("णिच्"))).final.surface)
         assertEquals("पाक", engine.derive(KrdantaDerivationRequest("पच्", Samjna.GHAN)).final.surface)
     }
+
+    @Test
+    fun `the inner upasarga derives with the root and each outer one joins as a prefix`() {
+        fun stem(dhatu: String, affix: String, vararg prefixes: String) =
+            engine.deriveSourceStem(dhatu, affix, upasargas = prefixes.toList()).surface
+        // आङ्'s ङ् is an it (1.3.3, 1.3.9).
+        assertEquals("आहरण", stem("हृ", "ल्युट्", "आङ्"))
+        assertEquals("उदाहरण", stem("हृ", "ल्युट्", "उद्", "आङ्"))
+        assertEquals("समागमन", stem("गम्", "ल्युट्", "सम्", "आङ्"))
+        assertEquals("प्रत्युदाहृत्य", stem("हृ", "ल्यप्", "प्रति", "उद्", "आङ्"))
+        // ṇatva (8.4.14) still sees the inner upasarga.
+        assertEquals("प्रणयन", stem("नी", "ल्युट्", "प्र"))
+    }
 }

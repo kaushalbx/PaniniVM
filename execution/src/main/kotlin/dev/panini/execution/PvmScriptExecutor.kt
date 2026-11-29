@@ -995,6 +995,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         retainResult: Boolean = true,
     ): List<ExecutionResult> {
         vm.executionMetrics.recordPrakriyaCall()
+        vm.executionLimits.maxCallDepth?.let { limit ->
+            if (callDepth >= limit) return listOf(callDepthFailure("Procedure calls exceeded the host depth limit of $limit."))
+        }
         // A procedure without parameters is a named part of its caller: what it sets stays with the caller.
         // An invalid signature is reported by the executor itself.
         val ownsCall = runCatching { invocation.kriya.signature.parameters.isNotEmpty() }.getOrDefault(true)
@@ -1007,6 +1010,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         val program = programNames[context.sessionKey]
             ?: (vm.sessionNames(context.sessionKey) + context.scope.environment.values.keys)
         if (ownsCall) programNames[callKey] = program
+        callDepth++
         val results = try {
             prakriyaExecutor.execute(
             PrakriyaExecutor.Request(
@@ -1031,7 +1035,10 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 },
             ),
             )
+        } catch (overflow: StackOverflowError) {
+            listOf(callDepthFailure("Procedure calls exhausted the host stack at depth $callDepth."))
         } finally {
+            callDepth--
             if (ownsCall) {
                 vm.returnFromCall(callKey, context.sessionKey, program)
                 vm.discardSession(callKey)
@@ -1095,6 +1102,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
     }
     private val callCounter = java.util.concurrent.atomic.AtomicLong()
+    /** Active procedure calls; recursion has no language-level bound, only the host's. */
+    private var callDepth = 0
+    private fun callDepthFailure(message: String) = ExecutionResult.Failure(ExecutionError.ACTION_FAILED, message)
     private val programNames = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     private fun executeStructuredPipeline(

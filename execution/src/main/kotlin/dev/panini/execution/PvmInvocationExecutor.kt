@@ -32,7 +32,8 @@ internal class PvmInvocationExecutor(private val vm: PaniniVM) {
             }
         }
         val injectedKarman = request.injectedKarman.takeUnless {
-            explicitResult || PriorResultInjection.hasExplicitDisplayObject(request.node)
+            explicitResult || PriorResultInjection.hasExplicitDisplayObject(request.node) ||
+                PriorResultInjection.priorClauseWritesObject(request.node)
         }
         val text = request.node.vakya.sourceText.trim().trimEnd('।', '॥').trim() + " ।"
         val parsedUkti = Ukti(sourceText = text, body = request.node)

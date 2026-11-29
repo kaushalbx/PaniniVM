@@ -1,0 +1,5 @@
+# Prefix and suffix tests by varṇas: the subject is the beginning (आदि) or end (अन्त) of the genitive word.
+यदि रां रामायणस्य आदिः अस्ति तर्हि सत्यं मुद्रय अन्यथा असत्यं मुद्रय ।
+# राम ends in अ, but रामायण continues with आ, so राम is not its beginning.
+यदि रामः रामायणस्य आदिः अस्ति तर्हि सत्यं मुद्रय अन्यथा असत्यं मुद्रय ।
+यदि यणः रामायणस्य अन्तः अस्ति तर्हि सत्यं मुद्रय अन्यथा असत्यं मुद्रय ।

@@ -30,7 +30,7 @@ class ProcedureCallbackTest {
     @Test fun `filter keeps the members a procedure accepts`() {
         assertEquals("[एक, द्वि]", shown(lessThan + list +
             "त्रि + शस् सीमा + ङि स्था + णिच् + लोट् + सिप् ।\n" +
-            "दत्त + अम् लघु + टा वि + वृजीँ + लोट् + सिप् ।"))
+            "दत्त + अम् लघु + टा वि + वृजीँ + लोट् + थास् ।"))
     }
 
     @Test fun `map transforms each member by a procedure`() {
@@ -46,7 +46,7 @@ class ProcedureCallbackTest {
             "सदस्य + अम् अन्तिम + ङि स्था + णिच् + लोट् + सिप् ।\n" +
             "फल + सुँ सत्य + सुँ असँ + लट् + तिप् ॥\n"
         assertEquals("शून्य", shown(assigning + list + "शून्य + अम् अन्तिम + ङि स्था + णिच् + लोट् + सिप् ।\n" +
-            "दत्त + अम् अङ्कन + टा वि + वृजीँ + लोट् + सिप् ।\nअन्तिम + अम् मुद्र् + णिच् + लोट् + सिप् ।"))
+            "दत्त + अम् अङ्कन + टा वि + वृजीँ + लोट् + थास् ।\nअन्तिम + अम् मुद्र् + णिच् + लोट् + सिप् ।"))
     }
 
     @Test fun `reading a record field is a ग्रहण that a later ग्रहणस्य फलम् refers to`() {

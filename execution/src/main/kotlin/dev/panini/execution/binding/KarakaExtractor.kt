@@ -60,6 +60,13 @@ internal object KarakaExtractor {
         val nominalBindings = mutableMapOf<dev.panini.execution.NominalOperandRole, ExecutionExpression>()
         var parsedCopularPredicate: dev.panini.execution.CopularPredicate? = null
         val subantas = padas.filterIsInstance<SubantaPada>()
+        // आदि or अन्त is a predicate only beside a genitive word and no comparison: elsewhere it is a name.
+        fun boundaryPredicate(pada: SubantaPada): Boolean =
+            ctx.dhatu.canonicalDhatuIdentity() == CanonicalDhatuIdentity.AS && pada.sup.text == "सुँ" &&
+            (pada.pratipadika as? MulaPratipadika)?.lexicalIdentity in setOf(MulaPratipadikaIdentity.ADI, MulaPratipadikaIdentity.ANTA) &&
+                subantas.any { it !== pada && it.sup.supports(Vibhakti.SASTHI) } &&
+                subantas.none { (it.pratipadika as? MulaPratipadika)?.lexicalIdentity in
+                    setOf(MulaPratipadikaIdentity.SAMA, MulaPratipadikaIdentity.NYUNA, MulaPratipadikaIdentity.ADHIKA) }
         val isCopularClause = padas.filterIsInstance<TingantaPada>().any {
             it.canonicalDhatuIdentity() == CanonicalDhatuIdentity.AS
         }
@@ -253,7 +260,7 @@ internal object KarakaExtractor {
                             MulaPratipadikaIdentity.SAMA,
                             MulaPratipadikaIdentity.NYUNA,
                             MulaPratipadikaIdentity.ADHIKA,
-                        )
+                        ) || boundaryPredicate(pada)
                     if (copularPredicate) {
                         val nominal = pada.pratipadika as MulaPratipadika
                         dev.panini.execution.requirePada(nominal.vikaras.all { it.isRecognizedStriAffix }, pada, dev.panini.execution.PadaConstraintCode.DERIVED_COMPARISON_PREDICATE) {

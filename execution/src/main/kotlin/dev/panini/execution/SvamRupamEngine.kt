@@ -38,14 +38,15 @@ object SvamRupamEngine {
     fun isSelfReferentialLiteral(term: String): Boolean = !isTechnicalSamjna(term)
 
     private fun evaluateIdentity(identity: String): SanskritValue =
-        if (isTechnicalSamjna(identity)) {
+        // A pratyāhāra is a saṃjñā (1.1.71) and denotes its varṇas, not its own form.
+        PratyaharaMembership.group(identity) ?: if (isTechnicalSamjna(identity)) {
             SanskritValue.of(identity)
         } else {
             // Sūtra 1.1.68: Formal self-referential identity (स्वं रूपम्)
             SanskritValue.Shabda(identity, setOf(Samjna.SHABDA))
         }
 
-    private fun isTechnicalSamjna(identity: String): Boolean =
+    private fun isTechnicalSamjna(identity: String): Boolean = PratyaharaMembership.sounds(identity) != null ||
         StandardPratipadikaLexicon.findPratipadika(identity)
             ?.categories
             ?.contains(NominalCategory.TECHNICAL_SAMJNA) == true

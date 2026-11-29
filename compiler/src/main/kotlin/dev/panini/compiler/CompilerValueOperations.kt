@@ -284,6 +284,16 @@ internal object CompilerValueOperations {
     fun listReverse(value: SanskritValue): SanskritValue = typedList(collectionItems(value).reversed(), value)
 
     @JvmStatic
+    fun varnaSamhita(value: SanskritValue): SanskritValue = try { dev.panini.execution.WordVarnas.join(value) } catch (error: IllegalArgumentException) {
+        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+    }
+
+    @JvmStatic
+    fun wordVarnas(value: SanskritValue): SanskritValue = try { dev.panini.execution.WordVarnas.of(value) } catch (error: IllegalArgumentException) {
+        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+    }
+
+    @JvmStatic
     fun listFlatten(value: SanskritValue): SanskritValue = typedList(
         collectionItems(value).flatMap { item ->
             if (item is SanskritValue.Suchi) item.items else listOf(item)
@@ -302,6 +312,7 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun listIndex(list: SanskritValue, index: SanskritValue): SanskritValue {
+        dev.panini.execution.Kosha.of(list)?.let { kosha -> return persistentListOperation { dev.panini.execution.Kosha.lookup(kosha, index) } }
         val items = collectionItems(list)
         val numericIndex = when (index) {
             is SanskritValue.Sankhya -> index.value
@@ -357,7 +368,10 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun listReplace(list: SanskritValue, index: SanskritValue, replacement: SanskritValue): SanskritValue =
-        persistentListOperation { dev.panini.execution.replaceListMember(list, index, replacement) }
+        persistentListOperation {
+            dev.panini.execution.Kosha.of(list)?.let { dev.panini.execution.Kosha.place(it, index, replacement) }
+                ?: dev.panini.execution.replaceListMember(list, index, replacement)
+        }
 
     @JvmStatic
     fun listExchange(list: SanskritValue, first: SanskritValue, second: SanskritValue): SanskritValue =

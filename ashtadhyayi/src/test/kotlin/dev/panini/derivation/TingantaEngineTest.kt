@@ -122,6 +122,14 @@ class TingantaEngineTest {
     }
 
     @Test
+    fun `dha madhyama singular imperative derives dhehi`() {
+        val result = TingantaEngine().derive(TingantaDerivationRequest(dhatu = "डुधाञ्", vacana = Vacana.EKAVACANA,
+            purusha = Purusha.MADHYAMA, lakara = Lakara.LOT, pada = PadaType.PARASMAIPADA))
+        assertEquals("धेहि", result.final.surface)
+        assertTrue(result.applications.any { it.sutra == "6.4.119" })
+    }
+
+    @Test
     fun `da madhyama singular imperative derives dehi`() {
         val result = TingantaEngine().derive(
             TingantaDerivationRequest(

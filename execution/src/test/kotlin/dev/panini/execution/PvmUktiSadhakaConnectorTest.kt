@@ -116,6 +116,17 @@ class PvmUktiSadhakaConnectorTest {
     }
 
     @Test
+    fun `declared aap stems decline as feminine and undeclared aa stems are not given a masculine paradigm`() {
+        val renderer = PvmUktiSadhaka()
+        for ((stem, locative) in listOf("सीता" to "सीतायाम्", "कथा" to "कथायाम्", "विद्या" to "विद्यायाम्",
+            "भाषा" to "भाषायाम्", "माला" to "मालायाम्", "कन्या" to "कन्यायाम्", "त्रिज्या" to "त्रिज्यायाम्", "गङ्गा" to "गङ्गायाम्")) {
+            assertEquals("$locative ।", renderer.sadhayaLine("$stem + ङि ।"))
+        }
+        // No lexical entry and no Liṅgānuśāsana rule: the written form stays, never a masculine paradigm.
+        assertEquals("टका+ङि ।", renderer.sadhayaLine("टका + ङि ।"))
+    }
+
+    @Test
     fun `aa final noun instrumental uses nominal derivation`() {
         val renderer = PvmUktiSadhaka()
         assertEquals("सङ्ख्यया ।", renderer.sadhayaLine("सङ्ख्या + टा ।"))
@@ -450,7 +461,7 @@ class PvmUktiSadhakaConnectorTest {
     @Test
     fun `conditional result pipeline does not show a danda before tatah`() {
         val rendered = sadhaka.sadhayaLine(
-            "यदि द्वि + औट् एक + अम् च विद् + लोट् + सिप् " +
+            "यदि द्वि + औट् एक + अम् च विद् + लोट् + थास् " +
                 "तर्हि लघु + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् ततः मुद्र् + लोट् + सिप् ।",
         )
 

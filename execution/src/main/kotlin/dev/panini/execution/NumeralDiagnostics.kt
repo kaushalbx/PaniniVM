@@ -39,6 +39,19 @@ internal object NumeralDiagnostics {
         offendingText = pada.sourceText,
     ))
 
+    const val RESERVED_PRATYAHARA_NAME: String = "RESERVED_PRATYAHARA_NAME"
+
+    /** A pratyāhāra (अच्, हल्) written as the name a value is placed under. */
+    fun reservedPratyahara(pada: Pada): PvmSemanticException = PvmSemanticException(ExecutionDiagnostic(
+        code = RESERVED_PRATYAHARA_NAME,
+        message = if (pada.sourceText.startsWith(Kosha.NAME + " ")) "'${pada.sourceText}' रिक्तः कोशः अस्ति, नाम न भवितुम् अर्हति। " +
+            "(The noun कोश denotes an empty kośa, so it cannot name a value; choose another name.)" else
+            "'${pada.sourceText}' प्रत्याहारः अस्ति, नाम न भवितुम् अर्हति। " +
+            "(This word is a pratyāhāra and denotes its varṇas, so it cannot name a value; choose another name.)",
+        span = spanOf(pada),
+        offendingText = pada.sourceText,
+    ))
+
     /** A one-word compound number (एकादशन्), which PVM writes segmented. */
     fun segmentedNumeral(stem: String, segmented: String): PvmSemanticException =
         PvmSemanticException(ExecutionDiagnostic(

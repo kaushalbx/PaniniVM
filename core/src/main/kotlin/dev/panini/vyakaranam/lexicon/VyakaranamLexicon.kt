@@ -116,6 +116,18 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
         // Gender is assigned by Liṅgānuśāsana (11 ऊङाबन्तश्च; 18 also names लता), not stored.
         put("लता", PratipadikaEntry("लता", emptySet(), lingaPratyaya = "टाप्",
             stemFormation = NominalStemFormation.AP))
+        // कथा: curādi √कथ + णिच्, अङ् by 3.3.104 (चिन्तिपूजिकथिकुम्बिचर्चश्च); विद्या: √विद् + क्यप् by
+        // 3.3.99 (संज्ञायां समजनिषदनिपतमनविदषुञ्शीङ्भृञिणः); भाषा: √भाष + अ by 3.3.103 (गुरोश्च हलः).
+        // Each then takes टाप् by 4.1.4 (अजाद्यतष्टाप्).
+        // सीता (Amarakośa 2.9.14 सीता लाङ्गलपद्धतिः), माला (माल्यं मालास्रजौ) and कन्या (कन्या कुमारी) are
+        // attested feminine ā-stems whose आप् declension (सीतायाः, by 7.3.113 याडापः) is attested; their
+        // formation is lexical, not derived here. All six get their gender from Liṅgānuśāsana 11.
+        // ज्या "bowstring, sine" (Amarakośa 2.8.86 मौर्वी ज्या शिञ्जिनी गुणः) is likewise a lexical feminine ā-stem;
+        // as the final member it gives त्रिज्या its gender (2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः).
+        for (stem in listOf("कथा", "विद्या", "भाषा", "सीता", "माला", "कन्या", "ज्या")) {
+            put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्",
+                stemFormation = NominalStemFormation.AP))
+        }
         // Independently selected prātipadika identities from the exact
         // Liṅgānuśāsana 109–117 and 158 enumerations. Gender
         // is intentionally absent here and is supplied only by the registered

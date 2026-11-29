@@ -84,7 +84,7 @@ class NaturalListGroupByTest {
         )
         assertEquals(
             listOf(2L, 4L),
-            values("सूची + अम् यु + टा वि + वृजीँ + लोट् + सिप् ।"),
+            values("सूची + अम् यु + टा वि + वृजीँ + लोट् + थास् ।"),
         )
     }
 }

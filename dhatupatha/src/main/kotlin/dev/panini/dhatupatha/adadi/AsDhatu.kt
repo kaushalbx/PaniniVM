@@ -47,6 +47,13 @@ class AsDhatu : Dhatu(
             triggeredBy(allowedLakaras = setOf(Lakara.LAT))
             returns(Samjna.SATYA)
         },
+        dev.panini.actions.linguistic.WordBoundaryAction.op {
+            predicates(dev.panini.execution.CopularPredicate.BEGINS, dev.panini.execution.CopularPredicate.ENDS)
+            requires(Karaka.KARTR, maximum = 1)     // the part that begins or ends the word
+            requires(Karaka.SAMBANDHA, maximum = 1) // the word whose beginning or end it is
+            triggeredBy(allowedLakaras = setOf(Lakara.LAT))
+            returns(Samjna.SATYA)
+        },
         ListContainsAction.op {
             requires(Karaka.KARTR, maximum = 1) // the entity whose presence is asserted
             requires(Karaka.ADHIKARANA, maximum = 1,

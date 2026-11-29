@@ -536,6 +536,8 @@ enum class MulaPratipadikaIdentity {
     ANTIMA,
     APAVADA,
     ADHIKA,
+    /** आदि, the beginning of a word: a copular predicate (§7.12.3). */
+    ADI,
     ASATYA,
     GUPTA,
     KSHETRA,
@@ -573,6 +575,7 @@ enum class MulaPratipadikaIdentity {
             "अन्तिम" -> ANTIMA
             "अपवाद" -> APAVADA
             "अधिक" -> ADHIKA
+            "आदि" -> ADI
             "असत्य" -> ASATYA
             "गुप्त" -> GUPTA
             "क्षेत्र" -> KSHETRA

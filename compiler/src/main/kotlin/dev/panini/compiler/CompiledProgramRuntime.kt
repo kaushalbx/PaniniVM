@@ -270,9 +270,10 @@ class CompiledProgramRuntime private constructor(
         is ExecutionExpression.Coordination -> copy(
             members = members.map { it.resolveCompiledReferences() },
         )
+        // A name with no stored value is the word itself, as the interpreter's binder reads it.
         is ExecutionExpression.Reference -> runtimeValue(name)?.let { resolved ->
             ExecutionExpression.Pada(name, resolved.samjnas, resolved)
-        } ?: this
+        } ?: if (name.startsWith("__") || name == "LastResult") this else ExecutionExpression.Pada(name, emptySet(), null)
         is ExecutionExpression.TypedOperand -> referenceName?.let(::runtimeValue)?.let { copy(value = it) } ?: this
         is ExecutionExpression.Superlative -> copy(group = group.resolveCompiledReferences())
     }
@@ -454,9 +455,13 @@ class CompiledProgramRuntime private constructor(
         return copy(value)
     }
 
+    // The bare noun कोश is an empty kośa wherever the lowering loads it as a name.
     fun loadValue(name: String): SanskritValue = runtimeValue(name)
+        ?: dev.panini.execution.Kosha.EMPTY.takeIf { name == dev.panini.execution.Kosha.NAME }
         ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
             "No compiled value is bound to '$name'.")
+
+    fun loadValueOrWord(name: String): SanskritValue = runtimeValue(name) ?: SanskritValue.Shabda(name)
 
     fun storeValue(name: String, value: SanskritValue) {
         if (name != "LastResult") {

@@ -195,7 +195,7 @@ object VyakaranamExecutionAdapter {
                             dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(text)
                         override fun findDhatu(text: String): Dhatu? = dhatu
                     },
-                    validatePadaCompatibility = false,
+                    validatePadaCompatibility = true,
                     allowUnresolvedDhatu = true,
                     sankhyaValueResolver = SankhyaPadaValueResolver(dev.panini.execution.NominalValueAnalysis::fallbackValue),
                 ),
@@ -499,7 +499,13 @@ object VyakaranamExecutionAdapter {
                 "Unknown verbal action/dhātu: ${unresolved.tinganta.sourceText}",
             ))
         }
-        var utteranceAnalysis = analyze(executableUkti)
+        // A verb ending that contradicts its root's pada (धातोः पदविरोधः) is a grammatical error, not a crash.
+        var utteranceAnalysis = try {
+            analyze(executableUkti)
+        } catch (error: IllegalArgumentException) {
+            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid verbal form.",
+                error.languageDiagnostic("Invalid verbal form.", input.text)))
+        }
         utteranceAnalysis.blockingDiagnostics.firstOrNull()?.let { diagnostic ->
             return AnalyzedExecutionBinding(
                 ExecutionBindingResult.Invalid(diagnostic.message),
@@ -639,6 +645,10 @@ object VyakaranamExecutionAdapter {
         if (nominals.any { pada -> dev.panini.core.SupAffix.candidates(pada.sup.text).any { it.vibhakti == Vibhakti.SASTHI } }) return
         nominals.firstOrNull { it.allIn(Vibhakti.SAPTAMI) && NumeralPadaBinder.extractNumeralValue(it) != null }
             ?.let { throw dev.panini.execution.NumeralDiagnostics.reservedNumeral(it) }
+        // A pratyāhāra name always denotes its varṇas (1.1.71), so it cannot name a value either.
+        nominals.firstOrNull { pada -> pada.allIn(Vibhakti.SAPTAMI) && (pada as? dev.panini.vyakaranam.ast.SubantaPada)?.pratipadika
+            ?.let { it as? dev.panini.vyakaranam.ast.MulaPratipadika }?.let { dev.panini.execution.PratyaharaMembership.sounds(it.text) != null || it.text == dev.panini.execution.Kosha.NAME } == true }
+            ?.let { throw dev.panini.execution.NumeralDiagnostics.reservedPratyahara(it) }
     }
 
     private fun buildExecutionControl(root: ProgramNode): ExecutionNode {

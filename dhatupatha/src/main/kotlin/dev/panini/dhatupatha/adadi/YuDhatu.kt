@@ -81,5 +81,5 @@ open class VrjDhatu : Dhatu(
             returns(Samjna.GANA)
         },
     ),
-    surfaceAliases = setOf("वर्जित", "विवर्जित", "वृङ्क्ते", "शोधनम्", "वर्जनम्"),
+    surfaceAliases = setOf("वर्जित", "विवर्जित", "वृक्ते", "शोधनम्", "वर्जनम्"),
 )

@@ -109,7 +109,9 @@ class PvmUktiSadhaka(
         for (seam in 1 until stem.length - 1) {
             if (!isConsonant(stem[seam]) || stem[seam - 1] == '्') continue
             val finalMember = stem.substring(seam)
-            val entry = dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(finalMember)
+            // The member must be a declared stem; its gender may come from the Liṅgānuśāsana (ज्या by rule 11).
+            if (dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(finalMember) == null) continue
+            val entry = pratipadikaLexicon.findPratipadika(finalMember)
                 ?.takeIf { it.linga.isNotEmpty() } ?: continue
             return entry.copy(text = stem, upadesha = stem, lingaRuleIds = entry.lingaRuleIds + "2.4.26")
         }
@@ -531,6 +533,10 @@ class PvmUktiSadhaka(
      * A range whose bounds include a named value: a named lower bound declines in the ablative like any
      * noun (उत्तरारम्भात्), and a named upper bound forms the पर्यन्त compound with its stem (मध्यपर्यन्तम्).
      */
+    /** An ā-final stem with no lexical gender (gaṇa membership alone gives none): its आप् formation is unknown. */
+    private fun undeclaredAaStem(stem: String): Boolean =
+        stem.endsWith("ा") && lexicalEntry(stem)?.linga.isNullOrEmpty()
+
     private fun sadhayaNamedRange(range: ParyantaRangePada, namedLower: String?, namedUpper: String?): String {
         fun lingaOf(stem: String): Linga = lexicalEntry(stem)?.linga?.singleOrNull()
             ?: lingaEngine.resolve(LingaRuleContext(stem)).linga
@@ -760,7 +766,11 @@ class PvmUktiSadhaka(
             kridanta?.krtPratyaya == "ल्युट्" -> lingaEngine.resolve(LingaRuleContext(baseText, pratyaya = "ल्युट्",
                 semanticClasses = setOf(LingaSemanticClass.BHAVA), applicableSutraNumbers = setOf("119"))).linga
             // The lexicon resolves through the Liṅgānuśāsana; the engine's own default is masculine.
-            else -> lexicalLinga ?: lingaEngine.resolve(LingaRuleContext(lexicalSurface)).linga
+            else -> lexicalLinga ?: lingaEngine.resolveOrNull(LingaRuleContext(lexicalSurface))?.linga
+                // No sūtra and no lexical gender: an ā-final stem is almost always आबन्त (feminine), but आप् is
+                // known only from declared morphology, so a masculine paradigm here would be a guess. Leave it as written.
+                ?: if (undeclaredAaStem(lexicalSurface)) return subanta.sourceText
+                else lingaEngine.resolve(LingaRuleContext(lexicalSurface)).linga
         }
         return try {
             if (sankhya?.semanticValue != null) {

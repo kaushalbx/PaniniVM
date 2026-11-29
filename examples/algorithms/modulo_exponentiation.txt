@@ -1,10 +1,16 @@
-# Modular Arithmetic Algorithm: Compute (5 * 6) mod 7 = 30 mod 7 = 2
-
-# Multiply 5 and 6 (5 * 6 = 30)
-पञ्च षट् च गुणय ।
-
-# Compute remainder of multiplication mod 7 (30 mod 7 = 2)
-गुणनस्य फलं सप्त च शेषय ।
-
-# Print result of remainder (शिष् + घञ् + ङस् फल + अम् -> शेषस्य फलम् -> renders 2 = द्वे)
-शेषस्य फलं मुद्रय ।
+# Modular exponentiation by squaring: (3 ^ 5) mod 7. While the exponent is above zero,
+# multiply the result by the base when the exponent is odd, square the base, and halve
+# the exponent, reducing by the modulus each time. 3 ^ 5 = 243, and 243 mod 7 = 5.
+त्रीणि आधारे स्थापय ।
+पञ्च घाते स्थापय ।
+सप्त मापके स्थापय ।
+एकं परिणामे स्थापय ।
+घातचरणः नाम प्रक्रिया अस्ति ।
+घातं द्वे च शेषयित्वा अवशेषे स्थापय ।
+यदि अवशेषः एकेन समः अस्ति तर्हि परिणामम् आधारं च गुणयित्वा गुणफले स्थापय ।
+तदा गुणफलं मापकं च शेषयित्वा परिणामे स्थापय ।
+आधारम् आधारं च गुणयित्वा वर्गफले स्थापय ।
+वर्गफलं मापकं च शेषयित्वा आधारे स्थापय ।
+घातं द्वे च विभाज्य घाते स्थापय ॥
+यावद् घातः शून्याद् अधिकः अस्ति तावद् घातचरणेन कुरु ।
+परिणामं मुद्रय ।
