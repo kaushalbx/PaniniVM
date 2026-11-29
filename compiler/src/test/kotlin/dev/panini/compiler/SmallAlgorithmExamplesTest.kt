@@ -166,6 +166,19 @@ class SmallAlgorithmExamplesTest {
         check("त्रि + शस् द्वि + औट् च विद् + लोट् + थास् ।", "VidAtmanepada", "सत्यम्")
     }
 
+    @Test fun `an upasarga fixes the pada of some roots`() {
+        // 1.3.83 व्याङ्परिभ्यो रमः: रमुँ is ātmanepada, but after वि it takes parasmaipada (विरम), never विरमस्व.
+        val twoSum = java.io.File("examples/algorithms/two_sum.pvm").readText()
+        val loop = { ending: String -> twoSum.replace("वि + रमुँ + लोट् + सिप्", "वि + रमुँ + लोट् + $ending") }
+        val wrong = PaniniVM().evalScript(loop("थास्")).last()
+        assertTrue(wrong is ExecutionResult.Failure && "1.3.83" in wrong.message, wrong.toString())
+        val compiled = runCatching { compiledLast(loop("थास्"), "VirameAtmanepada") }.exceptionOrNull()
+        assertTrue(compiled != null && "1.3.83" in generateSequence(compiled) { it.cause }.joinToString { it.message.orEmpty() }, compiled.toString())
+        // A plain रमुँ keeps its own ātmanepada, so the upasarga is what licenses सिप्.
+        assertTrue(PaniniVM().evalScript("रमुँ + लोट् + सिप् ।").last() is ExecutionResult.Failure)
+        assertTrue(PaniniVM().evalScript(loop("सिप्")).none { it is ExecutionResult.Failure })
+    }
+
     @Test fun `a compiled effect needs the host's approval`() {
         val source = "वार्ता + अम् प्रेष् + णिच् + लोट् + सिप् ।"
         assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.NeedsApproval)
@@ -198,6 +211,63 @@ class SmallAlgorithmExamplesTest {
             "मूल्यकोश + ङसिँ अन्वेष्य + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "KoshaNamedKey", "पञ्चन्")
     }
 
+    @Test fun `a kośa counts its entries, holds its keys and is iterated over them`() {
+        val kosha = file("collections/kosha")
+        check("$kosha\nमूल्यकोश + अम् गण् + णिच् + लोट् + सिप् ।", "KoshaCount", "द्वे")
+        val member = { key: String -> "$kosha\nयदि $key + सुँ मूल्यकोश + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+            "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।" }
+        check(member("लता"), "KoshaHasKey", "सत्यम्")
+        check(member("लक्ष्मण"), "KoshaLacksKey", "असत्यम्")
+        // Iteration gives the keys in the order they were placed; a value is then read by its key.
+        val each = "$kosha\nमूल्यकोश + ङस् पद + अम् प्रति पद + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals(listOf("राम", "लता"), interpreted(each).takeLast(2))
+        check(each, "KoshaEach", "लता")
+        check("$kosha\nमूल्यकोश + ङस् पद + अम् प्रति मूल्यकोश + ङसिँ पद + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।",
+            "KoshaEachValue", "पञ्चन्")
+    }
+
+    @Test fun `a मतुप् record is read as a kośa of its fields`() {
+        val record = "गुण + मतुप् + ङस् मूल्य + सुँ दशन् + जस् असँ + लट् + तिप् ।\n" +
+            "गुण + मतुप् + ङस् परिमाण + सुँ पञ्चन् + जस् असँ + लट् + तिप् ।\n"
+        check(record + "गुण + मतुप् + ङसिँ परिमाण + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "RecordLookup", "पञ्चन्")
+        // The field may be named by a value, which a written field access cannot do.
+        check(record + "मूल्य + अम् क्षेत्र + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "गुण + मतुप् + ङसिँ क्षेत्र + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "RecordNamedField", "दशन्")
+        check(record + "गुण + मतुप् + अम् गण् + णिच् + लोट् + सिप् ।", "RecordCount", "द्वे")
+        check(record + "यदि परिमाण + सुँ गुण + मतुप् + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+            "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।", "RecordHasField", "सत्यम्")
+        val each = record + "गुण + मतुप् + ङस् पद + अम् प्रति पद + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals(listOf("मूल्य", "परिमाण"), interpreted(each).takeLast(2))
+        check(each, "RecordEach", "परिमाण")
+        // Written field access is unchanged.
+        check(record + "गुण + मतुप् + ङस् मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "RecordField", "दशन्")
+    }
+
+    @Test fun `kośas are ordered by the value under a key`() {
+        val things = "कोश + ङस् मूल्य + ङि दशन् + शस् स्था + णिच् + क्त्वा रत्न + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "कोश + ङस् मूल्य + ङि त्रि + शस् स्था + णिच् + क्त्वा पुष्प + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "कोश + ङस् मूल्य + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा फलक + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "रत्न + सुँ पुष्प + सुँ फलक + सुँ च इति वस्तु + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n"
+        // वस्तूनि मूल्येन अनुक्रमय: then the first is the cheapest.
+        check(things + "वस्तु + अम् मूल्य + टा अनु + क्रमुँ + णिच् + क्त्वा क्रमित + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "क्रमित + ङसिँ प्रथम + ङि वस्तु + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "OrderByKey", "कोश(मूल्य: त्रि)")
+        val lacking = things + "वस्तु + अम् परिमाण + टा अनु + क्रमुँ + णिच् + लोट् + सिप् ।"
+        assertTrue(PaniniVM().evalScript(lacking).last() is ExecutionResult.Failure)
+    }
+
+    @Test fun `वि + भज् divides a word at a varṇa`() {
+        val split = { word: String, at: String -> "$word + अम् $at + ङि वि + भजँ + लोट् + सिप् ।" }
+        check(split("रामायण", "य्"), "SplitAtYa", "[रामा, अण]")
+        // आ occurs twice; the parts between keep their own varṇas.
+        check(split("रामायण", "आ"), "SplitAtAa", "[र्, म्, यण]")
+        // Compared as varṇas: राम is र् आ म् अ, which रामायण does not contain, so it stays whole.
+        check(split("रामायण", "राम"), "SplitAbsent", "[रामायण]")
+        // An empty leading part is not a word.
+        check(split("रामायण", "राम्"), "SplitLeading", "[आयण]")
+        // Division of numbers is unchanged.
+        check("दशन् + शस् द्वि + औट् च वि + भज् + णिच् + लोट् + सिप् ।", "DivisionStill", "पञ्च")
+    }
+
     @Test fun `a missing kośa key is an error`() {
         val source = file("collections/kosha").replace("लता + ङि मूल्य", "लक्ष्मण + ङि मूल्य")
         val last = PaniniVM().evalScript(source).last()
@@ -221,5 +291,12 @@ class SmallAlgorithmExamplesTest {
         check(condition("सीता", "राम", "आदि"), "NotPrefix", "असत्यम्")
         check(condition("रामायण", "राम", "आदि"), "LongerThanWhole", "असत्यम्")
         check(condition("आ", "सीता", "अन्त"), "VowelSuffix", "सत्यम्")
+        // रामायणस्य आदिः राम्: the predicate may come first; the word, not its place, makes it the predicate.
+        val predicateFirst = { part: String, whole: String, side: String ->
+            "यदि $whole + ङस् $side + सुँ $part + सुँ असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+                "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।" }
+        check(predicateFirst("राम्", "रामायण", "आदि"), "PredicateFirstPrefix", "सत्यम्")
+        check(predicateFirst("आ", "सीता", "अन्त"), "PredicateFirstSuffix", "सत्यम्")
+        check(predicateFirst("राम", "रामायण", "आदि"), "PredicateFirstNotPrefix", "असत्यम्")
     }
 }

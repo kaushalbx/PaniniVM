@@ -1,7 +1,7 @@
 package dev.panini.derivation
 
 import dev.panini.core.Linga
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -10,8 +10,11 @@ import java.io.File
 internal object ScriptCliCommands {
     fun renderReadable(args: List<String>): List<String> {
         val sourcePath = args.getOrNull(0) ?: error("Usage: --render-readable path/to/file.pvm|directory")
-        val generated = PvmReadableSanskrit.renderPath(File(sourcePath))
-        return listOf("Generated ${generated.size} readable Sanskrit file(s).") + generated.map { "  ${it.path}" }
+        val unsourced = linkedMapOf<File, Set<String>>()
+        val generated = PvmReadableSanskrit.renderPath(File(sourcePath)) { file, stems -> if (stems.isNotEmpty()) unsourced[file] = stems }
+        // A stem with no sourced gender was declined as masculine by default and may be wrong.
+        return listOf("Generated ${generated.size} readable Sanskrit file(s).") + generated.map { "  ${it.path}" } +
+            unsourced.map { (file, stems) -> "  warning: ${file.path}: no sourced gender for ${stems.joinToString()}" }
     }
 
     fun compile(args: List<String>): List<String> {

@@ -39,20 +39,24 @@ internal object ProgramAgentConstruction {
         fun stemOf(n: dev.panini.analysis.SubantaAnalysis) = ((n.pada as? dev.panini.vyakaranam.ast.SubantaPada)?.pratipadika
             as? dev.panini.vyakaranam.ast.MulaPratipadika)?.takeIf { it.vikaras.all { v -> v.isRecognizedStriAffix } }?.text
         val allNominals = frame.nominalRelations?.nominalPadas.orEmpty()
+        // रामायणस्य आदिः: आदि or अन्त governing a genitive is what is said of the other nominative, wherever it stands.
+        val hasGenitive = allNominals.any { n -> n.supCandidates.isNotEmpty() && n.supCandidates.all { it.vibhakti == Vibhakti.SASTHI } }
+        fun isPredicate(n: dev.panini.analysis.SubantaAnalysis) = stemOf(n) in predicateStems ||
+            (copular && hasGenitive && stemOf(n) in setOf("आदि", "अन्त"))
         val nominatives = allNominals.filterIndexed { at, n ->
             namedDeclarations.none { it === n.pada } && n.supCandidates.isNotEmpty() &&
                 // अपवादः प्रक्रिया: the kind qualifies the procedure, which is the subject.
-                n.supCandidates.all { it.vibhakti == Vibhakti.PRATHAMA } && stemOf(n) !in predicateStems && !(declared && allNominals.getOrNull(at + 1)?.pada?.sourceText?.replace(" ", "") == "प्रक्रिया+सुँ") }
+                n.supCandidates.all { it.vibhakti == Vibhakti.PRATHAMA } && !isPredicate(n) && !(declared && allNominals.getOrNull(at + 1)?.pada?.sourceText?.replace(" ", "") == "प्रक्रिया+सुँ") }
         // The known thing is stated before what is said of it, so the first nominative is the subject.
         val firstNominative = nominatives.firstOrNull()
-        val valueDeclaration = frame.nominalRelations?.nominalPadas.orEmpty().none { n -> stemOf(n) in predicateStems }
+        val valueDeclaration = frame.nominalRelations?.nominalPadas.orEmpty().none { n -> isPredicate(n) }
         return frame.nominalRelations?.nominalPadas.orEmpty().mapIndexedNotNull { index, nominal ->
             val relation = frame.relations.singleOrNull { it.participant.pada === nominal.pada }
                 ?: return@mapIndexedNotNull null
             if (namedDeclarations.any { it === nominal.pada }) return@mapIndexedNotNull appositive(index, nominal, relation)
             // The stated subject precedes its predicate in a value declaration.
             if (copular && valueDeclaration && firstNominative != null && nominal !== firstNominative) return@mapIndexedNotNull appositive(index, nominal, relation)
-            if (copular && stemOf(nominal) in predicateStems) return@mapIndexedNotNull appositive(index, nominal, relation)
+            if (copular && isPredicate(nominal)) return@mapIndexedNotNull appositive(index, nominal, relation)
             val unresolved = relation.resolution as? FrameKarakaResolution.Unassigned
             if (unresolved?.candidates != setOf(Karaka.KARTR) || relation.alternatives.isNotEmpty() ||
                 nominal.supCandidates.isEmpty() || nominal.supCandidates.any { it.vibhakti != Vibhakti.PRATHAMA } ||

@@ -128,6 +128,13 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
             put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्",
                 stemFormation = NominalStemFormation.AP))
         }
+        // ङी-formed feminine ī-stems. नदी and देवी: नदट् and देवट् are पचादि (3.1.134), so टित्, and take ङीप् by
+        // 4.1.15 (टिड्ढाणञ्…); कुमारी: ङीप् by 4.1.20 (वयसि प्रथमे); गौरी: ङीष् by 4.1.41 (षिद्गौरादिभ्यश्च);
+        // स्त्री: √स्त्यै + ड्रट् (Uṇādi स्त्यायतेर्ड्रट्), टित्, so ङीप् by 4.1.15. Gender comes from Liṅgānuśāsana 11
+        // through the affix. 6.1.68 drops सुँ after any ङी (नदी), so no separate formation is recorded.
+        for ((stem, affix) in listOf("नदी" to "ङीप्", "देवी" to "ङीप्", "कुमारी" to "ङीप्", "गौरी" to "ङीष्", "स्त्री" to "ङीप्")) {
+            put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = affix))
+        }
         // Independently selected prātipadika identities from the exact
         // Liṅgānuśāsana 109–117 and 158 enumerations. Gender
         // is intentionally absent here and is supplied only by the registered

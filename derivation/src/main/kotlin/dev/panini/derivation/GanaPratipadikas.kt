@@ -1,7 +1,7 @@
 package dev.panini.derivation
 
 import dev.panini.ganapatha.GanaPatha
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import dev.panini.shiksha.Samjna
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
 

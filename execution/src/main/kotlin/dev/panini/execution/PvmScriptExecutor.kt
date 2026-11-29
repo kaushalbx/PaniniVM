@@ -133,6 +133,10 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                         typedAttributes = existing?.typedAttributes.orEmpty() +
                             (assertion.fieldStem to TaddhitaStructEngine.assertionValue(assertion)),
                     )
+                    // The possessor names its record as a value, so the kośa forms read it by field (§7.10.2).
+                    val record = structStore.getValue(assertion.ownerStem)
+                    context = context.copy(scope = context.scope.copy(environment = context.scope.environment.with(
+                        assertion.possessorKey, SanskritValue.Rupa(assertion.ownerStem, record.typedAttributes))))
                 }
                 is PvmSentenceSemantics.AttributePipeline -> executeStructuredPipeline(
                     semantics,
@@ -507,7 +511,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
         val source = (bound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada)
             .pratipadika.referenceKey()
-        val value = bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source)
+        val written = bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source)
+        // A kośa is iterated over its keys, in the order they were placed.
+        val value = (written as? SanskritValue.Rupa)?.let(Kosha::keys) ?: written
         if (value !is SanskritValue.Suchi) return listOf(ExecutionResult.Failure(
             ExecutionError.INVALID_VALUE, "Distributive iteration requires a list: '$source'.")).also(context::publish)
         val items = value.items.toList()

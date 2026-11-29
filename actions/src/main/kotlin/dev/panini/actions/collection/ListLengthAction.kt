@@ -29,6 +29,8 @@ object ListLengthAction : DhatuAction("सूच्याकारः", "सू�
         val size = when (firstVal) {
             is SanskritValue.Suchi -> firstVal.items.size
             is SanskritValue.Gana -> firstVal.elements.size
+            // मूल्यकोशं गणय: a kośa counts its entries.
+            is SanskritValue.Rupa -> firstVal.fields.size
             null -> 0
             else -> listValues.size
         }

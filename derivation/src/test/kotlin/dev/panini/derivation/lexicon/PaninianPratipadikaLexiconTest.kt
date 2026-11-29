@@ -1,5 +1,6 @@
 package dev.panini.linganushasanam
 
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import dev.panini.core.Linga
 import dev.panini.core.NominalCategory
 import kotlin.test.Test

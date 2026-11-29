@@ -29,6 +29,7 @@ object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "क
         val targetName = context.bindings[Karaka.KARANA]?.let(context::resolve)?.singleOrNull()?.trim()
             ?: return failure("Ordering requires one binary truth operation in KARANA.")
         val target = context.operationCatalog.resolve(targetName, setOf(Karaka.KARMAN), ExpressionShape.COORDINATION)
+            ?: orderByKey(members, targetName, source)?.let { return it }
             ?: return ExecutionResult.Failure(ExecutionError.ACTION_FAILED,
                 "Ordering operation '$targetName' is not registered as a binary operation.")
         var comparisons = 0
@@ -82,6 +83,28 @@ object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "क
         val value = SanskritValue.Suchi(ordered, (source as? SanskritValue.Suchi)?.memberType)
         return ExecutionResult.Success(value.toDisplayText(), operation.name,
             listOf("Ordered ${members.size} member(s) by '$targetName' in $comparisons comparison(s)."), value)
+    }
+
+    /**
+     * मूल्येन अनुक्रमय: when the instrumental names no procedure but a key every member holds, the members (kośas
+     * or records) are arranged by their values under it, ascending and stably, as a plain sort orders those values.
+     * Null when the members are not kośas or none holds [key], so the instrumental is reported as an unknown procedure.
+     */
+    private fun orderByKey(members: List<SanskritValue>, key: String, source: SanskritValue): ExecutionResult? {
+        val kosas = members.map { it as? SanskritValue.Rupa ?: return null }
+        val keyValue = SanskritValue.Shabda(key)
+        if (kosas.isEmpty() || kosas.none { dev.panini.execution.Kosha.hasKey(it, keyValue) }) return null
+        kosas.firstOrNull { !dev.panini.execution.Kosha.hasKey(it, keyValue) }?.let { lacking ->
+            return failure("Ordering by '$key' requires every member to hold that key; ${lacking.toDisplayText()} does not.")
+        }
+        val values = kosas.map { dev.panini.execution.Kosha.lookup(it, keyValue) }
+        val sort = ListSortAction.Ascending
+        if (values.any { it.javaClass != values.first().javaClass || sort.orderKey(it) == null }) return failure(
+            "Ordering by '$key' requires its values to be of one comparable kind (number, ordinal, rational, text, or truth).")
+        val ordered = kosas.indices.sortedWith { left, right -> sort.compareTyped(values[left], values[right]) }.map { members[it] }
+        val value = SanskritValue.Suchi(ordered, (source as? SanskritValue.Suchi)?.memberType)
+        return ExecutionResult.Success(value.toDisplayText(), "सूचीक्रमणम्",
+            listOf("Ordered ${members.size} member(s) by their values under '$key'."), value)
     }
 
     private fun failure(message: String) = ExecutionResult.Failure(ExecutionError.INVALID_VALUE, message)

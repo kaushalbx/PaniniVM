@@ -55,5 +55,15 @@ class BhajDhatu : Dhatu(
             requires(Karaka.KARANA) // unary typed truth operation
             returns(Samjna.SHABDA)
         },
+        // रामायणं य्-वर्णे विभज: a word divided at a varṇa named in the locative.
+        dev.panini.actions.linguistic.WordSplitAction.op {
+            triggeredBy(
+                requiredUpasargaIdentities = setOf(Upasarga.VI),
+                forbiddenUpasargaIdentities = setOf(Upasarga.PRATI),
+            )
+            requires(Karaka.KARMAN, maximum = 1, valueType = dev.panini.execution.OperationValueType.TEXT) // the word
+            requires(Karaka.ADHIKARANA, maximum = 1, valueType = dev.panini.execution.OperationValueType.TEXT) // where it divides
+            returns(Samjna.GANA)
+        },
     ),
 )

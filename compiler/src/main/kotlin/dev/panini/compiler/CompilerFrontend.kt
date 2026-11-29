@@ -288,6 +288,15 @@ internal object CompilerFrontend {
                     }
                     add(CompilerInstruction.BuildRecord(assertion.ownerStem, fields.keys.toList()))
                     add(CompilerInstruction.Store(assertion.ownerStem))
+                    // The possessor names its record as a value, so the kośa forms read it by field (§7.10.2).
+                    if (assertion.possessorKey != assertion.ownerStem) {
+                        add(CompilerInstruction.Load(assertion.ownerStem))
+                        add(CompilerInstruction.Store(assertion.possessorKey))
+                        // Later sentences bind the possessor as that stored record, not as the word.
+                        procedureEnvironment = procedureEnvironment.mergedWith(dev.panini.execution.ValueEnvironment(
+                            constraints = mapOf(assertion.possessorKey to
+                                dev.panini.execution.SemanticValueConstraint(dev.panini.execution.OperationValueType.RECORD))))
+                    }
                 }
             }
             return sentence.program?.let {

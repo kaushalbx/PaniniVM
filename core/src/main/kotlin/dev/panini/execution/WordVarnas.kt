@@ -28,4 +28,30 @@ object WordVarnas {
         }
         return SanskritValue.Shabda(varnas.toDevanagari())
     }
+
+    /**
+     * रामायणं य्-वर्णे विभज: the word divided wherever the varṇas of [at] occur, compared as varṇas (so राम् is found
+     * in रामायण but राम is not). The parts keep their own varṇas in saṃhitā; an empty part (at either end, or
+     * between adjacent occurrences) is not a word and is left out. A word with no occurrence is one part.
+     */
+    fun split(value: SanskritValue, at: SanskritValue): SanskritValue.Suchi {
+        val word = (value as? SanskritValue.Shabda)?.text
+            ?: throw IllegalArgumentException("विभागाय शब्दः अपेक्षितः; '${value.toDisplayText()}' शब्दः न।")
+        val point = (at as? SanskritValue.Shabda)?.text?.toVarnas()?.takeIf { it.isNotEmpty() }
+            ?: throw IllegalArgumentException("विभागस्थानं वर्णः वर्णसमूहः वा भवेत्; '${at.toDisplayText()}' न।")
+        val sounds = word.toVarnas()
+        val parts = mutableListOf<List<dev.panini.shiksha.Varna>>()
+        var start = 0
+        var index = 0
+        while (index <= sounds.size - point.size) {
+            if (sounds.subList(index, index + point.size) == point) {
+                parts += sounds.subList(start, index)
+                index += point.size
+                start = index
+            } else index++
+        }
+        parts += sounds.subList(start, sounds.size)
+        return SanskritValue.Suchi(parts.filter { it.isNotEmpty() }.map { SanskritValue.Shabda(it.toDevanagari()) },
+            ListMemberType.TEXT)
+    }
 }

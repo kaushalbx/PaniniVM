@@ -12,6 +12,7 @@ import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.matchesAnyAffix
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -60,10 +61,20 @@ object HalngyabbhyoSutra : Sutra<DerivationState, DerivationChange>(
         val final = stem.varnas.lastOrNull() ?: return false
         val endsInHal = final is Vyanjana
         // ङी and आप् are feminine affixes: a root-final ई or आ (अयात्, अदात्) is neither.
-        val endsInDirghaFeminine = final in setOf(Svara.II, Svara.AA) && stem.kind != TermKind.DHATU
+        // A feminine ई is ङी (नदी) except in the stems the Siddhāntakaumudī names on this sūtra:
+        // अवीतन्त्रीस्तरीलक्ष्मीह्रीधीश्रीणामुणादितः। सप्तानामपि शब्दानां सुलोपो न कदाचन॥ (लक्ष्मीः, श्रीः).
+        // A stated ङी affix or a ङी formation is ङी whatever its spelling.
+        val ngiFormed = stem.sourceSuffixUpadeshas.any { it in setOf("ङीप्", "ङीष्", "ङीन्") } ||
+            // also as a compound's final member: राजलक्ष्मीः
+            nonNgiIiStems.none { it.size <= stem.varnas.size && stem.varnas.takeLast(it.size) == it }
+        val endsInDirghaFeminine = stem.kind != TermKind.DHATU &&
+            (final == Svara.AA || (final == Svara.II && ngiFormed))
 
         return endsInHal || endsInDirghaFeminine
     }
+
+    /** The ई-final stems formed by Uṇādi affixes, not ङी, in the verse quoted above (स्तरी also read तरी). */
+    private val nonNgiIiStems = listOf("अवी", "तन्त्री", "स्तरी", "तरी", "लक्ष्मी", "ह्री", "धी", "श्री").map { it.toVarnas() }
 
     override fun apply(context: DerivationState): DerivationChange {
         val affix = context.terms.last()

@@ -1421,14 +1421,27 @@ internal object CompilerIrVerifier {
                         "IR collection operation requires $expected but found $actual at instruction $index: $instruction"
                     }
                 }
-                if (instruction.operator == CollectionOperator.VARNAS) requireKind(0, ValueKind.TEXT) else requireKind(0, ValueKind.LIST)
+                // A kośa or record answers lookup, replacement, counting, membership and iteration by key (§7.10.2).
+                val keyed = instruction.operator in setOf(CollectionOperator.INDEX, CollectionOperator.REPLACE,
+                    CollectionOperator.LENGTH, CollectionOperator.CONTAINS, CollectionOperator.SNAPSHOT)
+                val isRecord = keyed && operands[0] == ValueKind.RECORD
+                when {
+                    instruction.operator == CollectionOperator.VARNAS -> requireKind(0, ValueKind.TEXT)
+                    !isRecord -> requireKind(0, ValueKind.LIST)
+                }
+                // A key is a word; a list position is a number.
+                val positionKinds = setOf(ValueKind.NUMBER, ValueKind.ORDINAL, ValueKind.UNKNOWN) +
+                    (if (operands[0] != ValueKind.LIST) setOf(ValueKind.TEXT) else emptySet())
                 when (instruction.operator) {
                     CollectionOperator.CONCAT -> requireKind(1, ValueKind.LIST)
-                    CollectionOperator.INDEX -> require(operands[1] in setOf(
-                        ValueKind.NUMBER, ValueKind.ORDINAL, ValueKind.UNKNOWN)) {
+                    CollectionOperator.INDEX -> require(operands[1] in positionKinds) {
                         "IR collection index requires a cardinal or ordinal position at instruction $index"
                     }
-                    CollectionOperator.REPLACE, CollectionOperator.EXCHANGE,
+                    CollectionOperator.REPLACE ->
+                        require(operands[1] in positionKinds) {
+                            "IR collection transformation requires a cardinal or ordinal position at instruction $index"
+                        }
+                    CollectionOperator.EXCHANGE,
                     CollectionOperator.INSERT_AT, CollectionOperator.REMOVE_AT ->
                         require(operands[1] in setOf(ValueKind.NUMBER, ValueKind.ORDINAL, ValueKind.UNKNOWN)) {
                             "IR collection transformation requires a cardinal or ordinal position at instruction $index"
@@ -1451,6 +1464,8 @@ internal object CompilerIrVerifier {
                     CollectionOperator.LEAST, CollectionOperator.GREATEST -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
                     CollectionOperator.SAMHITA -> ValueKind.TEXT
+                    // Placing under a key returns a new kośa.
+                    CollectionOperator.REPLACE -> if (isRecord) ValueKind.RECORD else ValueKind.LIST
                     else -> ValueKind.LIST
                 }
             }

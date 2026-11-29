@@ -28,4 +28,10 @@ object Kosha {
 
     fun place(kosha: SanskritValue.Rupa, key: SanskritValue, value: SanskritValue): SanskritValue.Rupa =
         kosha.copy(fields = kosha.fields + (key(key) to value))
+
+    /** The keys in the order they were first placed: what a kośa holds, as membership and iteration read it. */
+    fun keys(kosha: SanskritValue.Rupa): SanskritValue.Suchi =
+        SanskritValue.Suchi(kosha.fields.keys.map { SanskritValue.Shabda(it) })
+
+    fun hasKey(kosha: SanskritValue.Rupa, key: SanskritValue): Boolean = key(key) in kosha.fields
 }

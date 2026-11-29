@@ -9,7 +9,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import dev.panini.core.Linga
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 
 class SandhiSequenceEvaluatorTest {
     companion object {

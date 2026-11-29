@@ -1,7 +1,7 @@
 package dev.panini.execution.binding
 
 import dev.panini.core.Linga
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import dev.panini.vyakaranam.ast.*
 import dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon
 

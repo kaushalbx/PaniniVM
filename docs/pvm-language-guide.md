@@ -542,6 +542,13 @@ members and answering, as a truth value, whether the first comes first. The sort
 is a stable merge sort over members of any kind; a non-truth answer is an error
 naming both members. See `examples/collections/order_by_procedure.pvm`.
 
+When the members are kośas or records (§7.10.2), the instrumental may instead name
+a key they all hold: `वस्तु + अम् मूल्य + टा अनु + क्रमुँ + णिच् + लोट् + सिप्`
+(`वस्तूनि मूल्येन अनुक्रमय`, "arrange the things by price") orders them by their
+values under मूल्य, ascending and stably, as a plain sort orders those values. A
+registered procedure of that name takes precedence; a key some member lacks is
+an error.
+
 **Reversal.** `प्रति + वृताँ + णिच्` ("turn back") returns the members in reverse
 order and keeps the member type: `सूची + अम् प्रति + वृताँ + णिच् + लोट् + सिप्`
 (`सूचीं प्रतिवर्तय`).
@@ -708,7 +715,17 @@ where a position stands in a list, so the frames of §7.10 and §7.10.1 serve:
 stored value is looked up by that value; any other word is the key itself. Placing
 under an existing key replaces its value and returns a new kośa. A missing key is
 an error that lists the keys present. A record held as a value, such as a
-`वर्ग` class from grouping (§7.3), is read the same way; `मतुप्` records (§12.1) are not values. See [`kosha.pvm`](../examples/collections/kosha.pvm).
+`वर्ग` class from grouping (§7.3), is read the same way, and so is a `मतुप्` record (§12.1): `गुण + मतुप् + ङसिँ परिमाण + ङि मूल्य + अम् ग्रहँ …` takes its परिमाण field, and the field may be named by a value. See [`kosha.pvm`](../examples/collections/kosha.pvm).
+
+A kośa holds its keys, so the collection forms read it by key:
+
+```pvm
+मूल्यकोश + अम् गण् + णिच् + लोट् + सिप् ।                              # its number of entries (§7.8)
+यदि लता + सुँ मूल्यकोश + ङि असँ + लट् + तिप् तर्हि …                       # is लता a key? (§7.1)
+मूल्यकोश + ङस् पद + अम् प्रति पद + अम् मुद्र् + णिच् + लोट् + सिप् ।        # each key, in placing order (§17)
+```
+
+Inside the loop a value is read by its key: `मूल्यकोश + ङसिँ पद + ङि मूल्य + अम् ग्रहँ …`.
 
 ### 7.11 Taking out a member
 
@@ -762,6 +779,18 @@ Every member must be one varṇa. With coordinated words (`रामम् अ�
 सन्धेहि`), the same verb joins whole words with sandhi. See
 [`word_reverse.pvm`](../examples/algorithms/word_reverse.pvm).
 
+`वि + भज्` divides a word at the varṇas named in the locative, the place of the
+division (1.4.45 आधारोऽधिकरणम्):
+
+```pvm
+रामायण + अम् य् + ङि वि + भजँ + लोट् + सिप् ।
+```
+
+(`रामायणं य्-वर्णे विभज`.) It returns the parts as a list of words, `[रामा, अण]`. The
+place is compared as varṇas, like `आदि`/`अन्त` (§7.12.3), and may be several varṇas.
+An empty part, at either end or between adjacent occurrences, is left out, and a
+word without the place is one part.
+
 ### 7.12.2 Pratyāhāras
 
 A pratyāhāra is a saṃjñā (1.1.71 आदिरन्त्येन सहेता), so its name denotes the
@@ -789,8 +818,11 @@ with the part as the nominative subject:
 ```
 
 (`यदि राम् रामायणस्य आदिः अस्ति …`.) Both words are compared as varṇas (§7.12.1),
-so `राम्` begins रामायण but `राम` does not: रामायण continues with आ, not अ. Put the
-subject first; `आदि` or `अन्त` with no genitive, or beside `सम`/`न्यून`/`अधिक`, is
+so `राम्` begins रामायण but `राम` does not: रामायण continues with आ, not अ. The
+predicate may also come first (`यदि रामायण + ङस् आदि + सुँ राम् + सुँ असँ …`): the
+word itself, `आदि` or `अन्त` beside a genitive, makes it the predicate wherever it
+stands. `आदि` or `अन्त` with no
+genitive, or beside `सम`/`न्यून`/`अधिक`, is
 an ordinary name. See [`word_boundary.pvm`](../examples/linguistic/word_boundary.pvm).
 
 ### 7.13 Each member with its neighbours
@@ -1291,6 +1323,10 @@ accusative object of `ग्रह्`; genitives may nest:
 गुण + मतुप् + ङस् मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
 ```
 
+The possessor (`गुण + मतुप्`) also names the record as a value, a kośa of its
+fields (§7.10.2): it can be counted, asked for a field, iterated over its field
+names, and read by a field held in a name.
+
 ### 12.2 Result schemas
 
 A schema lists its fields as the plural `क्षेत्र` of a genitive schema name:
@@ -1355,6 +1391,12 @@ On Windows:
 Rerun `:cli:installDist` after source changes; `:cli:run` uses the current build
 but does not refresh the installed launcher.
 
+`--render-readable` writes the `.txt` beside each source and warns about any noun
+whose gender has no source (no lexicon entry, no Liṅgānuśāsana sūtra, no Uṇādi
+citation). Such a noun is declined as masculine by default, so its rendering may
+be wrong; the warning names the lexicon entry that is missing. An undeclared
+ā-final stem is left as written instead.
+
 Sūtra-grantha output has its own workflow:
 
 ```sh
@@ -1396,7 +1438,7 @@ It also offers quick fixes:
 | A structured result is rejected | Declare the schema first (`…स्य क्षेत्राणि सन्ति`) and return exactly its fields. |
 | An ambiguous role | More than one complete assignment fits, or the analysis budget ran out. Choose an unambiguous ending or name. |
 | `RESERVED_NUMERAL_NAME` | A cardinal was used as a name; choose another (§7). |
-| `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga may change the pada (1.3.17 onward), so forms with one are not checked. |
+| `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga can fix the pada (1.3.17–1.3.85): `वि + रमुँ` takes `सिप्` by 1.3.83 (व्याङ्परिभ्यो रमः), and `नि + विशँ` takes ātmanepada by 1.3.17 (नेर्विशः). Where the sūtra depends on meaning or intransitive use (1.3.20 आङो दोऽनास्यविहरणे, 1.3.85), both padas are accepted. |
 | `… needs approval for …` in a compiled program | The action's effects are not granted. A host that approves them widens `PaniniRuntime.grantedEffects`, as the interpreter's scope does. |
 | Output appears after an input prompt | Use the installed launcher; Gradle buffers stdin. |
 

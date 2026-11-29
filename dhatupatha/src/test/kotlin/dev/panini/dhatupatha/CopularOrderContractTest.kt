@@ -29,7 +29,7 @@ class CopularOrderContractTest {
         val signature = AsDhatu().operations.single { it.action == ListContainsAction }.signature
         assertEquals(setOf(Karaka.KARTR, Karaka.ADHIKARANA), signature.requirements.map { it.karaka }.toSet())
         assertTrue(signature.nominalRequirements.isEmpty())
-        assertEquals(OperationValueType.COLLECTION,
+        assertEquals(OperationValueType.MEMBERS, // a collection, or a kośa holding its keys
             signature.requirements.single { it.karaka == Karaka.ADHIKARANA }.valueType)
         assertFailsWith<IllegalArgumentException> {
             dev.panini.execution.OperationSignature(signature.requirements,

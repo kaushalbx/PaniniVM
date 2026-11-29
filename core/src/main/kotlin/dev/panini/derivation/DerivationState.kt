@@ -68,7 +68,8 @@ class DerivationState(
         require(terms.none { it.kind == TermKind.ADESHA }) {
             "A completed derivation cannot retain an unintegrated ādeśa carrier."
         }
-        require(allEffectiveTerms.none { it.itUpadeshaVarnaIndices != null }) {
+        // An empty scope names no operative upadeśa varṇa (an affix stated after its it-analysis), so nothing is pending.
+        require(allEffectiveTerms.none { !it.itUpadeshaVarnaIndices.isNullOrEmpty() }) {
             "A completed derivation cannot retain a pending scoped upadesha."
         }
         require(allEffectiveTerms.none { it.pendingRutvaUpadeshaIndex != null }) {

@@ -62,7 +62,9 @@ internal object CompilerValueOperations {
             ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
                 "Participant expansion requires a grammatical group wrapper.")
     @JvmStatic
-    fun listSnapshot(value: SanskritValue): SanskritValue {
+    fun listSnapshot(written: SanskritValue): SanskritValue {
+        // A kośa is iterated over its keys, in the order they were placed.
+        val value = (written as? SanskritValue.Rupa)?.let(dev.panini.execution.Kosha::keys) ?: written
         if (value !is SanskritValue.Suchi) throw CompiledPaniniExecutionException(
             ExecutionError.INVALID_VALUE, "Distributive iteration requires a list.")
         return value.copy(items = value.items.toList())
@@ -278,7 +280,8 @@ internal object CompilerValueOperations {
                 "Ordering requires two defined numeric values.")
 
     @JvmStatic
-    fun listLength(value: SanskritValue): SanskritValue = numeric(collectionItems(value).size.toLong())
+    fun listLength(value: SanskritValue): SanskritValue =
+        numeric(((value as? SanskritValue.Rupa)?.fields?.size ?: collectionItems(value).size).toLong())
 
     @JvmStatic
     fun listReverse(value: SanskritValue): SanskritValue = typedList(collectionItems(value).reversed(), value)
@@ -352,7 +355,8 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun listContains(list: SanskritValue, query: SanskritValue): SanskritValue = SanskritValue.Satya(
-        collectionItems(list).any { item -> item.semanticallyEquals(query) },
+        if (list is SanskritValue.Rupa) dev.panini.execution.Kosha.hasKey(list, query)
+        else collectionItems(list).any { item -> item.semanticallyEquals(query) },
     )
 
     @JvmStatic

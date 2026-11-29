@@ -300,11 +300,7 @@ object OperationResolver {
         val samjnas get() = value?.samjnas ?: constraint?.samjnas.orEmpty()
 
         fun accepts(expected: OperationValueType): Boolean = value?.let(expected::accepts)
-            ?: when (val actual = constraint?.valueType) {
-                null -> true
-                OperationValueType.INTEGER -> expected == OperationValueType.INTEGER || expected == OperationValueType.NUMBER
-                else -> actual == expected
-            }
+            ?: constraint?.valueType?.let(expected::admits) ?: true
     }
 
     private fun ExecutionExpression.valueFacts(

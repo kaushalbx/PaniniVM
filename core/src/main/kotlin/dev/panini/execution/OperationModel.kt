@@ -63,7 +63,9 @@ enum class ExpressionShape { LITERAL, COORDINATION, REFERENCE }
 
 /** Runtime payload eligibility, independent of inherited grammatical saṃjñās. */
 enum class OperationValueType {
-    NUMBER, INTEGER, ORDINAL, TEXT, BOOLEAN, COLLECTION, RECORD, RANGE;
+    NUMBER, INTEGER, ORDINAL, TEXT, BOOLEAN, COLLECTION, RECORD, RANGE,
+    /** What membership can ask about: a collection, or a kośa, which holds its keys (Kosha). */
+    MEMBERS;
 
     fun accepts(value: SanskritValue): Boolean = when (this) {
         NUMBER -> value is SanskritValue.Sankhya ||
@@ -75,6 +77,14 @@ enum class OperationValueType {
         COLLECTION -> value is SanskritValue.Suchi || value is SanskritValue.Gana
         RECORD -> value is SanskritValue.Rupa
         RANGE -> value is SanskritValue.Range
+        MEMBERS -> COLLECTION.accepts(value) || value is SanskritValue.Rupa
+    }
+
+    /** Whether a value statically known to be [actual] satisfies this type. */
+    fun admits(actual: OperationValueType): Boolean = actual == this || when (this) {
+        NUMBER -> actual == INTEGER
+        MEMBERS -> actual == COLLECTION || actual == RECORD
+        else -> false
     }
 }
 

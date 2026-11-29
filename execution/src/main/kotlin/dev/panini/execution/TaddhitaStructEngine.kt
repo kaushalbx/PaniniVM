@@ -58,6 +58,8 @@ data class TaddhitaFieldAssertion(
     val fieldStem: String,
     val valueStem: String,
     val valuePada: Pada,
+    /** The name the possessor itself is read by (गुण + मतुप्, गुणवत्): the record as a value, a kośa of its fields. */
+    val possessorKey: String = ownerStem,
 )
 
 data class TaddhitaAttributeAccess(
@@ -159,6 +161,7 @@ object TaddhitaStructEngine {
             fieldStem = field.stemIdentity(),
             valueStem = nominatives[1].stemIdentity(),
             valuePada = nominatives[1],
+            possessorKey = owner.pratipadika.referenceKey(),
         ))
     }
 

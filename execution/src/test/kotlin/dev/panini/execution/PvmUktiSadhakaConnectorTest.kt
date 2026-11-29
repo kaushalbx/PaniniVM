@@ -127,6 +127,28 @@ class PvmUktiSadhakaConnectorTest {
     }
 
     @Test
+    fun `a ङी-formed ī-stem drops सुँ and the Uṇādi ī-stems keep it`() {
+        val renderer = PvmUktiSadhaka()
+        // 6.1.68 हल्ङ्याब्भ्यो दीर्घात् सुतिस्यपृक्तं हल्: नदी (ङीप्) loses सुँ.
+        for (stem in listOf("नदी", "देवी", "कुमारी", "गौरी", "स्त्री", "नवमी")) assertEquals("$stem ।", renderer.sadhayaLine("$stem + सुँ ।"))
+        // अवीतन्त्रीस्तरीलक्ष्मीह्रीधीश्रीणामुणादितः। सप्तानामपि शब्दानां सुलोपो न कदाचन॥ — also as a final member.
+        for (stem in listOf("लक्ष्मी", "श्री", "धी", "ह्री", "राजलक्ष्मी")) assertEquals("${stem}ः ।", renderer.sadhayaLine("$stem + सुँ ।"))
+        // 7.1.54 नुट् makes the genitive plural consonant-initial, so 6.4.79 इयङ् does not apply.
+        assertEquals("स्त्रीणाम् ।", renderer.sadhayaLine("स्त्री + आम् ।"))
+        assertEquals("स्त्रियम् ।", renderer.sadhayaLine("स्त्री + अम् ।"))
+    }
+
+    @Test
+    fun `stems declined with the masculine default are reported`() {
+        val renderer = PvmUktiSadhaka()
+        renderer.sadhayaLine("भुज + ङि ।")
+        renderer.sadhayaLine("लता + ङि ।")
+        renderer.sadhayaLine("तद् + अम् ।")
+        // भुज has no lexical gender and no Liṅgānuśāsana sūtra; लता is declared; तद् follows its antecedent.
+        assertEquals(setOf("भुज"), renderer.unsourcedGenders)
+    }
+
+    @Test
     fun `aa final noun instrumental uses nominal derivation`() {
         val renderer = PvmUktiSadhaka()
         assertEquals("सङ्ख्यया ।", renderer.sadhayaLine("सङ्ख्या + टा ।"))

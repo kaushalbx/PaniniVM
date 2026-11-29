@@ -45,8 +45,9 @@ object StriyamIyangUvangauSutra : Sutra<DerivationState, DerivationChange>(
         val isStriStem = stem.varnas == striiVarnas || stem.upadeshaVarnas == striiVarnas
         if (!isStriStem) return false
 
+        // An augment like नुट् (7.1.54, स्त्रीणाम्) makes the ending consonant-initial, so इयङ् no longer applies.
         val isVowelAffix = affix.varnas.firstOrNull() is Svara ||
-            vowelConditionedSup.any { affix.matchesUpadesha(it.upadesha) }
+            (affix.varnas.firstOrNull() !is Vyanjana && vowelConditionedSup.any { affix.matchesUpadesha(it.upadesha) })
         return isVowelAffix
     }
 

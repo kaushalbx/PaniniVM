@@ -1,6 +1,8 @@
-package dev.panini.linganushasanam
+package dev.panini.derivation.lexicon
 
 import dev.panini.ganapatha.GanaPatha
+import dev.panini.linganushasanam.LingaRuleContext
+import dev.panini.linganushasanam.LinganushasanamEngine
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
 import dev.panini.vyakaranam.lexicon.PratipadikaLexicon
 import dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon

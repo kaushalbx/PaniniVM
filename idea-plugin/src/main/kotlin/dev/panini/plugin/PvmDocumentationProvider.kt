@@ -28,7 +28,7 @@ import dev.panini.core.TaddhitaAffix
 import dev.panini.core.TingAffix
 import dev.panini.core.Upasarga
 import dev.panini.linganushasanam.LinganushasanamRegistry
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import dev.panini.unadipatha.UnadiPathaCatalog
 import dev.panini.vyakaranam.ast.KridantaPratipadika
 import dev.panini.vyakaranam.ast.SubantaPada

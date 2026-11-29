@@ -4,7 +4,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.vartika.KharpareShariVisargaLopaVartika
 import dev.panini.sutra.runtime.SutraSource
 import dev.panini.shiksha.*
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import kotlin.test.*
 
 class KharpareShariVisargaLopaTest {

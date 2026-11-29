@@ -1764,7 +1764,7 @@ class StructuredBytecodeCompilerTest {
 
     @Test
     fun `state backed for each accumulation executes directly`() {
-        val source = collectionProgram("सूची + अम् यु + टा दशन् + भ्यस् अनु + वृत् + लोट् + सिप्")
+        val source = collectionProgram("सूची + अम् यु + टा दशन् + भ्यस् अनु + वृत् + लोट् + थास्")
         val interpretedResults = PaniniVM().evalScript(source)
         assertTrue(interpretedResults.none { it is ExecutionResult.Failure }, interpretedResults.toString())
         val interpreted = interpretedResults.filterIsInstance<ExecutionResult.Success>().last().typedValue
@@ -1794,7 +1794,7 @@ class StructuredBytecodeCompilerTest {
             ),
             CollectionResultCase(
                 name = "Filter",
-                operation = "सूची + अम् यु + टा वि + वृज् + लोट् + सिप्",
+                operation = "सूची + अम् यु + टा वि + वृज् + लोट् + थास्",
                 expected = SanskritValue.Suchi(listOf(SanskritValue.Sankhya(2L, "द्वि"))),
             ),
             CollectionResultCase(
@@ -1848,7 +1848,7 @@ class StructuredBytecodeCompilerTest {
         val cases = listOf(
             CollectionCase(
                 name = "Reverse",
-                operation = "सूची + अम् प्रति + वृत् + लोट् + सिप्",
+                operation = "सूची + अम् प्रति + वृत् + लोट् + थास्",
                 expected = listOf(3L, 2L, 1L),
             ),
             CollectionCase(

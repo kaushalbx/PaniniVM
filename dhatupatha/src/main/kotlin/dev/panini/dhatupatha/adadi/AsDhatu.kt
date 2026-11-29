@@ -57,7 +57,7 @@ class AsDhatu : Dhatu(
         ListContainsAction.op {
             requires(Karaka.KARTR, maximum = 1) // the entity whose presence is asserted
             requires(Karaka.ADHIKARANA, maximum = 1,
-                valueType = OperationValueType.COLLECTION) // the collection in which it exists
+                valueType = OperationValueType.MEMBERS) // the collection, or kośa, in which it exists
             triggeredBy(allowedLakaras = setOf(Lakara.LAT))
             returns(Samjna.SATYA)
         }

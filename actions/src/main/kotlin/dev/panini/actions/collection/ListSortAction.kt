@@ -40,7 +40,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
         )
     }
 
-    private fun orderKey(value: SanskritValue): Any? = when (value) {
+    internal fun orderKey(value: SanskritValue): Any? = when (value) {
         is SanskritValue.Sankhya -> value.value
         is SanskritValue.Purana -> value.value
         is SanskritValue.Rational -> value
@@ -49,7 +49,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
         else -> null
     }
 
-    private fun compareTyped(left: SanskritValue, right: SanskritValue): Int = when (left) {
+    internal fun compareTyped(left: SanskritValue, right: SanskritValue): Int = when (left) {
         is SanskritValue.Sankhya -> left.value.compareTo((right as SanskritValue.Sankhya).value)
         is SanskritValue.Purana -> left.value.compareTo((right as SanskritValue.Purana).value)
         is SanskritValue.Rational -> {

@@ -74,7 +74,7 @@ import dev.panini.vyakaranam.ast.SequenceConnector
 import dev.panini.vyakaranam.ast.WhileLoop
 import dev.panini.vyakaranam.ast.ForEach
 import dev.panini.vyakaranam.lexicon.PratipadikaLexicon
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import dev.panini.linganushasanam.LinganushasanamEngine
 import dev.panini.linganushasanam.LingaRuleContext
 import dev.panini.core.LingaSemanticClass
@@ -533,13 +533,25 @@ class PvmUktiSadhaka(
      * A range whose bounds include a named value: a named lower bound declines in the ablative like any
      * noun (उत्तरारम्भात्), and a named upper bound forms the पर्यन्त compound with its stem (मध्यपर्यन्तम्).
      */
+    private val unsourced = linkedSetOf<String>()
+
+    /**
+     * Stems rendered with the engine's masculine default because neither the lexicon nor any Liṅgānuśāsana sūtra
+     * gives their gender. The rendering may be wrong for them; each is a missing lexicon entry.
+     */
+    val unsourcedGenders: Set<String> get() = unsourced
+
+    private fun defaultLinga(stem: String): Linga = lingaEngine.resolve(LingaRuleContext(stem))
+        // त्यदादि pronouns take the gender of what they refer to, so they lack no lexicon entry.
+        .also { if (it.ruleId == "LINGA_DEFAULT" && stem !in setOf("त्यद्", "तद्", "यद्", "एतद्", "किम्", "इदम्")) unsourced += stem }.linga
+
     /** An ā-final stem with no lexical gender (gaṇa membership alone gives none): its आप् formation is unknown. */
     private fun undeclaredAaStem(stem: String): Boolean =
         stem.endsWith("ा") && lexicalEntry(stem)?.linga.isNullOrEmpty()
 
     private fun sadhayaNamedRange(range: ParyantaRangePada, namedLower: String?, namedUpper: String?): String {
         fun lingaOf(stem: String): Linga = lexicalEntry(stem)?.linga?.singleOrNull()
-            ?: lingaEngine.resolve(LingaRuleContext(stem)).linga
+            ?: defaultLinga(stem)
         val lower = namedLower?.let { stem ->
             val affix = SupAffix.fromUpadesha(range.lowerLimit.sup.text) ?: return range.sourceText
             val members = stem.split('-')
@@ -770,7 +782,7 @@ class PvmUktiSadhaka(
                 // No sūtra and no lexical gender: an ā-final stem is almost always आबन्त (feminine), but आप् is
                 // known only from declared morphology, so a masculine paradigm here would be a guess. Leave it as written.
                 ?: if (undeclaredAaStem(lexicalSurface)) return subanta.sourceText
-                else lingaEngine.resolve(LingaRuleContext(lexicalSurface)).linga
+                else defaultLinga(lexicalSurface)
         }
         return try {
             if (sankhya?.semanticValue != null) {

@@ -9,11 +9,15 @@ object PvmReadableSanskrit {
     fun renderFile(
         source: File,
         target: File = source.resolveSibling(source.nameWithoutExtension + ".txt"),
+        /** Receives the stems whose gender had no source and fell back to masculine (PvmUktiSadhaka.unsourcedGenders). */
+        reportUnsourced: (Set<String>) -> Unit = {},
     ): File {
         require(source.isFile && source.extension == "pvm") {
             "Readable Sanskrit generation requires a .pvm source file: ${source.path}"
         }
-        val rendered = PvmUktiSadhaka().sadhayaScript(source.readText()).trimEnd()
+        val renderer = PvmUktiSadhaka()
+        val rendered = renderer.sadhayaScript(source.readText()).trimEnd()
+        reportUnsourced(renderer.unsourcedGenders)
         target.parentFile?.mkdirs()
         val temporary = File.createTempFile(".${target.name}.", ".tmp", target.parentFile)
         try {
@@ -30,12 +34,12 @@ object PvmReadableSanskrit {
         return target
     }
 
-    fun renderPath(path: File): List<File> = when {
-        path.isFile -> listOf(renderFile(path))
+    fun renderPath(path: File, reportUnsourced: (File, Set<String>) -> Unit = { _, _ -> }): List<File> = when {
+        path.isFile -> listOf(renderFile(path) { reportUnsourced(path, it) })
         path.isDirectory -> path.walkTopDown()
             .filter { it.isFile && it.extension == "pvm" }
             .sortedBy(File::getPath)
-            .map(::renderFile)
+            .map { source -> renderFile(source) { reportUnsourced(source, it) } }
             .toList()
         else -> error("PVM source path does not exist: ${path.path}")
     }

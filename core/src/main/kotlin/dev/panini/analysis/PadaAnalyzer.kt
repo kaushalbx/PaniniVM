@@ -221,12 +221,24 @@ class PadaAnalyzer(
             "भावकर्मणोः आत्मनेपदम् अपेक्षितम्: ${pada.ting.text}।"
         }
 
+        // 1.3.17–1.3.85: the upasarga before some roots fixes, or adds, their pada.
+        val niyama = dhatu?.let { UpasargaPadaNiyamas.find(pada.upasargaIdentities, it.upadesha) }
+        if (validatePadaCompatibility && niyama != null && pada.priorAction == null && !passive &&
+            pada.dhatu.sanadiPratyayas.isEmpty()) {
+            val both = setOf(PadaType.ATMANEPADA, PadaType.PARASMAIPADA)
+            val lexical = when (val rootPada = dhatu.pada) { null, PadaType.UBHAYAPADA -> both; else -> setOf(rootPada) }
+            // An unconditional niyama fixes the pada; a conditioned one adds its pada to the root's own.
+            val allowed = if (niyama.required) setOf(niyama.pada) else lexical + niyama.pada
+            require(tingAffix.pada in allowed) {
+                "धातोः पदविरोधः: ${pada.upasargas.joinToString(" + ")} + ${dhatu.upadesha} ${niyama.sutra} (${niyama.text}) " +
+                    "इति ${niyama.pada} अपेक्षते, किन्तु ${pada.ting.text} ${tingAffix.pada} सूचयति।"
+            }
+        }
         require(
             !validatePadaCompatibility ||
+                niyama != null ||
                 pada.priorAction != null ||
                 passive ||
-                // Upasargas can fix the pada of a root (1.3.17 नेर्विशः onward); those niyamas are not modelled here.
-                pada.upasargas.isNotEmpty() ||
                 pada.dhatu.sanadiPratyayas.isNotEmpty() ||
                 dhatu?.pada == null ||
                 dhatu.pada == PadaType.UBHAYAPADA ||
