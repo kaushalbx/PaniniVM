@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.core.Lakara
 import dev.panini.core.DhatuGana
 import dev.panini.core.TingAffix
 import dev.panini.derivation.DerivationChange
@@ -31,7 +32,7 @@ object DivadibhyahShyanSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return !context.hasSanadyantaDhatu() && dhatu.gana == DhatuGana.DIVADI &&
+        return !context.hasSanadyantaDhatu() && context.effectiveContext.rupa.lakara !in ardhadhatukaLakaras && dhatu.gana == DhatuGana.DIVADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
             context.allEffectiveTerms.none { it.upadesha == "श्यन्" }
     }
@@ -51,3 +52,9 @@ object DivadibhyahShyanSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 }
+
+/**
+ * 3.4.113–114: a vikaraṇa of 3.1.68 ff. stands only before a sārvadhātuka tiṅ. In लिट्, लुट्, लृट्, लृङ् and
+ * लुङ् the root meets an ārdhadhātuka affix first (लिट् by 3.4.115, तास्, स्य, च्लि), so no शप् or its apavāda arises.
+ */
+internal val ardhadhatukaLakaras = setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG, Lakara.LUNG)

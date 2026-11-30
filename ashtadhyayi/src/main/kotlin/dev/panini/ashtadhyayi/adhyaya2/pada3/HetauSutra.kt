@@ -21,10 +21,15 @@ object HetauSutra : Sutra<VibhaktiRuleContext, VibhaktiRuleResult>(
     role = SutraRole.Vidhi, action = SutraAction.VIDHI, scope = SutraScope.VAKYA,
     inputs = setOf(SutraInput.KARAKA, SutraInput.SEMANTIC_FEATURE),
     adhikara = setOf("2.3.1"),
+    anuvrtti = setOf("2.3.18"),
 ) {
     override fun matches(context: VibhaktiRuleContext): Boolean =
         !context.abhihita &&
             Vibhakti.TRTIYA in context.morphologicalCandidates &&
+            !AkartaryRnePancamiSutra.hasConstruction(context) &&
+            !VibhasaGuneAstriyamSutra.matches(context) &&
+            !SarvanamnasTrtiyaCaSutra.matches(context) &&
+            SemanticRelation.EXPLICIT_HETU_USE !in context.participant?.semanticRelations.orEmpty() &&
             SemanticRelation.CAUSE_HETU in context.participant?.semanticRelations.orEmpty()
 
     override fun apply(context: VibhaktiRuleContext) = VibhaktiRuleResult.Assigned(

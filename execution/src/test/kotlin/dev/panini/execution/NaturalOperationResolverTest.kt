@@ -20,10 +20,39 @@ import kotlin.test.assertTrue
 
 class NaturalOperationResolverTest {
     @Test
+    fun `locative collection search returns the first one based item position`() {
+        val results = PaniniVM().evalScript(
+            """
+            एक + अम् द्वि + औट् द्वि + औट् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+                ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
+            सूची + ङि द्वि + ओस् स्थान + अम् अनु + इष् + लोट् + सिप् ।
+            """.trimIndent(),
+        )
+
+        assertTrue(results.none { it is ExecutionResult.Failure || it is ExecutionResult.NeedsInput }, results.toString())
+        assertEquals(2L, assertIs<SanskritValue.Sankhya>(
+            assertIs<ExecutionResult.Success>(results.last()).typedValue,
+        ).value)
+    }
+
+    @Test
+    fun `collection position search fails when the sought item is absent`() {
+        val results = PaniniVM().evalScript(
+            """
+            एक + अम् द्वि + औट् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+                ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
+            सूची + ङि त्रि + आम् स्थान + अम् अनु + इष् + लोट् + सिप् ।
+            """.trimIndent(),
+        )
+
+        assertIs<ExecutionResult.Failure>(results.last())
+    }
+
+    @Test
     fun `locative ordinal selects the second member as a one based position`() {
         val results = PaniniVM().evalScript(
             """
-            एक + अम् द्वि + अम् त्रि + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+            एक + अम् द्वि + औट् त्रि + शस् च सम् + ग्रहँ + श्ना + लोट् + सिप्
                 ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
             सूची + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
             """.trimIndent(),
@@ -36,7 +65,7 @@ class NaturalOperationResolverTest {
     fun `ordinal extraction selects the requested member rather than returning the last value`() {
         val results = PaniniVM().evalScript(
             """
-            एक + अम् द्वि + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+            एक + अम् द्वि + औट् च सम् + ग्रहँ + श्ना + लोट् + सिप्
                 ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
             सूची + ङस् प्रथम + अम् उद् + हृ + लोट् + सिप् ।
             """.trimIndent(),
@@ -48,7 +77,7 @@ class NaturalOperationResolverTest {
     fun `genitive collection supplies the final extracted member`() {
         val results = PaniniVM().evalScript(
             """
-            एक + अम् द्वि + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+            एक + अम् द्वि + औट् च सम् + ग्रहँ + श्ना + लोट् + सिप्
                 ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
             सूची + ङस् अन्तिम + अम् उद् + हृ + लोट् + सिप् ।
             """.trimIndent(),
@@ -62,7 +91,7 @@ class NaturalOperationResolverTest {
         val source = """
             एक + अम् गुणक + ङि स्था + णिच् + लोट् + सिप् ।
             एक + अम् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।
-            पञ्चन् + कृत्वसुच् गुणक + अम् सङ्ख्या + अम् च गण + णिच् + लोट् + सिप्
+            पञ्चन् + कृत्वसुच् गुणक + अम् सङ्ख्या + अम् च गुण + णिच् + लोट् + सिप्
                 ततः फल + अम् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप्
                 ततः एक + अम् गुणक + अम् च युज् + णिच् + लोट् + सिप्
                 ततः फल + अम् गुणक + ङि स्था + णिच् + लोट् + सिप् ।
@@ -72,7 +101,7 @@ class NaturalOperationResolverTest {
         val sequence = assertIs<Sequence>(repeat.body, repeat.body.toString())
         assertEquals(4, sequence.statements.size, sequence.toString())
         assertEquals(
-            listOf("गण", "स्था", "युज्", "स्था"),
+            listOf("गुण", "स्था", "युज्", "स्था"),
             sequence.statements.map { statement ->
                 assertIs<Invocation>(statement).vakya.padas.filterIsInstance<TingantaPada>().single().dhatu.mulaDhatu
             },
@@ -98,7 +127,7 @@ class NaturalOperationResolverTest {
             ),
         )
         assertEquals(
-            listOf("गण", "स्थाञँ", "युजिँर्", "स्थाञँ"),
+            listOf("गुण", "स्थाञँ", "युजिँर्", "स्थाञँ"),
             bound.ukti.invocations.map { it.dhatu.upadesha },
             bound.ukti.invocations.toString(),
         )
@@ -131,7 +160,7 @@ class NaturalOperationResolverTest {
     @Test
     fun `state placement is derived from karman and adhikarana`() {
         val operation = assertIs<NaturalOperation.StatePlacement>(
-            resolve("सप्त + अम् अवस्था + ङि स्था + णिच् + लोट् + सिप्", allowStore = true),
+            resolve("सप्त + शस् अवस्था + ङि स्था + णिच् + लोट् + सिप्", allowStore = true),
         )
 
         assertEquals("सप्त", operation.value.bindingName())
@@ -141,7 +170,7 @@ class NaturalOperationResolverTest {
     @Test
     fun `collection insertion is derived from karman and adhikarana`() {
         val operation = assertIs<NaturalOperation.CollectionInsertion>(
-            resolve("द्वि + अम् क्रम + ङि नि + क्षिप् + लोट् + सिप्"),
+            resolve("द्वि + औट् क्रम + ङि नि + क्षिप् + लोट् + सिप्"),
         )
 
         assertEquals("द्वि", operation.item.bindingName())
@@ -151,7 +180,7 @@ class NaturalOperationResolverTest {
     @Test
     fun `collection formation is derived from coordinated karman`() {
         val operation = assertIs<NaturalOperation.CollectionFormation>(
-            resolve("एक + अम् द्वि + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्"),
+            resolve("एक + अम् द्वि + औट् च सम् + ग्रहँ + श्ना + लोट् + सिप्"),
         )
 
         val items = assertIs<ExecutionExpression.Coordination>(operation.items)
@@ -212,9 +241,9 @@ class NaturalOperationResolverTest {
 
         val results = PaniniVM().evalScript(
             """
-            एक + अम् द्वि + अम् त्रि + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+            एक + अम् द्वि + औट् त्रि + शस् च सम् + ग्रहँ + श्ना + लोट् + सिप्
                 ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
-            यदि द्वि + सुँ सूची + ङि असँ + लट् + तिप्
+            यदि द्वि + औ सूची + ङि असँ + लट् + तस्
                 तर्हि सत्य + अम् सदस्यता + ङि स्था + णिच् + लोट् + सिप्
                 अन्यथा असत्य + अम् सदस्यता + ङि स्था + णिच् + लोट् + सिप् ।
             """.trimIndent(),
@@ -227,26 +256,30 @@ class NaturalOperationResolverTest {
     }
 
     @Test
-    fun `collection concatenation is derived from object and instrumental companion`() {
+    fun `collection concatenation is derived from coordinated objects`() {
         val definition = YujirDhatu().operations.single { it.name == "सूचीसंयोगः" }
         val operation = assertIs<NaturalOperation.CollectionConcatenation>(
             NaturalOperationResolver.resolve(
                 definition,
                 ExecutionContext(
                     bindings = mapOf(
-                        Karaka.KARMAN to ExecutionExpression.Reference("पूर्वसूची"),
-                        Karaka.KARTR to ExecutionExpression.Reference("उत्तरसूची"),
+                        Karaka.KARMAN to ExecutionExpression.Coordination(
+                            ExecutionExpression.Reference("पूर्वसूची"), ExecutionExpression.Reference("उत्तरसूची")),
                     ),
                 ),
             ),
         )
-        assertEquals("पूर्वसूची", operation.collection.bindingName())
-        assertEquals("उत्तरसूची", operation.companion.bindingName())
+        assertEquals(listOf("पूर्वसूची", "उत्तरसूची"), operation.collections.map { it.bindingName() })
 
         val list = SanskritValue.Suchi(listOf(SanskritValue.Sankhya(1, "एक")))
         val parsedCall = PaniniParser().parse(
-            "पूर्वसूची + अम् उत्तरसूची + टा सम् + युज् + णिच् + लोट् + सिप् ।",
+            "पूर्वसूची + अम् उत्तरसूची + अम् च सम् + युज् + णिच् + लोट् + सिप् ।",
         )
+        val symbolicPlans = ResolvedLeafPlanner.plansAny(assertIs<Invocation>(parsedCall.body), ValueEnvironment(
+            constraints = listOf("पूर्वसूची", "उत्तरसूची").associateWith {
+                SemanticValueConstraint(OperationValueType.COLLECTION, setOf(dev.panini.shiksha.Samjna.GANA))
+            }))
+        assertEquals(listOf("सूचीसंयोगः"), symbolicPlans?.map { it.resolved.operation.name })
         val boundCall = assertIs<ExecutionBindingResult.Bound>(
             VyakaranamExecutionAdapter.bind(
                 SanskritUktiInput("प्रयोक्ता", "यन्त्रम्", parsedCall.sourceText),
@@ -267,11 +300,11 @@ class NaturalOperationResolverTest {
 
         val results = PaniniVM().evalScript(
             """
-            एक + अम् द्वि + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+            एक + अम् द्वि + औट् च सम् + ग्रहँ + श्ना + लोट् + सिप्
                 ततः फल + अम् पूर्वसूची + ङि स्था + णिच् + लोट् + सिप् ।
-            त्रि + अम् चतुर् + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+            त्रि + शस् चतुर् + शस् च सम् + ग्रहँ + श्ना + लोट् + सिप्
                 ततः फल + अम् उत्तरसूची + ङि स्था + णिच् + लोट् + सिप् ।
-            पूर्वसूची + अम् उत्तरसूची + टा सम् + युज् + णिच् + लोट् + सिप् ।
+            पूर्वसूची + अम् उत्तरसूची + अम् च सम् + युज् + णिच् + लोट् + सिप् ।
             """.trimIndent(),
         )
         assertTrue(results.none { it is ExecutionResult.Failure || it is ExecutionResult.NeedsInput }, results.toString())
@@ -322,6 +355,28 @@ class NaturalOperationResolverTest {
         assertEquals("द्वितीय", operation.start.bindingName())
         assertEquals("तृतीय", operation.endInclusive.bindingName())
         assertEquals("अंश", operation.result.bindingName())
+    }
+
+    @Test
+    fun `collection slice accepts computed numeric boundaries`() {
+        val results = PaniniVM().evalScript(
+            """
+            एक + अम् द्वि + औट् त्रि + शस् चतुर् + शस् च सम् + ग्रहँ + श्ना + लोट् + सिप्
+                ततः फल + अम् सूची + ङि स्था + णिच् + लोट् + सिप् ।
+            द्वि + औट् आरम्भ + ङि स्था + णिच् + लोट् + सिप् ।
+            त्रि + शस् अन्तक्रम + ङि स्था + णिच् + लोट् + सिप् ।
+            सूची + ङस् आरम्भ + ङसिँ अन्तक्रम + शस् परि + अन्त + अम्
+                अंश + अम् ग्रहँ + श्ना + लोट् + सिप् ।
+            """.trimIndent(),
+        )
+
+        assertTrue(results.all { it is ExecutionResult.Success }, results.toString())
+        assertEquals(
+            listOf(2L, 3L),
+            assertIs<SanskritValue.Suchi>(
+                assertIs<ExecutionResult.Success>(results.last()).typedValue,
+            ).items.map { assertIs<SanskritValue.Sankhya>(it).value },
+        )
     }
 
     private fun resolve(

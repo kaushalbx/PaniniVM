@@ -6,6 +6,8 @@ import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.hasSarvanamasthanaSupIdentity
 import dev.panini.derivation.TermKind
+import dev.panini.core.Linga
+import dev.panini.core.Vacana
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.isHrasva
@@ -33,7 +35,8 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
     nimittaScope = NimittaScope.BOTH,
-    dependencies = setOf("6.4.1")
+    dependencies = setOf("6.4.1"),
+    blocks = setOf("1.4.14"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
@@ -41,6 +44,16 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
+        // असम्बुद्धौ: never before a सम्बुद्धि (2.3.49).
+        if (context.samjnas.any { it.targetId == affix.id && it.samjna == dev.panini.shiksha.Samjna.SAMBUDDHI }) return false
+
+        // The neuter dual has already received śī by 7.1.19.  It yields forms
+        // such as karman + auṭ -> karmaṇī, not *karmāṇī.  The plural śi
+        // remains eligible (phala -> phalāni).
+        if (context.effectiveContext.rupa.linga == Linga.NAPUMSAKA &&
+            context.effectiveContext.rupa.vacana == Vacana.DVIVACANA &&
+            affix.upadesha == "शी"
+        ) return false
 
         // 1. Stem must end in consonant 'न्', or have received a 'num' augment substitution (7.1.70-73), or carry 'num'/'nuṭ' terms
         val isNStemOrNum = stem.varnas.lastOrNull() == Vyanjana.NA ||

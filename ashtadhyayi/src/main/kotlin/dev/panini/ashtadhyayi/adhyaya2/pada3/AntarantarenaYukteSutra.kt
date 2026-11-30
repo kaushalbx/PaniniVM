@@ -23,10 +23,12 @@ object AntarantarenaYukteSutra : Sutra<VibhaktiRuleContext, VibhaktiRuleResult>(
     role = SutraRole.Vidhi, action = SutraAction.VIDHI, scope = SutraScope.VAKYA,
     inputs = setOf(SutraInput.SEMANTIC_FEATURE),
     adhikara = setOf("2.3.1"),
+    anuvrtti = setOf("2.3.2"),
 ) {
     override fun matches(context: VibhaktiRuleContext): Boolean =
         !context.abhihita &&
             SemanticRelation.BETWEEN_OR_WITHOUT in context.participant?.semanticRelations.orEmpty() &&
+            SemanticRelation.ANTARA_NIPATA_LINK in context.participant?.semanticRelations.orEmpty() &&
             Vibhakti.DVITIYA in context.morphologicalCandidates
 
     override fun apply(context: VibhaktiRuleContext) = VibhaktiRuleResult.Assigned(

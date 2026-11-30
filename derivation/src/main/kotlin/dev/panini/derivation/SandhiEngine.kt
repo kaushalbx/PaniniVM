@@ -1,9 +1,11 @@
 package dev.panini.derivation
 
+import dev.panini.core.Upasarga
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya6.pada1.SavarnaDirghaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.JhalamJashonteSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada3.MonusvarahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.TorliSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.JhayoHonyatarasyamSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.VaPadantasyaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.KhariCaSutra
@@ -13,9 +15,12 @@ import dev.panini.shiksha.AbhyantaraPrayatna
 import dev.panini.shiksha.Vyanjana
 
 /** Applies the implemented external-sandhi rules to two fully formed padas. */
+private val TU_VARGA = setOf(Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA, Vyanjana.NA)
+
 class SandhiEngine(
     private val engine: DerivationEngine = DerivationEngine(Ashtadhyayi.executableSutras)
 ) {
+
     /** Explicit completed-word input; spelling alone cannot identify a dual or a vocative. */
     data class Pada(val term: DerivationTerm, val rupa: Rupa = Rupa(), val samjnas: Set<Samjna> = emptySet(),
         val visargaSource: VisargaSource? = null,
@@ -28,8 +33,13 @@ class SandhiEngine(
         val state = result.final
         require(state.stage == DerivationStage.FINAL) { "Sandhi requires a completed word derivation." }
         val rupa = state.effectiveContext.rupa
-        require(rupa.vibhakti != null || rupa.lakara != null) {
-            "A morphological pada is required, not an arbitrary sandhi phrase."
+        val carriers = state.terms + state.droppedTerms
+        val trace = result.applications.mapTo(mutableSetOf()) { it.sutra }
+        val isDerivedAvyayaPada = carriers.any { it.sourceTaddhitaAffix != null } &&
+            "1.1.38" in trace && "1.4.14" in trace
+        require(rupa.vibhakti != null || rupa.lakara != null || isDerivedAvyayaPada) {
+            "A morphological pada is required, not an arbitrary sandhi phrase; " +
+                "carriers=${carriers.map { it.upadesha to it.sourceTaddhitaAffix }} trace=$trace"
         }
         state.requireCompleteItProcessing()
         val terms = state.terms
@@ -52,8 +62,9 @@ class SandhiEngine(
     }
 
     fun join(left: Pada, right: Pada, config: DerivationConfig = DerivationConfig(),
-        finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION): DerivationResult =
-        engine.derive(padaBoundaryState(left, right, finalBoundary), config)
+        finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION,
+        environments: Set<DerivationalEnvironment> = emptySet()): DerivationResult =
+        engine.derive(padaBoundaryState(left, right, finalBoundary, environments), config)
 
     fun joinAll(left: Pada, right: Pada, finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION): List<DerivationResult> =
         engine.deriveAll(padaBoundaryState(left, right, finalBoundary))
@@ -72,11 +83,14 @@ class SandhiEngine(
 
     /** The same orthographic rendering applies to a completed step and the final result. */
     fun render(state: DerivationState): String =
-        if (state.boundaryRuleBlocks.values.any { it in setOf("6.1.125", "8.3.19", "8.3.20") })
+        if (state.boundaryRuleBlocks.values.any { it in setOf("6.1.125", "6.1.127", "6.1.128", "8.3.19", "8.3.20") })
             state.terms.filter { it.surface.isNotEmpty() }.joinToString(" ") { it.surface }
         else state.surface
 
-    private fun padaBoundaryState(left: Pada, right: Pada, finalBoundary: SpeechBoundary): DerivationState {
+    private fun padaBoundaryState(
+        left: Pada, right: Pada, finalBoundary: SpeechBoundary,
+        environments: Set<DerivationalEnvironment> = emptySet(),
+    ): DerivationState {
         require(left.term.id != right.term.id) { "External padas must have distinct term identities." }
         require(left.term.surface.isNotBlank() && right.term.surface.isNotBlank())
         val padas = listOf(left, right)
@@ -87,7 +101,7 @@ class SandhiEngine(
                 (pada.samjnas + Samjna.PADA).map { SamjnaAssignment(pada.term.id, it) }
             }.toSet(),
             stage = DerivationStage.PADA_FORMED,
-            context = DerivationalContext(finalBoundary = finalBoundary),
+            context = DerivationalContext(finalBoundary = finalBoundary, environments = environments),
         )
         // The left environment is known. Decode the right word only at an
         // explicit pause; continuation supplies no following sound for it.
@@ -100,13 +114,38 @@ class SandhiEngine(
             source?.let { prepared.withCompletedPadaVisargaSource(pada.term.id, it) } ?: prepared
         }
     }
-    /** Apply savarṇa vowel and consonant prefix-boundary sandhi.
-     * Completed verbal forms must not undergo a new full derivation. This
-     * boundary helper does not yet implement the full vowel-sandhi inventory.
+    /**
+     * Joins an upasarga to the completed verbal form it is joined to (क्रियायोग); the form is
+     * not derived again. Dissimilar vowels go through the sūtras with the prefix as उपसर्ग, so
+     * 6.1.94 and 6.1.91 apply. 6.1.89 needs the root: pass [dhatu] (the dhātu the form was
+     * derived from), otherwise उप + एति stays उपेति. "आ" is taken as the upasarga आङ्.
      */
-    fun joinPrefix(left: String, right: String): String {
+    fun joinPrefix(left: String, right: String, dhatu: dev.panini.dhatupatha.Dhatu? = null): String {
+        // निस् and दुस् take र् before a voiced sound (8.2.66, 8.3.15 does not apply): निर्हर, दुर्गम.
+        // निस्, दुस्: the upasarga's final स् goes through the sūtras as any pada-final स् does
+        // (8.2.66 रु; then र्, visarga, स्, or ष् by 8.3.41), so निर्गच्छ, निष्क्राम, नीरस, दुराचार.
+        if (left.endsWith("स्") && Upasarga.fromUpadesha(left) != null) return join(
+            Pada(DerivationTerm("sandhi_left", left, TermKind.PRATIPADIKA, upadesha = left), samjnas = setOf(Samjna.UPASARGA)),
+            unspecifiedPada("sandhi_right", right)).final.surface
         var state = padaBoundaryState(left, right)
         val initialRight = state.terms.last().varnas.firstOrNull()
+        val finalLeft = state.terms.first().varnas.lastOrNull()
+        // With the root known, the whole join goes through the sūtras, so upasarga ṇatva (8.4.14) applies.
+        // Only a vowel-final upasarga: सम्'s म् keeps the anusvāra handling below (संयोजय).
+        // अन्तर् before हन् (8.4.24) also needs the sūtras.
+        val antarHan = left == "अन्तर्" && dhatu?.upadesha == "हनँ"
+        if (antarHan || (dhatu != null && finalLeft is dev.panini.shiksha.Svara && Upasarga.fromUpadesha(if (left == "आ") "आङ्" else left) != null) ||
+            (finalLeft is dev.panini.shiksha.Svara && initialRight is dev.panini.shiksha.Svara && !SavarnaDirghaSutra.matches(state))) {
+            // The sūtras decide: 6.1.94 (उप + एजते → उपेजते), 6.1.91 (प्र + ऋच्छति → प्रार्च्छति),
+            // 6.1.89 when the root is known (उप + एति → उपैति), else yaṇ, guṇa, vṛddhi as across any words.
+            val upadesha = if (left == "आ") "आङ्" else left
+            val prefix = Pada(DerivationTerm("sandhi_left", left, TermKind.PRATIPADIKA, upadesha = upadesha),
+                samjnas = if (Upasarga.fromUpadesha(upadesha) != null) setOf(Samjna.UPASARGA) else emptySet())
+            val verb = Pada(DerivationTerm("sandhi_right", right.trim(), TermKind.PRATIPADIKA,
+                upadesha = right.trim(), sourceDhatuId = dhatu?.id))
+            return engine.derive(padaBoundaryState(prefix, verb, SpeechBoundary.CONTINUATION,
+                setOf(DerivationalEnvironment.KRIYAYOGA)), DerivationConfig()).final.surface
+        }
         if (SavarnaDirghaSutra.matches(state)) {
             state = SavarnaDirghaSutra.apply(state).state
         }
@@ -121,8 +160,19 @@ class SandhiEngine(
         if (JhayoHonyatarasyamSutra.matches(state)) {
             state = JhayoHonyatarasyamSutra.apply(state).state
         }
-        return state.terms.joinToString("") { it.surface }
+        // The joined varṇas are written as one word: उद् + आहरण is उदाहरण, not उद्आहरण.
+        return state.surface
     }
+
+    /**
+     * Joins two compound members. Unless [leftIsUttarapada], the left word is a pūrvapada not in an
+     * uttarapada, which 8.3.45–8.3.47 need (सर्पिष्कुण्डिका, अयस्कुम्भः, अधस्पदम्).
+     */
+    fun joinSamasaMembers(left: String, right: String, leftIsUttarapada: Boolean = false,
+        environments: Set<DerivationalEnvironment> = emptySet()): DerivationResult =
+        engine.derive(padaBoundaryState(unspecifiedPada("sandhi_left", left), unspecifiedPada("sandhi_right", right),
+            SpeechBoundary.CONTINUATION,
+            environments + (if (leftIsUttarapada) emptySet() else setOf(DerivationalEnvironment.SAMASA_PURVAPADA))), DerivationConfig())
 
     fun join(
         left: String,
@@ -183,6 +233,15 @@ class SandhiEngine(
             leftState = JhalamJashonteSutra.apply(leftState).state
         }
         state = state.replaceTerm(leftState.terms.single().id, leftState.terms.single())
+        // 8.4.60 तोर्लि is as obligatory at the seam as 8.3.23: मूल्यकोशाद् लतायाम् is मूल्यकोशाल् लतायाम्.
+        // Only the seam is assimilated; a ta-varga before ल inside the left pada was settled when it was derived.
+        val seamVarnas = state.terms.flatMap { it.varnas }
+        val leftLength = leftState.terms.single().varnas.size
+        if (follower == Vyanjana.LA && TorliSutra.matches(state) &&
+            seamVarnas.take(leftLength).zipWithNext().none { (a, b) -> b == Vyanjana.LA && a in TU_VARGA } &&
+            leftState.terms.single().varnas.lastOrNull() in TU_VARGA) {
+            state = TorliSutra.apply(state).state
+        }
         if (MonusvarahSutra.matches(state)) state = MonusvarahSutra.apply(state).state
         return state.terms
             .map { it.surface }

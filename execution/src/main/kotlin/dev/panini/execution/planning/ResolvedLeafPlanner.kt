@@ -50,8 +50,14 @@ object ResolvedLeafPlanner {
         "सूचीसंयोजनम्",
         "सूचीसङ्क्षेपः",
         "सूचीनिक्षेपणम्",
+        "सूचीप्रतिस्थापनम्",
+        "सूचीस्थानविनिमयः",
+        "सूचीस्थाननिक्षेपणम्",
+        "सूचीस्थाननिष्कासनम्",
+        "सूच्यन्त्यनिष्कासनम्",
         "सूचीसङ्ग्रहः",
         "सूचीस्थानम्",
+        "सूचीस्थानान्वेषणम्",
         "सूचीविभागः",
         "सूचीविलोमः",
         "सूचीप्रसारणम्",
@@ -104,7 +110,7 @@ object ResolvedLeafPlanner {
         val ukti = Ukti(invocation.sourceText, body = invocation)
         return candidatePlans(ukti, environment, injectedBindings)?.takeIf { plans ->
             plans.isNotEmpty() && plans.all { plan ->
-                plan.resolved.context.bindings.values.all(::isMaterializable)
+                plan.resolved.context.operandExpressions.all(::isMaterializable)
             }
         }
     }
@@ -117,27 +123,9 @@ object ResolvedLeafPlanner {
         val ukti = Ukti(node.sourceText, body = node)
         return candidatePlans(ukti, environment, emptyMap())?.takeIf { plans ->
             plans.isNotEmpty() && plans.all { plan ->
-                plan.resolved.context.bindings.values.all(::isMaterializable)
+                plan.resolved.context.operandExpressions.all(::isMaterializable)
             }
         }
-    }
-
-    fun resultBindingName(source: String): String? {
-        val segmentedSource = source.replace("+", " + ").replace(Regex("\\s+"), " ").trim()
-        val conversation = SambhashanaContext("प्रयोक्ता", "यन्त्रम्")
-        val input = SanskritUktiInput(
-            speaker = conversation.speaker,
-            listener = conversation.listener,
-            text = segmentedSource,
-        )
-        val invocation = ((runCatching {
-            VyakaranamExecutionAdapter.bind(input, conversation)
-        }.getOrNull() as? ExecutionBindingResult.Bound)?.ukti?.invocations)?.singleOrNull() ?: return null
-        val operation = invocation.selectedOperation?.let { selected ->
-            invocation.dhatu.operations.singleOrNull { it.name == selected }
-        } ?: invocation.dhatu.operations.singleOrNull { it.resultBindingKaraka != null }
-        val karaka = operation?.resultBindingKaraka ?: return null
-        return invocation.bindings[karaka]?.bindingName()
     }
 
     fun plans(
@@ -156,7 +144,7 @@ object ResolvedLeafPlanner {
         environment: ValueEnvironment = ValueEnvironment(),
     ): List<ExecutionPlan>? = candidatePlans(source, environment)?.takeIf { plans ->
         plans.isNotEmpty() && plans.all { plan ->
-            plan.resolved.context.bindings.values.all(::isMaterializable)
+            plan.resolved.context.operandExpressions.all(::isMaterializable)
         }
     }
 
@@ -174,6 +162,19 @@ object ResolvedLeafPlanner {
     }
 
     private fun candidatePlans(
+        ukti: Ukti,
+        environment: ValueEnvironment,
+        injectedBindings: Map<Karaka, ExecutionExpression>,
+    ): List<ExecutionPlan>? = typedCandidatePlans(ukti, environment, injectedBindings) ?: run {
+        // A name known only to exist (a procedure's local) has no type yet: when no plan fits it as it is,
+        // it is typed by each candidate reading like any unknown name, so पूर्व-भाग may be a collection.
+        val untyped = environment.constraints.filter { (name, constraint) -> name !in environment.values &&
+            constraint.valueType == null && constraint.samjnas.isEmpty() }.keys
+        if (untyped.isEmpty()) null else typedCandidatePlans(ukti,
+            ValueEnvironment(environment.values, environment.constraints - untyped), injectedBindings)
+    }
+
+    private fun typedCandidatePlans(
         ukti: Ukti,
         environment: ValueEnvironment,
         injectedBindings: Map<Karaka, ExecutionExpression>,
@@ -222,14 +223,19 @@ object ResolvedLeafPlanner {
                     nominal.vikaras.isEmpty() && pada.sup.affixCandidates == listOf(SupAffix.SAS)
             }
             .filter { pada ->
-                isCopularReferenceParticipant(parsedUkti, pada) || pada.sup.supports(Vibhakti.DVITIYA)
+                val reference = pada.pratipadika.referenceKey()
+                isCopularReferenceParticipant(parsedUkti, pada) ||
+                    pada.sup.supports(Vibhakti.DVITIYA) ||
+                    reference in environment.values || reference in environment.constraints
             }
             .flatMap { pada ->
+                // पूर्व-भाग: a compound name is bound under its reference key, so it is a symbolic operand too.
                 sequenceOf(
                     pada.pratipadika.sourceText.trim(),
                     if (isCopularReferenceParticipant(parsedUkti, pada)) pada.pratipadika.referenceKey()
                     else pada.pratipadika.semanticKey(),
-                ).distinct()
+                ).plus(listOfNotNull(pada.pratipadika.referenceKey()
+                    .takeIf { pada.pratipadika is dev.panini.vyakaranam.ast.SamasaPratipadika })).distinct()
             }
             .filterNot { candidate ->
                 candidate in environment.values || candidate in environment.constraints ||
@@ -298,7 +304,7 @@ object ResolvedLeafPlanner {
             listener = conversation.listener,
             text = segmentedSource,
         )
-        val bindingResult = runCatching {
+        val bindingResult = try {
             VyakaranamExecutionAdapter.bind(
                 input,
                 parsedUkti,
@@ -306,7 +312,15 @@ object ResolvedLeafPlanner {
                 environment = bindingEnvironment,
                 injectedBindings = injectedBindings,
             )
-        }.getOrNull()
+        } catch (error: dev.panini.execution.PvmSemanticException) {
+            // A typed diagnostic describes the source, not this planner's attempt: report it, don't fall through.
+            throw error
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+        (bindingResult as? ExecutionBindingResult.Invalid)?.diagnostic?.let {
+            throw dev.panini.execution.PvmSemanticException(it)
+        }
         val ukti = (bindingResult as? ExecutionBindingResult.Bound)?.ukti ?: return null
         val program = when (val planned = ProgramBlueprintGranthaPlanner.plan(
             ExecutableUktiSutraCompiler.compileBlueprintGrantha(ukti),
@@ -323,7 +337,7 @@ object ResolvedLeafPlanner {
             is ProgramGranthaPlanning.Invalid -> return null
         }
         val symbolicReferences = ukti.invocations
-            .flatMap { invocation -> invocation.bindings.values.flatMap { it.references() } }
+            .flatMap { invocation -> invocation.operandExpressions.flatMap { it.references() } }
             .filterNot { it in environment.values || it in environment.constraints }
             .associateWith { name -> collectionWholes[name] ?: symbolicConstraint(name) }
         val planningEnvironment = bindingEnvironment.mergedWith(ValueEnvironment(constraints = symbolicReferences))
@@ -361,6 +375,13 @@ object ResolvedLeafPlanner {
                             bindings = plan.resolved.context.bindings.mapValues { (karaka, expression) ->
                                 expression.restoreSymbolicReferences(symbolicNames, copularReferences, karaka)
                             },
+                            nominalBindings = plan.resolved.context.nominalBindings.mapValues { (_, expression) ->
+                                expression.restoreNominalSymbolicReferences(symbolicNames, copularReferences)
+                            },
+                            historyParticipants = plan.resolved.context.historyParticipants.map { participant ->
+                                participant.copy(expression = participant.expression.restoreSymbolicReferences(
+                                    symbolicNames, copularReferences, requireNotNull(participant.projection)))
+                            },
                         ),
                     ),
                 )
@@ -373,7 +394,7 @@ object ResolvedLeafPlanner {
             pada in vakya.padas &&
                 vakya.padas.filterIsInstance<TingantaPada>().any { it.canonicalDhatuIdentity() == CanonicalDhatuIdentity.AS } &&
                 vakya.padas.filterIsInstance<SubantaPada>().any { it.sup.supports(Vibhakti.SAPTAMI) }
-        }) || (setOf(Vibhakti.PRATHAMA, Vibhakti.PANCHAMI, Vibhakti.TRTIYA).any { pada.sup.supports(it) } &&
+        }) || (setOf(Vibhakti.PRATHAMA, Vibhakti.PANCHAMI, Vibhakti.TRTIYA, Vibhakti.SASTHI).any { pada.sup.supports(it) } &&
             (pada.pratipadika as? MulaPratipadika)?.lexicalIdentity !in setOf(MulaPratipadikaIdentity.NYUNA, MulaPratipadikaIdentity.ADHIKA, MulaPratipadikaIdentity.SAMA) &&
             ukti.grammaticalVakyas().any { vakya ->
                 pada in vakya.padas &&
@@ -401,7 +422,7 @@ object ResolvedLeafPlanner {
                 plan.resolved.context.bindings
                     .filterKeys { it in setOf(Karaka.KARMAN, Karaka.APADANA, Karaka.ADHIKARANA) }
                     .values.all { isConcrete(it, environment) }) &&
-            plan.resolved.context.bindings.values.all { isEmbeddable(it, environment) }
+            plan.resolved.context.operandExpressions.all { isEmbeddable(it, environment) }
 
     private fun isSankhyaStem(stem: String): Boolean = runCatching {
         dev.panini.sankhya.SankhyaEvaluator().evaluateStems(listOf(stem))
@@ -410,9 +431,22 @@ object ResolvedLeafPlanner {
     private fun ExecutionExpression.references(): List<String> = when (this) {
         is ExecutionExpression.Reference -> listOf(name)
         is ExecutionExpression.Coordination -> members.flatMap { it.references() }
+        is ExecutionExpression.Superlative -> group.references()
         is ExecutionExpression.Pada,
         is ExecutionExpression.TypedOperand,
         -> emptyList()
+    }
+
+    private fun ExecutionExpression.restoreNominalSymbolicReferences(names: Set<String>,
+        references: Map<String, List<SubantaPada>>): ExecutionExpression = when (this) {
+        is ExecutionExpression.TypedOperand -> if (referenceName in names) {
+            val pada = references[referenceName].orEmpty().filter { sup in it.sup.affixCandidates }.singleOrNull()
+            if (pada == null) ExecutionExpression.Reference(requireNotNull(referenceName)) else copy(value =
+                dev.panini.execution.PuranaPratyayaResolver.semanticValue(pada)
+                    ?: NominalValueAnalysis.numericFallback(pada) ?: SvamRupamEngine.evaluate(pada.pratipadika))
+        } else this
+        is ExecutionExpression.Coordination -> copy(members = members.map { it.restoreNominalSymbolicReferences(names, references) })
+        else -> this
     }
 
     private fun ExecutionExpression.restoreSymbolicReferences(
@@ -430,6 +464,8 @@ object ResolvedLeafPlanner {
         is ExecutionExpression.Coordination -> copy(
             members = members.map { it.restoreSymbolicReferences(symbolicNames, copularReferences, resolvedKaraka) },
         )
+        // The group is a collection, never a copular operand.
+        is ExecutionExpression.Superlative -> this
         is ExecutionExpression.Reference -> if (name in symbolicNames) {
             copularOperand(name, resolvedKaraka, copularReferences) ?: this
         } else this
@@ -454,6 +490,7 @@ object ResolvedLeafPlanner {
         is ExecutionExpression.TypedOperand -> isSupportedConstant(expression.value)
         is ExecutionExpression.Coordination -> expression.members.all(::isMaterializable)
         is ExecutionExpression.Reference -> true
+        is ExecutionExpression.Superlative -> isMaterializable(expression.group)
     }
 
     private fun isConcrete(
@@ -464,6 +501,7 @@ object ResolvedLeafPlanner {
         is ExecutionExpression.TypedOperand -> isSupportedConstant(expression.value)
         is ExecutionExpression.Coordination -> expression.members.all { isConcrete(it, environment) }
         is ExecutionExpression.Reference -> expression.name in environment.values
+        is ExecutionExpression.Superlative -> false
     }
 
     private fun isEmbeddable(
@@ -474,6 +512,7 @@ object ResolvedLeafPlanner {
         is ExecutionExpression.TypedOperand -> isSupportedConstant(expression.value)
         is ExecutionExpression.Coordination -> expression.members.all { isEmbeddable(it, environment) }
         is ExecutionExpression.Reference -> expression.name in environment.values
+        is ExecutionExpression.Superlative -> isEmbeddable(expression.group, environment)
     }
 
     private fun isSupportedConstant(value: SanskritValue): Boolean = when (value) {

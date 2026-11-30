@@ -3,7 +3,9 @@ package dev.panini.compiler
 import dev.panini.execution.semanticallyEquals
 
 import dev.panini.execution.ExecutionError
+import dev.panini.execution.ExecutionDiagnostic
 import dev.panini.execution.SanskritValue
+import dev.panini.vyakaranam.ast.DocumentSourceSpan
 
 /** Backend helper for explicit value IR comparisons. */
 internal object CompilerValueOperations {
@@ -28,8 +30,8 @@ internal object CompilerValueOperations {
                     ArithmeticOperator.ADD -> Math.addExact(left, right)
                     ArithmeticOperator.SUBTRACT -> Math.subtractExact(left, right)
                     ArithmeticOperator.MULTIPLY -> Math.multiplyExact(left, right)
-                    ArithmeticOperator.DIVIDE -> left / right
-                    ArithmeticOperator.REMAINDER -> left % right
+                    ArithmeticOperator.DIVIDE -> left / nonZero(right, "Division by zero (शून्य) is undefined.")
+                    ArithmeticOperator.REMAINDER -> left % nonZero(right, "Modulo by zero (शून्य) is undefined.")
                     else -> error("Unsupported numeric-fold operator: $operation")
                 }
             }
@@ -60,10 +62,21 @@ internal object CompilerValueOperations {
             ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
                 "Participant expansion requires a grammatical group wrapper.")
     @JvmStatic
-    fun listSnapshot(value: SanskritValue): SanskritValue {
+    fun listSnapshot(written: SanskritValue): SanskritValue {
+        // A kośa is iterated over its keys, in the order they were placed.
+        val value = (written as? SanskritValue.Rupa)?.let(dev.panini.execution.Kosha::keys) ?: written
         if (value !is SanskritValue.Suchi) throw CompiledPaniniExecutionException(
             ExecutionError.INVALID_VALUE, "Distributive iteration requires a list.")
         return value.copy(items = value.items.toList())
+    }
+    @JvmStatic
+    fun quantifierSnapshot(value: SanskritValue): SanskritValue = when (value) {
+        is SanskritValue.Suchi -> value.copy(items = value.items.toList())
+        is SanskritValue.Gana -> SanskritValue.Suchi(value.elements.toList())
+        else -> throw CompiledPaniniExecutionException(
+            ExecutionError.INVALID_VALUE,
+            "A quantified predicate requires a list or group.",
+        )
     }
     @JvmStatic
     fun checkNumericProhibition(left: SanskritValue, right: SanskritValue) {
@@ -79,11 +92,38 @@ internal object CompilerValueOperations {
     }
 
     @JvmStatic
+    fun requireArgumentKind(
+        value: SanskritValue,
+        kind: String,
+        diagnosticCode: String,
+        diagnosticMessage: String,
+        spanStart: Int,
+        spanEndExclusive: Int,
+        offendingText: String,
+    ) {
+        val diagnostic = diagnosticCode.takeIf { it.isNotEmpty() }?.let {
+            ExecutionDiagnostic(
+                code = it,
+                message = diagnosticMessage,
+                span = if (spanStart >= 0 && spanEndExclusive >= spanStart)
+                    DocumentSourceSpan(spanStart, spanEndExclusive) else null,
+                offendingText = offendingText,
+            )
+        }
+        requireValueKind(value, kind, "argument", diagnostic)
+    }
+
+    @JvmStatic
     fun requireResultKind(value: SanskritValue, kind: String) {
         requireValueKind(value, kind, "result")
     }
 
-    private fun requireValueKind(value: SanskritValue, kind: String, role: String) {
+    private fun requireValueKind(
+        value: SanskritValue,
+        kind: String,
+        role: String,
+        diagnostic: ExecutionDiagnostic? = null,
+    ) {
         val valid = when (CompilerValueKind.valueOf(kind)) {
             CompilerValueKind.VALUE, CompilerValueKind.UNKNOWN -> true
             CompilerValueKind.NUMBER -> dev.panini.execution.OperationValueType.NUMBER.accepts(value)
@@ -94,8 +134,11 @@ internal object CompilerValueOperations {
             CompilerValueKind.RECORD -> value is SanskritValue.Rupa
             CompilerValueKind.RANGE -> value is SanskritValue.Range
         }
-        if (!valid) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
-            "Procedure $role requires $kind, not ${value::class.simpleName}.")
+        if (!valid) throw CompiledPaniniExecutionException(
+            ExecutionError.INVALID_VALUE,
+            diagnostic?.message ?: "Procedure $role requires $kind, not ${value::class.simpleName}.",
+            diagnostic = diagnostic,
+        )
     }
 
     @JvmStatic
@@ -122,7 +165,7 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun renderText(values: Array<SanskritValue>): SanskritValue =
-        SanskritValue.Shabda(values.joinToString(" ") { it.toDisplayText() })
+        SanskritValue.Shabda(values.joinToString(" ") { it.toDisplayText() }).also { PaniniRuntime.emitConsole(it.text) }
 
     @JvmStatic
     fun isEven(value: SanskritValue): SanskritValue = SanskritValue.Satya(number(value) % 2L == 0L)
@@ -154,10 +197,16 @@ internal object CompilerValueOperations {
         numeric(Math.multiplyExact(number(left), number(right)))
 
     @JvmStatic
-    fun divide(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(number(left) / number(right))
+    fun divide(left: SanskritValue, right: SanskritValue): SanskritValue =
+        numeric(number(left) / nonZero(number(right), "Division by zero (शून्य) is undefined."))
 
     @JvmStatic
-    fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(number(left) % number(right))
+    fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue =
+        numeric(number(left) % nonZero(number(right), "Modulo by zero (शून्य) is undefined."))
+
+    /** The same failure the interpreter reports, not the host's ArithmeticException. */
+    private fun nonZero(value: Long, message: String): Long =
+        if (value == 0L) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, message) else value
 
     @JvmStatic
     fun minimum(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(minOf(number(left), number(right)))
@@ -209,16 +258,27 @@ internal object CompilerValueOperations {
     fun notEqual(left: SanskritValue, right: SanskritValue): Boolean = !left.semanticallyEquals(right)
 
     @JvmStatic
-    fun lessThan(left: SanskritValue, right: SanskritValue): Boolean = numericOrder(left, right) < 0
+    fun lessThan(left: SanskritValue, right: SanskritValue): Boolean = !absent(left, right) && numericOrder(left, right) < 0
 
     @JvmStatic
     fun lessThanOrEqual(left: SanskritValue, right: SanskritValue): Boolean = numericOrder(left, right) <= 0
 
     @JvmStatic
-    fun greaterThan(left: SanskritValue, right: SanskritValue): Boolean = numericOrder(left, right) > 0
+    fun greaterThan(left: SanskritValue, right: SanskritValue): Boolean = !absent(left, right) && numericOrder(left, right) > 0
 
     @JvmStatic
     fun greaterThanOrEqual(left: SanskritValue, right: SanskritValue): Boolean = numericOrder(left, right) >= 0
+
+    /** लोप, the superlative of an empty group, stands in no order. */
+    private fun absent(left: SanskritValue, right: SanskritValue) = left == SanskritValue.Lopa || right == SanskritValue.Lopa
+
+    @JvmStatic
+    fun listLeast(value: SanskritValue): SanskritValue =
+        dev.panini.execution.superlativeOf(value, dev.panini.execution.CopularPredicate.LESS_THAN)
+
+    @JvmStatic
+    fun listGreatest(value: SanskritValue): SanskritValue =
+        dev.panini.execution.superlativeOf(value, dev.panini.execution.CopularPredicate.GREATER_THAN)
 
     private fun numericOrder(left: SanskritValue, right: SanskritValue): Int =
         dev.panini.execution.compareNumericValues(left, right)
@@ -226,10 +286,21 @@ internal object CompilerValueOperations {
                 "Ordering requires two defined numeric values.")
 
     @JvmStatic
-    fun listLength(value: SanskritValue): SanskritValue = numeric(collectionItems(value).size.toLong())
+    fun listLength(value: SanskritValue): SanskritValue =
+        numeric(((value as? SanskritValue.Rupa)?.fields?.size ?: collectionItems(value).size).toLong())
 
     @JvmStatic
     fun listReverse(value: SanskritValue): SanskritValue = typedList(collectionItems(value).reversed(), value)
+
+    @JvmStatic
+    fun varnaSamhita(value: SanskritValue): SanskritValue = try { dev.panini.execution.WordVarnas.join(value) } catch (error: IllegalArgumentException) {
+        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+    }
+
+    @JvmStatic
+    fun wordVarnas(value: SanskritValue): SanskritValue = try { dev.panini.execution.WordVarnas.of(value) } catch (error: IllegalArgumentException) {
+        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+    }
 
     @JvmStatic
     fun listFlatten(value: SanskritValue): SanskritValue = typedList(
@@ -250,6 +321,7 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun listIndex(list: SanskritValue, index: SanskritValue): SanskritValue {
+        dev.panini.execution.Kosha.of(list)?.let { kosha -> return persistentListOperation { dev.panini.execution.Kosha.lookup(kosha, index) } }
         val items = collectionItems(list)
         val numericIndex = when (index) {
             is SanskritValue.Sankhya -> index.value
@@ -263,21 +335,70 @@ internal object CompilerValueOperations {
         if (numericIndex !in 1L..items.size.toLong()) {
             throw CompiledPaniniExecutionException(
                 ExecutionError.INVALID_VALUE,
-                "Index $numericIndex out of bounds for list of size ${items.size}.",
+                if (numericIndex < 1L) "Index $numericIndex is not a position: positions count from एक (1)."
+                else "Index $numericIndex out of bounds for list of size ${items.size}.",
             )
         }
         return items[numericIndex.toInt() - 1]
     }
 
     @JvmStatic
+    fun listIndexOf(list: SanskritValue, query: SanskritValue): SanskritValue {
+        val index = collectionItems(list).indexOfFirst { it.semanticallyEquals(query) }
+        if (index < 0) {
+            throw CompiledPaniniExecutionException(
+                ExecutionError.INVALID_VALUE,
+                "The sought item '${query.toDisplayText()}' is not present in the collection.",
+            )
+        }
+        val position = index.toLong() + 1L
+        val word = dev.panini.execution.renderSankhyaResult(position)
+            ?: throw CompiledPaniniExecutionException(
+                ExecutionError.INVALID_VALUE,
+                "The one-based position $position cannot be rendered as a Sanskrit number.",
+            )
+        return SanskritValue.Sankhya(position, word)
+    }
+
+    @JvmStatic
     fun listContains(list: SanskritValue, query: SanskritValue): SanskritValue = SanskritValue.Satya(
-        collectionItems(list).any { item -> item.semanticallyEquals(query) },
+        if (list is SanskritValue.Rupa) dev.panini.execution.Kosha.hasKey(list, query)
+        else collectionItems(list).any { item -> item.semanticallyEquals(query) },
     )
 
     @JvmStatic
     fun listAppend(list: SanskritValue, item: SanskritValue): SanskritValue = typedList(
         collectionItems(list) + item, list,
     )
+
+    private inline fun persistentListOperation(block: () -> SanskritValue): SanskritValue = try {
+        block()
+    } catch (error: dev.panini.execution.PersistentListOperationException) {
+        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+    }
+
+    @JvmStatic
+    fun listReplace(list: SanskritValue, index: SanskritValue, replacement: SanskritValue): SanskritValue =
+        persistentListOperation {
+            dev.panini.execution.Kosha.of(list)?.let { dev.panini.execution.Kosha.place(it, index, replacement) }
+                ?: dev.panini.execution.replaceListMember(list, index, replacement)
+        }
+
+    @JvmStatic
+    fun listExchange(list: SanskritValue, first: SanskritValue, second: SanskritValue): SanskritValue =
+        persistentListOperation { dev.panini.execution.exchangeListMembers(list, first, second) }
+
+    @JvmStatic
+    fun listInsertAt(list: SanskritValue, index: SanskritValue, inserted: SanskritValue): SanskritValue =
+        persistentListOperation { dev.panini.execution.insertListMember(list, index, inserted) }
+
+    @JvmStatic
+    fun listRemoveAt(list: SanskritValue, index: SanskritValue): SanskritValue =
+        persistentListOperation { dev.panini.execution.removeListMember(list, index) }
+
+    @JvmStatic
+    fun listPopPair(list: SanskritValue): SanskritValue =
+        persistentListOperation { dev.panini.execution.removeFinalListMember(list) }
 
     @JvmStatic
     fun listPop(list: SanskritValue): SanskritValue {

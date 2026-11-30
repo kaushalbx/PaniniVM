@@ -21,6 +21,7 @@ import dev.panini.derivation.StriPratyayaRequest
 import dev.panini.derivation.TingantaDerivationRequest
 import dev.panini.derivation.TingantaEngine
 import dev.panini.derivation.TaddhitaEngine
+import dev.panini.dhatupatha.Dhatu
 import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.analysis.SamasaPada
 import dev.panini.execution.binding.NumeralAstNormalizer
@@ -40,6 +41,7 @@ import dev.panini.vyakaranam.ast.KridantaPratipadika
 import dev.panini.vyakaranam.ast.AryabhatiyaPada
 import dev.panini.vyakaranam.ast.BhutasamkhyaPada
 import dev.panini.vyakaranam.ast.KatapayadiPada
+import dev.panini.vyakaranam.ast.SamasaAnga
 import dev.panini.vyakaranam.ast.MulaPratipadika
 import dev.panini.vyakaranam.ast.MulaPratipadikaIdentity
 import dev.panini.vyakaranam.ast.Pada
@@ -72,7 +74,10 @@ import dev.panini.vyakaranam.ast.SequenceConnector
 import dev.panini.vyakaranam.ast.WhileLoop
 import dev.panini.vyakaranam.ast.ForEach
 import dev.panini.vyakaranam.lexicon.PratipadikaLexicon
-import dev.panini.linganushasanam.PaninianPratipadikaLexicon
+import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
+import dev.panini.linganushasanam.LinganushasanamEngine
+import dev.panini.linganushasanam.LingaRuleContext
+import dev.panini.core.LingaSemanticClass
 import dev.panini.vyakaranam.parser.PaniniParser
 
 /**
@@ -88,22 +93,62 @@ class PvmUktiSadhaka(
     private val sandhiEngine: SandhiEngine = SandhiEngine(derivationEngine),
     private val striPratyayaEngine: StriPratyayaEngine = StriPratyayaEngine(),
     private val pratipadikaLexicon: PratipadikaLexicon = PaninianPratipadikaLexicon,
+    private val lingaEngine: LinganushasanamEngine = LinganushasanamEngine(),
     private val parser: PaniniParser = PaniniParser(),
 ) {
+
+    /**
+     * A stem's lexical entry. A name written unsegmented (वामसङ्ख्या) that ends in a declared stem after a
+     * vowel-final first member, where no sandhi can have altered the seam, is a tatpuruṣa of that final member:
+     * 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः gives it the final member's gender, and it keeps that member's
+     * stem formation (सङ्ख्या, टाबन्ता), so it declines and agrees as the final member does.
+     */
+    private fun lexicalEntry(stem: String): dev.panini.vyakaranam.lexicon.PratipadikaEntry? {
+        pratipadikaLexicon.findPratipadika(stem)?.let { return it }
+        fun isConsonant(c: Char) = c in 'क'..'ह' || c in 'क़'..'य़'
+        for (seam in 1 until stem.length - 1) {
+            if (!isConsonant(stem[seam]) || stem[seam - 1] == '्') continue
+            val finalMember = stem.substring(seam)
+            // The member must be a declared stem; its gender may come from the Liṅgānuśāsana (ज्या by rule 11).
+            if (dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(finalMember) == null) continue
+            val entry = pratipadikaLexicon.findPratipadika(finalMember)
+                ?.takeIf { it.linga.isNotEmpty() } ?: continue
+            return entry.copy(text = stem, upadesha = stem, lingaRuleIds = entry.lingaRuleIds + "2.4.26")
+        }
+        return null
+    }
+
+    /** Gender of the antecedent of the sentence being rendered, for its top-level तद्. */
+    private var anaphorLinga: Linga? = null
 
     fun sadhayaScript(scriptContent: String): String {
         val renderedLines = mutableListOf<String>()
         val pendingCode = mutableListOf<String>()
         val pendingComments = mutableListOf<String>()
 
+        // Top-level तद् agrees in gender with its antecedent in the preceding top-level sentence
+        // (TopLevelAnaphora); a procedure body is its own scope, so it neither supplies nor takes one.
+        var previousTopLevel: dev.panini.vyakaranam.ast.Ukti? = null
+        var insideProcedure = false
+
         fun renderPending() {
             if (pendingCode.isEmpty()) return
             val source = pendingCode.joinToString(" ")
+            val opensProcedure = !insideProcedure && PrakriyaDefinitionMarkerParser.hasExplicitMarker(source)
+            if (opensProcedure) insideProcedure = true
+            val current = if (insideProcedure) null else runCatching { parser.parse(source) }.getOrNull()
+            anaphorLinga = current?.let { TopLevelAnaphora.antecedentLingas(it, previousTopLevel).singleOrNull() }
             val surface = try {
                 sadhayaLine(source)
             } catch (_: Throwable) {
                 source
+            } finally {
+                anaphorLinga = null
             }
+            if (insideProcedure && source.trimEnd().endsWith("॥")) {
+                insideProcedure = false
+                previousTopLevel = null
+            } else if (!insideProcedure) previousTopLevel = current
             renderedLines += if (pendingComments.isEmpty()) {
                 surface
             } else {
@@ -188,16 +233,23 @@ class PvmUktiSadhaka(
 
     private val programRenderer = object : ProgramNodeVisitor<String> {
         private fun render(node: ProgramNode): String = node.accept(this)
-        override fun visitInvocation(node: Invocation): String = node.implicitValuePada
-            ?.let(::sadhayaPada)
-            ?: node.implicitValue
-            ?: sadhayaPadas(node.vakya.padas)
+        override fun visitInvocation(node: Invocation): String = when {
+            NaturalScriptStop.matches(node) -> "विरम"
+            node.implicitValuePada != null -> sadhayaPada(requireNotNull(node.implicitValuePada)) +
+                node.vakya.padas.filterIsInstance<dev.panini.vyakaranam.ast.TingantaPada>().joinToString("") { " " + sadhayaPada(it) }
+            node.implicitValue != null -> requireNotNull(node.implicitValue)
+            else -> sadhayaPadas(node.vakya.padas)
+        }
         override fun visitSequence(node: Sequence): String = buildString {
             node.statements.forEachIndexed { index, statement ->
                 if (index > 0) {
-                    append(' ')
-                    append(node.connectors.getOrNull(index - 1) ?: "।")
-                    append(' ')
+                    val connector = node.connectors.getOrNull(index - 1) ?: "।"
+                    if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.TADANIM) {
+                        append(" । ${SequenceConnector.TADANIM.surface} ")
+                    } else {
+                        // तथा + अपि is two nipātas; spoken, the sandhi engine joins them.
+                        append(" ${connector.split("+").map(String::trim).reduce { a, b -> sandhiEngine.render(sandhiEngine.join(a, b)) }} ")
+                    }
                 }
                 append(render(statement))
             }
@@ -207,9 +259,10 @@ class PvmUktiSadhaka(
         private fun renderConditional(node: Conditional, includePipelineTarget: Boolean): String = buildString {
             val hasSharedTarget = includePipelineTarget && node.surfacePipelineTarget != null
             val stripLoweredTargets = hasSharedTarget || !includePipelineTarget
-            append("यदि ")
+            append(if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.TEMPORAL) "यदा " else "यदि ")
             append(render(node.condition))
-            append(" तर्हि ")
+            node.conjuncts.forEach { append(" च "); append(render(it)) }
+            append(if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.TEMPORAL) " तदा " else " तर्हि ")
             append(renderBranch(node.consequent, stripPipelineTarget = stripLoweredTargets))
             node.alternate?.let {
                 append(" अन्यथा ")
@@ -231,8 +284,49 @@ class PvmUktiSadhaka(
         override fun visitQuotation(node: Quotation): String =
             "${sadhayaPadas(node.quoted.vakya.padas)} इति ${node.reporting.accept(this)}"
         override fun visitRepeat(node: Repeat): String = render(node.body)
-        override fun visitForEach(node: ForEach): String =
-            "${sadhayaSubanta(node.collection)} ${sadhayaSubanta(node.member)} प्रति ${render(node.body)}"
+        override fun visitRecurrence(node: dev.panini.vyakaranam.ast.Recurrence): String =
+            "पुनः ${render(node.body)}"
+        override fun visitForEach(node: ForEach): String {
+            node.reduction?.let { reduction ->
+                return "${sadhayaSubanta(node.collection)} ${sadhayaSubanta(reduction.initial)} आरभ्य " +
+                    "${sadhayaSubanta(reduction.accumulator)} ${sadhayaSubanta(node.member)} प्रति ${render(node.body)}"
+            }
+            val selections = listOfNotNull(
+                node.index?.let { node.indexRelation to it },
+            ) + node.relativeSelections.map { it.relation to it.binding }
+            if (selections.isEmpty()) {
+                return "${sadhayaSubanta(node.collection)} ${sadhayaSubanta(node.member)} प्रति ${render(node.body)}"
+            }
+            val related = selections.joinToString(" ") { (relation, selection) ->
+                "${relation?.let(::sadhayaSubanta) ?: "तस्य"} ${sadhayaSubanta(selection)}"
+            }
+            val quantifier = node.quantifier?.let(::sadhayaSubanta) ?: "एकैकम्"
+            val sequential = if (node.sequential) " क्रमशः" else ""
+            return "${sadhayaSubanta(node.collection)} $quantifier ${sadhayaSubanta(node.member)} " +
+                "$related च गृहीत्वा$sequential ${render(node.body)}"
+        }
+        override fun visitCollectionRelativeAction(node: dev.panini.vyakaranam.ast.CollectionRelativeAction): String =
+            buildString {
+                append(sadhayaSubanta(node.collection)); append(' ')
+                append(sadhayaSubanta(node.quantifier)); append(' ')
+                append(sadhayaSubanta(node.member)); append(' ')
+                append(sadhayaSubanta(node.operand.relative))
+                if (node.operand.memberTypeWritten) {
+                    append(' '); append(sadhayaSubanta(node.operand.memberType))
+                }
+                append(' '); append(sadhayaTinganta(node.action))
+                node.continuation?.let { append(" ततः "); append(render(it)) }
+            }
+        override fun visitQuantifiedCollectionPredicate(
+            node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
+        ): String {
+            val quantifier = when (node.quantifier) {
+                dev.panini.vyakaranam.ast.CollectionQuantifier.ANY -> "कश्चित्"
+                dev.panini.vyakaranam.ast.CollectionQuantifier.ALL -> "एकैकः"
+            }
+            return "${sadhayaSubanta(node.collection)} $quantifier ${sadhayaSubanta(node.member)} " +
+                sadhayaPadas(node.predicate.vakya.padas.drop(1))
+        }
         override fun visitWhileLoop(node: WhileLoop): String = buildString {
             if (node.maximumIterationStems.isNotEmpty() && node.maximumBoundaryPadas.isEmpty()) {
                 val count = sankhyaEvaluator.evaluateStems(node.maximumIterationStems).value
@@ -241,6 +335,7 @@ class PvmUktiSadhaka(
             }
             append("यावत् ")
             append(sadhayaPadas(node.condition.vakya.padas))
+            node.conjuncts.forEach { append(" च "); append(sadhayaPadas(it.vakya.padas)) }
             append(" तावत् ")
             if (node.maximumBoundaryPadas.isNotEmpty()) {
                 append(sadhayaPadas(node.maximumBoundaryPadas))
@@ -269,7 +364,8 @@ class PvmUktiSadhaka(
 
     private fun sadhayaPadas(padas: List<Pada>): String =
         padas.mapIndexed { index, pada ->
-            sadhayaPada(pada, numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index))
+            sadhayaPada(pada, numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index)
+                ?: anaphorLinga.takeIf { pada is SubantaPada && AnaphoricOperandProjection.agreement(pada) != null })
         }.joinToString(" ")
 
     /** A predicative adjective agrees with the nominative subject of the copular clause. */
@@ -281,11 +377,15 @@ class PvmUktiSadhaka(
                 MulaPratipadikaIdentity.ADHIKA,
                 MulaPratipadikaIdentity.SAMAPTA,
                 MulaPratipadikaIdentity.GUPTA,
+                // फलम् असत्यम्: a truth predicate qualifies its subject and takes its gender.
+                MulaPratipadikaIdentity.SATYA,
+                MulaPratipadikaIdentity.ASATYA,
             )
         ) return null
         val predicateSup = SupAffix.fromUpadesha(predicate.sup.text) ?: return null
         if (predicateSup.vibhakti != Vibhakti.PRATHAMA) return null
-        val subject = padas.firstOrNull { candidate ->
+        // प्रथमा सङ्ख्या समा: the noun next to the predicate is the head, and an ordinal before it only qualifies it.
+        val subject = padas.take(index).lastOrNull { supAffixOf(it)?.vibhakti == Vibhakti.PRATHAMA } ?: padas.firstOrNull { candidate ->
             candidate !== predicate && supAffixOf(candidate)?.vibhakti == Vibhakti.PRATHAMA
         } ?: return null
         if (numeralValue(subject) != null) {
@@ -293,10 +393,23 @@ class PvmUktiSadhaka(
                 ?: numeralAgreementLinga(padas, padas.indexOf(subject)) ?: Linga.NAPUMSAKA
         }
         if (subject !is SubantaPada) return null
-        return pratipadikaLexicon.findPratipadika(subject.pratipadika.baseText())?.linga?.singleOrNull()
-            ?: Linga.NAPUMSAKA.takeIf {
-                (subject.pratipadika as? MulaPratipadika)?.lexicalIdentity == MulaPratipadikaIdentity.PHALA
-            }
+        // 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: a compound subject has its final member's gender.
+        (subject.pratipadika as? SamasaPratipadika)?.let { samasa ->
+            if (samasa.vikaras.any { it is StriVikara }) return Linga.STRI
+            val last = samasa.angas.lastOrNull()?.pratipadika ?: return null
+            if ((last as? MulaPratipadika)?.vikaras.orEmpty().any { it is StriVikara }) return Linga.STRI
+            return lexicalEntry(last.baseText())?.linga?.singleOrNull()
+        }
+        val mula = subject.pratipadika as? MulaPratipadika
+        if (mula?.vikaras.orEmpty().any { it is dev.panini.vyakaranam.ast.StriVikara }) return Linga.STRI
+        // A bhāva ल्युट् noun is neuter by Liṅgānuśāsana 119 (भावे ल्युडन्तः).
+        if ((subject.pratipadika as? KridantaPratipadika)?.krtPratyaya == "ल्युट्") {
+            return lingaEngine.resolveOrNull(LingaRuleContext(subject.pratipadika.baseText(), pratyaya = "ल्युट्",
+                semanticClasses = setOf(LingaSemanticClass.BHAVA), applicableSutraNumbers = setOf("119")))?.lingas?.singleOrNull()
+        }
+        // The lexicon resolves gender through the Liṅgānuśāsana (गणना: टाप्, sūtra 11 ऊङाबन्तश्च).
+        return lexicalEntry(subject.pratipadika.baseText())?.linga?.singleOrNull()
+            ?: Linga.NAPUMSAKA.takeIf { mula?.lexicalIdentity == MulaPratipadikaIdentity.PHALA }
     }
 
     private fun numeralAgreementLinga(padas: List<Pada>, index: Int): Linga? {
@@ -315,7 +428,7 @@ class PvmUktiSadhaka(
         }
 
         val countedBase = counted.pratipadika.baseText()
-        return pratipadikaLexicon.findPratipadika(countedBase)?.linga?.singleOrNull()
+        return lexicalEntry(countedBase)?.linga?.singleOrNull()
     }
 
     private fun numeralIntrinsicLinga(pada: Pada): Linga? = when (pada) {
@@ -364,6 +477,7 @@ class PvmUktiSadhaka(
     }
 
     private fun sadhayaAvyaya(pada: AvyayaPada): String {
+        (pada.derivation as? dev.panini.vyakaranam.ast.NipataSamuccayaDerivation)?.let { return it.members.reduce { a, b -> sandhiEngine.render(sandhiEngine.join(a, b)) } }
         val derivation = pada.derivation as? AvyayaKridantaDerivation ?: return pada.form
         return runCatching {
             when (val stem = krdantaEngine.deriveSourceStem(
@@ -378,7 +492,18 @@ class PvmUktiSadhaka(
         }.getOrDefault(pada.form)
     }
 
+    /** A range bound that names a computed value (मध्य), not a numeral: its stem, when it is one. */
+    private fun namedBoundaryStem(boundary: dev.panini.vyakaranam.ast.SankhyaBoundaryPada): String? {
+        val sankhya = boundary as? SankhyaPada ?: return null
+        if (sankhya.value != null) return null
+        val stem = sankhya.stems.singleOrNull() ?: return null
+        return stem.takeIf { runCatching { sankhyaEvaluator.evaluateStems(sankhya.stems) }.isFailure }
+    }
+
     private fun sadhayaParyantaRange(range: ParyantaRangePada): String {
+        val namedLower = namedBoundaryStem(range.lowerLimit)
+        val namedUpper = namedBoundaryStem(range.upperLimit)
+        if (namedLower != null || namedUpper != null) return sadhayaNamedRange(range, namedLower, namedUpper)
         val lower = when (val boundary = range.lowerLimit) {
             is SankhyaPada -> sadhayaSankhya(boundary)
             is SankhyaPuranaPada -> sadhayaSankhyaPurana(boundary)
@@ -388,14 +513,80 @@ class PvmUktiSadhaka(
             is SankhyaPuranaPada -> requireNotNull(PuranaPratyayaResolver.ordinalValue(boundary))
         }
         val upper = when (range.upperLimit) {
-            is SankhyaPada -> sankhyaGenerator.cardinal(upperValue).final.surface
+            is SankhyaPada -> sankhyaGenerator.cardinal(upperValue).final.surface.let { if (it == "षष्") "षट्" else it }
             is SankhyaPuranaPada -> sankhyaGenerator.ordinal(upperValue).final.surface
         }
+        // 8.2.39: षष् ends a word as षट्, also before the second member of a compound.
         val boundary = range.marker.pratipadika.baseText()
         val upperBoundary = samasaEngine.derive(
             padas = listOf(
                 SamasaPada(upper, Vibhakti.PRATHAMA, samjnas = setOf(dev.panini.shiksha.Samjna.SANKHYA)),
                 SamasaPada(boundary, Vibhakti.PRATHAMA, linga = Linga.NAPUMSAKA),
+            ),
+            type = SamasaType.KARMADHARAYA,
+            outputLinga = Linga.NAPUMSAKA,
+        ).final.surface
+        return "$lower $upperBoundary"
+    }
+
+    /**
+     * A range whose bounds include a named value: a named lower bound declines in the ablative like any
+     * noun (उत्तरारम्भात्), and a named upper bound forms the पर्यन्त compound with its stem (मध्यपर्यन्तम्).
+     */
+    private val unsourced = linkedSetOf<String>()
+
+    /**
+     * Stems rendered with the engine's masculine default because neither the lexicon nor any Liṅgānuśāsana sūtra
+     * gives their gender. The rendering may be wrong for them; each is a missing lexicon entry.
+     */
+    val unsourcedGenders: Set<String> get() = unsourced
+
+    /**
+     * One gender from a sourced set (कोश पुंनपुंसक): any member is correct, so masculine, then neuter. A feminine is
+     * chosen only when it is the sole gender, since it needs its स्त्री affix (टाप्, ङीप्) declared.
+     */
+    private fun sourcedLinga(lingas: Set<Linga>): Linga? = lingas.singleOrNull()
+        ?: listOf(Linga.PUMS, Linga.NAPUMSAKA).firstOrNull { it in lingas }
+
+    private fun defaultLinga(stem: String): Linga = lingaEngine.resolve(LingaRuleContext(stem))
+        // त्यदादि pronouns take the gender of what they refer to, so they lack no lexicon entry.
+        .also { if (it.ruleId == "LINGA_DEFAULT" && stem !in setOf("त्यद्", "तद्", "तत्", "यद्", "एतद्", "किम्", "इदम्")) unsourced += stem }.linga
+
+    /** An ā-final stem with no lexical gender (gaṇa membership alone gives none): its आप् formation is unknown. */
+    private fun undeclaredAaStem(stem: String): Boolean =
+        stem.endsWith("ा") && lexicalEntry(stem)?.linga.isNullOrEmpty()
+
+    private fun sadhayaNamedRange(range: ParyantaRangePada, namedLower: String?, namedUpper: String?): String {
+        fun lingaOf(stem: String): Linga = lexicalEntry(stem)?.linga?.let(::sourcedLinga)
+            ?: defaultLinga(stem)
+        val lower = namedLower?.let { stem ->
+            val affix = SupAffix.fromUpadesha(range.lowerLimit.sup.text) ?: return range.sourceText
+            val members = stem.split('-')
+            // A compound name (उत्तर-आरम्भ) declines as its tatpuruṣa, gender from the final member (2.4.26).
+            if (members.size > 1) sadhayaSubanta(SubantaPada(stem, SamasaPratipadika(stem,
+                members.map { SamasaAnga(it, MulaPratipadika(it, it)) }), range.lowerLimit.sup))
+            else subantaEngine.derive(SubantaDerivationRequest(stem, affix.vibhakti, affix.vacana, lingaOf(stem))).final.surface
+        } ?: when (val boundary = range.lowerLimit) {
+            is SankhyaPada -> sadhayaSankhya(boundary)
+            is SankhyaPuranaPada -> sadhayaSankhyaPurana(boundary)
+        }
+        val upperStem = namedUpper ?: run {
+            val value = range.upperLimit.value ?: when (val boundary = range.upperLimit) {
+                is SankhyaPada -> sankhyaEvaluator.evaluateStems(boundary.stems).value
+                is SankhyaPuranaPada -> requireNotNull(PuranaPratyayaResolver.ordinalValue(boundary))
+            }
+            when (range.upperLimit) {
+                is SankhyaPada -> sankhyaGenerator.cardinal(value).final.surface.let { if (it == "षष्") "षट्" else it }
+                is SankhyaPuranaPada -> sankhyaGenerator.ordinal(value).final.surface
+            }
+        }
+        val upperBoundary = samasaEngine.derive(
+            // A compound name contributes each of its members to the पर्यन्त compound (उत्तरारम्भपर्यन्तम्).
+            padas = upperStem.split('-').map { member ->
+                SamasaPada(member, Vibhakti.PRATHAMA, linga = namedUpper?.let { lingaOf(member) },
+                    samjnas = if (namedUpper == null) setOf(dev.panini.shiksha.Samjna.SANKHYA) else emptySet())
+            } + listOf(
+                SamasaPada(range.marker.pratipadika.baseText(), Vibhakti.PRATHAMA, linga = Linga.NAPUMSAKA),
             ),
             type = SamasaType.KARMADHARAYA,
             outputLinga = Linga.NAPUMSAKA,
@@ -458,6 +649,15 @@ class PvmUktiSadhaka(
         // stem: preserving its nominal morphology is essential for rendering.
         val normalized = if (PuranaPratyayaResolver.ordinalValue(subanta) != null) subanta
             else NumeralAstNormalizer.normalize(subanta)
+        // ऋण-त्रि + जस्: the compound ऋण + the declined magnitude, joined as compound members are (ऋणत्रीणि, ऋणैकम्).
+        (normalized.pratipadika as? SankhyaPratipadika)?.semanticValue?.value?.takeIf { it < 0L && it != Long.MIN_VALUE }?.let { negative ->
+            val supAffix = SupAffix.fromUpadesha(normalized.sup.text) ?: return subanta.sourceText
+            val magnitude = -negative
+            SankhyaVacana.requireCompatible(magnitude, supAffix.vacana)
+            val declined = sankhyaGenerator.decline(magnitude, supAffix.vibhakti, supAffix.vacana,
+                sankhyaGenerator.intrinsicLinga(magnitude) ?: lingaOverride ?: Linga.NAPUMSAKA)
+            return sandhiEngine.render(sandhiEngine.joinSamasaMembers("ऋण", declined))
+        }
         val samasa = normalized.pratipadika as? SamasaPratipadika
         if (samasa != null) {
             return try {
@@ -466,17 +666,52 @@ class PvmUktiSadhaka(
                         ?.let { SupAffix.fromUpadesha(it)?.vibhakti }
                         ?: Vibhakti.PRATHAMA
                     anga.pratipadika.toSamasaPada(anga.pratipadika.baseText(), vibhakti)
+                }.let { members ->
+                    // 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: the compound takes its final member's gender,
+                    // which the lexicon resolves through the Liṅgānuśāsana.
+                    val last = members.last()
+                    val lastEntry = lexicalEntry(last.upadesha)
+                    members.dropLast(1) + last.copy(linga = lastEntry?.linga?.let(::sourcedLinga),
+                        stemFormation = lastEntry?.stemFormation ?: NominalStemFormation.UNSPECIFIED)
                 }
                 val outerAffix = SupAffix.fromUpadesha(normalized.sup.text)
                     ?: return subanta.sourceText
+                val samasaLinga = if (samasa.vikaras.any { it is StriVikara }) Linga.STRI else lingaOverride
                 samasaEngine.derive(
                     padas, SamasaType.TATPURUSA,
-                    outputLinga = lingaOverride,
+                    outputLinga = samasaLinga,
                     outputVacana = outerAffix.vacana,
                     outputVibhakti = outerAffix.vibhakti,
                 ).final.surface
             } catch (_: Exception) {
-                subanta.sourceText
+                // A source-written luk compound can still be declined compositionally
+                // when the full samasa derivation has no productive feminine path yet.
+                runCatching {
+                    require(samasa.angas.dropLast(1).all { it.supLopa == dev.panini.core.SupLopa.LUK })
+                    val outerAffix = requireNotNull(SupAffix.fromUpadesha(normalized.sup.text))
+                    val compoundBase = samasa.angas.map { it.pratipadika.baseText() }
+                        .reduce(sandhiEngine::joinPadas).replace(" ", "")
+                    val feminine = samasa.vikaras.singleOrNull { it is StriVikara } as? StriVikara
+                    val declinedBase = if (feminine == null) compoundBase else {
+                        val samjna = when (feminine.pratyaya) {
+                            "टाप्" -> dev.panini.shiksha.Samjna.TAP
+                            "ङीप्" -> dev.panini.shiksha.Samjna.NIP
+                            "ङीष्" -> dev.panini.shiksha.Samjna.NIS
+                            "ङीन्" -> dev.panini.shiksha.Samjna.NIN
+                            else -> error("Unsupported feminine compound affix: ${feminine.pratyaya}")
+                        }
+                        striPratyayaEngine.derive(StriPratyayaRequest(compoundBase, samjna)).final.surface
+                    }
+                    subantaEngine.derive(SubantaDerivationRequest(
+                        declinedBase,
+                        outerAffix.vibhakti,
+                        outerAffix.vacana,
+                        if (feminine == null) lingaOverride ?: Linga.PUMS else Linga.STRI,
+                        // आप् only when the stated feminine affix is टाप्; ङी-formed stems are not आबन्त.
+                        if (feminine?.pratyaya == "टाप्") NominalStemFormation.AP
+                        else NominalStemFormation.UNSPECIFIED,
+                    )).final.surface
+                }.getOrElse { subanta.sourceText }
             }
         }
         val kridanta = normalized.pratipadika as? KridantaPratipadika
@@ -489,21 +724,27 @@ class PvmUktiSadhaka(
             )
         }
         val mula = normalized.pratipadika as? MulaPratipadika
-        val possessiveTaddhitas = mula?.vikaras?.filterIsInstance<TaddhitaVikara>()?.filter {
-            it.pratyayaClass == TaddhitaPratyayaClass.POSSESSIVE
+        // मतुप् (5.2.94) and the degree affixes तरप्, तमप् (5.3.57, 5.3.55) are derived, not dropped.
+        val derivedTaddhitas = mula?.vikaras?.filterIsInstance<TaddhitaVikara>()?.mapNotNull { vikara ->
+            when {
+                vikara.pratyayaClass == TaddhitaPratyayaClass.POSSESSIVE -> vikara to dev.panini.shiksha.Samjna.MATUP
+                vikara.affix == dev.panini.core.TaddhitaAffix.TARAP -> vikara to dev.panini.shiksha.Samjna.TARAP
+                vikara.affix == dev.panini.core.TaddhitaAffix.TAMAP -> vikara to dev.panini.shiksha.Samjna.TAMAP
+                else -> null
+            }
         }.orEmpty()
-        if (possessiveTaddhitas.size > 1) return subanta.sourceText
-        val possessiveTaddhita = possessiveTaddhitas.singleOrNull()
-        val taddhitaDerivation = possessiveTaddhita?.let {
+        if (derivedTaddhitas.size > 1) return subanta.sourceText
+        val derivedTaddhita = derivedTaddhitas.singleOrNull()
+        val taddhitaDerivation = derivedTaddhita?.let { (_, samjna) ->
             val source = requireNotNull(mula).text
-            runCatching { taddhitaEngine.derive(source, dev.panini.shiksha.Samjna.MATUP) }
+            runCatching { taddhitaEngine.derive(source, samjna) }
                     .getOrNull()
         }
         val taddhitaBase = taddhitaDerivation?.final?.surface
         val sourceAffixItMarkers = taddhitaDerivation?.final?.allEffectiveTerms
             ?.filter { it.kind == dev.panini.derivation.TermKind.PRATYAYA }
             ?.flatMap { it.itMarkers + it.sthaniProps?.itMarkers.orEmpty() }?.toSet().orEmpty()
-        if (possessiveTaddhita != null && taddhitaBase == null) return subanta.sourceText
+        if (derivedTaddhita != null && taddhitaBase == null) return subanta.sourceText
         val baseText = when {
             taddhitaBase != null -> taddhitaBase
             else -> sourceStem?.surface ?: normalized.pratipadika.baseText()
@@ -514,7 +755,11 @@ class PvmUktiSadhaka(
             .orEmpty()
         if (striVikaras.size > 1) return subanta.sourceText
         val explicitStri = striVikaras.singleOrNull()
+        val isTyadadiPronoun = baseText in setOf("त्यद्", "तद्", "यद्", "एतद्", "किम्", "इदम्")
         val explicitlyFeminineBase = explicitStri?.let { vikara ->
+            // त्यदादि pronouns form their feminine paradigm inside SubantaEngine;
+            // टाप् here conveys gender and must not replace the lexical pronoun stem first.
+            if (isTyadadiPronoun) return@let null
             val samjna = when (vikara.pratyaya) {
                 "टाप्" -> dev.panini.shiksha.Samjna.TAP
                 "ङीप्" -> dev.panini.shiksha.Samjna.NIP
@@ -526,11 +771,10 @@ class PvmUktiSadhaka(
                 .getOrNull() ?: return subanta.sourceText
         }
         val lexicalSurface = taddhitaBase ?: (normalized.pratipadika as? MulaPratipadika)?.text ?: baseText
-        val feminineAaBase = when {
-            lexicalSurface.endsWith("ा") || lexicalSurface.endsWith("आ") -> lexicalSurface
-            else -> null
+        // An आप्-formed stem is known from its declared morphology (गणना: टाप्), never from a written आ.
+        val feminineAaBase = lexicalSurface.takeIf {
+            lexicalEntry(it)?.stemFormation == NominalStemFormation.AP
         }
-        val hasFeminineAaSurface = feminineAaBase != null
         val supAffix = SupAffix.fromUpadesha(normalized.sup.text) ?: return baseText
         when (sourceStem) {
             is dev.panini.derivation.KrdantaSourceStem.Productive -> Unit
@@ -540,37 +784,49 @@ class PvmUktiSadhaka(
         val sankhya = normalized.pratipadika as? SankhyaPratipadika
         val intrinsicNumeralLinga = sankhya?.semanticValue?.value
             ?.let { sankhyaGenerator.intrinsicLinga(it) }
-        val lexicalLinga = pratipadikaLexicon.findPratipadika(baseText)?.linga?.singleOrNull()
+        val lexicalLinga = lexicalEntry(baseText)?.linga?.let(::sourcedLinga)
         val linga = when {
             explicitStri != null -> Linga.STRI
             intrinsicNumeralLinga != null -> intrinsicNumeralLinga
             lingaOverride != null -> lingaOverride
             sankhya != null -> Linga.NAPUMSAKA
-            kridanta?.krtPratyaya == "ल्युट्" -> Linga.NAPUMSAKA
-            else -> lexicalLinga
-                ?: if (hasFeminineAaSurface) Linga.STRI else Linga.PUMS
+            // भावे ल्युडन्तः (Liṅgānuśāsana 119).
+            kridanta?.krtPratyaya == "ल्युट्" -> lingaEngine.resolve(LingaRuleContext(baseText, pratyaya = "ल्युट्",
+                semanticClasses = setOf(LingaSemanticClass.BHAVA), applicableSutraNumbers = setOf("119"))).linga
+            // The lexicon resolves through the Liṅgānuśāsana; the engine's own default is masculine.
+            else -> lexicalLinga ?: lingaEngine.resolveOrNull(LingaRuleContext(lexicalSurface))?.linga
+                // No sūtra and no lexical gender: an ā-final stem is almost always आबन्त (feminine), but आप् is
+                // known only from declared morphology, so a masculine paradigm here would be a guess. Leave it as written.
+                ?: if (undeclaredAaStem(lexicalSurface)) return subanta.sourceText
+                else defaultLinga(lexicalSurface)
         }
         return try {
             if (sankhya?.semanticValue != null) {
                 SankhyaVacana.requireCompatible(sankhya.semanticValue.value, supAffix.vacana)
                 return sankhyaGenerator.decline(sankhya.semanticValue.value, supAffix.vibhakti, supAffix.vacana, linga)
             }
+            // त्यदादि pronouns take their feminine paradigm in SubantaEngine (सा, ताम्), never a separate टाप् stem.
+            val derivedFeminineAffix = if (lingaOverride == Linga.STRI && explicitStri == null && lexicalLinga != Linga.STRI && !isTyadadiPronoun) {
+                if (dev.panini.core.ItMarker.U in sourceAffixItMarkers) dev.panini.shiksha.Samjna.NIP
+                else dev.panini.shiksha.Samjna.TAP
+            } else null
             val derivationBase = explicitlyFeminineBase
                 ?: feminineAaBase
-                ?: (if (lingaOverride == Linga.STRI && explicitStri == null && lexicalLinga != Linga.STRI) {
-                    val feminineAffix = if (dev.panini.core.ItMarker.U in sourceAffixItMarkers) {
-                        dev.panini.shiksha.Samjna.NIP
-                    } else dev.panini.shiksha.Samjna.TAP
-                    striPratyayaEngine.derive(StriPratyayaRequest(baseText, feminineAffix, sourceAffixItMarkers)).final.surface
-                } else null)
+                ?: derivedFeminineAffix?.let {
+                    striPratyayaEngine.derive(StriPratyayaRequest(baseText, it, sourceAffixItMarkers)).final.surface
+                }
                 ?: baseText
-            val stemFormation = if (
-                linga == Linga.STRI && (derivationBase.endsWith("ा") || derivationBase.endsWith("आ"))
-            ) {
-                NominalStemFormation.AP
-            } else {
-                NominalStemFormation.UNSPECIFIED
+            // आप् (टाप्, डाप्, चाप्) is known from the affix that formed the stem, never from a written आ:
+            // an explicit vikāra, the lexicon's declared formation, or the टाप् derived just above.
+            val apAffixes = setOf("टाप्", "डाप्", "चाप्")
+            val isApFormed = when {
+                explicitlyFeminineBase != null -> explicitStri?.pratyaya in apAffixes
+                feminineAaBase != null -> true
+                derivedFeminineAffix != null -> derivedFeminineAffix == dev.panini.shiksha.Samjna.TAP
+                else -> lexicalEntry(baseText)?.stemFormation == NominalStemFormation.AP
             }
+            val stemFormation = if (linga == Linga.STRI && isApFormed) NominalStemFormation.AP
+            else NominalStemFormation.UNSPECIFIED
             val req = SubantaDerivationRequest(
                 derivationBase,
                 supAffix.vibhakti,
@@ -582,7 +838,7 @@ class PvmUktiSadhaka(
                     mula?.vikaras?.forEach { vikara ->
                         when (vikara) {
                             is TaddhitaVikara -> add(vikara.pratyaya)
-                            is StriVikara -> add(vikara.pratyaya)
+                            is StriVikara -> if (!isTyadadiPronoun) add(vikara.pratyaya)
                             else -> Unit
                         }
                     }
@@ -594,7 +850,24 @@ class PvmUktiSadhaka(
         }
     }
 
+    /**
+     * 3.1.67 सार्वधातुके यक्: मुद्र्यते, मुद्र्यन्ते. A consonant-final root takes य, then the ātmanepada ending of an a-stem,
+     * read from लभते so the endings stay derived. Vowel-final roots change their stem, so they keep their written form.
+     */
+    private fun passiveSurface(tinganta: TingantaPada): String? {
+        if (tinganta.vikarana != dev.panini.vyakaranam.ast.Vikarana.YAK || tinganta.dhatu.sanadiPratyayas.isNotEmpty() ||
+            tinganta.upasargas.isNotEmpty() || tinganta.lakara !in setOf(dev.panini.core.Lakara.LAT, dev.panini.core.Lakara.LOT)) return null
+        val root = tinganta.dhatu.mulaDhatu
+        if (!root.endsWith("्")) return null
+        val affix = tinganta.ting.affix ?: return null
+        val model = runCatching { tingantaEngine.derive(dev.panini.derivation.TingantaDerivationRequest(dhatu = "डुलभँष्",
+            vacana = affix.vacana, purusha = affix.purusha, lakara = tinganta.lakara,
+            pada = dev.panini.core.PadaType.ATMANEPADA, gana = dev.panini.core.DhatuGana.BHVADI)).final.surface }.getOrNull() ?: return null
+        return if (model.startsWith("लभ")) root + "य" + model.removePrefix("लभ") else null
+    }
+
     fun sadhayaTinganta(tinganta: TingantaPada): String {
+        if (NaturalScriptStop.matchesHead(tinganta)) return "विरम"
         if (tinganta.hasContradictoryActiveCausativeVikarana()) return tinganta.sourceText
         tinganta.priorAction?.let { derivation ->
             val source = (derivation.upasargas + derivation.dhatu.sourceText + derivation.pratyaya)
@@ -602,6 +875,7 @@ class PvmUktiSadhaka(
             return sadhayaPada(AvyayaPada(source, source, derivation))
         }
         val rawDhatu = tinganta.dhatu.mulaDhatu
+        passiveSurface(tinganta)?.let { return it }
         val explicitGana = tinganta.lexicalGanaConstraint()
         val matchingDhatus = DhatuPatha.all.filter { candidate ->
             sameDhatuSurface(candidate.upadesha, rawDhatu) ||
@@ -639,7 +913,7 @@ class PvmUktiSadhaka(
             else -> null
         }
         if (specialSurface != null) {
-            return joinUpasargas(tinganta.upasargas, specialSurface)
+            return joinUpasargas(tinganta.upasargas, specialSurface, derivationEntry)
         }
         return try {
             val req = TingantaDerivationRequest(
@@ -652,7 +926,7 @@ class PvmUktiSadhaka(
                 gana = derivationEntry?.gana,
             )
             val engineSurface = tingantaEngine.derive(req).final.surface
-            joinUpasargas(tinganta.upasargas, engineSurface)
+            joinUpasargas(tinganta.upasargas, engineSurface, derivationEntry)
         } catch (e: Exception) {
             tinganta.sourceText
         }
@@ -664,16 +938,12 @@ class PvmUktiSadhaka(
      * (Aṣṭādhyāyī 8.3.23 and 8.4.58). Thus सम् + योजय becomes संयोजय and
      * सम् + गणय becomes सङ्गणय rather than mechanical concatenations.
      */
-    private fun joinUpasargas(upasargas: List<String>, verbalSurface: String): String {
+    private fun joinUpasargas(upasargas: List<String>, verbalSurface: String, dhatu: Dhatu? = null): String {
         if (upasargas.isEmpty()) return verbalSurface
-
-        return upasargas.foldRight(verbalSurface) { prefix, following ->
-            joinUpasarga(prefix, following)
+        // Only the innermost upasarga stands directly before the dhātu's form (6.1.89 needs the root).
+        return upasargas.foldRightIndexed(verbalSurface) { index, prefix, following ->
+            sandhiEngine.joinPrefix(prefix, following, dhatu.takeIf { index == upasargas.lastIndex })
         }
-    }
-
-    private fun joinUpasarga(finalUpasarga: String, verbalSurface: String): String {
-        return sandhiEngine.joinPrefix(finalUpasarga, verbalSurface)
     }
 
     /** Source spelling may retain the final virāma that a lexicon stem omits. */

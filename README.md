@@ -53,11 +53,11 @@ For example, this segmented sentence adds two numbers and sends its result
 directly to `योग`:
 
 ```pvm
-द्वि + अम् त्रि + अम् च युज् + णिच् + लोट् + सिप् ततः योग + ङे दा + लोट् + सिप् ।
+द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ततः योग + ङे दा + लोट् + सिप् ।
 ```
 
 The source is Sanskrit, while its execution model remains statically
-inspectable: `द्वि + अम्` and `त्रि + अम्` are operands, `युज्` supplies
+inspectable: `द्वि + औट्` and `त्रि + शस्` are operands, `युज्` supplies
 the operation identity, and `योग + ङे` is the result destination.
 
 ---
@@ -117,12 +117,12 @@ The complete source is segmented Sanskrit; comments remain in English.
 ```pvm
 # Prakriya: define one reusable guessing attempt.
 # The prakriya reads a bounded input, compares it, and prints dynamic feedback.
-प्रयत्न + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
+प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
 निवेश + अम् सङ्ख्या + टा ग्रहँ + श्ना + लोट् + सिप् ।
 यदि ग्रह् + ल्युट् + ङस् फल + सुँ रहस्य + टा सम + सुँ असँ + लट् + तिप् तर्हि विजय + सुँ अन्यथा यदि ग्रह् + ल्युट् + ङस् फल + सुँ रहस्य + ङसिँ न्यून + सुँ असँ + लट् + तिप् तर्हि लघु अन्यथा गुरु ततः फल + अम् मुद्र् + णिच् + लोट् + सिप् ॥
 
 # 1. Choose a number from the explicit inclusive range and store it as the secret.
-एक + ङसिँ दशन् + शस् परि + अन्त + अम् सङ्ख्या + अम् चिञ् + श्नु + लोट् + सिप् ततः चिञ् + ल्युट् + ङस् फल + अम् रहस्य + ङि स्थाञँ + णिच् + लोट् + सिप् ।
+एक + ङसिँ दशन् + शस् परि + अन्त + अम् सङ्ख्या + अम् चिञ् + क्त्वा रहस्य + ङि स्थाञँ + णिच् + लोट् + सिप् ।
 
 # 2. Quote a grammatical command; iti makes mudr print it without executing it.
 सङ्ख्या + अम् ऊहँ + लोट् + थास् इति मुद्र् + णिच् + लोट् + सिप् ।
@@ -138,12 +138,12 @@ The complete source is segmented Sanskrit; comments remain in English.
 
 | Segmented form | Programming role |
 |---|---|
-| `प्रयत्न + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप्` | Grammatically declares `प्रयत्नः` to be a reusable `प्रक्रिया`. |
+| `प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप्` | Grammatically declares `प्रयत्नः` to be a reusable `प्रक्रिया`. |
 | `निवेश + अम्` | Marks the input value as *karman* through the accusative ending. |
 | `सङ्ख्या + टा ग्रहँ + श्ना + लोट् + सिप्` | Reads the input as a number using the grammatical instrumental type relation. |
 | `एक + ङसिँ दशन् + शस् परि + अन्त + अम्` | Expresses the inclusive bounds “from one through ten” inside the choice sentence. |
-| `सङ्ख्या + अम् चिञ् + श्नु + लोट् + सिप्` | Commands the VM to choose a number from those explicit bounds. |
-| `चिञ् + ल्युट् + ङस् फल + अम् रहस्य + ङि स्थाञँ ...` | Stores the typed result of choosing in `रहस्य`. |
+| `सङ्ख्या + अम् चिञ् + क्त्वा` | "Having chosen a number": the choice from those bounds, as a prior action. |
+| `रहस्य + ङि स्थाञँ + णिच् + लोट् + सिप्` | Places that choice in `रहस्य`. |
 | `यदि ... तर्हि ... अन्यथा` | Selects success, low, or high feedback conditionally. |
 | `सङ्ख्या + अम् ऊहँ + लोट् + थास् इति` | Quotes the grammatical command `सङ्ख्याम् ऊहस्व` instead of executing it. |
 | `यावत् विजय + सुँ न भू + लट् + तिप् तावत्` | Continues while victory has not occurred. |
@@ -182,8 +182,8 @@ message after the fifth attempt and then reveals the secret.
 
 For a complete language tutorial, see
 [`docs/pvm-language-guide.md`](docs/pvm-language-guide.md).
-For upcoming syntax and tooling milestones, see the
-[`PVM language enhancement plan`](docs/pvm-language-enhancement-plan.md).
+For prioritized semantic, syntax, and tooling work, see
+[`PaniniVM next plans`](docs/pvm-language-enhancement-plan.md).
 
 A `.pvm` program can declare a reusable operation using a nominal
 `prakriyā` header. Signature declarations are grammatical sentences inside
@@ -200,20 +200,20 @@ the block and are not executed as body actions.
 The operation accepts the original positional call form:
 
 ```pvm
-द्वि + अम् त्रि + अम् च योजन + ल्युट् + टा कृ + लोट् + सिप् ।
+द्वि + औट् त्रि + शस् च योजन + ल्युट् + टा कृ + लोट् + सिप् ।
 ```
 
 It also accepts named arguments. A parameter slot uses saptamī and its value
 immediately follows in dvitīyā; named arguments may appear in any order.
 
 ```pvm
-दक्षिण + ङि त्रि + अम् वाम + ङि द्वि + अम् योजन + ल्युट् + टा कृ + लोट् + सिप् ।
+दक्षिण + ङि त्रि + शस् वाम + ङि द्वि + औट् योजन + ल्युट् + टा कृ + लोट् + सिप् ।
 ```
 
 Supported signature types are `सङ्ख्या`, `शब्द`, and `सूची`. A result may also
 name a declared structured schema. Schemas use an ordinary genitive relation:
 coordinated nominative subjects “are fields of” the schema, for example
-`अवस्था + सुँ प्रयत्नसङ्ख्या + सुँ च अनुमानपरिणाम + ङस् क्षेत्र + जस् असँ + लट् + झि`.
+`अवस्था + सुँ प्रयत्न-सङ्ख्या + सुँ च अनुमानपरिणाम + ङस् क्षेत्र + जस् असँ + लट् + झि`.
 Typed values retain their semantic
 type when one prakriyā feeds another pipeline stage. The runtime and IDEA
 plugin diagnose duplicate declarations, missing or unknown named arguments,
@@ -298,7 +298,7 @@ println(derivationResult.final.surface) // Output: कारु
 
 // Single utterance evaluation via VM
 val vm = PaniniVM()
-val result = vm.eval("दशन् + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।")
+val result = vm.eval("दशन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।")
 if (result is ExecutionResult.Success) {
     println(result.value) // Output: द्वादश
 }

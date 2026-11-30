@@ -1,6 +1,6 @@
 package dev.panini.dhatupatha.bhvadi
 
-import dev.panini.actions.collection.ListIndexAction
+import dev.panini.actions.collection.ListReplaceAction
 import dev.panini.actions.control.LoopBreakAction
 import dev.panini.actions.state.StateWaitAction
 import dev.panini.actions.state.VariableAssignAction
@@ -38,6 +38,13 @@ class SthaDhatu : Dhatu(
             triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.VI))
             returns(Samjna.SHABDA)
         },
+        ListReplaceAction.op {
+            requires(Karaka.KARMAN)       // replacement value
+            requires(Karaka.ADHIKARANA)   // one-based position
+            requires(Karaka.SAMBANDHA)    // source collection
+            triggeredBy(requiredSanadiIdentities = setOf(SanadiAffix.NIC))
+            returns(Samjna.GANA)
+        },
         VariableAssignAction.op {
             requires(Karaka.KARMAN)
             requires(Karaka.ADHIKARANA)
@@ -46,14 +53,9 @@ class SthaDhatu : Dhatu(
             returns(Samjna.SHABDA, Samjna.SANKHYA)
         },
         StateWaitAction.op {
-            requires(Karaka.KARMAN)
+            optional(Karaka.KARMAN)
             triggeredBy(forbiddenUpasargaIdentities = setOf(Upasarga.VI))
             returns(Samjna.SHABDA)
-        },
-        ListIndexAction.op {
-            requires(Karaka.KARMAN) // list
-            requires(Karaka.KARANA) // index
-            returns(Samjna.SHABDA, Samjna.SANKHYA)
         },
     ),
     surfaceAliases = setOf("तिष्ठति", "तिष्ठ", "स्थानम्", "स्थितिः"),

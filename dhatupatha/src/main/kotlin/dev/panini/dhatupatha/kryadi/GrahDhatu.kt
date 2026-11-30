@@ -1,6 +1,7 @@
 package dev.panini.dhatupatha.kryadi
 
 import dev.panini.actions.io.ReadAction
+import dev.panini.actions.linguistic.WordVarnasAction
 import dev.panini.actions.collection.ListIndexAction
 import dev.panini.actions.collection.ListCollectAction
 import dev.panini.actions.collection.ListSliceAction
@@ -34,7 +35,7 @@ class GrahDhatu : Dhatu(
     operations = listOf(
         ListCollectAction.op {
             triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.SAM))
-            requires(Karaka.KARMAN)
+            optional(Karaka.KARMAN)
             returns(Samjna.GANA, Samjna.SHABDA)
         },
         ListSliceAction.op {
@@ -52,6 +53,13 @@ class GrahDhatu : Dhatu(
             triggeredBy(forbiddenUpasargaIdentities = setOf(Upasarga.SAM))
             returns(Samjna.SHABDA, Samjna.SANKHYA)
         },
+        WordVarnasAction.op {
+            requires(Karaka.KARMAN)      // वर्णान् — the varṇas taken
+            requires(Karaka.APADANA)     // शब्दात् — the word they are taken from
+            forbids(Karaka.ADHIKARANA, Karaka.SAMBANDHA)
+            triggeredBy(forbiddenUpasargaIdentities = setOf(Upasarga.SAM))
+            returns(Samjna.GANA)
+        },
         ReadAction.op {
             requires(Karaka.KARMAN); returns(Samjna.SHABDA)
             triggeredBy(forbiddenUpasargaIdentities = setOf(Upasarga.SAM))
@@ -60,6 +68,7 @@ class GrahDhatu : Dhatu(
             bindsResultTo(Karaka.KARMAN)
         },
     ),
-    semanticRelations = setOf(SemanticRelation.RECIPIENT, SemanticRelation.DESIRED_OBJECT),
+    semanticRelations = setOf(SemanticRelation.RECIPIENT, SemanticRelation.DESIRED_OBJECT,
+        SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE),
     surfaceAliases = setOf("अनुगृ", "प्रतिगृ", "गृह्णाति", "गृह्ण", "गृह्णीहि"),
 )

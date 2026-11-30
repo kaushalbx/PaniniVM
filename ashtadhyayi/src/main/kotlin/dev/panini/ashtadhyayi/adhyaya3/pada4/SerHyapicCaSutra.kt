@@ -1,14 +1,11 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada4
 
-import dev.panini.ashtadhyayi.adhyaya3.pada1.hasSanadyantaDhatu
-import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
-import dev.panini.derivation.TermKind
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -30,12 +27,9 @@ object SerHyapicCaSutra : Sutra<DerivationState, DerivationChange>(
     }
     override fun apply(context: DerivationState): DerivationChange {
         val affix = context.terms.last()
-        val replacement = if (context.hasSanadyantaDhatu()) "" else when (context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }?.gana) {
-            DhatuGana.ADADI, DhatuGana.JUHOTYADI, DhatuGana.RUDHADI -> "धि"
-            DhatuGana.KRYADI -> "हि"
-            DhatuGana.TANADI -> "हि"
-            else -> ""
-        }
+        // हि for every root: 6.4.101 makes it धि after हु or a झल्-final aṅga, and 6.4.105/6.4.106 elide it after
+        // an अ-final aṅga or an असंयोगपूर्व उ-final affix. No gaṇa decides the substitute.
+        val replacement = "हि"
         val replaced = context.replaceWholeAffix(
             affix.id, replacement, sutra, dev.panini.derivation.WholeAffixDesignationPolicy.Consume,
         )

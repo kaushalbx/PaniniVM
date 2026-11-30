@@ -10,8 +10,8 @@ class GrammaticalRegexArchitectureTest {
         val workingDirectory = File(System.getProperty("user.dir"))
         val repository = if (workingDirectory.name == "execution") workingDirectory.parentFile else workingDirectory
         val consumers = listOf(
-            "CopularAgreement.kt", "AdhikaraHeaderParser.kt", "ItiDeclaration.kt",
-            "PaniniMorphologyEngines.kt", "TaddhitaStructEngine.kt", "AnaphoricOperandProjection.kt",
+            "CopularAgreement.kt", "ItiDeclaration.kt",
+            "TaddhitaStructEngine.kt", "AnaphoricOperandProjection.kt",
             "ReferentAgreement.kt", "PrakriyaInvocationMatcher.kt", "PrakriyaHeaderIdentity.kt",
             "PrakriyaRegistry.kt", "NaturalSemanticNormalizer.kt", "NishedhaGuardEvaluator.kt",
             "PrakriyaDefinitionMarkerParser.kt", "PrakriyaScriptValidator.kt", "PvmScript.kt",
@@ -186,8 +186,7 @@ class GrammaticalRegexArchitectureTest {
             repository,
             "execution/src/main/kotlin/dev/panini/execution/PvmProjectLoader.kt",
         ).readText()
-        assertTrue("prakriya.nameIdentity" in projectLoader)
-        assertTrue("prakriya.domainIdentity" in projectLoader)
+        assertTrue("registry.registerDeclarations" in projectLoader)
         assertFalse("derivePrakriyaStem" in projectLoader)
 
         val resolvedCallFrameSource = File(
@@ -236,11 +235,10 @@ class GrammaticalRegexArchitectureTest {
             "execution/src/main/kotlin/dev/panini/execution/PvmScript.kt",
         ).readText()
         assertFalse("?.text != \"सीमा\"" in pvmScript)
-        assertTrue("MulaPratipadikaIdentity.SIMA" in pvmScript)
-        assertTrue("AdhikaraHeaderParser.parse(stripped)" in pvmScript)
-        assertFalse("AdhikaraHeaderParser.domainIdentity(stripped)" in pvmScript)
-        assertTrue("parsed?.declarationPadas" in pvmScript)
-        assertTrue("PrakriyaHeaderIdentityParser::parse" in pvmScript)
+        assertTrue("fromDocument(parser.parseDocument(source))" in pvmScript)
+        assertTrue("document.prakriyaHeaderSpans" in pvmScript)
+        assertTrue("document.scopeDomainSpans" in pvmScript)
+        assertFalse("source.lines()" in pvmScript)
 
         val definitionMarker = File(
             repository,
@@ -483,7 +481,7 @@ class GrammaticalRegexArchitectureTest {
         ).forEach { sequenceConsumer ->
             val source = sequenceConsumer.readText()
             assertFalse("connectors.any { it != \"ततः\" }" in source, sequenceConsumer.path)
-            assertTrue("SequenceConnector.ANANTARYA" in source, sequenceConsumer.path)
+            assertTrue("SequenceResultFlow.PREVIOUS_RESULT" in source, sequenceConsumer.path)
         }
 
         assertFalse("setOf(\"सत्य\", \"असत्य\")" in leafPlanner)

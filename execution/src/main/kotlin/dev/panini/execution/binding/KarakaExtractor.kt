@@ -56,7 +56,17 @@ internal object KarakaExtractor {
         val grouped = mutableMapOf<Karaka, MutableList<ExecutionExpression>>()
         val ambiguous = mutableListOf<AmbiguousKarakaBinding>()
         val trace = mutableListOf<String>()
+        val historyParticipants = mutableListOf<dev.panini.execution.HistoryParticipant>()
+        val nominalBindings = mutableMapOf<dev.panini.execution.NominalOperandRole, ExecutionExpression>()
+        var parsedCopularPredicate: dev.panini.execution.CopularPredicate? = null
         val subantas = padas.filterIsInstance<SubantaPada>()
+        // आदि or अन्त is a predicate only beside a genitive word and no comparison: elsewhere it is a name.
+        fun boundaryPredicate(pada: SubantaPada): Boolean =
+            ctx.dhatu.canonicalDhatuIdentity() == CanonicalDhatuIdentity.AS && pada.sup.text == "सुँ" &&
+            (pada.pratipadika as? MulaPratipadika)?.lexicalIdentity in setOf(MulaPratipadikaIdentity.ADI, MulaPratipadikaIdentity.ANTA) &&
+                subantas.any { it !== pada && it.sup.supports(Vibhakti.SASTHI) } &&
+                subantas.none { (it.pratipadika as? MulaPratipadika)?.lexicalIdentity in
+                    setOf(MulaPratipadikaIdentity.SAMA, MulaPratipadikaIdentity.NYUNA, MulaPratipadikaIdentity.ADHIKA) }
         val isCopularClause = padas.filterIsInstance<TingantaPada>().any {
             it.canonicalDhatuIdentity() == CanonicalDhatuIdentity.AS
         }
@@ -69,49 +79,44 @@ internal object KarakaExtractor {
         // ---- kāraka inference helpers -----------------------------------------------
 
         fun inferKarakas(pada: dev.panini.vyakaranam.ast.SupBearingPada): Set<Karaka> {
-            val relation = ctx.frame.relations.firstOrNull {
-                it.participant.pada === pada
-            }
+            val relation = ctx.relationFor(pada)
             if (relation == null) {
-                val effectivePrayoga = if (ctx.frame.prayoga == Prayoga.ANIRDHARITA) {
-                    Prayoga.KARTARI
-                } else ctx.frame.prayoga
-                val candidates = KarakaInference.candidates(
-                    pada.sup.affixCandidates, effectivePrayoga, ctx.dhatu.karmatva != Karmatva.AKARMAKA,
-                )
-                return candidates
+                return emptySet()
+            }
+            relation.primaryOptionalDecision?.takeIf { !it.applied }?.let {
+                trace += "Optional designation ${it.sutra} declined; the underlying canonical designation is retained."
             }
             trace += relation.evidence.map { "${it.sutra} ${it.text}: ${it.reason}" }
-            val candidates = when (val resolution = relation.resolution) {
+            if (relation.coexistingKarakas.size > 1 && relation.resolvedVibhakti == null) return emptySet()
+            // A diagnosed semantic dependency cannot be repaired by choosing
+            // an operation slot from the same written ending.
+            if (relation.unresolvedObjectMediators.isNotEmpty()) return emptySet()
+            return when (val resolution = relation.resolution) {
                 is FrameKarakaResolution.Resolved -> {
+                    // A 2.3.15 purpose noun stays non-kāraka in the grammar; it fills the declared result slot of the operation.
+                    if (relation.evidence.lastOrNull()?.sutra == "2.3.15" &&
+                        ctx.dhatu.operations.any { it.resultBindingKaraka == Karaka.SAMPRADANA }) return setOf(Karaka.SAMPRADANA)
                     // Operation compatibility cannot overturn an established grammatical relation.
-                    return setOf(resolution.karaka)
+                    setOf(resolution.karaka)
                 }
                 is FrameKarakaResolution.Ambiguous -> resolution.candidates
                 is FrameKarakaResolution.Unassigned -> emptySet()
             }
-            val legacyMorphologicalCandidates = relation.participant.supCandidates.mapNotNullTo(mutableSetOf()) {
-                val effectivePrayoga = if (ctx.frame.prayoga == Prayoga.ANIRDHARITA) {
-                    Prayoga.KARTARI
-                } else {
-                    ctx.frame.prayoga
-                }
-                KarakaInference.infer(
-                    it.vibhakti,
-                    effectivePrayoga,
-                    ctx.dhatu.karmatva != Karmatva.AKARMAKA,
-                )
-            }
-            return candidates.ifEmpty { legacyMorphologicalCandidates }
         }
 
         fun addBinding(expression: ExecutionExpression, candidates: Set<Karaka>,
-            sup: dev.panini.vyakaranam.ast.SupPratyaya? = null) {
+            sup: dev.panini.vyakaranam.ast.SupPratyaya? = null,
+            source: dev.panini.vyakaranam.ast.SupBearingPada? = null) {
+            if (candidates.isNotEmpty() && candidates != setOf(Karaka.ANIRDHARITA)) {
+                val names = ctx.relationFor(source)?.coexistingKarakas.orEmpty()
+                historyParticipants += dev.panini.execution.HistoryParticipant(expression, candidates.singleOrNull(), names,
+                    ambiguousIndex = ambiguous.size.takeIf { candidates.size > 1 })
+            }
             when (candidates.size) {
                 0 -> grouped.getOrPut(Karaka.ANIRDHARITA) { mutableListOf() } += expression
                 1 -> grouped.getOrPut(candidates.single()) { mutableListOf() } += expression
                 else -> {
-                    val prayoga = ctx.frame.prayoga.takeUnless { it == Prayoga.ANIRDHARITA } ?: Prayoga.KARTARI
+                    val prayoga = (ctx.ownerOf(source) ?: ctx.frame).prayoga.takeUnless { it == Prayoga.ANIRDHARITA } ?: Prayoga.KARTARI
                     val slots = candidates.mapNotNull { karaka ->
                         sup?.affixCandidates?.singleOrNull {
                             KarakaInference.infer(it.vibhakti, prayoga, ctx.dhatu.karmatva != Karmatva.AKARMAKA) == karaka
@@ -121,6 +126,9 @@ internal object KarakaExtractor {
                 }
             }
         }
+
+        fun numericBinding(pada: dev.panini.vyakaranam.ast.SupBearingPada): (ExecutionExpression, Set<Karaka>) -> Unit =
+            { expression, candidates -> addBinding(expression, candidates, pada.sup, pada) }
 
         fun add(subanta: SubantaPada, overridePhalaId: String? = null) {
             val phalaId = overridePhalaId ?: phalaResolution.phalaMap[subanta]
@@ -137,10 +145,23 @@ internal object KarakaExtractor {
                     resolvedKaraka = candidates.singleOrNull()),
                 candidates,
                 subanta.sup,
+                subanta,
             )
         }
 
         val consumedPadaIndices = mutableSetOf<Int>()
+
+        // उत्तरेषु न्यूनतमः (5.3.55, 2.3.41): the superlative is chosen from the locative group beside it.
+        val superlative = subantas.singleOrNull { superlativeOrder(it) != null }
+        val superlativeGroup = superlative?.let { chosen ->
+            // उत्तरेषु, or a collective in the singular as सूच्याम्.
+            dev.panini.execution.requirePadaNotNull(subantas.singleOrNull { it !== chosen && it.sup.affixCandidates.any { a -> a.vibhakti == Vibhakti.SAPTAMI } }, chosen, dev.panini.execution.PadaConstraintCode.MISSING_NIRDHARANA_GROUP) {
+                "A superlative names the one group it is chosen from in the locative (2.3.41 यतश्च निर्धारणम्)."
+            }
+        }
+        // That locative is a kāraka only when the action also takes it, as अन्विच्छ takes the place searched.
+        val groupIsOnlyNirdharana = superlativeGroup != null &&
+            (ctx.relationFor(superlativeGroup)?.resolution as? FrameKarakaResolution.Resolved)?.karaka != Karaka.ADHIKARANA
 
         // ---- main pada dispatch -----------------------------------------------------
 
@@ -150,6 +171,35 @@ internal object KarakaExtractor {
             if (pada in phalaResolution.resolvedQualifiers) return@forEachIndexed
             if (pada in karakaReferenceResolution.consumedGenitives) return@forEachIndexed
             if (pada in karakaReferenceResolution.consumedQualifiers) return@forEachIndexed
+            val owner = ctx.ownerOf(pada) ?: ctx.frame
+            val nominalIndex = owner.nominalRelations?.nominalPadas?.indexOfFirst { it.pada === pada } ?: -1
+            val comparison = owner.nominalCaseLinks?.established?.singleOrNull {
+                it.dependent == nominalIndex && it.sutra in setOf("2.3.72", "2.3.42")
+            }
+            // वामात् दक्षिणात् अधिकः: a comparison takes one standard, so a second qualifying word is ambiguous.
+            owner.nominalCaseLinks?.competingComparisonStandards?.takeIf { it.drop(1).contains(nominalIndex) }?.let {
+                throw dev.panini.execution.PadaConstraintException(pada,
+                    "The comparison has more than one standard: ${it.joinToString { index ->
+                        owner.nominalRelations?.nominalPadas?.getOrNull(index)?.pada?.sourceText.orEmpty() }}.",
+                    dev.panini.execution.PadaConstraintCode.AMBIGUOUS_COMPARISON_STANDARD)
+            }
+            val relation = ctx.relationFor(pada)
+            if (comparison != null && relation?.evidence?.lastOrNull()?.sutra == comparison.sutra &&
+                relation.resolvedVibhakti != null) {
+                val expression = if (pada is SubantaPada) ExpressionBuilder.build(pada, ctx,
+                    overridePhalaId = phalaResolution.phalaMap[pada],
+                    resolvedVibhakti = relation.resolvedVibhakti) else {
+                    val value = relation.participant.semanticValue ?: NumeralPadaBinder.resolveSemanticValue(pada)
+                        ?: error("The comparison standard has no supported semantic value.")
+                    ExecutionExpression.Pada(pada.sourceText, value.samjnas, value)
+                }
+                dev.panini.execution.requirePada(dev.panini.execution.NominalOperandRole.COMPARISON_STANDARD !in nominalBindings, pada, dev.panini.execution.PadaConstraintCode.AMBIGUOUS_COMPARISON_STANDARD) {
+                    "The comparison standard is ambiguous."
+                }
+                nominalBindings[dev.panini.execution.NominalOperandRole.COMPARISON_STANDARD] = expression
+                trace += relation.evidence.map { "${it.sutra} ${it.text}: ${it.reason}" }
+                return@forEachIndexed
+            }
             if (ctx.dhatu.canonicalDhatuIdentity() == CanonicalDhatuIdentity.HR &&
                 padas.filterIsInstance<TingantaPada>().any { Upasarga.UD in it.upasargaIdentities } &&
                 subantas.any { it.sup.supports(Vibhakti.SASTHI, Vacana.EKAVACANA) } &&
@@ -161,23 +211,48 @@ internal object KarakaExtractor {
             }
             when (pada) {
                 is ParyantaRangePada -> {
-                    fun boundaryValue(boundary: dev.panini.vyakaranam.ast.SankhyaBoundaryPada): Long =
-                        requireNotNull(dev.panini.execution.NaturalSemanticNormalizer.boundaryValue(boundary)) {
-                            "क्रमसीमायाः पूरणार्थः न ज्ञातः: ${boundary.sourceText}"
+                    fun boundaryExpression(
+                        boundary: dev.panini.vyakaranam.ast.SankhyaBoundaryPada,
+                    ): ExecutionExpression {
+                        val value = dev.panini.execution.NaturalSemanticNormalizer.boundaryValue(boundary)
+                        if (value != null) return ExecutionExpression.sankhya(value, boundary.sourceText)
+                        val reference = boundary.stems.singleOrNull()?.takeIf(String::isNotBlank) ?: run {
+                            // वाम + दक्षिण + ङसिँ: stems that are no numeral may be one bound compound name,
+                            // which is written with its members joined (वाम-दक्षिण + ङसिँ).
+                            val compound = boundary.stems.joinToString("-")
+                            val span = (boundary as? dev.panini.vyakaranam.ast.SourceLocatedNode)?.sourceSpan
+                            // A sequence of stems that is no numeral reads only as one compound name.
+                            val corrections = listOfNotNull(span?.let {
+                                dev.panini.vyakaranam.ast.SourceCorrection(it, "$compound + ${boundary.sup.text}",
+                                    "Join the stems as the one compound name $compound.")
+                            })
+                            throw dev.panini.execution.PadaConstraintException(boundary,
+                                "क्रमसीमायाः पूरणार्थः न ज्ञातः: ${boundary.sourceText}",
+                                dev.panini.execution.PadaConstraintCode.UNKNOWN_RANGE_BOUNDARY, corrections)
                         }
-                    val minimum = boundaryValue(pada.lowerLimit)
-                    val maximum = boundaryValue(pada.upperLimit)
+                        return ExecutionExpression.Reference(reference)
+                    }
+                    val minimum = boundaryExpression(pada.lowerLimit)
+                    val maximum = boundaryExpression(pada.upperLimit)
                     addBinding(
-                        ExecutionExpression.sankhya(minimum, pada.lowerLimit.sourceText),
+                        minimum,
                         setOf(Karaka.APADANA),
                     )
                     addBinding(
-                        ExecutionExpression.sankhya(maximum, pada.upperLimit.sourceText),
+                        maximum,
                         setOf(Karaka.ADHIKARANA),
                     )
-                    trace += "परि + अन्त + अम् licenses inclusive limits $minimum..$maximum."
+                    trace += "परि + अन्त + अम् licenses inclusive collection limits."
                 }
                 is SubantaPada -> {
+                    if (pada === superlativeGroup && groupIsOnlyNirdharana) return@forEachIndexed
+                    if (pada === superlative) {
+                        val group = ExpressionBuilder.build(requireNotNull(superlativeGroup), ctx)
+                        addBinding(ExecutionExpression.Superlative(group, requireNotNull(superlativeOrder(pada))),
+                            inferKarakas(pada), pada.sup, pada)
+                        trace += "5.3.55 अतिशायने तमबिष्ठनौ: " + pada.sourceText + " is the extreme member of " + superlativeGroup.sourceText + "."
+                        return@forEachIndexed
+                    }
                     val copularPredicate =
                         (ctx.dhatu.canonicalDhatuIdentity() == CanonicalDhatuIdentity.AS || isCopularClause) &&
                         pada.sup.supports(Vibhakti.PRATHAMA) &&
@@ -185,13 +260,15 @@ internal object KarakaExtractor {
                             MulaPratipadikaIdentity.SAMA,
                             MulaPratipadikaIdentity.NYUNA,
                             MulaPratipadikaIdentity.ADHIKA,
-                        )
+                        ) || boundaryPredicate(pada)
                     if (copularPredicate) {
                         val nominal = pada.pratipadika as MulaPratipadika
-                        val expression = if (nominal.vikaras.all { it.isRecognizedStriAffix })
-                            ExecutionExpression.Pada(nominal.text, setOf(dev.panini.shiksha.Samjna.SHABDA))
-                        else ExpressionBuilder.build(pada, ctx)
-                        addBinding(expression, setOf(Karaka.KARMAN))
+                        dev.panini.execution.requirePada(nominal.vikaras.all { it.isRecognizedStriAffix }, pada, dev.panini.execution.PadaConstraintCode.DERIVED_COMPARISON_PREDICATE) {
+                            "A derived nominal cannot silently act as a comparison predicate."
+                        }
+                        dev.panini.execution.requirePada(parsedCopularPredicate == null, pada, dev.panini.execution.PadaConstraintCode.AMBIGUOUS_COPULAR_PREDICATE) { "Ambiguous copular predicate." }
+                        parsedCopularPredicate = dev.panini.execution.requirePadaNotNull(dev.panini.execution.CopularPredicate.from(
+                            ExecutionExpression.Pada(nominal.text)), pada, dev.panini.execution.PadaConstraintCode.AMBIGUOUS_COPULAR_PREDICATE) { "Unknown comparison predicate." }
                         return@forEachIndexed
                     }
                     val rememberedParticipant = karakaReferenceResolution.expressions[pada]
@@ -205,7 +282,7 @@ internal object KarakaExtractor {
                     // अभ्यास-कृत्वः forms are frequency metadata, not argument values.
                     if (FrequencyExtractor.isAbhyasa(pada.stems)) return@forEachIndexed
                     if (dev.panini.execution.PuranaPratyayaResolver.ordinalValue(pada) != null) {
-                        NumeralPadaBinder.bindOrdinal(pada, ::inferKarakas, ::addBinding)
+                        NumeralPadaBinder.bindOrdinal(pada, ::inferKarakas, numericBinding(pada))
                         return@forEachIndexed
                     }
                     // Op-stems (गुणित, वर्ग, …) consume the following numeral pada as their operand.
@@ -243,16 +320,16 @@ internal object KarakaExtractor {
                         pada.stems
                     }
                     val value = NumeralPadaBinder.evaluateStems(fullStems).value
-                    NumeralPadaBinder.bindDecoded(pada.sourceText, pada.sup, value, ::inferKarakas, ::addBinding)
+                    NumeralPadaBinder.bindDecoded(pada, value, ::inferKarakas, numericBinding(pada))
                 }
                 is SankhyaAbhyasaPada -> {
                     // अभ्यास-सङ्ख्या qualifies the action with a repetition count; it is
                     // metadata for execution, not one of the action's numeric arguments.
                 }
-                is SankhyaPuranaPada -> NumeralPadaBinder.bind(pada, ::inferKarakas, ::addBinding)
-                is KatapayadiPada    -> NumeralPadaBinder.bind(pada, ::inferKarakas, ::addBinding)
-                is AryabhatiyaPada   -> NumeralPadaBinder.bind(pada, ::inferKarakas, ::addBinding)
-                is BhutasamkhyaPada  -> NumeralPadaBinder.bind(pada, ::inferKarakas, ::addBinding)
+                is SankhyaPuranaPada -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))
+                is KatapayadiPada    -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))
+                is AryabhatiyaPada   -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))
+                is BhutasamkhyaPada  -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))
                 else -> Unit
             }
         }
@@ -265,7 +342,19 @@ internal object KarakaExtractor {
             if (values.size == 1) values.single()
             else ExecutionExpression.Coordination(values)
         }
-        trace += ctx.frame.qualifications.map { "Kriyā qualification ${it.kind}: ${it.value}" }
-        return ExtractedBindings(bindings, ambiguous, trace.distinct())
+        trace += ctx.grammaticalFrames.flatMap { it.qualifications }.map { "Kriyā qualification ${it.kind}: ${it.value}" }
+        return ExtractedBindings(bindings, ambiguous, trace.distinct(), nominalBindings, parsedCopularPredicate,
+            historyParticipants.takeIf { records -> records.any { it.coexistingKarakas.isNotEmpty() } }.orEmpty())
+    }
+}
+
+/** न्यूनतम, अधिकतम: न्यून or अधिक with तमप् selects one extreme member. */
+internal fun superlativeOrder(pada: SubantaPada): dev.panini.execution.CopularPredicate? {
+    val nominal = pada.pratipadika as? MulaPratipadika ?: return null
+    if (nominal.vikaras.none { (it as? dev.panini.vyakaranam.ast.TaddhitaVikara)?.affix == dev.panini.core.TaddhitaAffix.TAMAP }) return null
+    return when (nominal.lexicalIdentity) {
+        MulaPratipadikaIdentity.NYUNA -> dev.panini.execution.CopularPredicate.LESS_THAN
+        MulaPratipadikaIdentity.ADHIKA -> dev.panini.execution.CopularPredicate.GREATER_THAN
+        else -> null
     }
 }

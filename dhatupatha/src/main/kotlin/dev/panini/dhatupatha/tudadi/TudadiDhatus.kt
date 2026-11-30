@@ -391,11 +391,7 @@ object TudadiDhatus {
             "हिंसायाम्", "मार डालना, दुःख देना", "to kill, to destroy, to hurt, to strike",
             PadaType.PARASMAIPADA, ItStatus.VET, Karmatva.SAKARMAKA, Accent.UDATTA,
         )
-        dhatu(
-            "06.0078", 78, "इषुँ", "इष्",
-            "इच्छायाम्", "इच्छा करना, चाहना", "to wish, to desire, to want",
-            PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
-        )
+        dhatu(IshDhatu())
         dhatu(
             "06.0079", 79, "मिषँ", "मिष्",
             "स्पर्धायाम्", "स्पर्धा करना, होड़ लगाना", "to compete, to contend, to rival",
@@ -747,7 +743,11 @@ object TudadiDhatus {
             "ज्ञीप्सायाम्", "पूछना, जानने की इच्छा करना", "to ask, to seek, to question",
             PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.DVIKARMAKA, Accent.ANUDATTA,
         )
-        dhatu(SrjDhatu())
+        dhatu(
+            "06.0150", 150, "सृजँ", "सृज्",
+            "विसर्गे", "त्यागना, उत्पन्न करना", "to emit, to create",
+            PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
+        )
         dhatu(
             "06.0151", 151, "टुमस्जोँ", "मज्ज्",
             "शुद्धौ", "स्नान करना, नहाना", "to bathe, to submerge",

@@ -49,7 +49,9 @@ class ParticipantHistoryAssignmentTest {
                     arrayOf(SanskritValue.Gana(operands.map { SanskritValue.Sankhya(it, it.toString()) })),
                     "1", operator.name, 2)
             }
-            assertTrue(failure.message!!.contains("overflow or division by zero"))
+            // A zero divisor reports what the interpreter reports; overflow keeps the fold's own message.
+            val expected = if (operands.last() == 0L) "(शून्य) is undefined" else "overflow"
+            assertTrue(failure.message!!.contains(expected), failure.message)
         }
     }
 
@@ -93,13 +95,13 @@ class ParticipantHistoryAssignmentTest {
 
     @Test fun `unselected remembered arithmetic branch does not require an action frame`() {
         val source = "यदि एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप् तर्हि " +
-            "नव + अम् मुद्र् + णिच् + लोट् + सिप् अन्यथा " +
+            "नव + शस् मुद्र् + णिच् + लोट् + सिप् अन्यथा " +
             "युज् + ल्युट् + ङस् कर्मन् + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।"
         assertEquals("नव", assertIs<SanskritValue>(parity(source, "LazyRememberedArithmetic")["LastResult"]).toDisplayText())
     }
 
     @Test fun `remembered numeric operands produce arithmetic rather than a packed collection`() {
-        for ((index, verb) in listOf("युज् + णिच्", "गण + णिच्").withIndex()) {
+        for ((index, verb) in listOf("युज् + णिच्", "गुण + णिच्").withIndex()) {
             val source = "$addition\nयुज् + ल्युट् + ङस् कर्मन् + अम् नवन् + शस् च $verb + लोट् + सिप् ।"
             val values = parity(source, "RememberedArithmetic$index")
             assertEquals(if (index == 0) 12L else 18L,
@@ -133,14 +135,6 @@ class ParticipantHistoryAssignmentTest {
                 "एक + अम् दा + ल्युट् + ङस् कर्मन् + अम् च"
             ).withIndex()) {
                 val source = setup + "$phrase $verb + लोट् + सिप् ।"
-                if (index == 0 && order == 1) {
-                    assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last())
-                    val generated = BytecodeCompiler.compileAndLoad(source, "NegativeRememberedFold")
-                    assertIs<CompiledPaniniExecutionException>(assertFailsWith<InvocationTargetException> {
-                        generated.getMethod("execute").invoke(null)
-                    }.cause)
-                    continue
-                }
                 val expected = if (index == 0) { if (order == 0) 6L else -10L }
                     else { if (order == 0) 4L else 0L }
                 assertEquals(expected, assertIs<SanskritValue.Sankhya>(
@@ -171,9 +165,9 @@ class ParticipantHistoryAssignmentTest {
     @Test fun `history assignment updates local list parameter without replacing caller name`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ सूची + अम् जन् + णिच् + लट् + तिप् ।
-            मान + सुँ सूची + सुँ इति मान + सुँ ।
+            मान + सुँ सूची + सुँ असँ + लट् + तिप् ।
             युज् + ल्युट् + ङस् कर्मन् + अम् मान + ङे दा + लोट् + सिप् ॥
-            एक + ङस् एक + ङस् च सूची + सुँ असँ + लट् + तिप् ।
+            एक + सुँ एक + सुँ इति सूची + सुँ असँ + लट् + तिप् ।
             नवन् + शस् मान + ङे दा + लोट् + सिप् ।
             एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।
             सूची + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ततः मुद्र् + णिच् + लोट् + सिप् ।
@@ -192,7 +186,7 @@ class ParticipantHistoryAssignmentTest {
     }
 
     @Test fun `single collection participant remains the collection not its members or nested list`() {
-        val source = "एक + ङस् द्वि + ओस् च सूची + सुँ असँ + लट् + तिप् ।\n" +
+        val source = "एक + सुँ द्वि + औ इति सूची + सुँ असँ + लट् + तिप् ।\n" +
             "सूची + अम् मूल्य + ङे दा + लोट् + सिप् ।\n" +
             "दा + ल्युट् + ङस् कर्मन् + अम् प्रतिलिपि + ङे दा + लोट् + सिप् ।\n" +
             "प्रतिलिपि + अम् मुद्र् + णिच् + लोट् + सिप् ।"

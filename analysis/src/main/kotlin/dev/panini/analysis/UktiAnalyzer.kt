@@ -39,12 +39,46 @@ class UktiAnalyzer(
     constructor(vakyaAnalyzer: VakyaAnalyzer) : this(vakyaAnalyzer::analyze)
 
     fun analyze(ukti: Ukti): UktiAnalysis {
-        val initialFrames = ukti.body.grammaticalInvocations().mapIndexed { index, invocation ->
-            analyzeVakya(invocation.vakya, KriyaId("kriya-${index + 1}"))
-        }
         val diagnostics = mutableListOf<FrameDiagnostic>()
-        val links = buildLinks(ukti, initialFrames, diagnostics)
+        val sourceVakyas = java.util.IdentityHashMap<dev.panini.vyakaranam.ast.Vakya, dev.panini.vyakaranam.ast.Vakya>()
+        val grammaticalBody = object : dev.panini.vyakaranam.ast.ProgramNodeTransformer() {
+            override fun visitInvocation(node: Invocation): ProgramNode =
+                when (val prior = priorActionStructure(node)) {
+                    dev.panini.vyakaranam.ast.PriorActionStructure.Analysis.NotPriorAction -> node
+                    is dev.panini.vyakaranam.ast.PriorActionStructure.Analysis.Resolved -> prior.sequence.also {
+                        it.statements.filterIsInstance<Invocation>().forEach { action -> sourceVakyas[action.vakya] = node.vakya }
+                    }
+                    is dev.panini.vyakaranam.ast.PriorActionStructure.Analysis.Invalid -> {
+                        diagnostics += FrameDiagnostic(FrameDiagnosticCode.PRIOR_ACTION_STRUCTURE,
+                            "${prior.diagnostic.code}: ${prior.diagnostic.message}", node.sourceText)
+                        node
+                    }
+                }
+        }.transform(ukti.body)
+        val initialFrames = grammaticalBody.grammaticalInvocations().mapIndexed { index, invocation ->
+            analyzeVakya(invocation.vakya, KriyaId("kriya-${index + 1}")).copy(
+                sourceVakya = sourceVakyas[invocation.vakya] ?: invocation.vakya)
+        }
+        val links = buildLinks(ukti.copy(body = grammaticalBody), initialFrames, diagnostics)
         return UktiAnalysis(ukti, initialFrames, links, diagnostics)
+    }
+
+    private fun priorActionStructure(node: Invocation): dev.panini.vyakaranam.ast.PriorActionStructure.Analysis {
+        val structure = dev.panini.vyakaranam.ast.PriorActionStructure
+        val initial = structure.analyze(node)
+        if (initial !is dev.panini.vyakaranam.ast.PriorActionStructure.Analysis.Invalid ||
+            initial.diagnostic.code != "PRIOR_ACTION_PASSIVE_PREPOSED_INSTRUMENTAL") return initial
+        val candidate = structure.passiveOwnershipCandidate(node) ?: return initial
+        val frame = analyzeVakya(candidate, KriyaId("prior-ownership-candidate"))
+        val agents = frame.relations.filter { relation ->
+            (relation.resolution as? FrameKarakaResolution.Resolved)?.karaka == dev.panini.core.Karaka.KARTR &&
+                relation.resolvedVibhakti == dev.panini.core.Vibhakti.TRTIYA &&
+                relation.evidence.flatMap { it.semanticEvidence }.any {
+                    it.relation in setOf(SemanticRelation.INDEPENDENT_AGENT, SemanticRelation.PROMPTER_CAUSE) &&
+                        it.source in setOf(SemanticEvidenceSource.LEXICAL_ENTRY, SemanticEvidenceSource.CLAUSE_CONTEXT)
+                }
+        }.map { it.participant.pada }
+        return if (agents.isEmpty()) initial else structure.analyze(node, establishedFiniteAgents = agents)
     }
 
     private fun buildLinks(
@@ -83,7 +117,8 @@ class UktiAnalyzer(
                     }.map { it.participant.pada }
                     fun uncertainAgent(frame: KriyaFrame) = frame.relations.any {
                         val resolution = it.resolution
-                        resolution is FrameKarakaResolution.Unassigned ||
+                        (resolution is FrameKarakaResolution.Unassigned &&
+                            dev.panini.core.Karaka.KARTR in resolution.candidates) ||
                             resolution is FrameKarakaResolution.Ambiguous && dev.panini.core.Karaka.KARTR in resolution.candidates
                     }
                     fun identities(padas: List<dev.panini.vyakaranam.ast.SupBearingPada>) = padas.map {
@@ -105,15 +140,59 @@ class UktiAnalyzer(
                     }
                     val omittedPriorAgent = isPurvakalika && (sourceAgents.isEmpty() || targetAgents.isEmpty())
                     if ((explicitMatch || omittedPriorAgent) && !uncertainAgent(source) && !uncertainAgent(target)) {
+                        val explicitIn = buildSet {
+                            if (sourceAgents.isNotEmpty()) add(source.id)
+                            if (targetAgents.isNotEmpty()) add(target.id)
+                        }
+                        val omittedIn = setOf(source.id, target.id) - explicitIn
                         (sourceAgents.ifEmpty { targetAgents }).forEach { agent ->
-                            add(KriyaLink.SharedParticipant(source.id, target.id, agent.sourceText))
+                            add(KriyaLink.SharedParticipant(
+                                source.id,
+                                target.id,
+                                agent.sourceText,
+                                dev.panini.core.Karaka.KARTR,
+                                explicitIn,
+                                omittedIn,
+                            ))
                         }
                     }
                 }
             }
         }
 
-        return structuralLinks + semanticLinks
+        // A written chain may contain several prior actions. Adjacent temporal
+        // edges alone cannot carry the finite action's agent to the first one.
+        val chainAgents = buildList {
+            frames.filter { it.kriya?.isFinite == true }.forEach { main ->
+                val agents = main.relations.filter {
+                    (it.resolution as? FrameKarakaResolution.Resolved)?.karaka == dev.panini.core.Karaka.KARTR
+                }
+                fun uncertain(frame: KriyaFrame) = frame.relations.any {
+                    when (val resolution = it.resolution) {
+                        is FrameKarakaResolution.Unassigned -> dev.panini.core.Karaka.KARTR in resolution.candidates
+                        is FrameKarakaResolution.Ambiguous -> dev.panini.core.Karaka.KARTR in resolution.candidates
+                        else -> false
+                    }
+                }
+                if (uncertain(main)) return@forEach
+                frames.filter { prior ->
+                    prior.sourceVakya === main.sourceVakya && prior !== main &&
+                        prior.kriya?.nonfiniteDerivation?.krtAffix in setOf(
+                            dev.panini.core.KrtAffix.KTVA, dev.panini.core.KrtAffix.LYAP)
+                }.forEach { prior ->
+                    if (!uncertain(prior) && prior.relations.none {
+                            (it.resolution as? FrameKarakaResolution.Resolved)?.karaka == dev.panini.core.Karaka.KARTR
+                        }) {
+                        agents.forEach { agent ->
+                            add(KriyaLink.SharedParticipant(prior.id, main.id,
+                                agent.participant.pada.sourceText, dev.panini.core.Karaka.KARTR,
+                                setOf(main.id), setOf(prior.id)))
+                        }
+                    }
+                }
+            }
+        }
+        return (structuralLinks + semanticLinks + chainAgents).distinct()
     }
 
     private data class FrameBoundary(val entry: KriyaId, val exits: Set<KriyaId>)
@@ -127,6 +206,12 @@ class UktiAnalyzer(
 
         val visitor = object : ProgramNodeVisitor<FrameBoundary> {
             private fun visit(node: ProgramNode): FrameBoundary = node.accept(this)
+            /** च-conjoined clauses: each holding clause leads to the next, and the last one decides. */
+            private fun visitClauses(clauses: List<ProgramNode>): FrameBoundary {
+                val frames = clauses.map(::visit)
+                frames.zipWithNext { before, after -> before.exits.forEach { links += KriyaLink.Condition(it, after.entry) } }
+                return FrameBoundary(frames.first().entry, frames.last().exits)
+            }
 
             override fun visitInvocation(node: Invocation): FrameBoundary =
                 frames[nextFrame++].id.let { FrameBoundary(it, setOf(it)) }
@@ -146,7 +231,7 @@ class UktiAnalyzer(
             }
 
             override fun visitConditional(node: Conditional): FrameBoundary {
-                val condition = visit(node.condition)
+                val condition = visitClauses(listOf(node.condition) + node.conjuncts)
                 val consequent = visit(node.consequent)
                 condition.exits.forEach { links += KriyaLink.Condition(it, consequent.entry) }
                 val alternate = node.alternate?.let(::visit)
@@ -159,8 +244,9 @@ class UktiAnalyzer(
             override fun visitQuotation(node: Quotation): FrameBoundary = visit(node.reporting)
 
             override fun visitRepeat(node: Repeat): FrameBoundary = visit(node.body)
+            override fun visitRecurrence(node: dev.panini.vyakaranam.ast.Recurrence): FrameBoundary = visit(node.body)
             override fun visitWhileLoop(node: WhileLoop): FrameBoundary {
-                val condition = visit(node.condition)
+                val condition = visitClauses(listOf(node.condition) + node.conjuncts)
                 val body = visit(node.body)
                 val exhausted = node.exhausted?.let(::visit)
                 val result = node.resultTarget?.let(::visit)
@@ -178,6 +264,19 @@ class UktiAnalyzer(
                 return FrameBoundary(condition.entry, result?.exits ?: exits)
             }
             override fun visitForEach(node: dev.panini.vyakaranam.ast.ForEach): FrameBoundary = visit(node.body)
+            override fun visitCollectionRelativeAction(
+                node: dev.panini.vyakaranam.ast.CollectionRelativeAction,
+            ): FrameBoundary {
+                val action = visit(node.actionInvocation())
+                val continuation = node.continuation?.let(::visit) ?: return action
+                action.exits.forEach { exit ->
+                    links += KriyaLink.Coordination(exit, continuation.entry, "ततः")
+                }
+                return FrameBoundary(action.entry, continuation.exits)
+            }
+            override fun visitQuantifiedCollectionPredicate(
+                node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
+            ): FrameBoundary = visit(node.predicate)
             override fun visitPipeline(node: Pipeline): FrameBoundary =
                 error("A semantic pipeline does not contain grammatical kriya frames.")
             override fun visitPrakriya(node: Prakriya): FrameBoundary =

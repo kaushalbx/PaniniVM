@@ -41,6 +41,7 @@ internal object ExpressionBuilder {
         overridePhalaId: String? = null,
         collectionMemberFrame: Boolean = false,
         resolvedKaraka: Karaka? = null,
+        resolvedVibhakti: dev.panini.core.Vibhakti? = null,
     ): ExecutionExpression {
         val normalized = NumeralAstNormalizer.normalize(pada)
         val text = normalized.pratipadika.referenceKey()
@@ -49,13 +50,15 @@ internal object ExpressionBuilder {
         (literalValue as? SanskritValue.Satya)?.let { value ->
             return ExecutionExpression.Pada(text, value.samjnas, value = value)
         }
+        (literalValue as? SanskritValue.Gana)?.let { value -> return ExecutionExpression.Pada(text, value.samjnas, value = value) }
         val nominal = normalized.pratipadika as? MulaPratipadika
         if (collectionMemberFrame) {
             dev.panini.execution.CollectionMemberMorphology.ordinalExpression(pada)?.let { return it }
         }
         val selection = if (nominal?.vikaras?.isEmpty() == true) when {
             nominal.lexicalIdentity == MulaPratipadikaIdentity.SANKHYA &&
-                normalized.sup.affixCandidates == listOf(SupAffix.SAS) -> dev.panini.execution.CollectionMemberSelection.NUMBERS
+                normalized.sup.affixCandidates.singleOrNull() in setOf(SupAffix.AUT, SupAffix.SAS) ->
+                    dev.panini.execution.CollectionMemberSelection.NUMBERS
             nominal.lexicalIdentity == MulaPratipadikaIdentity.ANTIMA &&
                 normalized.sup.affixCandidates == listOf(SupAffix.AM) -> dev.panini.execution.CollectionMemberSelection.FINAL
             else -> null
@@ -70,19 +73,31 @@ internal object ExpressionBuilder {
         val isPhalaReference = PhalaReference.isReference(normalized)
         if (!isPhalaReference) ctx.environment.values[text]?.let { value ->
             val candidates = normalized.sup.affixCandidates
-            require(candidates.isNotEmpty()) { "Unknown sup ending: '${normalized.sup.text}'." }
-            val prayoga = ctx.frame.prayoga.takeUnless { it == Prayoga.ANIRDHARITA } ?: Prayoga.KARTARI
+            dev.panini.execution.requirePada(candidates.isNotEmpty(), pada, dev.panini.execution.PadaConstraintCode.UNKNOWN_SUP_ENDING) { "Unknown sup ending: '${normalized.sup.text}'." }
+            val prayoga = (ctx.ownerOf(pada) ?: ctx.frame).prayoga.takeUnless { it == Prayoga.ANIRDHARITA } ?: Prayoga.KARTARI
             val compatible = candidates.filter {
                 KarakaInference.infer(it.vibhakti, prayoga, ctx.dhatu.karmatva != Karmatva.AKARMAKA) == resolvedKaraka
             }
-            val sup = if (resolvedKaraka != null) {
-                requireNotNull(compatible.singleOrNull()) {
+            val knownCase = resolvedVibhakti ?: ctx.relationFor(pada)?.resolvedVibhakti
+            val sup = if (knownCase != null) {
+                dev.panini.execution.requirePadaNotNull(candidates.singleOrNull { it.vibhakti == knownCase }, pada, dev.panini.execution.PadaConstraintCode.AMBIGUOUS_SUP_SLOT) {
+                    "Sup ending '${normalized.sup.text}' does not determine one slot for $knownCase."
+                }
+            } else if (resolvedKaraka != null) {
+                dev.panini.execution.requirePadaNotNull(compatible.singleOrNull(), pada, dev.panini.execution.PadaConstraintCode.AMBIGUOUS_SUP_SLOT) {
                     "Sup ending '${normalized.sup.text}' does not determine one slot for $resolvedKaraka."
                 }
-            } else candidates.first()
+            } else candidates.singleOrNull() ?: return ExecutionExpression.Reference(text)
             return ExecutionExpression.TypedOperand(value, sup, referenceName = text)
         }
         if (!isPhalaReference && text in ctx.environment.constraints) {
+            if (resolvedVibhakti != null) {
+                val sup = requireNotNull(normalized.sup.affixCandidates.singleOrNull { it.vibhakti == resolvedVibhakti })
+                val fallback = dev.panini.execution.PuranaPratyayaResolver.semanticValue(pada)
+                    ?: dev.panini.execution.NominalValueAnalysis.numericFallback(pada)
+                    ?: SvamRupamEngine.evaluate(pada.pratipadika)
+                return ExecutionExpression.TypedOperand(fallback, sup, referenceName = text)
+            }
             return ExecutionExpression.Reference(text)
         }
         var resolvedId: String? = null

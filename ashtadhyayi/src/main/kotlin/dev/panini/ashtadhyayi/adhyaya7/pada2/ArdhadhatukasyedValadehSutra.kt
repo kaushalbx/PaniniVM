@@ -35,15 +35,14 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val ending = context.terms.lastOrNull() ?: return false
+        // सिच् stands between the root and the tiṅ ending, so it is the valādi ārdhadhātuka affix here (अपठिषुः).
+        if (sicTakesIt(context)) return true
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val isLabhPerfectMiddle = context.effectiveContext.rupa.lakara == Lakara.LIT &&
             dhatu?.upadesha == "डुलभँष्" && ending.upadesha in setOf("थास्", "ध्वम्", "वहि", "महिङ्")
         val isNonKradiPerfect = context.effectiveContext.rupa.lakara == Lakara.LIT &&
             dhatu != null && !KrsrbhrvrstudrusrusruvoLitiSutra.isKradiRoot(dhatu) &&
             "1.2.5" in ending.establishedBySutras
-        val isLabhAorist = context.effectiveContext.rupa.lakara == Lakara.LUNG &&
-            (dhatu?.containsCurrentSequence(PhonologicalIdentity.LABH) == true ||
-                dhatu?.containsCurrentSequence(PhonologicalIdentity.SRAMBH) == true)
         val isTransformedLitEnding = context.effectiveContext.rupa.lakara != Lakara.LIT ||
             ending.hasAnyCurrentForm(
                 PhonologicalIdentity.A, PhonologicalIdentity.ATUS, PhonologicalIdentity.US,
@@ -62,20 +61,33 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
                 PhonologicalIdentity.JI, PhonologicalIdentity.CI, PhonologicalIdentity.NI,
             ) == true || dhatu?.upadesha in setOf("भू", "कृ", "हृ", "जि", "चि", "नी", "भूँ", "डुकृञ्", "हृञ्", "चिञ्", "जिञ्", "नीञ्") || ending.matchesAffix(KrtAffix.LYAP) || ending.id == "lyap_pratyaya")
         if (isAniKtvaKtaLyap) return false
+        // 7.2.9 तितुत्रतथसिसुसरकसेषु च: no इट् before the kṛt affix क्तिन् (ति): वृत्तिः, not वृतितिः. The vārttika
+        // तितुत्रेष्वग्रहादीनाम् keeps इट् for the ग्रहादि roots (निगृहीतिः), which this guard leaves to the general rule.
+        if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
+        // 7.2.15 यस्य विभाषा: no इट् before a niṣṭhā for a root whose इट् is optional elsewhere — the उदित् roots
+        // (7.2.56 उदितो वा before क्त्वा), the ऊदित् and स्वृ-सू-धू roots (7.2.44) and the रधादि (7.2.45): ततः, शान्तः, गुप्तः.
+        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
+        // 7.2.14 श्वीदितो निष्ठायाम्: nor for श्वि or an ईदित् root (जनीँ, दीपीँ): जातः, दीप्तः, शूनः.
+        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && shviOrIdit(dhatu)) return false
+        // A ṇyanta niṣṭhā takes iṭ after णि and 6.4.52 निष्ठायां सेटि deletes णि, leaving one इ. The engine keeps णि's इ
+        // for that इ (शोधित), so the root's own seṭ status adds none: गणित, not गणिइत.
+        if (context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) } &&
+            ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU)) return false
 
         // LIṬ is ārdhadhātuka by 3.4.114 even after the lakāra term has been
         // replaced by a freshly processed tiṅ substitution.
         val isArdhadhatuka = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) ||
-            context.effectiveContext.rupa.lakara == Lakara.LIT || isLabhAorist || isSipLet
+            context.effectiveContext.rupa.lakara == Lakara.LIT || isSipLet
         val vowelInitialAfterScheduledSubstitution = ending.matchesUpadesha("ल्युट्") ||
             ending.matchesUpadesha("ण्वुल्") || ending.matchesUpadesha("घञ्") ||
             ending.hasAnyCurrentForm(PhonologicalIdentity.YU, PhonologicalIdentity.VU)
         return isArdhadhatuka &&
             (context.terms.any { it.kind == TermKind.DHATU && (it.itStatus == ItStatus.SET || it.itStatus == ItStatus.VET) } ||
-                isNicEndingDhatu || isLabhPerfectMiddle || isNonKradiPerfect || isLabhAorist) &&
+                isNicEndingDhatu || isLabhPerfectMiddle || isNonKradiPerfect) &&
             ending.kind == TermKind.PRATYAYA &&
             !vowelInitialAfterScheduledSubstitution &&
-            ending.varnas.firstOrNull()?.let { it !is Svara } == true &&
+            // वलादि is read without the it-letters: क is अ once 1.3.8 marks its क्.
+            ending.varnas.withIndex().firstOrNull { (i, _) -> ending.itDesignations.none { i >= it.start && i < it.endExclusive } }?.value.let { it != null && it !is Svara } &&
             isTransformedLitEnding &&
             context.allEffectiveTerms.none { it.id == "it-agama" }
     }
@@ -83,7 +95,8 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) }
-        val targetIndex = if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
+        val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
+        val targetIndex = if (sicTakesIt(context)) sicIndex else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
         val target = context.terms[targetIndex]
         val itAgama = DerivationTerm(
             "it-agama", "इट्", TermKind.AGAMA,
@@ -101,4 +114,30 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             "7.2.35 inserts इट् after the seṭ root before a consonant-initial (valādi) ārddhadhātuka affix.",
         )
     }
+}
+
+private val vibhashaItRoots = setOf("स्वृ", "षूङ्", "धूञ्", "रधँ", "णशँ", "तृपँ", "दृपँ", "द्रुहँ", "मुहँ", "ष्णुहँ", "ष्णिहँ")
+
+private fun shviOrIdit(dhatu: DerivationTerm): Boolean {
+    val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
+    return upadesha.endsWith("ीँ") || upadesha == "टुओँश्वि"
+}
+
+/** The Dhātupāṭha upadeśa decides: a kṛdanta request carries the root without anubandhas. */
+private fun optionalItRoot(dhatu: DerivationTerm): Boolean {
+    val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
+    return upadesha.endsWith("ुँ") || upadesha.endsWith("ूँ") || upadesha in vibhashaItRoots
+}
+
+internal fun isLiveSic(term: DerivationTerm): Boolean = term.upadesha == "सिँच्" && term.varnas.isNotEmpty()
+
+/** A seṭ root before सिच्: the root's own iṭ-status decides (7.2.10 makes the ekāc anudātta roots aniṭ). */
+private fun sicTakesIt(context: DerivationState): Boolean {
+    val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
+    if (sicIndex <= 0 || context.allEffectiveTerms.any { it.id == "it-agama" }) return false
+    // 2.4.77 removes सिच् after भू, स्था, घु and the rest first: अभूत्, not अभविषीत्.
+    if (dev.panini.ashtadhyayi.adhyaya2.pada4.GatisthaghupabhubhyahSicahParasmaipadesuSutra.matches(context)) return false
+    if (YamaramanamatamSakCaSutra.matches(context)) return false
+    val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
+    return dhatu.itStatus == ItStatus.SET
 }

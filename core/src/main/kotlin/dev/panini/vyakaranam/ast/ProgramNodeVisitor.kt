@@ -6,8 +6,11 @@ interface ProgramNodeVisitor<out R> {
     fun visitConditional(node: Conditional): R
     fun visitQuotation(node: Quotation): R
     fun visitRepeat(node: Repeat): R
+    fun visitRecurrence(node: Recurrence): R
     fun visitWhileLoop(node: WhileLoop): R
     fun visitForEach(node: ForEach): R
+    fun visitCollectionRelativeAction(node: CollectionRelativeAction): R
+    fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): R
     fun visitPipeline(node: Pipeline): R
     fun visitPrakriya(node: Prakriya): R
     fun visitScope(node: Scope): R
@@ -19,8 +22,11 @@ fun <R> ProgramNode.accept(visitor: ProgramNodeVisitor<R>): R = when (this) {
     is Conditional -> visitor.visitConditional(this)
     is Quotation -> visitor.visitQuotation(this)
     is Repeat -> visitor.visitRepeat(this)
+    is Recurrence -> visitor.visitRecurrence(this)
     is WhileLoop -> visitor.visitWhileLoop(this)
     is ForEach -> visitor.visitForEach(this)
+    is CollectionRelativeAction -> visitor.visitCollectionRelativeAction(this)
+    is QuantifiedCollectionPredicate -> visitor.visitQuantifiedCollectionPredicate(this)
     is Pipeline -> visitor.visitPipeline(this)
     is Prakriya -> visitor.visitPrakriya(this)
     is Scope -> visitor.visitScope(this)
@@ -44,7 +50,7 @@ fun ProgramNode.depthFirst(
 ): kotlin.sequences.Sequence<ProgramNode> = sequence {
     yield(this@depthFirst)
     val structuralChildren = if (includeLoopConditions && this@depthFirst is WhileLoop)
-        listOf(condition) + children() else children()
+        listOf(condition) + conjuncts + children() else children()
     if (expandRepeats && this@depthFirst is Repeat) {
         repeat(count) {
             yieldAll(body.depthFirst(expandRepeats = true, includeLoopConditions = includeLoopConditions))
@@ -60,10 +66,15 @@ private object ProgramNodeChildren : ProgramNodeVisitor<List<ProgramNode>> {
     override fun visitInvocation(node: Invocation): List<ProgramNode> = emptyList()
     override fun visitSequence(node: Sequence): List<ProgramNode> = node.statements
     override fun visitConditional(node: Conditional): List<ProgramNode> =
-        listOfNotNull(node.condition, node.consequent, node.alternate)
+        listOf(node.condition) + node.conjuncts + listOfNotNull(node.consequent, node.alternate)
     override fun visitQuotation(node: Quotation): List<ProgramNode> = listOf(node.reporting)
     override fun visitRepeat(node: Repeat): List<ProgramNode> = listOf(node.body)
+    override fun visitRecurrence(node: Recurrence): List<ProgramNode> = listOf(node.body)
     override fun visitForEach(node: ForEach): List<ProgramNode> = listOf(node.body)
+    override fun visitCollectionRelativeAction(node: CollectionRelativeAction): List<ProgramNode> =
+        listOfNotNull(node.actionInvocation(), node.continuation)
+    override fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): List<ProgramNode> =
+        listOf(node.predicate)
     override fun visitWhileLoop(node: WhileLoop): List<ProgramNode> =
         listOfNotNull(node.body, node.exhausted, node.resultTarget)
     override fun visitPipeline(node: Pipeline): List<ProgramNode> = emptyList()
@@ -81,6 +92,7 @@ open class ProgramNodeTransformer : ProgramNodeVisitor<ProgramNode> {
 
     override fun visitConditional(node: Conditional): ProgramNode = node.copy(
         condition = transform(node.condition),
+        conjuncts = node.conjuncts.map { transform(it) as Invocation },
         consequent = transform(node.consequent),
         alternate = node.alternate?.let(::transform),
     )
@@ -91,7 +103,16 @@ open class ProgramNodeTransformer : ProgramNodeVisitor<ProgramNode> {
     override fun visitRepeat(node: Repeat): ProgramNode =
         node.copy(body = transform(node.body))
 
+    override fun visitRecurrence(node: Recurrence): ProgramNode =
+        node.copy(body = transform(node.body))
+
     override fun visitForEach(node: ForEach): ProgramNode = node.copy(body = transform(node.body))
+
+    override fun visitCollectionRelativeAction(node: CollectionRelativeAction): ProgramNode =
+        node.copy(continuation = node.continuation?.let(::transform))
+
+    override fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): ProgramNode =
+        node.copy(predicate = transform(node.predicate) as Invocation)
 
     override fun visitWhileLoop(node: WhileLoop): ProgramNode =
         node.copy(

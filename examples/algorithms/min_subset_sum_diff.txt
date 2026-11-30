@@ -1,16 +1,32 @@
-# Minimum Subset Sum Difference Algorithm in PaniniVM Script (.pvm)
-# Input Set: S = {1, 6, 11, 5} (Total Sum = 23)
-# Goal: Partition S into two subsets S1 and S2 such that |sum(S1) - sum(S2)| is minimum.
-# Optimal subsets: S1 = {1, 11} (sum = 12), S2 = {6, 5} (sum = 11) -> Minimum Difference = 12 - 11 = 1
+# Minimum Subset Sum Difference: split the set into two parts whose sums differ least.
+# सम्भव holds every sum some subset reaches, starting from zero (the empty subset). For
+# each member, add it to every reachable sum (योजन, a map) and keep the distinct union.
+# The best part is the greatest reachable sum not above half the total (सीमा-परीक्षा, a
+# filter), and the difference is the total less twice that sum. {1, 6, 11, 5}: total 23,
+# best part 11, difference 1.
+एकं षट् एकादश पञ्च इति दत्तसूची नाम सङ्ख्यानां सूची अस्ति ।
+शून्यम् इति सम्भवः नाम सङ्ख्यानां सूची अस्ति ।
+दत्तसूच्याः सङ्ख्याः योजयित्वा समग्रे स्थापय ।
+दत्तसूचीं गणयित्वा परिमाणे स्थापय ।
+एकं स्थाने स्थापय ।
 
-# Step 1: Compute subset 1 sum (1 + 11 = 12) and retain in handle 'धृ'
-एकम् एकादशं च धरणाय योजय ।
+योजनः नाम प्रक्रिया अस्ति ।
+सदस्यः नाम मानं सङ्ख्या अस्ति ।
+सदस्यम् अंशं च योजय ॥
 
-# Step 2: Compute subset 2 sum (6 + 5 = 11) and retain in handle 'स्था'
-षट् पञ्च च स्थानाय योजय ।
+सीमापरीक्षा नाम प्रक्रिया अस्ति ।
+सदस्यः नाम मानं सङ्ख्या अस्ति ।
+सदस्यं द्वे च गुणयित्वा द्विगुणे स्थापय ।
+यदि समग्रः द्विगुणाद् न्यूनः अस्ति तर्हि फलम् असत्यम् अस्ति अन्यथा फलं सत्यम् अस्ति ॥
 
-# Step 3: Compute difference between sum of subset 1 (12) and sum of subset 2 (11) -> 12 - 11 = 1
-धरणं स्थानं च वियोजय ।
+विस्तारचरणः नाम प्रक्रिया अस्ति ।
+दत्तसूच्याः स्थाने मूल्यं गृहीत्वा अंशे स्थापय ।
+सम्भवं योजनेन संयुत्य नूतने स्थापय ।
+सम्भवं नूतनं च संयोजय ततः फलं विशिष्य सम्भवे स्थापय ।
+स्थानम् एकं च योजयित्वा स्थाने स्थापय ॥
 
-# Step 4: Output the minimum subset sum difference result (renders 1 = एकम्)
-वियोजनस्य फलं मुद्रय ।
+यावत् परिमाणं स्थानाद् न्यूनं न अस्ति तावद् विस्तारचरणेन कुरु ।
+सम्भवं सीमापरीक्षया विवृक्ष्व ततः फलम् उपार्धे स्थापय ।
+उपार्धे अधिकतमं द्वे च गुणय ततः फलं द्विश्रेष्ठे स्थापय ।
+समग्रं द्विश्रेष्ठं च वियोज्य अन्तरे स्थापय ।
+अन्तरं मुद्रय ।

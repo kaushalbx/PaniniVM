@@ -78,21 +78,19 @@ class CopularReferencePlanningTest {
 
     @Test fun `derived ordering predicate is not silently treated as its base adjective`() {
         for (root in listOf("न्यून", "अधिक")) for (affix in listOf("तरप्", "मतुप्")) {
-            val source = "यदि एक + सुँ द्वि + ङसिँ $root + $affix + सुँ असँ + लट् + तिप् तर्हि " +
+            val source = "यदि एक + सुँ द्वि + भ्याम् $root + $affix + सुँ असँ + लट् + तिप् तर्हि " +
                 "एक + अम् एक + अम् च युज् + णिच् + लोट् + सिप् अन्यथा " +
                 "शून्य + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।"
             val results = PaniniVM().evalScript(source)
             assertIs<ExecutionResult.Failure>(results.last(), results.toString())
-            val generated = BytecodeCompiler.compileAndLoad(source, "DerivedPredicate")
-            val failure = assertFailsWith<java.lang.reflect.InvocationTargetException> {
-                generated.getMethod("execute").invoke(null)
+            assertFailsWith<IllegalArgumentException> {
+                BytecodeCompiler.compileAndLoad(source, "DerivedPredicate")
             }
-            assertIs<CompiledPaniniExecutionException>(failure.cause)
         }
     }
 
     @Test fun `copular predicate is grammatical identity not a same named host variable`() {
-        val source = "यदि एक + सुँ द्वि + ङसिँ न्यून + सुँ असँ + लट् + तिप् तर्हि " +
+        val source = "यदि एक + सुँ द्वि + भ्याम् न्यून + सुँ असँ + लट् + तिप् तर्हि " +
             "एक + अम् एक + अम् च युज् + णिच् + लोट् + सिप् अन्यथा " +
             "शून्य + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।"
         val initial = mapOf("न्यून" to SanskritValue.Shabda("अधिक"))

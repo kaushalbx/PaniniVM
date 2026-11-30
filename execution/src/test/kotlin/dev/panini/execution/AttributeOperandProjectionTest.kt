@@ -16,7 +16,7 @@ class AttributeOperandProjectionTest {
     private fun invocation(source: String) = assertIs<Invocation>(PaniniParser().parse(source).body)
 
     @Test fun `projection preserves case and negation outside the field phrase`() {
-        val original = invocation("गुण + मतुप् + ङस् मूल्य + अम् न एक + अम् च विद् + लोट् + सिप् ।")
+        val original = invocation("गुण + मतुप् + ङस् मूल्य + अम् न एक + अम् च विद् + लोट् + थास् ।")
         val projection = AttributeOperandProjection.project(original)
         assertEquals(1, projection.operands.size)
         assertEquals(listOf("गुण", "मूल्य"), projection.operands.single().access.chain)

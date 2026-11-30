@@ -28,7 +28,7 @@ class ExplicitPrakriyaSignatureTest {
                 .grammaticalVakyas().single().padas.filterIsInstance<SubantaPada>().single()
             assertEquals(PrakriyaValueType.UNCONSTRAINED, PrakriyaValueClassifier.classifyStaticPada(pada), stem)
         }
-        val literal = parser.parse("द्वि + अम् मुद्र् + णिच् + लोट् + सिप् ।")
+        val literal = parser.parse("द्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।")
             .grammaticalVakyas().single().padas.first()
         assertEquals(PrakriyaValueType.SANKHYA, PrakriyaValueClassifier.classifyStaticPada(literal))
     }
@@ -99,13 +99,13 @@ class ExplicitPrakriyaSignatureTest {
     fun `named call arguments bind by parameter name instead of source order`() {
         val results = vm.evalScript(
             """
-            व्यवकलन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वाम + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            दक्षिण + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
+            व्यवकलन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            दक्षिण + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च वि + युज् + णिच् + लोट् + सिप् ॥
 
-            दक्षिण + ङि द्वि + अम् वाम + ङि पञ्च + अम् व्यवकलन + टा कृ + लोट् + सिप् ।
+            दक्षिण + ङि द्वि + औट् वाम + ङि पञ्च + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
             """.trimIndent(),
         )
 
@@ -117,13 +117,13 @@ class ExplicitPrakriyaSignatureTest {
     fun `resolved named arguments retain parameter roles and source morphology`() {
         val parsed = PvmScript.parse(
             """
-            व्यवकलन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वाम + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            दक्षिण + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
+            व्यवकलन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            दक्षिण + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च वि + युज् + णिच् + लोट् + सिप् ॥
 
-            दक्षिण + ङि द्वि + अम् वाम + ङि पञ्च + अम् व्यवकलन + टा कृ + लोट् + सिप् ।
+            दक्षिण + ङि द्वि + औट् वाम + ङि पञ्च + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
             """.trimIndent(),
         )
         val definition = assertIs<PvmScriptStatement.PrakriyaDefinition>(parsed[0])
@@ -144,28 +144,46 @@ class ExplicitPrakriyaSignatureTest {
 
         assertEquals(listOf("वाम", "दक्षिण"), resolution.arguments.map { it.parameter?.nameStem })
         assertEquals(listOf("पञ्च", "द्वि"), resolution.arguments.map { it.argument.term })
+        assertEquals(listOf("वाम+ङि", "दक्षिण+ङि"), resolution.arguments.map {
+            it.parameterPada?.sourceText
+        })
         assertTrue(resolution.arguments.all { it.argument.pada != null })
         assertTrue(resolution.arguments.all { it.bindingKind == PrakriyaArgumentBindingKind.NAMED })
 
+        val bodyReferences = PrakriyaAstArgumentBinder.parameterReferences(
+            definition.body,
+            invocation.kriya.signature.parameters,
+        )
+        assertEquals(
+            listOf("वाम", "दक्षिण"),
+            bodyReferences.map { it.parameter.nameStem },
+            bodyReferences.joinToString { reference ->
+                "${reference.parameter.nameStem}:${(reference.pada as dev.panini.vyakaranam.ast.SourceLocatedNode).sourceSpan}"
+            },
+        )
+        assertTrue(bodyReferences.all {
+            (it.pada as dev.panini.vyakaranam.ast.SourceLocatedNode).sourceSpan != null
+        })
+
         val readable = PvmUktiSadhaka().sadhayaLine(call.text)
-        assertTrue("दक्षिणे द्वि" in readable, readable)
+        assertTrue("दक्षिणे द्वे" in readable, readable)
         assertTrue("वामे पञ्च" in readable, readable)
     }
 
     @Test
     fun `named call rejects unknown and duplicate parameter names`() {
         val definition = """
-            योजन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वाम + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            दक्षिण + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
+            योजन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            दक्षिण + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च युज् + णिच् + लोट् + सिप् ॥
         """.trimIndent()
         val unknown = vm.evalScript(
-            definition + "\nअज्ञात + ङस् द्वि + अम् दक्षिण + ङस् त्रि + अम् योजन + टा कृ + लोट् + सिप् ।",
+            definition + "\nअज्ञात + ङस् द्वि + औट् दक्षिण + ङस् त्रि + शस् योजन + टा कृ + लोट् + सिप् ।",
         )
         val duplicate = vm.evalScript(
-            definition + "\nवाम + ङस् द्वि + अम् वाम + ङस् त्रि + अम् योजन + टा कृ + लोट् + सिप् ।",
+            definition + "\nवाम + ङस् द्वि + औट् वाम + ङस् त्रि + शस् योजन + टा कृ + लोट् + सिप् ।",
         )
 
         assertTrue(assertIs<ExecutionResult.Failure>(unknown.last()).message.contains("अज्ञातमानानि"))
@@ -175,13 +193,13 @@ class ExplicitPrakriyaSignatureTest {
     @Test
     fun `named typed parameters are bound and declaration sentences are not executed`() {
         val script = """
-            योजन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वाम + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            दक्षिण + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
+            योजन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            दक्षिण + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च युज् + णिच् + लोट् + सिप् ॥
 
-            द्वि + अम् त्रि + अम् च योजन + टा कृ + लोट् + सिप् ।
+            द्वि + औट् त्रि + शस् च योजन + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
         val results = vm.evalScript(script)
@@ -195,13 +213,13 @@ class ExplicitPrakriyaSignatureTest {
     fun `explicit signature rejects the wrong arity`() {
         val results = vm.evalScript(
             """
-            योजन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वाम + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            दक्षिण + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
+            योजन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            दक्षिण + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च युज् + णिच् + लोट् + सिप् ॥
 
-            द्वि + अम् योजन + टा कृ + लोट् + सिप् ।
+            द्वि + औट् योजन + टा कृ + लोट् + सिप् ।
             """.trimIndent(),
         )
 
@@ -213,10 +231,10 @@ class ExplicitPrakriyaSignatureTest {
     fun `explicit signature rejects an incompatible argument type`() {
         val results = vm.evalScript(
             """
-            गण + ल्युट् + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
-            मान + अम् द्वि + अम् च गुण् + णिच् + लोट् + सिप् ॥
+            गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            मान + अम् द्वि + औट् च गुण् + णिच् + लोट् + सिप् ॥
 
             राम + अम् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।
             """.trimIndent(),
@@ -231,10 +249,10 @@ class ExplicitPrakriyaSignatureTest {
     fun `signature compiler preserves individual names types and result`() {
         val statements = PvmScript.parse(
             """
-            योजन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वाम + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            दक्षिण + सुँ शब्द + सुँ इति मान + सुँ ।
-            सूची + सुँ इति परिणाम + सुँ ।
+            योजन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            दक्षिण + सुँ नाम मान + सुँ शब्द + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सूची + सुँ असँ + लट् + तिप् ।
             वाम + अम् मुद्र् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
@@ -255,9 +273,9 @@ class ExplicitPrakriyaSignatureTest {
     fun `derived parameter names retain their complete morphological identity`() {
         val statements = PvmScript.parse(
             """
-            वह् + ल्युट् + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            युज् + ल्युट् + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            सङ्ख्या + सुँ इति परिणाम + सुँ ।
+            वह् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            युज् + ल्युट् + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             युज् + ल्युट् + अम् मुद्र् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )

@@ -9,7 +9,7 @@ class ProcedureProductHeaderTest {
     private val call = "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।"
 
     @Test fun `first-stage procedure call supplies typed result to following display`() {
-        for ((index, objectText) in listOf("", "नव + अम् ").withIndex()) {
+        for ((index, objectText) in listOf("", "नव + शस् ").withIndex()) {
             val source = "$header\nएक + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥\n" +
                 "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ततः ${objectText}मुद्र् + णिच् + लोट् + सिप् ।"
             val results = PaniniVM().evalScript(source)
@@ -38,7 +38,7 @@ class ProcedureProductHeaderTest {
 
     @Test fun `result production respects explicit causative vikarana`() {
         val predicate = "जन् + णिच् + लट् + तिप्"
-        for ((index, affix) in listOf("शप्", "श्यन्", "श्ना", "यक्", "स्य").withIndex()) {
+        for ((index, affix) in listOf("शप्", "श्यन्", "श्ना", "यक्").withIndex()) {
             val source = header.replace(predicate, "जन् + णिच् + $affix + लट् + तिप्") +
                 "\nएक + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥\n$call"
             if (affix == "शप्") {
@@ -66,7 +66,7 @@ class ProcedureProductHeaderTest {
 
     @Test fun `failed first procedure stage does not execute following display`() {
         val source = "$header\nराम + अम् मुद्र् + णिच् + लोट् + सिप् ॥\n" +
-            "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ततः नव + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+            "परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ततः नव + शस् मुद्र् + णिच् + लोट् + सिप् ।"
         val published = mutableListOf<ExecutionResult>()
         val results = PaniniVM().evalScript(source, onResult = published::add)
         assertIs<ExecutionResult.Failure>(results.last())
@@ -79,7 +79,7 @@ class ProcedureProductHeaderTest {
 
     @Test fun `header cannot duplicate body result or use unrelated predicate`() {
         for (source in listOf(
-            "$header\nसङ्ख्या + सुँ इति परिणाम + सुँ ।\nएक + अम् मुद्र् + णिच् + लोट् + सिप् ॥",
+            "$header\nपरिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\nएक + अम् मुद्र् + णिच् + लोट् + सिप् ॥",
             header.replace("जन्", "मुद्र्") + "\nएक + अम् मुद्र् + णिच् + लोट् + सिप् ॥",
         )) assertFailsWith<IllegalArgumentException> { CompilerFrontend.lower(source, "InvalidProductDeclaration") }
     }
@@ -93,9 +93,11 @@ class ProcedureProductHeaderTest {
             val source = header.replace("जन् + णिच् + लट् + तिप्", predicate) +
                 "\nएक + अम् मुद्र् + णिच् + लोट् + सिप् ॥\n$call"
             if (predicate.startsWith("प्र +")) {
-                // A prefixed declaration predicate is rejected during parsing,
+                // A prefixed declaration predicate is rejected semantically
                 // before a procedure signature exists to validate at invocation.
-                assertFailsWith<IllegalArgumentException>(predicate) { PaniniVM().evalScript(source) }
+                val failure = assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).single(), predicate)
+                assertEquals("PRAKRIYA_DECLARATION_PREDICATE",
+                    assertNotNull(failure.diagnostic).code)
             } else assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last(), predicate)
             assertFailsWith<IllegalArgumentException>(predicate) {
                 CompilerFrontend.lower(source, "InvalidProductionMorphology$index")

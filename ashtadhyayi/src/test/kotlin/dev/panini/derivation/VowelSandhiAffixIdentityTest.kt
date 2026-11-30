@@ -18,14 +18,14 @@ class VowelSandhiAffixIdentityTest {
         }
     }
 
-    @Test fun `lot jhi guard does not treat an unrelated pada as an affix`() {
-        for (kind in listOf(TermKind.PRATYAYA, TermKind.PRATIPADIKA)) {
-            val state = DerivationState(listOf(
-                DerivationTerm("left", "अ", TermKind.PRATIPADIKA),
-                DerivationTerm("right", "अ", kind, upadesha = TingAffix.JHI.upadesha),
-            ), stage = DerivationStage.PADA_FORMED,
-                context = DerivationalContext(rupa = Rupa(lakara = Lakara.LOT)))
-            assertEquals(kind != TermKind.PRATYAYA, SavarnaDirghaSutra.matches(state))
-        }
+    @Test fun `lot jhi guard waits only while the jha stands and ignores an unrelated pada`() {
+        fun state(kind: TermKind, surface: String) = DerivationState(listOf(
+            DerivationTerm("left", "अ", TermKind.PRATIPADIKA),
+            DerivationTerm("right", surface, kind, upadesha = TingAffix.JHI.upadesha),
+        ), stage = DerivationStage.PADA_FORMED, context = DerivationalContext(rupa = Rupa(lakara = Lakara.LOT)))
+        // झि still unreplaced: nothing to lengthen yet. Once it is अन्तु (या + अन्तु = यान्तु) the vowels meet.
+        assertEquals(false, SavarnaDirghaSutra.matches(state(TermKind.PRATYAYA, "झि")))
+        assertEquals(true, SavarnaDirghaSutra.matches(state(TermKind.PRATYAYA, "अन्तु")))
+        assertEquals(true, SavarnaDirghaSutra.matches(state(TermKind.PRATIPADIKA, "अ")))
     }
 }

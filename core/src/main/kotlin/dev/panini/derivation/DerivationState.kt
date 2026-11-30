@@ -68,7 +68,8 @@ class DerivationState(
         require(terms.none { it.kind == TermKind.ADESHA }) {
             "A completed derivation cannot retain an unintegrated ādeśa carrier."
         }
-        require(allEffectiveTerms.none { it.itUpadeshaVarnaIndices != null }) {
+        // An empty scope names no operative upadeśa varṇa (an affix stated after its it-analysis), so nothing is pending.
+        require(allEffectiveTerms.none { !it.itUpadeshaVarnaIndices.isNullOrEmpty() }) {
             "A completed derivation cannot retain a pending scoped upadesha."
         }
         require(allEffectiveTerms.none { it.pendingRutvaUpadeshaIndex != null }) {
@@ -1057,9 +1058,6 @@ class DerivationState(
     fun blockOperation(operation: BlockedOperationDomain, blocker: String): DerivationState =
         copy(blockedOperations = blockedOperations + (operation to blocker))
 
-    fun addComparison(comparison: VarnaComparison): DerivationState =
-        copy(varnaComparisons = varnaComparisons + comparison)
-
     fun addSubstitution(substitution: VarnaSubstitution): DerivationState =
         copy(substitutions = substitutions + substitution)
 
@@ -1308,6 +1306,10 @@ data class DerivationTerm(
     val feminineTargetId: String? = null,
     val pendingBaseComposition: PendingBaseComposition? = null,
     val itMarkerEffects: Map<ItMarker, ItMarkerEffectDecision> = emptyMap(),
+    /** Stable Dhātupāṭha identity retained after the root surface changes. */
+    val sourceDhatuId: String? = null,
+    /** Source sequence within its gaṇa; used only with [gana] to identify attested subgroups. */
+    val sourceDhatuKrama: Int? = null,
 ) {
     init {
         require(feminineTargetId == null || (kind == TermKind.PRATYAYA && feminineTargetId.isNotBlank() && feminineTargetId != id)) {
@@ -1534,18 +1536,6 @@ data class DerivationTerm(
         else listOf(varnas.first()).toDevanagari().length
     }
 
-    /** UTF-16 boundary before the final phonological varṇa in the written upadeśa. */
-    fun orthographicStartOfFinalVarna(): Int {
-        require(varnas.isNotEmpty()) { "A final varṇa is required for $id." }
-        return surface.length - listOf(varnas.last()).toDevanagari().length
-    }
-
-    /** UTF-16 boundary after [index], derived from the canonical phonological prefix. */
-    fun orthographicBoundaryAfterVarna(index: Int): Int {
-        require(index in varnas.indices) { "Varṇa index $index is outside $id." }
-        return varnas.take(index + 1).toDevanagari().length
-    }
-
     init {
         nonOperativeUpadeshaSegments.forEach { segment ->
             require(segment.start >= 0 && segment.endExclusive <= upadesha.length && segment.start < segment.endExclusive) {
@@ -1576,6 +1566,8 @@ data class DerivationTerm(
             lexicalAccentVowelIndex = DevanagariVowelLoci.positions(dhatu.derivationalSurface)
                 .takeIf { it.size == 1 }
                 ?.let { 0 },
+            sourceDhatuId = dhatu.id,
+            sourceDhatuKrama = dhatu.krama,
         )
     }
 

@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.derivation.matchesAffix
+import dev.panini.core.SanadiAffix
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -38,6 +40,12 @@ object AtaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[stemIndex]
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         
+        // 6.4.92 मितां ह्रस्वः: a मित् root stays short before ṇic (गमयति, संक्रमय्य), so the net result is no lengthening.
+        if (context.terms.any { it.matchesAffix(SanadiAffix.NIC) } && MitDhatus.isMit(stem.surface)) return false
+        // 1.1.57: an अ deleted by 6.4.48 stands in its place for this rule on the preceding vowel (कथयति, not काथयति).
+        // 7.4.1 shortens what this rule lengthened; it does not lengthen it again.
+        if ("7.4.1" in context.appliedSutras) return false
+        if ("6.4.48" in context.appliedSutras) return false
         val isUpadhaA = penultimateAIndex(stem.varnas) != null
         val isNniti = affix.hasEffectiveMarker(ItMarker.NYIT) ||
                       affix.hasEffectiveMarker(ItMarker.NIT)

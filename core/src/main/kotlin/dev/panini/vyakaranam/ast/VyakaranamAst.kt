@@ -33,6 +33,27 @@ data class DocumentSourceSpan(val start: Int, val endExclusive: Int) {
     init { require(start >= 0 && endExclusive >= start) }
 }
 
+/** A canonical, analyzer-produced edit; IDE clients render it without re-deriving grammar. */
+data class SourceCorrection(
+    val span: DocumentSourceSpan,
+    val replacement: String,
+    val description: String,
+)
+
+/** Common shape for semantic failures produced at any analysis phase. */
+interface SemanticDiagnostic<out C> {
+    val code: C
+    val message: String
+    val span: DocumentSourceSpan?
+    val offendingText: String
+    val corrections: List<SourceCorrection> get() = emptyList()
+}
+
+/** Orthographic provenance kept separate from grammatical equality. */
+interface SourceLocatedNode {
+    val sourceSpan: DocumentSourceSpan?
+}
+
 /** A named सीमा declaration retains its morphological bounds, not evaluated numbers. */
 data class RangeDeclaration(
     override val sourceText: String,
@@ -71,8 +92,14 @@ data class Sequence(
     override val sourceText: String,
     val statements: List<ProgramNode>,
     val connectors: List<String> = emptyList(),
+    /** Execute coordinated clauses independently without piping or reparsing them as one sentence. */
+    val independentActions: Boolean = false,
 ) : ProgramNode {
     val connectorKinds: List<SequenceConnector> = connectors.map(SequenceConnector::fromSurface)
+    /** Typed statement boundaries; consumers must not reinterpret connector text themselves. */
+    val boundaries: List<SequenceBoundary> = connectorKinds.mapIndexed { index, connector ->
+        SequenceBoundary(index, index + 1, connector, connector.resultFlow)
+    }
 
     init {
         require(statements.isNotEmpty()) { "A sequence must contain at least one statement." }
@@ -82,17 +109,39 @@ data class Sequence(
     }
 }
 
+enum class SequenceResultFlow {
+    NONE,
+    /** The preceding successful value is available to an implicit target operand. */
+    PREVIOUS_RESULT,
+}
+
+data class SequenceBoundary(
+    val sourceStatementIndex: Int,
+    val targetStatementIndex: Int,
+    val connector: SequenceConnector,
+    val resultFlow: SequenceResultFlow,
+)
+
 /** Typed discourse relation between adjacent executable clauses. */
-enum class SequenceConnector(val surface: String) {
+enum class SequenceConnector(
+    val surface: String,
+    val resultFlow: SequenceResultFlow = SequenceResultFlow.NONE,
+) {
     SAMUCCAYA("च"),
-    ANANTARYA("ततः"),
+    /** यद्यपि ... तथापि: the second clause holds against the expectation raised by the first. Written तथा + अपि. */
+    VYABHICARA("तथा+अपि"),
+    /** A following independent sentence in the same selected branch. */
+    VAKYANTARA("अथ"),
+    /** A new sentence guarded by the nearest preceding conditional. */
+    TADANIM("तदा"),
+    ANANTARYA("ततः", SequenceResultFlow.PREVIOUS_RESULT),
     /** Ordering supplied by prior-action morphology, not a source connector word. */
     PURVAKALA(""),
     ;
 
     companion object {
         fun fromSurface(surface: String): SequenceConnector = entries.singleOrNull {
-            it.surface == surface.trim()
+            it.surface == surface.trim().replace(" ", "")
         } ?: error("Unsupported executable sequence connector: '$surface'.")
     }
 }
@@ -104,7 +153,17 @@ data class Conditional(
     val alternate: ProgramNode? = null,
     /** One source-written pipeline target lowered into both branches for execution. */
     val surfacePipelineTarget: ProgramNode? = null,
+    val relation: ConditionalRelation = ConditionalRelation.HYPOTHETICAL,
+    /** Further clauses joined to [condition] by च after its finite verb; all must hold, read left to right. */
+    val conjuncts: List<Invocation> = emptyList(),
 ) : ProgramNode
+
+enum class ConditionalRelation {
+    /** यदि … तर्हि — a decision based on a proposition. */
+    HYPOTHETICAL,
+    /** यदा … तदा — an action selected when an event/state obtains now. */
+    TEMPORAL,
+}
 
 /** A command mentioned with इति and supplied as data to a reporting command. */
 data class Quotation(
@@ -123,6 +182,12 @@ data class Repeat(
     }
 }
 
+/** पुनः — execute this action again, licensed by a compatible earlier action. */
+data class Recurrence(
+    override val sourceText: String,
+    val body: ProgramNode,
+) : ProgramNode
+
 /** A condition-controlled loop, optionally bounded by a Sanskrit repetition count. */
 data class WhileLoop(
     override val sourceText: String,
@@ -130,8 +195,11 @@ data class WhileLoop(
     val body: ProgramNode,
     val maximumIterationStems: List<String> = emptyList(),
     val maximumBoundaryPadas: List<Pada> = emptyList(),
+    val maximumFrequency: Pada? = null,
     val exhausted: ProgramNode? = null,
     val resultTarget: ProgramNode? = null,
+    /** Further clauses joined to [condition] by च after its finite verb; all must hold, read left to right. */
+    val conjuncts: List<Invocation> = emptyList(),
 ) : ProgramNode
 
 /** A distributive प्रति clause; the member referent is scoped to its body. */
@@ -139,7 +207,76 @@ data class ForEach(
     override val sourceText: String,
     val collection: SubantaPada,
     val member: SubantaPada,
+    val index: SubantaPada? = null,
     val body: ProgramNode,
+    /** Anaphoric relations are retained so rendering preserves the author's gender and number. */
+    val indexRelation: SubantaPada? = null,
+    /** Retains agreement morphology such as feminine प्रत्येकाम्. */
+    val quantifier: SubantaPada? = null,
+    /** Typed collection operations; their meaning does not depend on the binding's variable name. */
+    val relativeSelections: List<CollectionRelativeSelection> = emptyList(),
+    /** क्रमशः makes each step read members from the collection state produced by earlier steps. */
+    val sequential: Boolean = false,
+    /** आरभ्य reduction threads each body result into this scoped accumulator. */
+    val reduction: CollectionReduction? = null,
+) : ProgramNode
+
+data class CollectionReduction(
+    val initial: SubantaPada,
+    val accumulator: SubantaPada,
+)
+
+enum class CollectionRelativeDirection { PREVIOUS, NEXT }
+enum class CollectionRelativeCardinality { ITEM, ITEMS }
+
+data class CollectionRelativeSelection(
+    val direction: CollectionRelativeDirection,
+    val cardinality: CollectionRelativeCardinality,
+    val binding: SubantaPada,
+    val relation: SubantaPada,
+)
+
+/** A grammatical relative operand, independent of any fabricated binding name. */
+data class CollectionRelativeOperand(
+    val relative: SubantaPada,
+    /** Resolved member type; inferred from the current member when omitted in source. */
+    val memberType: SubantaPada,
+    val memberTypeWritten: Boolean,
+    val direction: CollectionRelativeDirection,
+    val cardinality: CollectionRelativeCardinality,
+)
+
+/** Apply one existing action between each member and its selected relative members. */
+data class CollectionRelativeAction(
+    override val sourceText: String,
+    val collection: SubantaPada,
+    val quantifier: SubantaPada,
+    val member: SubantaPada,
+    val operand: CollectionRelativeOperand,
+    val action: TingantaPada,
+    val continuation: ProgramNode? = null,
+) : ProgramNode {
+    /** The written finite action, projected as a grammatical clause for analysis. */
+    fun actionInvocation(): Invocation = Invocation(
+        AkhyataVakya(
+            sourceText = action.sourceText,
+            // The two operands are supplied by collection-relative semantics at execution time;
+            // the member-type nouns describe them but are not additional runtime arguments.
+            padas = listOf(action),
+            tinganta = action,
+        ),
+    )
+}
+
+enum class CollectionQuantifier { ANY, ALL }
+
+/** A truth-valued predicate evaluated over a scoped member of a collection. */
+data class QuantifiedCollectionPredicate(
+    override val sourceText: String,
+    val collection: SubantaPada,
+    val quantifier: CollectionQuantifier,
+    val member: SubantaPada,
+    val predicate: Invocation,
 ) : ProgramNode
 
 data class PipelineStage(
@@ -234,7 +371,14 @@ data class SubantaPada(
     override val sourceText: String,
     val pratipadika: Pratipadika,
     override val sup: SupPratyaya,
-) : SupBearingPada
+) : SupBearingPada, SourceLocatedNode {
+    /** Provenance is deliberately excluded from grammatical equality. */
+    override var sourceSpan: DocumentSourceSpan? = null
+        private set
+
+    fun locatedAt(span: DocumentSourceSpan?): SubantaPada = apply { sourceSpan = span }
+    fun inheritLocation(source: SubantaPada): SubantaPada = locatedAt(source.sourceSpan)
+}
 
 data class TingantaPada(
     override val sourceText: String,
@@ -248,15 +392,39 @@ data class TingantaPada(
     val priorAction: AvyayaKridantaDerivation? = null,
     /** Constraint retained by internal collection-declaration lowering. */
     val listMemberType: dev.panini.execution.ListMemberType? = null,
-) : Pada {
+) : Pada, SourceLocatedNode {
+    override var sourceSpan: DocumentSourceSpan? = null
+        private set
+
+    fun locatedAt(span: DocumentSourceSpan?): TingantaPada = apply { sourceSpan = span }
+    fun inheritLocation(source: TingantaPada): TingantaPada = locatedAt(source.sourceSpan)
+
     val upasargaIdentities: List<Upasarga?> get() = upasargas.map(Upasarga::fromUpadesha)
+}
+
+/** Smallest source interval covering the written semantic relation. */
+fun Invocation.relationSpan(): DocumentSourceSpan? {
+    fun Pada.spans(): List<DocumentSourceSpan> = when (this) {
+        is SourceLocatedNode -> listOfNotNull(sourceSpan)
+        is SamuccitaSubanta -> members.flatMap { (it as Pada).spans() }
+        is ParyantaRangePada -> lowerLimit.spans() + upperLimit.spans() + marker.spans()
+        else -> emptyList()
+    }
+    val spans = vakya.padas.flatMap(Pada::spans)
+    return if (spans.isEmpty()) null else DocumentSourceSpan(
+        spans.minOf(DocumentSourceSpan::start),
+        spans.maxOf(DocumentSourceSpan::endExclusive),
+    )
 }
 
 data class AvyayaPada(
     override val sourceText: String,
     val form: String,
     val derivation: AvyayaDerivation? = null,
-) : Pada {
+) : Pada, SourceLocatedNode {
+    override var sourceSpan: DocumentSourceSpan? = null
+        private set
+    fun locatedAt(span: DocumentSourceSpan?): AvyayaPada = apply { sourceSpan = span }
     val function: AvyayaFunction? = AvyayaFunction.fromForm(form)
 }
 
@@ -368,6 +536,8 @@ enum class MulaPratipadikaIdentity {
     ANTIMA,
     APAVADA,
     ADHIKA,
+    /** आदि, the beginning of a word: a copular predicate (§7.12.3). */
+    ADI,
     ASATYA,
     GUPTA,
     KSHETRA,
@@ -378,6 +548,8 @@ enum class MulaPratipadikaIdentity {
     PHALA,
     PARINAMA,
     PURVA,
+    /** पूरण, the ordinal sense of 5.2.48 तस्य पूरणे डट्: a declared ordinal value. */
+    PURANA,
     ORDINAL_FIRST,
     ORDINAL_SECOND,
     ORDINAL_THIRD,
@@ -403,6 +575,7 @@ enum class MulaPratipadikaIdentity {
             "अन्तिम" -> ANTIMA
             "अपवाद" -> APAVADA
             "अधिक" -> ADHIKA
+            "आदि" -> ADI
             "असत्य" -> ASATYA
             "गुप्त" -> GUPTA
             "क्षेत्र" -> KSHETRA
@@ -413,6 +586,7 @@ enum class MulaPratipadikaIdentity {
             "फल" -> PHALA
             "परिणाम" -> PARINAMA
             "पूर्व" -> PURVA
+            "पूरण" -> PURANA
             "प्रथम", "प्रथमा" -> ORDINAL_FIRST
             "द्वितीय", "द्वितीया" -> ORDINAL_SECOND
             "तृतीय", "तृतीया" -> ORDINAL_THIRD
@@ -450,6 +624,9 @@ data class KridantaPratipadika(
     val dhatu: DhatuPrakriti,
     val krtPratyaya: String,
     val vikaras: List<PratipadikaVikara> = emptyList(),
+    val derivationEvidence: KrtDerivationEvidence? = null,
+    /** Written with लृट्: a future participle under 3.3.14. */
+    val future: Boolean = false,
 ) : Pratipadika {
     /** Shared grammatical identity, independent of the derived stem's ending. */
     val krtAffix: KrtAffix? = KrtAffix.fromUpadesha(krtPratyaya)
@@ -533,7 +710,13 @@ data class SankhyaPada(
     override val stems: List<String>,
     override val value: Long? = null,
     override val sup: SupPratyaya,
-) : SankhyaBoundaryPada
+) : SankhyaBoundaryPada, SourceLocatedNode {
+    /** Provenance is deliberately excluded from grammatical equality. */
+    override var sourceSpan: DocumentSourceSpan? = null
+        private set
+
+    fun locatedAt(span: DocumentSourceSpan?): SankhyaPada = apply { sourceSpan = span }
+}
 
 data class SankhyaPuranaPada(
     override val sourceText: String,
@@ -541,13 +724,24 @@ data class SankhyaPuranaPada(
     override val value: Long? = null,
     override val sup: SupPratyaya,
     val striAffix: StriAffix? = null,
-) : SankhyaBoundaryPada
+) : SankhyaBoundaryPada, SourceLocatedNode {
+    /** Provenance is excluded from grammatical equality. */
+    override var sourceSpan: DocumentSourceSpan? = null
+        private set
+
+    fun locatedAt(span: DocumentSourceSpan?): SankhyaPuranaPada = apply { sourceSpan = span }
+}
 
 data class SankhyaAbhyasaPada(
     override val sourceText: String,
     val stems: List<String>,
     val value: Long? = null,
-) : Pada
+) : Pada, SourceLocatedNode {
+    override var sourceSpan: DocumentSourceSpan? = null
+        private set
+
+    fun locatedAt(span: DocumentSourceSpan?): SankhyaAbhyasaPada = apply { sourceSpan = span }
+}
 
 data class KatapayadiPada(
     override val sourceText: String,
@@ -656,6 +850,11 @@ data class AvyayaKridantaDerivation(
     val krtAffix: KrtAffix? get() = KrtAffix.fromUpadesha(pratyaya)
     val upasargaIdentities: List<Upasarga?> get() = upasargas.map(Upasarga::fromUpadesha)
 }
+
+/** Nipātas written together, each keeping its own identity: यदि + अपि, joined by sandhi only when spoken. */
+data class NipataSamuccayaDerivation(
+    val members: List<String>,
+) : AvyayaDerivation
 
 data class AvyayaTaddhitaDerivation(
     val pratipadika: String,

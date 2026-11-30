@@ -9,6 +9,33 @@ import dev.panini.core.SupAffix
 import dev.panini.sutra.runtime.SutraArthaValue
 
 object ProgramSutraArthaCodec {
+    fun encodeHistoryParticipant(participant: dev.panini.execution.HistoryParticipant): SutraArthaValue.Record =
+        SutraArthaValue.Record(buildMap {
+            put("expression", encodeExpression(participant.expression))
+            participant.projection?.let { put("projection", SutraArthaValue.Symbol(it.name)) }
+            participant.ambiguousIndex?.let { put("ambiguousIndex", SutraArthaValue.Number(it.toLong())) }
+            put("coexistingKarakas", SutraArthaValue.Sequence(participant.coexistingKarakas.map { SutraArthaValue.Symbol(it.name) }))
+            put("implicit", SutraArthaValue.Truth(participant.implicit))
+        })
+
+    fun decodeHistoryParticipant(value: SutraArthaValue): dev.panini.execution.HistoryParticipant {
+        val fields = (value as? SutraArthaValue.Record)?.fields ?: error("History participant must be a record.")
+        val names = fields.sequence("coexistingKarakas").map {
+            Karaka.valueOf((it as? SutraArthaValue.Symbol)?.name ?: error("A coexisting name must be a symbol."))
+        }
+        require(names.distinct().size == names.size) { "Duplicate coexisting names." }
+        val projection = fields["projection"]?.let {
+            Karaka.valueOf((it as? SutraArthaValue.Symbol)?.name ?: error("History projection must be a symbol."))
+        }
+        val index = fields["ambiguousIndex"]?.let {
+            val number = (it as? SutraArthaValue.Number)?.value ?: error("History ambiguity index must be a number.")
+            require(number in 0..Int.MAX_VALUE.toLong()) { "History ambiguity index is out of range." }
+            number.toInt()
+        }
+        return dev.panini.execution.HistoryParticipant(decodeExpression(requireNotNull(fields["expression"])), projection,
+            names.toSet(), index, fields.truth("implicit"))
+    }
+
     fun encodeAmbiguousBinding(binding: AmbiguousKarakaBinding): SutraArthaValue.Record =
         SutraArthaValue.Record(
             mapOf(
@@ -83,6 +110,13 @@ object ProgramSutraArthaCodec {
                 "sup" to SutraArthaValue.Symbol(expression.sup.name),
             ) + expression.referenceName?.let { mapOf("referenceName" to SutraArthaValue.Text(it)) }.orEmpty(),
         )
+        is ExecutionExpression.Superlative -> SutraArthaValue.Record(
+            mapOf(
+                "expressionType" to SutraArthaValue.Symbol("superlative"),
+                "group" to encodeExpression(expression.group),
+                "predicate" to SutraArthaValue.Symbol(expression.predicate.name),
+            ),
+        )
     }
 
     fun decodeExpression(value: SutraArthaValue): ExecutionExpression {
@@ -104,6 +138,10 @@ object ProgramSutraArthaCodec {
                 value = decodeValue(fields.getValue("value")),
                 sup = SupAffix.valueOf(fields.symbol("sup")),
                 referenceName = (fields["referenceName"] as? SutraArthaValue.Text)?.value,
+            )
+            "superlative" -> ExecutionExpression.Superlative(
+                group = decodeExpression(fields.getValue("group")),
+                predicate = dev.panini.execution.CopularPredicate.valueOf(fields.symbol("predicate")),
             )
             else -> throw IllegalArgumentException("Unknown execution expression type.")
         }

@@ -25,7 +25,7 @@ sealed interface NaturalOperation {
 
     /** Objects expressed as karman that are gathered into one ordered collection. */
     data class CollectionFormation(
-        val items: ExecutionExpression,
+        val items: ExecutionExpression?,
     ) : NaturalOperation
 
     data class IndexedRetrieval(
@@ -34,17 +34,56 @@ sealed interface NaturalOperation {
         val result: ExecutionExpression,
     ) : NaturalOperation
 
+    /** Returns a persistent copy with one one-based position replaced. */
+    data class IndexedReplacement(
+        val collection: ExecutionExpression,
+        val index: ExecutionExpression,
+        val replacement: ExecutionExpression,
+    ) : NaturalOperation
+
+    /** Returns a persistent copy with the members at two one-based positions exchanged. */
+    data class IndexedExchange(
+        val collection: ExecutionExpression,
+        val firstIndex: ExecutionExpression,
+        val secondIndex: ExecutionExpression,
+    ) : NaturalOperation
+
+    /** Returns a persistent copy with a member inserted at a one-based position. */
+    data class IndexedInsertion(
+        val collection: ExecutionExpression,
+        val index: ExecutionExpression,
+        val inserted: ExecutionExpression,
+    ) : NaturalOperation
+
+    /** Returns a persistent copy without the member at a one-based position. */
+    data class IndexedRemoval(
+        val collection: ExecutionExpression,
+        val index: ExecutionExpression,
+    ) : NaturalOperation
+
+    /** Returns a structured shortened-list/removed-value result. */
+    data class FinalRemoval(
+        val collection: ExecutionExpression,
+    ) : NaturalOperation
+
+    /** Finds the first one-based position of an item in a collection. */
+    data class CollectionPosition(
+        val collection: ExecutionExpression,
+        val item: ExecutionExpression,
+    ) : NaturalOperation
+
     /** A nominative entity exists in a collection expressed in the locative. */
     data class CollectionMembership(
         val item: ExecutionExpression,
         val collection: ExecutionExpression,
     ) : NaturalOperation
 
-    /** One collection is joined with another expressed in the instrumental. */
+    /** Coordinated collections are the objects to be joined. */
     data class CollectionConcatenation(
-        val collection: ExecutionExpression,
-        val companion: ExecutionExpression,
-    ) : NaturalOperation
+        val collections: List<ExecutionExpression>,
+    ) : NaturalOperation {
+        init { require(collections.size >= 2) { "Joining requires at least two coordinated collections." } }
+    }
 
     /** Counts the members of the collection expressed as the object of गण्. */
     data class CollectionCardinality(
@@ -84,13 +123,40 @@ object NaturalOperationResolver {
                 val destination = bindings[Karaka.ADHIKARANA] ?: return null
                 NaturalOperation.StatePlacement(value, destination)
             }
+            "सूचीप्रतिस्थापनम्" -> {
+                val collection = bindings[Karaka.SAMBANDHA] ?: return null
+                val index = bindings[Karaka.ADHIKARANA] ?: return null
+                val replacement = bindings[Karaka.KARMAN] ?: return null
+                NaturalOperation.IndexedReplacement(collection, index, replacement)
+            }
+            "सूचीस्थानविनिमयः" -> {
+                val collection = bindings[Karaka.SAMBANDHA] ?: return null
+                val positions = bindings[Karaka.ADHIKARANA] as? ExecutionExpression.Coordination ?: return null
+                if (positions.members.size != 2) return null
+                NaturalOperation.IndexedExchange(collection, positions.members[0], positions.members[1])
+            }
+            "सूचीस्थाननिक्षेपणम्" -> {
+                val collection = bindings[Karaka.SAMBANDHA] ?: return null
+                val index = bindings[Karaka.ADHIKARANA] ?: return null
+                val inserted = bindings[Karaka.KARMAN] ?: return null
+                NaturalOperation.IndexedInsertion(collection, index, inserted)
+            }
+            "सूचीस्थाननिष्कासनम्" -> {
+                val collection = bindings[Karaka.SAMBANDHA] ?: return null
+                val index = bindings[Karaka.ADHIKARANA] ?: return null
+                NaturalOperation.IndexedRemoval(collection, index)
+            }
+            "सूच्यन्त्यनिष्कासनम्" -> {
+                val collection = bindings[Karaka.KARMAN] ?: return null
+                NaturalOperation.FinalRemoval(collection)
+            }
             "सूचीनिक्षेपणम्" -> {
                 val item = bindings[Karaka.KARMAN] ?: return null
                 val collection = bindings[Karaka.ADHIKARANA] ?: return null
                 NaturalOperation.CollectionInsertion(item, collection)
             }
             "सूचीसङ्ग्रहः" -> {
-                val items = bindings[Karaka.KARMAN] ?: return null
+                val items = bindings[Karaka.KARMAN]
                 NaturalOperation.CollectionFormation(items)
             }
             "सूचीस्थानम्" -> {
@@ -99,15 +165,20 @@ object NaturalOperationResolver {
                 val result = bindings[Karaka.KARMAN] ?: return null
                 NaturalOperation.IndexedRetrieval(collection, index, result)
             }
+            "सूचीस्थानान्वेषणम्" -> {
+                val collection = bindings[Karaka.ADHIKARANA] ?: return null
+                val item = bindings[Karaka.SAMBANDHA] ?: return null
+                NaturalOperation.CollectionPosition(collection, item)
+            }
             "सूच्यस्तित्वम्" -> {
                 val item = bindings[Karaka.KARTR] ?: return null
                 val collection = bindings[Karaka.ADHIKARANA] ?: return null
                 NaturalOperation.CollectionMembership(item, collection)
             }
             "सूचीसंयोगः" -> {
-                val collection = bindings[Karaka.KARMAN] ?: return null
-                val companion = bindings[Karaka.KARTR] ?: return null
-                NaturalOperation.CollectionConcatenation(collection, companion)
+                val collections = (bindings[Karaka.KARMAN] as? ExecutionExpression.Coordination)?.members ?: return null
+                if (collections.size < 2) return null
+                NaturalOperation.CollectionConcatenation(collections)
             }
             "सूच्याकारः" -> {
                 val collection = bindings[Karaka.KARMAN] ?: return null

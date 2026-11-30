@@ -42,6 +42,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if ("7.4.1" in context.appliedSutras) return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         if (context.effectiveContext.rupa.lakara == Lakara.LING &&
             context.terms.none { it.id == "yasut" || it.id == "siyut" }) return false
@@ -56,8 +57,17 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         val beforeArdhadhatuka = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) &&
             context.terms.dropWhile { it.id != dhatu.id }.drop(1).any {
                 it.kind == TermKind.PRATYAYA &&
+                    // 1.1.5 क्ङिति च: no guṇa before a kit or ṅit affix.
+                    !it.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && !it.hasEffectiveMarker(dev.panini.core.ItMarker.NGIT) &&
+                    !dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(it) &&
+                    !(it.upadesha == "सिँच्" && dev.panini.ashtadhyayi.adhyaya1.pada2.LingSicavAtmanepadesuSutra.matches(context)) &&
                     !it.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA, KrtAffix.LYAP)
+            } ||
+            // लुङ्: इट्-सिच् is ārdhadhātuka (3.4.114) and, being इडादि, not kit by 1.2.11: अदेवीत्, अमोदिष्ट.
+            context.terms.dropWhile { it.id != dhatu.id }.drop(1).take(2).let { next ->
+                next.size == 2 && next[0].id == "it-agama" && next[1].upadesha == "सिँच्" && next[1].varnas.isNotEmpty()
             }
+        if (dhatu.blocksNicGuna) return false
         return ((((hasNic && !dhatu.blocksNicGuna) && ending != null) || isAdadiStrong || beforeArdhadhatuka)) &&
             lightUpadhaIndex(dhatu.varnas) != null
     }

@@ -99,9 +99,11 @@ private fun encodedSankhyaValue(pada: Pada): SanskritValue.Sankhya? {
 
 class PadaAnalyzer(
     private val lexicon: VyakaranamLexicon,
-    private val validatePadaCompatibility: Boolean = true,
+    val validatePadaCompatibility: Boolean = true,
     private val sankhyaValueResolver: SankhyaPadaValueResolver = SankhyaPadaValueResolver(::encodedSankhyaValue),
+    private val allowUnresolvedDhatu: Boolean = false,
 ) {
+    fun findDhatu(prakriti: dev.panini.vyakaranam.ast.DhatuPrakriti): Dhatu? = lexicon.findDhatu(prakriti.mulaDhatu)
 
     fun analyze(pada: Pada): PadaAnalysis =
         when (pada) {
@@ -143,7 +145,11 @@ class PadaAnalyzer(
 
             is SankhyaAbhyasaPada ->
                 AnalyzedAvyaya(
-                    pada = AvyayaPada(pada.sourceText, pada.sourceText),
+                    pada = AvyayaPada(pada.sourceText, pada.sourceText,
+                        derivation = dev.panini.vyakaranam.ast.AvyayaTaddhitaDerivation(
+                            pratipadika = pada.stems.dropLast(1).joinToString("+"),
+                            pratyaya = pada.stems.last(),
+                        )),
                 )
 
             is KatapayadiPada -> analyzeSankhya(pada, pada.sup)
@@ -198,9 +204,9 @@ class PadaAnalyzer(
         pada: TingantaPada,
     ): TingantaAnalysis {
         val dhatu = lexicon.findDhatu(pada.dhatu.mulaDhatu)
-            ?: throw IllegalArgumentException(
-                "धातुपाठे धातुः न प्राप्तः: ${pada.dhatu.mulaDhatu}",
-            )
+        require(dhatu != null || allowUnresolvedDhatu) {
+            "धातुपाठे धातुः न प्राप्तः: ${pada.dhatu.mulaDhatu}"
+        }
 
         val tingAffix = requireNotNull(pada.ting.affix) {
             "तिङ्प्रत्ययस्य विवरणं न प्राप्तम्: ${pada.ting.text}"
@@ -215,20 +221,35 @@ class PadaAnalyzer(
             "भावकर्मणोः आत्मनेपदम् अपेक्षितम्: ${pada.ting.text}।"
         }
 
+        // 1.3.17–1.3.85: the upasarga before some roots fixes, or adds, their pada.
+        val niyama = dhatu?.let { UpasargaPadaNiyamas.find(pada.upasargaIdentities, it.upadesha) }
+        if (validatePadaCompatibility && niyama != null && pada.priorAction == null && !passive &&
+            pada.dhatu.sanadiPratyayas.isEmpty()) {
+            val both = setOf(PadaType.ATMANEPADA, PadaType.PARASMAIPADA)
+            val lexical = when (val rootPada = dhatu.pada) { null, PadaType.UBHAYAPADA -> both; else -> setOf(rootPada) }
+            // An unconditional niyama fixes the pada; a conditioned one adds its pada to the root's own here, and the
+            // clause (VakyaAnalyzer) fixes an object-conditioned one once it knows whether the verb has an object.
+            val allowed = niyama.allowedPadas(lexical, hasKarman = null)
+            require(tingAffix.pada in allowed) {
+                "धातोः पदविरोधः: ${pada.upasargas.joinToString(" + ")} + ${dhatu.upadesha} ${niyama.sutra} (${niyama.text}) " +
+                    "इति ${niyama.pada} अपेक्षते, किन्तु ${pada.ting.text} ${tingAffix.pada} सूचयति।"
+            }
+        }
         require(
             !validatePadaCompatibility ||
+                niyama != null ||
                 pada.priorAction != null ||
                 passive ||
                 pada.dhatu.sanadiPratyayas.isNotEmpty() ||
-                dhatu.pada == null ||
+                dhatu?.pada == null ||
                 dhatu.pada == PadaType.UBHAYAPADA ||
                 dhatu.pada == tingAffix.pada,
         ) {
             buildString {
                 append("धातोः पदविरोधः: ")
-                append(dhatu.upadesha)
+                append(dhatu?.upadesha)
                 append(" धातुः ")
-                append(dhatu.pada)
+                append(dhatu?.pada)
                 append(" स्वीकरोति, किन्तु ")
                 append(pada.ting.text)
                 append(" ")

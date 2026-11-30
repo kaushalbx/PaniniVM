@@ -38,17 +38,18 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.3.84"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("6.4.1" !in context.activeAdhikaras ||
-            !HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context)
+        if ("6.4.1" !in context.activeAdhikaras || !(context.terms.any { it.upadesha == "चङ्" } ||
+            HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
         ) return false
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (nicIndex < 0) return false
+        // 7.4.1 reads the aṅga before णि: it applies first (अचीकरत्).
+        if (dev.panini.ashtadhyayi.adhyaya7.pada4.NauCangyUpadhayaHrasvahSutra.matches(context)) return false
         val following = context.terms.drop(nicIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         val vowelInitialAfterItProcessing = following.varnas.firstOrNull() is Svara ||
             following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT)
         // ल्यप् is consonant-initial but aniṭ. The heavy preceding syllable
-        // avoids the distinct light-syllable अय् replacement of 6.4.56, which
-        // is not yet implemented here.
+        // leaves the light-syllable अय् replacement to 6.4.56.
         val base = context.terms.take(nicIndex).lastOrNull { it.kind == TermKind.DHATU }
         val vowelIndex = base?.varnas?.indexOfLast { it is Svara } ?: -1
         val heavyLyap = following.matchesAffix(KrtAffix.LYAP) && vowelIndex >= 0 &&

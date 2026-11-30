@@ -7,11 +7,11 @@ class ProcedureLocalAssignmentTest {
     @Test fun `parameter writes are readable locally and do not replace caller bindings`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             एक + अम् मान + ङे दा + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            नव + अम् मान + ङे दा + लोट् + सिप् ।
-            पञ्च + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            नव + शस् मान + ङे दा + लोट् + सिप् ।
+            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
         val interpreted = assertIs<ExecutionResult.Success>(results.last(), results.toString())
@@ -42,10 +42,10 @@ class ProcedureLocalAssignmentTest {
     @Test fun `positional reads and named writes share a parameter slot`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             एक + अम् मान + ङे दा + लोट् + सिप् ।
             प्रथम + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            पञ्च + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         assertParity(source, "AliasedLocalParameter", 2L)
     }
@@ -53,15 +53,15 @@ class ProcedureLocalAssignmentTest {
     @Test fun `nested procedure writes preserve the outer parameter slot`() {
         val source = """
             गणन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             एक + अम् मान + ङे दा + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
-            त्रि + अम् मान + ङे दा + लोट् + सिप् ।
-            द्वि + अम् गणन + टा डुकृञ् + उ + लोट् + सिप् ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+            त्रि + शस् मान + ङे दा + लोट् + सिप् ।
+            द्वि + औट् गणन + टा डुकृञ् + उ + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            पञ्च + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         assertParity(source, "NestedLocalParameter", 4L)
     }
@@ -69,11 +69,11 @@ class ProcedureLocalAssignmentTest {
     @Test fun `foreach member shadows parameter and its writes remain in the iteration`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             सूची + ङस् मान + अम् प्रति एक + अम् मान + ङे दा + लोट् + सिप् ततः मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            एक + ङस् द्वि + ओस् त्रि + आम् च सूची + सुँ असँ + लट् + तिप् ।
-            पञ्च + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
+            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
         val additions = results.filterIsInstance<ExecutionResult.Success>().filter {

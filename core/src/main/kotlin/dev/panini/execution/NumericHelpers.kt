@@ -21,7 +21,15 @@ fun interface SankhyaResultRenderer {
     }
 }
 
-fun renderSankhyaResult(value: Long): String? = renderDefaultSankhyaResult(value)
+/**
+ * A negative quantity is ऋण, debt, as Brahmagupta names it beside धन (Brāhmasphuṭasiddhānta 18): it is shown
+ * as ऋण- before the word for its magnitude (ऋण-त्रीणि), the same compound a program writes (ऋण-त्रि + जस्).
+ */
+fun renderSankhyaResult(value: Long): String? =
+    if (value < 0L && value != Long.MIN_VALUE) renderDefaultSankhyaResult(-value)?.let { NEGATIVE_PREFIX + it } else if (value < 0L) null else renderDefaultSankhyaResult(value)
+
+/** The written prefix of a negative quantity, in source and in output. */
+const val NEGATIVE_PREFIX: String = "ऋण-"
 
 private fun renderDefaultSankhyaResult(value: Long): String? {
     if (value < 0L) return null
@@ -39,7 +47,8 @@ private fun renderDefaultSankhyaResult(value: Long): String? {
 }
 
 fun ExecutionContext.renderSankhyaResult(value: Long): String? =
-    if (value < 0L) null else sankhyaRenderer.render(value) ?: renderDefaultSankhyaResult(value)
+    if (value < 0L) (if (value == Long.MIN_VALUE) null else renderSankhyaResult(-value)?.let { NEGATIVE_PREFIX + it })
+    else sankhyaRenderer.render(value) ?: renderDefaultSankhyaResult(value)
 
 fun ExecutionContext.resolveSankhyaValues(expression: ExecutionExpression): List<Long>? {
     val values = resolveValues(expression)

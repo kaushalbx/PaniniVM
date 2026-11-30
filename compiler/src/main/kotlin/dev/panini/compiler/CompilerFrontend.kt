@@ -34,6 +34,7 @@ import dev.panini.vyakaranam.ast.Prakriya as PrakriyaNode
 import dev.panini.vyakaranam.ast.ProgramNode
 import dev.panini.vyakaranam.ast.Quotation
 import dev.panini.vyakaranam.ast.Repeat
+import dev.panini.vyakaranam.ast.Recurrence
 import dev.panini.vyakaranam.ast.Scope
 import dev.panini.vyakaranam.ast.Sequence
 import dev.panini.vyakaranam.ast.SequenceConnector
@@ -43,6 +44,7 @@ import dev.panini.vyakaranam.ast.AvyayaFunction
 import dev.panini.vyakaranam.ast.MulaPratipadika
 import dev.panini.vyakaranam.ast.MulaPratipadikaIdentity
 import dev.panini.vyakaranam.ast.semanticKey
+import dev.panini.vyakaranam.ast.depthFirst
 import dev.panini.vyakaranam.ast.ParyantaRangePada
 import dev.panini.vyakaranam.ast.SankhyaPuranaPada
 import dev.panini.vyakaranam.ast.SankhyaPada
@@ -76,7 +78,29 @@ internal object CompilerFrontend {
     }
 
     internal fun lowerModule(descriptor: PaniniModuleDescriptor, className: String,
-        parseSource: (String) -> List<PvmScriptStatement> = PvmScript::parse): CompilerProgram {
+        parseSource: (String) -> List<PvmScriptStatement> = PvmScript::parse): CompilerProgram =
+        try {
+            lowerModuleUnchecked(descriptor, className, parseSource)
+        } catch (error: dev.panini.execution.PvmSemanticException) {
+            throw CompilerUnsupportedException(
+                CompilerUnsupportedKind.INVALID_SOURCE,
+                error.diagnostic.offendingText,
+                "${error.diagnostic.code}: ${error.diagnostic.message}",
+                error.diagnostic,
+            )
+        } catch (error: dev.panini.vyakaranam.parser.PaniniSemanticException) {
+            val diagnostic = dev.panini.execution.ExecutionDiagnostic.from(error.diagnostic)
+            throw CompilerUnsupportedException(
+                CompilerUnsupportedKind.INVALID_SOURCE,
+                diagnostic.offendingText,
+                "${diagnostic.code}: ${diagnostic.message}",
+                diagnostic,
+            )
+        }
+
+    /** Keeps semantic failures from every lowering phase behind the compiler diagnostic boundary. */
+    private fun lowerModuleUnchecked(descriptor: PaniniModuleDescriptor, className: String,
+        parseSource: (String) -> List<PvmScriptStatement>): CompilerProgram {
         val analyzed = PaniniModuleAnalyzer.analyze(descriptor, parseSource)
         val registry = PrakriyaRegistry()
         val methodsByProcedure = mutableMapOf<Prakriya, ProcedureTarget>()
@@ -127,7 +151,15 @@ internal object CompilerFrontend {
         val lowering = Lowering(registry, methodsByProcedure)
         val resultSchemas = descriptor.dependencies.flatMap { it.schemas.entries }
             .associate { it.key to it.value } + analyzed.schemas
-        val entryPoint = analyzed.statements.filterKeys(PaniniModuleSource::isEntryPoint).flatMap { (source, statements) ->
+        // लघु + टा प्रति + वि + भजँ: every procedure is offered to collection actions as a callback.
+        val callbacks = analyzed.procedures.map { procedure ->
+            CompilerInstruction.RegisterProcedureCallback(procedure.symbol, null, procedure.methodName,
+                procedure.signature.parameters.map { it.nameStem })
+        } + descriptor.dependencies.flatMap { dependency -> dependency.procedures.map { procedure ->
+            CompilerInstruction.RegisterProcedureCallback(procedure.symbol, dependency.className, procedure.methodName,
+                procedure.parameters.map(PrakriyaParameter::nameStem))
+        } }
+        val entryPoint = callbacks + analyzed.statements.filterKeys(PaniniModuleSource::isEntryPoint).flatMap { (source, statements) ->
             lowering.callerSourceFile = source.name
             statements.flatMap { statement ->
                 when (statement) {
@@ -190,8 +222,15 @@ internal object CompilerFrontend {
         private var nextLabel = 0
         var callerSourceFile: String? = null
         private var referents = emptyList<dev.panini.execution.AgreementCandidate<String>>()
+        private var procedureEnvironment = dev.panini.execution.ValueEnvironment()
         private var inProcedure = false
         private var resultRoleShadowed = false
+        private var loopDepth = 0
+
+        private inline fun <T> withinLoop(block: () -> T): T {
+            loopDepth++
+            return try { block() } finally { loopDepth-- }
+        }
 
         fun setProcedureReferents(parameters: List<PrakriyaParameter>, body: List<PvmScriptStatement.Sentence>) {
             inProcedure = true
@@ -201,13 +240,29 @@ internal object CompilerFrontend {
                 dev.panini.execution.AgreementCandidate(dev.panini.execution.PrakriyaAstArgumentBinder.referenceKey(index),
                     dev.panini.execution.ReferentAgreement.fromDeclaration(declarations[parameter.nameStem]))
             }
+            procedureEnvironment = dev.panini.execution.ValueEnvironment(
+                constraints = parameters.indices.associate { index ->
+                    dev.panini.execution.PrakriyaAstArgumentBinder.referenceKey(index) to
+                        dev.panini.execution.SemanticValueConstraint()
+                },
+            )
         }
 
         private fun resolveAnaphors(node: Invocation): Invocation =
-            dev.panini.execution.AnaphoricOperandProjection.project(node, referents,
+            when (val analysis = dev.panini.execution.AnaphoricOperandProjection.analyze(node, referents,
                 protectedPadas = dev.panini.execution.PrakriyaAstArgumentBinder.protectedParameterPadas(
                     node.vakya.padas, registry.all().mapTo(mutableSetOf()) { it.nameStem }),
-                referenceName = { it }).invocation
+                referenceName = { it })) {
+                is dev.panini.execution.AnaphoricOperandProjection.Analysis.Resolved ->
+                    analysis.projection.invocation
+                is dev.panini.execution.AnaphoricOperandProjection.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.INVOCATION,
+                        normalized(render(node)),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
         fun lowerProcedureSentence(node: ProgramNode, source: String, parameters: List<PrakriyaParameter>): List<CompilerInstruction> {
             val bound = dev.panini.execution.PrakriyaAstArgumentBinder.bind(node, parameters,
                 parameters.size, registry.all().mapTo(mutableSetOf()) { it.nameStem })
@@ -233,6 +288,15 @@ internal object CompilerFrontend {
                     }
                     add(CompilerInstruction.BuildRecord(assertion.ownerStem, fields.keys.toList()))
                     add(CompilerInstruction.Store(assertion.ownerStem))
+                    // The possessor names its record as a value, so the kośa forms read it by field (§7.10.2).
+                    if (assertion.possessorKey != assertion.ownerStem) {
+                        add(CompilerInstruction.Load(assertion.ownerStem))
+                        add(CompilerInstruction.Store(assertion.possessorKey))
+                        // Later sentences bind the possessor as that stored record, not as the word.
+                        procedureEnvironment = procedureEnvironment.mergedWith(dev.panini.execution.ValueEnvironment(
+                            constraints = mapOf(assertion.possessorKey to
+                                dev.panini.execution.SemanticValueConstraint(dev.panini.execution.OperationValueType.RECORD))))
+                    }
                 }
             }
             return sentence.program?.let {
@@ -245,29 +309,59 @@ internal object CompilerFrontend {
             exactSource: String? = null,
             allowDirectStore: Boolean = false,
         ): List<CompilerInstruction> = when (node) {
-            is Invocation -> lowerInvocation(node, exactSource, allowDirectStore = allowDirectStore)
+            is Invocation -> if (dev.panini.execution.NaturalScriptStop.matches(node)) {
+                dev.panini.execution.NaturalScriptStop.contextDiagnostic(node, inProcedure)?.let { diagnostic ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.PROCEDURE,
+                        render(node),
+                        "${diagnostic.code}: ${diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                    )
+                }
+                listOf(CompilerInstruction.HaltScript)
+            } else if (loopDepth > 0 && dev.panini.execution.NaturalLoopStop.matches(node)) {
+                listOf(CompilerInstruction.RequestBreak)
+            } else lowerInvocation(node, exactSource, allowDirectStore = allowDirectStore)
             is Sequence -> lowerSequence(node, exactSource)
             is Pipeline -> lowerPipeline(node)
-            is Quotation -> dev.panini.execution.ListDeclarationLowering.expand(node)
-                ?.let { lowerSequence(it, null) } ?: lowerPlannedNode(node)
+            is Quotation -> dev.panini.execution.RangeDeclarationReading.range(node)?.let { range ->
+                listOf(CompilerInstruction.Constant(range), CompilerInstruction.Store(dev.panini.execution.ACTIVE_RANGE_NAME))
+            } ?: when (val analysis = dev.panini.execution.ListDeclarationLowering.analyze(node)) {
+                dev.panini.execution.ListDeclarationLowering.Analysis.NotDeclaration -> lowerPlannedNode(node)
+                is dev.panini.execution.ListDeclarationLowering.Analysis.Resolved -> lowerSequence(analysis.sequence, null)
+                is dev.panini.execution.ListDeclarationLowering.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.INVOCATION, render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
             is Conditional -> lowerConditionalIr(node) ?: throw CompilerUnsupportedException(
                 CompilerUnsupportedKind.CONDITIONAL, render(node), "Cannot lower conditional to compiler IR.",
             )
             is Repeat -> lowerRepeatIr(node) ?: throw CompilerUnsupportedException(
                 CompilerUnsupportedKind.REPETITION, render(node), "Cannot lower repetition body to compiler IR.",
             )
+            is Recurrence -> lowerRecurrenceIr(node)
             is WhileLoop -> lowerWhileIr(node) ?: throw CompilerUnsupportedException(
                 CompilerUnsupportedKind.LOOP, render(node), "Cannot lower condition-controlled loop to compiler IR.",
             )
             is dev.panini.vyakaranam.ast.ForEach -> lowerForEach(node)
+            is dev.panini.vyakaranam.ast.CollectionRelativeAction -> lowerCollectionRelativeAction(node)
+            is dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate -> lowerQuantifiedCollectionPredicate(node)
             is PrakriyaNode -> node.body.flatMap { lower(it) }
             is Scope -> node.body.flatMap { lower(it) }
         }
 
         private fun lowerSequence(node: Sequence, exactSource: String?): List<CompilerInstruction> {
-            if (node.connectorKinds.any { it !in setOf(SequenceConnector.ANANTARYA, SequenceConnector.PURVAKALA) } ||
-                node.statements.any { it !is Invocation }
-            ) {
+            val structuralConnectors = setOf(
+                SequenceConnector.ANANTARYA,
+                SequenceConnector.PURVAKALA,
+                SequenceConnector.SAMUCCAYA,
+                SequenceConnector.VAKYANTARA,
+                SequenceConnector.TADANIM,
+            )
+            if (node.connectorKinds.any { it !in structuralConnectors }) {
                 return lowerPlannedNode(node)
             }
             val exit = "sequence_return_${nextLabel++}"
@@ -276,18 +370,22 @@ internal object CompilerFrontend {
                 if (index == 0) {
                     lower(statement)
                 } else if (statement is Invocation) {
-                    lowerInvocation(statement, exactSource = null,
-                        piped = node.connectorKinds.getOrNull(index - 1) == SequenceConnector.ANANTARYA)
+                    if (dev.panini.execution.NaturalScriptStop.matches(statement)) lower(statement)
+                    else lowerInvocation(statement, exactSource = null,
+                        piped = node.boundaries.getOrNull(index - 1)?.resultFlow ==
+                            dev.panini.vyakaranam.ast.SequenceResultFlow.PREVIOUS_RESULT)
                 } else {
                     lower(statement)
                 }
-                instructions + listOf(CompilerInstruction.IsProcedureReturnRequested,
+                instructions + listOf(CompilerInstruction.IsProcedureExitRequested,
                     CompilerInstruction.Branch(exit, whenTrue = true))
             } + CompilerInstruction.Label(exit)
         }
 
         private fun lowerFieldAccess(access: dev.panini.execution.TaddhitaAttributeAccess): List<CompilerInstruction> = buildList {
-            add(CompilerInstruction.Load(access.chain.first()))
+            // परिणामवतः … reads the loop record (§12.3), kept apart from a value named परिणाम.
+            val root = access.chain.first()
+            add(CompilerInstruction.Load(if (root == "परिणाम") CompilerIrLowering.LOOP_RECORD else root))
             access.chain.drop(1).dropLast(1).forEach { field ->
                 add(CompilerInstruction.LoadField(field))
                 add(CompilerInstruction.ResolveRecordReference)
@@ -301,15 +399,34 @@ internal object CompilerFrontend {
             piped: Boolean = false,
             allowDirectStore: Boolean = false,
         ): List<CompilerInstruction> {
+            when (val analysis = dev.panini.execution.CopularAgreement.analyze(node)) {
+                dev.panini.execution.CopularAgreement.Analysis.Valid -> Unit
+                is dev.panini.execution.CopularAgreement.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.INVOCATION, render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
             if (piped && dev.panini.execution.PriorResultInjection.hasExplicitDisplayObject(node))
                 return lowerInvocation(node, exactSource, piped = false, allowDirectStore = allowDirectStore)
             val anaphoric = resolveAnaphors(node)
             if (anaphoric != node) return lowerInvocation(anaphoric, null, piped, allowDirectStore)
-            if (inProcedure) dev.panini.execution.ProcedureResultStatement.resolve(node,
-                roleShadowed = resultRoleShadowed || referents.any { it.identity == "फल" })?.let { result ->
-                val value = dev.panini.execution.NominalResultSemantics.operand(result.value)
-                return listOf(lowerSemanticOperand(value.semantic, value.fallback),
-                    CompilerInstruction.RequestProcedureReturn)
+            if (inProcedure) when (val analysis = dev.panini.execution.ProcedureResultStatement.analyze(node,
+                roleShadowed = resultRoleShadowed || referents.any { it.identity == "फल" })) {
+                dev.panini.execution.ProcedureResultStatement.Analysis.NotResult -> Unit
+                is dev.panini.execution.ProcedureResultStatement.Analysis.Resolved -> {
+                    val value = dev.panini.execution.NominalResultSemantics.operand(analysis.relation.value)
+                    return listOf(lowerSemanticOperand(value.semantic, value.fallback),
+                        CompilerInstruction.RequestProcedureReturn)
+                }
+                is dev.panini.execution.ProcedureResultStatement.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.PROCEDURE,
+                        render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
             }
             node.implicitValuePada?.let { return lowerNominalResult(it) }
             if (node.vakya.padas.any { it is dev.panini.vyakaranam.ast.SamuccitaSubanta }) {
@@ -326,7 +443,12 @@ internal object CompilerFrontend {
                 }
             }
             TaddhitaStructEngine.detectAttributeAccess(node.vakya)?.let { access ->
-                return lowerFieldAccess(access) + CompilerInstruction.Store("LastResult")
+                // गुणवतः मूल्यं गृहाण is a ग्रहण like any other: a later ग्रहणस्य फलम् refers to it.
+                val dhatu = node.vakya.padas.filterIsInstance<TingantaPada>().singleOrNull()
+                    ?.let { resultLexicon.findDhatu(it.dhatu.mulaDhatu) }
+                return lowerFieldAccess(access) + CompilerInstruction.Store("LastResult") +
+                    listOfNotNull(dhatu?.let { CompilerInstruction.LoadLastResult },
+                        dhatu?.let { CompilerInstruction.RecordActionResult(it.upadesha) })
             }
             val attributeProjection = dev.panini.execution.AttributeOperandProjection.project(
                 node, "__pvm_attribute_${nextLabel++}_", registry.all().mapTo(mutableSetOf()) { it.nameStem })
@@ -337,10 +459,38 @@ internal object CompilerFrontend {
                 }
                 addAll(lowerInvocation(attributeProjection.invocation, null, piped, allowDirectStore))
             }
-            dev.panini.execution.CollectionMemberMorphology.validate(node)
-            dev.panini.execution.ListDeclarationLowering.expand(node)?.let { return lowerSequence(it, null) }
-            dev.panini.execution.OrdinalObjectLowering.expand(node)?.let { return lowerSequence(it, null) }
-            dev.panini.execution.PriorActionLowering.expand(node)?.let { return lowerSequence(it, null) }
+            when (val analysis = dev.panini.execution.CollectionMemberMorphology.analyze(node)) {
+                dev.panini.execution.CollectionMemberMorphology.Analysis.Valid -> Unit
+                is dev.panini.execution.CollectionMemberMorphology.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.INVOCATION, render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
+            when (val analysis = dev.panini.execution.ListDeclarationLowering.analyze(node)) {
+                dev.panini.execution.ListDeclarationLowering.Analysis.NotDeclaration -> Unit
+                is dev.panini.execution.ListDeclarationLowering.Analysis.Resolved ->
+                    return lowerSequence(analysis.sequence, null)
+                is dev.panini.execution.ListDeclarationLowering.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.INVOCATION, render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
+            when (val analysis = dev.panini.execution.OrdinalObjectLowering.analyze(node)) {
+                dev.panini.execution.OrdinalObjectLowering.Analysis.NotOrdinalObject -> Unit
+                is dev.panini.execution.OrdinalObjectLowering.Analysis.Resolved ->
+                    return lowerSequence(analysis.sequence, null)
+                is dev.panini.execution.OrdinalObjectLowering.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.INVOCATION, render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
+            lowerPriorAction(node)?.let { return it }
             lowerKarakaHistoryInvocation(node)?.let { return withActionIdentity(it, node) }
             rejectUnsupportedKarakaHistory(node)
             val rendered = exactSource ?: render(node)
@@ -353,7 +503,14 @@ internal object CompilerFrontend {
                 }?.pratipadika is dev.panini.vyakaranam.ast.KridantaPratipadika
             }
             val namedReferences = dev.panini.execution.binding.NamedActionResultReferenceResolver.resolve(node.vakya.padas)
-            require(namedReferences.all { it.orderingAgrees }) { "The ordering qualifier and फल must agree in case and number." }
+            dev.panini.execution.binding.NamedActionResultReferenceResolver.agreementDiagnostic(namedReferences)?.let { diagnostic ->
+                throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.INVOCATION,
+                    rendered,
+                    "${diagnostic.code}: ${diagnostic.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                )
+            }
             if (namedReferences.isNotEmpty()) {
                 val (projected, loads) = projectNamedHistoryOperands(node, namedReferences)
                 // Explicit result operands already satisfy the original prior-result
@@ -373,7 +530,10 @@ internal object CompilerFrontend {
             val source = normalized(rendered)
             val naturalSemantic = NaturalSemanticNormalizer.normalize(node)
             lowerRangeChoice(node)?.let { return withActionIdentity(it, node) }
-            val consumesPriorResult = piped && !alreadyReferencesResult ||
+            val writtenObject = if (piped && !alreadyReferencesResult) {
+                ResolvedLeafPlanner.planAny(node, procedureEnvironment)?.resolved?.context?.bindings?.containsKey(Karaka.KARMAN) == true
+            } else false
+            val consumesPriorResult = piped && !alreadyReferencesResult && !writtenObject ||
                 naturalSemantic ==
                 NaturalSemanticNormalizer.Operation.DisplayPriorResult
             val injectedBindings = if (consumesPriorResult) {
@@ -383,13 +543,16 @@ internal object CompilerFrontend {
             }
             return (ResolvedLeafPlanner.plan(
                 node,
+                environment = procedureEnvironment,
                 allowStore = allowDirectStore,
                 injectedBindings = injectedBindings,
             ) ?: ResolvedLeafPlanner.planAny(
                 node,
+                environment = procedureEnvironment,
                 injectedBindings = injectedBindings,
-            ) ?: if (consumesPriorResult) ResolvedLeafPlanner.planAny(node) else null
+            ) ?: if (consumesPriorResult) ResolvedLeafPlanner.planAny(node, procedureEnvironment) else null
             )?.let { withActionIdentity(lowerDirect(it), node, it.resolved.invocation.dhatu) }
+                ?: CompilerParticipantGroupLowering.lower(node, procedureEnvironment)?.let { withActionIdentity(it, node) }
                 ?: throw CompilerUnsupportedException(
                     CompilerUnsupportedKind.INVOCATION, source, "Cannot resolve invocation as a compiler leaf.",
                 )
@@ -411,6 +574,7 @@ internal object CompilerFrontend {
                     val index = references.indexOfFirst { it.result === pada }
                     if (index < 0) pada else references[index].result.copy(
                         pratipadika = MulaPratipadika(names[index], names[index]))
+                        .inheritLocation(references[index].result)
                 }
             val vakya = when (val original = node.vakya) {
                 is AkhyataVakya -> original.copy(padas = padas)
@@ -468,7 +632,16 @@ internal object CompilerFrontend {
         private fun lowerProcedureInvocation(
             invocation: dev.panini.execution.PrakriyaInvocation,
         ): List<CompilerInstruction>? {
-            require(invocation.resolutionError == null) { invocation.resolutionError.orEmpty() }
+            invocation.resolutionError?.let { message ->
+                val diagnostic = dev.panini.execution.PrakriyaCallDiagnostics.atInvocation(
+                    invocation, "AMBIGUOUS_PROCEDURE_OVERLOAD", message)
+                throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.PROCEDURE,
+                    invocation.fullText,
+                    "${diagnostic.code}: ${diagnostic.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                )
+            }
             val target = methodsByProcedure[invocation.kriya] ?: return null
             val signature = invocation.kriya.signature
             val parameterNames = signature.parameters.map { it.nameStem }
@@ -491,8 +664,21 @@ internal object CompilerFrontend {
                         add(CompilerInstruction.CheckNumericProhibition)
                     }
                 }
-                add(CompilerInstruction.EnterFrame(parameterNames, parameterKinds,
-                    typedParticipants = signature.hasTypedParticipants))
+                val argumentDiagnostics = signature.parameters.mapIndexed { index, parameter ->
+                    val diagnostic = dev.panini.execution.PrakriyaCallDiagnostics.atInvocation(
+                        invocation,
+                        "PROCEDURE_ARGUMENT_TYPE_MISMATCH",
+                        dev.panini.execution.PrakriyaDiagnostics.parameterType(parameter),
+                        index,
+                    )
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic)
+                }
+                add(CompilerInstruction.EnterFrame(
+                    parameterNames,
+                    parameterKinds,
+                    typedParticipants = signature.hasTypedParticipants,
+                    argumentDiagnostics = argumentDiagnostics,
+                ))
                 add(when (target) {
                     is ProcedureTarget.Local -> CompilerInstruction.InvokeProcedure(
                         target.methodName,
@@ -534,6 +720,16 @@ internal object CompilerFrontend {
         }
 
         private fun lowerPipeline(node: Pipeline): List<CompilerInstruction> = buildList {
+            fun pipelineFailure(code: String, message: String, argumentIndex: Int? = null): Nothing {
+                val diagnostic = dev.panini.execution.PipelineSemanticDiagnostics.atPipeline(
+                    node, code, message, argumentIndex)
+                throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.PIPELINE,
+                    node.sourceText,
+                    "${diagnostic.code}: ${diagnostic.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                )
+            }
             val originalArguments = node.arguments.mapIndexed { index, term ->
                 dev.panini.execution.PrakriyaArgument(term, pada = node.argumentPadas.getOrNull(index),
                     origin = dev.panini.execution.PrakriyaArgumentOrigin.WRITTEN)
@@ -555,14 +751,20 @@ internal object CompilerFrontend {
                         node.sourceText,
                         "Missing signature for pipeline stage '${stage.operationStem}'.",
                     )
-                require(invocation.resolutionError == null) { invocation.resolutionError.orEmpty() }
+                invocation.resolutionError?.let {
+                    pipelineFailure("AMBIGUOUS_PIPELINE_STAGE", it)
+                }
                 val kriya = invocation.kriya
                 val target = methodsByProcedure[kriya] ?: throw CompilerUnsupportedException(
                     CompilerUnsupportedKind.PIPELINE, node.sourceText,
                     "Unknown compiled pipeline stage '${stage.operationStem}'.")
                 val parameters = kriya.signature.parameters
-                require(parameters.isEmpty() || parameters.size == arguments.size) {
-                    dev.panini.execution.PrakriyaDiagnostics.arity(stage.operationStem, parameters.size, arguments.size)
+                if (parameters.isNotEmpty() && parameters.size != arguments.size) {
+                    pipelineFailure(
+                        "PROCEDURE_ARITY_MISMATCH",
+                        dev.panini.execution.PrakriyaDiagnostics.arity(
+                            stage.operationStem, parameters.size, arguments.size),
+                    )
                 }
                 parameters.forEachIndexed { parameterIndex, _ ->
                     if (stageIndex > 0 && parameterIndex == 0) {
@@ -688,7 +890,7 @@ internal object CompilerFrontend {
                     else -> error("Expected a participant history load")
                 }
                 replacements[reference.referent] = reference.referent.copy(
-                    pratipadika = MulaPratipadika(name, name))
+                    pratipadika = MulaPratipadika(name, name)).inheritLocation(reference.referent)
             }
             val protected = dev.panini.execution.binding.KarakaReferenceResolver.protectedPadas(sentence.padas)
             val projected = node.copy(vakya = sentence.copy(padas = padas.mapNotNull { pada ->
@@ -723,11 +925,11 @@ internal object CompilerFrontend {
                 dev.panini.actions.numeric.NumericFoldOperator.MODULO -> ArithmeticOperator.REMAINDER
                 else -> null
             }
-            if (selectedOperation.name != "मूल्यदानम्" && arithmetic == null) return null
+            if (selectedOperation.name != "मूल्यदानम्" && arithmetic == null && selectedOperation.name !in participantGroupOperations) return null
             val resolvedBindings = plan?.resolved?.context?.bindings ?: symbolicInvocation.bindings
             val destination = selectedOperation.resultBindingKaraka
                 ?.let(resolvedBindings::get)?.bindingName()
-            if (arithmetic == null && destination == null) return null
+            if (arithmetic == null && destination == null && selectedOperation.name !in participantGroupOperations) return null
             val participants = resolvedBindings.entries.filter { it.key != Karaka.ANIRDHARITA }
                 .flatMap { (role, expression) ->
                     CompilerIrLowering.lowerParticipantOperands(expression).map { instructions ->
@@ -746,7 +948,8 @@ internal object CompilerFrontend {
             val operands = participants.indices.filter { participants[it].first == Karaka.KARMAN }
             if (operands.isEmpty()) return null
             val candidates = operations
-            val dynamic = arithmetic != null && candidates.any { it.action !is dev.panini.actions.numeric.NumericFoldDhatuAction }
+            val dynamic = candidates.any { it.action !is dev.panini.actions.numeric.NumericFoldDhatuAction } &&
+                (arithmetic != null || candidates.all { it.name in participantGroupOperations })
             if (dynamic && (participants.any { it.first !in setOf(Karaka.KARMAN, Karaka.KARTR, Karaka.SAMPRADANA) } ||
                     candidates.any { it.name !in participantGroupOperations })) return null
             val locals = participants.indices.map { "history_assignment_${nextLabel++}_$it" }
@@ -831,29 +1034,48 @@ internal object CompilerFrontend {
                 is ExecutionExpression.TypedOperand -> expression.referenceName == null &&
                     expression.value is dev.panini.execution.SanskritValue.Sankhya
                 is ExecutionExpression.Reference -> false
+                is ExecutionExpression.Superlative -> false
             }
             val dynamic = objects.isNotEmpty() && candidates.all { it.name in participantGroupOperations } &&
                 candidates.any { it.action !is dev.panini.actions.numeric.NumericFoldDhatuAction } &&
                 plan.resolved.context.bindings[Karaka.KARMAN]?.let(::staticNumeric) != true
+            val history = if (plan.resolved.context.historyParticipants.isEmpty()) participants else
+                plan.resolved.context.historyParticipants.flatMap { occurrence ->
+                    require(occurrence.projection != null) { "Unresolved occurrence cannot enter compiled history." }
+                    occurrence.designations.flatMap { role ->
+                        CompilerIrLowering.lowerHistoryOperands(occurrence.expression).map { role to it }
+                    }
+                }
+            val captured = if (dynamic) participants else history
+            val captureLocals = if (dynamic) locals else captured.indices.map { "history_input_${nextLabel++}_$it" }
             return buildList {
-                participants.forEachIndexed { index, (_, instructions) ->
+                captured.forEachIndexed { index, (_, instructions) ->
                     addAll(instructions)
-                    add(CompilerInstruction.StoreLocal(locals[index]))
+                    if (!dynamic) add(CompilerInstruction.SnapshotHistoryValue)
+                    add(CompilerInstruction.StoreLocal(captureLocals[index]))
                 }
                 if (dynamic) {
                     objects.forEach { add(CompilerInstruction.LoadLocal(locals[it])) }
                     add(CompilerInstruction.PackOperands(List(objects.size) { false }, asGroup = true))
                     add(CompilerInstruction.CallParticipantGroup(plan.resolved.invocation.dhatu.upadesha,
                         plan.resolved.invocation.grammaticalFeatures, plan.resolved.invocation.selectedOperation,
-                        plan.resolved.context.bindings.filterKeys { it !in setOf(Karaka.KARMAN, Karaka.ANIRDHARITA) }))
+                        plan.resolved.context.bindings.filterKeys { it !in setOf(Karaka.KARMAN, Karaka.ANIRDHARITA) },
+                        historyParticipants = plan.resolved.context.historyParticipants))
                     add(CompilerInstruction.Store("LastResult"))
                     return@buildList
                 }
                 addAll(CompilerIrLowering.lowerLeafValues(plan))
-                locals.forEach { add(CompilerInstruction.LoadLocal(it)) }
+                captureLocals.forEach { add(CompilerInstruction.LoadLocal(it)) }
                 add(CompilerInstruction.LoadLastResult)
                 val identity = plan.resolved.invocation.dhatu.upadesha
-                add(CompilerInstruction.RecordActionFrame(identity, participants.map { it.first }))
+                add(CompilerInstruction.RecordActionFrame(identity, captured.map { it.first }))
+            }.also {
+                plan.resolved.operation.resultBindingKaraka?.let { role ->
+                    plan.resolved.context.bindings[role]?.bindingName()
+                }?.let { name ->
+                    procedureEnvironment = procedureEnvironment.mergedWith(dev.panini.execution.ValueEnvironment(
+                        constraints = mapOf(name to dev.panini.execution.SemanticValueConstraint())))
+                }
             }
         }
 
@@ -861,13 +1083,15 @@ internal object CompilerFrontend {
         private fun lowerConditionalIr(node: Conditional): List<CompilerInstruction>? {
             val truthTest = (node.condition as? Invocation)?.let(NaturalSemanticNormalizer::normalize)
                 as? NaturalSemanticNormalizer.Operation.TruthTest
-            val condition = if (truthTest != null) {
+            val condition = if (node.conjuncts.isNotEmpty()) {
+                lowerConjoinedCondition(listOf(node.condition as Invocation) + node.conjuncts)
+            } else if (truthTest != null) {
                 listOf(
                     CompilerInstruction.Load(truthTest.stateName),
                     CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Satya(!truthTest.negated)),
                     CompilerInstruction.Compare(ComparisonOperator.EQUAL),
                 )
-            } else (node.condition as? Invocation)?.let(::lowerResolvedCondition)
+            } else (node.condition as? Invocation)?.let(::lowerNegatableCondition)
                 ?: (lower(node.condition) + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize)
             val consequent = lowerPrimitiveBranchIr(node.consequent) ?: throw CompilerUnsupportedException(
                 CompilerUnsupportedKind.CONDITIONAL,
@@ -880,7 +1104,13 @@ internal object CompilerFrontend {
                     render(alternateNode),
                     "Cannot lower the alternate branch to compiler IR (${alternateNode::class.simpleName}).",
                 )
-            } ?: emptyList()
+            } ?: listOf(
+                // With no अन्यथा and a false condition no branch runs, and the result is the condition's own
+                // value, असत्यम्, as in the interpreter. An inlined comparison stores nothing, and a negated
+                // condition stores the affirmative value before inverting it.
+                CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Satya(false)),
+                CompilerInstruction.Store("LastResult"),
+            )
             return CompilerIrLowering.lowerConditional(
                 condition = condition,
                 consequent = consequent,
@@ -889,7 +1119,55 @@ internal object CompilerFrontend {
             )
         }
 
+        /**
+         * च-conjoined clauses, read left to right: a false clause skips the rest, as in the interpreter, so a later
+         * clause may rely on an earlier one (a member before स्थान is read only once स्थान is past the first).
+         */
+        private fun lowerConjoinedCondition(clauses: List<Invocation>): List<CompilerInstruction> {
+            val falseLabel = "conjoined_false_${nextLabel++}"
+            val endLabel = "conjoined_end_${nextLabel++}"
+            val lowered = clauses.map { clause ->
+                lowerNegatableCondition(clause) ?: throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.CONDITIONAL, render(clause), "Cannot lower a च-conjoined condition clause.")
+            }
+            return buildList {
+                lowered.dropLast(1).forEach { addAll(it); add(CompilerInstruction.Branch(falseLabel)) }
+                addAll(lowered.last())
+                add(CompilerInstruction.Jump(endLabel))
+                add(CompilerInstruction.Label(falseLabel))
+                add(CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Satya(false)))
+                add(CompilerInstruction.Booleanize)
+                add(CompilerInstruction.Label(endLabel))
+            }
+        }
+
+        /**
+         * As in PvmLoopExecutor and PvmConditionalExecutor, न scopes over the predicate's truth: lower the affirmative
+         * predicate and invert it. A truth-state test carries its own negation and is left to [lowerResolvedCondition].
+         */
+        private fun lowerNegatableCondition(node: Invocation): List<CompilerInstruction>? {
+            val isNishedha = { pada: dev.panini.vyakaranam.ast.Pada -> pada is AvyayaPada && pada.function == AvyayaFunction.NISHEDHA }
+            val original = node.vakya
+            if (NaturalSemanticNormalizer.normalize(node) is NaturalSemanticNormalizer.Operation.TruthTest ||
+                original.padas.none(isNishedha)) return lowerResolvedCondition(node)
+            val padas = original.padas.filterNot(isNishedha)
+            val affirmative = node.copy(vakya = when (original) {
+                is dev.panini.vyakaranam.ast.AkhyataVakya -> original.copy(padas = padas)
+                is dev.panini.vyakaranam.ast.NamaVakya -> original.copy(padas = padas)
+            })
+            return lowerResolvedCondition(affirmative)?.plus(CompilerInstruction.Not)
+        }
+
         private fun lowerResolvedCondition(node: Invocation): List<CompilerInstruction>? {
+            when (val analysis = dev.panini.execution.CopularAgreement.analyze(node)) {
+                dev.panini.execution.CopularAgreement.Analysis.Valid -> Unit
+                is dev.panini.execution.CopularAgreement.Analysis.Invalid ->
+                    throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.CONDITIONAL, render(node),
+                        "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                        dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                    )
+            }
             val anaphoric = resolveAnaphors(node)
             if (anaphoric != node) return lowerResolvedCondition(anaphoric)
             val projection = dev.panini.execution.AttributeOperandProjection.project(
@@ -912,7 +1190,14 @@ internal object CompilerFrontend {
             }
             rejectUnsupportedKarakaHistory(node)
             val references = dev.panini.execution.binding.NamedActionResultReferenceResolver.resolve(node.vakya.padas)
-            require(references.all { it.orderingAgrees }) { "The ordering qualifier and फल must agree in case and number." }
+            dev.panini.execution.binding.NamedActionResultReferenceResolver.agreementDiagnostic(references)?.let { diagnostic ->
+                throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.CONDITIONAL,
+                    render(node),
+                    "${diagnostic.code}: ${diagnostic.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                )
+            }
             if (references.isNotEmpty()) {
                 val (projected, loads) = projectNamedHistoryOperands(node, references)
                 return loads + (lowerResolvedCondition(projected) ?: return null) + CompilerInstruction.ExitFrame
@@ -924,24 +1209,37 @@ internal object CompilerFrontend {
 
         private fun lowerPrimitiveBranchIr(node: ProgramNode): List<CompilerInstruction>? = when (node) {
             is Invocation -> {
+                lowerPriorAction(node)?.let { return it }
                 if (node.implicitValuePada != null) {
                     lowerNominalResult(requireNotNull(resolveAnaphors(node).implicitValuePada))
                 } else if (node.vakya.padas.none { it is TingantaPada }) {
                     val nominal = resolveAnaphors(node).vakya.padas.singleOrNull() as? SubantaPada ?: return null
                     lowerNominalResult(nominal)
                 } else {
-                    runCatching { lowerInvocation(node, exactSource = null) }.getOrNull()
-                        ?: throw CompilerUnsupportedException(
-                        CompilerUnsupportedKind.INVOCATION,
-                        normalized(render(node)),
-                        "Cannot lower conditional invocation with padas " +
-                            node.vakya.padas.joinToString { it::class.simpleName.orEmpty() },
-                    )
+                    val lowered = runCatching { lowerInvocation(node, exactSource = null) }
+                    lowered.getOrNull() ?: run {
+                        val cause = lowered.exceptionOrNull()
+                        if (cause is CompilerUnsupportedException && cause.diagnostic != null) throw cause
+                        throw CompilerUnsupportedException(
+                            CompilerUnsupportedKind.INVOCATION,
+                            normalized(render(node)),
+                            "Cannot lower conditional invocation with padas " +
+                                node.vakya.padas.joinToString { it::class.simpleName.orEmpty() } +
+                                (cause?.message?.let { " ($it)" } ?: ""),
+                        )
+                    }
                 }
             }
             is Conditional -> lowerConditionalIr(node)
+            is Recurrence -> lowerRecurrenceIr(node)
             is Sequence -> if (node.statements.all { it is Invocation } &&
-                node.connectorKinds.all { it in setOf(SequenceConnector.ANANTARYA, SequenceConnector.PURVAKALA) }) {
+                node.connectorKinds.all { it in setOf(
+                    SequenceConnector.ANANTARYA,
+                    SequenceConnector.PURVAKALA,
+                    SequenceConnector.SAMUCCAYA,
+                    SequenceConnector.VAKYANTARA,
+                    SequenceConnector.TADANIM,
+                ) }) {
                 lowerSequence(node, exactSource = null)
             } else buildList {
                 val exit = "branch_result_${nextLabel++}"
@@ -951,7 +1249,7 @@ internal object CompilerFrontend {
                         render(statement),
                         "Cannot lower a sequence statement in a conditional branch (${statement::class.simpleName}).",
                     ))
-                    add(CompilerInstruction.IsProcedureReturnRequested)
+                    add(CompilerInstruction.IsProcedureExitRequested)
                     add(CompilerInstruction.Branch(exit, whenTrue = true))
                 }
                 add(CompilerInstruction.Label(exit))
@@ -969,7 +1267,50 @@ internal object CompilerFrontend {
             is Repeat -> lowerRepeatIr(node)
             is WhileLoop -> lowerWhileIr(node)
             is dev.panini.vyakaranam.ast.ForEach -> lowerForEach(node)
+            is dev.panini.vyakaranam.ast.CollectionRelativeAction -> lowerCollectionRelativeAction(node)
+            is dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate -> lowerQuantifiedCollectionPredicate(node)
             is Pipeline, is Quotation -> null
+        }
+
+        private fun lowerPriorAction(node: Invocation): List<CompilerInstruction>? = when (
+            val analysis = dev.panini.execution.PriorActionLowering.analyze(node)
+        ) {
+            dev.panini.execution.PriorActionLowering.Analysis.NotPriorAction -> null
+            is dev.panini.execution.PriorActionLowering.Analysis.Resolved ->
+                lowerSequence(analysis.sequence, null)
+            is dev.panini.execution.PriorActionLowering.Analysis.Invalid ->
+                throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.INVOCATION, render(node),
+                    "${analysis.diagnostic.code}: ${analysis.diagnostic.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
+                )
+        }
+
+        private fun lowerRecurrenceIr(node: Recurrence): List<CompilerInstruction> {
+            val invocation = node.body.depthFirst().filterIsInstance<Invocation>().firstOrNull()
+                ?: throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.REPETITION, render(node),
+                    "पुनः requires an executable action.",
+                )
+            val plan = ResolvedLeafPlanner.planAny(invocation)
+                ?: throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.REPETITION, render(node),
+                    "Cannot resolve the action governed by पुनः.",
+                )
+            val head = invocation.vakya.padas.filterIsInstance<TingantaPada>().single()
+            require(head.upasargaIdentities.all { it != null } && head.dhatu.sanadiAffixes.all { it != null }) {
+                "पुनः requires a fully resolved action identity."
+            }
+            val dhatu = plan.resolved.invocation.dhatu
+            val identity = dev.panini.core.ActionIdentity(
+                dhatu.id,
+                head.upasargaIdentities.filterNotNull(),
+                head.dhatu.sanadiAffixes.filterNotNull(),
+            )
+            return listOf(
+                CompilerInstruction.LoadActionResult(dhatu.upadesha, actionIdentity = identity),
+                CompilerInstruction.Pop,
+            ) + lower(node.body)
         }
 
         private fun lowerWhileIr(node: WhileLoop): List<CompilerInstruction>? {
@@ -995,8 +1336,10 @@ internal object CompilerFrontend {
                         ),
                         CompilerInstruction.Compare(ComparisonOperator.EQUAL),
                     )
+                } else if (node.conjuncts.isNotEmpty()) {
+                    lowerConjoinedCondition(listOf(node.condition) + node.conjuncts)
                 } else {
-                    lowerResolvedCondition(node.condition)
+                    lowerNegatableCondition(node.condition)
                         ?: normalizedTruth?.let { truth ->
                             listOf(
                                 CompilerInstruction.Load(truth.stateName),
@@ -1015,7 +1358,7 @@ internal object CompilerFrontend {
                         ?: return null
                 }
             }
-            val body = lower(node.body)
+            val body = withinLoop { lower(node.body) }
             val exhausted = node.exhausted?.let { runCatching { lower(it) }.getOrNull() } ?: emptyList()
             if (node.exhausted != null && exhausted.isEmpty()) return null
             val resultTarget = node.resultTarget?.let { target ->
@@ -1059,16 +1402,59 @@ internal object CompilerFrontend {
                 node.collection.sourceText, listOf(node.collection))))
             val source = (whole.vakya.padas.single() as SubantaPada).pratipadika.referenceKey()
             val member = node.member.pratipadika.referenceKey()
+            val indexName = node.index?.pratipadika?.referenceKey()
+            val previousSelection = node.relativeSelections.singleOrNull {
+                it.direction == dev.panini.vyakaranam.ast.CollectionRelativeDirection.PREVIOUS
+            }
+            val nextSelection = node.relativeSelections.singleOrNull {
+                it.direction == dev.panini.vyakaranam.ast.CollectionRelativeDirection.NEXT
+            }
+            val previousName = previousSelection?.binding?.pratipadika?.referenceKey()
+            val nextName = nextSelection?.binding?.pratipadika?.referenceKey()
+            val reduction = node.reduction
+            val accumulatorName = reduction?.accumulator?.pratipadika?.referenceKey()
+            val previousIsPlural = previousSelection?.cardinality ==
+                dev.panini.vyakaranam.ast.CollectionRelativeCardinality.ITEMS
+            val nextIsPlural = nextSelection?.cardinality ==
+                dev.panini.vyakaranam.ast.CollectionRelativeCardinality.ITEMS
             val previousReferents = referents
-            referents = referents.filterNot { it.identity == member } + dev.panini.execution.AgreementCandidate(
-                member, dev.panini.execution.ReferentAgreement.fromDeclaration(node.member))
-            val body = try { lower(node.body) } finally { referents = previousReferents }
-            fun number(value: Long) = CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Sankhya(value, value.toString()))
+            val loopNames = setOfNotNull(member, indexName, previousName, nextName, accumulatorName)
+            referents = referents.filterNot { it.identity in loopNames } +
+                dev.panini.execution.AgreementCandidate(
+                    member, dev.panini.execution.ReferentAgreement.fromDeclaration(node.member)) +
+                listOfNotNull(node.index?.let {
+                    dev.panini.execution.AgreementCandidate(indexName!!,
+                        dev.panini.execution.ReferentAgreement.fromDeclaration(it))
+                }, previousSelection?.binding?.let {
+                    dev.panini.execution.AgreementCandidate(previousName!!,
+                        dev.panini.execution.ReferentAgreement.fromDeclaration(it))
+                }, nextSelection?.binding?.let {
+                    dev.panini.execution.AgreementCandidate(nextName!!,
+                        dev.panini.execution.ReferentAgreement.fromDeclaration(it))
+                }, reduction?.accumulator?.let {
+                    dev.panini.execution.AgreementCandidate(accumulatorName!!,
+                        dev.panini.execution.ReferentAgreement.fromDeclaration(it))
+                })
+            val body = try { withinLoop { lower(node.body) } } finally { referents = previousReferents }
+            fun number(value: Long) = CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Sankhya(
+                value, dev.panini.execution.renderSankhyaResult(value) ?: value.toString()))
             return buildList {
+                fun loadIterationList() {
+                    add(if (node.sequential) CompilerInstruction.Load(source)
+                        else CompilerInstruction.LoadLocal("${prefix}_list"))
+                }
+                reduction?.let {
+                    add(CompilerInstruction.Load(source))
+                    add(number(1))
+                    add(CompilerInstruction.Collection(CollectionOperator.INDEX))
+                    add(CompilerInstruction.StoreLocal("${prefix}_accumulator"))
+                    add(CompilerInstruction.LoadLocal("${prefix}_accumulator"))
+                    add(CompilerInstruction.Store("LastResult"))
+                }
                 add(CompilerInstruction.Load(source))
                 add(CompilerInstruction.Collection(CollectionOperator.SNAPSHOT))
                 add(CompilerInstruction.StoreLocal("${prefix}_list"))
-                add(number(1))
+                add(number(if (reduction != null || previousName != null && !previousIsPlural) 2 else 1))
                 add(CompilerInstruction.StoreLocal("${prefix}_index"))
                 add(CompilerInstruction.Label("${prefix}_check"))
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
@@ -1076,14 +1462,49 @@ internal object CompilerFrontend {
                 add(CompilerInstruction.Collection(CollectionOperator.LENGTH))
                 add(CompilerInstruction.Compare(ComparisonOperator.LESS_THAN_OR_EQUAL))
                 add(CompilerInstruction.Branch("${prefix}_done"))
+                if (nextName != null && !nextIsPlural) {
+                    add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                    add(CompilerInstruction.LoadLocal("${prefix}_list"))
+                    add(CompilerInstruction.Collection(CollectionOperator.LENGTH))
+                    add(CompilerInstruction.Compare(ComparisonOperator.LESS_THAN))
+                    add(CompilerInstruction.Branch("${prefix}_done"))
+                }
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
                 add(CompilerInstruction.CheckCollectionIteration)
-                add(CompilerInstruction.LoadLocal("${prefix}_list"))
+                loadIterationList()
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
                 add(CompilerInstruction.Collection(CollectionOperator.INDEX))
-                add(CompilerInstruction.EnterFrame(listOf(member), scopedBinding = true))
+                if (indexName != null) add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                if (previousName != null) {
+                    loadIterationList()
+                    if (previousIsPlural) {
+                        add(number(1)); add(CompilerInstruction.LoadLocal("${prefix}_index")); add(number(1))
+                        add(CompilerInstruction.Arithmetic(ArithmeticOperator.SUBTRACT))
+                        add(CompilerInstruction.Collection(CollectionOperator.SLICE))
+                    } else {
+                        add(CompilerInstruction.LoadLocal("${prefix}_index")); add(number(1))
+                        add(CompilerInstruction.Arithmetic(ArithmeticOperator.SUBTRACT))
+                        add(CompilerInstruction.Collection(CollectionOperator.INDEX))
+                    }
+                }
+                if (nextName != null) {
+                    loadIterationList(); add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                    add(number(1)); add(CompilerInstruction.Arithmetic(ArithmeticOperator.ADD))
+                    if (nextIsPlural) {
+                        loadIterationList()
+                        add(CompilerInstruction.Collection(CollectionOperator.LENGTH))
+                        add(CompilerInstruction.Collection(CollectionOperator.SLICE))
+                    } else add(CompilerInstruction.Collection(CollectionOperator.INDEX))
+                }
+                if (accumulatorName != null) add(CompilerInstruction.LoadLocal("${prefix}_accumulator"))
+                add(CompilerInstruction.EnterFrame(
+                    listOfNotNull(member, indexName, previousName, nextName, accumulatorName), scopedBinding = true))
                 addAll(body)
                 add(CompilerInstruction.ExitFrame)
+                if (accumulatorName != null) {
+                    add(CompilerInstruction.LoadLastResult)
+                    add(CompilerInstruction.StoreLocal("${prefix}_accumulator"))
+                }
                 add(CompilerInstruction.IsProcedureReturnRequested)
                 add(CompilerInstruction.Branch("${prefix}_done", whenTrue = true))
                 add(CompilerInstruction.ConsumeBreak)
@@ -1097,9 +1518,128 @@ internal object CompilerFrontend {
             }
         }
 
+        /**
+         * Projects the typed relative operand onto private IR bindings. These names never enter
+         * the parsed/source AST and exist only long enough for the ordinary collection-loop IR.
+         */
+        private fun lowerCollectionRelativeAction(
+            node: dev.panini.vyakaranam.ast.CollectionRelativeAction,
+        ): List<CompilerInstruction> {
+            val suffix = nextLabel++
+            fun privatePada(template: SubantaPada, name: String) = template.copy(
+                sourceText = "$name + अम्",
+                pratipadika = MulaPratipadika(name, name),
+                sup = dev.panini.vyakaranam.ast.SupPratyaya("अम्", "अम्"),
+            ).inheritLocation(template)
+            val current = privatePada(node.member, "__relative_current_$suffix")
+            val relative = privatePada(node.operand.memberType, "__relative_value_$suffix")
+            val action = Invocation(AkhyataVakya(
+                node.action.sourceText,
+                listOf(current, relative, node.action),
+                node.action,
+            ))
+            val body = node.continuation?.let {
+                Sequence(node.sourceText, listOf(action, it), listOf(SequenceConnector.ANANTARYA.surface))
+            } ?: action
+            val outerBody: ProgramNode
+            val selectionBinding: SubantaPada
+            if (node.operand.cardinality == dev.panini.vyakaranam.ast.CollectionRelativeCardinality.ITEMS) {
+                val relatives = privatePada(node.operand.memberType, "__relative_values_$suffix")
+                selectionBinding = relatives
+                outerBody = dev.panini.vyakaranam.ast.ForEach(
+                    sourceText = node.sourceText,
+                    collection = relatives,
+                    member = relative,
+                    body = body,
+                )
+            } else {
+                selectionBinding = relative
+                outerBody = body
+            }
+            return lowerForEach(dev.panini.vyakaranam.ast.ForEach(
+                sourceText = node.sourceText,
+                collection = node.collection,
+                member = current,
+                body = outerBody,
+                quantifier = node.quantifier,
+                relativeSelections = listOf(dev.panini.vyakaranam.ast.CollectionRelativeSelection(
+                    node.operand.direction,
+                    node.operand.cardinality,
+                    selectionBinding,
+                    node.operand.relative,
+                )),
+            ))
+        }
+
+        private fun lowerQuantifiedCollectionPredicate(
+            node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
+        ): List<CompilerInstruction> {
+            val prefix = "quantifier_${nextLabel++}"
+            val whole = resolveAnaphors(Invocation(dev.panini.vyakaranam.ast.NamaVakya(
+                node.collection.sourceText,
+                listOf(node.collection),
+            )))
+            val source = (whole.vakya.padas.single() as SubantaPada).pratipadika.referenceKey()
+            val member = node.member.pratipadika.referenceKey()
+            val previousReferents = referents
+            referents = referents.filterNot { it.identity == member } + dev.panini.execution.AgreementCandidate(
+                member,
+                dev.panini.execution.ReferentAgreement.fromDeclaration(node.member),
+            )
+            val predicate = try {
+                lowerResolvedCondition(node.predicate)
+                    ?: throw CompilerUnsupportedException(
+                        CompilerUnsupportedKind.CONDITIONAL,
+                        render(node.predicate),
+                        "A quantified member predicate must produce a truth value.",
+                    )
+            } finally {
+                referents = previousReferents
+            }
+            val isAny = node.quantifier == dev.panini.vyakaranam.ast.CollectionQuantifier.ANY
+            val exhaustedValue = SanskritValue.Satya(!isAny)
+            val decisiveValue = SanskritValue.Satya(isAny)
+            fun number(value: Long) = CompilerInstruction.Constant(SanskritValue.Sankhya(value, value.toString()))
+            return buildList {
+                add(CompilerInstruction.Load(source))
+                add(CompilerInstruction.Collection(CollectionOperator.QUANTIFIER_SNAPSHOT))
+                add(CompilerInstruction.StoreLocal("${prefix}_collection"))
+                add(number(1))
+                add(CompilerInstruction.StoreLocal("${prefix}_index"))
+                add(CompilerInstruction.Label("${prefix}_check"))
+                add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                add(CompilerInstruction.LoadLocal("${prefix}_collection"))
+                add(CompilerInstruction.Collection(CollectionOperator.LENGTH))
+                add(CompilerInstruction.Compare(ComparisonOperator.LESS_THAN_OR_EQUAL))
+                add(CompilerInstruction.Branch("${prefix}_exhausted"))
+                add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                add(CompilerInstruction.CheckCollectionIteration)
+                add(CompilerInstruction.LoadLocal("${prefix}_collection"))
+                add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                add(CompilerInstruction.Collection(CollectionOperator.INDEX))
+                add(CompilerInstruction.EnterFrame(listOf(member), scopedBinding = true))
+                addAll(predicate)
+                add(CompilerInstruction.ExitFrame)
+                add(CompilerInstruction.Branch("${prefix}_continue", whenTrue = !isAny))
+                add(CompilerInstruction.Constant(decisiveValue))
+                add(CompilerInstruction.Store("LastResult"))
+                add(CompilerInstruction.Jump("${prefix}_done"))
+                add(CompilerInstruction.Label("${prefix}_continue"))
+                add(CompilerInstruction.LoadLocal("${prefix}_index"))
+                add(number(1))
+                add(CompilerInstruction.Arithmetic(ArithmeticOperator.ADD))
+                add(CompilerInstruction.StoreLocal("${prefix}_index"))
+                add(CompilerInstruction.Jump("${prefix}_check"))
+                add(CompilerInstruction.Label("${prefix}_exhausted"))
+                add(CompilerInstruction.Constant(exhaustedValue))
+                add(CompilerInstruction.Store("LastResult"))
+                add(CompilerInstruction.Label("${prefix}_done"))
+            }
+        }
+
         private fun lowerRepeatIr(node: Repeat): List<CompilerInstruction>? {
             val body = node.body
-            val bodyInstructions = runCatching { lower(body) }.getOrNull() ?: return null
+            val bodyInstructions = runCatching { withinLoop { lower(body) } }.getOrNull() ?: return null
             return CompilerIrLowering.lowerRepeat(
                 count = node.count,
                 body = bodyInstructions,
@@ -1124,20 +1664,38 @@ internal object CompilerFrontend {
         private fun resolveArguments(
             invocation: dev.panini.execution.PrakriyaInvocation,
         ): List<ResolvedPrakriyaArgument> {
+            fun semanticFailure(code: String, message: String, argumentIndex: Int? = null): Nothing {
+                val diagnostic = dev.panini.execution.PrakriyaCallDiagnostics.atInvocation(
+                    invocation, code, message, argumentIndex)
+                throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.PROCEDURE,
+                    invocation.fullText,
+                    "${diagnostic.code}: ${diagnostic.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                )
+            }
             val signature = invocation.kriya.signature
             val resolution = PrakriyaInvocationArgumentResolver.resolve(invocation,
                 registry.all().mapTo(mutableSetOf()) { it.nameStem })
             val resolvedArguments = when (resolution) {
                 is PrakriyaArgumentResolution.Success -> resolution.arguments
-                is PrakriyaArgumentResolution.Failure -> throw IllegalArgumentException(resolution.message)
+                is PrakriyaArgumentResolution.Failure -> throw CompilerUnsupportedException(
+                    CompilerUnsupportedKind.PROCEDURE,
+                    invocation.fullText,
+                    "${resolution.diagnostic.code}: ${resolution.message}",
+                    dev.panini.execution.ExecutionDiagnostic.from(resolution.diagnostic),
+                )
             }
             val arguments = resolvedArguments.map { it.argument.term }
             val acceptsCollection = signature.parameters.singleOrNull()?.type == PrakriyaValueType.SUCHI
-            require(signature.parameters.size == arguments.size || signature.parameters.isEmpty()) {
-                dev.panini.execution.PrakriyaDiagnostics.arity(
+            if (signature.parameters.size != arguments.size && signature.parameters.isNotEmpty()) {
+                semanticFailure(
+                    "PROCEDURE_ARITY_MISMATCH",
+                    dev.panini.execution.PrakriyaDiagnostics.arity(
                     invocation.kriya.nameStem,
                     signature.parameters.size,
                     arguments.size,
+                    ),
                 )
             }
             if (signature.hasTypedParticipants) {
@@ -1146,8 +1704,11 @@ internal object CompilerFrontend {
                         ?: resolved.argument.pada?.let(PrakriyaValueClassifier::classifyStaticPada)
                         ?: PrakriyaValueType.UNCONSTRAINED
                 }
-                require(dev.panini.execution.TypedParticipantBinding.acceptsTypes(signature.parameters.map { it.type }, actual)) {
-                    "Procedure typed participant mismatch: expected ${signature.parameters.map { it.type }}, received $actual."
+                if (!dev.panini.execution.TypedParticipantBinding.acceptsTypes(signature.parameters.map { it.type }, actual)) {
+                    semanticFailure(
+                        "PROCEDURE_PARTICIPANT_TYPE_MISMATCH",
+                        "Procedure typed participant mismatch: expected ${signature.parameters.map { it.type }}, received $actual.",
+                    )
                 }
             }
             signature.parameters.zip(arguments).takeUnless { acceptsCollection || signature.hasTypedParticipants }.orEmpty()
@@ -1160,16 +1721,23 @@ internal object CompilerFrontend {
                 val actual = suppliedValue?.let(PrakriyaValueClassifier::classifyValue)
                     ?: resolved.argument.pada?.let(PrakriyaValueClassifier::classifyStaticPada)
                         ?.takeUnless { it == PrakriyaValueType.UNCONSTRAINED }
-                require(parameter.type == PrakriyaValueType.UNCONSTRAINED ||
-                    resolvedArguments[index].isPriorResult || actual == null || actual == parameter.type) {
-                    dev.panini.execution.PrakriyaDiagnostics.parameterType(parameter)
+                if (parameter.type != PrakriyaValueType.UNCONSTRAINED &&
+                    !resolvedArguments[index].isPriorResult && actual != null && actual != parameter.type) {
+                    semanticFailure(
+                        "PROCEDURE_ARGUMENT_TYPE_MISMATCH",
+                        dev.panini.execution.PrakriyaDiagnostics.parameterType(parameter),
+                        index,
+                    )
                 }
             }
             invocation.kriya.nishedhaGuards.forEach { guard ->
-                require(NishedhaGuardEvaluator.numericProhibition(guard, signature.parameters,
-                    resolvedArguments.size) != null ||
-                    dev.panini.execution.PrakriyaSignatureCompiler.inferGuardType(guard) != null) {
-                    "Unsupported procedure prohibition: '${guard.text.trim()}'"
+                if (NishedhaGuardEvaluator.numericProhibition(guard, signature.parameters,
+                    resolvedArguments.size) == null &&
+                    dev.panini.execution.PrakriyaSignatureCompiler.inferGuardType(guard) == null) {
+                    semanticFailure(
+                        "UNSUPPORTED_PROCEDURE_PROHIBITION",
+                        "Unsupported procedure prohibition: '${guard.text.trim()}'",
+                    )
                 }
                 val prohibited = NishedhaGuardEvaluator.isProhibitedResolved(
                     guard,
@@ -1188,8 +1756,11 @@ internal object CompilerFrontend {
                             signature.parameters.getOrNull(index)?.type != requiredType
                         } else actual != requiredType
                     }
-                require(!prohibited && !typeViolated) {
-                    "निषेध-प्रतिषेधः: Prohibition triggered by '${guard.text.trim()}'"
+                if (prohibited || typeViolated) {
+                    semanticFailure(
+                        "PROCEDURE_PROHIBITION_TRIGGERED",
+                        "निषेध-प्रतिषेधः: Prohibition triggered by '${guard.text.trim()}'",
+                    )
                 }
             }
             return resolvedArguments

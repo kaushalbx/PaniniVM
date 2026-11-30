@@ -63,6 +63,7 @@ NA          : 'न';
 ITI         : 'इति';
 NAAMA       : 'नाम';
 API         : 'अपि';
+EKAIKA      : 'एकैक';
 EVA         : 'एव';
 TU_AVYAYA   : 'तु';
 HI          : 'हि';
@@ -73,6 +74,7 @@ TATHA       : 'तथा';
 YADA        : 'यदा';
 TADA        : 'तदा';
 YATRA       : 'यत्र';
+CHET        : 'चेत्';
 TATRA       : 'तत्र';
 KADA        : 'कदा';
 KUTRA       : 'कुत्र';
@@ -82,11 +84,14 @@ KUTAH       : 'कुतः';
 KRPAYA      : 'कृपया';
 SAHASAA     : 'सहसा';
 SHANAIH     : 'शनैः';
+KRAMASHAH   : 'क्रमशः';
 PUNAH       : 'पुनः';
 NYUNATAYA   : 'न्यूनतया';
 ADYA        : 'अद्य';
 SHVAH       : 'श्वः';
 HYAH        : 'ह्यः';
+KASHCHIT    : 'कश्चित्';
+EKAIKAH     : 'एकैकः';
 
 // ============================================================================
 // संख्याव्ययानि (Numeral Avyayas & Modifiers)
@@ -225,13 +230,6 @@ SHNA            : 'श्ना';
 U_VIKARANA      : 'उ';
 YAK             : 'यक्';
 SHAH            : 'शः';
-SYA             : 'स्य';
-TAS_VIKARANA    : 'तास्';
-CLI             : 'च्लि';
-SIC             : 'सिच्';
-ANG             : 'अङ्';
-CHANG           : 'चङ्';
-KSA             : 'क्स';
 
 // ============================================================================
 // आगमाः
@@ -396,12 +394,13 @@ IDENTIFIER
 
 fragment IDENTIFIER_START
     : [a-zA-Z]
-    | [\u0900-\u097F]
+    | [\u0904-\u0939\u0950\u0958-\u0961\u0966-\u096F\u0972-\u097F]
     ;
 
 fragment IDENTIFIER_PART
     : [a-zA-Z0-9_]
-    | [\u0900-\u097F]
+    // Everything in the block except danda and double danda, which end a sentence.
+    | [\u0900-\u0963\u0966-\u097F\u200C\u200D]
     | [\u0300-\u036F]
     ;
 

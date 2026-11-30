@@ -1,0 +1,4 @@
+# A kośa: values kept under word keys. The bare noun कोश is an empty kośa; a key stands
+# where a position stands in a list (§7.10), so the same frames place and take values.
+कोशस्य रामे दश स्थापय ततः फलस्य लतायां पञ्च स्थापयित्वा मूल्यकोशे स्थापय ।
+मूल्यकोशाल् लतायां मूल्यं गृहाण ।

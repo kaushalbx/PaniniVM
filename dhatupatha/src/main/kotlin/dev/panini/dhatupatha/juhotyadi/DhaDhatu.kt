@@ -1,6 +1,7 @@
 package dev.panini.dhatupatha.juhotyadi
 
 import dev.panini.actions.linguistic.SandhiAction
+import dev.panini.actions.linguistic.VarnaSamhitaAction
 import dev.panini.actions.numeric.CircumferenceAction
 import dev.panini.core.DhatuGana
 import dev.panini.core.Karaka
@@ -33,6 +34,11 @@ open class DhaDhatu : Dhatu(
         SandhiAction.op {
             requires(Karaka.KARMAN, shape = ExpressionShape.COORDINATION)
             triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.SAM))
+        },
+        VarnaSamhitaAction.op {
+            requires(Karaka.KARMAN, maximum = 1)   // one list of varṇas
+            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.SAM))
+            returns(Samjna.SHABDA)
         },
         CircumferenceAction.op {
             requires(Karaka.KARMAN); returns(Samjna.SANKHYA)

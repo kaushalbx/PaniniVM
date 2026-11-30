@@ -10,11 +10,11 @@ class CompilerCoverageTest {
     @Test
     fun `compiled procedure choices observe sequential range declarations`() {
         val source = """
-            चयन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            चयन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             सङ्ख्या + अम् चिञ् + श्नु + लोट् + सिप् ॥
-            एक + ङसिँ एक + अम् परि + अन्त + अम् इति सीमा + सुँ ।
+            एक + ङसिँ एक + अम् परि + अन्त + अम् इति सीमा + सुँ असँ + लट् + तिप् ।
             चयन + टा डुकृञ् + उ + लोट् + सिप् ततः पूर्व + ङे दा + लोट् + सिप् ।
-            द्वि + ङसिँ द्वि + औट् परि + अन्त + अम् इति सीमा + सुँ ।
+            द्वि + भ्याम् द्वि + औट् परि + अन्त + अम् इति सीमा + सुँ असँ + लट् + तिप् ।
             चयन + टा डुकृञ् + उ + लोट् + सिप् ततः उत्तर + ङे दा + लोट् + सिप् ।
         """.trimIndent()
         val generated = BytecodeCompiler.compileAndLoad(source, "SequentialRangeChoice")
@@ -29,7 +29,7 @@ class CompilerCoverageTest {
         val source = File("examples/control_flow/two_counter_machine.pvm").readText()
         val name = "NativeCounterParity"
         val descriptor = PaniniModuleDescriptor(name, listOf(PaniniModuleSource("counter.pvm", source)))
-        val program = CompilerFrontend.lowerModule(descriptor, name, dev.panini.execution.PvmScript::parseNative)
+        val program = CompilerFrontend.lowerModule(descriptor, name, dev.panini.execution.PvmScript::parse)
         val bytes = GeneratedBytecodeVerifier.verify(CompilerProgramJvmEmitter.emit(program))
         val generated = BytecodeCompiler.PaniniClassLoader(javaClass.classLoader).loadFromBytes(name, bytes)
         @Suppress("UNCHECKED_CAST")
@@ -92,7 +92,7 @@ class CompilerCoverageTest {
                     )
                 CompilerFrontend.lowerModule(descriptor, "Coverage_$index")
                 val native = CompilerFrontend.lowerModule(descriptor, "NativeCoverage_$index",
-                    dev.panini.execution.PvmScript::parseNative)
+                    dev.panini.execution.PvmScript::parse)
                 GeneratedBytecodeVerifier.verify(CompilerProgramJvmEmitter.emit(native))
             }.exceptionOrNull()?.let { entry to it }
         }
@@ -100,6 +100,31 @@ class CompilerCoverageTest {
         assertTrue(failures.isEmpty(), failures.joinToString("\n") { (file, error) ->
             "${file.path}: ${error.message}"
         })
+    }
+
+    @Test
+    fun `two sum position search executes with compiled duplicate parity`() {
+        val ordinary = File("examples/algorithms/two_sum.pvm").readText()
+        val duplicate = ordinary
+            .replace(
+                "एक + सुँ द्वि + औ त्रि + जस् चतुर् + जस् इति",
+                "त्रि + जस् त्रि + जस् चतुर् + जस् पञ्चन् + जस् इति",
+            )
+            .replace(
+                "पञ्चन् + भिस् सम",
+                "षष् + भिस् सम",
+            )
+        for ((index, source) in listOf(ordinary, duplicate).withIndex()) {
+            val withUnreachableTail = source +
+                "\nनवन् + शस् पश्चात् + ङि स्था + णिच् + लोट् + सिप् ।"
+            val generated = BytecodeCompiler.compileAndLoad(withUnreachableTail, "CompiledTwoSumPosition$index")
+            @Suppress("UNCHECKED_CAST")
+            val values = generated.getMethod("execute").invoke(null) as Map<String, SanskritValue>
+            assertEquals(if (index == 0) "एक चतुर्" else "त्रि त्रि",
+                values.getValue("LastResult").toDisplayText())
+            assertTrue("लक्ष्य" !in values && "प्राप्त" !in values)
+            assertTrue("पश्चात्" !in values)
+        }
     }
 
     @Test
@@ -112,7 +137,7 @@ class CompilerCoverageTest {
             "examples/arithmetic/scaling.pvm",
             "examples/arithmetic/sqrt_demo.pvm",
             "examples/algorithms/pythagorean_triplet.pvm",
-            "examples/control_flow/conditional.pvm",
+            "examples/arithmetic/subtraction.pvm",
             "projects/taddhita_inheritance/purvapara_pipeline.pvm",
         )
 

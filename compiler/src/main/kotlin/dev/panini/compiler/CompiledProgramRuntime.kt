@@ -1,5 +1,7 @@
 package dev.panini.compiler
 
+import dev.panini.execution.historyParticipantValues
+
 import dev.panini.execution.ExecutionExpression
 import dev.panini.execution.ExecutionError
 import dev.panini.execution.bindingName
@@ -8,7 +10,7 @@ import dev.panini.core.Karaka
 import java.util.LinkedHashMap
 
 internal val participantGroupOperations = setOf("सङ्ख्यायोजनम्", "सङ्ख्यावियोगः", "सङ्ख्यागुणनम्",
-    "सङ्ख्याहरणम्", "सङ्ख्याशेषः", "सङ्ख्यागणनम्", "सूच्याकारः")
+    "सङ्ख्याहरणम्", "सङ्ख्याशेषः", "सङ्ख्यागणनम्", "सूच्याकारः", "सूचीसंयोगः")
 
 /** Mutable execution context shared by all methods in one generated program invocation. */
 class CompiledProgramRuntime private constructor(
@@ -89,8 +91,32 @@ class CompiledProgramRuntime private constructor(
         if (limit != null && iteration > limit) throw CompiledExecutionLimitExceededException(limit)
     }
 
-    fun enterFrame(names: Array<String>, argumentValues: Array<SanskritValue>) =
+    fun enterFrame(names: Array<String>, argumentValues: Array<SanskritValue>) {
         enterFrame(names, argumentValues, positionalAliases = true)
+        // A procedure without parameters is a named part of its caller: what it sets stays with the caller.
+        if (names.isNotEmpty()) beginCall()
+    }
+
+    /**
+     * A call owns the values it assigns (as in the interpreter): its caller's values are restored when it
+     * returns, except program state, the values the program had before its outermost call. Action history
+     * is discourse, not a value: what the call did stays known to its caller.
+     */
+    private fun beginCall() {
+        val frame = parameterFrames.removeLast()
+        val programNames = parameterFrames.lastOrNull { it.callerState != null }?.callerState?.programNames
+            ?: values.keys.toSet()
+        parameterFrames.addLast(frame.copy(callerState = CallerState(LinkedHashMap(values), programNames)))
+    }
+
+    private fun endCall(state: CallerState) {
+        val program = values.filterKeys { it in state.programNames && it != "LastResult" }
+        val result = values["LastResult"]
+        values.clear()
+        values.putAll(state.values)
+        values.putAll(program)
+        if (result != null) values["LastResult"] = result
+    }
 
     fun enterTypedFrame(names: Array<String>, argumentValues: Array<SanskritValue>, types: Array<String>) {
         val ordered = try {
@@ -148,6 +174,7 @@ class CompiledProgramRuntime private constructor(
     fun exitFrame() {
         check(parameterFrames.isNotEmpty()) { "No compiled saṃjñā parameter frame is active." }
         val frame = parameterFrames.removeLast()
+        frame.callerState?.let(::endCall)
         frame.savedBindings?.forEach { (name, value) ->
             if (value == null) values.remove(name) else values[name] = value
         }
@@ -159,11 +186,66 @@ class CompiledProgramRuntime private constructor(
         parameterFrames.addLast(frame.copy(savedBindings = names.associateWith { values[it] }))
     }
 
+    private class ProcedureCallbackTarget(val owner: Class<*>, val methodName: String,
+        val parameterNames: Array<String>)
+    private val procedureCallbacks = LinkedHashMap<String, ProcedureCallbackTarget>()
+
+    /** लघु + टा प्रति + वि + भजँ: procedure [name] becomes an operation collection actions may call back. */
+    fun registerProcedureCallback(name: String, owner: Class<*>, methodName: String, parameterNames: Array<String>) {
+        procedureCallbacks[name] = ProcedureCallbackTarget(owner, methodName, parameterNames)
+    }
+
+    /** The Dhātupāṭha's operations, then the program's procedures under their own names. */
+    private val callbackCatalog: dev.panini.execution.OperationCatalog by lazy {
+        val dhatus = dev.panini.execution.OperationCatalog.default
+        dev.panini.execution.OperationCatalog(
+            operationsForUpadesha = { name ->
+                dhatus.resolveAll(name).ifEmpty {
+                    listOfNotNull(procedureCallbacks[name]?.let { target ->
+                        dev.panini.execution.DhatuOperation(
+                            signature = dev.panini.execution.OperationSignature(listOf(
+                                dev.panini.execution.KarakaRequirement(Karaka.KARMAN,
+                                    maximumMembers = target.parameterNames.size.coerceAtLeast(1)))),
+                            action = CompiledProcedureCallback(name, target),
+                        )
+                    })
+                }
+            },
+            dhatus = { dhatus.entries.map { it.dhatu }.distinct() },
+        )
+    }
+
+    /** Calls a compiled procedure as an ordinary call: the visited member, or a fold's accumulator and member. */
+    private inner class CompiledProcedureCallback(name: String, private val target: ProcedureCallbackTarget) :
+        dev.panini.execution.DhatuAction(name, "प्रक्रिया $name") {
+        override fun execute(context: dev.panini.execution.ExecutionContext,
+            operation: dev.panini.execution.DhatuOperation): dev.panini.execution.ExecutionResult {
+            val members = context.bindings[Karaka.KARMAN]?.let(context::resolveValues).orEmpty()
+            val arity = target.parameterNames.size.coerceAtLeast(1)
+            if (members.size != arity || target.parameterNames.isEmpty()) return dev.panini.execution.ExecutionResult.Failure(
+                ExecutionError.INVALID_VALUE,
+                "प्रक्रिया $name declares $arity parameter(s) but the action passes ${members.size}.")
+            enterFrame(target.parameterNames, members.toTypedArray())
+            return try {
+                target.owner.getMethod(target.methodName, CompiledProgramRuntime::class.java).invoke(null, this@CompiledProgramRuntime)
+                val result = loadValue("LastResult")
+                dev.panini.execution.ExecutionResult.Success(result.toDisplayText(), name, typedValue = result)
+            } catch (failure: java.lang.reflect.InvocationTargetException) {
+                val cause = failure.targetException as? CompiledPaniniExecutionException ?: throw failure.targetException
+                dev.panini.execution.ExecutionResult.Failure(cause.error, cause.message, diagnostic = cause.diagnostic)
+            } finally {
+                exitFrame()
+            }
+        }
+    }
+
     fun executeDirectValue(
         dhatuUpadesha: String,
         operationName: String,
         requiredSanadi: String,
         bindings: Map<Karaka, ExecutionExpression>,
+        nominalBindings: Map<dev.panini.execution.NominalOperandRole, ExecutionExpression>,
+        copularPredicate: dev.panini.execution.CopularPredicate?,
     ): SanskritValue {
         val runtimeBindings = bindings.mapValues { (_, expression) ->
             expression.resolveCompiledReferences()
@@ -174,6 +256,10 @@ class CompiledProgramRuntime private constructor(
             requiredSanadi,
             runtimeBindings,
             values,
+            nominalBindings.mapValues { (_, expression) -> expression.resolveCompiledReferences() },
+            copularPredicate,
+            operationCatalog = if (procedureCallbacks.isEmpty()) dev.panini.execution.OperationCatalog.default
+                else callbackCatalog,
         )
         return value
     }
@@ -184,10 +270,12 @@ class CompiledProgramRuntime private constructor(
         is ExecutionExpression.Coordination -> copy(
             members = members.map { it.resolveCompiledReferences() },
         )
+        // A name with no stored value is the word itself, as the interpreter's binder reads it.
         is ExecutionExpression.Reference -> runtimeValue(name)?.let { resolved ->
             ExecutionExpression.Pada(name, resolved.samjnas, resolved)
-        } ?: this
+        } ?: if (name.startsWith("__") || name == "LastResult") this else ExecutionExpression.Pada(name, emptySet(), null)
         is ExecutionExpression.TypedOperand -> referenceName?.let(::runtimeValue)?.let { copy(value = it) } ?: this
+        is ExecutionExpression.Superlative -> copy(group = group.resolveCompiledReferences())
     }
 
     private fun runtimeValue(name: String): SanskritValue? =
@@ -196,7 +284,8 @@ class CompiledProgramRuntime private constructor(
 
     fun executeParticipantGroup(group: SanskritValue, dhatuUpadesha: String, upasargas: String,
         sanadi: String, avyayas: String, lakara: String, selectedOperation: String,
-        otherBindings: Map<Karaka, ExecutionExpression> = emptyMap()): SanskritValue {
+        otherBindings: Map<Karaka, ExecutionExpression> = emptyMap(),
+        historyParticipants: List<dev.panini.execution.HistoryParticipant> = emptyList()): SanskritValue {
         require(otherBindings.keys.none { it == Karaka.KARMAN || it == Karaka.ANIRDHARITA }) {
             "Participant-group auxiliary bindings must not replace its object group."
         }
@@ -212,18 +301,20 @@ class CompiledProgramRuntime private constructor(
             otherBindings.mapValues { it.value.resolveCompiledReferences() } + (Karaka.KARMAN to expression),
             selectedOperation.takeIf { it.isNotEmpty() },
             grammaticalFeatures = dev.panini.execution.GrammaticalFeatures(tokens(upasargas), tokens(sanadi),
-                tokens(avyayas), lakara.takeIf { it.isNotEmpty() }?.let(dev.panini.core.Lakara::valueOf)))
+                tokens(avyayas), lakara.takeIf { it.isNotEmpty() }?.let(dev.panini.core.Lakara::valueOf)),
+            historyParticipants = historyParticipants.map { it.copy(expression = it.expression.resolveCompiledReferences()) })
         val resolved = when (val resolution = dev.panini.execution.OperationResolver.resolve(invocation, emptyMap())) {
             is dev.panini.execution.OperationResolution.Resolved -> resolution.value
-            is dev.panini.execution.OperationResolution.Invalid -> throw CompiledPaniniExecutionException(resolution.error, resolution.message)
+            is dev.panini.execution.OperationResolution.Invalid -> throw CompiledPaniniExecutionException(resolution.error,
+                resolution.message, diagnostic = dev.panini.execution.ExecutionDiagnostic(resolution.code, resolution.message))
             is dev.panini.execution.OperationResolution.MissingInput -> throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, resolution.message)
             is dev.panini.execution.OperationResolution.Ambiguous -> throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
                 "Ambiguous participant-group operation: ${resolution.operations}")
         }
         if (resolved.operation.name !in participantGroupOperations) throw CompiledPaniniExecutionException(
             ExecutionError.INVALID_VALUE, "Unsupported dynamic participant-group operation: ${resolved.operation.name}")
-        val capturedParticipants = resolved.context.bindings.filterKeys { it != Karaka.ANIRDHARITA }
-            .mapValues { (_, expression) -> resolved.context.resolveValues(expression).map(::historySnapshot) }
+        val capturedParticipants = resolved.context.historyParticipantValues()
+            .mapValues { (_, values) -> values.map(::historySnapshot) }
         val result = resolved.operation.action.execute(resolved.context, resolved.operation)
         if (result !is dev.panini.execution.ExecutionResult.Success) {
             throw CompiledPaniniExecutionException.from(result, resolved.operation.name)
@@ -346,7 +437,7 @@ class CompiledProgramRuntime private constructor(
     fun loadOrdinalActionParticipantGroup(dhatuUpadesha: String, ordinal: Long, karaka: dev.panini.core.Karaka): SanskritValue =
         SanskritValue.Gana(loadOrdinalActionParticipants(dhatuUpadesha, ordinal, karaka))
 
-    private fun historySnapshot(value: SanskritValue): SanskritValue {
+    fun historySnapshot(value: SanskritValue): SanskritValue {
         val active = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<SanskritValue, Boolean>())
         fun copy(current: SanskritValue): SanskritValue {
             if (!active.add(current)) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
@@ -364,9 +455,13 @@ class CompiledProgramRuntime private constructor(
         return copy(value)
     }
 
+    // The bare noun कोश is an empty kośa wherever the lowering loads it as a name.
     fun loadValue(name: String): SanskritValue = runtimeValue(name)
+        ?: dev.panini.execution.Kosha.EMPTY.takeIf { name == dev.panini.execution.Kosha.NAME }
         ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
             "No compiled value is bound to '$name'.")
+
+    fun loadValueOrWord(name: String): SanskritValue = runtimeValue(name) ?: SanskritValue.Shabda(name)
 
     fun storeValue(name: String, value: SanskritValue) {
         if (name != "LastResult") {
@@ -388,6 +483,13 @@ class CompiledProgramRuntime private constructor(
         val savedBindings: Map<String, SanskritValue?>? = null,
         val aliases: Map<String, Set<String>>,
         var returnRequested: Boolean = false,
+        /** For a procedure call: what its caller could see, restored when the call returns. */
+        val callerState: CallerState? = null,
+    )
+
+    private class CallerState(
+        val values: Map<String, SanskritValue>,
+        val programNames: Set<String>,
     )
 }
 

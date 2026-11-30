@@ -1,0 +1,5 @@
+# Group a list by the typed result of a unary key operation.
+एकं द्वे त्रीणि चत्वारि द्वे इति सूची अस्ति ।
+
+# वि + भजँ partitions the accusative list; instrumental यु supplies the evenness key.
+सूचीं युना विभज ।

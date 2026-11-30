@@ -21,6 +21,15 @@ object ListContainsAction : DhatuAction("सूच्यस्तित्वम
 
         val list = context.resolveValues(listExpr)
         val collection = list.singleOrNull()
+        // राम् कोशे अस्ति: a kośa holds its keys, so membership asks whether the key is present.
+        if (collection is SanskritValue.Rupa) {
+            val query = context.bindings[Karaka.KARTR]?.let(context::resolveValues)?.singleOrNull()
+                ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Membership requires one subject value.")
+            val present = dev.panini.execution.Kosha.hasKey(collection, query)
+            return ExecutionResult.Success(if (present) "सत्यम्" else "असत्यम्", operation.name,
+                listOf("Selected operation ${operation.name}.", "Checked whether ${query.toDisplayText()} is a key of the kośa."),
+                SanskritValue.Satya(present))
+        }
         if (Karaka.ADHIKARANA in context.bindings && collection !is SanskritValue.Suchi && collection !is SanskritValue.Gana) {
             return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "The locative membership source must be one collection.")
         }

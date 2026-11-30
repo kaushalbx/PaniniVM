@@ -1,5 +1,6 @@
 package dev.panini.execution.binding
 
+import dev.panini.execution.languageDiagnostic
 import dev.panini.core.Karaka
 import dev.panini.core.Lakara
 import dev.panini.core.SupAffix
@@ -33,6 +34,7 @@ import dev.panini.analysis.UktiAnalysis
 import dev.panini.analysis.UktiAnalyzer
 import dev.panini.analysis.VakyaAnalyzer
 import dev.panini.vyakaranam.ast.AkhyataVakya
+import dev.panini.vyakaranam.ast.AvyayaFunction
 import dev.panini.vyakaranam.ast.AvyayaPada
 import dev.panini.vyakaranam.ast.Pada
 import dev.panini.vyakaranam.ast.Conditional
@@ -44,6 +46,7 @@ import dev.panini.vyakaranam.ast.ProgramNodeVisitor
 import dev.panini.vyakaranam.ast.Prakriya
 import dev.panini.vyakaranam.ast.Quotation
 import dev.panini.vyakaranam.ast.Repeat
+import dev.panini.vyakaranam.ast.Recurrence
 import dev.panini.vyakaranam.ast.SankhyaAbhyasaPada
 import dev.panini.vyakaranam.ast.Sequence
 import dev.panini.vyakaranam.ast.SequenceConnector
@@ -56,6 +59,7 @@ import dev.panini.vyakaranam.ast.WhileLoop
 import dev.panini.vyakaranam.ast.expandedInvocations
 import dev.panini.vyakaranam.ast.depthFirst
 import dev.panini.vyakaranam.ast.accept
+import dev.panini.vyakaranam.ast.relationSpan
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
 import dev.panini.vyakaranam.lexicon.VyakaranamLexicon
 import dev.panini.vyakaranam.parser.PaniniParseException
@@ -74,10 +78,70 @@ import java.util.IdentityHashMap
  * - [KarakaExtractor]    — kāraka binding extraction
  */
 object VyakaranamExecutionAdapter {
+    data class FrequencyDiagnostic(
+        override val code: String,
+        override val message: String,
+        override val span: dev.panini.vyakaranam.ast.DocumentSourceSpan?,
+        override val offendingText: String,
+    ) : dev.panini.vyakaranam.ast.SemanticDiagnostic<String>
+
+    sealed interface FrequencyAnalysis {
+        data class Resolved(val ukti: Ukti) : FrequencyAnalysis
+        data class Invalid(val diagnostic: FrequencyDiagnostic) : FrequencyAnalysis
+    }
+
+    private class InvalidFrequency(
+        val code: String,
+        val invocation: Invocation,
+        message: String,
+    ) : IllegalArgumentException(message)
+
     private val parser = PaniniParser()
     // UktiAnalysis frames retain their source AST, so weak keys alone cannot make
     // this cache collectible. Bound it explicitly while retaining AST identity.
     private val analysisCache = WeakIdentityMap<Ukti, UktiAnalysis>(maxEntries = 256)
+
+    /** Grammar-only consumers receive partial frames with blocking diagnostics for unresolved heads. */
+    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = analyze(ukti)
+
+    /** The roles of the words outside a running sentence's frame, declaration words read from their own frames. */
+    fun nonKriyaWords(document: dev.panini.vyakaranam.ast.ProgramDocument): List<dev.panini.analysis.NonKriyaWord> =
+        dev.panini.analysis.NonKriyaWords.of(document) { statement -> runCatching { analyzeAsWritten(parser.parse(statement)) }.getOrNull() }
+
+    fun analyzeAsWritten(ukti: Ukti): UktiAnalysis? {
+        val analysis = analyzeUncached(ukti, asWritten = true)
+        val headers = loopHeaders(ukti.body).mapIndexedNotNull { position, header ->
+            analyzeUncached(Ukti(header.sourceText, body = Invocation(header)), asWritten = true, loopHeader = true).frames.singleOrNull()
+                ?.let { it.copy(id = dev.panini.analysis.KriyaId("loop-header-$position")) }
+        }
+        return analysis.copy(frames = headers + analysis.frames)
+    }
+
+    private val takingHead by lazy {
+        (parser.parse("ग्रह् + लोट् + सिप् ।").body as Invocation).vakya.let { (it as AkhyataVakya).tinganta }
+    }
+
+    /** दत्तसूच्याः प्रत्येकं सदस्यं गृहीत्वा: the words a loop header consumes, as the sentence of its own action. */
+    private fun loopHeaders(node: ProgramNode?): List<AkhyataVakya> = when (node) {
+        is dev.panini.vyakaranam.ast.ForEach -> {
+            val selections = node.relativeSelections.flatMap { listOf(it.relation, it.binding) }
+            val padas = listOfNotNull(node.collection, node.reduction?.initial, node.reduction?.accumulator, node.quantifier, node.member,
+                node.indexRelation, node.index) + selections
+            listOf(AkhyataVakya(node.sourceText, padas + takingHead, takingHead)) + loopHeaders(node.body)
+        }
+        is dev.panini.vyakaranam.ast.Sequence -> node.statements.flatMap(::loopHeaders)
+        is dev.panini.vyakaranam.ast.Conditional -> loopHeaders(node.consequent) + loopHeaders(node.alternate)
+        is dev.panini.vyakaranam.ast.WhileLoop -> loopHeaders(node.body) + loopHeaders(node.exhausted)
+        is dev.panini.vyakaranam.ast.Repeat -> loopHeaders(node.body)
+        else -> emptyList()
+    }
+
+    /** Grammar of a written call to a known procedure; null when the utterance is not such a call. */
+    fun analyzeProcedureCall(ukti: Ukti, procedureStems: Set<String>): UktiAnalysis? {
+        val call = runCatching { dev.panini.execution.PrakriyaInvocationMatcher.match(ukti, procedureStems) }.getOrNull()
+            ?: return null
+        return analyzeUncached(ukti, procedureCall = call)
+    }
 
     internal fun analyzeForMemory(text: String): UktiAnalysis? {
         val ukti = try {
@@ -102,55 +166,150 @@ object VyakaranamExecutionAdapter {
         analyzeUncached(ukti)
     }
 
-    /** Performs grammar-only analysis; callers reuse it across dynamic executions of the same AST. */
-    private fun analyzeUncached(ukti: Ukti): UktiAnalysis = UktiAnalyzer { vakya, frameId ->
+    /** Structural object evidence is analyzed separately from the cached grammar-only result. */
+    private fun analyzeUncached(ukti: Ukti, suppliedObjectVakyas: Set<Vakya> = emptySet(),
+        procedureCall: dev.panini.execution.PrakriyaInvocationShape? = null, asWritten: Boolean = false, loopHeader: Boolean = false): UktiAnalysis = UktiAnalyzer { executed, frameId ->
+        // तर्हि सत्यम् अस्ति: a value branch keeps its written verb, so it is analysed as the verbal sentence it is.
+        val stated = (executed as? dev.panini.vyakaranam.ast.NamaVakya)?.let { nama ->
+            nama.padas.filterIsInstance<dev.panini.vyakaranam.ast.TingantaPada>().singleOrNull()?.let { AkhyataVakya(nama.sourceText, nama.padas, it) }
+        } ?: executed
+        val vakya = stated
         val akhyata = vakya as? AkhyataVakya
         if (akhyata == null) {
             VakyaAnalyzer(
                 PadaAnalyzer(
                     object : VyakaranamLexicon {
-                        override fun findPratipadika(text: String): PratipadikaEntry? = null
+                        override fun findPratipadika(text: String): PratipadikaEntry? =
+                            dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(text)
                         override fun findDhatu(text: String): Dhatu? = null
                     },
                     sankhyaValueResolver = SankhyaPadaValueResolver(dev.panini.execution.NominalValueAnalysis::fallbackValue),
                 ),
             ).analyze(vakya, frameId)
         } else {
-            val dhatu = requireNotNull(DhatuCache.resolve(akhyata.tinganta))
-            VakyaAnalyzer(
+            val dhatu = DhatuCache.resolve(akhyata.tinganta)
+            val analyzer = VakyaAnalyzer(
                 PadaAnalyzer(
                     object : VyakaranamLexicon {
-                        override fun findPratipadika(text: String): PratipadikaEntry? = null
-                        override fun findDhatu(text: String): Dhatu = dhatu
+                        override fun findPratipadika(text: String): PratipadikaEntry? =
+                            dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(text)
+                        override fun findDhatu(text: String): Dhatu? = dhatu
                     },
-                    validatePadaCompatibility = false,
+                    validatePadaCompatibility = true,
+                    allowUnresolvedDhatu = true,
                     sankhyaValueResolver = SankhyaPadaValueResolver(dev.panini.execution.NominalValueAnalysis::fallbackValue),
                 ),
-            ).analyze(vakya, frameId)
+            )
+            val initialFrame = analyzer.analyze(vakya, frameId)
+            val voiceRelations = VoiceRoleConstruction.infer(akhyata, dhatu, initialFrame,
+                priorAction = "क्त्वा" in ukti.sourceText || "ल्यप्" in ukti.sourceText, declared = akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }) +
+                // Each thing taken by a loop header is an object of that taking.
+                (if (loopHeader) initialFrame.nominalRelations?.nominalPadas.orEmpty().withIndex().filter { (_, nominal) ->
+                    nominal.supCandidates.isNotEmpty() && nominal.supCandidates.all { it.vibhakti == Vibhakti.DVITIYA }
+                }.associate { it.index to setOf(dev.panini.analysis.SemanticRelation.DESIRED_OBJECT) } else emptyMap())
+            val objectContext = dev.panini.analysis.VakyaSemanticContext(
+                // Non-binding readings wait, so that the instruction's own slots may claim those words first.
+                participantRelations = voiceRelations.filterKeys { it !in VoiceRoleConstruction.nonBinding(initialFrame, voiceRelations) } +
+                    ProgramObjectConstruction.infer(akhyata, dhatu, initialFrame) +
+                    ProgramAgentConstruction.infer(akhyata, dhatu, initialFrame, akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }))
+            val objectFrame = if (objectContext.participantRelations.isEmpty()) initialFrame else
+                analyzer.analyze(vakya, frameId, objectContext)
+            val construction = dev.panini.analysis.VakyaSemanticContext(
+                // What the instruction declares comes last and so wins over these general readings.
+                participantRelations = voiceRelations + CaseFormConstruction.infer(initialFrame) + CaseFormConstruction.upapadaDependents(akhyata, initialFrame) +
+                    objectContext.participantRelations.filterKeys { it !in voiceRelations } +
+                    ProgramObjectConstruction.infer(akhyata, dhatu, initialFrame) + ProgramAgentConstruction.infer(akhyata, dhatu, initialFrame, akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }) +
+                    ProgramMeansConstruction.infer(akhyata, dhatu, objectFrame) +
+                    ProgramLocusConstruction.infer(akhyata, dhatu, objectFrame) +
+                    procedureCall?.let { ProgramProcedureCallConstruction.infer(it, objectFrame) }.orEmpty() +
+                    ProgramGenitiveConstruction.infer(akhyata, objectFrame) +
+                    ProgramPurposeConstruction.infer(dhatu, objectFrame) +
+                    CaseFormConstruction.infinitiveObjects(akhyata, initialFrame).keys.associateWith { setOf(dev.panini.analysis.SemanticRelation.DESIRED_OBJECT) },
+                purposeGovernors = CaseFormConstruction.infinitiveObjects(akhyata, initialFrame),
+                krtGovernors = VoiceRoleConstruction.krtGovernors(initialFrame),
+                avyayaGovernors = CaseFormConstruction.avyayaGovernors(akhyata, initialFrame),
+                nonBindingReadings = VoiceRoleConstruction.nonBinding(initialFrame, voiceRelations + CaseFormConstruction.infer(initialFrame)) -
+                    (ProgramObjectConstruction.infer(akhyata, dhatu, initialFrame).keys + ProgramMeansConstruction.infer(akhyata, dhatu, objectFrame).keys + ProgramLocusConstruction.infer(akhyata, dhatu, objectFrame).keys),
+                // A slot the instruction declares is not a default; the rest stay marked.
+                defaultReadings = (VoiceRoleConstruction.defaults(initialFrame, voiceRelations + CaseFormConstruction.infer(initialFrame) +
+                    CaseFormConstruction.upapadaDependents(akhyata, initialFrame)) +
+                    VoiceRoleConstruction.krtGovernors(initialFrame).keys + CaseFormConstruction.infinitiveObjects(akhyata, initialFrame).keys) -
+                    (ProgramObjectConstruction.infer(akhyata, dhatu, initialFrame).keys + ProgramAgentConstruction.infer(akhyata, dhatu, initialFrame, akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }).keys +
+                        ProgramMeansConstruction.infer(akhyata, dhatu, objectFrame).keys + ProgramLocusConstruction.infer(akhyata, dhatu, objectFrame).keys))
+            val frame = if (construction == objectContext) objectFrame else
+                analyzer.analyze(vakya, frameId, construction)
+            if (vakya !in suppliedObjectVakyas || dhatu == null ||
+                dhatu.operations.none { it.resultBindingKaraka == Karaka.SAMPRADANA }) frame else {
+                // A structurally supplied कर्मन् (e.g. a pipeline result) is
+                // evidence of an omitted object. No runtime value or operation
+                // compatibility is consulted to manufacture recipient meaning.
+                val recipients = frame.nominalRelations?.nominalPadas.orEmpty().mapIndexedNotNull { index, nominal ->
+                    val relation = frame.relations.firstOrNull { it.participant.pada === nominal.pada }
+                    index.takeIf { relation?.resolution is dev.panini.analysis.FrameKarakaResolution.Unassigned &&
+                        relation.unresolvedObjectMediators.isEmpty() && nominal.supCandidates.isNotEmpty() &&
+                        nominal.supCandidates.all { it.vibhakti == Vibhakti.CHATURTHI } }
+                }.associateWith<Int, Int?> { null }
+                if (recipients.isEmpty()) frame else analyzer.analyze(vakya, frameId,
+                    construction.copy(intendedObjects = recipients))
+            }
         }
     }.analyze(ukti)
 
     /** Preserves explicit Sanskrit frequency morphology in the shared program AST. */
-    internal fun normalizeFrequencyAst(ukti: Ukti): Ukti {
+    internal fun analyzeFrequencyAst(ukti: Ukti): FrequencyAnalysis = try {
+        FrequencyAnalysis.Resolved(normalizeFrequencyAstInternal(ukti))
+    } catch (error: InvalidFrequency) {
+        FrequencyAnalysis.Invalid(FrequencyDiagnostic(
+            error.code,
+            error.message.orEmpty(),
+            error.invocation.relationSpan(),
+            error.invocation.sourceText,
+        ))
+    }
+
+    internal fun normalizeFrequencyAst(ukti: Ukti): Ukti = when (val analysis = analyzeFrequencyAst(ukti)) {
+        is FrequencyAnalysis.Resolved -> analysis.ukti
+        is FrequencyAnalysis.Invalid -> throw dev.panini.execution.PvmSemanticException(
+            dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic))
+    }
+
+    private fun normalizeFrequencyAstInternal(ukti: Ukti): Ukti {
         val body = object : ProgramNodeTransformer() {
             override fun visitSequence(node: Sequence): ProgramNode {
                 // A leading frequency qualifies this connected event chain, not an
                 // enclosing conditional or distributive clause.
                 val first = node.statements.firstOrNull() as? Invocation ?: return super.visitSequence(node)
-                val repeated = visitInvocation(first) as? Repeat ?: return super.visitSequence(node)
-                return Repeat(node.sourceText, repeated.count, node.copy(statements =
-                    listOf(repeated.body) + node.statements.drop(1).map(::transform)))
+                return when (val qualified = visitInvocation(first)) {
+                    is Repeat -> Repeat(node.sourceText, qualified.count, node.copy(statements =
+                        listOf(qualified.body) + node.statements.drop(1).map(::transform)))
+                    is Recurrence -> Recurrence(node.sourceText, node.copy(statements =
+                        listOf(qualified.body) + node.statements.drop(1).map(::transform)))
+                    else -> super.visitSequence(node)
+                }
             }
             override fun visitInvocation(node: Invocation): ProgramNode {
-                val count = FrequencyExtractor.extractAbhyasaCount(node.vakya.padas)
-                    ?: return node
-                val padas = node.vakya.padas.filterNot { it is SankhyaAbhyasaPada }
+                val numericCount = FrequencyExtractor.extractAbhyasaCount(node.vakya.padas)
+                val punah = node.vakya.padas.filterIsInstance<AvyayaPada>()
+                    .filter { it.function == AvyayaFunction.REPETITION }
+                if (numericCount != null && punah.isNotEmpty()) throw InvalidFrequency(
+                    "REPETITION_MARKER_CONFLICT", node,
+                    "Use either an explicit repetition count or पुनः, not both.")
+                if (punah.size > 1) throw InvalidFrequency(
+                    "REPEATED_PUNAH_MARKER", node, "Use पुनः only once on an action.")
+                if (numericCount == null && punah.isEmpty()) return node
+                val count = numericCount
+                val padas = node.vakya.padas.filterNot {
+                    it is SankhyaAbhyasaPada ||
+                        it is AvyayaPada && it.function == AvyayaFunction.REPETITION
+                }
                 val sourceText = padas.joinToString(" ") { it.sourceText }
                 val vakya = when (val original = node.vakya) {
                     is AkhyataVakya -> original.copy(sourceText = sourceText, padas = padas)
                     is dev.panini.vyakaranam.ast.NamaVakya -> original.copy(sourceText = sourceText, padas = padas)
                 }
-                return Repeat(node.sourceText, count, node.copy(vakya = vakya))
+                val body = node.copy(vakya = vakya)
+                return if (punah.isNotEmpty()) Recurrence(node.sourceText, body)
+                else Repeat(node.sourceText, requireNotNull(count), body)
             }
         }.transform(ukti.body)
         return ukti.copy(body = body)
@@ -230,27 +389,97 @@ object VyakaranamExecutionAdapter {
             dev.panini.execution.validateAcyclicValues(environment.values.values +
                 injectedBindings.values.flatMap(context::resolveValues))
         } catch (failure: IllegalArgumentException) {
-            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(failure.message ?: "Invalid structured value."))
+            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(failure.message ?: "Invalid structured value.", failure.languageDiagnostic("Invalid structured value.", input.text)))
         }
         if (input.text.isBlank()) {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid("The Sanskrit utterance is empty."))
         }
         val loweredUkti = try {
+            var semanticDiagnostic: dev.panini.vyakaranam.ast.SemanticDiagnostic<*>? = null
             val declarations = object : ProgramNodeTransformer() {
-                override fun visitQuotation(node: Quotation): ProgramNode =
-                    dev.panini.execution.ListDeclarationLowering.expand(node) ?: node
+                override fun visitQuotation(node: Quotation): ProgramNode {
+                    if (semanticDiagnostic != null) return node
+                    return when (val analysis = dev.panini.execution.ListDeclarationLowering.analyze(node)) {
+                        dev.panini.execution.ListDeclarationLowering.Analysis.NotDeclaration -> node
+                        is dev.panini.execution.ListDeclarationLowering.Analysis.Resolved -> analysis.sequence
+                        is dev.panini.execution.ListDeclarationLowering.Analysis.Invalid -> {
+                            semanticDiagnostic = analysis.diagnostic
+                            node
+                        }
+                    }
+                }
                 override fun visitInvocation(node: Invocation): ProgramNode {
-                    dev.panini.execution.CopularAgreement.validate(node)
-                    dev.panini.execution.CollectionMemberMorphology.validate(node)
-                    return dev.panini.execution.ListDeclarationLowering.expand(node)
-                        ?: dev.panini.execution.OrdinalObjectLowering.expand(node) ?: node
+                    if (semanticDiagnostic != null) return node
+                    when (val copular = dev.panini.execution.CopularAgreement.analyze(node)) {
+                        dev.panini.execution.CopularAgreement.Analysis.Valid -> Unit
+                        is dev.panini.execution.CopularAgreement.Analysis.Invalid -> {
+                            semanticDiagnostic = copular.diagnostic
+                            return node
+                        }
+                    }
+                    when (val member = dev.panini.execution.CollectionMemberMorphology.analyze(node)) {
+                        dev.panini.execution.CollectionMemberMorphology.Analysis.Valid -> Unit
+                        is dev.panini.execution.CollectionMemberMorphology.Analysis.Invalid -> {
+                            semanticDiagnostic = member.diagnostic
+                            return node
+                        }
+                    }
+                    val declaration = when (val analysis = dev.panini.execution.ListDeclarationLowering.analyze(node)) {
+                        dev.panini.execution.ListDeclarationLowering.Analysis.NotDeclaration -> null
+                        is dev.panini.execution.ListDeclarationLowering.Analysis.Resolved -> analysis.sequence
+                        is dev.panini.execution.ListDeclarationLowering.Analysis.Invalid -> {
+                            semanticDiagnostic = analysis.diagnostic
+                            return node
+                        }
+                    }
+                    if (declaration != null) return declaration
+                    return when (val analysis = dev.panini.execution.OrdinalObjectLowering.analyze(node)) {
+                        dev.panini.execution.OrdinalObjectLowering.Analysis.NotOrdinalObject -> node
+                        is dev.panini.execution.OrdinalObjectLowering.Analysis.Resolved -> analysis.sequence
+                        is dev.panini.execution.OrdinalObjectLowering.Analysis.Invalid -> {
+                            semanticDiagnostic = analysis.diagnostic
+                            node
+                        }
+                    }
                 }
             }.transform(ukti.body)
-            ukti.copy(body = dev.panini.execution.PriorActionLowering.lower(declarations))
+            semanticDiagnostic?.let { diagnostic ->
+                return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
+                    diagnostic.message,
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                ))
+            }
+            var priorDiagnostic: dev.panini.execution.PriorActionLowering.Diagnostic? = null
+            val priorActions = object : ProgramNodeTransformer() {
+                override fun visitInvocation(node: Invocation): ProgramNode {
+                    if (priorDiagnostic != null) return node
+                    return when (val analysis = dev.panini.execution.PriorActionLowering.analyze(node)) {
+                        dev.panini.execution.PriorActionLowering.Analysis.NotPriorAction -> node
+                        is dev.panini.execution.PriorActionLowering.Analysis.Resolved -> analysis.sequence
+                        is dev.panini.execution.PriorActionLowering.Analysis.Invalid -> {
+                            priorDiagnostic = analysis.diagnostic
+                            node
+                        }
+                    }
+                }
+            }.transform(declarations)
+            priorDiagnostic?.let { diagnostic ->
+                return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
+                    diagnostic.message,
+                    dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
+                ))
+            }
+            ukti.copy(body = priorActions)
         } catch (error: IllegalArgumentException) {
-            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid prior-action construction."))
+            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid prior-action construction.", error.languageDiagnostic("Invalid prior-action construction.", input.text)))
         }
-        val executableUkti = normalizeFrequencyAst(loweredUkti)
+        val executableUkti = when (val frequency = analyzeFrequencyAst(loweredUkti)) {
+            is FrequencyAnalysis.Resolved -> frequency.ukti
+            is FrequencyAnalysis.Invalid -> return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
+                frequency.diagnostic.message,
+                dev.panini.execution.ExecutionDiagnostic.from(frequency.diagnostic),
+            ))
+        }
         val quotations = quotationBindings(executableUkti.body)
 
         var listener = input.listener
@@ -270,7 +499,13 @@ object VyakaranamExecutionAdapter {
                 "Unknown verbal action/dhātu: ${unresolved.tinganta.sourceText}",
             ))
         }
-        val utteranceAnalysis = analyze(executableUkti)
+        // A verb ending that contradicts its root's pada (धातोः पदविरोधः) is a grammatical error, not a crash.
+        var utteranceAnalysis = try {
+            analyze(executableUkti)
+        } catch (error: IllegalArgumentException) {
+            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid verbal form.",
+                error.languageDiagnostic("Invalid verbal form.", input.text)))
+        }
         utteranceAnalysis.blockingDiagnostics.firstOrNull()?.let { diagnostic ->
             return AnalyzedExecutionBinding(
                 ExecutionBindingResult.Invalid(diagnostic.message),
@@ -292,10 +527,18 @@ object VyakaranamExecutionAdapter {
             executableUkti.body
         } else lowerFrequencyQualifiers(executableUkti.body, utteranceAnalysis)
         val executionVakyas = executionBody.expandedInvocations().map(Invocation::vakya)
-        val framesByVakyaIdentity = IdentityHashMap<Vakya, dev.panini.analysis.KriyaFrame>().apply {
-            utteranceAnalysis.frames.forEach { frame -> put(frame.vakya, frame) }
-        }
         val pipelineKarmanSources = pipelineKarmanSources(executionBody)
+        val suppliedObjectVakyas = java.util.Collections.newSetFromMap(IdentityHashMap<Vakya, Boolean>()).apply {
+            executionVakyas.forEachIndexed { index, vakya ->
+                if (Karaka.KARMAN in injectedBindings || pipelineKarmanSources[index + 1] != null) add(vakya)
+            }
+        }
+        if (suppliedObjectVakyas.isNotEmpty()) {
+            utteranceAnalysis = analyzeUncached(executableUkti, suppliedObjectVakyas)
+        }
+        val framesByVakyaIdentity = IdentityHashMap<Vakya, MutableList<dev.panini.analysis.KriyaFrame>>().apply {
+            utteranceAnalysis.frames.forEach { frame -> getOrPut(frame.sourceVakya) { mutableListOf() }.add(frame) }
+        }
 
         executionVakyas.forEachIndexed { index, vakya ->
             val padas = vakya.padas
@@ -311,7 +554,9 @@ object VyakaranamExecutionAdapter {
                         ExecutionBindingResult.Invalid("Imputed copular action 'अस्' not registered in DhatuPatha."),
                     )
             }
-            val frame = framesByVakyaIdentity[vakya]
+            val actionFrames = framesByVakyaIdentity[vakya].orEmpty()
+            val frame = actionFrames.singleOrNull { it.vakya === vakya }
+                ?: actionFrames.singleOrNull { it.kriya?.analysis?.pada === tinganta }
                 ?: return AnalyzedExecutionBinding(
                     ExecutionBindingResult.Invalid(
                         "Executable clause has no identity-preserving semantic frame: ${vakya.sourceText}",
@@ -323,6 +568,7 @@ object VyakaranamExecutionAdapter {
                 clauseIndex = index,
                 dhatu = dhatu,
                 frame = frame,
+                actionFrames = actionFrames,
                 memory = memory,
                 previousDhatus = invocations.map { it.dhatu },
                 localVariables = localVariables,
@@ -330,7 +576,9 @@ object VyakaranamExecutionAdapter {
                 environment = environment,
                 previousActionIdentities = previousActionIdentities,
             )
-            val invocation = try { buildDhatuInvocation(
+            val invocation = try {
+                requireNameTarget(padas, tinganta)
+                buildDhatuInvocation(
                 index = index,
                 padas = padas,
                 ctx = ctx,
@@ -341,8 +589,8 @@ object VyakaranamExecutionAdapter {
                 pipelineKarmanSource = pipelineKarmanSources[index + 1],
                 quotedVakya = quotations[vakya],
                 injectedBindings = injectedBindings,
-            ) } catch (error: MissingActionResultException) {
-                return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Missing action result."), utteranceAnalysis)
+            ) } catch (error: IllegalArgumentException) {
+                return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid grammatical operand.", error.languageDiagnostic("Invalid grammatical operand.", failingText(error, padas, vakya.sourceText))), utteranceAnalysis)
             }
             invocations += invocation
             previousActionIdentities += frame.kriya?.actionIdentity
@@ -386,6 +634,23 @@ object VyakaranamExecutionAdapter {
         ), utteranceAnalysis)
     }
 
+    /** पञ्च शते स्थापय: a cardinal is always read as its number, so a value placed under it could not be read back. */
+    private fun requireNameTarget(padas: List<Pada>, tinganta: TingantaPada?) {
+        if (tinganta == null || tinganta.upasargas.isNotEmpty() ||
+            tinganta.canonicalDhatuIdentity() != CanonicalDhatuIdentity.STHA ||
+            dev.panini.core.SanadiAffix.NIC !in tinganta.dhatu.sanadiAffixes) return
+        fun dev.panini.vyakaranam.ast.SupBearingPada.allIn(vibhakti: Vibhakti) =
+            dev.panini.core.SupAffix.candidates(sup.text).let { c -> c.isNotEmpty() && c.all { it.vibhakti == vibhakti } }
+        val nominals = padas.filterIsInstance<dev.panini.vyakaranam.ast.SupBearingPada>()
+        if (nominals.any { pada -> dev.panini.core.SupAffix.candidates(pada.sup.text).any { it.vibhakti == Vibhakti.SASTHI } }) return
+        nominals.firstOrNull { it.allIn(Vibhakti.SAPTAMI) && NumeralPadaBinder.extractNumeralValue(it) != null }
+            ?.let { throw dev.panini.execution.NumeralDiagnostics.reservedNumeral(it) }
+        // A pratyāhāra name always denotes its varṇas (1.1.71), so it cannot name a value either.
+        nominals.firstOrNull { pada -> pada.allIn(Vibhakti.SAPTAMI) && (pada as? dev.panini.vyakaranam.ast.SubantaPada)?.pratipadika
+            ?.let { it as? dev.panini.vyakaranam.ast.MulaPratipadika }?.let { dev.panini.execution.PratyaharaMembership.sounds(it.text) != null || it.text == dev.panini.execution.Kosha.NAME } == true }
+            ?.let { throw dev.panini.execution.NumeralDiagnostics.reservedPratyahara(it) }
+    }
+
     private fun buildExecutionControl(root: ProgramNode): ExecutionNode {
         var nextInvocation = 1
         val visitor = object : ProgramNodeVisitor<ExecutionNode> {
@@ -395,15 +660,27 @@ object VyakaranamExecutionAdapter {
             override fun visitSequence(node: Sequence): ExecutionNode =
                 ExecuteSequence(node.statements.map(::build))
             override fun visitConditional(node: Conditional): ExecutionNode = ExecuteConditional(
-                condition = build(node.condition),
+                // च-conjoined clauses keep their written order, so their invocation ids follow the first clause.
+                condition = if (node.conjuncts.isEmpty()) build(node.condition)
+                    else ExecuteSequence((listOf(node.condition) + node.conjuncts).map(::build)),
                 consequent = build(node.consequent),
                 alternate = node.alternate?.let(::build),
             )
             override fun visitQuotation(node: Quotation): ExecutionNode = build(node.reporting)
             override fun visitRepeat(node: Repeat): ExecutionNode =
                 ExecuteRepeat(List(node.count) { build(node.body) })
+            override fun visitRecurrence(node: Recurrence): ExecutionNode = build(node.body)
             override fun visitWhileLoop(node: WhileLoop): ExecutionNode = build(node.body)
             override fun visitForEach(node: dev.panini.vyakaranam.ast.ForEach): ExecutionNode = build(node.body)
+            override fun visitCollectionRelativeAction(
+                node: dev.panini.vyakaranam.ast.CollectionRelativeAction,
+            ): ExecutionNode {
+                val action = build(node.actionInvocation())
+                return node.continuation?.let { ExecuteSequence(listOf(action, build(it))) } ?: action
+            }
+            override fun visitQuantifiedCollectionPredicate(
+                node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
+            ): ExecutionNode = build(node.predicate)
             override fun visitPipeline(node: Pipeline): ExecutionNode =
                 error("Pipelines are executed through their semantic stage engine.")
             override fun visitPrakriya(node: Prakriya): ExecutionNode =
@@ -445,15 +722,19 @@ object VyakaranamExecutionAdapter {
                 ExecutionExpression.Coordination(listOf(expression, written))
             } ?: expression
         }
-        if (pipelineKarmanSource != null && Karaka.KARMAN !in bindings) {
+        val pipedObject = pipelineKarmanSource != null && Karaka.KARMAN !in bindings
+        if (pipedObject) {
             bindings[Karaka.KARMAN] = ExecutionExpression.Reference(
-                KriyaInvocationId.of(pipelineKarmanSource),
+                KriyaInvocationId.of(requireNotNull(pipelineKarmanSource)),
             )
         }
-        if (tinganta != null && purposeRequiresListenerAsAgent(prayer, tinganta.lakara) && Karaka.KARTR !in bindings) {
+        val implicitAgent = tinganta != null && purposeRequiresListenerAsAgent(prayer, tinganta.lakara) && Karaka.KARTR !in bindings
+        if (implicitAgent) {
             bindings[Karaka.KARTR] = ExecutionExpression.Pada(listener)
         }
         val metadataMap = buildMap {
+            if (implicitAgent) put(dev.panini.execution.ExecutionMetadata.IMPLICIT_AGENT, "true")
+            put("sourceClause", padas.joinToString(" ") { it.sourceText })
             tinganta?.listMemberType?.let { put("listMemberType", it.name) }
             put(dev.panini.execution.ExecutionMetadata.DEFAULT_DHATU, dhatu.upadesha)
             put(dev.panini.execution.ExecutionMetadata.dhatu(KriyaInvocationId.of(index + 1)), dhatu.upadesha)
@@ -473,6 +754,19 @@ object VyakaranamExecutionAdapter {
                 avyayas = padas.filterIsInstance<AvyayaPada>().mapTo(mutableSetOf()) { it.form },
                 lakara = tinganta?.lakara ?: Lakara.LAT,
             ),
+            nominalBindings = extracted.nominalBindings,
+            copularPredicate = extracted.copularPredicate,
+            historyParticipants = if (extracted.historyParticipants.isEmpty()) emptyList() else buildList {
+                injectedBindings.filterKeys { it != Karaka.ANIRDHARITA }.forEach { (role, expression) ->
+                    add(dev.panini.execution.HistoryParticipant(expression, role))
+                }
+                if (pipedObject) add(dev.panini.execution.HistoryParticipant(bindings.getValue(Karaka.KARMAN), Karaka.KARMAN))
+                addAll(extracted.historyParticipants)
+                if (quotedVakya != null) bindings.filterKeys { it !in extracted.bindings && it !in injectedBindings &&
+                    it != Karaka.ANIRDHARITA && !(implicitAgent && it == Karaka.KARTR) && !(pipedObject && it == Karaka.KARMAN)
+                }.forEach { (role, expression) -> add(dev.panini.execution.HistoryParticipant(expression, role)) }
+                if (implicitAgent) add(dev.panini.execution.HistoryParticipant(bindings.getValue(Karaka.KARTR), Karaka.KARTR, implicit = true))
+            },
             ambiguousBindings = extracted.ambiguous,
             karakaTrace = extracted.trace + if (pipelineKarmanSource != null && Karaka.KARMAN in bindings &&
                 Karaka.KARMAN !in extracted.bindings
@@ -486,21 +780,18 @@ object VyakaranamExecutionAdapter {
 
     /** Converts the quoted command to printable operands without scheduling its verb. */
     private fun bindQuotation(vakya: Vakya, ctx: BindingContext): Map<Karaka, ExecutionExpression> {
-        val extracted = KarakaExtractor.extractKarakas(vakya.padas, ctx)
-        val transferable = extracted.bindings.filterKeys { it in setOf(Karaka.APADANA, Karaka.ADHIKARANA) }
+        // A quotation denotes the words themselves. Its cases are not operands
+        // of the reporting verb and must not be reinterpreted as a range.
         val words = vakya.padas.filterIsInstance<SubantaPada>()
-            .filter { pada ->
-                SupAffix.candidates(pada.sup.text).any { it.vibhakti == Vibhakti.DVITIYA }
-            }
             .map { pada ->
                 val stem = pada.pratipadika.baseText()
-                val affix = SupAffix.candidates(pada.sup.text)
-                    .first { it.vibhakti == Vibhakti.DVITIYA }
+                val affix = SupAffix.candidates(pada.sup.text).singleOrNull()
                 val surface = runCatching {
+                    requireNotNull(affix) { "Quoted syncretic morphology must be preserved." }
                     SubantaEngine().derive(
                         SubantaDerivationRequest(stem, affix.vibhakti, affix.vacana),
                     ).final.surface
-                }.getOrDefault(stem)
+                }.getOrDefault(pada.sourceText)
                 ExecutionExpression.Pada(surface)
             }.toMutableList<ExecutionExpression>()
         (vakya as? AkhyataVakya)?.tinganta?.let { tinganta ->
@@ -511,7 +802,7 @@ object VyakaranamExecutionAdapter {
             1 -> words.single()
             else -> ExecutionExpression.Coordination(words)
         }
-        return transferable + listOfNotNull(karman?.let { Karaka.KARMAN to it })
+        return listOfNotNull(karman?.let { Karaka.KARMAN to it }).toMap()
     }
 
     /** Finds quotation/reporting pairs at any depth without scheduling quoted commands. */
@@ -537,7 +828,8 @@ object VyakaranamExecutionAdapter {
             is Sequence -> {
                 val shapes = node.statements.map(::visit)
                 shapes.zipWithNext().forEachIndexed { boundary, (before, after) ->
-                    if (node.connectorKinds.getOrNull(boundary) == SequenceConnector.ANANTARYA &&
+                    if (node.boundaries.getOrNull(boundary)?.resultFlow ==
+                        dev.panini.vyakaranam.ast.SequenceResultFlow.PREVIOUS_RESULT &&
                         (node.statements[boundary + 1] as? Invocation)?.let {
                             dev.panini.execution.PriorResultInjection.hasExplicitDisplayObject(it)
                         } != true &&
@@ -550,6 +842,7 @@ object VyakaranamExecutionAdapter {
             }
             is Conditional -> {
                 val condition = visit(node.condition)
+                node.conjuncts.forEach(::visit)
                 val consequent = visit(node.consequent)
                 val alternate = node.alternate?.let(::visit)
                 Shape(condition.entries, consequent.exits + (alternate?.exits ?: emptySet()))
@@ -559,6 +852,7 @@ object VyakaranamExecutionAdapter {
                 val repetitions = List(node.count) { visit(node.body) }
                 Shape(repetitions.first().entries, repetitions.last().exits)
             }
+            is Recurrence -> visit(node.body)
             is WhileLoop -> {
                 val body = visit(node.body)
                 node.exhausted?.let(::visit)
@@ -566,6 +860,12 @@ object VyakaranamExecutionAdapter {
                 body
             }
             is dev.panini.vyakaranam.ast.ForEach -> visit(node.body)
+            is dev.panini.vyakaranam.ast.CollectionRelativeAction -> {
+                val action = visit(node.actionInvocation())
+                val continuation = node.continuation?.let(::visit)
+                Shape(action.entries, continuation?.exits ?: action.exits)
+            }
+            is dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate -> visit(node.predicate)
             is Pipeline -> Shape(emptySet(), emptySet())
             is Prakriya -> Shape(emptySet(), emptySet())
             is Scope -> Shape(emptySet(), emptySet())
@@ -580,13 +880,38 @@ object VyakaranamExecutionAdapter {
         analysis: UktiAnalysis,
     ): ProgramNode {
         val transformer = object : ProgramNodeTransformer() {
-            var frameIndex = 0
+            override fun visitSequence(node: Sequence): ProgramNode {
+                val transformed = node.copy(statements = node.statements.map(::transform))
+                return when (val qualified = transformed.statements.firstOrNull()) {
+                    is Repeat -> Repeat(node.sourceText, qualified.count, transformed.copy(
+                        statements = listOf(qualified.body) + transformed.statements.drop(1)))
+                    is Recurrence -> Recurrence(node.sourceText, transformed.copy(
+                        statements = listOf(qualified.body) + transformed.statements.drop(1)))
+                    else -> transformed
+                }
+            }
+
             override fun visitInvocation(node: Invocation): ProgramNode {
-                val frame = analysis.frames[frameIndex++]
+                val head = (node.vakya as? AkhyataVakya)?.tinganta
+                val frame = requireNotNull(analysis.frames.singleOrNull { it.vakya === node.vakya }
+                    ?: analysis.frames.singleOrNull { it.sourceVakya === node.vakya && it.kriya?.analysis?.pada === head }) {
+                    "Frequency qualification has no identity-preserving action owner: ${node.sourceText}"
+                }
                 val count = FrequencyExtractor.extractFrequencyCount(node.vakya.padas, frame)
                 return if (count != null && count > 1) Repeat(node.sourceText, count, node) else node
             }
         }
         return transformer.transform(root)
+    }
+
+    /**
+     * The narrowest source an operand failure belongs to: the pada its message names, else its own clause,
+     * so a diagnostic in a multi-clause sentence does not point at the whole sentence.
+     */
+    private fun failingText(error: IllegalArgumentException, padas: List<dev.panini.vyakaranam.ast.Pada>,
+        clause: String): String {
+        val message = error.message.orEmpty()
+        return padas.map { it.sourceText }.filter { it.isNotBlank() && it in message }
+            .maxByOrNull(String::length) ?: clause
     }
 }

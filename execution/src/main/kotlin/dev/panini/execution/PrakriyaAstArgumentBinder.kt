@@ -18,12 +18,72 @@ import dev.panini.vyakaranam.ast.SankhyaPada
 import dev.panini.vyakaranam.ast.SubantaPada
 import dev.panini.vyakaranam.ast.WhileLoop
 import dev.panini.vyakaranam.ast.semanticKey
+import dev.panini.vyakaranam.ast.SourceLocatedNode
+import dev.panini.vyakaranam.ast.grammaticalInvocations
 
 /** Rebinds prakriyā placeholders in the already-parsed body AST. */
 object PrakriyaAstArgumentBinder {
     private const val KEY_PREFIX = "__pvm_parameter_"
 
     fun referenceKey(index: Int): String = "$KEY_PREFIX$index"
+
+    /** Canonical source parameter use discovered by the same binder used at execution time. */
+    data class ParameterReference(
+        val parameter: PrakriyaParameter,
+        val pada: SubantaPada,
+    )
+
+    /** Source padas that execution will bind to declared parameters. */
+    fun parameterReferences(
+        body: List<PvmScriptStatement.Sentence>,
+        parameters: List<PrakriyaParameter>,
+        knownOperationStems: Set<String> = emptySet(),
+    ): List<ParameterReference> {
+        val declarationSpans = PrakriyaParameterDeclarations.resolve(parameters, body)
+            .values
+            .mapNotNullTo(mutableSetOf()) { (it as SourceLocatedNode).sourceSpan }
+        return body.flatMap { sentence ->
+        val program = sentence.program ?: return@flatMap emptyList()
+        val originals = program.grammaticalInvocations()
+            .flatMap { it.vakya.padas }
+            .flatMap(::subantaLeaves)
+            .mapNotNull { pada ->
+                (pada as SourceLocatedNode).sourceSpan?.let { it to pada }
+            }
+            .toMap()
+        bind(program, parameters, parameters.size, knownOperationStems)
+            .grammaticalInvocations()
+            .flatMap { it.vakya.padas }
+            .flatMap(::subantaLeaves)
+            .mapNotNull { bound ->
+                val index = parameterReferenceIndex(bound) ?: return@mapNotNull null
+                val parameter = parameters.getOrNull(index) ?: return@mapNotNull null
+                val span = (bound as SourceLocatedNode).sourceSpan ?: return@mapNotNull null
+                originals[span]
+                    ?.takeUnless { original ->
+                        (original as SourceLocatedNode).sourceSpan in declarationSpans
+                    }
+                    ?.let { ParameterReference(parameter, it) }
+            }
+        }.distinctBy { reference ->
+            val span = (reference.pada as SourceLocatedNode).sourceSpan
+            reference.parameter.nameStem to span
+        }
+    }
+
+    private fun parameterReferenceIndex(pada: SubantaPada): Int? =
+        pada.pratipadika.semanticKey()
+            .takeIf { it.startsWith(KEY_PREFIX) }
+            ?.removePrefix(KEY_PREFIX)
+            ?.toIntOrNull()
+
+    private fun subantaLeaves(pada: Pada): List<SubantaPada> = when (pada) {
+        is SubantaPada -> listOf(pada)
+        is SamuccitaSubanta -> pada.members.flatMap { subantaLeaves(it) }
+        is dev.panini.vyakaranam.ast.ParyantaRangePada ->
+            listOf(pada.lowerLimit, pada.upperLimit, pada.marker).flatMap(::subantaLeaves)
+        else -> emptyList()
+    }
 
     /** Nominals with an established member/history/call role are not positional placeholders. */
     fun protectedParameterPadas(padas: List<Pada>, knownOperationStems: Set<String> = emptySet()): Set<Pada> {
@@ -39,7 +99,8 @@ object PrakriyaAstArgumentBinder {
         val verb = padas.filterIsInstance<dev.panini.vyakaranam.ast.TingantaPada>().singleOrNull()
         if (verb != null && padas.filterIsInstance<dev.panini.vyakaranam.ast.SupBearingPada>().size == 2) {
             val text = padas.joinToString(" ") { it.sourceText }
-            ProcedureResultStatement.resolve(Invocation(AkhyataVakya(text, padas, verb)))?.value
+            (ProcedureResultStatement.analyze(Invocation(AkhyataVakya(text, padas, verb)))
+                as? ProcedureResultStatement.Analysis.Resolved)?.relation?.value
                 ?.takeIf { it is SankhyaPuranaPada }?.let(protected::add)
         }
         if (verb != null && knownOperationStems.isNotEmpty()) {
@@ -74,7 +135,7 @@ object PrakriyaAstArgumentBinder {
             return pada.copy(
                 sourceText = "$key + ${pada.sup.text}",
                 pratipadika = MulaPratipadika(key, key),
-            )
+            ).inheritLocation(pada)
         }
         fun reference(pada: SankhyaPuranaPada, index: Int): SubantaPada {
             val key = referenceKey(index)
@@ -151,10 +212,28 @@ object PrakriyaAstArgumentBinder {
         return object : ProgramNodeTransformer() {
             override fun visitForEach(node: dev.panini.vyakaranam.ast.ForEach): ProgramNode {
                 val collection = bindPada(node.collection) as SubantaPada
+                val names = listOfNotNull(node.member, node.index).map { it.pratipadika.referenceKey() }
+                val added = names.filter(localNames::add)
+                return try { node.copy(collection = collection, body = transform(node.body)) }
+                finally { added.forEach(localNames::remove) }
+            }
+            override fun visitCollectionRelativeAction(
+                node: dev.panini.vyakaranam.ast.CollectionRelativeAction,
+            ): ProgramNode = node.copy(
+                collection = bindPada(node.collection) as SubantaPada,
+                continuation = node.continuation?.let(::transform),
+            )
+            override fun visitQuantifiedCollectionPredicate(
+                node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
+            ): ProgramNode {
+                val collection = bindPada(node.collection) as SubantaPada
                 val name = node.member.pratipadika.referenceKey()
                 val added = localNames.add(name)
-                return try { node.copy(collection = collection, body = transform(node.body)) }
-                finally { if (added) localNames.remove(name) }
+                return try {
+                    node.copy(collection = collection, predicate = transform(node.predicate) as Invocation)
+                } finally {
+                    if (added) localNames.remove(name)
+                }
             }
             override fun visitInvocation(node: Invocation): ProgramNode = bindInvocation(node)
 
@@ -165,6 +244,7 @@ object PrakriyaAstArgumentBinder {
 
             override fun visitConditional(node: Conditional): ProgramNode = node.copy(
                 condition = transform(node.condition),
+                conjuncts = node.conjuncts.map { transform(it) as Invocation },
                 consequent = transform(node.consequent),
                 alternate = node.alternate?.let(::transform),
                 surfacePipelineTarget = node.surfacePipelineTarget?.let(::transform),
@@ -172,6 +252,7 @@ object PrakriyaAstArgumentBinder {
 
             override fun visitWhileLoop(node: WhileLoop): ProgramNode = node.copy(
                 condition = bindInvocation(node.condition),
+                conjuncts = node.conjuncts.map(::bindInvocation),
                 body = transform(node.body),
                 exhausted = node.exhausted?.let(::transform),
                 resultTarget = node.resultTarget?.let(::transform),

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.core.Lakara
 import dev.panini.core.DhatuGana
 import dev.panini.core.TingAffix
 import dev.panini.derivation.DerivationChange
@@ -30,7 +31,7 @@ object TanadiKrnjbhyahUhSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return !context.hasSanadyantaDhatu() && dhatu.gana == DhatuGana.TANADI &&
+        return !context.hasSanadyantaDhatu() && context.effectiveContext.rupa.lakara !in ardhadhatukaLakaras && dhatu.gana == DhatuGana.TANADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
             context.allEffectiveTerms.none { it.id == "tanadi-u" }
     }

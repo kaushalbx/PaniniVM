@@ -21,10 +21,13 @@ object ItthambhutalaksaneSutra : Sutra<VibhaktiRuleContext, VibhaktiRuleResult>(
     role = SutraRole.Vidhi, action = SutraAction.VIDHI, scope = SutraScope.VAKYA,
     inputs = setOf(SutraInput.KARAKA, SutraInput.SEMANTIC_FEATURE),
     adhikara = setOf("2.3.1"),
+    anuvrtti = setOf("2.3.18"),
 ) {
     override fun matches(context: VibhaktiRuleContext): Boolean =
         !context.abhihita &&
             Vibhakti.TRTIYA in context.morphologicalCandidates &&
+            SemanticRelation.CHARACTERISTIC_MARK in context.participant?.semanticRelations.orEmpty() &&
+            SemanticRelation.MARK_INCORPORATED_IN_COMPOUND !in context.participant?.semanticRelations.orEmpty() &&
             SemanticRelation.BODY_DEFORMITY !in context.participant?.semanticRelations.orEmpty() &&
             SemanticRelation.ACCOMPANIMENT !in context.participant?.semanticRelations.orEmpty() &&
             SemanticRelation.CAUSE_HETU !in context.participant?.semanticRelations.orEmpty() &&

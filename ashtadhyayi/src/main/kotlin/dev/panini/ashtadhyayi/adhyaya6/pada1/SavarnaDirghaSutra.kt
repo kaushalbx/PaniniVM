@@ -58,8 +58,10 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
             ) return false
         }
         if (leftTerm.id == "shap" && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) return false
+        // The लोट् झि ending is read only once it has become अन्तु (7.1.3, 3.4.86): या + अन्तु is यान्तु.
         if (context.effectiveContext.rupa.lakara == Lakara.LOT &&
-            context.terms.last().hasCurrentAffix(dev.panini.core.TingAffix.JHI)) return false
+            context.terms.last().hasCurrentAffix(dev.panini.core.TingAffix.JHI) &&
+            context.terms.last().varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.JHA) return false
         val left = leftTerm.varnas.lastOrNull() ?: return false
         val right = context.terms[rightIndex].varnas.firstOrNull() ?: return false
 

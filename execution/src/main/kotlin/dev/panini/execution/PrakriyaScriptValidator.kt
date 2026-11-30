@@ -1,5 +1,6 @@
 package dev.panini.execution
 
+import dev.panini.vyakaranam.ast.grammaticalInvocations
 import dev.panini.vyakaranam.ast.Pipeline
 import dev.panini.core.Vibhakti
 import dev.panini.sankhya.CanonicalNumeralStem
@@ -7,23 +8,113 @@ import dev.panini.vyakaranam.ast.MulaPratipadika
 import dev.panini.vyakaranam.ast.MulaPratipadikaIdentity
 import dev.panini.vyakaranam.ast.ParyantaRangePada
 import dev.panini.vyakaranam.ast.SubantaPada
+import dev.panini.vyakaranam.ast.DocumentSourceSpan
+import dev.panini.vyakaranam.ast.ProgramDocument
+import dev.panini.vyakaranam.ast.SemanticDiagnostic
+import dev.panini.vyakaranam.ast.SourceCorrection
+import dev.panini.vyakaranam.parser.PaniniSemanticException
 
 enum class PrakriyaDiagnosticSeverity { ERROR, WARNING }
 
 data class PrakriyaDiagnostic(
     val offset: Int,
     val length: Int,
-    val message: String,
+    override val message: String,
     val severity: PrakriyaDiagnosticSeverity = PrakriyaDiagnosticSeverity.ERROR,
     val replacement: String? = null,
-)
+    override val code: String = "VALIDATION",
+    override val offendingText: String = "",
+    override val corrections: List<SourceCorrection> = emptyList(),
+    val missingParameters: List<PrakriyaParameter> = emptyList(),
+) : SemanticDiagnostic<String> {
+    override val span: DocumentSourceSpan = DocumentSourceSpan(offset, offset + length)
+}
 
 /** Performs declaration and call checks without executing the script. */
 object PrakriyaScriptValidator {
+    /**
+     * A one-word compound number (एकादशन्) is an error; its fix is the segmented spelling (एक + दशन्).
+     * Candidates are the parsed prātipadikas of the document, located by their AST source spans.
+     */
+    private fun segmentedNumeralSuggestions(source: String): List<PrakriyaDiagnostic> {
+        val document = runCatching { dev.panini.vyakaranam.parser.PaniniParser().parseDocument(source) }
+            .getOrNull() ?: return emptyList()
+        val programs = document.items.flatMap { item ->
+            when (item) {
+                is dev.panini.vyakaranam.ast.Ukti -> listOf(item.body)
+                is dev.panini.vyakaranam.ast.Prakriya -> item.body
+                else -> emptyList()
+            }
+        }
+        val padas = programs.flatMap { it.grammaticalInvocations() }.flatMap { it.vakya.padas }.flatMap { pada ->
+            when (pada) {
+                is dev.panini.vyakaranam.ast.SubantaPada -> listOf(pada)
+                is dev.panini.vyakaranam.ast.SamuccitaSubanta -> pada.members.filterIsInstance<dev.panini.vyakaranam.ast.SubantaPada>()
+                else -> emptyList()
+            }
+        }
+        return padas.mapNotNull { pada ->
+            val stem = pada.pratipadika as? dev.panini.vyakaranam.ast.MulaPratipadika ?: return@mapNotNull null
+            if (stem.vikaras.isNotEmpty()) return@mapNotNull null
+            val segmented = dev.panini.sankhya.DerivedCompoundCardinal.segmented(stem.text) ?: return@mapNotNull null
+            val span = pada.sourceSpan ?: return@mapNotNull null
+            PrakriyaDiagnostic(
+                offset = span.start,
+                length = stem.text.length,
+                message = "Write the compound number segmented: '$segmented'.",
+                severity = PrakriyaDiagnosticSeverity.ERROR,
+                replacement = segmented,
+                code = "SEGMENTED_NUMERAL",
+                offendingText = stem.text,
+            )
+        }.distinctBy { it.offset }
+    }
+
+    /**
+     * A compound cardinal's number is known only once it is evaluated, so the interpreter checks it at run
+     * time. The editor evaluates each numeral pada the same way, through the binder, and reports the same
+     * located NUMERAL_NUMBER_AGREEMENT with its fix before the script runs.
+     */
+    private fun numeralAgreementDiagnostics(source: String): List<PrakriyaDiagnostic> {
+        val document = runCatching { dev.panini.vyakaranam.parser.PaniniParser().parseDocument(source) }
+            .getOrNull() ?: return emptyList()
+        val programs = document.items.flatMap { item ->
+            when (item) {
+                is dev.panini.vyakaranam.ast.Ukti -> listOf(item.body)
+                is dev.panini.vyakaranam.ast.Prakriya -> item.body
+                else -> emptyList()
+            }
+        }
+        val padas = programs.flatMap { it.grammaticalInvocations() }.flatMap { it.vakya.padas }.flatMap { pada ->
+            if (pada is dev.panini.vyakaranam.ast.SamuccitaSubanta) pada.members else listOf(pada)
+        }
+        return padas.mapNotNull { pada ->
+            val error = try {
+                dev.panini.execution.binding.NumeralPadaBinder.resolveSemanticValue(pada)
+                null
+            } catch (failure: PvmSemanticException) {
+                failure.diagnostic
+            } ?: return@mapNotNull null
+            if (error.code != dev.panini.sankhya.SankhyaVacana.AGREEMENT_CODE) return@mapNotNull null
+            val span = error.span ?: return@mapNotNull null
+            PrakriyaDiagnostic(
+                offset = span.start,
+                length = span.endExclusive - span.start,
+                message = error.message,
+                severity = PrakriyaDiagnosticSeverity.ERROR,
+                replacement = error.corrections.firstOrNull()?.replacement,
+                code = error.code,
+                offendingText = error.offendingText,
+                corrections = error.corrections,
+            )
+        }.distinctBy { it.offset }
+    }
+
     fun validate(source: String): List<PrakriyaDiagnostic> = validateWith(source, PvmScript::parse)
 
-    /** Inspects old block syntax to produce migration diagnostics; never used by execution. */
-    fun validateLegacy(source: String): List<PrakriyaDiagnostic> = validateWith(source, PvmScript::parseLegacy)
+    /** Validate an already parsed canonical document without reparsing editor text. */
+    fun validate(source: String, document: ProgramDocument): List<PrakriyaDiagnostic> =
+        validateWith(source) { PvmScript.fromDocument(document) }
 
     private fun validateWith(source: String, parseSource: (String) -> List<PvmScriptStatement>): List<PrakriyaDiagnostic> {
         val diagnostics = CanonicalNumeralStem.suggestions(source).mapTo(mutableListOf()) { suggestion ->
@@ -35,6 +126,8 @@ object PrakriyaScriptValidator {
                 replacement = suggestion.canonical,
             )
         }
+        segmentedNumeralSuggestions(source).forEach { diagnostics += it }
+        numeralAgreementDiagnostics(source).forEach { diagnostics += it }
         DirectResultAssignment.suggestions(source).forEach { suggestion ->
             diagnostics += PrakriyaDiagnostic(
                 offset = suggestion.offset,
@@ -45,34 +138,21 @@ object PrakriyaScriptValidator {
             )
         }
         val statements = runCatching { parseSource(source) }.getOrElse { error ->
+            val semantic = (error as? PaniniSemanticException)?.diagnostic
+            val executionSemantic = (error as? PvmSemanticException)?.diagnostic
             diagnostics += PrakriyaDiagnostic(
-                offset = 0,
-                length = source.length.coerceAtLeast(1),
+                offset = semantic?.span?.start ?: executionSemantic?.span?.start ?: 0,
+                length = semantic?.span?.let { it.endExclusive - it.start }
+                    ?: executionSemantic?.span?.let { it.endExclusive - it.start }
+                    ?: source.length.coerceAtLeast(1),
                 message = "Source contains invalid Sanskrit: ${error.message.orEmpty()}",
+                code = semantic?.code?.name ?: executionSemantic?.code ?: "INVALID_SOURCE",
+                offendingText = semantic?.offendingText ?: executionSemantic?.offendingText.orEmpty(),
+                corrections = executionSemantic?.corrections.orEmpty(),
             )
             return diagnostics
         }
         val registry = PrakriyaRegistry()
-
-        val sourceMap = SourceTextMap(source)
-        var headerSearchFrom = 0
-        statements.filterIsInstance<PvmScriptStatement.PrakriyaDefinition>().forEach { definition ->
-            if (definition.body.isEmpty()) return@forEach
-            val header = definition.headerSource?.trim()?.trimEnd('।', '॥', '.')?.trimEnd()
-                ?: return@forEach
-            val located = sourceMap.locate(header, headerSearchFrom) ?: return@forEach
-            headerSearchFrom = located.nextCompactOffset
-            if (!PrakriyaDefinitionMarkerParser.hasExplicitMarker(header)) {
-                diagnostics += PrakriyaDiagnostic(
-                    offset = located.span.start,
-                    length = located.span.length,
-                    message = "A bare action noun is a compatibility header; declare reusable code explicitly with 'इति प्रक्रिया अस्ति'.",
-                    severity = PrakriyaDiagnosticSeverity.WARNING,
-                    replacement = header.trim().trimEnd('।', '॥', '.').trimEnd() +
-                        " इति प्रक्रिया + सुँ असँ + लट् + तिप्",
-                )
-            }
-        }
 
         legacySamjnaMarkers(source, statements).forEach { legacy ->
             diagnostics += PrakriyaDiagnostic(
@@ -183,28 +263,53 @@ object PrakriyaScriptValidator {
                 analyzedArgumentTypes = argumentTypes,
             ) } catch (failure: IllegalArgumentException) {
                 diagnostics += diagnostic(source, stage.operationStem,
-                    failure.message ?: "Invalid pipeline type evidence.")
+                    PipelineSemanticDiagnostics.atPipeline(
+                        pipeline,
+                        "INVALID_PIPELINE_TYPE_EVIDENCE",
+                        failure.message ?: "Invalid pipeline type evidence.",
+                    ))
                 return
             } ?: return@forEach
+            invocation.resolutionError?.let { message ->
+                diagnostics += diagnostic(source, stage.operationStem,
+                    PipelineSemanticDiagnostics.atPipeline(
+                        pipeline, "AMBIGUOUS_PIPELINE_STAGE", message))
+                return
+            }
             val signature = invocation.kriya.signature
             if (signature.parameters.isNotEmpty()) {
                 if (signature.parameters.size != arguments.size) {
-                    diagnostics += diagnostic(
-                        source,
-                        stage.operationStem,
-                        PrakriyaDiagnostics.arity(stage.operationStem, signature.parameters.size, arguments.size),
-                    )
+                    diagnostics += diagnostic(source, stage.operationStem,
+                        PipelineSemanticDiagnostics.atPipeline(
+                            pipeline,
+                            "PROCEDURE_ARITY_MISMATCH",
+                            PrakriyaDiagnostics.arity(
+                                stage.operationStem, signature.parameters.size, arguments.size),
+                        ))
                 } else {
                     if (signature.hasTypedParticipants && !TypedParticipantBinding.acceptsTypes(
                             signature.parameters.map { it.type }, argumentTypes)) {
-                        diagnostics += diagnostic(source, stage.operationStem, "Procedure typed participant mismatch.")
+                        diagnostics += diagnostic(source, stage.operationStem,
+                            PipelineSemanticDiagnostics.atPipeline(
+                                pipeline,
+                                "PROCEDURE_PARTICIPANT_TYPE_MISMATCH",
+                                "Procedure typed participant mismatch.",
+                            ))
                     }
-                    signature.parameters.zip(argumentTypes).takeUnless { signature.hasTypedParticipants }.orEmpty().firstOrNull { (parameter, actual) ->
+                    signature.parameters.zip(argumentTypes).takeUnless { signature.hasTypedParticipants }
+                        .orEmpty().withIndex().firstOrNull { (_, pair) ->
+                        val (parameter, actual) = pair
                         parameter.type != PrakriyaValueType.UNCONSTRAINED &&
                             actual != PrakriyaValueType.UNCONSTRAINED && parameter.type != actual
-                    }?.let { (parameter, actual) ->
+                    }?.let { mismatch ->
+                        val (parameter, actual) = mismatch.value
                         diagnostics += diagnostic(source, stage.operationStem,
-                            "Pipeline type mismatch: ${parameter.type} cannot consume $actual for '${parameter.nameStem}'.")
+                            PipelineSemanticDiagnostics.atPipeline(
+                                pipeline,
+                                "PIPELINE_ARGUMENT_TYPE_MISMATCH",
+                                "Pipeline type mismatch: ${parameter.type} cannot consume $actual for '${parameter.nameStem}'.",
+                                mismatch.index,
+                            ))
                     }
                 }
             }
@@ -225,25 +330,42 @@ object PrakriyaScriptValidator {
         diagnostics: MutableList<PrakriyaDiagnostic>,
         knownOperationStems: Set<String>,
     ) {
-        invocation.resolutionError?.let {
-            diagnostics += diagnostic(source, invocation.kriya.nameStem, it)
+        invocation.resolutionError?.let { message ->
+            diagnostics += diagnostic(source, invocation.kriya.nameStem,
+                PrakriyaCallDiagnostics.atInvocation(
+                    invocation, "AMBIGUOUS_PROCEDURE_OVERLOAD", message))
             return
         }
         val signature = invocation.kriya.signature
         val callName = invocation.kriya.nameStem
         val resolution = PrakriyaInvocationArgumentResolver.resolve(invocation, knownOperationStems)
         if (resolution is PrakriyaArgumentResolution.Failure) {
-            diagnostics += diagnostic(source, callName, resolution.message)
+            val semantic = resolution.diagnostic
+            diagnostics += semantic.span?.let { span ->
+                PrakriyaDiagnostic(
+                    offset = span.start,
+                    length = (span.endExclusive - span.start).coerceAtLeast(1),
+                    message = semantic.message,
+                    code = semantic.code,
+                    offendingText = semantic.offendingText,
+                    missingParameters = semantic.missingParameters,
+                )
+            } ?: diagnostic(source, callName, semantic.message).copy(
+                code = semantic.code,
+                offendingText = semantic.offendingText,
+                corrections = semantic.corrections,
+                missingParameters = semantic.missingParameters,
+            )
             return
         }
         if (signature.parameters.isEmpty()) return
         val arguments = (resolution as PrakriyaArgumentResolution.Success).arguments
         if (arguments.size != signature.parameters.size) {
-            diagnostics += diagnostic(
-                source,
-                callName,
+            diagnostics += diagnostic(source, callName, PrakriyaCallDiagnostics.atInvocation(
+                invocation,
+                "PROCEDURE_ARITY_MISMATCH",
                 PrakriyaDiagnostics.arity(callName, signature.parameters.size, arguments.size),
-            )
+            ))
             return
         }
         if (signature.hasTypedParticipants) {
@@ -253,17 +375,28 @@ object PrakriyaScriptValidator {
                     ?: PrakriyaValueType.UNCONSTRAINED
             }
             if (!TypedParticipantBinding.acceptsTypes(signature.parameters.map { it.type }, types))
-                diagnostics += diagnostic(source, callName, "Procedure typed participant mismatch.")
+                diagnostics += diagnostic(source, callName, PrakriyaCallDiagnostics.atInvocation(
+                    invocation,
+                    "PROCEDURE_PARTICIPANT_TYPE_MISMATCH",
+                    "Procedure typed participant mismatch.",
+                ))
             return
         }
-        signature.parameters.zip(arguments).firstOrNull { (parameter, argument) ->
+        signature.parameters.zip(arguments).withIndex().firstOrNull { (_, pair) ->
+            val (parameter, argument) = pair
             val actual = argument.argument.value?.let(PrakriyaValueClassifier::classifyValue)
                 ?: argument.argument.pada?.let(PrakriyaValueClassifier::classifyStaticPada)
                 ?: PrakriyaValueType.UNCONSTRAINED
             parameter.type != PrakriyaValueType.UNCONSTRAINED &&
                 actual != PrakriyaValueType.UNCONSTRAINED && parameter.type != actual
-        }?.let { (parameter, _) ->
-            diagnostics += diagnostic(source, callName, PrakriyaDiagnostics.parameterType(parameter))
+        }?.let { mismatch ->
+            val parameter = mismatch.value.first
+            diagnostics += diagnostic(source, callName, PrakriyaCallDiagnostics.atInvocation(
+                invocation,
+                "PROCEDURE_ARGUMENT_TYPE_MISMATCH",
+                PrakriyaDiagnostics.parameterType(parameter),
+                mismatch.index,
+            ))
         }
     }
 
@@ -295,4 +428,23 @@ object PrakriyaScriptValidator {
         val offset = source.indexOf(token).coerceAtLeast(0)
         return PrakriyaDiagnostic(offset, token.length.coerceAtLeast(1), message)
     }
+
+    private fun diagnostic(
+        source: String,
+        token: String,
+        semantic: SemanticDiagnostic<String>,
+    ): PrakriyaDiagnostic = semantic.span?.let { span ->
+        PrakriyaDiagnostic(
+            offset = span.start,
+            length = (span.endExclusive - span.start).coerceAtLeast(1),
+            message = semantic.message,
+            code = semantic.code,
+            offendingText = semantic.offendingText,
+            corrections = semantic.corrections,
+        )
+    } ?: diagnostic(source, token, semantic.message).copy(
+        code = semantic.code,
+        offendingText = semantic.offendingText,
+        corrections = semantic.corrections,
+    )
 }

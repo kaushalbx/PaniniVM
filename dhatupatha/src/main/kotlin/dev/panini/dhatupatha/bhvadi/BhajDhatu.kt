@@ -1,6 +1,8 @@
 package dev.panini.dhatupatha.bhvadi
 
 import dev.panini.actions.collection.ListSliceAction
+import dev.panini.actions.collection.ListGroupByAction
+import dev.panini.actions.collection.ListPartitionAction
 import dev.panini.actions.numeric.DivisionAction
 import dev.panini.core.DhatuGana
 import dev.panini.core.Karaka
@@ -36,6 +38,32 @@ class BhajDhatu : Dhatu(
             requires(Karaka.KARMAN) // list
             requires(Karaka.KARANA) // start index
             requires(Karaka.SAMPRADANA) // end index
+            returns(Samjna.GANA)
+        },
+        ListGroupByAction.op {
+            triggeredBy(
+                requiredUpasargaIdentities = setOf(Upasarga.VI),
+                forbiddenUpasargaIdentities = setOf(Upasarga.PRATI),
+            )
+            requires(Karaka.KARMAN) // सूची/गण to classify
+            requires(Karaka.KARANA) // unary typed key operation
+            returns(Samjna.GANA)
+        },
+        ListPartitionAction.op {
+            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.VI, Upasarga.PRATI))
+            requires(Karaka.KARMAN) // सूची/गण to split
+            requires(Karaka.KARANA) // unary typed truth operation
+            returns(Samjna.SHABDA)
+        },
+        // रामायणं य्-वर्णे विभज: a word divided at a varṇa named in the locative.
+        dev.panini.actions.linguistic.WordSplitAction.op {
+            triggeredBy(
+                requiredUpasargaIdentities = setOf(Upasarga.VI),
+                forbiddenUpasargaIdentities = setOf(Upasarga.PRATI),
+            )
+            requires(Karaka.KARMAN, maximum = 1, valueType = dev.panini.execution.OperationValueType.TEXT) // the word
+            // where it divides: at varṇas (य्-वर्णे), or at an ordinal place where the next part begins (तृतीये)
+            requires(Karaka.ADHIKARANA, maximum = 1, valueType = dev.panini.execution.OperationValueType.DIVISION_PLACE)
             returns(Samjna.GANA)
         },
     ),

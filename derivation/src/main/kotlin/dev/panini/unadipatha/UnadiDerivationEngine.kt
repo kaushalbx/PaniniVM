@@ -17,7 +17,7 @@ object UnadiDerivationEngine {
     fun derive(dhatuSurface: String, pratyaya: String): DerivationResult {
         val dhatu = DhatuPathaRegistration.allDhatus.firstOrNull {
             it.sourceSurface == dhatuSurface || it.upadesha == dhatuSurface
-        } ?: UnadiPatha.sutras.flatMap { it.roots }.firstOrNull {
+        } ?: UnadiPatha.executableSutras.flatMap { it.roots }.firstOrNull {
             it.sourceSurface == dhatuSurface || it.upadesha == dhatuSurface
         } ?: error("Dhātu '$dhatuSurface' not found in DhātuPatha or Uṇādipāṭha.")
 
@@ -25,7 +25,10 @@ object UnadiDerivationEngine {
         val match = matches.firstOrNull()
             ?: error("No matching Uṇādi sūtra found for ($dhatuSurface, $pratyaya).")
 
-        val initialState = UnadiDerivationBridge.createInitialState(dhatu, match)
+        val sutra = UnadiPatha.executableSutras.first { it.number == match.sutraNumber }
+        val rootVarnas = sutra.conditionedRootVarnas(dhatu)
+            ?: error("Uṇādi ${sutra.number} prescribes a root operation this bridge does not apply yet.")
+        val initialState = UnadiDerivationBridge.createInitialState(dhatu, match, rootVarnas)
         return DerivationEngine(Ashtadhyayi.executableSutras).derive(initialState)
     }
 }

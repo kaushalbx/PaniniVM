@@ -63,7 +63,11 @@ enum class ExpressionShape { LITERAL, COORDINATION, REFERENCE }
 
 /** Runtime payload eligibility, independent of inherited grammatical saṃjñās. */
 enum class OperationValueType {
-    NUMBER, INTEGER, ORDINAL, TEXT, BOOLEAN, COLLECTION, RECORD, RANGE;
+    NUMBER, INTEGER, ORDINAL, TEXT, BOOLEAN, COLLECTION, RECORD, RANGE,
+    /** What membership can ask about: a collection, or a kośa, which holds its keys (Kosha). */
+    MEMBERS,
+    /** Where a word divides: the varṇas at which it divides, or the ordinal place where its next part begins. */
+    DIVISION_PLACE;
 
     fun accepts(value: SanskritValue): Boolean = when (this) {
         NUMBER -> value is SanskritValue.Sankhya ||
@@ -75,6 +79,16 @@ enum class OperationValueType {
         COLLECTION -> value is SanskritValue.Suchi || value is SanskritValue.Gana
         RECORD -> value is SanskritValue.Rupa
         RANGE -> value is SanskritValue.Range
+        MEMBERS -> COLLECTION.accepts(value) || value is SanskritValue.Rupa
+        DIVISION_PLACE -> TEXT.accepts(value) || ORDINAL.accepts(value)
+    }
+
+    /** Whether a value statically known to be [actual] satisfies this type. */
+    fun admits(actual: OperationValueType): Boolean = actual == this || when (this) {
+        NUMBER -> actual == INTEGER
+        MEMBERS -> actual == COLLECTION || actual == RECORD
+        DIVISION_PLACE -> actual == TEXT || actual == ORDINAL
+        else -> false
     }
 }
 
@@ -106,8 +120,12 @@ data class OperationSignature(
     val forbiddenKarakas: Set<Karaka> = emptySet(),
     /** A recognized copular predicate constrains overload selection, not host payloads. */
     val copularPredicates: Set<CopularPredicate> = emptySet(),
+    val nominalRequirements: List<NominalOperandRequirement> = emptyList(),
 ) {
     init {
+        require(nominalRequirements.map { it.role }.distinct().size == nominalRequirements.size) {
+            "An operation cannot repeat a nominal operand requirement."
+        }
         require(requirements.none { it.karaka in forbiddenKarakas } &&
             optionalKarakas.intersect(forbiddenKarakas).isEmpty()) {
             "An accepted kāraka cannot also be forbidden."
@@ -120,7 +138,8 @@ data class OperationSignature(
         }
     }
 
-    internal val specificity: Int get() = requirements.sumOf { it.specificity }
+    internal val specificity: Int get() = requirements.sumOf { it.specificity } +
+        nominalRequirements.sumOf { 1 + if (it.valueType == null) 0 else 1 }
 
     companion object {
         fun fromKarmatva(
@@ -168,6 +187,23 @@ data class ResolvedOperation(
 sealed interface OperationResolution {
     data class Resolved(val value: ResolvedOperation) : OperationResolution
     data class MissingInput(val karakas: Set<Karaka>, val message: String) : OperationResolution
-    data class Invalid(val error: ExecutionError, val message: String) : OperationResolution
+    /** [code] names the failure for diagnostics: no operation, or no signature, fits the invocation. */
+    data class Invalid(
+        val error: ExecutionError,
+        val message: String,
+        val code: String = OperationResolutionCode.NO_MATCHING_OPERATION,
+    ) : OperationResolution
     data class Ambiguous(val operations: List<String>, val message: String) : OperationResolution
+}
+
+/** Diagnostic codes for a dhātu invocation that no operation of its dhātu can carry out. */
+object OperationResolutionCode {
+    /** The dhātu has no executable operation at all. */
+    const val DHATU_NOT_EXECUTABLE = "DHATU_NOT_EXECUTABLE"
+    /** The invocation names an operation the dhātu does not have. */
+    const val UNKNOWN_OPERATION = "UNKNOWN_OPERATION"
+    /** No operation's trigger or kāraka signature accepts the written participants. */
+    const val NO_MATCHING_OPERATION = "NO_MATCHING_OPERATION"
+    /** Kāraka role assignment was abandoned before any assignment was selected. */
+    const val ROLE_ASSIGNMENT_LIMIT = "ROLE_ASSIGNMENT_LIMIT"
 }

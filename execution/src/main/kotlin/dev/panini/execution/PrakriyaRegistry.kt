@@ -83,8 +83,6 @@ class PrakriyaRegistry {
         inheritanceMap[relation.childStem] = relation.parentStem
     }
 
-    fun getParentClass(childStem: String): String? = inheritanceMap[childStem]
-
     fun register(kriya: Prakriya) {
         val key = if (kriya.domainStem != null) "${kriya.domainStem}::${kriya.nameStem}" else kriya.nameStem
         for (alias in setOf(key, kriya.nameStem)) {
@@ -139,13 +137,9 @@ class PrakriyaRegistry {
             it.precedence == kriya.precedence &&
                 AntaratamaOverloadEngine.matchTypes(it.signature, argumentTypes) == bestMatch
         }
-        if (analyzedArgumentTypes != null) {
-            val match = AntaratamaOverloadEngine.matchTypes(kriya.signature, argumentTypes)
-            require(match == AntaratamaOverloadEngine.TypeMatch.MISMATCH || candidates.drop(1).none {
-                it.precedence == kriya.precedence &&
-                    AntaratamaOverloadEngine.matchTypes(it.signature, argumentTypes) == match
-            }) { "Ambiguous pipeline overload for '$operationStem' with analyzed argument types $argumentTypes." }
-        }
+        val ambiguityMessage = if (analyzedArgumentTypes != null)
+            "Ambiguous pipeline overload for '$operationStem' with analyzed argument types $argumentTypes."
+        else "Ambiguous procedure overload for '$operationStem'."
         return PrakriyaInvocation(
             kriya = kriya,
             karmaText = arguments.joinToString(" ") { it.term },
@@ -153,7 +147,7 @@ class PrakriyaRegistry {
             argumentValues = arguments.map(PrakriyaArgument::value),
             arguments = arguments,
             argumentSyntax = arguments.mapNotNull(PrakriyaArgument::pada),
-            resolutionError = if (ambiguous) "Ambiguous procedure overload for '$operationStem'." else null,
+            resolutionError = ambiguityMessage.takeIf { ambiguous },
         )
     }
 
@@ -278,6 +272,43 @@ class PrakriyaRegistry {
         return false
     }
 
+}
+
+/** Registers canonical parsed declarations without making consumers rebuild runtime kriyās. */
+fun PrakriyaRegistry.registerDeclarations(
+    statements: List<PvmScriptStatement>,
+    sourceFile: String?,
+    includeExecutionModifiers: Boolean = true,
+) {
+    var activeDomain: String? = null
+    statements.filterIsInstance<PvmScriptStatement.AdhikaraDefinition>().forEach { adhikara ->
+        TaddhitaInheritanceEngine.detectInheritanceAdhikara(adhikara.scope.domain)?.let(::registerInheritance)
+    }
+    statements.forEach { statement ->
+        if (statement is PvmScriptStatement.AdhikaraDefinition) {
+            activeDomain = statement.scope.domainIdentity
+            return@forEach
+        }
+        val definition = statement as? PvmScriptStatement.PrakriyaDefinition ?: return@forEach
+        val declaration = definition.prakriya
+        register(
+            Prakriya(
+                nameSegmented = declaration.name,
+                nameStem = declaration.nameIdentity,
+                body = definition.body,
+                sourceFile = sourceFile,
+                domainStem = declaration.domainIdentity ?: activeDomain,
+                visibility = declaration.modifiers.visibility,
+                precedence = if (includeExecutionModifiers) {
+                    declaration.modifiers.precedence
+                } else {
+                    PrakriyaPrecedence.DEFAULT
+                },
+                headerResult = declaration.declaredResult,
+                headerPredicate = declaration.resultPredicate,
+            ),
+        )
+    }
 }
 
 data class PrakriyaInvocation(

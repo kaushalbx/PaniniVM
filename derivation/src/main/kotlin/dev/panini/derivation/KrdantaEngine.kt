@@ -9,6 +9,7 @@ import dev.panini.shiksha.Samjna
 import dev.panini.sutra.SutraStage
 import dev.panini.derivation.matchesAffix
 import dev.panini.shiksha.Varnamala
+import dev.panini.shiksha.toVarnas
 
 data class KrdantaDerivationRequest(
     val dhatu: String,
@@ -58,27 +59,50 @@ class KrdantaEngine(
         if (samjna == null) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_KRT_AFFIX)
         if (!hasDhatu) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_DHATU)
 
+        // The upasarga next to the root goes through the derivation (ṇatva 8.4.14, 6.1.91 act there);
+        // each outer one then joins the result as a prefix: उद् + आहरण → उदाहरण.
+        val inner = upasargas.lastOrNull()
         val result = derive(
             KrdantaDerivationRequest(
                 dhatu = dhatu,
                 samjna = samjna,
-                upasarga = upasargas.joinToString("").ifBlank { null },
+                upasarga = inner,
                 sanadiPratyayas = sanadiPratyayas,
             ),
         )
         if (result.final.terms.any { it.matchesAffix(KrtAffix.LYAP) } &&
-            result.final.terms.any { it.matchesAffix(SanadiAffix.NIC) }
+            result.final.terms.any { it.matchesAffix(SanadiAffix.NIC) } &&
+            result.applications.none { it.sutra == "6.4.56" }
         ) {
-            // The remaining णिच् requires an additional context-sensitive rule
-            // (notably 6.4.56). Do not advertise mechanical sandhi as a form.
+            // A णिच् neither deleted (6.4.51) nor replaced (6.4.56) is an underived form.
+            // Do not advertise mechanical sandhi as a form.
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INCOMPLETE_DERIVATION)
         }
         return KrdantaSourceStem.Productive(
-            surface = result.final.surface,
-            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.LYUT),
+            surface = upasargas.dropLast(1).foldRight(joinedPrefixes(listOfNotNull(inner), result.final, findDhatu(dhatu))) {
+                outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
+            },
+            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT),
             derivation = result,
         )
     }
+
+    /**
+     * Where the prefix still stands apart from the stem, prefix sandhi applies here: उद् + हृत्य
+     * gives उद्धृत्य. A prefix the derivation already merged (6.1.94, 6.1.91) is left as it is.
+     */
+    private fun joinedPrefixes(upasargas: List<String>, final: DerivationState, dhatu: Dhatu): String {
+        val prefix = final.terms.firstOrNull()
+        if (upasargas.size != 1 || prefix?.id != "upasarga_1" || final.terms.size < 2) return final.surface
+        if (prefix.surface.isEmpty() || !final.surface.startsWith(prefix.surface)) return final.surface
+        val rest = final.surface.removePrefix(prefix.surface)
+        if (rest.isEmpty()) return final.surface
+        return SandhiEngine().joinPrefix(prefix.surface, rest, dhatu)
+    }
+
+    /** आङ्'s ङ् is an it (1.3.3 हलन्त्यम्, 1.3.9 तस्य लोपः); the term keeps आङ् as its upadeśa, as 6.1.95 reads it. */
+    private fun upasargaSurface(upadesha: String): String =
+        if (dev.panini.core.Upasarga.fromUpadesha(upadesha) == dev.panini.core.Upasarga.ANG) "आ" else upadesha
 
     private fun sourceAffixSamjna(pratyaya: String): Samjna? = when (KrtAffix.fromUpadesha(pratyaya)) {
         KrtAffix.KTA -> Samjna.KTA
@@ -91,7 +115,10 @@ class KrdantaEngine(
         KrtAffix.NVUL -> Samjna.NVUL
         KrtAffix.TRC -> Samjna.TRC
         KrtAffix.GHAN -> Samjna.GHAN
+        KrtAffix.AP -> Samjna.AP
+        KrtAffix.KTIN -> Samjna.KTIN
         KrtAffix.LYUT -> Samjna.LYUT
+        KrtAffix.IK -> Samjna.IK_PRATYAYA
         else -> null
     }
 
@@ -109,7 +136,11 @@ class KrdantaEngine(
             "Canonical sutra ${selection.sutra} cannot select ${request.samjna} for ${request.dhatu}."
         }
         val bootstrap = buildList {
-            if (request.sanadiPratyayas.any { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) add(canonicalSutra("3.1.26"))
+            if (request.sanadiPratyayas.any { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) {
+                add(canonicalSutra("3.1.26"))
+                // स्थापयित्वा, ध्यापयित्वा: the root takes its augment before णिच् (6.1.45, 7.3.36, 7.3.37).
+                add(canonicalSutra("6.1.45")); add(canonicalSutra("7.3.36")); add(canonicalSutra("7.3.37"))
+            }
             add(selection)
             if (request.samjna == Samjna.KTA || request.samjna == Samjna.KTAVATU) {
                 add(canonicalSutra("1.1.26"))
@@ -130,14 +161,20 @@ class KrdantaEngine(
         Samjna.KTA, Samjna.KTAVATU -> "3.2.102"
         Samjna.NVUL, Samjna.TRC -> "3.1.133"
         Samjna.GHAN -> "3.3.18"
+        // अप्: 3.3.58 for the roots it names (ग्रह → ग्रह), otherwise 3.3.57 for ॠ- and उवर्ण-final roots (भू → भव).
+        Samjna.AP -> if (canonicalSutra("3.3.58").matches(buildInitialState(request, findDhatu(request.dhatu)))) "3.3.58" else "3.3.57"
+        Samjna.KTIN -> "3.3.94"
         Samjna.LYUT -> "3.3.115"
+        Samjna.KA -> "3.1.135"
+        Samjna.NAMUL -> "3.4.22"
+        Samjna.IK_PRATYAYA -> "vartika:3.3.108:ik-shtipau"
         else -> error("Unsupported Kṛdanta request: ${request.samjna}")
     })
 
     private fun canonicalSutra(number: String) = Ashtadhyayi.requireExecutable(number)
 
     private fun findDhatu(dhatu: String): Dhatu {
-        val candidates = DhatuPatha.all.filter { it.matchesSurface(dhatu) }
+        val candidates = DhatuPatha.preferRoots(DhatuPatha.all.filter { it.matchesSurface(dhatu) })
         return candidates.firstOrNull { it.preferredForSourceDerivation }
             ?: candidates.firstOrNull { it.derivationalSurface.removeSuffix("्") == dhatu.removeSuffix("्") }
             ?: candidates.firstOrNull()
@@ -155,15 +192,19 @@ class KrdantaEngine(
         val terms = mutableListOf<DerivationTerm>()
         val samjnas = mutableSetOf<SamjnaAssignment>()
         request.upasarga?.takeIf(String::isNotBlank)?.let { value ->
-            val term = DerivationTerm("upasarga_1", value, TermKind.PRATIPADIKA, upadesha = value)
+            val term = DerivationTerm("upasarga_1", upasargaSurface(value), TermKind.PRATIPADIKA, upadesha = value)
             terms += term
             samjnas += SamjnaAssignment(term.id, Samjna.UPASARGA)
         }
         // The selected lexicon entry supplies the marker-free derivational root;
         // source upadeśas such as चिञ् must not retain their it letters here.
         val lexicalSurface = entry.derivationalSurface
-        val surface = if (lexicalSurface.lastOrNull()?.let(Varnamala::isConsonant) == true) "$lexicalSurface्" else lexicalSurface
-        val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus)
+        // An adanta curādi upadeśa (कथ, गण) keeps its final अ, which 6.4.48 deletes before णिच्.
+        val adanta = entry.gana == dev.panini.core.DhatuGana.CURADI &&
+            entry.upadesha.toVarnas().lastOrNull() == dev.panini.shiksha.Svara.A
+        val surface = if (!adanta && lexicalSurface.lastOrNull()?.let(Varnamala::isConsonant) == true) "$lexicalSurface्" else lexicalSurface
+        val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus, blocksNicGuna = entry.blocksNicGuna,
+            sourceDhatuId = entry.id, sourceDhatuKrama = entry.krama)
         terms += dhatu
         samjnas += SamjnaAssignment(dhatu.id, Samjna.DHATU)
         samjnas += SamjnaAssignment(dhatu.id, request.samjna)

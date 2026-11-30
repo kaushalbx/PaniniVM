@@ -11,6 +11,9 @@ import dev.panini.analysis.KarakaEvidence
 import dev.panini.analysis.KarakaRuleContext
 import dev.panini.analysis.KarakaRuleResult
 import dev.panini.analysis.SemanticRelation
+import dev.panini.analysis.meaningEvidenceStrength
+import dev.panini.analysis.isStrongestOrdinaryReading
+import dev.panini.core.Prayoga
 
 object SvatantrahKartaSutra : Sutra<KarakaRuleContext, KarakaRuleResult>(
     number = "1.4.54", text = "स्वतन्त्रः कर्ता",
@@ -21,7 +24,9 @@ object SvatantrahKartaSutra : Sutra<KarakaRuleContext, KarakaRuleResult>(
     adhikara = setOf("1.4.23"),
 ) {
     override fun matches(context: KarakaRuleContext): Boolean =
-        SemanticRelation.INDEPENDENT_AGENT in context.participant.semanticRelations && Karaka.KARTR in context.candidates
+        context.participant.meaningEvidenceStrength(SemanticRelation.INDEPENDENT_AGENT) >= 2 &&
+            context.participant.isStrongestOrdinaryReading(SemanticRelation.INDEPENDENT_AGENT) &&
+            context.participant.meaningEvidenceStrength(SemanticRelation.PROMPTER_CAUSE) < 2
 
     override fun apply(context: KarakaRuleContext) = KarakaRuleResult.Assigned(
         Karaka.KARTR,

@@ -91,16 +91,74 @@ class PvmUktiSadhakaConnectorTest {
     }
 
     @Test
+    fun `a compound takes the gender and aap formation of its final member by 2_4_26`() {
+        val renderer = PvmUktiSadhaka()
+        assertEquals("पूर्वसङ्ख्यायाम् ।", renderer.sadhayaLine("पूर्व-सङ्ख्या + ङि ।"))
+        assertEquals("पदसङ्ख्यायाः ।", renderer.sadhayaLine("पद-सङ्ख्या + ङसिँ ।"))
+        assertEquals("बन्दिसङ्ख्यया ।", renderer.sadhayaLine("बन्दि-सङ्ख्या + टा ।"))
+        // The loop outcome attribute is the same kind of compound.
+        assertEquals("प्रयत्नसङ्ख्यायाः ।", renderer.sadhayaLine("प्रयत्न-सङ्ख्या + ङस् ।"))
+        // Written as one word, it ends in the declared stem सङ्ख्या, so it is still that tatpuruṣa (2.4.26).
+        assertEquals("पूर्वसङ्ख्यायाः ।", renderer.sadhayaLine("पूर्वसङ्ख्या + ङस् ।"))
+    }
+
+    @Test
     fun `aa final noun case rendering does not require sankhya spelling repairs`() {
         val renderer = PvmUktiSadhaka()
         for ((stem, genitive, locative) in listOf(
             Triple("सङ्ख्या", "सङ्ख्यायाः", "सङ्ख्यायाम्"),
             Triple("लता", "लतायाः", "लतायाम्"),
-            Triple("बन्दिसङ्ख्या", "बन्दिसङ्ख्यायाः", "बन्दिसङ्ख्यायाम्"),
+            Triple("बन्दि-सङ्ख्या", "बन्दिसङ्ख्यायाः", "बन्दिसङ्ख्यायाम्"),
         )) {
             assertEquals("$genitive ।", renderer.sadhayaLine("$stem + ङस् ।"))
             assertEquals("$locative ।", renderer.sadhayaLine("$stem + ङि ।"))
         }
+    }
+
+    @Test
+    fun `declared aap stems decline as feminine and undeclared aa stems are not given a masculine paradigm`() {
+        val renderer = PvmUktiSadhaka()
+        for ((stem, locative) in listOf("सीता" to "सीतायाम्", "कथा" to "कथायाम्", "विद्या" to "विद्यायाम्",
+            "भाषा" to "भाषायाम्", "माला" to "मालायाम्", "कन्या" to "कन्यायाम्", "त्रिज्या" to "त्रिज्यायाम्", "गङ्गा" to "गङ्गायाम्")) {
+            assertEquals("$locative ।", renderer.sadhayaLine("$stem + ङि ।"))
+        }
+        // No lexical entry and no Liṅgānuśāsana rule: the written form stays, never a masculine paradigm.
+        assertEquals("टका+ङि ।", renderer.sadhayaLine("टका + ङि ।"))
+    }
+
+    @Test
+    fun `a ङी-formed ī-stem drops सुँ and the Uṇādi ī-stems keep it`() {
+        val renderer = PvmUktiSadhaka()
+        // 6.1.68 हल्ङ्याब्भ्यो दीर्घात् सुतिस्यपृक्तं हल्: नदी (ङीप्) loses सुँ.
+        for (stem in listOf("नदी", "देवी", "कुमारी", "गौरी", "स्त्री", "नवमी")) assertEquals("$stem ।", renderer.sadhayaLine("$stem + सुँ ।"))
+        // अवीतन्त्रीस्तरीलक्ष्मीह्रीधीश्रीणामुणादितः। सप्तानामपि शब्दानां सुलोपो न कदाचन॥ — also as a final member.
+        for (stem in listOf("लक्ष्मी", "श्री", "धी", "ह्री", "राजलक्ष्मी")) assertEquals("${stem}ः ।", renderer.sadhayaLine("$stem + सुँ ।"))
+        // 7.1.54 नुट् makes the genitive plural consonant-initial, so 6.4.79 इयङ् does not apply.
+        assertEquals("स्त्रीणाम् ।", renderer.sadhayaLine("स्त्री + आम् ।"))
+        assertEquals("स्त्रियम् ।", renderer.sadhayaLine("स्त्री + अम् ।"))
+    }
+
+    @Test
+    fun `stems declined with the masculine default are reported`() {
+        val renderer = PvmUktiSadhaka()
+        renderer.sadhayaLine("मिलित + ङि ।")
+        renderer.sadhayaLine("लता + ङि ।")
+        renderer.sadhayaLine("तद् + अम् ।")
+        // मिलित is a क्त adjective with no qualified noun, so no gender is sourced; लता is declared; तद् follows its antecedent.
+        assertEquals(setOf("मिलित"), renderer.unsourcedGenders)
+    }
+
+    @Test
+    fun `sourced genders decline derived nouns, gana members and compounds by their source`() {
+        val renderer = PvmUktiSadhaka()
+        // त्व (121) neuter, क्तिन् (9) feminine, घञ् (36) masculine, अर्धर्चादि (2.4.31) पुंनपुंसक, and a
+        // tatpuruṣa takes its final member's gender (2.4.26): भुज-वर्ग from वर्ग (वृज् + घञ्).
+        assertEquals("स्वरत्वम् ।", renderer.sadhayaLine("स्वरत्व + सुँ ।"))
+        assertEquals("आवृत्तिः ।", renderer.sadhayaLine("आवृत्ति + सुँ ।"))
+        assertEquals("घातः ।", renderer.sadhayaLine("घात + सुँ ।"))
+        assertEquals("कोशः ।", renderer.sadhayaLine("कोश + सुँ ।"))
+        assertEquals("भुजवर्गः ।", renderer.sadhayaLine("भुज-वर्ग + सुँ ।"))
+        assertEquals(emptySet(), renderer.unsourcedGenders)
     }
 
     @Test
@@ -306,11 +364,10 @@ class PvmUktiSadhakaConnectorTest {
         }
     }
     @Test
-    fun `failed numeral declension retains the supplied case and number`() {
-        val noun = dev.panini.vyakaranam.parser.PaniniParser()
-            .parse("द्वि + सुँ ।").grammaticalVakyas().single().padas
-            .filterIsInstance<dev.panini.vyakaranam.ast.SubantaPada>().single()
-        assertEquals(noun.sourceText, PvmUktiSadhaka().sadhayaSubanta(noun))
+    fun `a cardinal with a sup of another number is rejected before rendering`() {
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            dev.panini.vyakaranam.parser.PaniniParser().parse("द्वि + सुँ ।")
+        }
     }
 
     @Test
@@ -396,11 +453,11 @@ class PvmUktiSadhakaConnectorTest {
     }
 
     @Test
-    fun `instrumental collection companion renders with causative yuj`() {
+    fun `coordinated collection objects render with causative yuj`() {
         assertEquals(
-            "पूर्वसूचीम् उत्तरसूच्या संयोजय ।",
+            "पूर्वसूचीम् उत्तरसूचीं च संयोजय ।",
             PvmUktiSadhaka().sadhayaLine(
-                "पूर्वसूची + अम् उत्तरसूची + टा सम् + युज् + णिच् + लोट् + सिप् ।",
+                "पूर्वसूची + अम् उत्तरसूची + अम् च सम् + युज् + णिच् + लोट् + सिप् ।",
             ),
         )
     }
@@ -439,8 +496,8 @@ class PvmUktiSadhakaConnectorTest {
     @Test
     fun `conditional result pipeline does not show a danda before tatah`() {
         val rendered = sadhaka.sadhayaLine(
-            "यदि द्वि + अम् एक + अम् च विद् + लोट् + सिप् " +
-                "तर्हि लघु अन्यथा गुरु ततः मुद्र् + लोट् + सिप् ।",
+            "यदि द्वि + औट् एक + अम् च विद् + लोट् + थास् " +
+                "तर्हि लघु + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् ततः मुद्र् + लोट् + सिप् ।",
         )
 
         assertTrue(" ततः " in rendered, rendered)
@@ -454,10 +511,10 @@ class PvmUktiSadhakaConnectorTest {
     fun `segmented nominal conditional result is rendered from its retained AST`() {
         val rendered = sadhaka.sadhayaLine(
             "यदि एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप् " +
-                "तर्हि विजय + सुँ अन्यथा गुरु ततः फल + अम् मुद्र् + लोट् + सिप् ।",
+                "तर्हि विजय + सुँ असँ + लट् + तिप् अन्यथा गुरु + सुँ असँ + लट् + तिप् ततः फल + अम् मुद्र् + लोट् + सिप् ।",
         )
 
-        assertTrue("तर्हि विजयः" in rendered, rendered)
+        assertTrue("तर्हि विजयः अस्ति" in rendered, rendered)
         assertFalse("विजय+सुँ" in rendered, rendered)
         assertFalse("+" in rendered, rendered)
     }
@@ -559,7 +616,7 @@ class PvmUktiSadhakaConnectorTest {
         assertEquals(
             "फलं बन्दिसङ्ख्यायां स्थापय ।",
             sadhaka.sadhayaLine(
-                "फल + अम् बन्दिसङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।",
+                "फल + अम् बन्दि-सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।",
             ),
         )
     }
@@ -582,5 +639,16 @@ class PvmUktiSadhakaConnectorTest {
                 "पेटिकाक्रम + अम् वृज् + णिच् + क्त्वा चिञ् + श्नु + लोट् + सिप् ।",
             ),
         )
+    }
+
+    @kotlin.test.Test fun `adanta root keeps its vowel in a derived noun`() {
+        kotlin.test.assertEquals("गुणनस्य फलं मुद्रय ।",
+            PvmUktiSadhaka().sadhayaScript("गुण + ल्युट् + ङस् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।").trim())
+    }
+
+    @kotlin.test.Test fun `prefixes join by sandhi in verbs and gerunds`() {
+        val render = { source: String -> PvmUktiSadhaka().sadhayaScript(source).trim() }
+        kotlin.test.assertEquals("क्रमं निर्हर ।", render("क्रम + अम् निस् + हृ + लोट् + सिप् ।"))
+        kotlin.test.assertTrue("उद्धृत्य" in render("सूची + ङस् अन्तिम + अम् उद् + हृ + ल्यप् मुद्र् + णिच् + लोट् + सिप् ।"))
     }
 }

@@ -3,35 +3,37 @@ package dev.panini.execution
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class AntaratamaOverloadTest {
     @Test fun `equally ranked runtime overloads fail before either body executes`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             राम + अम् मुद्र् + णिच् + लोट् + सिप् ॥
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             सीता + अम् मुद्र् + णिच् + लोट् + सिप् ॥
-            द्वि + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            द्वि + औट् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
         val failure = kotlin.test.assertIs<ExecutionResult.Failure>(results.last(), results.toString())
-        assertEquals(ExecutionError.INVALID_VALUE, failure.error)
+        assertEquals(ExecutionError.AMBIGUOUS_OPERATION, failure.error)
         assertTrue(failure.message.contains("Ambiguous"))
+        assertEquals("AMBIGUOUS_PROCEDURE_OVERLOAD", assertNotNull(failure.diagnostic).code)
         assertTrue(results.none { it is ExecutionResult.Success && it.outputKind == OutputKind.CONSOLE })
     }
 
     @Test fun `named runtime numeric argument selects numeric rather than text overload`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ शब्द + सुँ इति मान + सुँ ।
+            मान + सुँ शब्द + सुँ असँ + लट् + तिप् ।
             राम + अम् मुद्र् + णिच् + लोट् + सिप् ॥
-            द्वि + अम् निवेश + ङे दा + लोट् + सिप् ।
+            द्वि + औट् निवेश + ङे दा + लोट् + सिप् ।
             निवेश + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
@@ -57,11 +59,11 @@ class AntaratamaOverloadTest {
     @Test
     fun `named action result type participates in overload selection`() {
         val source = """
-            परीक्षण + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ शब्द + सुँ इति मान + सुँ ।
+            परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            मान + सुँ शब्द + सुँ असँ + लट् + तिप् ।
             राम + अम् मुद्र् + णिच् + लोट् + सिप् ॥
-            परीक्षण + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            मान + सुँ सङ्ख्या + सुँ इति मान + सुँ ।
+            परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
             एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।
             नवन् + शस् मुद्र् + णिच् + लोट् + सिप् ।
@@ -78,11 +80,11 @@ class AntaratamaOverloadTest {
     fun testSyntaxValidation() {
         val parser = dev.panini.vyakaranam.parser.PaniniParser()
         val lines = listOf(
-            "गणित + सुँ इति अधि + कृ + घञ् + सुँ ।",
-            "गणित + ङस् युज् + ल्युट् + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।",
-            "न प्रथम + अम् सङ्ख्या + त्व + अम् ।",
+            "गणित + सुँ इति अधि + कृ + घञ् + सुँ असँ + लट् + तिप् ।",
+            "गणित + ङस् युज् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।",
+            "प्रथम + सुँ सङ्ख्या + त्व + सुँ न भू + लिङ् + तिप् ।",
             "प्रथम + अम् द्वितीय + अम् च युज् + णिच् + लोट् + सिप् ॥",
-            "पञ्च + अम् पञ्च + अम् च गणित + ङस् युज् + ल्युट् + टा कृ + लोट् + सिप् ।",
+            "पञ्च + शस् पञ्च + शस् च गणित + ङस् युज् + ल्युट् + टा कृ + लोट् + सिप् ।",
             "मुद्र् + णिच् + लोट् + सिप् फल + अम् ।"
         )
         for (line in lines) {
@@ -95,20 +97,20 @@ class AntaratamaOverloadTest {
     fun testAntaratamaTypeProximityOverloadDispatch() {
         val script = """
             # Domain declaration
-            गणित + सुँ इति अधि + कृ + घञ् + सुँ ।
+            गणित + सुँ इति अधि + कृ + घञ् + सुँ असँ + लट् + तिप् ।
 
             # Overload 1 (Numeric constraint): Adds numbers (5 + 5 = 10 -> दश)
-            गणित + ङस् युज् + ल्युट् + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            न प्रथम + अम् सङ्ख्या + त्व + अम् ।
+            गणित + ङस् युज् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            प्रथम + सुँ सङ्ख्या + त्व + सुँ न भू + लिङ् + तिप् ।
             प्रथम + अम् द्वितीय + अम् च युज् + णिच् + लोट् + सिप् ॥
 
             # Overload 2 (Text constraint): Concatenates text ("राम" + "कृष्ण" -> "रामकृष्ण")
-            गणित + ङस् युज् + ल्युट् + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            न प्रथम + अम् शब्द + त्व + अम् ।
+            गणित + ङस् युज् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            प्रथम + सुँ शब्द + त्व + सुँ न भू + लिङ् + तिप् ।
             राम + अम् कृष्ण + अम् च युज् + णिच् + लोट् + सिप् ॥
 
             # Test 1: Numeric arguments [पञ्च, पञ्च] dispatch Overload 1 via Sūtra 1.1.50 (स्थानेऽन्तरतमः) -> 10 (दश)
-            पञ्च + अम् पञ्च + अम् च गणित + ङस् युज् + ल्युट् + टा कृ + लोट् + सिप् ।
+            पञ्च + शस् पञ्च + शस् च गणित + ङस् युज् + ल्युट् + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
         val results = vm.evalScript(script)
@@ -122,10 +124,10 @@ class AntaratamaOverloadTest {
         fun guard(source: String): PvmScriptStatement.Sentence =
             PvmScript.parse(source).filterIsInstance<PvmScriptStatement.Sentence>().single()
         val numeric = PrakriyaSignatureCompiler.compile(
-            listOf(guard("न प्रथम + अम् सङ्ख्या + त्व + अम् ।")),
+            listOf(guard("प्रथम + सुँ सङ्ख्या + त्व + सुँ न भू + लिङ् + तिप् ।")),
         )
         val text = PrakriyaSignatureCompiler.compile(
-            listOf(guard("न प्रथम + अम् शब्द + त्व + अम् ।")),
+            listOf(guard("प्रथम + सुँ शब्द + त्व + सुँ न भू + लिङ् + तिप् ।")),
         )
 
         assertEquals(PrakriyaValueType.SANKHYA, numeric.argumentType)

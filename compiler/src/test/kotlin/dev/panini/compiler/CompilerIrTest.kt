@@ -14,6 +14,94 @@ import kotlin.test.assertTrue
 
 class CompilerIrTest {
     @Test
+    fun `dynamic participant call emits ordered history metadata without adding operands`() {
+        val plan = requireNotNull(ResolvedLeafPlanner.planAny(
+            "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।"))
+        val one = SanskritValue.Sankhya(1, "एक")
+        val two = SanskritValue.Sankhya(2, "द्वि")
+        val root = plan.resolved.invocation.dhatu.upadesha
+        // Test transport of established metadata; this does not assert that
+        // this numeric operation grammatically licenses simultaneous names.
+        val history = listOf(
+            dev.panini.execution.HistoryParticipant(ExecutionExpression.Pada("एक", value = one),
+                dev.panini.core.Karaka.KARMAN),
+            dev.panini.execution.HistoryParticipant(ExecutionExpression.Pada("द्वि", value = two),
+                dev.panini.core.Karaka.KARMAN, setOf(dev.panini.core.Karaka.KARMAN, dev.panini.core.Karaka.KARANA)),
+        )
+        val instructions = listOf(
+            CompilerInstruction.Constant(SanskritValue.Gana(listOf(one, two))),
+            CompilerInstruction.CallParticipantGroup(root, plan.resolved.invocation.grammaticalFeatures,
+                historyParticipants = history), CompilerInstruction.Store("LastResult"),
+            CompilerInstruction.LoadActionParticipants(root, dev.panini.core.Karaka.KARMAN, asGroup = true),
+            CompilerInstruction.Store("objects"),
+            CompilerInstruction.LoadActionParticipants(root, dev.panini.core.Karaka.KARANA, asGroup = true),
+            CompilerInstruction.Store("instruments"),
+        )
+        CompilerIrVerifier.verify(instructions)
+        val bytes = CompilerProgramJvmEmitter.emit(CompilerProgram("DynamicHistoryNames", instructions, emptyList()))
+        val generated = BytecodeCompiler.PaniniClassLoader(javaClass.classLoader).loadFromBytes("DynamicHistoryNames", bytes)
+        val values = generated.getMethod("execute").invoke(null) as Map<*, *>
+        assertEquals(3L, (values["LastResult"] as SanskritValue.Sankhya).value)
+        assertEquals(SanskritValue.Gana(listOf(one, two)), values["objects"])
+        assertEquals(SanskritValue.Gana(listOf(two)), values["instruments"])
+    }
+
+    @Test
+    fun `pre action history snapshot freezes nested mutable collections`() {
+        val one = SanskritValue.Sankhya(1, "एक")
+        val two = SanskritValue.Sankhya(2, "द्वि")
+        val items = mutableListOf<SanskritValue>(one)
+        val original = SanskritValue.Suchi(items)
+        val frozen = CompiledProgramRuntime().historySnapshot(original)
+        items[0] = two
+        assertEquals(SanskritValue.Suchi(listOf(one)), frozen)
+        assertEquals(SanskritValue.Suchi(listOf(two)), original)
+    }
+
+    @Test
+    fun `history freeze instruction retains value and rejects an empty stack`() {
+        val value = SanskritValue.Suchi(listOf(SanskritValue.Sankhya(7, "सप्त")))
+        val instructions = listOf(
+            CompilerInstruction.Constant(value), CompilerInstruction.SnapshotHistoryValue,
+            CompilerInstruction.StoreLocal("captured"),
+            CompilerInstruction.LoadLocal("captured"), CompilerInstruction.LoadLocal("captured"),
+            CompilerInstruction.Constant(SanskritValue.Sankhya(7, "सप्त")),
+            CompilerInstruction.RecordActionFrame("दिवुँ", listOf(dev.panini.core.Karaka.KARMAN, dev.panini.core.Karaka.KARANA)),
+            CompilerInstruction.LoadActionParticipants("दिवुँ", dev.panini.core.Karaka.KARMAN), CompilerInstruction.Store("object"),
+            CompilerInstruction.LoadActionParticipants("दिवुँ", dev.panini.core.Karaka.KARANA), CompilerInstruction.Store("instrument"),
+        )
+        CompilerIrVerifier.verify(instructions)
+        val bytes = CompilerProgramJvmEmitter.emit(CompilerProgram("FrozenHistoryValue", instructions, emptyList()))
+        val generated = BytecodeCompiler.PaniniClassLoader(javaClass.classLoader).loadFromBytes("FrozenHistoryValue", bytes)
+        val values = generated.getMethod("execute").invoke(null) as Map<*, *>
+        assertEquals(value, values["object"])
+        assertEquals(value, values["instrument"])
+        assertFailsWith<IllegalArgumentException> {
+            CompilerIrVerifier.verify(listOf(CompilerInstruction.SnapshotHistoryValue))
+        }
+    }
+
+    @Test
+    fun `compiled exception preserves structured execution diagnostics`() {
+        val diagnostic = dev.panini.execution.ExecutionDiagnostic(
+            "MISSING_ANTECEDENT",
+            "No compatible antecedent.",
+            dev.panini.vyakaranam.ast.DocumentSourceSpan(0, 9),
+            "तद्+अम्",
+        )
+        val failure = dev.panini.execution.ExecutionResult.Failure(
+            dev.panini.execution.ExecutionError.INVALID_VALUE,
+            "readable message",
+            diagnostic = diagnostic,
+        )
+
+        val compiled = CompiledPaniniExecutionException.from(failure, "test")
+
+        assertEquals(diagnostic, compiled.diagnostic)
+        assertEquals("readable message", compiled.message)
+    }
+
+    @Test
     fun `history group loads retain a wrapper around one collection participant`() {
         val members = listOf(SanskritValue.Sankhya(1, "एक"))
         for (collection in listOf(SanskritValue.Suchi(members), SanskritValue.Gana(members))) {
@@ -167,7 +255,7 @@ class CompilerIrTest {
         ))
         assertEquals("न्यूनता", dynamic.resolved.operation.name, dynamic.resolved.toString())
         val greater = requireNotNull(ResolvedLeafPlanner.planAny(
-            "द्वि + सुँ अवस्था + ङसिँ अधिक + सुँ असँ + लट् + तिप् ।",
+            "द्वि + औ अवस्था + ङसिँ अधिक + औ असँ + लट् + तस् ।",
         ))
         assertTrue(CompilerInstruction.Compare(ComparisonOperator.GREATER_THAN) in CompilerIrLowering.lowerCondition(greater))
     }
@@ -194,7 +282,7 @@ class CompilerIrTest {
     fun `phala morphology is canonicalized before runtime load IR`() {
         val program = CompilerFrontend.lower(
             """
-            द्वि + अम् त्रि + अम् च युज् + णिच् + लोट् + सिप् ।
+            द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
             फल + अम् अवस्था + ङे दा + लोट् + सिप् ।
             """.trimIndent(),
             "CanonicalPhalaIr",
@@ -384,8 +472,8 @@ class CompilerIrTest {
         val instructions = listOf(
             CompilerInstruction.Constant(SanskritValue.Shabda("विजय")),
             numericConstant(3),
-            CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्नसङ्ख्या")),
-            CompilerInstruction.LoadField("प्रयत्नसङ्ख्या"),
+            CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्न-सङ्ख्या")),
+            CompilerInstruction.LoadField("प्रयत्न-सङ्ख्या"),
             CompilerInstruction.Store("LastResult"),
         )
 
@@ -464,6 +552,23 @@ class CompilerIrTest {
             CompilerInstruction.Collection(CollectionOperator.LENGTH),
             CompilerInstruction.Store("LastResult"),
         ))
+    }
+
+    @Test
+    fun `persistent collection runtime helpers preserve types and return removal pair`() {
+        val one = SanskritValue.Sankhya(1, "एक")
+        val two = SanskritValue.Sankhya(2, "द्वि")
+        val nine = SanskritValue.Sankhya(9, "नवन्")
+        val list = SanskritValue.Suchi(listOf(one, two), dev.panini.execution.ListMemberType.NUMBER)
+
+        assertEquals(listOf(one, nine), assertIs<SanskritValue.Suchi>(
+            CompilerValueOperations.listReplace(list, two, nine)).items)
+        assertEquals(listOf(one, nine, two), assertIs<SanskritValue.Suchi>(
+            CompilerValueOperations.listInsertAt(list, two, nine)).items)
+        assertEquals(listOf(two), assertIs<SanskritValue.Suchi>(
+            CompilerValueOperations.listRemoveAt(list, one)).items)
+        val pair = assertIs<SanskritValue.Rupa>(CompilerValueOperations.listPopPair(list))
+        assertEquals(two, pair.fields.getValue(dev.panini.execution.LIST_REMOVAL_VALUE_FIELD))
     }
 
     @Test
@@ -710,10 +815,10 @@ class CompilerIrTest {
                 CompilerInstruction.LoadLocal("test-while_counter"),
                 CompilerInstruction.Cardinalize,
                 CompilerInstruction.Duplicate,
-                CompilerInstruction.Store("प्रयत्नसङ्ख्या"),
-                CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्नसङ्ख्या")),
+                CompilerInstruction.Store("प्रयत्न-सङ्ख्या"),
+                CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्न-सङ्ख्या")),
                 CompilerInstruction.Duplicate,
-                CompilerInstruction.Store("परिणाम"),
+                CompilerInstruction.Store(CompilerIrLowering.LOOP_RECORD),
                 CompilerInstruction.Store("LastResult"),
                 CompilerInstruction.Jump("test-while_target"),
                 CompilerInstruction.Label("test-while_target"),
@@ -742,10 +847,10 @@ class CompilerIrTest {
         assertTrue(instructions.contains(CompilerInstruction.Label("bounded_exhausted")))
         assertTrue(
             instructions.contains(
-                CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्नसङ्ख्या")),
+                CompilerInstruction.BuildRecord("परिणाम", listOf("अवस्था", "प्रयत्न-सङ्ख्या")),
             ),
         )
-        assertTrue(instructions.contains(CompilerInstruction.Store("परिणाम")))
+        assertTrue(instructions.contains(CompilerInstruction.Store(CompilerIrLowering.LOOP_RECORD)))
         assertEquals(CompilerInstruction.Label("bounded_return_exit"), instructions.last())
         assertEquals(CompilerInstruction.Store("LastResult"), instructions[instructions.lastIndex - 1])
         CompilerIrVerifier.verify(instructions)
@@ -883,7 +988,7 @@ class CompilerIrTest {
     @Test
     fun `numeric leaf lowers to a backend neutral call`() {
         val plan = requireNotNull(ResolvedLeafPlanner.planAny(
-            "एक + अम् द्वि + अम् च युज् + णिच् + लोट् + सिप् ।",
+            "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।",
         ))
 
         val call = assertIs<CompilerInstruction.Call>(CompilerIrLowering.lowerLeaf(plan))
@@ -909,7 +1014,7 @@ class CompilerIrTest {
     @Test
     fun `numeric value leaf lowers to arithmetic and stores LastResult`() {
         val plan = requireNotNull(ResolvedLeafPlanner.planAny(
-            "एक + अम् द्वि + अम् च युज् + णिच् + लोट् + सिप् ।",
+            "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।",
         ))
 
         val instructions = CompilerIrLowering.lowerLeafValues(plan)
@@ -948,10 +1053,10 @@ class CompilerIrTest {
     @Test
     fun `numeric condition lowers operands and comparison without a runtime call`() {
         val greater = requireNotNull(ResolvedLeafPlanner.planAny(
-            "द्वि + अम् एक + अम् च विद् + लोट् + सिप् ।",
+            "द्वि + औट् एक + अम् च विद् + लोट् + थास् ।",
         ))
         val less = requireNotNull(ResolvedLeafPlanner.planAny(
-            "एक + अम् द्वि + अम् च नि + विद् + लोट् + सिप् ।",
+            "एक + अम् द्वि + औट् च नि + विद् + लोट् + थास् ।",
         ))
 
         val greaterInstructions = CompilerIrLowering.lowerCondition(greater)
@@ -967,7 +1072,7 @@ class CompilerIrTest {
     fun `locative collection membership lowers from its karaka frame`() {
         val plan = requireNotNull(
             ResolvedLeafPlanner.planAny(
-                "द्वि + सुँ सूची + ङि असँ + लट् + तिप् ।",
+                "द्वि + औ सूची + ङि असँ + लट् + तस् ।",
                 ValueEnvironment(
                     mapOf(
                         "सूची" to SanskritValue.Suchi(
@@ -990,7 +1095,7 @@ class CompilerIrTest {
     @Test
     fun `boolean and loop target behavior lowers to ordinary value IR`() {
         val condition = requireNotNull(ResolvedLeafPlanner.planAny(
-            "द्वि + अम् एक + अम् च विद् + लोट् + सिप् ।",
+            "द्वि + औट् एक + अम् च विद् + लोट् + थास् ।",
         ))
         val target = requireNotNull(ResolvedLeafPlanner.planAny(
             "चक्रफल + अम् मुद्र् + लोट् + सिप् ।",

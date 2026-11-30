@@ -109,7 +109,13 @@ object SanskritGranthaSourceCompiler {
                 invocation.copy(
                     id = localIds.getValue(invocation.id),
                     bindings = rewrittenBindings,
+                    nominalBindings = invocation.nominalBindings.mapValues { (_, expression) ->
+                        expression.rewriteReferences(referenceIds)
+                    },
                     ambiguousBindings = invocation.ambiguousBindings.map {
+                        it.copy(expression = it.expression.rewriteReferences(referenceIds))
+                    },
+                    historyParticipants = invocation.historyParticipants.map {
                         it.copy(expression = it.expression.rewriteReferences(referenceIds))
                     },
                 )
@@ -119,7 +125,7 @@ object SanskritGranthaSourceCompiler {
                     add(ActionDependency(localIds.getValue(it.before), localIds.getValue(it.after)))
                 }
                 globalInvocations.forEach { invocation ->
-                    invocation.bindings.values.flatMap { it.references() }
+                    invocation.operandExpressions.flatMap { it.references() }
                         .filter { it in knownIds }
                         .forEach { add(ActionDependency(it, invocation.id)) }
                 }
@@ -244,6 +250,7 @@ object SanskritGranthaSourceCompiler {
                 members = members.map { it.rewriteReferences(localIds) },
             )
             is ExecutionExpression.TypedOperand -> this
+            is ExecutionExpression.Superlative -> copy(group = group.rewriteReferences(localIds))
         }
 
     private fun ExecutionExpression.references(): Set<String> = when (this) {
@@ -251,6 +258,7 @@ object SanskritGranthaSourceCompiler {
         is ExecutionExpression.Reference -> setOf(name)
         is ExecutionExpression.Coordination -> members.flatMapTo(linkedSetOf()) { it.references() }
         is ExecutionExpression.TypedOperand -> emptySet()
+        is ExecutionExpression.Superlative -> group.references()
     }
 
     private fun ExecutionNode.remapInvocationIds(transform: (String) -> String): ExecutionNode = when (this) {

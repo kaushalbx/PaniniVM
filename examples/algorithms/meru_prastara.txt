@@ -1,0 +1,19 @@
+# Meru-prastāra (Piṅgala's Chandaḥśāstra, as Halāyudha's commentary lays it out): each row
+# begins and ends with one, and every other member is the sum of the two above it.
+# The rows count the metres with a given number of guru syllables:
+# [1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1], [1, 5, 10, 10, 5, 1].
+षट् पङ्क्तिपदे स्थापय ।
+एकं पङ्क्तिक्रमाङ्के स्थापय ।
+एकम् इति पङ्क्तिः नाम सङ्ख्यानां सूची अस्ति ।
+
+# Print the row, then build the next: one, the sum of each member and the one
+# after it, and one again.
+पङ्क्तिचरणः नाम प्रक्रिया अस्ति ।
+पङ्क्तिं मुद्रय ।
+एकं सङ्गृहाण ततः फलं नूतने स्थापय ।
+पङ्क्त्याः प्रत्येकं सदस्यं तस्य उत्तरं च गृहीत्वा सदस्यम् उत्तरं च योजय ततः फलं नूतने निक्षिप ततः फलं नूतने स्थापय ।
+एकं नूतने निक्षिप ततः फलं पङ्क्त्यां स्थापय ।
+पङ्क्तिक्रमाङ्कम् एकं च योजयित्वा पङ्क्तिक्रमाङ्के स्थापय ॥
+
+यावत् पङ्क्तिक्रमाङ्कः पङ्क्तिपदाद् न्यूनः अस्ति तावत् पङ्क्तिचरणेन कुरु ।
+पङ्क्तिं मुद्रय ।

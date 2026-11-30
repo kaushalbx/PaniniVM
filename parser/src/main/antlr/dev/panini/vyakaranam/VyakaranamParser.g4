@@ -20,6 +20,14 @@ document
     : documentItem* (trailingHeader=prakriyaHeader | trailing=utterance)? EOF
     ;
 
+// IDE completion entry points deliberately require EOF. This keeps error recovery
+// inside the active morphology rule so expected tokens at a caret are authoritative.
+completionSubantaEntry : subantaPada EOF ;
+completionKridantaEntry : kridantaPratipadika EOF ;
+completionUnadyantaEntry : unadyantaPratipadika EOF ;
+completionAvyayaKridantaEntry : avyayaKridanta EOF ;
+completionSankhyaAbhyasaEntry : sankhyaAbhyasaPada EOF ;
+
 documentItem
     : prakriyaBlock
     | prakriyaHeader DANDA
@@ -35,7 +43,7 @@ rangeDeclarationEntry
     ;
 
 rangeDeclaration
-    : boundary=paryantaRange ITI marker=subantaPada
+    : boundary=paryantaRange ITI marker=subantaPada copula=tingantaPada?
     ;
 
 scopeDeclarationEntry
@@ -43,7 +51,7 @@ scopeDeclarationEntry
     ;
 
 scopeDeclaration
-    : domain=subantaPada ITI marker=subantaPada
+    : domain=subantaPada ITI marker=subantaPada copula=tingantaPada?
     ;
 
 // Explicit nominal naming declaration; lexical marker/qualifier meaning is
@@ -54,7 +62,8 @@ prakriyaBlock
     ;
 
 prakriyaHeader
-    : names+=subantaPada+ (ITI | NAAMA) declaration=prakriyaDeclaration
+    // योजनं नाम प्रक्रिया अस्ति: नाम introduces a name; इति is kept for quotation.
+    : names+=subantaPada+ NAAMA declaration=prakriyaDeclaration
     ;
 
 prakriyaDeclaration
@@ -64,21 +73,82 @@ prakriyaDeclaration
 
 // Reusable clause content: document/block entry rules own their delimiters and EOF.
 utterance
-    : distributiveClause
+    : reductionClause
+    | quantifiedCollectionClause
+    | naturalRelativeActionClause
+    | naturalIndexedDistributiveClause
+    | distributiveClause
     | quotationClause
     | whileClause
     | conditionalPipelineClause
     | attributePipelineClause
     | pipelineClause
     | conditionalClause
+    | conditionalActionSequence
     | sambodhana?
       vakya
       (vakyaSambandha vakya)*
     ;
 
+// Direct pairwise collection action: “add each number to the numbers after it”.
+// The relative compound is interpreted structurally; it is not a lexical variable.
+naturalRelativeActionClause
+    : collection=subantaPada quantifier=subantaPada member=subantaPada
+      relative=compoundSubantaPada relativeType=subantaPada? action=tingantaPada
+      (TATAH continuation=relativeActionContinuation)?
+    ;
+
+relativeActionContinuation
+    : conditionalExpression
+    | vakya
+    ;
+
+// The written samāsa boundary keeps this clause syntactically distinct from
+// ordinary multi-argument finite invocations; parentheses are unnecessary.
+compoundSubantaPada
+    : samasaPratipadika
+      pratipadikaVikara*
+      PLUS supPratyaya
+    ;
+
+// Natural collection predicates: “some/every member of the collection satisfies …”.
+// The nominative member introduces a scoped singular referent which is also the
+// implicit subject of the following finite predicate.
+quantifiedCollectionClause
+    : collection=subantaPada quantifier=(KASHCHIT | EKAIKAH)
+      member=subantaPada predicate=akhyataVakya
+    ;
+
 // Accusative distributive प्रति: “for each member of the genitive whole”.
 distributiveClause
-    : collection=subantaPada member=subantaPada PRATI body=utterance
+    : collection=subantaPada member=subantaPada index=subantaPada? PRATI body=utterance
+    ;
+
+// Natural left reduction: “from this initial value, for each accumulated value and member …”.
+reductionClause
+    : collection=subantaPada initial=subantaPada connector=IDENTIFIER
+      accumulator=subantaPada member=subantaPada (PRATI | acquisition=avyayaKridanta) body=utterance
+    ;
+
+// Natural indexed iteration: “having taken each member of the collection and its index ...”.
+// Lexical and case constraints are checked by the AST builder rather than encoded
+// as unsegmented keywords: सूची + ङस् प्रत्येक + अम् सदस्य + अम्
+// तद् + ङस् क्रम + अम् च ग्रह् + क्त्वा ...
+naturalIndexedDistributiveClause
+    : collection=subantaPada quantifier=subantaPada member=subantaPada
+      (relations+=subantaPada selections+=subantaPada)+
+      CHA acquisition=avyayaKridanta
+      sequential=KRAMASHAH?
+      body=utterance
+    // दत्तसूच्याः प्रत्येकं सदस्यं गृहीत्वा: प्रत्येक marks a loop where no other word could.
+    | collection=subantaPada each=eachQuantifier member=subantaPada
+      acquisition=avyayaKridanta
+      sequential=KRAMASHAH?
+      body=utterance
+    ;
+
+eachQuantifier
+    : EKAIKA pratipadikaVikara* PLUS supPratyaya
     ;
 
 quotationClause
@@ -87,7 +157,7 @@ quotationClause
 
 conditionalPipelineClause
     : source=akhyataVakya (TATAH stages+=akhyataVakya)*
-      TATAH conditional=conditionalExpression
+      TATAH (conditional=conditionalExpression | temporal=temporalConditionalExpression)
     ;
 
 attributePipelineClause
@@ -96,9 +166,9 @@ attributePipelineClause
     ;
 
 whileClause
-    : (limit=sankhyaAbhyasaPada YAVAT condition=vakya TAVAT body=vakya
-      | YAVAT condition=vakya TAVAT boundary=ordinalAttemptBoundary body=vakya
-      | YAVAT condition=vakya TAVAT body=vakya)
+    : (limit=sankhyaAbhyasaPada YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT body=vakya
+      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT boundary=ordinalAttemptBoundary body=vakya
+      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT body=vakya)
       (ANYATHA exhausted=whileExhausted)? (TATAH target=vakya)?
     ;
 
@@ -135,18 +205,68 @@ pipelineResult
     ;
 
 conditionalClause
-    : conditionalExpression (TATAH target=vakya)?
+    : (conditionalExpression | temporalConditionalExpression) (TATAH target=vakya)?
     ;
 
 conditionalExpression
-    : YADI condition=vakya TARHI consequent=conditionalArm
-      (ANYATHA (nested=conditionalExpression | alternate=conditionalArm))?
+    : (YADI condition=conditionClause TARHI | condition=conditionClause CHET)
+      ( // अन्यथा closes the consequent, so a ततः chain before it can only belong to that arm.
+        // After the alternate, or with no अन्यथा, ततः continues the whole conditional (conditionalClause).
+        consequentChain=conditionalResultChain (DANDA)? ANYATHA (nested=conditionalExpression | alternate=conditionalArm)
+      | consequent=conditionalArm
+        (DANDA TADA continuations+=utterance)*
+        ((DANDA)? ANYATHA (nested=conditionalExpression | alternate=conditionalArm))?
+      )
+    ;
+
+// Result flow inside one branch: each stage's फल is the previous stage's result.
+conditionalResultChain
+    : stages+=akhyataVakya (TATAH stages+=akhyataVakya)+
+    ;
+
+temporalConditionalExpression
+    : YADA condition=conditionClause TADA consequent=conditionalArm
+      (DANDA TADA continuations+=utterance)*
+    ;
+
+conditionClause
+    : quantifiedCollectionClause
+    | conjoinedCondition
+    | vakya
+    ;
+
+// Clauses that must all hold. As with action-level च, the coordinator immediately follows a finite head, so it
+// joins whole clauses; च before that head coordinates nominal operands.
+conjoinedCondition
+    : clauses+=coordinatedActionVakya CHA (clauses+=coordinatedActionVakya CHA)* last=vakya
     ;
 
 conditionalArm
-    : distributiveClause
-    | value=pratipadika
+    : reductionClause
+    | naturalIndexedDistributiveClause
+    | distributiveClause
+    | conditionalPipelineClause
+    | conditionalActionSequence
+    | temporalConditionalExpression
     | vakya
+    ;
+
+// Coordinated complete actions, including inside one selected branch.
+conditionalActionSequence
+    : statements+=coordinatedActionVakya connectors+=actionCoordinator
+      (statements+=coordinatedActionVakya connectors+=actionCoordinator)*
+      finalStatement=vakya
+    ;
+
+// The coordinator immediately follows a finite head. This gives action-level च
+// an unambiguous owner; च before that head remains nominal/operand coordination.
+coordinatedActionVakya
+    : purvaVakyaPada* tingantaPada
+    ;
+
+actionCoordinator
+    : ATHA
+    | CHA
     ;
 
 // ============================================================================
@@ -225,10 +345,12 @@ accusativeBoundary
 
 ablativeNumeral
     : (sankhyaStem PLUS)+ ablativeSup
+    | namedBound=samasaPratipadika PLUS ablativeSup
     ;
 
 accusativeNumeral
     : (sankhyaStem PLUS)+ accusativeSup
+    | namedBound=samasaPratipadika PLUS accusativeSup
     ;
 
 ablativeOrdinal
@@ -265,6 +387,8 @@ subantaVakyaPada
 
 vakyaSambandha
     : CHA
+    // तथा + अपि: two चादि members; the sandhi engine renders तथापि (6.1.101).
+    | TATHA PLUS API
     | VAA
     | ITI
     | ATHA
@@ -380,6 +504,9 @@ pratipadikaVikara
 
 mulaPratipadika
     : IDENTIFIER
+    | AC | AT | AN | UK   // pratyāhāra names, homophonous with kṛt affixes (1.1.71)
+    | SUP_AM              // अम् (अ … म्), homophonous with the accusative ending
+    | EKAIKA
     | NAAMA
     | PRAKRIYA_NOUN
     | ADHIKA
@@ -395,8 +522,12 @@ samjnaQualifierPratipadika
 // कृदन्तप्रातिपदिकम्
 // ============================================================================
 
+// पठ् + लृट् + शतृ: लृटः सद्वा (3.3.14) replaces the lakāra, which gives the time. Plain शतृ is present (3.2.124).
 kridantaPratipadika
     : upasargaKrama?
+      dhatuPrakriti
+      PLUS LRT PLUS (SHATR | SHANACH)
+    | upasargaKrama?
       dhatuPrakriti
       PLUS krtPratyaya
     ;
@@ -538,12 +669,40 @@ dhatuPrakriti
       (PLUS sanadiPratyaya)*
     ;
 
+// Roots spelled like an affix or particle: the position after them tells them apart.
 dhatuMula
     : IDENTIFIER
     | DAA
     | DHAA
     | SU
     | VAA
+    | MAA
+    | TU_AVYAYA
+    | HI
+    | UNA
+    | SAM
+    | SAN
+    | LAT
+    | LUT
+    | TIP
+    | TAS
+    | VAS
+    | MAS
+    | IT
+    | SUP_JAS
+    | SUP_AM
+    | SUP_SHAS
+    | SUP_BHYAS
+    | SHAP
+    | U_VIKARANA
+    | SIC
+    | AT
+    | MUT
+    | KHAL
+    | AC
+    | AN
+    | KAN
+    | LUP
     ;
 
 // ============================================================================
@@ -688,6 +847,7 @@ supPratyaya
 // विकरणाः
 // ============================================================================
 
+// Only what the lakāra does not decide: the gaṇa of a homonym and the passive. स्य, तास् and च्लि follow from the lakāra (3.1.33, 3.1.43).
 vikarana
     : SHAP
     | SHYAN
@@ -697,13 +857,6 @@ vikarana
     | U_VIKARANA
     | YAK
     | SHAH
-    | SYA
-    | TAS_VIKARANA
-    | CLI
-    | SIC
-    | ANG
-    | CHANG
-    | KSA
     ;
 
 // ============================================================================
@@ -788,10 +941,16 @@ avyayaKridanta
 
 avyayaPada
     : mulaAvyaya
+    | nipataSamuccaya
     | avyayaKridanta
     | avyayaTaddhitanta
     | avyayibhavaPada
     | sankhyaAvyaya
+    ;
+
+// यदि + अपि: nipātas written together keep their own identities (1.4.57); 6.1.77 makes यद्यपि.
+nipataSamuccaya
+    : YADI PLUS API
     ;
 
 sankhyaAvyaya
@@ -806,8 +965,20 @@ sankhyaAvyaya
     | IDENTIFIER SHAH
     ;
 
+// A prefix written alone is karmapravacanīya (1.4.83): जपम् अनु प्रावर्षत्.
 mulaAvyaya
-    : MAA
+    : IDENTIFIER
+    | ANUU
+    | UPA
+    | APA
+    | PARI
+    | AANG
+    | PRATI
+    | ADHI
+    | ABHI
+    | ATI
+    | SU
+    | MAA
     | YAVAT
     | TAVAT
     | NA
@@ -843,6 +1014,7 @@ mulaAvyaya
     | KRPAYA
     | SAHASAA
     | SHANAIH
+    | KRAMASHAH
     | PUNAH
     | NYUNATAYA
     | ADYA

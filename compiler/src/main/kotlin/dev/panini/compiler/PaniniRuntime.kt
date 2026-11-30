@@ -12,6 +12,12 @@ import dev.panini.dhatupatha.DhatuPatha
 
 object PaniniRuntime {
     @JvmStatic
+    fun createHistoryParticipant(expression: dev.panini.execution.ExecutionExpression,
+        projection: String, names: String, implicit: Boolean): dev.panini.execution.HistoryParticipant =
+        dev.panini.execution.HistoryParticipant(expression, dev.panini.core.Karaka.valueOf(projection),
+            names.split(',').filter { it.isNotEmpty() }.mapTo(linkedSetOf(), dev.panini.core.Karaka::valueOf),
+            implicit = implicit)
+    @JvmStatic
     fun purana(value: Long, word: String): SanskritValue = SanskritValue.Purana(value, word)
     @JvmStatic
     fun sankhya(value: Long, word: String): SanskritValue {
@@ -21,11 +27,6 @@ object PaniniRuntime {
     @JvmStatic
     fun shabda(text: String): SanskritValue {
         return SanskritValue.of(text)
-    }
-
-    @JvmStatic
-    fun shabdaWithSamjnas(text: String, samjnas: Array<Samjna>): SanskritValue {
-        return SanskritValue.Shabda(text, samjnas.toSet())
     }
 
     @JvmStatic
@@ -122,6 +123,10 @@ object PaniniRuntime {
     }
 
     @JvmStatic
+    fun createSuperlativeExpression(group: ExecutionExpression, predicate: String): ExecutionExpression.Superlative =
+        ExecutionExpression.Superlative(group, dev.panini.execution.CopularPredicate.valueOf(predicate))
+
+    @JvmStatic
     fun createTypedOperandExpression(
         value: SanskritValue,
         sup: SupAffix,
@@ -146,6 +151,48 @@ object PaniniRuntime {
             .first { it.name == operationName && it.trigger.requiredSanadi == sanadi }
     }
 
+    /**
+     * Effects compiled programs may perform: those a default PaniniVM grants. A host that has approved
+     * more (NETWORK, SEND_MESSAGE, EXECUTE_PROCESS, DELETE_RESOURCE) widens this before running a program.
+     */
+    @JvmStatic
+    @Volatile
+    var grantedEffects: Set<dev.panini.execution.ExecutionEffect> = setOf(
+        dev.panini.execution.ExecutionEffect.PURE,
+        dev.panini.execution.ExecutionEffect.READ_MEMORY,
+        dev.panini.execution.ExecutionEffect.WRITE_MEMORY,
+        dev.panini.execution.ExecutionEffect.READ_RESOURCE,
+        dev.panini.execution.ExecutionEffect.WRITE_RESOURCE,
+    )
+
+    /** Where a compiled program's console output (मुद्रय) goes: standard output unless the caller captures it. */
+    private val consoleCapture = ThreadLocal<MutableList<String>?>()
+
+    internal fun emitConsole(text: String) {
+        consoleCapture.get()?.add(text) ?: println(text)
+    }
+
+    /** Runs [block] on this thread and returns what it printed, in order, instead of writing it to standard output. */
+    @JvmStatic
+    fun <T> captureConsole(block: () -> T): Pair<T, List<String>> {
+        val previous = consoleCapture.get()
+        val printed = mutableListOf<String>()
+        consoleCapture.set(printed)
+        try {
+            return block() to printed
+        } finally {
+            consoleCapture.set(previous)
+        }
+    }
+
+    /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
+    @JvmStatic
+    fun callStackExhausted(): RuntimeException = CompiledPaniniExecutionException(
+        dev.panini.execution.ExecutionError.ACTION_FAILED, "Procedure calls exhausted the host stack.")
+
+    /** The same sandhi, subanta and summary services the interpreter gives its actions. */
+    private val linguisticServices by lazy { dev.panini.derivation.LinguisticActionsInitializer.services() }
+
     @JvmStatic
     val defaultDispatcher = dev.panini.execution.external.ExternalCapabilityDispatcher().apply {
         register(dev.panini.execution.ExecutionEffect.NETWORK) { payload, _ ->
@@ -165,18 +212,30 @@ object PaniniRuntime {
         operationName: String,
         requiredSanadi: String,
         bindings: Map<Karaka, ExecutionExpression>,
-        variables: Map<String, SanskritValue>
+        variables: Map<String, SanskritValue>,
+        nominalBindings: Map<dev.panini.execution.NominalOperandRole, ExecutionExpression>,
+        copularPredicate: dev.panini.execution.CopularPredicate?,
+        operationCatalog: dev.panini.execution.OperationCatalog = dev.panini.execution.OperationCatalog.default,
     ): SanskritValue {
         dev.panini.sankhya.SankhyaCountingFormRenderer.init()
         val operation = resolveOperation(dhatuUpadesha, operationName, requiredSanadi)
         val action = operation.action
+        // The same authority as the interpreter: an effect the host has not granted is not performed.
+        val missing = operation.effects - grantedEffects
+        if (missing.isNotEmpty()) throw CompiledPaniniExecutionException(dev.panini.execution.ExecutionError.ACTION_FAILED,
+            "${operation.name} needs approval for ${missing.joinToString()}.")
         val context = ExecutionContext(
             bindings = bindings,
             variables = variables,
-            externalDispatcher = defaultDispatcher
+            externalDispatcher = defaultDispatcher,
+            nominalBindings = nominalBindings,
+            copularPredicate = copularPredicate,
+            operationCatalog = operationCatalog,
+            linguisticServices = linguisticServices,
         )
         return when (val result = action.execute(context, operation)) {
             is ExecutionResult.Success -> {
+                if (result.outputKind == dev.panini.execution.OutputKind.CONSOLE) emitConsole(result.value)
                 val value = result.typedValue ?: SanskritValue.of(result.value, operation.resultSamjnas)
                 value
             }

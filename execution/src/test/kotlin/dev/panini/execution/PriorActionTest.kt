@@ -11,6 +11,18 @@ import dev.panini.vyakaranam.parser.PaniniParser
 import kotlin.test.*
 
 class PriorActionTest {
+    @Test
+    fun `different prior and main agents expose a typed discourse diagnostic`() {
+        val source = "राम + सुँ एक + अम् द्वि + औट् च युज् + णिच् + क्त्वा " +
+            "सीता + सुँ फल + अम् मुद्र् + णिच् + लट् + तिप् ।"
+        val invocation = assertIs<Invocation>(PaniniParser().parse(source).body)
+        val analysis = assertIs<PriorActionLowering.Analysis.Invalid>(PriorActionLowering.analyze(invocation))
+        assertEquals("PRIOR_ACTION_AGENT_IDENTITY", analysis.diagnostic.code)
+        assertNotNull(analysis.diagnostic.span)
+        val failure = assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last())
+        assertEquals(analysis.diagnostic.code, assertNotNull(failure.diagnostic).code)
+    }
+
     @Test fun `prior action classification uses typed affix identity not display text`() {
         val source = "एक + अम् द्वि + औट् च युज् + णिच् + क्त्वा मुद्र् + णिच् + लोट् + सिप् ।"
         val invocation = assertIs<Invocation>(PaniniParser().parse(source).body)
@@ -18,7 +30,7 @@ class PriorActionTest {
         fun withSuffix(suffix: String): Invocation = invocation.copy(vakya = sentence.copy(
             padas = sentence.padas.map { pada ->
                 val derivation = (pada as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation
-                if (derivation == null) pada else (pada as AvyayaPada).copy(
+                if (derivation == null) pada else pada.copy(
                     sourceText = "display only",
                     derivation = derivation.copy(pratyaya = suffix))
             }))
@@ -75,7 +87,9 @@ class PriorActionTest {
         }
         val lowered = assertNotNull(PriorActionLowering.expand(invocation.copy(vakya = sentence.copy(padas = padas))))
         val prior = assertIs<AkhyataVakya>(assertIs<Invocation>(lowered.statements.first()).vakya)
-        assertEquals("वि + युज् + णिच् + लोट् + सिप्", prior.tinganta.sourceText)
+        assertEquals("वि+युज्+णिच्+ल्यप्", prior.tinganta.sourceText)
+        assertEquals("युज्", prior.tinganta.dhatu.mulaDhatu)
+        assertEquals(listOf("वि"), prior.tinganta.upasargas)
     }
 
     @Test
@@ -103,7 +117,9 @@ class PriorActionTest {
             val source = "राम + सुँ च श्याम + सुँ च एक + अम् द्वि + औट् च " +
                 "युज् + णिच् + क्त्वा फल + अम् मुद्र् + णिच् + लट् + $ending ।"
             val sequence = assertIs<Sequence>(PriorActionLowering.lower(PaniniParser().parse(source).body))
-            val frames = sequence.statements.map { analyzer.analyze(assertIs<Invocation>(it).vakya) }
+            val prompters = dev.panini.analysis.VakyaSemanticContext(participantRelations =
+                listOf(0, 1).associateWith { setOf(dev.panini.analysis.SemanticRelation.PROMPTER_CAUSE) })
+            val frames = sequence.statements.map { analyzer.analyze(assertIs<Invocation>(it).vakya, semanticContext = prompters) }
             assertEquals(0, frames.first().diagnostics.count {
                 it.code == FrameDiagnosticCode.AGREEMENT_MISMATCH
             }, "Nonfinite morphology does not express finite number agreement")
@@ -142,9 +158,9 @@ class PriorActionTest {
     @Test
     fun `failed prior action does not invoke the reusable main command`() {
         val source = """
-            प्रदर्शन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            प्रदर्शन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             नवन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥
-            एक + अम् द्वि + औट् च वि + युज् + णिच् + ल्यप्
+            एक + अम् शून्य + अम् च वि + भज् + णिच् + ल्यप्
             प्रदर्शन + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
@@ -155,7 +171,7 @@ class PriorActionTest {
     @Test
     fun `prior action executes before a reusable procedure main command`() {
         val source = """
-            प्रदर्शन + सुँ इति प्रक्रिया + सुँ असँ + लट् + तिप् ।
+            प्रदर्शन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             फल + अम् मुद्र् + णिच् + लोट् + सिप् ॥
             एक + अम् द्वि + औट् च युज् + णिच् + क्त्वा
             प्रदर्शन + टा डुकृञ् + उ + लोट् + सिप् ।

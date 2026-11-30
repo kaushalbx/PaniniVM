@@ -4,6 +4,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya1.pada2.AsamyogallitKitSutra
 import dev.panini.core.DhatuGana
 import dev.panini.core.ItMarker
+import dev.panini.core.KrtAffix
 import dev.panini.core.Lakara
 import dev.panini.core.PadaType
 import dev.panini.core.TingAffix
@@ -50,6 +51,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
     dependencies = setOf("6.4.1")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if ("7.4.1" in context.appliedSutras) return false
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
 
@@ -57,6 +59,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (nic != null && gradesNicEnding(context, nic.id)) return true
 
         val strongUGrade = strongUGrade(context)
+        if (strongUGrade != null && krRootBeforeStrongU(context) != null) return true
         if (strongUGrade != null) return strongUGrade.varnas.lastOrNull() in ikVowels
 
         val stemIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
@@ -66,6 +69,15 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             context.allEffectiveTerms.none { it.upadesha == "स्य" }) return false
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == "6.1.78" }) return false
         if (stem.gana == DhatuGana.JUHOTYADI && context.droppedTerms.none { it.upadesha == "शप्" }) return false
+        // Before a tiṅ ending of a sārvadhātuka lakāra the aṅga is fixed only once the vikaraṇa is placed (3.1.68 ff.):
+        // otherwise अदादि स्तु would take guṇa before its शप् is even introduced and lost by luk (स्तौति, 7.3.89).
+        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) &&
+            context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.sourceTingAffix != null &&
+            context.appliedSutras.none { it in setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81") }) return false
+        if (UtoVrddhirLukiHaliSutra.matches(context)) return false // 7.3.89 is the apavāda: स्तौति
+        // A शप् still awaiting 2.4.72 luk is not the affix guṇa is read before: अदादि roots meet the ending itself.
+        if (context.terms.any { it.upadesha == "शप्" && it.varnas.isNotEmpty() } &&
+            dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra.matches(context)) return false
         if (stem.gana == DhatuGana.BHVADI &&
             context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING, Lakara.LET) &&
             context.allEffectiveTerms.none { it.upadesha == "शप्" }
@@ -83,6 +95,24 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") ||
             affix.matchesUpadesha("क्त्वा") || affix.matchesUpadesha("ल्यप्")) return false
         if ("1.2.5" in affix.establishedBySutras || AsamyogallitKitSutra.matches(context)) return false
+        if (dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(affix) ||
+            dev.panini.ashtadhyayi.adhyaya1.pada2.UshcaSutra.matches(context)) return false
+        // 1.1.5 क्ङिति च: no guṇa before an affix whose own it-letter is क् or ङ् (इक्, कि).
+        // The ङ् of a tiṅ upadeśa (महिङ्) only closes the pratyāhāra तिङ्, so tiṅ affixes are not covered here.
+        if (affix.sourceTingAffix == null && (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT))) return false
+        // 3.4.87: the लोट् सिप् is always replaced by the apit हि, so guṇa does not read the pit सिप् first (इहि).
+        if (context.effectiveContext.rupa.lakara == Lakara.LOT && affix.matchesUpadesha("सिप्") && "3.4.87" !in context.appliedSutras &&
+            affix.sourceTingAffix != null && context.terms.lastOrNull() === affix) return false
+        // 1.2.4 सार्वधातुकमपित् with 1.1.5: an apit sārvadhātuka tiṅ ending that follows the root itself (the शप् gone
+        // by 2.4.72 luk) is ṅit, so no guṇa: इतः, इहि, but एति before the pit तिप्.
+        if (affix.sourceTingAffix != null && context.effectiveContext.rupa.lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG) &&
+            context.samjnas.any { it.targetId == affix.id && it.samjna == dev.panini.shiksha.Samjna.SARVADHATUKA } &&
+            !affix.hasEffectiveMarker(ItMarker.P) &&
+            // 7.3.83 जुसि च and 7.4.21 शीङः सार्वधातुके गुणः prescribe guṇa before these ṅit endings themselves.
+            !affix.matchesUpadesha("जुस्") && !(context.terms.lastOrNull()?.upadesha == TingAffix.JHI.upadesha && stem.gana == DhatuGana.JUHOTYADI &&
+                context.effectiveContext.rupa.lakara == Lakara.LANG) && stem.upadesha != "शीङ्" &&
+            !(context.effectiveContext.rupa.lakara == Lakara.LOT && context.effectiveContext.rupa.purusha == dev.panini.core.Purusha.UTTAMA)
+        ) return false
         // In LIṬ, tip is first replaced by fresh ṇal (3.4.82); its ṇ-it
         // designation must govern the stronger 7.2.115 vṛddhi before guṇa is considered.
         if (context.effectiveContext.rupa.lakara == Lakara.LIT &&
@@ -91,9 +121,16 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             (affix.itProcessingPending || affix.itDesignations.isNotEmpty() || affix.deferredItDesignations.isNotEmpty())) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && stem.itStatus == ItStatus.SET) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LUNG && stem.matchesUpadesha("भू")) return false
+        // In लुङ् the root first meets च्लि or its substitute (3.1.43 ff.), not the tiṅ ending; before parasmaipada
+        // सिच् the vṛddhi of 7.2.1 then supersedes guṇa: अनैषीत्, not अनेषीत्.
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.sourceTingAffix != null &&
+            context.terms.none { it.upadesha in setOf("च्लि", "सिँच्", "क्स", "चङ्", "अङ्", "चिण्") }) return false
+        if (dev.panini.ashtadhyayi.adhyaya7.pada2.SiciVrddhihParasmaipadesuSutra.matches(context)) return false
 
         val isSarvaOrArdha = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) ||
-            affix.id == "shap" || affix.sourceTingAffix != null || affix.upadesha == "उ"
+            affix.id == "shap" || affix.sourceTingAffix != null || affix.upadesha == "उ" ||
+            // सिच् is ārdhadhātuka by 3.4.114: अनेष्ट, अजागरीत्.
+            (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty())
 
         if (!isSarvaOrArdha) return false
 
@@ -109,7 +146,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
                 explanation = "7.3.84 applies guṇa to the final इ of the ṇic-ending aṅga before a sārvadhātuka or ārdhadhātuka suffix.",
             )
         }
-        val stem = strongUGrade(context)
+        val stem = krRootBeforeStrongU(context) ?: strongUGrade(context)
             ?: context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val source = stem.varnas.last() as Svara
         val replacement = source.toGunaVarnas()
@@ -120,6 +157,13 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             explanation = "7.3.84: Applied guṇa (${replacement.toDevanagari()}) within Aṅgasya jurisdiction."
         )
     }
+
+    /** करोति: the root कृ also takes guṇa before उ and a strong ending; weak forms keep कुरु. */
+    private fun krRootBeforeStrongU(context: DerivationState) =
+        context.terms.firstOrNull { it.id == "tanadi-u" }?.let {
+            context.terms.firstOrNull { term -> term.kind == TermKind.DHATU && term.id != "abhyasa" &&
+                term.varnas.size == 2 && term.varnas.first() == dev.panini.shiksha.Vyanjana.KA && term.varnas.last() == Svara.R }
+        }?.takeIf { strongUGrade(context) != null }
 
     private fun strongUGrade(context: DerivationState) =
         context.terms.firstOrNull { it.id in setOf("shnu", "tanadi-u") }?.takeIf {
@@ -132,6 +176,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         val nicIndex = context.terms.indexOfFirst { it.id == nicId }
         if (nicIndex < 0) return false
         val followingAffix = context.terms.drop(nicIndex + 1).lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        // 1.1.5 क्ङिति च: ल्यप्, the substitute of kit क्त्वा, gives no guṇa to णि, so 6.4.51 can delete it (विभाज्य).
+        if (followingAffix.matchesAffix(KrtAffix.LYAP)) return false
         val isArdhadhatukaKrt = followingAffix.upadesha in setOf(
             "क्त", "क्तवतुँ", "क्त्वा", "ल्यप्", "तुमुँन्", "तव्यत्", "अनीयर्", "ण्यत्", "ण्वुल्", "तृच्", "घञ्", "ल्युट्",
         )

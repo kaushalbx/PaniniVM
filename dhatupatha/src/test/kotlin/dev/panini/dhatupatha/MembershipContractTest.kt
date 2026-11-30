@@ -16,7 +16,7 @@ class MembershipContractTest {
         assertNull(subject.valueType, "The member may itself be a structured value")
         val whole = signature.requirements.single { it.karaka == Karaka.ADHIKARANA }
         assertEquals(1, whole.maximumMembers)
-        assertEquals(OperationValueType.COLLECTION, whole.valueType)
+        assertEquals(OperationValueType.MEMBERS, whole.valueType)
         val number = SanskritValue.Sankhya(1L, "एक")
         assertFalse(whole.valueType!!.accepts(number))
         assertTrue(whole.valueType!!.accepts(SanskritValue.Suchi(listOf(number))))

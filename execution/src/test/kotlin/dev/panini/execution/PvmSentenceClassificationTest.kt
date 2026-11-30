@@ -12,7 +12,7 @@ class PvmSentenceClassificationTest {
     fun `structured sentence semantics are classified once during parsing`() {
         assertIs<PvmSentenceSemantics.SchemaDeclaration>(
             sentence(
-                "अवस्था + सुँ प्रयत्नसङ्ख्या + सुँ च अनुमानपरिणाम + ङस् क्षेत्र + जस् " +
+                "अवस्था + सुँ प्रयत्न-सङ्ख्या + सुँ च अनुमानपरिणाम + ङस् क्षेत्र + जस् " +
                     "असँ + लट् + झि ।",
             ).semantics,
         )
@@ -36,7 +36,7 @@ class PvmSentenceClassificationTest {
         )
         assertIs<PvmSentenceSemantics.StructuredConditional>(
             sentence(
-                "यदि परिणाम + मतुप् + ङस् प्रयत्नसङ्ख्या + अम् द्वि + अम् च विद् + लोट् + सिप् " +
+                "यदि परिणाम + मतुप् + ङस् प्रयत्न-सङ्ख्या + अम् द्वि + औट् च विद् + लोट् + थास् " +
                     "तर्हि जय + अम् मुद्र् + लोट् + सिप् अन्यथा पराजय + अम् मुद्र् + लोट् + सिप् ।",
             ).semantics,
         )
@@ -45,11 +45,11 @@ class PvmSentenceClassificationTest {
     @Test
     fun `result schema declaration renders as an ordinary possessive sentence`() {
         val source =
-            "अवस्था + सुँ प्रयत्नसङ्ख्या + सुँ च अनुमानपरिणाम + ङस् क्षेत्र + जस् " +
+            "अवस्था + सुँ प्रयत्न-सङ्ख्या + सुँ च अनुमानपरिणाम + ङस् क्षेत्र + जस् " +
                 "असँ + लट् + झि ।"
 
         assertEquals(
-            "अवस्था प्रयत्नसङ्ख्या च अनुमानपरिणामस्य क्षेत्राः सन्ति ।",
+            "अवस्था प्रयत्नसङ्ख्या च अनुमानपरिणामस्य क्षेत्राणि सन्ति ।",
             PvmUktiSadhaka().sadhayaLine(source),
         )
     }
@@ -71,9 +71,7 @@ class PvmSentenceClassificationTest {
 
     @Test
     fun `predicate-less genitive fragment is not an attribute read`() {
-        assertIs<PvmSentenceSemantics.Executable>(
-            sentence("सङ्ख्या + मतुप् + ङस् मूल्य + अम् ।").semantics,
-        )
+        kotlin.test.assertTrue(runCatching { sentence("सङ्ख्या + मतुप् + ङस् मूल्य + अम् ।") }.isFailure)
     }
 
     @Test

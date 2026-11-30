@@ -18,10 +18,16 @@ class ProcedureArgumentMorphologyTest {
 
     @Test fun `unsupported case cannot disappear from positional procedure operands`() {
         for (ending in listOf("सुँ", "टा", "ङे", "ङसिँ", "भ्याम्", "भ्यस्")) {
-            val padas = PaniniParser().parse("राम + $ending एक + अम् ।")
+            val source = "राम + $ending एक + अम् ।"
+            val padas = PaniniParser().parse(source)
                 .grammaticalVakyas().single().padas.filterIsInstance<SubantaPada>()
-            assertIs<PrakriyaArgumentResolution.Failure>(
+            val failure = assertIs<PrakriyaArgumentResolution.Failure>(
                 NamedPrakriyaArgumentResolver.resolve(padas, PrakriyaSignature()), ending)
+            assertEquals("UNSUPPORTED_ARGUMENT_MORPHOLOGY", failure.diagnostic.code)
+            assertEquals(padas.first().sourceText, failure.diagnostic.offendingText)
+            val span = assertNotNull(failure.diagnostic.span)
+            assertEquals(padas.first().sourceText,
+                source.substring(span.start, span.endExclusive).replace(" ", ""))
         }
     }
 
@@ -31,5 +37,20 @@ class ProcedureArgumentMorphologyTest {
             NamedPrakriyaArgumentResolver.resolve(padas, PrakriyaSignature()))
         assertEquals(listOf("राम"), resolved.terms)
         assertFalse(resolved.named)
+    }
+
+    @Test fun `missing named arguments retain canonical parameter declarations`() {
+        val signature = PrakriyaSignature(parameters = listOf(
+            PrakriyaParameter("वाम", PrakriyaValueType.SANKHYA),
+            PrakriyaParameter("दक्षिण", PrakriyaValueType.SANKHYA),
+        ))
+        val padas = PaniniParser().parse("वाम + ङि द्वि + औट् ।")
+            .grammaticalVakyas().single().padas.filterIsInstance<SubantaPada>()
+        val failure = assertIs<PrakriyaArgumentResolution.Failure>(
+            NamedPrakriyaArgumentResolver.resolve(padas, signature),
+        )
+        assertEquals("MISSING_NAMED_ARGUMENT", failure.diagnostic.code)
+        assertEquals(listOf(signature.parameters[1]), failure.diagnostic.missingParameters)
+        assertTrue(failure.diagnostic.corrections.isEmpty())
     }
 }

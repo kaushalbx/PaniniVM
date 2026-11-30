@@ -13,6 +13,17 @@ class KrdantaEngineTest {
 
     private val engine = KrdantaEngine()
 
+    @Test fun `grah takes samprasarana before kit affixes and a long it`() {
+        fun stem(affix: String, vararg prefixes: String) =
+            engine.deriveSourceStem("ग्रहँ", affix, upasargas = prefixes.toList()).surface
+        // 6.1.16 with 6.1.108, and 7.2.37 ग्रहोऽलिटि दीर्घः.
+        assertEquals("गृहीत्वा", stem("क्त्वा"))
+        assertEquals("गृहीत", stem("क्त"))
+        assertEquals("ग्रहीतुम्", stem("तुमुँन्"))
+        assertEquals("अनुगृह्य", stem("ल्यप्", "अनु"))
+        assertEquals("ग्रहण", stem("ल्युट्"))
+    }
+
     @Test
     fun `marker free root does not select a prederived causative homonym`() {
         assertEquals("चरण", engine.derive(KrdantaDerivationRequest("चर्", Samjna.LYUT)).final.surface)
@@ -251,5 +262,64 @@ class KrdantaEngineTest {
         assertTrue(sutras("भू", Samjna.NVUL).containsAll(setOf("7.2.115", "7.1.1", "6.1.78")))
         assertTrue(sutras("युज्", Samjna.GHAN).containsAll(setOf("7.3.86", "7.3.52")))
         assertTrue(sutras("युज्", Samjna.LYUT).containsAll(setOf("7.3.86", "7.1.1")))
+    }
+
+    @Test
+    fun `6_1_45 gives aa to an ec-final root before any asit affix`() {
+        // वि + नि + मेङ् + ल्यप्: मे becomes मा, so विनिमाय (6.4.70 also allows विनिमित्य).
+        assertEquals("विनिमाय", engine.derive(KrdantaDerivationRequest("मे", Samjna.KTVA, "विनि")).final.surface)
+        assertEquals("ध्यात", engine.derive(KrdantaDerivationRequest("ध्यै", Samjna.KTA)).final.surface)
+    }
+
+    @Test
+    fun `a causative absolutive keeps the augment of its root`() {
+        // 7.3.36 पुक्: स्थापयित्वा, दापयित्वा.
+        for ((root, form) in listOf("स्था" to "स्थापयित्वा", "दा" to "दापयित्वा", "युज्" to "योजयित्वा")) {
+            assertEquals(form, engine.derive(KrdantaDerivationRequest(root, Samjna.KTVA, null, listOf("णिच्"))).final.surface, root)
+        }
+    }
+
+    @Test
+    fun `an adanta curadi root deletes its final a before nic by 6_4_48`() {
+        val expected = mapOf(
+            "गण" to mapOf(Samjna.LYUT to "गणन", Samjna.KTVA to "गणयित्वा", Samjna.KTA to "गणित", Samjna.TUMUN to "गणयितुम्"),
+            "कथ" to mapOf(Samjna.LYUT to "कथन", Samjna.TAVYA to "कथयितव्य", Samjna.KTA to "कथित", Samjna.KTAVATU to "कथितवत्"),
+        )
+        expected.forEach { (dhatu, forms) ->
+            forms.forEach { (samjna, surface) ->
+                val result = engine.derive(KrdantaDerivationRequest(dhatu, samjna, sanadiPratyayas = listOf("णिच्")))
+                assertEquals(surface, result.final.surface, "$dhatu $samjna")
+                // 1.1.57: the deleted अ blocks the upadhā vṛddhi of 7.2.116 and the final-vowel vṛddhi of 7.2.115.
+                assertTrue(result.applications.any { it.sutra == "6.4.48" }, "$dhatu $samjna")
+                assertTrue(result.applications.none { it.sutra == "7.2.116" || it.sutra == "7.2.115" }, "$dhatu $samjna")
+            }
+        }
+    }
+
+    @Test
+    fun `a nyanta nistha takes one i whatever the root's it status`() {
+        // चुर् and भू are seṭ, शुध् is aniṭ: each ṇyanta niṣṭhā has the single इ left by 6.4.52.
+        mapOf("चुर्" to "चोरित", "भू" to "भावित", "शुध्" to "शोधित").forEach { (dhatu, surface) ->
+            assertEquals(surface, engine.derive(KrdantaDerivationRequest(dhatu, Samjna.KTA, sanadiPratyayas = listOf("णिच्"))).final.surface)
+        }
+    }
+
+    @Test
+    fun `nic deleted by 6_4_51 blocks the guttural of 7_3_52`() {
+        assertEquals("रच", engine.derive(KrdantaDerivationRequest("रच", Samjna.GHAN, sanadiPratyayas = listOf("णिच्"))).final.surface)
+        assertEquals("पाक", engine.derive(KrdantaDerivationRequest("पच्", Samjna.GHAN)).final.surface)
+    }
+
+    @Test
+    fun `the inner upasarga derives with the root and each outer one joins as a prefix`() {
+        fun stem(dhatu: String, affix: String, vararg prefixes: String) =
+            engine.deriveSourceStem(dhatu, affix, upasargas = prefixes.toList()).surface
+        // आङ्'s ङ् is an it (1.3.3, 1.3.9).
+        assertEquals("आहरण", stem("हृ", "ल्युट्", "आङ्"))
+        assertEquals("उदाहरण", stem("हृ", "ल्युट्", "उद्", "आङ्"))
+        assertEquals("समागमन", stem("गम्", "ल्युट्", "सम्", "आङ्"))
+        assertEquals("प्रत्युदाहृत्य", stem("हृ", "ल्यप्", "प्रति", "उद्", "आङ्"))
+        // ṇatva (8.4.14) still sees the inner upasarga.
+        assertEquals("प्रणयन", stem("नी", "ल्युट्", "प्र"))
     }
 }

@@ -25,6 +25,7 @@ object OperationResolver {
             return OperationResolution.Invalid(
                 ExecutionError.DHATU_NOT_EXECUTABLE,
                 "अक्रियाधातुः: ${dhatu.upadesha} इत्यस्य निष्पादनीया क्रिया नास्ति।",
+                OperationResolutionCode.DHATU_NOT_EXECUTABLE,
             )
         }
 
@@ -38,6 +39,8 @@ object OperationResolver {
             return OperationResolution.Invalid(
                 ExecutionError.OPERATION_NOT_FOUND,
                 message,
+                if (invocation.selectedOperation != null) OperationResolutionCode.UNKNOWN_OPERATION
+                    else OperationResolutionCode.NO_MATCHING_OPERATION,
             )
         }
 
@@ -46,10 +49,17 @@ object OperationResolver {
         for (operation in named) {
             val accepted = operation.signature.requirements.mapTo(mutableSetOf()) { it.karaka } +
                 operation.signature.optionalKarakas
-            if (invocation.ambiguousBindings.any { it.candidates.intersect(accepted).isEmpty() }) {
+            val rejectedAmbiguous = invocation.ambiguousBindings.firstOrNull {
+                it.candidates.intersect(accepted).isEmpty()
+            }
+            if (rejectedAmbiguous != null) {
                 evaluations += Triple(operation, invocation.executionContext(variables),
                     SignatureEvaluation.Incompatible(
-                        "An ambiguous participant has no grammatical role accepted by operation ${operation.name}.",
+                        "Explicit participant ${rejectedAmbiguous.expression} has no grammatical role " +
+                            "accepted by operation ${operation.name}: it licenses " +
+                            "${rejectedAmbiguous.candidates.joinToString { it.sanskritName }}, but operation " +
+                            "accepts ${accepted.joinToString { it.sanskritName }} " +
+                            "in '${invocation.metadata["sourceClause"] ?: invocation.id}'.",
                     ))
                 continue
             }
@@ -58,6 +68,7 @@ object OperationResolver {
                 if (++examined > MAX_ROLE_ASSIGNMENTS) return OperationResolution.Invalid(
                     ExecutionError.INVALID_VALUE,
                     "Grammatical role analysis exceeded its assignment budget; no assignment was selected.",
+                    OperationResolutionCode.ROLE_ASSIGNMENT_LIMIT,
                 )
                 val evaluation = evaluate(operation, context, constraints)
                 evaluations += Triple(operation, context, evaluation)
@@ -78,9 +89,16 @@ object OperationResolver {
                     "${missing.joinToString { it.sanskritName }} कारकम् अपेक्षते।",
                 )
             }
-            val reason = evaluations.firstNotNullOfOrNull { (_, _, result) ->
-                (result as? SignatureEvaluation.Incompatible)?.reason
-            } ?: "No operation signature accepts this invocation."
+            val reasons = evaluations.mapNotNull { (operation, _, result) ->
+                when (result) {
+                    is SignatureEvaluation.Incompatible -> "${operation.name}: ${result.reason}"
+                    is SignatureEvaluation.Missing -> "${operation.name}: missing " +
+                        result.karakas.joinToString { it.sanskritName }
+                    SignatureEvaluation.Compatible -> null
+                }
+            }.distinct()
+            val reason = reasons.takeIf { it.isNotEmpty() }?.joinToString(" ")
+                ?: "No operation signature accepts this invocation."
             return OperationResolution.Invalid(ExecutionError.INVALID_VALUE, reason)
         }
 
@@ -115,9 +133,23 @@ object OperationResolver {
     ): Sequence<ExecutionContext> {
         val acceptedKarakas = operation.signature.requirements.mapTo(mutableSetOf()) { it.karaka } +
             operation.signature.optionalKarakas
-        fun assignments(index: Int, bindings: Map<Karaka, ExecutionExpression>): Sequence<ExecutionContext> = sequence {
+        val implicitAgent = invocation.bindings[Karaka.KARTR].takeIf {
+            invocation.metadata[ExecutionMetadata.IMPLICIT_AGENT] == "true"
+        }
+        fun assignments(index: Int, bindings: Map<Karaka, ExecutionExpression>,
+            chosen: Map<Int, Pair<Karaka, ExecutionExpression>> = emptyMap()): Sequence<ExecutionContext> = sequence {
             if (index == invocation.ambiguousBindings.size) {
-                yield(invocation.executionContext(variables).copy(bindings = bindings))
+                val completed = if (implicitAgent != null && Karaka.KARTR !in bindings)
+                    bindings + (Karaka.KARTR to implicitAgent) else bindings
+                val history = invocation.historyParticipants.map { participant ->
+                    participant.ambiguousIndex?.let { chosen.getValue(it) }?.let { (role, expression) ->
+                        participant.copy(expression = expression, projection = role, ambiguousIndex = null)
+                    } ?: participant
+                }
+                val explicitAgent = history.any { !it.implicit && it.projection == Karaka.KARTR }
+                yield(invocation.executionContext(variables).copy(bindings = completed,
+                    historyParticipants = history.filterNot { it.projection == Karaka.ANIRDHARITA ||
+                        (it.implicit && it.projection == Karaka.KARTR && explicitAgent) }))
                 return@sequence
             }
             val ambiguous = invocation.ambiguousBindings[index]
@@ -125,19 +157,25 @@ object OperationResolver {
             for (karaka in matches) {
                 val assigned = (ambiguous.expression as? ExecutionExpression.TypedOperand)?.let { operand ->
                     ambiguous.supSlots[karaka]?.let { operand.copy(sup = it) }
+                } ?: (ambiguous.expression as? ExecutionExpression.Reference)?.let { reference ->
+                    ambiguous.supSlots[karaka]?.let { slot -> variables[reference.name]?.let { value ->
+                        ExecutionExpression.TypedOperand(value, slot, reference.name)
+                    } }
                 } ?: ambiguous.expression
                 val expression = bindings[karaka]?.let { existing ->
                     ExecutionExpression.Coordination(listOf(existing, assigned))
                 } ?: assigned
-                yieldAll(assignments(index + 1, bindings + (karaka to expression)))
+                yieldAll(assignments(index + 1, bindings + (karaka to expression), chosen + (index to (karaka to assigned))))
             }
         }
-        return assignments(0, invocation.bindings)
+        return assignments(0, if (implicitAgent != null) invocation.bindings - Karaka.KARTR else invocation.bindings)
     }
 
     private fun moreSpecific(left: OperationSignature, right: OperationSignature): Boolean {
         val rightByKaraka = right.requirements.associateBy { it.karaka }
         var strictlyStronger = false
+        if (!left.nominalRequirements.containsAll(right.nominalRequirements)) return false
+        if (left.nominalRequirements != right.nominalRequirements) strictlyStronger = true
         if (right.copularPredicates.isNotEmpty()) {
             if (left.copularPredicates.isEmpty() || !right.copularPredicates.containsAll(left.copularPredicates)) return false
         }
@@ -169,12 +207,29 @@ object OperationResolver {
         constraints: Map<String, SemanticValueConstraint>,
     ): SignatureEvaluation {
         val signature = operation.signature
-        val predicate = CopularPredicate.from(context.bindings[Karaka.KARMAN])
-        if (predicate != null && signature.copularPredicates.isNotEmpty() && predicate !in signature.copularPredicates) {
+        val predicate = context.copularPredicate
+        if ((signature.copularPredicates.isNotEmpty() && predicate !in signature.copularPredicates) ||
+            (predicate != null && signature.copularPredicates.isEmpty())) {
             return SignatureEvaluation.Incompatible("This operation does not accept the written copular predicate.")
         }
-        if (signature.forbiddenKarakas.any { it in context.bindings }) {
-            return SignatureEvaluation.Incompatible("This operation does not accept the supplied grammatical roles.")
+        if (context.nominalBindings.keys.any { role -> signature.nominalRequirements.none { it.role == role } })
+            return SignatureEvaluation.Incompatible("This operation does not accept the supplied nominal relation.")
+        for (requirement in signature.nominalRequirements) {
+            val expression = context.nominalBindings[requirement.role]
+                ?: return SignatureEvaluation.Incompatible("Missing nominal operand ${requirement.role}.")
+            val facts = expression.valueFacts(context, constraints)
+            if (facts == null || facts.size != 1)
+                return SignatureEvaluation.Incompatible("${requirement.role} requires exactly one semantic value.")
+            if (requirement.valueType?.let { expected -> facts.any { !it.accepts(expected) } } == true)
+                return SignatureEvaluation.Incompatible("${requirement.role} requires ${requirement.valueType}.")
+        }
+        val suppliedForbidden = signature.forbiddenKarakas.filterTo(linkedSetOf()) { it in context.bindings }
+        if (suppliedForbidden.isNotEmpty()) {
+            return SignatureEvaluation.Incompatible(
+                "Operation ${operation.name} forbids the supplied roles " +
+                    suppliedForbidden.joinToString { it.sanskritName } +
+                    " in '${context.metadata["sourceClause"] ?: operation.name}'.",
+            )
         }
         val memberSum = dev.panini.execution.NaturalOperationResolver.resolve(operation, context)
             as? dev.panini.execution.NaturalOperation.CollectionSummation
@@ -194,6 +249,8 @@ object OperationResolver {
                 is ExecutionExpression.Reference -> ExpressionShape.REFERENCE
                 is ExecutionExpression.TypedOperand ->
                     if (expression.referenceName != null) ExpressionShape.REFERENCE else ExpressionShape.LITERAL
+                // Chosen from state at run time, as a reference is.
+                is ExecutionExpression.Superlative -> ExpressionShape.REFERENCE
             }
             val expectedShape = requirement.shape
             if (expectedShape != null && expectedShape != shape) {
@@ -243,11 +300,7 @@ object OperationResolver {
         val samjnas get() = value?.samjnas ?: constraint?.samjnas.orEmpty()
 
         fun accepts(expected: OperationValueType): Boolean = value?.let(expected::accepts)
-            ?: when (val actual = constraint?.valueType) {
-                null -> true
-                OperationValueType.INTEGER -> expected == OperationValueType.INTEGER || expected == OperationValueType.NUMBER
-                else -> actual == expected
-            }
+            ?: constraint?.valueType?.let(expected::admits) ?: true
     }
 
     private fun ExecutionExpression.valueFacts(
@@ -255,9 +308,19 @@ object OperationResolver {
         constraints: Map<String, SemanticValueConstraint>,
     ): List<ValueFact>? = when (this) {
         is ExecutionExpression.Pada -> context.resolveValues(this).map { ValueFact(value = it) }
-        is ExecutionExpression.TypedOperand -> context.resolveValues(this).map { ValueFact(value = it) }
+        is ExecutionExpression.TypedOperand -> referenceName?.takeUnless { it in context.variables }
+            ?.let { constraints[it] }?.let { listOf(ValueFact(constraint = it)) }
+            ?: context.resolveValues(this).map { ValueFact(value = it) }
         is ExecutionExpression.Reference -> context.variables[name]?.let { listOf(ValueFact(value = it)) }
             ?: constraints[name]?.let { listOf(ValueFact(constraint = it)) }
+        is ExecutionExpression.Superlative -> group.valueFacts(context, constraints)?.let { facts ->
+            // An empty group has no extreme member to type; the action decides what लोप means.
+            val known = facts.singleOrNull()?.value.let { it is dev.panini.execution.SanskritValue.Suchi || it is dev.panini.execution.SanskritValue.Gana }
+            if (known) context.resolveValues(this).map { chosen ->
+                if (chosen == dev.panini.execution.SanskritValue.Lopa) ValueFact(constraint = SemanticValueConstraint()) else ValueFact(value = chosen)
+            // Before the run, the group is known only by type: the chosen member is one value of it.
+            } else listOf(ValueFact(constraint = SemanticValueConstraint()))
+        }
         is ExecutionExpression.Coordination -> buildList {
             members.forEach { member -> addAll(member.valueFacts(context, constraints) ?: return null) }
         }
@@ -283,6 +346,9 @@ fun DhatuInvocation.executionContext(
     externalDispatcher: dev.panini.execution.external.ExternalCapabilityDispatcher? = null,
 ): ExecutionContext = ExecutionContext(
     bindings = bindings,
+    nominalBindings = nominalBindings,
+    copularPredicate = copularPredicate,
+    historyParticipants = historyParticipants,
     selectedOperation = selectedOperation,
     variables = variables,
     metadata = metadata,

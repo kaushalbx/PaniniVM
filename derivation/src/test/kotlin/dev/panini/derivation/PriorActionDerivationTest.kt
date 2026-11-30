@@ -8,11 +8,21 @@ class PriorActionDerivationTest {
     private val engine = KrdantaEngine()
 
     @Test
-    fun `unimplemented light syllable nic replacement stays unresolved`() {
-        val stem = assertIs<KrdantaSourceStem.Unresolved>(engine.deriveSourceStem(
-            "नम्", "ल्यप्", listOf("णिच्"), listOf("प्र"),
-        ))
-        assertEquals(KrdantaSourceStem.Unresolved.Reason.INCOMPLETE_DERIVATION, stem.reason)
+    fun `nic is deleted before lyap once the root vowel is lengthened`() {
+        // 1.1.5 bars guṇa of णि before ल्यप्; 7.2.116 lengthens अ; 6.4.51 then deletes णि.
+        assertEquals("विभाज्य", engine.deriveSourceStem("भज्", "ल्यप्", listOf("णिच्"), listOf("वि")).surface)
+    }
+
+    @Test
+    fun `nic becomes ay before lyap after a light syllable`() {
+        // 6.4.56 ल्यपि लघुपूर्वात्: a मित् root and अदन्त roots keep the light vowel.
+        fun stem(root: String, prefix: String) =
+            engine.deriveSourceStem(root, "ल्यप्", listOf("णिच्"), listOf(prefix)).surface
+        assertEquals("प्रणमय्य", stem("नम्", "प्र"))
+        assertEquals("अवगमय्य", stem("गम्", "अव"))
+        assertEquals("विगणय्य", stem("गण्", "वि"))
+        // A heavy syllable still loses णि (6.4.51).
+        assertEquals("निपात्य", stem("पत्", "नि"))
     }
 
     @Test

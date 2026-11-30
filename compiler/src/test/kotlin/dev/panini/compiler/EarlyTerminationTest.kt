@@ -16,14 +16,14 @@ class EarlyTerminationTest {
         val generated = BytecodeCompiler.compileAndLoad(source, "BreakBeforeTruth")
         @Suppress("UNCHECKED_CAST")
         val values = generated.getMethod("execute").invoke(null) as Map<String, SanskritValue>
-        assertEquals(1L, assertIs<SanskritValue.Sankhya>(values["प्रयत्नसङ्ख्या"]).value)
+        assertEquals(1L, assertIs<SanskritValue.Sankhya>(values["प्रयत्न-सङ्ख्या"]).value)
     }
 
     @Test fun `inner while break does not stop enclosing foreach`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             वि + स्था + लोट् + सिप् ॥
-            एक + ङस् द्वि + ओस् त्रि + आम् च सूची + सुँ असँ + लट् + तिप् ।
+            एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति यावत् एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप् तावत् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
@@ -36,7 +36,7 @@ class EarlyTerminationTest {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             वि + स्था + लोट् + सिप् ॥
-            एक + ङस् द्वि + ओस् त्रि + आम् च सूची + सुँ असँ + लट् + तिप् ।
+            एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति द्वि + कृत्वसुच् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val published = mutableListOf<ExecutionResult>()
@@ -50,8 +50,8 @@ class EarlyTerminationTest {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             वि + स्था + लोट् + सिप् ।
-            नव + अम् मुद्र् + णिच् + लोट् + सिप् ॥
-            एक + ङस् द्वि + ओस् त्रि + आम् च सूची + सुँ असँ + लट् + तिप् ।
+            नव + शस् मुद्र् + णिच् + लोट् + सिप् ॥
+            एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
@@ -69,8 +69,8 @@ class EarlyTerminationTest {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सङ्ख्या + शस् युज् + णिच् + लोट् + सिप् ।
-            नव + अम् मुद्र् + णिच् + लोट् + सिप् ॥
-            राम + ङस् सीता + ङस् च सूची + सुँ असँ + लट् + तिप् ।
+            नव + शस् मुद्र् + णिच् + लोट् + सिप् ॥
+            राम + सुँ सीता + सुँ इति सूची + सुँ असँ + लट् + तिप् ।
             त्रि + कृत्वसुच् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)

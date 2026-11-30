@@ -52,9 +52,11 @@ internal object CompilerProgramJvmEmitter {
         method.visitVarInsn(ALOAD, 0)
         method.visitMethodInsn(INVOKESPECIAL, RUNTIME, "<init>", "(Ljava/util/Map;)V", false)
         method.visitVarInsn(ASTORE, 0)
-        var nextLocal = 1
-        CompilerIrJvmEmitter(program.className, method) { width -> nextLocal.also { nextLocal += width } }
-            .emit(program.entryPoint)
+        guardStack(method) {
+            var nextLocal = 1
+            CompilerIrJvmEmitter(program.className, method) { width -> nextLocal.also { nextLocal += width } }
+                .emit(program.entryPoint)
+        }
         method.visitVarInsn(ALOAD, 0)
         method.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "snapshot", "()Ljava/util/Map;", false)
         method.visitInsn(ARETURN)
@@ -81,15 +83,36 @@ internal object CompilerProgramJvmEmitter {
         if (withLimit) method.visitVarInsn(LLOAD, 0)
         method.visitMethodInsn(INVOKESPECIAL, RUNTIME, "<init>", if (withLimit) "(J)V" else "()V", false)
         method.visitVarInsn(ASTORE, 0)
+        guardStack(method) {
         var nextLocal = 1
         CompilerIrJvmEmitter(program.className, method) { width ->
             nextLocal.also { nextLocal += width }
         }.emit(program.entryPoint)
+        }
         method.visitVarInsn(ALOAD, 0)
         method.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "snapshot", "()Ljava/util/Map;", false)
         method.visitInsn(ARETURN)
         method.visitMaxs(0, 0)
         method.visitEnd()
+    }
+
+    /** Runaway recursion ends as a PVM failure, as in the interpreter, not as a JVM error. */
+    private fun guardStack(method: org.objectweb.asm.MethodVisitor, body: () -> Unit) {
+        val start = org.objectweb.asm.Label()
+        val end = org.objectweb.asm.Label()
+        val handler = org.objectweb.asm.Label()
+        val after = org.objectweb.asm.Label()
+        method.visitTryCatchBlock(start, end, handler, "java/lang/StackOverflowError")
+        method.visitLabel(start)
+        method.visitInsn(NOP) // the guarded range is never empty
+        body()
+        method.visitLabel(end)
+        method.visitJumpInsn(GOTO, after)
+        method.visitLabel(handler)
+        method.visitInsn(POP)
+        method.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "callStackExhausted", "()Ljava/lang/RuntimeException;", false)
+        method.visitInsn(ATHROW)
+        method.visitLabel(after)
     }
 
     private fun emitMain(writer: ClassWriter, className: String) {

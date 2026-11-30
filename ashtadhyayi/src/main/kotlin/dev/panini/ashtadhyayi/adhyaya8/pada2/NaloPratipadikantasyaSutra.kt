@@ -35,6 +35,7 @@ object NaloPratipadikantasyaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun findTarget(context: DerivationState): DerivationTerm? {
         if (context.terms.isEmpty()) return null
+        if (NaNgiSambuddhyohSutra.protects(context) && context.terms.size == 1) return null
         return context.terms.withIndex().firstNotNullOfOrNull { (index, stem) ->
             val affix = context.terms.getOrNull(index + 1)
 
@@ -48,11 +49,14 @@ object NaloPratipadikantasyaSutra : Sutra<DerivationState, DerivationChange>(
             // A compound's non-final pada may acquire n through a substitute such as ānaṅ.
             // Do not extend this early compound operation to a newly n-final compound head:
             // that member still has its own inflectional lifecycle (e.g. vidvas -> vidvān).
-            val isPratipadikaNanta = stem.upadeshaVarnas.lastOrNull() == Vyanjana.NA || insideSamasa
+            val isPratipadikaNanta = stem.upadeshaVarnas.lastOrNull() == Vyanjana.NA || insideSamasa ||
+                stem.adeshaOrigins.any { it.prescribingSutra == "7.1.94" }
 
+            // पदस्य (8.1.16): a stem designated pada, e.g. by 1.4.17 before a taddhita (दशन् + कृत्वसुच् → दशकृत्वः).
+            val isPada = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.PADA }
             stem.takeIf {
                 isPratipadikaNanta && stem.kind == TermKind.PRATIPADIKA && stem.varnas.lastOrNull() == Vyanjana.NA &&
-                    (affix == null || affix.upadesha in setOf("भ्याम्", "भिस्", "भ्यस्", "सुप्", "मट्", "सु", "नाम्") ||
+                    (affix == null || isPada || affix.upadesha in setOf("भ्याम्", "भिस्", "भ्यस्", "सुप्", "मट्", "सु", "नाम्") ||
                         (context.hasNutAugmentedGenitivePlural(affix) &&
                             context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.PADA }) ||
                         insideSankhyaCompound || insideSamasa || hasDroppedSup)

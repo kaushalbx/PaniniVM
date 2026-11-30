@@ -4954,19 +4954,7 @@ object BhvadiDhatus {
                 "अदने", "", "to eat",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
-            dhatu(
-                "01.0545",
-                545,
-                "क्रमुँ",
-                "क्रम्",
-                "पादविक्षेपे",
-                "निर्भयता से जाना, रक्षण करना, बढ़ना",
-                "to walk,to step,to go ahead,to cross,to leap,to ascend, to protect, to approach",
-                PadaType.PARASMAIPADA,
-                ItStatus.SET,
-                Karmatva.SAKARMAKA,
-                Accent.UDATTA,
-            )
+            dhatu(KramDhatu())
             dhatu(
                 "01.0546", 546, "अयँ", "अय्",
                 "गतौ", "जाना", "to go",
@@ -8419,11 +8407,7 @@ object BhvadiDhatus {
                 "अवबन्धने विध्वंसने च", "गिर पड़ना, नष्ट होना", "to fall down, to get destroyed",
                 PadaType.ATMANEPADA, ItStatus.ANIT, Karmatva.AKARMAKA, Accent.ANUDATTA,
             )
-            dhatu(
-                "01.1116", 1116, "मेङ्", "मे",
-                "प्रणिदाने", "विनिमय करना, सुपुर्द करना", "to exchange, to handover",
-                PadaType.ATMANEPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
-            )
+            dhatu(MeDhatu())
             dhatu(
                 "01.1117", 1117, "देङ्", "दे",
                 "रक्षणे", "रक्षण करना, पोषण करना", "to protect",

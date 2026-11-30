@@ -23,7 +23,7 @@ internal object NumeralAstNormalizer {
 
     fun normalize(pada: SubantaPada): SubantaPada {
         val typed = resolve(pada.pratipadika) ?: return pada
-        return if (typed === pada.pratipadika) pada else pada.copy(pratipadika = typed)
+        return if (typed === pada.pratipadika) pada else pada.copy(pratipadika = typed).inheritLocation(pada)
     }
 
     fun resolve(pratipadika: Pratipadika): SankhyaPratipadika? = when (pratipadika) {
@@ -38,8 +38,24 @@ internal object NumeralAstNormalizer {
             )
         }
 
+        // ऋण-त्रि + जस्: a debt of three, −3 (Brahmagupta's ऋण beside धन). Only a cardinal takes it.
+        is dev.panini.vyakaranam.ast.SamasaPratipadika -> pratipadika.angas.takeIf { angas ->
+            angas.size == 2 && (angas[0].pratipadika as? MulaPratipadika)?.let { it.text == "ऋण" && it.vikaras.isEmpty() } == true &&
+                !hasNonGenderDerivationOf(pratipadika)
+        }?.let { angas -> resolve(angas[1].pratipadika) }?.takeIf { it.value > 0L }?.let { magnitude ->
+            SankhyaPratipadika(
+                sourceText = pratipadika.sourceText,
+                semanticValue = SanskritValue.Sankhya(-magnitude.value,
+                    dev.panini.execution.NEGATIVE_PREFIX + magnitude.semanticValue.word),
+                vikaras = pratipadika.vikaras,
+            )
+        }
+
         else -> null
     }
+
+    private fun hasNonGenderDerivationOf(samasa: dev.panini.vyakaranam.ast.SamasaPratipadika) =
+        samasa.vikaras.any { !it.isRecognizedStriAffix }
 
     private fun recognize(stem: String): SanskritValue.Sankhya? {
         recognized[stem]?.let { return it }
@@ -48,6 +64,10 @@ internal object NumeralAstNormalizer {
         val expression = runCatching {
             sharedSankhyaEvaluator.evaluateStems(listOf(stem))
         }.getOrElse {
+            // Compound numbers are written segmented; the engine derives the compound itself.
+            dev.panini.sankhya.DerivedCompoundCardinal.segmented(stem)?.let { segmented ->
+                throw dev.panini.execution.NumeralDiagnostics.segmentedNumeral(stem, segmented)
+            }
             rejected += stem
             return null
         }
