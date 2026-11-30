@@ -1,0 +1,15 @@
+# Tower of Hanoi: to move चक्र discs from आरम्भ to लक्ष्य, move the ones above the
+# largest to अन्तराल, move the largest, then move the rest onto it. Each call keeps
+# its own अवर (one fewer disc), so the recursion needs no shared state. Three discs
+# from peg 1 to peg 3 take seven moves, each printed as [from, to].
+चालनः नाम प्रक्रिया अस्ति ।
+चक्रः नाम मानं सङ्ख्या अस्ति ।
+आरम्भः नाम मानं सङ्ख्या अस्ति ।
+लक्ष्यः नाम मानं सङ्ख्या अस्ति ।
+अन्तरालं नाम मानं सङ्ख्या अस्ति ।
+चक्रम् एकं च वियोज्य अवरे स्थापय ।
+यदि शून्यम् अवराद् न्यूनम् अस्ति तर्हि अवरम् आरम्भम् अन्तरालं लक्ष्यं च चालनेन कुरु ।
+आरम्भं लक्ष्यं च सङ्गृहाण ततः मुद्रय ।
+यदि शून्यम् अवराद् न्यूनम् अस्ति तर्हि अवरम् अन्तरालं लक्ष्यम् आरम्भं च चालनेन कुरु ॥
+
+त्रीणि एकं त्रीणि द्वे च चालनेन कुरु ।

@@ -30,8 +30,8 @@ internal object CompilerValueOperations {
                     ArithmeticOperator.ADD -> Math.addExact(left, right)
                     ArithmeticOperator.SUBTRACT -> Math.subtractExact(left, right)
                     ArithmeticOperator.MULTIPLY -> Math.multiplyExact(left, right)
-                    ArithmeticOperator.DIVIDE -> left / right
-                    ArithmeticOperator.REMAINDER -> left % right
+                    ArithmeticOperator.DIVIDE -> left / nonZero(right, "Division by zero (शून्य) is undefined.")
+                    ArithmeticOperator.REMAINDER -> left % nonZero(right, "Modulo by zero (शून्य) is undefined.")
                     else -> error("Unsupported numeric-fold operator: $operation")
                 }
             }
@@ -197,10 +197,16 @@ internal object CompilerValueOperations {
         numeric(Math.multiplyExact(number(left), number(right)))
 
     @JvmStatic
-    fun divide(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(number(left) / number(right))
+    fun divide(left: SanskritValue, right: SanskritValue): SanskritValue =
+        numeric(number(left) / nonZero(number(right), "Division by zero (शून्य) is undefined."))
 
     @JvmStatic
-    fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(number(left) % number(right))
+    fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue =
+        numeric(number(left) % nonZero(number(right), "Modulo by zero (शून्य) is undefined."))
+
+    /** The same failure the interpreter reports, not the host's ArithmeticException. */
+    private fun nonZero(value: Long, message: String): Long =
+        if (value == 0L) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, message) else value
 
     @JvmStatic
     fun minimum(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(minOf(number(left), number(right)))

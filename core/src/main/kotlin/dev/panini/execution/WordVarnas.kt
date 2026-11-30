@@ -37,6 +37,17 @@ object WordVarnas {
     fun split(value: SanskritValue, at: SanskritValue): SanskritValue.Suchi {
         val word = (value as? SanskritValue.Shabda)?.text
             ?: throw IllegalArgumentException("विभागाय शब्दः अपेक्षितः; '${value.toDisplayText()}' शब्दः न।")
+        // रामायणं तृतीये विभज: an ordinal is the place where the second part begins, so the first part is the varṇas
+        // before it (रा) and the second the rest (मायण). No varṇa is consumed, unlike a varṇa named as the place.
+        if (at is SanskritValue.Purana) {
+            val sounds = word.toVarnas()
+            require(at.value in 2..sounds.size.toLong()) {
+                "विभागस्थानं ${at.word} शब्दस्य वर्णेषु (२–${sounds.size}) भवेत्; '$word' इत्यस्य ${sounds.size} वर्णाः सन्ति।"
+            }
+            val cut = (at.value - 1).toInt()
+            return SanskritValue.Suchi(listOf(sounds.subList(0, cut), sounds.subList(cut, sounds.size))
+                .map { SanskritValue.Shabda(it.toDevanagari()) }, ListMemberType.TEXT)
+        }
         val point = (at as? SanskritValue.Shabda)?.text?.toVarnas()?.takeIf { it.isNotEmpty() }
             ?: throw IllegalArgumentException("विभागस्थानं वर्णः वर्णसमूहः वा भवेत्; '${at.toDisplayText()}' न।")
         val sounds = word.toVarnas()

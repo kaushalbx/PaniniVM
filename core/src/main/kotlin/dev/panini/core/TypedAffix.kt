@@ -120,6 +120,7 @@ enum class KrtAffix(
     NINI("णिनिँ", alternateUpadeshas = setOf("णिनि")),
     TRC("तृच्"),
     GHAN("घञ्"),
+    AP("अप्"),
     LYUT("ल्युट्"),
     KVIP("क्विप्", pronunciationOnlyVarnaIndices = setOf(2));
 

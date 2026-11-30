@@ -1,0 +1,14 @@
+# A kośa as a collection (§7.10.2): it counts its entries, answers whether it holds a key, and is
+# iterated over its keys in the order they were placed. Kośas in a list are arranged by the value
+# under a key, with a second key breaking ties (§7.5).
+कोशस्य रामे दश स्थापय ततः फलस्य लतायां पञ्च स्थापयित्वा मूल्यकोशे स्थापय ।
+मूल्यकोशं गणय ततः फलं मुद्रय ।
+यदि लता मूल्यकोशे अस्ति तर्हि सत्यं मुद्रय अन्यथा असत्यं मुद्रय ।
+मूल्यकोशस्य पदं प्रति पदं मुद्रय ।
+
+# Things with a price and a weight, arranged by price and then by weight, dearest first.
+कोशस्य मूल्ये पञ्च स्थापय ततः फलस्य भारे नव स्थापयित्वा रत्ने स्थापय ।
+कोशस्य मूल्ये त्रीणि स्थापय ततः फलस्य भारे द्वे स्थापयित्वा पुष्पे स्थापय ।
+कोशस्य मूल्ये पञ्च स्थापय ततः फलस्य भारे चत्वारि स्थापयित्वा फलके स्थापय ।
+रत्नं पुष्पं फलकः च इति वस्तु नाम सूची अस्ति ।
+वस्तु मूल्येन भारेण च प्रतिक्रमय ततः फलात् प्रथमे वस्तु गृहाण ततः फलं मुद्रय ।

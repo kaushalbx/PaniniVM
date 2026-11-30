@@ -637,7 +637,7 @@ class VyakaranamAstBuilder {
         require(collection.sup.affixCandidates == listOf(SupAffix.NGAS)) {
             "Natural indexed iteration requires a genitive singular collection."
         }
-        require(quantifier.pratipadika.semanticKey() == "एकैक" &&
+        require(quantifier.pratipadika.semanticKey() in distributiveQuantifiers &&
             quantifier.sup.affixCandidates == listOf(SupAffix.AM)) {
             "Natural indexed iteration requires प्रत्येक + अम्."
         }
@@ -730,7 +730,7 @@ class VyakaranamAstBuilder {
         semanticRequire(collection.sup.affixCandidates == listOf(SupAffix.NGAS), requireNotNull(clause.collection),
             PaniniSemanticDiagnosticCode.COLLECTION_SOURCE_CASE,
             "A direct relative action requires a genitive singular collection.")
-        semanticRequire(quantifier.pratipadika.semanticKey() == "एकैक" &&
+        semanticRequire(quantifier.pratipadika.semanticKey() in distributiveQuantifiers &&
             quantifier.sup.affixCandidates == listOf(SupAffix.AM), requireNotNull(clause.quantifier),
             PaniniSemanticDiagnosticCode.DISTRIBUTIVE_AGREEMENT,
             "A direct relative action requires an accusative प्रत्येक qualifier.")
@@ -1607,3 +1607,6 @@ class VyakaranamAstBuilder {
         }
 
 }
+
+/** एकैक and प्रत्येक both distribute over the members (प्रत्येकं सदस्यं, एकैकं सदस्यम्). */
+private val distributiveQuantifiers = setOf("एकैक", "प्रत्येक")

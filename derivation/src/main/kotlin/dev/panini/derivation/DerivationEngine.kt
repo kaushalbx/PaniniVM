@@ -570,7 +570,10 @@ class DerivationEngine(
             }
             .filter {
                 if (it.isTripadi()) {
-                    it.krama >= maxTripadiKrama
+                    it.krama >= maxTripadiKrama ||
+                        // 8.3.13 ढो ढे लोपः has no ढ + ढ to act on except one made by 8.4.41 ष्टुत्व, so it sees
+                        // that result despite pūrvatrāsiddham (vacanasāmarthya): लिढ् + ढः is लीढः.
+                        (it.sutra == "8.3.13" && "8.4.41" in state.appliedSutras)
                 } else {
                     maxTripadiKrama == 0 ||
                         (it.stage == SutraStage.IT_PROCESSING && state.terms.any { term -> term.itProcessingPending }) ||

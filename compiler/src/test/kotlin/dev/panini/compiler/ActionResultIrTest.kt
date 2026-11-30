@@ -112,7 +112,7 @@ class ActionResultIrTest {
     @Test
     fun `failed source action does not publish a completed result`() {
         val program = CompilerFrontend.lower(
-            "एक + अम् द्वि + औट् च वि + युज् + णिच् + लोट् + सिप् ।",
+            "एक + अम् शून्य + अम् च वि + भज् + णिच् + लोट् + सिप् ।",
             "FailedRecordedSource",
         )
         val runtime = CompiledProgramRuntime()

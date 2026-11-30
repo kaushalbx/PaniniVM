@@ -30,6 +30,8 @@ class SankhyaCountingFormRenderer(
     }
 
     override fun render(value: Long): String {
+        // ऋण-त्रीणि: a debt (ऋण) of three is shown as the compound before its magnitude.
+        if (value < 0L && value != Long.MIN_VALUE) return "ऋण-" + render(-value)
         val expression = expressionBuilder.build(value)
         val stem = chaturBeforeKhar(cardinalDeriver.derive(value).final.surface)
         return when (expression.headPrimitive().inflectionClass) {

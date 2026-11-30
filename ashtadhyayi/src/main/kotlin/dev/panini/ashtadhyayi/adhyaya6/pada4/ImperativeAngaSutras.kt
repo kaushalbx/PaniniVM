@@ -14,6 +14,8 @@ object AtoHehSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LOT &&
+            // 6.4.22 असिद्धवदत्राभात्: the ज of 6.4.36 is asiddha to 6.4.105, so जहि keeps हि.
+            "6.4.36" !in context.appliedSutras && context.hiAngaSettled() &&
             context.terms.lastOrNull()?.varnas == hiVarnas &&
             context.terms.dropLast(1).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull() == Svara.A
 
@@ -31,6 +33,7 @@ object UtashCaPratyayadAsamyogapurvatSutra : Sutra<DerivationState, DerivationCh
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.lakara != Lakara.LOT || context.terms.lastOrNull()?.varnas != hiVarnas) return false
+        if (!context.hiAngaSettled()) return false
         val preceding = context.terms.dropLast(1).filter { it.varnas.isNotEmpty() }
         val suffix = preceding.lastOrNull() ?: return false
         if (suffix.kind != TermKind.PRATYAYA || suffix.varnas.lastOrNull() != Svara.U) return false

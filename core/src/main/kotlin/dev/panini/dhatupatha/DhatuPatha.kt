@@ -17,6 +17,16 @@ object DhatuPatha {
 
     fun find(id: String): Dhatu? = all.singleOrNull { it.id == id }
 
+    /**
+     * Entries the Dhātupāṭha numbering lists inside ghaṭādi that are gaṇasūtras, not roots: 01.0929 शमो दर्शने and
+     * 01.0930 यमोऽपरिवेषणे make शम् and यम् mit in those meanings. A lookup by form never takes them for the root
+     * itself when the root (शमुँ, यमँ उपरमे) is listed.
+     */
+    val ganasutraEntryIds: Set<String> = setOf("01.0929", "01.0930")
+
+    /** Candidates for a root named by form, with the gaṇasūtra entries last. */
+    fun preferRoots(candidates: List<Dhatu>): List<Dhatu> = candidates.sortedBy { it.id in ganasutraEntryIds }
+
     fun findOneByUpadesha(upadesha: String): Dhatu? = all.single { it.upadesha == upadesha }
 
     fun resolveOperation(dhatuUpadesha: String, operationName: String): DhatuOperation {

@@ -541,16 +541,23 @@ class PvmUktiSadhaka(
      */
     val unsourcedGenders: Set<String> get() = unsourced
 
+    /**
+     * One gender from a sourced set (कोश पुंनपुंसक): any member is correct, so masculine, then neuter. A feminine is
+     * chosen only when it is the sole gender, since it needs its स्त्री affix (टाप्, ङीप्) declared.
+     */
+    private fun sourcedLinga(lingas: Set<Linga>): Linga? = lingas.singleOrNull()
+        ?: listOf(Linga.PUMS, Linga.NAPUMSAKA).firstOrNull { it in lingas }
+
     private fun defaultLinga(stem: String): Linga = lingaEngine.resolve(LingaRuleContext(stem))
         // त्यदादि pronouns take the gender of what they refer to, so they lack no lexicon entry.
-        .also { if (it.ruleId == "LINGA_DEFAULT" && stem !in setOf("त्यद्", "तद्", "यद्", "एतद्", "किम्", "इदम्")) unsourced += stem }.linga
+        .also { if (it.ruleId == "LINGA_DEFAULT" && stem !in setOf("त्यद्", "तद्", "तत्", "यद्", "एतद्", "किम्", "इदम्")) unsourced += stem }.linga
 
     /** An ā-final stem with no lexical gender (gaṇa membership alone gives none): its आप् formation is unknown. */
     private fun undeclaredAaStem(stem: String): Boolean =
         stem.endsWith("ा") && lexicalEntry(stem)?.linga.isNullOrEmpty()
 
     private fun sadhayaNamedRange(range: ParyantaRangePada, namedLower: String?, namedUpper: String?): String {
-        fun lingaOf(stem: String): Linga = lexicalEntry(stem)?.linga?.singleOrNull()
+        fun lingaOf(stem: String): Linga = lexicalEntry(stem)?.linga?.let(::sourcedLinga)
             ?: defaultLinga(stem)
         val lower = namedLower?.let { stem ->
             val affix = SupAffix.fromUpadesha(range.lowerLimit.sup.text) ?: return range.sourceText
@@ -642,6 +649,15 @@ class PvmUktiSadhaka(
         // stem: preserving its nominal morphology is essential for rendering.
         val normalized = if (PuranaPratyayaResolver.ordinalValue(subanta) != null) subanta
             else NumeralAstNormalizer.normalize(subanta)
+        // ऋण-त्रि + जस्: the compound ऋण + the declined magnitude, joined as compound members are (ऋणत्रीणि, ऋणैकम्).
+        (normalized.pratipadika as? SankhyaPratipadika)?.semanticValue?.value?.takeIf { it < 0L && it != Long.MIN_VALUE }?.let { negative ->
+            val supAffix = SupAffix.fromUpadesha(normalized.sup.text) ?: return subanta.sourceText
+            val magnitude = -negative
+            SankhyaVacana.requireCompatible(magnitude, supAffix.vacana)
+            val declined = sankhyaGenerator.decline(magnitude, supAffix.vibhakti, supAffix.vacana,
+                sankhyaGenerator.intrinsicLinga(magnitude) ?: lingaOverride ?: Linga.NAPUMSAKA)
+            return sandhiEngine.render(sandhiEngine.joinSamasaMembers("ऋण", declined))
+        }
         val samasa = normalized.pratipadika as? SamasaPratipadika
         if (samasa != null) {
             return try {
@@ -655,7 +671,7 @@ class PvmUktiSadhaka(
                     // which the lexicon resolves through the Liṅgānuśāsana.
                     val last = members.last()
                     val lastEntry = lexicalEntry(last.upadesha)
-                    members.dropLast(1) + last.copy(linga = lastEntry?.linga?.singleOrNull(),
+                    members.dropLast(1) + last.copy(linga = lastEntry?.linga?.let(::sourcedLinga),
                         stemFormation = lastEntry?.stemFormation ?: NominalStemFormation.UNSPECIFIED)
                 }
                 val outerAffix = SupAffix.fromUpadesha(normalized.sup.text)
@@ -768,7 +784,7 @@ class PvmUktiSadhaka(
         val sankhya = normalized.pratipadika as? SankhyaPratipadika
         val intrinsicNumeralLinga = sankhya?.semanticValue?.value
             ?.let { sankhyaGenerator.intrinsicLinga(it) }
-        val lexicalLinga = lexicalEntry(baseText)?.linga?.singleOrNull()
+        val lexicalLinga = lexicalEntry(baseText)?.linga?.let(::sourcedLinga)
         val linga = when {
             explicitStri != null -> Linga.STRI
             intrinsicNumeralLinga != null -> intrinsicNumeralLinga

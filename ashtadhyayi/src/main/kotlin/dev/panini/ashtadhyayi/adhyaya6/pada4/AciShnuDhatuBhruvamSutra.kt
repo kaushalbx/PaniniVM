@@ -1,0 +1,76 @@
+package dev.panini.ashtadhyayi.adhyaya6.pada4
+
+import dev.panini.core.Lakara
+import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationState
+import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.TermKind
+import dev.panini.shiksha.Svara
+import dev.panini.shiksha.Vyanjana
+import dev.panini.sutra.Sutra
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+import dev.panini.sutra.SutraStage
+import dev.panini.sutra.SutraType
+
+/**
+ * 6.4.77 अचि श्नुधातुभ्रुवां य्वोरियङुवङौ: the final इ/ई or उ/ऊ of श्नु, of a dhātu, or of भ्रू becomes इय्/उव् (ङित्,
+ * so only the last sound, 1.1.53) before a vowel-initial affix: स्तुवन्ति, ब्रुवन्ति, शक्नुवन्ति, तुष्टुवतुः.
+ *
+ * Read only where nothing stronger applies: a kit/ṅit affix (elsewhere 7.3.84 guṇa, being para, takes the vowel:
+ * नयति, स्तवानि), and none of its apavādas — 6.4.81 इणो यण् (यन्ति), 6.4.82 एरनेकाचोऽसंयोगपूर्वस्य (निन्यतुः,
+ * बिभ्यति), 6.4.87 हुश्नुवोः सार्वधातुके (जुह्वति, सुन्वन्ति), 6.4.88 भुवो वुग्लुङ्लिटोः (बभूवतुः).
+ */
+object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.77", text = "अचि श्नुधातुभ्रुवां य्वोरियङुवङौ",
+    hindiExplanation = "अजादि प्रत्यय परे श्नु, धातु और भ्रू के इवर्ण-उवर्ण को इयङ्-उवङ् आदेश होते हैं।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640077,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    private val iVarna = setOf(Svara.I, Svara.II)
+    private val uVarna = setOf(Svara.U, Svara.UU)
+
+    private fun target(context: DerivationState): DerivationTerm? {
+        val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
+        val shnu = context.terms.firstOrNull { it.kind == TermKind.PRATYAYA && it.matchesUpadesha("श्नु") }
+        val term = shnu ?: root
+        val final = term.varnas.lastOrNull() as? Svara ?: return null
+        if (final !in iVarna && final !in uVarna) return null
+        val following = context.followingAffix(term) ?: return null
+        if (following.firstVarna !is Svara || !context.isKngit(following.affix)) return null
+        val lakara = context.effectiveContext.rupa.lakara
+        val sarvadhatuka = following.affix.sourceTingAffix != null && lakara != null &&
+            lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)
+        if (term === root) {
+            if (root.upadesha in setOf("इण्", "इ") && root.varnas == listOf(Svara.I)) return null              // 6.4.81
+            if (final in iVarna && (ErAnekacoAsamyogapurvasyaSutra.matches(context) || anekacAsamyogapurva(context, root))) return null // 6.4.82
+            if (sarvadhatuka && root.varnas == listOf(Vyanjana.HA, Svara.U) &&
+                context.terms.any { it.id == "abhyasa" }) return null                                       // 6.4.87 हु
+            if (root.matchesUpadesha("भू") && (lakara == Lakara.LIT || lakara == Lakara.LUNG)) return null  // 6.4.88
+        } else {
+            val before = context.terms.take(context.terms.indexOf(term)).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull()
+            if (sarvadhatuka && before is Svara) return null                                               // 6.4.87 श्नु
+        }
+        return term
+    }
+
+    override fun matches(context: DerivationState): Boolean = sutra !in context.appliedSutras && target(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val term = requireNotNull(target(context))
+        val final = term.varnas.last()
+        val replacement = if (final in iVarna) listOf(Svara.I, Vyanjana.YA) else listOf(Svara.U, Vyanjana.VA)
+        return DerivationChange(
+            context.replaceTermVarnaRange(term.id, term.varnas.lastIndex, 1, replacement, emptyMap(), sutra),
+            "6.4.77 substitutes ${if (final in iVarna) "इय्" else "उव्"} for the final vowel before a vowel-initial affix.")
+    }
+}
+
+/** 6.4.82's aṅga: more than one vowel (abhyāsa included) and no consonant cluster before the final इवर्ण (बिभ्यति). */
+private fun anekacAsamyogapurva(context: DerivationState, root: DerivationTerm): Boolean {
+    val anga = context.terms.take(context.terms.indexOf(root) + 1).filter { it.kind == TermKind.DHATU }.flatMap { it.varnas }
+    val beforeFinal = anga.dropLast(1)
+    return anga.count { it is Svara } > 1 && !(beforeFinal.lastOrNull() is Vyanjana && beforeFinal.getOrNull(beforeFinal.lastIndex - 1) is Vyanjana)
+}

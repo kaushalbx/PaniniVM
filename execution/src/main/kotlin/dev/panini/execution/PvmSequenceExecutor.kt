@@ -43,7 +43,10 @@ internal class PvmSequenceExecutor {
         // Structured stages (for example a conditional after ततः) must be
         // executed from their existing AST. Sending the whole Sequence back
         // through evalParsed re-enters this executor with the same node.
-        val hasStructuredStage = node.statements.any { it !is Invocation }
+        // A field read (निष्कासनवतः शेषसूचीं गृहाण) names a value that may belong to the current call, which only
+        // the staged path's scope sees; the whole-sentence evaluator reads session values alone.
+        val hasStructuredStage = node.statements.any { it !is Invocation } ||
+            node.statements.any { it is Invocation && TaddhitaStructEngine.detectAttributeAccess(it.vakya) != null }
         val hasAnaphor = node.statements.filterIsInstance<Invocation>().any { invocation ->
             invocation.vakya.padas.any { pada -> when (pada) {
                 is dev.panini.vyakaranam.ast.SubantaPada -> AnaphoricOperandProjection.agreement(pada) != null

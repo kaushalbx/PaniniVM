@@ -25,7 +25,7 @@ class Batch10GerundInfinitiveMoodSutrasTest {
     @Test
     fun `derives ap affix via RadorApsutra`() {
         val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "कृ", TermKind.DHATU, upadesha = "कृ")),
+            terms = listOf(DerivationTerm("root", "भू", TermKind.DHATU, upadesha = "भू")),
             context = DerivationalContext(requestedMeaning = DerivationalMeaning.BHAVA)
         )
         assertTrue(RadorApsutra.matches(state))

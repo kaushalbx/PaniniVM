@@ -68,6 +68,15 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             context.allEffectiveTerms.none { it.upadesha == "स्य" }) return false
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == "6.1.78" }) return false
         if (stem.gana == DhatuGana.JUHOTYADI && context.droppedTerms.none { it.upadesha == "शप्" }) return false
+        // Before a tiṅ ending of a sārvadhātuka lakāra the aṅga is fixed only once the vikaraṇa is placed (3.1.68 ff.):
+        // otherwise अदादि स्तु would take guṇa before its शप् is even introduced and lost by luk (स्तौति, 7.3.89).
+        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) &&
+            context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.sourceTingAffix != null &&
+            context.appliedSutras.none { it in setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81") }) return false
+        if (UtoVrddhirLukiHaliSutra.matches(context)) return false // 7.3.89 is the apavāda: स्तौति
+        // A शप् still awaiting 2.4.72 luk is not the affix guṇa is read before: अदादि roots meet the ending itself.
+        if (context.terms.any { it.upadesha == "शप्" && it.varnas.isNotEmpty() } &&
+            dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra.matches(context)) return false
         if (stem.gana == DhatuGana.BHVADI &&
             context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING, Lakara.LET) &&
             context.allEffectiveTerms.none { it.upadesha == "शप्" }
@@ -88,6 +97,19 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         // 1.1.5 क्ङिति च: no guṇa before an affix whose own it-letter is क् or ङ् (इक्, कि).
         // The ङ् of a tiṅ upadeśa (महिङ्) only closes the pratyāhāra तिङ्, so tiṅ affixes are not covered here.
         if (affix.sourceTingAffix == null && (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT))) return false
+        // 3.4.87: the लोट् सिप् is always replaced by the apit हि, so guṇa does not read the pit सिप् first (इहि).
+        if (context.effectiveContext.rupa.lakara == Lakara.LOT && affix.matchesUpadesha("सिप्") && "3.4.87" !in context.appliedSutras &&
+            affix.sourceTingAffix != null && context.terms.lastOrNull() === affix) return false
+        // 1.2.4 सार्वधातुकमपित् with 1.1.5: an apit sārvadhātuka tiṅ ending that follows the root itself (the शप् gone
+        // by 2.4.72 luk) is ṅit, so no guṇa: इतः, इहि, but एति before the pit तिप्.
+        if (affix.sourceTingAffix != null && context.effectiveContext.rupa.lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG) &&
+            context.samjnas.any { it.targetId == affix.id && it.samjna == dev.panini.shiksha.Samjna.SARVADHATUKA } &&
+            !affix.hasEffectiveMarker(ItMarker.P) &&
+            // 7.3.83 जुसि च and 7.4.21 शीङः सार्वधातुके गुणः prescribe guṇa before these ṅit endings themselves.
+            !affix.matchesUpadesha("जुस्") && !(context.terms.lastOrNull()?.upadesha == TingAffix.JHI.upadesha && stem.gana == DhatuGana.JUHOTYADI &&
+                context.effectiveContext.rupa.lakara == Lakara.LANG) && stem.upadesha != "शीङ्" &&
+            !(context.effectiveContext.rupa.lakara == Lakara.LOT && context.effectiveContext.rupa.purusha == dev.panini.core.Purusha.UTTAMA)
+        ) return false
         // In LIṬ, tip is first replaced by fresh ṇal (3.4.82); its ṇ-it
         // designation must govern the stronger 7.2.115 vṛddhi before guṇa is considered.
         if (context.effectiveContext.rupa.lakara == Lakara.LIT &&

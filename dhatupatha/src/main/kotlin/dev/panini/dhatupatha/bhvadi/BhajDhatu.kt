@@ -62,7 +62,8 @@ class BhajDhatu : Dhatu(
                 forbiddenUpasargaIdentities = setOf(Upasarga.PRATI),
             )
             requires(Karaka.KARMAN, maximum = 1, valueType = dev.panini.execution.OperationValueType.TEXT) // the word
-            requires(Karaka.ADHIKARANA, maximum = 1, valueType = dev.panini.execution.OperationValueType.TEXT) // where it divides
+            // where it divides: at varṇas (य्-वर्णे), or at an ordinal place where the next part begins (तृतीये)
+            requires(Karaka.ADHIKARANA, maximum = 1, valueType = dev.panini.execution.OperationValueType.DIVISION_PLACE)
             returns(Samjna.GANA)
         },
     ),

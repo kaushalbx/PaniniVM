@@ -206,6 +206,13 @@ Use numeral stems directly:
 - **The written head rules.** The ending's number follows the grammatical head:
   `एक + दशन्` is plural, `एक + ऊन + विंशति` singular. A stored number keeps its
   written stem, so `एक + ऊन + विंशति` prints एकोनविंशति, not नवदशन्.
+- **Negative numbers (ऋण).** A negative quantity is a debt, ऋण, as Brahmagupta
+  names it beside धन. Write it as a compound before a cardinal:
+  `ऋण-त्रि + जस्` is −3 (rendered ऋणत्रीणि), `ऋण-एक + सुँ` is −1 (ऋणैकम्). The
+  compound takes its last member's number and gender, so `ऋण-द्वि` is dual.
+  Results below zero print with the same prefix: `द्वि + औट् पञ्चन् + शस् च वि + युज् + णिच्`
+  gives ऋण-त्रीणि. Debts add, subtract, compare and sort like any number in both
+  backends. See [`max_subarray.pvm`](../examples/algorithms/max_subarray.pvm).
 
 ## 5. Actions, results and output
 
@@ -547,7 +554,14 @@ a key they all hold: `वस्तु + अम् मूल्य + टा अ�
 (`वस्तूनि मूल्येन अनुक्रमय`, "arrange the things by price") orders them by their
 values under मूल्य, ascending and stably, as a plain sort orders those values. A
 registered procedure of that name takes precedence; a key some member lacks is
-an error.
+an error. Coordinated instrumentals are keys in order, each later one breaking
+the ties of those before it: `वस्तु + अम् मूल्य + टा भार + टा च अनु + क्रमुँ + णिच्
++ लोट् + सिप्` (`वस्तूनि मूल्येन भारेण च अनुक्रमय`, by price, then by weight).
+
+With `प्रति` in place of `अनु`, the order by a procedure or by keys is reversed
+(`वस्तूनि मूल्येन प्रतिक्रमय`, dearest first). The reverse order is stable too:
+members the procedure or keys do not separate keep their written order. See
+`examples/collections/kosha_collection.pvm`.
 
 **Reversal.** `प्रति + वृताँ + णिच्` ("turn back") returns the members in reverse
 order and keeps the member type: `सूची + अम् प्रति + वृताँ + णिच् + लोट् + सिप्`
@@ -705,10 +719,10 @@ where a position stands in a list, so the frames of §7.10 and §7.10.1 serve:
 ```pvm
 # Place values: the kośa genitive, the key locative, the value accusative.
 कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + लोट् + सिप्
-    ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा मूल्यकोश + ङि स्था + णिच् + लोट् + सिप् ।
+    ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा मूल्य-कोश + ङि स्था + णिच् + लोट् + सिप् ।
 
 # Take a value: the kośa ablative, the key locative.
-मूल्यकोश + ङसिँ लता + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
+मूल्य-कोश + ङसिँ लता + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
 ```
 
 (`कोशस्य रामे दश स्थापय …`, `मूल्यकोशात् लतायां मूल्यं गृहाण`.) A key that names a
@@ -790,6 +804,12 @@ division (1.4.45 आधारोऽधिकरणम्):
 place is compared as varṇas, like `आदि`/`अन्त` (§7.12.3), and may be several varṇas.
 An empty part, at either end or between adjacent occurrences, is left out, and a
 word without the place is one part.
+
+The place may instead be an ordinal, the varṇa where the second part begins:
+`रामायण + अम् त्रि + तीय + ङि वि + भजँ + लोट् + सिप्` (`रामायणं तृतीये विभज`)
+gives `[रा, मायण]`, so the first part is the word's first two varṇas. No varṇa is
+consumed. The ordinal may be a procedure's `पूरण` parameter; a place at the first
+varṇa or beyond the word is an error.
 
 ### 7.12.2 Pratyāhāras
 
@@ -944,7 +964,9 @@ exclusion still qualifies the choice it precedes, not a subtraction.
 ```
 
 A branch may be a chain of actions; `अन्यथा` closes the `तर्हि` branch. A `ततः`
-after the whole conditional continues with its result.
+after the whole conditional continues with its result. Without `अन्यथा`, a
+condition that fails runs no branch and the result is `असत्यम्`, the condition's
+own value, in both backends.
 
 ```pvm
 यदि अङ्क + सुँ दशन् + भ्यस् न्यून + सुँ असँ + लट् + तिप्
@@ -1392,10 +1414,15 @@ Rerun `:cli:installDist` after source changes; `:cli:run` uses the current build
 but does not refresh the installed launcher.
 
 `--render-readable` writes the `.txt` beside each source and warns about any noun
-whose gender has no source (no lexicon entry, no Liṅgānuśāsana sūtra, no Uṇādi
-citation). Such a noun is declined as masculine by default, so its rendering may
+whose gender has no source: no lexicon entry, no Liṅgānuśāsana sūtra (reached
+through a stated or derived formation, such as योग from युज् + घञ् by 3.3.18), no
+gaṇa whose sūtra states a gender (कोश in अर्धर्चादि, 2.4.31), and no Uṇādi
+citation. Such a noun is declined as masculine by default, so its rendering may
 be wrong; the warning names the lexicon entry that is missing. An undeclared
-ā-final stem is left as written instead.
+ā-final stem is left as written instead. An adjective used as a name (a क्त
+participle such as दत्त, or a मतुप् derivative) takes the gender of what it
+qualifies, which the program does not state, so it is reported too. Write a compound
+name with a hyphen (`भुज-वर्ग`) to take its final member's gender (2.4.26).
 
 Sūtra-grantha output has its own workflow:
 
@@ -1438,7 +1465,7 @@ It also offers quick fixes:
 | A structured result is rejected | Declare the schema first (`…स्य क्षेत्राणि सन्ति`) and return exactly its fields. |
 | An ambiguous role | More than one complete assignment fits, or the analysis budget ran out. Choose an unambiguous ending or name. |
 | `RESERVED_NUMERAL_NAME` | A cardinal was used as a name; choose another (§7). |
-| `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga can fix the pada (1.3.17–1.3.85): `वि + रमुँ` takes `सिप्` by 1.3.83 (व्याङ्परिभ्यो रमः), and `नि + विशँ` takes ātmanepada by 1.3.17 (नेर्विशः). Where the sūtra depends on meaning or intransitive use (1.3.20 आङो दोऽनास्यविहरणे, 1.3.85), both padas are accepted. |
+| `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga can fix the pada (1.3.17–1.3.85): `वि + रमुँ` takes `सिप्` by 1.3.83 (व्याङ्परिभ्यो रमः), and `नि + विशँ` takes ātmanepada by 1.3.17 (नेर्विशः). Where the sūtra turns on the verb having an object, the clause decides: `उप + रमुँ` with an object takes parasmaipada (1.3.84 उपाच्च) and either pada without one (1.3.85); `सम् + गमॢँ` is ātmanepada without an object (1.3.29); `आङ् + यमँ`, `उद्`/`वि + तपँ` and `उप + ष्ठा` are ātmanepada without one (1.3.25–1.3.28) and take either with one, since a limb as object or praise by mantra is a meaning. Where the sūtra depends on meaning alone (1.3.20 आङो दोऽनास्यविहरणे, 1.3.24), both padas are accepted. |
 | `… needs approval for …` in a compiled program | The action's effects are not granted. A host that approves them widens `PaniniRuntime.grantedEffects`, as the interpreter's scope does. |
 | Output appears after an input prompt | Use the installed launcher; Gradle buffers stdin. |
 
@@ -1611,6 +1638,12 @@ sorting-specific action.
 | [`gcd.pvm`](../examples/algorithms/gcd.pvm) | Euclid's algorithm: a `यावत्` loop replaces the pair by the divisor and the remainder. |
 | [`count_matching.pvm`](../examples/algorithms/count_matching.pvm) | Filters by evenness (§7.6), then counts the result (§7.8). |
 | [`two_sum.pvm`](../examples/algorithms/two_sum.pvm) | Adds every unordered pair through `तदुत्तर` (§7.13). On a match, `मुद्रयित्वा विरम` prints the addition's remembered operands and stops. |
+| [`meru_prastara.pvm`](../examples/algorithms/meru_prastara.pvm) | Piṅgala's Meru-prastāra: each row is one, the sum of every member with the one after it (a member taken with `तस्य उत्तरम्`, §7.13), and one again, so six rows print [1] to [1, 5, 10, 10, 5, 1]. |
+| [`tower_of_hanoi.pvm`](../examples/algorithms/tower_of_hanoi.pvm) | A procedure with four numeric parameters calls itself for one disc fewer on each side of the move it prints. Each call keeps its own `अवर` (§11.4). |
+| [`anagram.pvm`](../examples/algorithms/anagram.pvm) | Sorts each word's varṇas (§7.12.1, §7.5) in a procedure returning a list and compares the two results. |
+| [`sieve_of_eratosthenes.pvm`](../examples/algorithms/sieve_of_eratosthenes.pvm) | A number not yet in `भाज्यराशि` is prime; its multiples from its square are then added there by an inner `यावत्` loop. Membership (`सूच्याम् अस्ति`) does the crossing-off test. |
+| [`max_subarray.pvm`](../examples/algorithms/max_subarray.pvm) | Kadane's method over a list with debts (§4.1): each member either starts a new run or extends the last, whichever sum is larger, and the best sum is kept. −2, 1, −3, 4, −1, 2, 1, −5, 4 gives 6. |
+| [`balanced_brackets.pvm`](../examples/algorithms/balanced_brackets.pvm) | A stack of bracket kinds, looked up in two kośas by the word read (§7.10.2). A closer must pop its own kind; the popped value and the rest are read from the result record inside a procedure. |
 
 ## 18. Complete example
 

@@ -24,6 +24,14 @@ class SmallAlgorithmExamplesTest {
         return values.getValue("LastResult").toDisplayText()
     }
 
+    /** The interpreter prints exactly [expected]; the compiled program ends on [finalResult]. */
+    private fun assertPrints(source: String, name: String, expected: List<String>, finalResult: String = expected.last()) {
+        val shown = PaniniVM().evalScript(source).filterIsInstance<ExecutionResult.Success>()
+            .filter { it.value.isNotBlank() && it.outputKind != dev.panini.execution.OutputKind.INTERNAL }.map { it.value }
+        assertEquals(expected, shown, "interpreter")
+        assertEquals(finalResult, compiledLast(source, name), "compiler")
+    }
+
     private fun check(source: String, name: String, expectedLast: String) {
         assertEquals(expectedLast, interpreted(source).last())
         assertEquals(expectedLast, compiledLast(source, name))
@@ -46,6 +54,27 @@ class SmallAlgorithmExamplesTest {
         assertEquals(listOf("सप्तन्", "सप्तन्", "[पञ्चन्]", "[पञ्चन्]"), printed.takeLast(4))
         assertEquals("[पञ्चन्]", compiledLast(example("stack"), "StackPop"))
     }
+
+    @Test fun `meru prastara builds each row from the one above`() = assertPrints(example("meru_prastara"), "MeruPrastara",
+        listOf("[एक]", "[एक, एक]", "[एक, द्वे, एक]", "[एक, त्रीणि, त्रीणि, एक]", "[एक, चत्वारि, षट्, चत्वारि, एक]",
+            "[एक, पञ्च, दश, दश, पञ्च, एक]"))
+
+    @Test fun `three discs reach the third peg in seven moves`() = assertPrints(example("tower_of_hanoi"), "TowerOfHanoi",
+        listOf("[एक, त्रि]", "[एक, द्वि]", "[त्रि, द्वि]", "[एक, त्रि]", "[द्वि, एक]", "[द्वि, त्रि]", "[एक, त्रि]"),
+        // The last call ends on a यदि whose condition fails, so its result is असत्यम् (§9).
+        finalResult = "असत्यम्")
+
+    @Test fun `nadi and dina are anagrams and sita and tisa are not`() =
+        assertPrints(example("anagram"), "Anagram", listOf("सत्यम्", "असत्यम्"))
+
+    @Test fun `the sieve leaves the ten primes up to thirty`() = assertPrints(example("sieve_of_eratosthenes"), "Sieve",
+        listOf("[द्वि, त्रीणि, पञ्च, सप्त, एकादश, त्रयोदश, सप्तदश, नवदश, त्रयोविंशतिः, नवविंशतिः]"))
+
+    @Test fun `only the nested sequence of brackets is balanced`() = assertPrints(example("balanced_brackets"), "BalancedBrackets",
+        listOf("सत्यम्", "असत्यम्", "असत्यम्", "असत्यम्"))
+
+    @Test fun `the best run of the debts and gains sums to six`() =
+        assertPrints(example("max_subarray"), "MaxSubarray", listOf("षट्"))
 
     @Test fun `three members are even`() = check(example("count_matching"), "CountMatching", "त्रीणि")
 
@@ -208,22 +237,31 @@ class SmallAlgorithmExamplesTest {
         check(file("collections/kosha").replace("लता + ङि मूल्य", "राम + ङि मूल्य"), "KoshaRama", "दशन्")
         // A key held in a name is looked up by its value.
         check(file("collections/kosha") + "\nलता + अम् अन्वेष्य + ङि स्था + णिच् + लोट् + सिप् ।\n" +
-            "मूल्यकोश + ङसिँ अन्वेष्य + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "KoshaNamedKey", "पञ्चन्")
+            "मूल्य-कोश + ङसिँ अन्वेष्य + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "KoshaNamedKey", "पञ्चन्")
     }
 
     @Test fun `a kośa counts its entries, holds its keys and is iterated over them`() {
         val kosha = file("collections/kosha")
-        check("$kosha\nमूल्यकोश + अम् गण् + णिच् + लोट् + सिप् ।", "KoshaCount", "द्वे")
-        val member = { key: String -> "$kosha\nयदि $key + सुँ मूल्यकोश + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+        check("$kosha\nमूल्य-कोश + अम् गण् + णिच् + लोट् + सिप् ।", "KoshaCount", "द्वे")
+        val member = { key: String -> "$kosha\nयदि $key + सुँ मूल्य-कोश + ङि असँ + लट् + तिप् तर्हि सत्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
             "अन्यथा असत्य + अम् मुद्र् + णिच् + लोट् + सिप् ।" }
         check(member("लता"), "KoshaHasKey", "सत्यम्")
         check(member("लक्ष्मण"), "KoshaLacksKey", "असत्यम्")
         // Iteration gives the keys in the order they were placed; a value is then read by its key.
-        val each = "$kosha\nमूल्यकोश + ङस् पद + अम् प्रति पद + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val each = "$kosha\nमूल्य-कोश + ङस् पद + अम् प्रति पद + अम् मुद्र् + णिच् + लोट् + सिप् ।"
         assertEquals(listOf("राम", "लता"), interpreted(each).takeLast(2))
         check(each, "KoshaEach", "लता")
-        check("$kosha\nमूल्यकोश + ङस् पद + अम् प्रति मूल्यकोश + ङसिँ पद + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।",
+        check("$kosha\nमूल्य-कोश + ङस् पद + अम् प्रति मूल्य-कोश + ङसिँ पद + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।",
             "KoshaEachValue", "पञ्चन्")
+    }
+
+    @Test fun `the kośa collection example counts, tests, iterates and orders`() {
+        val source = file("collections/kosha_collection")
+        val printed = PaniniVM().evalScript(source).filterIsInstance<ExecutionResult.Success>()
+            .filter { it.outputKind == dev.panini.execution.OutputKind.CONSOLE }.map { it.value }
+        // Two entries; लता is a key; the keys in placing order; the dearest, heaviest thing first.
+        assertEquals(listOf("द्वे", "सत्यम्", "राम", "लता", "कोश(मूल्य: पञ्चन्, भार: नवन्)"), printed)
+        check(source, "KoshaCollection", "कोश(मूल्य: पञ्चन्, भार: नवन्)")
     }
 
     @Test fun `a मतुप् record is read as a kośa of its fields`() {
@@ -253,6 +291,31 @@ class SmallAlgorithmExamplesTest {
             "क्रमित + ङसिँ प्रथम + ङि वस्तु + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "OrderByKey", "कोश(मूल्य: त्रि)")
         val lacking = things + "वस्तु + अम् परिमाण + टा अनु + क्रमुँ + णिच् + लोट् + सिप् ।"
         assertTrue(PaniniVM().evalScript(lacking).last() is ExecutionResult.Failure)
+        // वस्तूनि मूल्येन प्रतिक्रमय: the reverse order, so the first is the dearest.
+        check(things + "वस्तु + अम् मूल्य + टा प्रति + क्रमुँ + णिच् + क्त्वा क्रमित + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "क्रमित + ङसिँ प्रथम + ङि वस्तु + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "OrderByKeyReverse", "कोश(मूल्य: दशन्)")
+    }
+
+    @Test fun `a second key breaks ties, stably and in either direction`() {
+        // Each value is written with its own number: द्वि takes the dual (औट्), the others the plural (शस्).
+        fun count(n: String) = if (n == "द्वि") "$n + औट्" else "$n + शस्"
+        val thing = { price: String, weight: String, name: String ->
+            "कोश + ङस् मूल्य + ङि ${count(price)} स्था + णिच् + लोट् + सिप् ततः फल + ङस् भार + ङि ${count(weight)} " +
+                "स्था + णिच् + क्त्वा $name + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        }
+        val things = thing("पञ्चन्", "नवन्", "रत्न") + thing("त्रि", "द्वि", "पुष्प") + thing("पञ्चन्", "चतुर्", "फलक") +
+            "रत्न + सुँ पुष्प + सुँ फलक + सुँ च इति वस्तु + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n"
+        val ordered = { verb: String, keys: String ->
+            things + "वस्तु + अम् $keys $verb + क्रमुँ + णिच् + क्त्वा क्रमित + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+                "क्रमित + ङसिँ द्वि + तीय + ङि वस्तु + अम् ग्रहँ + श्ना + लोट् + सिप् ।"
+        }
+        // मूल्येन भारेण च अनुक्रमय: पुष्प (3), then फलक (5, 4) before रत्न (5, 9).
+        check(ordered("अनु", "मूल्य + टा भार + टा च"), "OrderByTwoKeys", "कोश(मूल्य: पञ्चन्, भार: चतुर्)")
+        // In reverse: रत्न (5, 9), फलक (5, 4), पुष्प.
+        check(ordered("प्रति", "मूल्य + टा भार + टा च"), "OrderByTwoKeysReverse", "कोश(मूल्य: पञ्चन्, भार: चतुर्)")
+        // By price alone the tie keeps the written order: पुष्प, रत्न, फलक.
+        check(ordered("अनु", "मूल्य + टा"), "OrderByOneKeyStable", "कोश(मूल्य: पञ्चन्, भार: नवन्)")
+        check(ordered("प्रति", "मूल्य + टा"), "OrderByOneKeyStableReverse", "कोश(मूल्य: पञ्चन्, भार: चतुर्)")
     }
 
     @Test fun `वि + भज् divides a word at a varṇa`() {
@@ -266,6 +329,21 @@ class SmallAlgorithmExamplesTest {
         check(split("रामायण", "राम्"), "SplitLeading", "[आयण]")
         // Division of numbers is unchanged.
         check("दशन् + शस् द्वि + औट् च वि + भज् + णिच् + लोट् + सिप् ।", "DivisionStill", "पञ्च")
+    }
+
+    @Test fun `वि + भज् divides a word at an ordinal place`() {
+        val split = { at: String -> "रामायण + अम् $at + ङि वि + भजँ + लोट् + सिप् ।" }
+        // रामायणं तृतीये विभज: र् आ | म् आ य् अ ण् अ, the third varṇa beginning the second part.
+        check(split("त्रि + तीय"), "SplitAtThird", "[रा, मायण]")
+        check(split("द्वि + तीय"), "SplitAtSecond", "[र्, आमायण]")
+        // A place held in an ordinal parameter: the fifth varṇa (य्) begins the second part, after four (र् आ म् आ).
+        check("विभजन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "स्थान + सुँ नाम मान + सुँ पूरण + सुँ असँ + लट् + तिप् ।\n" +
+            "रामायण + अम् स्थान + ङि वि + भजँ + लोट् + सिप् ॥\n" +
+            "पञ्चन् + मट् + अम् विभजन + टा डुकृञ् + उ + लोट् + सिप् ।", "SplitAtNamedPlace", "[रामा, यण]")
+        // The first varṇa begins no second part, and a place beyond the word is outside it.
+        assertTrue(PaniniVM().evalScript(split("प्रथम")).last() is ExecutionResult.Failure)
+        assertTrue(PaniniVM().evalScript(split("दशन् + मट्")).last() is ExecutionResult.Failure) // रामायण has eight varṇas
     }
 
     @Test fun `a missing kośa key is an error`() {

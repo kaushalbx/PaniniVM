@@ -9,6 +9,7 @@ object Adhyaya3Pada3 {
         LrtahSadVaSutra,
         BhaveGhanSutra,
         RadorApsutra,
+        GrahaVrDrNiscigamasCaSutra,
         ShidbhidadibhyoAngSutra,
         StriyamKtinSutra,
         AkartariChaKarakeSamyayamSutra,

@@ -17,7 +17,7 @@ import dev.panini.sutra.SutraType
 object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.119",
     text = "घ्वसोरेद्धावभ्यासलोपश्च",
-    hindiExplanation = "धि परे होने पर घु-संज्ञक दा को एकार आदेश होता है और अभ्यास का लोप होता है।",
+    hindiExplanation = "हि परे होने पर घु-संज्ञक दा को एकार आदेश होता है और अभ्यास का लोप होता है।",
     type = SutraType.NITYA,
     chapter = 6,
     pada = 4,
@@ -34,7 +34,8 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
         // reduplication be introduced before this rule consumes it.
         if (dhatu.gana == dev.panini.core.DhatuGana.JUHOTYADI && context.terms.none { it.id == "abhyasa" }) return false
         val ending = context.terms.lastOrNull { it.kind != TermKind.DHATU }
-        val dhiEnvironment = ending?.varnas == dhi ||
+        // एद्धौ: ए before हि (3.4.87 gives हि; दा is vowel-final, so 6.4.101 does not make it धि).
+        val dhiEnvironment = ending?.varnas == hi || ending?.varnas == dhi ||
             context.allEffectiveTerms.any { it.upadesha == "सिप्" && it.varnas.isEmpty() }
         // हौ: the root stands directly before हि; a णिच् or vikaraṇa between them (धापय) is not this site.
         val beforeEnding = context.terms.getOrNull(context.terms.indexOf(ending) - 1)
@@ -44,7 +45,7 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
     override fun apply(context: DerivationState): DerivationChange {
         val dhatu = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val ending = context.terms.lastOrNull { it.kind != TermKind.DHATU }
-        val endingSurvives = ending?.varnas == dhi
+        val endingSurvives = ending?.varnas == dhi || ending?.varnas == hi
         var state = context.substituteTermVarnas(
             dhatu.id,
             if (endingSurvives) listOf(dhatu.varnas.first(), Svara.E) else listOf(dhatu.varnas.first(), Svara.E, Vyanjana.HA, Svara.I),
@@ -52,7 +53,7 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
             listOf(Svara.E),
             sutra,
         )
-        if (ending != null) {
+        if (ending != null && ending.varnas != hi) {
             state = state.substituteTermVarnas(
                 ending.id,
                 if (endingSurvives) listOf(Vyanjana.HA, Svara.I) else emptyList(),
@@ -62,10 +63,11 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
             )
         }
         if (state.terms.any { it.id == "abhyasa" }) state = state.removeTerm("abhyasa", sutra = sutra)
-        return DerivationChange(state, "6.4.119 forms देहि, धेहि from the ghu roots दा, धा before धि.")
+        return DerivationChange(state, "6.4.119 forms देहि, धेहि from the ghu roots दा, धा before हि.")
     }
 
     private val dhi = listOf(Vyanjana.DHA, Svara.I)
+    private val hi = listOf(Vyanjana.HA, Svara.I)
     /** 1.1.20 दाधा घ्वदाप्: the ghu roots of the juhotyādi class, where श्लु leaves the root directly before हि. */
     private val juhotyadiGhu = setOf("डुदाञ्", "डुधाञ्")
 

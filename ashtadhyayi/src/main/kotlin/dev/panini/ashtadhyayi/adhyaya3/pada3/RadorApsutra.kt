@@ -24,7 +24,11 @@ object RadorApsutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == null &&
-        context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA &&
+        (context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA ||
+            context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.Affix.AP }) &&
+        // ॠत्: long ॠ only; उ: the u-varṇa, so ऊ as well by 1.1.69 (कॄ → कर, भू → भव, यु → यव).
+        context.allEffectiveTerms.firstOrNull { it.kind == TermKind.DHATU }?.varnas?.lastOrNull() in
+            setOf(dev.panini.shiksha.Svara.RR, dev.panini.shiksha.Svara.U, dev.panini.shiksha.Svara.UU) &&
         context.allEffectiveTerms.none { it.upadesha == "अप्" }
 
     override fun apply(context: DerivationState): DerivationChange {

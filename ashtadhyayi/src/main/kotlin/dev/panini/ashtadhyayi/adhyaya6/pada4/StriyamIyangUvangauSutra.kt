@@ -41,7 +41,7 @@ object StriyamIyangUvangauSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
 
-        if (stem.varnas == striyVarnas) return false
+        if (stem.varnas == striyVarnas || VamShasohSutra.DECIDED in stem.establishedBySutras) return false
         val isStriStem = stem.varnas == striiVarnas || stem.upadeshaVarnas == striiVarnas
         if (!isStriStem) return false
 

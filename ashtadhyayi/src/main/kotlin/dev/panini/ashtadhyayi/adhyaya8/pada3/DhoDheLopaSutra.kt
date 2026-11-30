@@ -26,7 +26,8 @@ object DhoDheLopaSutra : Sutra<DerivationState, DerivationChange>(
     kramaValue = 830013,
     role = SutraRole.Vidhi,
     action = SutraAction.LOPA,
-    scope = SutraScope.PADA_BOUNDARY,
+    // Within a word as across one: लिढ् + ढः is लीढः (with 6.3.111), as मधुलिड् ढौकते across padas.
+    scope = SutraScope.DERIVATION,
     stage = SutraStage.SANDHI,
 ), DerivationSutra {
 

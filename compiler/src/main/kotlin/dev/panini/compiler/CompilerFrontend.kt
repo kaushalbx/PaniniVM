@@ -1104,7 +1104,13 @@ internal object CompilerFrontend {
                     render(alternateNode),
                     "Cannot lower the alternate branch to compiler IR (${alternateNode::class.simpleName}).",
                 )
-            } ?: emptyList()
+            } ?: listOf(
+                // With no अन्यथा and a false condition no branch runs, and the result is the condition's own
+                // value, असत्यम्, as in the interpreter. An inlined comparison stores nothing, and a negated
+                // condition stores the affirmative value before inverting it.
+                CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Satya(false)),
+                CompilerInstruction.Store("LastResult"),
+            )
             return CompilerIrLowering.lowerConditional(
                 condition = condition,
                 consequent = consequent,

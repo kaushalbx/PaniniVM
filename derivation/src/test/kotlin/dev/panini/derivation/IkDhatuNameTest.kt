@@ -11,7 +11,8 @@ class IkDhatuNameTest {
     @Test fun `a dhatu is named with ik and keeps its vowel`() {
         assertEquals("मृजि", name("मृजूँ").surface)
         assertEquals("वचि", name("वचँ").surface)
-        assertEquals("जी", name("जि").surface)   // 6.1.101 joins the two इ
+        // इक् is kit and vowel-initial, so 6.4.77 gives the dhātu इयङ् before 6.1.101 could join the vowels.
+        assertEquals("जियि", name("जि").surface)
         assertTrue(name("मृजूँ").derivation.applications.any { it.sutra == "vartika:3.3.108:ik-shtipau" })
     }
 

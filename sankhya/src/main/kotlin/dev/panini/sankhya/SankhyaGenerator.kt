@@ -25,7 +25,8 @@ class SankhyaGenerator(
 
     /** Gender of the grammatical head of the canonical cardinal expression. */
     fun intrinsicLinga(value: Long): Linga? =
-        intrinsicLinga(expressionBuilder.build(value))
+        // ऋण-त्रि takes the gender of its last member, so a negative quantity has its magnitude's.
+        intrinsicLinga(expressionBuilder.build(if (value < 0L && value != Long.MIN_VALUE) -value else value))
 
     fun intrinsicLinga(expression: SankhyaExpression): Linga? =
         expression.headPrimitive().inflectionClass.intrinsicLinga

@@ -82,7 +82,7 @@ class KrdantaEngine(
             surface = upasargas.dropLast(1).foldRight(joinedPrefixes(listOfNotNull(inner), result.final, findDhatu(dhatu))) {
                 outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
             },
-            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.LYUT),
+            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT),
             derivation = result,
         )
     }
@@ -115,6 +115,8 @@ class KrdantaEngine(
         KrtAffix.NVUL -> Samjna.NVUL
         KrtAffix.TRC -> Samjna.TRC
         KrtAffix.GHAN -> Samjna.GHAN
+        KrtAffix.AP -> Samjna.AP
+        KrtAffix.KTIN -> Samjna.KTIN
         KrtAffix.LYUT -> Samjna.LYUT
         KrtAffix.IK -> Samjna.IK_PRATYAYA
         else -> null
@@ -159,6 +161,9 @@ class KrdantaEngine(
         Samjna.KTA, Samjna.KTAVATU -> "3.2.102"
         Samjna.NVUL, Samjna.TRC -> "3.1.133"
         Samjna.GHAN -> "3.3.18"
+        // अप्: 3.3.58 for the roots it names (ग्रह → ग्रह), otherwise 3.3.57 for ॠ- and उवर्ण-final roots (भू → भव).
+        Samjna.AP -> if (canonicalSutra("3.3.58").matches(buildInitialState(request, findDhatu(request.dhatu)))) "3.3.58" else "3.3.57"
+        Samjna.KTIN -> "3.3.94"
         Samjna.LYUT -> "3.3.115"
         Samjna.KA -> "3.1.135"
         Samjna.NAMUL -> "3.4.22"
@@ -169,7 +174,7 @@ class KrdantaEngine(
     private fun canonicalSutra(number: String) = Ashtadhyayi.requireExecutable(number)
 
     private fun findDhatu(dhatu: String): Dhatu {
-        val candidates = DhatuPatha.all.filter { it.matchesSurface(dhatu) }
+        val candidates = DhatuPatha.preferRoots(DhatuPatha.all.filter { it.matchesSurface(dhatu) })
         return candidates.firstOrNull { it.preferredForSourceDerivation }
             ?: candidates.firstOrNull { it.derivationalSurface.removeSuffix("्") == dhatu.removeSuffix("्") }
             ?: candidates.firstOrNull()

@@ -60,6 +60,9 @@ class CompiledProcedureCallbackTest {
             "अन्यथा फल + सुँ असत्य + सुँ असँ + लट् + तिप् ॥\n" + list +
             "दत्त + अम् बृहत्तर + टा अनु + क्रमुँ + णिच् + लोट् + सिप् ।"
         assertEquals("[पञ्चन्, चतुर्, द्वि, एक]", agree(source, "CompiledCallbackOrder").toDisplayText())
+        // बृहत्तरेण प्रतिक्रमय: the reverse of the order the procedure gives.
+        val reverse = source.replace("बृहत्तर + टा अनु + क्रमुँ", "बृहत्तर + टा प्रति + क्रमुँ")
+        assertEquals("[एक, द्वि, चतुर्, पञ्चन्]", agree(reverse, "CompiledCallbackOrderReverse").toDisplayText())
     }
 
     @Test fun `the ordering example prints the ordered list, then its sum`() {

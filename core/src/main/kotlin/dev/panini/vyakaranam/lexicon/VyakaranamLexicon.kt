@@ -135,6 +135,17 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
         for ((stem, affix) in listOf("नदी" to "ङीप्", "देवी" to "ङीप्", "कुमारी" to "ङीप्", "गौरी" to "ङीष्", "स्त्री" to "ङीप्")) {
             put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = affix))
         }
+        // भुज is named in Liṅgānuśāsana 43 (…स्तनभुजकण्ठ…अभिधानानि): words for the arm are masculine. The
+        // geometric side (भुजः of a triangle) is the same word, so it keeps that gender.
+        put("भुज", PratipadikaEntry("भुज", emptySet(), lingaSemanticClasses = setOf(LingaSemanticClass.BHUJA_ABHIDHANA)))
+        // लम्ब "perpendicular": √लबिँ (अवस्रंसने, इदित्, so नुम् by 7.1.58) + अच् by 3.1.134 (पचादि, "what hangs
+        // down"). Liṅgānuśāsana 37 घाजन्तश्च gives अच्-derivatives the masculine, as for विजय.
+        put("लम्ब", PratipadikaEntry("लम्ब", emptySet(), lingaPratyaya = "अच्"))
+        // आदि: आङ् + √दा + कि by 3.3.92 (उपसर्गे घोः किः); दा is घु by 1.1.20. Liṅgānuśāsana 41 क्यन्तो घुः.
+        put("आदि", PratipadikaEntry("आदि", emptySet(), lingaPratyaya = "कि",
+            lingaSemanticClasses = setOf(LingaSemanticClass.GHU_ROOT)))
+        // स्वरत्व: स्वर + त्व by 5.1.119 (तस्य भावस्त्वतलौ). Liṅgānuśāsana 121 त्वष्यञौ तद्धितौ gives the neuter.
+        put("स्वरत्व", PratipadikaEntry("स्वरत्व", emptySet(), lingaPratyaya = "त्व"))
         // Independently selected prātipadika identities from the exact
         // Liṅgānuśāsana 109–117 and 158 enumerations. Gender
         // is intentionally absent here and is supplied only by the registered

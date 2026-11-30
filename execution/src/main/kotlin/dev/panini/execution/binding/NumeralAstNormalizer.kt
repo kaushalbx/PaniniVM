@@ -38,8 +38,24 @@ internal object NumeralAstNormalizer {
             )
         }
 
+        // ऋण-त्रि + जस्: a debt of three, −3 (Brahmagupta's ऋण beside धन). Only a cardinal takes it.
+        is dev.panini.vyakaranam.ast.SamasaPratipadika -> pratipadika.angas.takeIf { angas ->
+            angas.size == 2 && (angas[0].pratipadika as? MulaPratipadika)?.let { it.text == "ऋण" && it.vikaras.isEmpty() } == true &&
+                !hasNonGenderDerivationOf(pratipadika)
+        }?.let { angas -> resolve(angas[1].pratipadika) }?.takeIf { it.value > 0L }?.let { magnitude ->
+            SankhyaPratipadika(
+                sourceText = pratipadika.sourceText,
+                semanticValue = SanskritValue.Sankhya(-magnitude.value,
+                    dev.panini.execution.NEGATIVE_PREFIX + magnitude.semanticValue.word),
+                vikaras = pratipadika.vikaras,
+            )
+        }
+
         else -> null
     }
+
+    private fun hasNonGenderDerivationOf(samasa: dev.panini.vyakaranam.ast.SamasaPratipadika) =
+        samasa.vikaras.any { !it.isRecognizedStriAffix }
 
     private fun recognize(stem: String): SanskritValue.Sankhya? {
         recognized[stem]?.let { return it }

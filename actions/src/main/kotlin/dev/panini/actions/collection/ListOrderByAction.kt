@@ -8,14 +8,24 @@ import dev.panini.execution.ExecutionError
 import dev.panini.execution.ExecutionExpression
 import dev.panini.execution.ExecutionResult
 import dev.panini.execution.ExpressionShape
+import dev.panini.execution.Kosha
 import dev.panini.execution.SanskritValue
 
 /**
- * Orders a collection by a binary truth operation in KARANA (1.4.42 साधकतमं करणम्): the operation takes two
- * members and answers whether the first comes before the second. The order is a stable merge sort, so
- * members the operation does not separate keep their written order, and it asks once per comparison.
+ * Orders a collection by what KARANA names (1.4.42 साधकतमं करणम्): either a binary truth operation, which takes
+ * two members and answers whether the first comes before the second, or one or more keys every member holds.
+ * अनु + क्रमुँ + णिच् arranges in that order and प्रति + क्रमुँ + णिच् in the reverse order. The order is stable either
+ * way: members the operation or keys do not separate keep their written order.
  */
-object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "करणेन सूचीसदस्यानां क्रमः") {
+sealed class ListOrderByAction(name: String, private val descending: Boolean) :
+    DhatuAction(name, if (descending) "करणेन सूचीसदस्यानां प्रतिक्रमः" else "करणेन सूचीसदस्यानां क्रमः") {
+
+    /** अनुक्रमय: in the order the operation or keys give. */
+    object Ascending : ListOrderByAction("सूचीक्रमणम्", false)
+
+    /** प्रतिक्रमय: in the reverse of that order. */
+    object Descending : ListOrderByAction("सूचीप्रतिक्रमणम्", true)
+
     private class OrderFailure(val result: ExecutionResult.Failure) : RuntimeException(null, null, false, false)
 
     override fun execute(context: ExecutionContext, operation: DhatuOperation): ExecutionResult {
@@ -26,10 +36,15 @@ object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "क
             is SanskritValue.Gana -> source.elements
             else -> return failure("Ordering cannot use a scalar collection operand.")
         }
-        val targetName = context.bindings[Karaka.KARANA]?.let(context::resolve)?.singleOrNull()?.trim()
-            ?: return failure("Ordering requires one binary truth operation in KARANA.")
+        val names = context.bindings[Karaka.KARANA]?.let(context::resolve)?.map(String::trim)
+            ?.takeIf { it.isNotEmpty() }
+            ?: return failure("Ordering requires one binary truth operation, or keys, in KARANA.")
+        // मूल्येन नाम्ना च: coordinated instrumentals are keys in order, the later ones breaking ties.
+        if (names.size > 1) return orderByKeys(members, names, source)
+            ?: failure("Ordering by '${names.joinToString()}' requires kośa members holding those keys.")
+        val targetName = names.single()
         val target = context.operationCatalog.resolve(targetName, setOf(Karaka.KARMAN), ExpressionShape.COORDINATION)
-            ?: orderByKey(members, targetName, source)?.let { return it }
+            ?: orderByKeys(members, names, source)?.let { return it }
             ?: return ExecutionResult.Failure(ExecutionError.ACTION_FAILED,
                 "Ordering operation '$targetName' is not registered as a binary operation.")
         var comparisons = 0
@@ -63,6 +78,10 @@ object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "क
             }
         }
 
+        // In the reverse order a member comes first when the operation puts it after the other.
+        fun precedes(first: SanskritValue, second: SanskritValue): Boolean =
+            if (descending) before(second, first) else before(first, second)
+
         fun sort(items: List<SanskritValue>): List<SanskritValue> {
             if (items.size < 2) return items
             val left = sort(items.subList(0, items.size / 2))
@@ -72,7 +91,7 @@ object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "क
             var j = 0
             while (i < left.size && j < right.size) {
                 // The right member moves ahead only when it strictly comes first, which keeps the sort stable.
-                if (before(right[j], left[i])) merged += right[j++] else merged += left[i++]
+                if (precedes(right[j], left[i])) merged += right[j++] else merged += left[i++]
             }
             while (i < left.size) merged += left[i++]
             while (j < right.size) merged += right[j++]
@@ -82,29 +101,41 @@ object ListOrderByAction : DhatuAction("सूचीक्रमणम्", "क
         val ordered = try { sort(members) } catch (stop: OrderFailure) { return stop.result }
         val value = SanskritValue.Suchi(ordered, (source as? SanskritValue.Suchi)?.memberType)
         return ExecutionResult.Success(value.toDisplayText(), operation.name,
-            listOf("Ordered ${members.size} member(s) by '$targetName' in $comparisons comparison(s)."), value)
+            listOf("Ordered ${members.size} member(s) by '$targetName'${if (descending) " in reverse" else ""} " +
+                "in $comparisons comparison(s)."), value)
     }
 
     /**
-     * मूल्येन अनुक्रमय: when the instrumental names no procedure but a key every member holds, the members (kośas
-     * or records) are arranged by their values under it, ascending and stably, as a plain sort orders those values.
-     * Null when the members are not kośas or none holds [key], so the instrumental is reported as an unknown procedure.
+     * मूल्येन (नाम्ना च) अनुक्रमय: when the instrumentals name no procedure but keys the members hold, the members
+     * (kośas or records) are arranged by their values under the first key, ties broken by the next, as a plain
+     * sort orders those values. Null when the members are not kośas or none holds the first key, so a single
+     * instrumental is then reported as an unknown procedure.
      */
-    private fun orderByKey(members: List<SanskritValue>, key: String, source: SanskritValue): ExecutionResult? {
+    private fun orderByKeys(members: List<SanskritValue>, keys: List<String>, source: SanskritValue): ExecutionResult? {
         val kosas = members.map { it as? SanskritValue.Rupa ?: return null }
-        val keyValue = SanskritValue.Shabda(key)
-        if (kosas.isEmpty() || kosas.none { dev.panini.execution.Kosha.hasKey(it, keyValue) }) return null
-        kosas.firstOrNull { !dev.panini.execution.Kosha.hasKey(it, keyValue) }?.let { lacking ->
-            return failure("Ordering by '$key' requires every member to hold that key; ${lacking.toDisplayText()} does not.")
-        }
-        val values = kosas.map { dev.panini.execution.Kosha.lookup(it, keyValue) }
+        val keyValues = keys.map(SanskritValue::Shabda)
+        if (kosas.isEmpty() || kosas.none { Kosha.hasKey(it, keyValues.first()) }) return null
         val sort = ListSortAction.Ascending
-        if (values.any { it.javaClass != values.first().javaClass || sort.orderKey(it) == null }) return failure(
-            "Ordering by '$key' requires its values to be of one comparable kind (number, ordinal, rational, text, or truth).")
-        val ordered = kosas.indices.sortedWith { left, right -> sort.compareTyped(values[left], values[right]) }.map { members[it] }
+        val columns = keyValues.map { keyValue ->
+            kosas.firstOrNull { !Kosha.hasKey(it, keyValue) }?.let { lacking ->
+                return failure("Ordering by '${keyValue.text}' requires every member to hold that key; " +
+                    "${lacking.toDisplayText()} does not.")
+            }
+            val values = kosas.map { Kosha.lookup(it, keyValue) }
+            if (values.any { it.javaClass != values.first().javaClass || sort.orderKey(it) == null }) return failure(
+                "Ordering by '${keyValue.text}' requires its values to be of one comparable kind " +
+                    "(number, ordinal, rational, text, or truth).")
+            values
+        }
+        val byKeys = Comparator<Int> { left, right ->
+            columns.asSequence().map { sort.compareTyped(it[left], it[right]) }.firstOrNull { it != 0 } ?: 0
+        }
+        // sortedWith is stable, so members equal under every key keep their written order in both directions.
+        val ordered = kosas.indices.sortedWith(if (descending) byKeys.reversed() else byKeys).map { members[it] }
         val value = SanskritValue.Suchi(ordered, (source as? SanskritValue.Suchi)?.memberType)
-        return ExecutionResult.Success(value.toDisplayText(), "सूचीक्रमणम्",
-            listOf("Ordered ${members.size} member(s) by their values under '$key'."), value)
+        return ExecutionResult.Success(value.toDisplayText(), name,
+            listOf("Ordered ${members.size} member(s) by their values under '${keys.joinToString()}'" +
+                "${if (descending) " in reverse" else ""}."), value)
     }
 
     private fun failure(message: String) = ExecutionResult.Failure(ExecutionError.INVALID_VALUE, message)

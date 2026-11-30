@@ -141,11 +141,24 @@ class PvmUktiSadhakaConnectorTest {
     @Test
     fun `stems declined with the masculine default are reported`() {
         val renderer = PvmUktiSadhaka()
-        renderer.sadhayaLine("भुज + ङि ।")
+        renderer.sadhayaLine("मिलित + ङि ।")
         renderer.sadhayaLine("लता + ङि ।")
         renderer.sadhayaLine("तद् + अम् ।")
-        // भुज has no lexical gender and no Liṅgānuśāsana sūtra; लता is declared; तद् follows its antecedent.
-        assertEquals(setOf("भुज"), renderer.unsourcedGenders)
+        // मिलित is a क्त adjective with no qualified noun, so no gender is sourced; लता is declared; तद् follows its antecedent.
+        assertEquals(setOf("मिलित"), renderer.unsourcedGenders)
+    }
+
+    @Test
+    fun `sourced genders decline derived nouns, gana members and compounds by their source`() {
+        val renderer = PvmUktiSadhaka()
+        // त्व (121) neuter, क्तिन् (9) feminine, घञ् (36) masculine, अर्धर्चादि (2.4.31) पुंनपुंसक, and a
+        // tatpuruṣa takes its final member's gender (2.4.26): भुज-वर्ग from वर्ग (वृज् + घञ्).
+        assertEquals("स्वरत्वम् ।", renderer.sadhayaLine("स्वरत्व + सुँ ।"))
+        assertEquals("आवृत्तिः ।", renderer.sadhayaLine("आवृत्ति + सुँ ।"))
+        assertEquals("घातः ।", renderer.sadhayaLine("घात + सुँ ।"))
+        assertEquals("कोशः ।", renderer.sadhayaLine("कोश + सुँ ।"))
+        assertEquals("भुजवर्गः ।", renderer.sadhayaLine("भुज-वर्ग + सुँ ।"))
+        assertEquals(emptySet(), renderer.unsourcedGenders)
     }
 
     @Test

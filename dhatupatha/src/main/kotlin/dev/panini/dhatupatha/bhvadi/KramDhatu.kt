@@ -28,10 +28,16 @@ class KramDhatu : Dhatu(
     karmatva = Karmatva.SAKARMAKA,
     svara = Accent.UDATTA,
     operations = listOf(
-        ListOrderByAction.op {
+        ListOrderByAction.Ascending.op {
             triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.ANU), requiredSanadiIdentities = setOf(dev.panini.core.SanadiAffix.NIC))
             requires(Karaka.KARMAN)
             requires(Karaka.KARANA) // binary truth operation: does the first member come before the second?
+            returns(Samjna.GANA)
+        },
+        ListOrderByAction.Descending.op {
+            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.PRATI), requiredSanadiIdentities = setOf(dev.panini.core.SanadiAffix.NIC))
+            requires(Karaka.KARMAN)
+            requires(Karaka.KARANA) // the reverse of the order the operation or keys give
             returns(Samjna.GANA)
         },
         ListSortAction.Ascending.op {

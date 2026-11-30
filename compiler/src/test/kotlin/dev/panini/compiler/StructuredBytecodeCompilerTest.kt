@@ -1543,13 +1543,13 @@ class StructuredBytecodeCompilerTest {
         val source = """
             प्रदर्शन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             नवन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥
-            एक + अम् द्वि + औट् च वि + युज् + णिच् + ल्यप्
+            एक + अम् शून्य + अम् च वि + भज् + णिच् + ल्यप्
             प्रदर्शन + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val failure = assertFailsWith<InvocationTargetException> {
             compileAndInspect(source, "CompiledFailedPriorProcedure")
         }
-        assertTrue(failure.cause?.message.orEmpty().contains("-1"), failure.cause.toString())
+        assertTrue(failure.cause?.message.orEmpty().contains("शून्य"), failure.cause.toString())
     }
 
     @Test

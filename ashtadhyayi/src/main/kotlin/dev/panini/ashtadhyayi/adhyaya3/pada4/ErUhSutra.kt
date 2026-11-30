@@ -31,9 +31,10 @@ object ErUhSutra : Sutra<DerivationState, DerivationChange>(
     private const val sourceEnding = "तिप्"
     private val replacement: List<Varna> = listOf(Vyanjana.TA, Svara.U)
 
+    // एरुः: उ replaces the इ of the ending (1.1.52 अलोऽन्त्यस्य), so an augment already in it stays: ब्रवीतु.
     override fun matches(context: DerivationState): Boolean {
         val affix = context.terms.lastOrNull() ?: return false
-        return (context.stage == DerivationStage.PADA_FORMED && affix.varnas != replacement ||
+        return (context.stage == DerivationStage.PADA_FORMED && affix.varnas.lastOrNull() != Svara.U ||
             context.stage == DerivationStage.IT_PROCESSED && affix.varnas == replacement) &&
             context.effectiveContext.rupa.lakara == Lakara.LOT &&
             affix.upadesha == sourceEnding
@@ -42,8 +43,11 @@ object ErUhSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val affix = context.terms.last()
         return DerivationChange(
-            context.replaceWholeAffix(affix.id, replacement, sutra, dev.panini.derivation.WholeAffixDesignationPolicy.Consume).copy(stage = DerivationStage.PADA_FORMED),
-            "3.4.86 replaces तिप् with तु in loṭ.",
+            (if (affix.varnas.lastOrNull() == Svara.I && affix.varnas.size > 2)
+                context.replaceTermVarna(affix.id, affix.varnas.lastIndex, listOf(Svara.U), sutra)
+            else context.replaceWholeAffix(affix.id, replacement, sutra, dev.panini.derivation.WholeAffixDesignationPolicy.Consume)
+                ).copy(stage = DerivationStage.PADA_FORMED),
+            "3.4.86 replaces the इ of तिप् with उ in loṭ.",
         )
     }
 }

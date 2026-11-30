@@ -49,7 +49,9 @@ class ParticipantHistoryAssignmentTest {
                     arrayOf(SanskritValue.Gana(operands.map { SanskritValue.Sankhya(it, it.toString()) })),
                     "1", operator.name, 2)
             }
-            assertTrue(failure.message!!.contains("overflow or division by zero"))
+            // A zero divisor reports what the interpreter reports; overflow keeps the fold's own message.
+            val expected = if (operands.last() == 0L) "(शून्य) is undefined" else "overflow"
+            assertTrue(failure.message!!.contains(expected), failure.message)
         }
     }
 
@@ -133,14 +135,6 @@ class ParticipantHistoryAssignmentTest {
                 "एक + अम् दा + ल्युट् + ङस् कर्मन् + अम् च"
             ).withIndex()) {
                 val source = setup + "$phrase $verb + लोट् + सिप् ।"
-                if (index == 0 && order == 1) {
-                    assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last())
-                    val generated = BytecodeCompiler.compileAndLoad(source, "NegativeRememberedFold")
-                    assertIs<CompiledPaniniExecutionException>(assertFailsWith<InvocationTargetException> {
-                        generated.getMethod("execute").invoke(null)
-                    }.cause)
-                    continue
-                }
                 val expected = if (index == 0) { if (order == 0) 6L else -10L }
                     else { if (order == 0) 4L else 0L }
                 assertEquals(expected, assertIs<SanskritValue.Sankhya>(

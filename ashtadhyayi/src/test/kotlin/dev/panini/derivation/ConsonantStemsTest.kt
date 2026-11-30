@@ -125,7 +125,17 @@ class ConsonantStemsTest {
         // stri stem tests
         val striyam = engine.derive(SubantaDerivationRequest("स्त्री", Vibhakti.DVITIYA, Vacana.EKAVACANA, Linga.STRI))
         assertEquals("स्त्रियम्", striyam.final.surface)
-        kotlin.test.assertTrue(striyam.applications.any { it.sutra == "6.4.79" })
+        // Before अम् and शस्, इयङ् is optional by 6.4.80 वाऽम्शसोः: स्त्रियम्/स्त्रीम्, स्त्रियः/स्त्रीः.
+        kotlin.test.assertTrue(striyam.applications.any { it.sutra == "6.4.80" })
+        fun allForms(vibhakti: Vibhakti, vacana: Vacana) =
+            engine.deriveAll(SubantaDerivationRequest("स्त्री", vibhakti, vacana, Linga.STRI)).map { it.final.surface }.toSet()
+        assertEquals(setOf("स्त्रियम्", "स्त्रीम्"), allForms(Vibhakti.DVITIYA, Vacana.EKAVACANA))
+        assertEquals(setOf("स्त्रियः", "स्त्रीः"), allForms(Vibhakti.DVITIYA, Vacana.BAHUVACANA))
+        // Elsewhere 6.4.79 alone applies, with no option: स्त्रियौ, स्त्रिया.
+        assertEquals(setOf("स्त्रियौ"), allForms(Vibhakti.DVITIYA, Vacana.DVIVACANA))
+        // (8.4.57 adds its optional final nasal, स्त्रियाँ, independently.)
+        kotlin.test.assertTrue(allForms(Vibhakti.TRTIYA, Vacana.EKAVACANA).all { it.startsWith("स्त्रिया") })
+        assertEquals("स्त्रियः", engine.derive(SubantaDerivationRequest("स्त्री", Vibhakti.DVITIYA, Vacana.BAHUVACANA, Linga.STRI)).final.surface)
 
         // sraj stem tests (8.2.30 coh kuh)
         val srak = engine.derive(SubantaDerivationRequest("स्रज्", Vibhakti.PRATHAMA, Vacana.EKAVACANA, Linga.STRI))

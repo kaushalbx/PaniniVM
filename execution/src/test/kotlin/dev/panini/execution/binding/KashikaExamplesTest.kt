@@ -148,7 +148,7 @@ class KashikaExamplesTest {
         for (root in listOf("वस्", "लुप्", "सिच्", "अट्", "शप्", "मस्", "तस्")) {
             assertEquals(root, frame("राम + सुँ $root + लट् + तिप्").kriya?.analysis?.pada?.dhatu?.mulaDhatu)
         }
-        assertEquals("गम्", frame("राम + सुँ सम् + गम् + लट् + तिप्").kriya?.analysis?.pada?.dhatu?.mulaDhatu, "सम् + root stays a prefix.")
+        assertEquals("गम्", frame("राम + सुँ सम् + गम् + लट् + त").kriya?.analysis?.pada?.dhatu?.mulaDhatu, "सम् + root stays a prefix.")
     }
 
     @Test fun `future participles carry their time`() {

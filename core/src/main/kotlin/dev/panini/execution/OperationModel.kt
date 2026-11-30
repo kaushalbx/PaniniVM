@@ -65,7 +65,9 @@ enum class ExpressionShape { LITERAL, COORDINATION, REFERENCE }
 enum class OperationValueType {
     NUMBER, INTEGER, ORDINAL, TEXT, BOOLEAN, COLLECTION, RECORD, RANGE,
     /** What membership can ask about: a collection, or a kośa, which holds its keys (Kosha). */
-    MEMBERS;
+    MEMBERS,
+    /** Where a word divides: the varṇas at which it divides, or the ordinal place where its next part begins. */
+    DIVISION_PLACE;
 
     fun accepts(value: SanskritValue): Boolean = when (this) {
         NUMBER -> value is SanskritValue.Sankhya ||
@@ -78,12 +80,14 @@ enum class OperationValueType {
         RECORD -> value is SanskritValue.Rupa
         RANGE -> value is SanskritValue.Range
         MEMBERS -> COLLECTION.accepts(value) || value is SanskritValue.Rupa
+        DIVISION_PLACE -> TEXT.accepts(value) || ORDINAL.accepts(value)
     }
 
     /** Whether a value statically known to be [actual] satisfies this type. */
     fun admits(actual: OperationValueType): Boolean = actual == this || when (this) {
         NUMBER -> actual == INTEGER
         MEMBERS -> actual == COLLECTION || actual == RECORD
+        DIVISION_PLACE -> actual == TEXT || actual == ORDINAL
         else -> false
     }
 }

@@ -1,0 +1,244 @@
+package dev.panini.ashtadhyayi.adhyaya6.pada4
+
+import dev.panini.ashtadhyayi.Ashtadhyayi
+import dev.panini.core.ItMarker
+import dev.panini.core.Lakara
+import dev.panini.core.LopaType
+import dev.panini.core.Purusha
+import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationState
+import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.TermKind
+import dev.panini.pratyahara.Pratyahara
+import dev.panini.shiksha.Samjna
+import dev.panini.shiksha.Svara
+import dev.panini.shiksha.Varna
+import dev.panini.shiksha.Vyanjana
+import dev.panini.sutra.Sutra
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+import dev.panini.sutra.SutraStage
+import dev.panini.sutra.SutraType
+
+private fun DerivationState.verbalRoot(): DerivationTerm? =
+    terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+
+/** The first sound heard after the root (an इट् augment counts) and the affix that carries kit/ṅit status. */
+internal data class FollowingAffix(val firstVarna: Varna, val affix: DerivationTerm)
+
+internal fun DerivationState.followingAffix(root: DerivationTerm): FollowingAffix? {
+    // 1.1.63 न लुमताङ्गस्य: an affix elided by luk, ślu or lup does not stand between the root and what follows
+    // (हन् + [शप्] + अन्ति is घ्नन्ति). Any other term without sounds is not yet formed, so nothing is decided.
+    if (terms.any { it.upadesha == "शप्" && it.varnas.isNotEmpty() } &&
+        (dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra.matches(this) ||
+            dev.panini.ashtadhyayi.adhyaya2.pada4.JuhotyadibhyahShluhSutra.matches(this))) return null
+    val after = terms.drop(terms.indexOf(root) + 1)
+        .filterNot { it.varnas.isEmpty() && it.deletionType in setOf(LopaType.LUK, LopaType.SHLU, LopaType.LUP) }
+    // The affix itself must follow the root: only an इट् augment may stand between (जग्मिव). A णिच् or vikaraṇa
+    // in between is the following affix, and the tiṅ ending after it is not (गमयति, गच्छति).
+    val augments = after.takeWhile { it.kind == TermKind.AGAMA }
+    val affix = after.drop(augments.size).firstOrNull()
+        ?.takeIf { it.kind == TermKind.PRATYAYA && it.varnas.isNotEmpty() } ?: return null
+    // A lakāra not yet replaced by its tiṅ (3.4.77 ff.) is a placeholder, not the affix the aṅga meets (अभविष्यत्).
+    if (affix.upadesha in lakaraUpadeshas) return null
+    val first = (augments + affix).firstNotNullOfOrNull { it.varnas.firstOrNull() } ?: return null
+    // The aṅga is read against the ending that will stand: a tiṅ झ always becomes अन्त्/अत् (7.1.3–5), and the
+    // लिट् endings are replaced by 3.4.81–82 (तस् → अतुस्, झि → उस्, त → एश्).
+    if (affix.sourceTingAffix != null && first == Vyanjana.JHA) return null
+    // Nor is a tiṅ ending read as the root's neighbour before the vikaraṇa (3.1.68 ff.) or स्य/तास् (3.1.33) or च्लि
+    // (3.1.43) has been placed: गम् + शप् + तस् is गच्छतः, not गतः.
+    if (affix.sourceTingAffix != null && effectiveContext.rupa.lakara != Lakara.LIT &&
+        appliedSutras.none { it in tinVikaranaSutras }) return null
+    if (effectiveContext.rupa.lakara == Lakara.LIT && affix.upadesha in rawLitEndings &&
+        "3.4.81" !in appliedSutras && "3.4.82" !in appliedSutras) return null
+    return FollowingAffix(first, affix)
+}
+
+/**
+ * क्ङिति: the affix is kit or ṅit itself, kit by 1.2.5 (an apit लिट् ending after a non-cluster-final root), or
+ * ṅit by 1.2.4 सार्वधातुकमपित् (an apit sārvadhātuka). The लोट् first-person endings take the pit आट् (3.4.92).
+ */
+internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
+    if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)) return true
+    if ("1.2.5" in affix.establishedBySutras) return true
+    val rupa = effectiveContext.rupa
+    if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA) return false
+    // 3.4.115 लिट् च: a लिट् ending is ārdhadhātuka, so 1.2.4 never reaches it (थल् stays pit: जघन्थ).
+    if (rupa.lakara == Lakara.LIT) return false
+    // 3.4.113 तिङ्शित्सार्वधातुकम्: only a tiṅ or a śit affix is sārvadhātuka; a term that carries स्य or णिच् is not,
+    // whatever it has since merged with (गमिष्यन्ति, गमयति).
+    val ownUpadesha = affix.sthaniProps?.upadesha ?: affix.upadesha
+    val tinOrShit = (affix.sourceTingAffix != null && affix.upadesha !in setOf("स्य", "तास्", "सिच्", "शप्")) ||
+        ownUpadesha.startsWith("श")
+    val sarvadhatuka = tinOrShit && samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SARVADHATUKA }
+    return sarvadhatuka && !affix.hasEffectiveMarker(ItMarker.P)
+}
+
+private val tinVikaranaSutras = setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.33", "3.1.43")
+private val lakaraUpadeshas = setOf("लट्", "लिट्", "लुट्", "लृट्", "लेट्", "लोट्", "लङ्", "लिङ्", "लुङ्", "लृङ्")
+private val rawLitEndings = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "त", "झ")
+
+private fun isJhal(varna: Varna) = varna is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, varna)
+
+/**
+ * 6.4.37 अनुदात्तोपदेशवनतितनोत्यादीनामनुनासिकलोपो झलि क्ङिति: the final nasal of the anudāttopadeśa roots that end
+ * in one (the Kāśikā's यम्, रम्, नम्, गम्, हन्, मन्), of वन् (वनति) and of the तनादि roots is lost before a झलादि
+ * kit/ṅit affix: हतः, गतः, मतिः.
+ */
+object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.37", text = "अनुदात्तोपदेशवनतितनोत्यादीनामनुनासिकलोपो झलि क्ङिति",
+    hindiExplanation = "अनुदात्तोपदेश, वन् तथा तनादि धातुओं के अनुनासिक का झलादि कित्-ङित् प्रत्यय परे लोप होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640037,
+    role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    private val roots = setOf(
+        "यमँ", "रमँ", "रमुँ", "णमँ", "गमॢँ", "हनँ", "मनँ",          // anudāttopadeśa, nasal-final
+        "वनँ",                                                       // वनति
+        "तनुँ", "षणुँ", "क्षणुँ", "क्षिणुँ", "ऋणुँ", "तृणुँ", "घृणुँ", "वनुँ", "मनुँ", // तनोत्यादि
+    )
+    // A kṛdanta request names the root without its anubandhas; every homonym of these is in the list above.
+    private val plainRoots = setOf("यम्", "रम्", "नम्", "गम्", "हन्", "मन्", "वन्", "तन्", "क्षण्", "क्षिण्", "ऋण्", "तृण्", "घृण्")
+
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        // हन् before हि is 6.4.36's own occasion (जहि), which 6.4.37 would otherwise always take.
+        if (HanterJahSutra.matches(context) || "6.4.36" in context.appliedSutras) return false
+        if (sutra in context.appliedSutras) return false
+        if ((root.upadesha !in roots && root.upadesha !in plainRoots) || root.varnas.lastOrNull() !in setOf(Vyanjana.NA, Vyanjana.MA, Vyanjana.NNA)) return false
+        val following = context.followingAffix(root) ?: return false
+        return isJhal(following.firstVarna) && context.isKngit(following.affix)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.deleteTermVarnas(root.id, root.varnas.lastIndex, 1, sutra),
+            "6.4.37 drops the root's final nasal before a झलादि kit/ṅit affix.")
+    }
+}
+
+/**
+ * 6.4.98 गमहनजनखनघसां लोपः क्ङित्यनङि: the upadhā अ of गम्, हन्, जन्, खन् and घस् is lost before an अजादि (अचि
+ * continues) kit/ṅit affix other than अङ्: जग्मतुः, घ्नन्ति, जज्ञे, चख्नतुः.
+ */
+object GamaHanaJanaKhanaGhasamLopaSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.98", text = "गमहनजनखनघसां लोपः क्ङित्यनङि",
+    hindiExplanation = "गम्, हन्, जन्, खन्, घस् की उपधा का अङ् से भिन्न अजादि कित्-ङित् प्रत्यय परे लोप होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640098,
+    role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    private val roots = setOf("गमॢँ", "हनँ", "जनँ", "जनीँ", "खनुँ", "घसॢँ", "गम्", "हन्", "जन्", "खन्", "घस्")
+
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (sutra in context.appliedSutras) return false
+        if (root.upadesha !in roots || root.varnas.size != 3 || root.varnas[1] != Svara.A) return false
+        val following = context.followingAffix(root) ?: return false
+        return following.firstVarna is Svara && !following.affix.matchesUpadesha("अङ्") && context.isKngit(following.affix)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.deleteTermVarnas(root.id, 1, 1, sutra),
+            "6.4.98 drops the upadhā अ before an अजादि kit/ṅit affix other than अङ्.")
+    }
+}
+
+/** 6.4.36 हन्तेर्जः: हन् is replaced by ज before हि: जहि. */
+object HanterJahSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.36", text = "हन्तेर्जः",
+    hindiExplanation = "हि परे हन् धातु के स्थान पर ज आदेश होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640036,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (sutra in context.appliedSutras || root.upadesha !in setOf("हनँ", "हन्")) return false
+        if (root.varnas != listOf(Vyanjana.HA, Svara.A, Vyanjana.NA)) return false
+        return context.effectiveContext.rupa.lakara == Lakara.LOT &&
+            context.terms.drop(context.terms.indexOf(root) + 1).firstOrNull { it.varnas.isNotEmpty() }?.varnas == hiVarnas
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(
+            context.replaceTermVarnaRange(root.id, 0, root.varnas.size, listOf(Vyanjana.JA, Svara.A), emptyMap(), sutra),
+            "6.4.36 substitutes ज for हन् before हि.")
+    }
+}
+
+/**
+ * 6.4.101 हुझल्भ्यो हेर्धिः: हि becomes धि after हु and after a झल्-final aṅga: जुहुधि, अद्धि, रुन्द्धि, but याहि.
+ * जहि keeps हि: 6.4.36 has already replaced हन् by the vowel-final ज.
+ */
+object HuJhalbhyoHerDhihSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.101", text = "हुझल्भ्यो हेर्धिः",
+    hindiExplanation = "हु तथा झलन्त अङ्ग से परे हि को धि आदेश होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640101,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.PRATYAYA,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean {
+        if (context.effectiveContext.rupa.lakara != Lakara.LOT || context.terms.lastOrNull()?.varnas != hiVarnas) return false
+        if (!context.hiAngaSettled()) return false
+        // 6.4.36 has हि as its only occasion and हन् is झल्-final, so 6.4.101 would always pre-empt it; taught
+        // for that very case, 6.4.36 prevails (जहि), by येन नाप्राप्ते यो विधिरारभ्यते स तस्य बाधकः.
+        if (HanterJahSutra.matches(context) || "6.4.36" in context.appliedSutras) return false
+        val anga = context.terms.dropLast(1).lastOrNull { it.varnas.isNotEmpty() } ?: return false
+        val isHu = anga.kind == TermKind.DHATU && anga.id != "abhyasa" && anga.varnas == listOf(Vyanjana.HA, Svara.U)
+        return isHu || isJhal(anga.varnas.last())
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val hi = context.terms.last()
+        return DerivationChange(context.replaceTermVarna(hi.id, 0, listOf(Vyanjana.DHA), sutra),
+            "6.4.101 substitutes धि for हि after हु or a झल्-final aṅga.")
+    }
+}
+
+private val hiVarnas = listOf(Vyanjana.HA, Svara.I)
+
+/**
+ * The aṅga before हि is fixed only once the vikaraṇa stands and any pending 2.4.72 luk or 2.4.75 ślu of शप् has
+ * applied: अद् + शप् + हि is अद्धि (the अ of शप् is gone), and पठ् + हि becomes पठ before the vikaraṇa's अ.
+ */
+private val vikaranaSutras = setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81")
+
+internal fun DerivationState.hiAngaSettled(): Boolean {
+    val root = verbalRoot() ?: return false
+    val hi = terms.lastOrNull() ?: return false
+    if (appliedSutras.none { it in vikaranaSutras }) return false
+    val pendingShap = terms.any { it.upadesha == "शप्" && it.varnas.isNotEmpty() }
+    return !(pendingShap && (dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra.matches(this) ||
+        dev.panini.ashtadhyayi.adhyaya2.pada4.JuhotyadibhyahShluhSutra.matches(this)))
+}
+
+/**
+ * 6.4.15 अनुनासिकस्य क्विझलोः क्ङिति: a root ending in a nasal lengthens its upadhā before a झलादि kit/ṅit affix:
+ * शान्तः, क्रान्तः, दान्तः. The roots of 6.4.37 lose the nasal instead (गतः), so nothing remains for this rule.
+ */
+object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.15", text = "अनुनासिकस्य क्विझलोः क्ङिति",
+    hindiExplanation = "अनुनासिकान्त अङ्ग की उपधा को क्वि अथवा झलादि कित्-ङित् प्रत्यय परे दीर्घ होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640015,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    private val nasals = setOf(Vyanjana.NA, Vyanjana.MA, Vyanjana.NNA, Vyanjana.NGA, Vyanjana.NYA)
+    private val lengthened = mapOf(Svara.A to Svara.AA, Svara.I to Svara.II, Svara.U to Svara.UU)
+
+    override fun matches(context: DerivationState): Boolean {
+        if (sutra in context.appliedSutras) return false
+        val root = context.verbalRoot() ?: return false
+        if (root.varnas.lastOrNull() !in nasals || root.varnas.getOrNull(root.varnas.lastIndex - 1) !in lengthened.keys) return false
+        if (AnudattopadeshaAnunasikaLopaSutra.matches(context)) return false
+        val following = context.followingAffix(root) ?: return false
+        return isJhal(following.firstVarna) && context.isKngit(following.affix)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        val index = root.varnas.lastIndex - 1
+        return DerivationChange(context.replaceTermVarna(root.id, index, listOf(lengthened.getValue(root.varnas[index] as Svara)), sutra),
+            "6.4.15 lengthens the upadhā of the nasal-final root before a झलादि kit/ṅit affix.")
+    }
+}

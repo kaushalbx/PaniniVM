@@ -71,6 +71,7 @@ class VakyaAnalyzer(
         val finiteRelations = relations.filterIndexed { index, _ ->
             index !in semanticContext.krtGovernors && index !in semanticContext.purposeGovernors
         }
+        checkObjectConditionedPada(tingantaAnalysis, finiteRelations)
         val warnings = agreementWarnings(
             prayoga = prayoga,
             coordinations = valencyCoordinations(padaAnalyses),
@@ -272,6 +273,41 @@ class VakyaAnalyzer(
         }
         val roles = resolution.candidates.joinToString(" अथवा ") { it.sanskritName }
         return "$morphology; $roles इति सम्बन्धः सन्दर्भेण न निर्धारितः।"
+    }
+
+    /**
+     * 1.3.25–1.3.29, 1.3.84–1.3.85: some upasarga niyamas turn on whether the verb has an object, which only the
+     * clause shows. उप + रम् with an object is parasmaipada (1.3.84); सम् + गम् without one is ātmanepada (1.3.29).
+     * The word-level check in PadaAnalyzer has already admitted the root's own pada and the niyama's.
+     */
+    private fun checkObjectConditionedPada(tinganta: TingantaAnalysis, finiteRelations: List<KarakaRelation>) {
+        if (!padaAnalyzer.validatePadaCompatibility) return
+        val pada = tinganta.pada
+        val dhatu = tinganta.lexicalEntry ?: return
+        if (pada.priorAction != null || pada.vikarana == Vikarana.YAK || pada.dhatu.sanadiPratyayas.isNotEmpty()) return
+        val niyama = UpasargaPadaNiyamas.find(pada.upasargaIdentities, dhatu.upadesha)?.takeIf { it.dependsOnKarman } ?: return
+        // An object is a कर्म resolved by 1.4.49, or an accusative whose only morphological reading is कर्म where the
+        // verb has no semantic profile to resolve it (2.3.2 कर्मणि द्वितीया). A reading that might be another kāraka
+        // leaves the question open, and then only the word-level check applies.
+        fun karmanReading(resolution: FrameKarakaResolution): Boolean? = when (resolution) {
+            is FrameKarakaResolution.Resolved -> resolution.karaka == Karaka.KARMAN
+            is FrameKarakaResolution.Unassigned -> resolution.candidates == setOf(Karaka.KARMAN)
+            is FrameKarakaResolution.Ambiguous -> if (Karaka.KARMAN in resolution.candidates) null else false
+        }
+        val readings = finiteRelations.map { karmanReading(it.resolution) }
+        val hasKarman = when {
+            true in readings -> true
+            null in readings -> return
+            else -> false
+        }
+        val both = setOf(dev.panini.core.PadaType.ATMANEPADA, dev.panini.core.PadaType.PARASMAIPADA)
+        val lexical = when (val rootPada = dhatu.pada) { null, dev.panini.core.PadaType.UBHAYAPADA -> both; else -> setOf(rootPada) }
+        val allowed = niyama.allowedPadas(lexical, hasKarman)
+        require(tinganta.ting.pada in allowed) {
+            "धातोः पदविरोधः: ${pada.upasargas.joinToString(" + ")} + ${dhatu.upadesha} ${niyama.sutra} (${niyama.text}) " +
+                (if (hasKarman) "सकर्मकत्वात्" else "अकर्मकत्वात्") +
+                " ${allowed.joinToString(" वा ")} अपेक्षते, किन्तु ${pada.ting.text} ${tinganta.ting.pada} सूचयति।"
+        }
     }
 
     private fun analyzeNamaVakya(
@@ -703,7 +739,10 @@ class VakyaAnalyzer(
         fun controlsAgreement(relation: KarakaRelation): Boolean =
             (relation.resolution as? FrameKarakaResolution.Resolved)?.karaka == controllerKaraka &&
                 (prayoga != Prayoga.KARMANI ||
-                    relation.resolvedVibhakti == Vibhakti.PRATHAMA)
+                    relation.resolvedVibhakti == Vibhakti.PRATHAMA) &&
+                // The tiṅ expresses the prompter of a causative; the causee in the instrumental (पाचयति देवदत्तेन) is
+                // unexpressed, so it does not control the verb's number.
+                (prayoga != Prayoga.CAUSATIVE || relation.resolvedVibhakti != Vibhakti.TRTIYA)
         val controllerRelation = relations.firstOrNull(::controlsAgreement) ?: return emptyList()
 
         val controllerAnalysis = controllerRelation.participant

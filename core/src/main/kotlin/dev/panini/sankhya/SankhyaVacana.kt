@@ -8,7 +8,8 @@ object SankhyaVacana {
     /** Diagnostic code shared by the parser, the binder and the validator. */
     const val AGREEMENT_CODE: String = "NUMERAL_NUMBER_AGREEMENT"
 
-    fun requiredFor(value: Long): Vacana = when (value) {
+    // ऋण-द्वि takes the number of its last member, द्वि: a negative agrees by its magnitude.
+    fun requiredFor(value: Long): Vacana = when (if (value < 0L && value != Long.MIN_VALUE) -value else value) {
         0L, 1L -> Vacana.EKAVACANA
         2L -> Vacana.DVIVACANA
         in 20L..Long.MAX_VALUE -> Vacana.EKAVACANA
@@ -16,7 +17,8 @@ object SankhyaVacana {
     }
 
     /** Higher cardinals are nominal quantities, so any number is grammatical from विंशति (plural hundreds too). */
-    fun isCompatible(value: Long, vacana: Vacana): Boolean = value >= 20L || vacana == requiredFor(value)
+    fun isCompatible(value: Long, vacana: Vacana): Boolean =
+        (if (value < 0L && value != Long.MIN_VALUE) -value else value) >= 20L || vacana == requiredFor(value)
 
     /** Whether some reading of the written sup agrees with the numeral (अम् is only singular; भ्याम् dual). */
     fun acceptsAny(value: Long, candidates: Collection<SupAffix>): Boolean =

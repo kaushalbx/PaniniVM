@@ -241,13 +241,23 @@ internal object VoiceRoleConstruction {
         }
         val participles = inCase(Vibhakti.PRATHAMA).filter { isAgreeingParticiple(nominals[it]) }
         // 1.4.52 शाययति: an akarmaka base makes its sole accusative the causee. पाचयति: a causee stays instrumental.
-        val causativeInstrumental = inCase(Vibhakti.TRTIYA).singleOrNull().takeIf { frame.prayoga == Prayoga.CAUSATIVE }
+        // One च-coordinated group of instrumentals (मूल्येन भारेण च) is one participant, read as a single one is.
+        // Written as adjacent instrumentals closed by one च, and no other instrumental in the clause.
+        val causativeInstrumentals = inCase(Vibhakti.TRTIYA).takeIf { frame.prayoga == Prayoga.CAUSATIVE }?.let { found ->
+            found.singleOrNull()?.let(::listOf) ?: found.takeIf {
+                val positions = found.map { index -> sentence.padas.indexOfFirst { it === nominals[index].pada } }
+                found.size > 1 && positions.none { it < 0 } && positions.zipWithNext().all { (a, b) -> b == a + 1 } &&
+                    (sentence.padas.getOrNull(positions.last() + 1) as? AvyayaPada)?.form == "च"
+            }
+        }.orEmpty()
+        val causativeInstrumental = causativeInstrumentals.firstOrNull()
         val roles = buildMap<Int, Pair<SemanticRelation, Karaka>> {
             if (frame.prayoga == Prayoga.KARTARI) subject?.let { put(it, SemanticRelation.INDEPENDENT_AGENT to Karaka.KARTR) }
             if (frame.prayoga == Prayoga.CAUSATIVE) {
                 subject?.let { put(it, SemanticRelation.PROMPTER_CAUSE to Karaka.KARTR) }
                 if (dhatu.karmatva == Karmatva.AKARMAKA) accusative?.let { put(it, SemanticRelation.CAUSEE_AGENT to Karaka.KARMAN) }
-                causativeInstrumental?.let { put(it, SemanticRelation.INDEPENDENT_AGENT to Karaka.KARTR)
+                causativeInstrumentals.forEach { put(it, SemanticRelation.INDEPENDENT_AGENT to Karaka.KARTR) }
+                causativeInstrumental?.let {
                     if (sakarmaka) accusative?.let { obj -> put(obj, SemanticRelation.DESIRED_OBJECT to Karaka.KARMAN) } }
             }
             // 1.4.42 दात्रेण लुनाति: active voice expresses the kartā, so a plain instrumental is the means.

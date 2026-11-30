@@ -62,6 +62,12 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
                 PhonologicalIdentity.JI, PhonologicalIdentity.CI, PhonologicalIdentity.NI,
             ) == true || dhatu?.upadesha in setOf("भू", "कृ", "हृ", "जि", "चि", "नी", "भूँ", "डुकृञ्", "हृञ्", "चिञ्", "जिञ्", "नीञ्") || ending.matchesAffix(KrtAffix.LYAP) || ending.id == "lyap_pratyaya")
         if (isAniKtvaKtaLyap) return false
+        // 7.2.9 तितुत्रतथसिसुसरकसेषु च: no इट् before the kṛt affix क्तिन् (ति): वृत्तिः, not वृतितिः. The vārttika
+        // तितुत्रेष्वग्रहादीनाम् keeps इट् for the ग्रहादि roots (निगृहीतिः), which this guard leaves to the general rule.
+        if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
+        // 7.2.15 यस्य विभाषा: no इट् before a niṣṭhā for a root whose इट् is optional elsewhere — the उदित् roots
+        // (7.2.56 उदितो वा before क्त्वा), the ऊदित् and स्वृ-सू-धू roots (7.2.44) and the रधादि (7.2.45): ततः, शान्तः, गुप्तः.
+        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
         // A ṇyanta niṣṭhā takes iṭ after णि and 6.4.52 निष्ठायां सेटि deletes णि, leaving one इ. The engine keeps णि's इ
         // for that इ (शोधित), so the root's own seṭ status adds none: गणित, not गणिइत.
         if (context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) } &&
@@ -106,4 +112,12 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             "7.2.35 inserts इट् after the seṭ root before a consonant-initial (valādi) ārddhadhātuka affix.",
         )
     }
+}
+
+private val vibhashaItRoots = setOf("स्वृ", "षूङ्", "धूञ्", "रधँ", "णशँ", "तृपँ", "दृपँ", "द्रुहँ", "मुहँ", "ष्णुहँ", "ष्णिहँ")
+
+/** The Dhātupāṭha upadeśa decides: a kṛdanta request carries the root without anubandhas. */
+private fun optionalItRoot(dhatu: DerivationTerm): Boolean {
+    val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
+    return upadesha.endsWith("ुँ") || upadesha.endsWith("ूँ") || upadesha in vibhashaItRoots
 }

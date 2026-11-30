@@ -87,6 +87,7 @@ class TingantaEngine(
         DhatuPatha.all
             .filter { (gana == null || it.gana == gana) &&
                 (it.upadesha == dhatu || it.derivationalSurface == dhatu || it.sourceSurface == dhatu) }
+            .let(DhatuPatha::preferRoots)
             .let { matches ->
                 matches.firstOrNull { candidate ->
                     preferredPada == null || candidate.pada == preferredPada || candidate.pada == PadaType.UBHAYAPADA

@@ -68,8 +68,9 @@ object BruvaItSutra : Sutra<DerivationState, DerivationChange>(
         if (root.varnas.take(2) != listOf(Vyanjana.BA, Vyanjana.RA)) return null
         if (root.varnas.getOrNull(2) !in setOf(Svara.UU, Svara.O)) return null
         val next = context.terms.getOrNull(context.terms.indexOf(root) + 1) ?: return null
+        // पित्: the हि that replaces सिप् is apit (3.4.87), so ब्रूहि takes no ईट्.
         return next.takeIf { term -> listOf("तिप्", "सिप्", "मिप्").any(term::matchesUpadesha) &&
-            term.varnas.firstOrNull() is Vyanjana }
+            term.hasEffectiveMarker(dev.panini.core.ItMarker.P) && term.varnas.firstOrNull() is Vyanjana }
     }
 
     override fun matches(context: DerivationState) = target(context) != null
@@ -78,5 +79,62 @@ object BruvaItSutra : Sutra<DerivationState, DerivationChange>(
         val affix = requireNotNull(target(context))
         return DerivationChange(context.replaceTermVarna(affix.id, 0, listOf(Svara.II, affix.varnas.first()), sutra),
             "7.3.93 adds ईट् to the हलादि pit ending after ब्रू.")
+    }
+}
+
+/**
+ * 8.2.37 एकाचो बशो भष् झषन्तस्य स्ध्वोः: a monosyllabic root beginning with बश् (ब ग ड द) and ending in झष् takes the
+ * corresponding भष् (भ घ ढ ध) initially before स् or ध्व, and at the end of the pada (च): धोक्षि, धुग्ध्वे, अधोक्, भोत्स्यति.
+ * A final ह counts, being झष् by 8.2.31/8.2.32 in these very contexts.
+ */
+object EkacoBashoBhashSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.2.37", text = "एकाचो बशो भष् झषन्तस्य स्ध्वोः",
+    hindiExplanation = "झषन्त एकाच् धातु के बश् को सकार, ध्व परे अथवा पदान्त में भष् होता है।",
+    type = SutraType.NITYA, chapter = 8, pada = 2, optional = false,
+    kramaValue = 820037, role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+), DerivationSutra {
+    private val bhash: Map<Varna, Varna> = mapOf(Vyanjana.BA to Vyanjana.BHA, Vyanjana.GA to Vyanjana.GHA,
+        Vyanjana.DDA to Vyanjana.DDHA, Vyanjana.DA to Vyanjana.DHA)
+    private val jhashFinal: Set<Varna> = setOf(Vyanjana.JHA, Vyanjana.BHA, Vyanjana.GHA, Vyanjana.DDHA, Vyanjana.DHA, Vyanjana.HA)
+
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (root.varnas.count { it is Svara } != 1 || root.varnas.firstOrNull() !in bhash.keys ||
+            root.varnas.lastOrNull() !in jhashFinal) return false
+        val rest = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }
+        return rest.isEmpty() || rest.first() == Vyanjana.SA || (rest.first() == Vyanjana.DHA && rest.getOrNull(1) == Vyanjana.VA)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.replaceTermVarna(root.id, 0, listOf(bhash.getValue(root.varnas.first())), sutra),
+            "8.2.37 replaces the initial बश् of the झषन्त monosyllabic root with भष्.")
+    }
+}
+
+/**
+ * 8.2.31 हो ढः: a root's final ह् becomes ढ् before झल् or at the end of the pada: लेढि, लीढः, अलेट्. 8.2.32 (दादि
+ * roots: दोग्धि) and 8.2.34 नहो धः are its exceptions; for द्रुह्, मुह्, ष्णुह्, ष्णिह् 8.2.33 makes घ् an alternative,
+ * and ढ् is the form given here.
+ */
+object HoDhahSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.2.31", text = "हो ढः",
+    hindiExplanation = "झल् परे अथवा पदान्त में हकार को ढकार होता है।",
+    type = SutraType.NITYA, chapter = 8, pada = 2, optional = false,
+    kramaValue = 820031, role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (root.varnas.lastOrNull() != Vyanjana.HA || root.varnas.firstOrNull() == Vyanjana.DA) return false
+        if (root.varnas.size >= 3 && root.varnas.take(2) == listOf(Vyanjana.NA, Svara.A) && root.varnas.size == 3) return false // नह्
+        val next = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }.firstOrNull()
+        return next == null || (next is Vyanjana && dev.panini.ashtadhyayi.Ashtadhyayi.pratyaharaEngine.contains(
+            dev.panini.pratyahara.Pratyahara.JHAL, next))
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.DDHA), sutra),
+            "8.2.31 replaces the root's final ह् with ढ् before झल् or at the end of the pada.")
     }
 }
