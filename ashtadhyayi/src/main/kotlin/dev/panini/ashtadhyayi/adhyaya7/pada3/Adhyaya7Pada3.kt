@@ -19,6 +19,7 @@ object Adhyaya7Pada3 {
         EkacoBashoBhashSutra,
         HoDhahSutra,
         BruvaItSutra,
+        AstiSicoPrkteSutra,
         HanastoAcinnaloSutra,
         CajoKuGhinnyatohSutra,
         HoHanterNnitSutra,

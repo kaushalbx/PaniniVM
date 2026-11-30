@@ -38,11 +38,13 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.3.84"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("6.4.1" !in context.activeAdhikaras ||
-            !HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context)
+        if ("6.4.1" !in context.activeAdhikaras || !(context.terms.any { it.upadesha == "चङ्" } ||
+            HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
         ) return false
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (nicIndex < 0) return false
+        // 7.4.1 reads the aṅga before णि: it applies first (अचीकरत्).
+        if (dev.panini.ashtadhyayi.adhyaya7.pada4.NauCangyUpadhayaHrasvahSutra.matches(context)) return false
         val following = context.terms.drop(nicIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         val vowelInitialAfterItProcessing = following.varnas.firstOrNull() is Svara ||
             following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT)

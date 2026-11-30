@@ -39,6 +39,14 @@ object JhoAntahSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU }
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && affix.upadesha == "झि") return false
         if (dhatu?.gana == DhatuGana.JUHOTYADI && affix.upadesha == "झि") return false
+        // लुङ्: the ending is read after च्लि's substitute, and after a surviving सिच् 3.4.109 gives जुस्: अपठिषुः.
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.upadesha == "झि") {
+            if (context.terms.any { it.upadesha == "च्लि" }) return false
+            if (context.terms.none { it.upadesha in setOf("सिँच्", "क्स", "चङ्", "अङ्", "चिण्") } &&
+                "2.4.77" !in context.appliedSutras) return false
+            val before = context.terms.getOrNull(context.terms.lastIndex - 1)
+            if (before?.upadesha == "सिँच्" && before.varnas.isNotEmpty()) return false
+        }
         if (context.effectiveContext.rupa.lakara == Lakara.LOT && affix.upadesha == "झ" &&
             dhatu?.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI, DhatuGana.SVADI, DhatuGana.RUDHADI, DhatuGana.TANADI, DhatuGana.KRYADI)
         ) return false

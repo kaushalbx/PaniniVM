@@ -50,7 +50,8 @@ object ListIndexAction : DhatuAction("सूचीस्थानम्", "स�
         if (position !in 1L..listItems.size.toLong()) {
             return ExecutionResult.Failure(
                 ExecutionError.INVALID_VALUE,
-                "Index $position out of bounds for list of size ${listItems.size}."
+                if (position < 1L) "Index $position is not a position: positions count from एक (1)."
+                else "Index $position out of bounds for list of size ${listItems.size}."
             )
         }
         val index = position.toInt() - 1

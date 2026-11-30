@@ -44,6 +44,8 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
         if (stemIndex < 0 || context.terms[stemIndex].varnas.lastOrNull() != Svara.A) return false
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         // णिच् is ārdhadhātuka by 3.4.114; any affix of an ārdhadhātuka derivation is too.
+        // सिच् is ārdhadhātuka by 3.4.114: अवधीत् (वध + इट् + सिच्).
+        if (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty()) return true
         return affix.matchesAffix(SanadiAffix.NIC) ||
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context)
     }

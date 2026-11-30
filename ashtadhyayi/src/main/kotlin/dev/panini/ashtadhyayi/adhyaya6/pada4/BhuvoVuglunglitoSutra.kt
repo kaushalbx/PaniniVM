@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -26,7 +27,9 @@ object BhuvoVuglunglitoSutra : Sutra<DerivationState, DerivationChange>(
             context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.matchesUpadesha("भू") }.let { index ->
                 index >= 0 && context.terms.getOrNull(index + 1)?.varnas?.firstOrNull() is Svara
             } &&
-            context.terms.none { it.id == "vuk" }
+            context.terms.none { it.id == "vuk" } &&
+            // भुवः is the root itself: a ṇyanta भावि meets णि, not the लुङ् affix (अबीभवत्).
+            context.terms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) } && context.droppedTerms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }
 
     override fun apply(context: DerivationState): DerivationChange {
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.matchesUpadesha("भू") }

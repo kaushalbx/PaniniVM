@@ -51,6 +51,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
     dependencies = setOf("6.4.1")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if ("7.4.1" in context.appliedSutras) return false
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
 
@@ -94,6 +95,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") ||
             affix.matchesUpadesha("क्त्वा") || affix.matchesUpadesha("ल्यप्")) return false
         if ("1.2.5" in affix.establishedBySutras || AsamyogallitKitSutra.matches(context)) return false
+        if (dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(affix) ||
+            dev.panini.ashtadhyayi.adhyaya1.pada2.UshcaSutra.matches(context)) return false
         // 1.1.5 क्ङिति च: no guṇa before an affix whose own it-letter is क् or ङ् (इक्, कि).
         // The ङ् of a tiṅ upadeśa (महिङ्) only closes the pratyāhāra तिङ्, so tiṅ affixes are not covered here.
         if (affix.sourceTingAffix == null && (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT))) return false
@@ -118,9 +121,16 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             (affix.itProcessingPending || affix.itDesignations.isNotEmpty() || affix.deferredItDesignations.isNotEmpty())) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && stem.itStatus == ItStatus.SET) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LUNG && stem.matchesUpadesha("भू")) return false
+        // In लुङ् the root first meets च्लि or its substitute (3.1.43 ff.), not the tiṅ ending; before parasmaipada
+        // सिच् the vṛddhi of 7.2.1 then supersedes guṇa: अनैषीत्, not अनेषीत्.
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.sourceTingAffix != null &&
+            context.terms.none { it.upadesha in setOf("च्लि", "सिँच्", "क्स", "चङ्", "अङ्", "चिण्") }) return false
+        if (dev.panini.ashtadhyayi.adhyaya7.pada2.SiciVrddhihParasmaipadesuSutra.matches(context)) return false
 
         val isSarvaOrArdha = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) ||
-            affix.id == "shap" || affix.sourceTingAffix != null || affix.upadesha == "उ"
+            affix.id == "shap" || affix.sourceTingAffix != null || affix.upadesha == "उ" ||
+            // सिच् is ārdhadhātuka by 3.4.114: अनेष्ट, अजागरीत्.
+            (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty())
 
         if (!isSarvaOrArdha) return false
 

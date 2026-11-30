@@ -165,7 +165,7 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun renderText(values: Array<SanskritValue>): SanskritValue =
-        SanskritValue.Shabda(values.joinToString(" ") { it.toDisplayText() })
+        SanskritValue.Shabda(values.joinToString(" ") { it.toDisplayText() }).also { PaniniRuntime.emitConsole(it.text) }
 
     @JvmStatic
     fun isEven(value: SanskritValue): SanskritValue = SanskritValue.Satya(number(value) % 2L == 0L)
@@ -335,7 +335,8 @@ internal object CompilerValueOperations {
         if (numericIndex !in 1L..items.size.toLong()) {
             throw CompiledPaniniExecutionException(
                 ExecutionError.INVALID_VALUE,
-                "Index $numericIndex out of bounds for list of size ${items.size}.",
+                if (numericIndex < 1L) "Index $numericIndex is not a position: positions count from एक (1)."
+                else "Index $numericIndex out of bounds for list of size ${items.size}.",
             )
         }
         return items[numericIndex.toInt() - 1]

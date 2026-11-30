@@ -24,12 +24,18 @@ class SmallAlgorithmExamplesTest {
         return values.getValue("LastResult").toDisplayText()
     }
 
-    /** The interpreter prints exactly [expected]; the compiled program ends on [finalResult]. */
+    /** The interpreter shows exactly [expected], both backends print the same console lines, and the compiled program ends on [finalResult]. */
     private fun assertPrints(source: String, name: String, expected: List<String>, finalResult: String = expected.last()) {
-        val shown = PaniniVM().evalScript(source).filterIsInstance<ExecutionResult.Success>()
-            .filter { it.value.isNotBlank() && it.outputKind != dev.panini.execution.OutputKind.INTERNAL }.map { it.value }
+        val results = PaniniVM().evalScript(source).filterIsInstance<ExecutionResult.Success>()
+        val shown = results.filter { it.value.isNotBlank() && it.outputKind != dev.panini.execution.OutputKind.INTERNAL }.map { it.value }
         assertEquals(expected, shown, "interpreter")
-        assertEquals(finalResult, compiledLast(source, name), "compiler")
+        val printed = results.filter { it.outputKind == dev.panini.execution.OutputKind.CONSOLE }.map { it.value }
+        @Suppress("UNCHECKED_CAST")
+        val (values, compiledPrinted) = PaniniRuntime.captureConsole {
+            BytecodeCompiler.compileAndLoad(source, name).getMethod("execute").invoke(null) as Map<String, SanskritValue>
+        }
+        assertEquals(printed, compiledPrinted, "compiled console output")
+        assertEquals(finalResult, values.getValue("LastResult").toDisplayText(), "compiler")
     }
 
     private fun check(source: String, name: String, expectedLast: String) {
@@ -377,4 +383,15 @@ class SmallAlgorithmExamplesTest {
         check(predicateFirst("आ", "सीता", "अन्त"), "PredicateFirstSuffix", "सत्यम्")
         check(predicateFirst("राम", "रामायण", "आदि"), "PredicateFirstNotPrefix", "असत्यम्")
     }
+
+    @Test fun `breadth-first search visits level by level`() = assertPrints(example("breadth_first_search"),
+        "BreadthFirstSearch", listOf("ग्राम", "आश्रम", "वन", "समुद्र", "नदी"),
+        finalResult = "परिणाम(अवस्था: विजय, प्रयत्न-सङ्ख्या: पञ्चन्)")
+
+    @Test fun `the Lo Shu square is magic`() = assertPrints(example("magic_square"), "MagicSquare",
+        listOf("[पञ्चदश, पञ्चदश, पञ्चदश, पञ्चदश, पञ्चदश, पञ्चदश, पञ्चदश, पञ्चदश]", "सत्यम्"))
+
+    @Test fun `swapping two cells breaks the square`() = assertPrints(
+        example("magic_square").replace("द्वि + औ सप्तन् + जस् षष् + जस्", "सप्तन् + जस् द्वि + औ षष् + जस्"), "BrokenSquare",
+        listOf("[पञ्चदश, पञ्चदश, पञ्चदश, विंशतिः, दश, पञ्चदश, विंशतिः, पञ्चदश]", "असत्यम्"))
 }

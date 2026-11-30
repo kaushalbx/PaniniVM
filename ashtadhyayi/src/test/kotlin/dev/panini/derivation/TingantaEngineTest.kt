@@ -1056,10 +1056,10 @@ class TingantaEngineTest {
     }
 
     @Test
-    fun `conjugation engine derives complete atmanepada ish aorist paradigm for labh`() {
+    fun `conjugation engine derives complete atmanepada s aorist paradigm for labh`() {
         val paradigm = TingantaEngine().deriveSupportedParadigm("लभ्", lakara = Lakara.LUNG)
 
-        paradigm.assertSurfaces("अलभिष्ट अलभिषाताम् अलभिषत अलभिष्ठाः अलभिषाथाम् अलभिढ्वम् अलभिषि अलभिष्वहि अलभिष्महि")
+        paradigm.assertSurfaces("अलब्ध अलप्साताम् अलप्सत अलब्धाः अलप्साथाम् अलब्ध्वम् अलप्सि अलप्स्वहि अलप्स्महि")
 
     }
 

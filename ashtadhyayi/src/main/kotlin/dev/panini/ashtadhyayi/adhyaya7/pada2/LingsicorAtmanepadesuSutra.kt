@@ -33,6 +33,11 @@ object LingsicorAtmanepadesuSutra : Sutra<DerivationState, DerivationChange>(
         val isAtmanepada = TingAffix.entries.any { it.pada == PadaType.ATMANEPADA && it.upadesha == ending.upadesha }
         if (!isAtmanepada) return false
         val sicIndex = sicIndex(context)
+        // The anuvṛtti of 7.2.38 वॄतो वा limits this to वृङ्, वृञ् and the ॠ-final roots: अवरिष्ट / अवृत, अतरिष्ट / अतीर्ष्ट.
+        if (sicIndex <= 0) return false
+        val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
+        val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
+        if (upadesha !in setOf("वृङ्", "वृञ्") && dhatu.varnas.lastOrNull() != dev.panini.shiksha.Svara.RR) return false
         return sicIndex > 0 && context.allEffectiveTerms.none { it.id == "it-agama" }
     }
 

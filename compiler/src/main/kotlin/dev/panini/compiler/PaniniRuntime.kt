@@ -165,6 +165,26 @@ object PaniniRuntime {
         dev.panini.execution.ExecutionEffect.WRITE_RESOURCE,
     )
 
+    /** Where a compiled program's console output (मुद्रय) goes: standard output unless the caller captures it. */
+    private val consoleCapture = ThreadLocal<MutableList<String>?>()
+
+    internal fun emitConsole(text: String) {
+        consoleCapture.get()?.add(text) ?: println(text)
+    }
+
+    /** Runs [block] on this thread and returns what it printed, in order, instead of writing it to standard output. */
+    @JvmStatic
+    fun <T> captureConsole(block: () -> T): Pair<T, List<String>> {
+        val previous = consoleCapture.get()
+        val printed = mutableListOf<String>()
+        consoleCapture.set(printed)
+        try {
+            return block() to printed
+        } finally {
+            consoleCapture.set(previous)
+        }
+    }
+
     /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
     @JvmStatic
     fun callStackExhausted(): RuntimeException = CompiledPaniniExecutionException(
@@ -215,6 +235,7 @@ object PaniniRuntime {
         )
         return when (val result = action.execute(context, operation)) {
             is ExecutionResult.Success -> {
+                if (result.outputKind == dev.panini.execution.OutputKind.CONSOLE) emitConsole(result.value)
                 val value = result.typedValue ?: SanskritValue.of(result.value, operation.resultSamjnas)
                 value
             }

@@ -10,6 +10,7 @@ object Adhyaya6Pada1 {
         NnityadirNityamSutra,
         PurvoBhyasahSutra,
         LitiDhatorAnabhyasasyaSutra,
+        CangiSutra,
         SanyAngasyaSutra,
         ShlauSutra,
         CheCaSutra,

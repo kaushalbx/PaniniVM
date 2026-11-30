@@ -7,7 +7,7 @@ object Adhyaya7Pada2 {
         TaddhitesvAcamAdehSutra, KitiCaSutra,
         LingasSalopoAnantyasyaSutra, KrsrbhrvrstudrusrusruvoLitiSutra, AtoYeyahSutra,
         AtoNgitahSutra, AcoNnitiSutra, ArdhadhatukasyedValadehSutra, GrahoLitiDirghahSutra, LingsicorAtmanepadesuSutra,
-        GamerItParasmaipadesuSutra, SiciVrddhihParasmaipadesuSutra, AtaUpadhayahSutra,
+        GamerItParasmaipadesuSutra, SiciVrddhihParasmaipadesuSutra, AtoLrantasyaSutra, VadavrajaHalantasyacahSutra, AtoHaladerLaghohSutra, YamaramanamatamSakCaSutra, VrtoVaSutra, AtaUpadhayahSutra,
         TyadadinamAhSutra, KimahKahSutra, KuTihohSutra, TadohSahSauAnantyayohSutra, IdoAyamSutra, TisrCatasruSutra, AciRaRtahSutra,
         AstanAaVibhaktuSutra, AaneMukSutra,
         AdasAuSuLopahSutra, IdamoMahSutra, DasCaSutra, YahSauSutra, AnapyakahSutra, HaliLopahSutra,

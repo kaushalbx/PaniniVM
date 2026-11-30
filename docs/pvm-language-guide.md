@@ -212,7 +212,11 @@ Use numeral stems directly:
   compound takes its last member's number and gender, so `ऋण-द्वि` is dual.
   Results below zero print with the same prefix: `द्वि + औट् पञ्चन् + शस् च वि + युज् + णिच्`
   gives ऋण-त्रीणि. Debts add, subtract, compare and sort like any number in both
-  backends. See [`max_subarray.pvm`](../examples/algorithms/max_subarray.pvm).
+  backends. Multiplication and division follow Brahmagupta's rules: a debt times a
+  debt is a credit (धन), and a debt times a credit is a debt. Division keeps the
+  whole quotient toward zero, and a remainder (`शिष्`) takes the dividend's sign:
+  ऋण-सप्तन् divided by द्वि gives ऋण-त्रीणि with remainder ऋण-एकम्. A debt is never a
+  list position, because positions count from एक. See [`max_subarray.pvm`](../examples/algorithms/max_subarray.pvm).
 
 ## 5. Actions, results and output
 
@@ -1643,6 +1647,8 @@ sorting-specific action.
 | [`anagram.pvm`](../examples/algorithms/anagram.pvm) | Sorts each word's varṇas (§7.12.1, §7.5) in a procedure returning a list and compares the two results. |
 | [`sieve_of_eratosthenes.pvm`](../examples/algorithms/sieve_of_eratosthenes.pvm) | A number not yet in `भाज्यराशि` is prime; its multiples from its square are then added there by an inner `यावत्` loop. Membership (`सूच्याम् अस्ति`) does the crossing-off test. |
 | [`max_subarray.pvm`](../examples/algorithms/max_subarray.pvm) | Kadane's method over a list with debts (§4.1): each member either starts a new run or extends the last, whichever sum is larger, and the best sum is kept. −2, 1, −3, 4, −1, 2, 1, −5, 4 gives 6. |
+| [`breadth_first_search.pvm`](../examples/algorithms/breadth_first_search.pvm) | The roads are a kośa of neighbour lists (§7.10.2). A queue takes from the front (`प्रथम + ङि` read, then removed) and adds at the back (`नि + क्षिप्`); `दृष्ट` keeps any place from being queued twice. From ग्राम it visits ग्राम, आश्रम, वन, समुद्र, नदी. |
+| [`magic_square.pvm`](../examples/algorithms/magic_square.pvm) | A grid is a list of row lists. It sums each row (§7.14), each column (one place from every row) and both diagonals, then checks that the eight sums have one distinct member (§7.4). The Lo Shu square 2 7 6 / 9 5 1 / 4 3 8 is magic. |
 | [`balanced_brackets.pvm`](../examples/algorithms/balanced_brackets.pvm) | A stack of bracket kinds, looked up in two kośas by the word read (§7.10.2). A closer must pop its own kind; the popped value and the rest are read from the result record inside a procedure. |
 
 ## 18. Complete example

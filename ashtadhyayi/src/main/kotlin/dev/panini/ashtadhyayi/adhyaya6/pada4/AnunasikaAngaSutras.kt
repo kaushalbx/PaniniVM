@@ -10,11 +10,13 @@ import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.matchesAffix
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toDevanagari
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -61,6 +63,11 @@ internal fun DerivationState.followingAffix(root: DerivationTerm): FollowingAffi
  * ṅit by 1.2.4 सार्वधातुकमपित् (an apit sārvadhātuka). The लोट् first-person endings take the pit आट् (3.4.92).
  */
 internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
+    // 1.2.18 न क्त्वा सेट्: क्त्वा with इट् is not kit (खनित्वा, जनित्वा), save for the roots 1.2.7–8 make kit again
+    // (रुदित्वा, गृहीत्वा, उदित्वा).
+    if (affix.matchesAffix(dev.panini.core.KrtAffix.KTVA) &&
+        terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
+        verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots } != true) return false
     if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)) return true
     if ("1.2.5" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
@@ -76,7 +83,11 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     return sarvadhatuka && !affix.hasEffectiveMarker(ItMarker.P)
 }
 
-private val tinVikaranaSutras = setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.33", "3.1.43")
+/** 1.2.7 मृडमृदगुधकुषक्लिशवदवसः क्त्वा and 1.2.8 रुदविदमुषग्रहिस्वपिप्रच्छः संश्च: क्त्वा stays kit after these. */
+private val ktvaKitRoots = setOf("मृड्", "मृद्", "गुध्", "कुष्", "क्लिश्", "वद्", "वस्",
+    "रुद्", "विद्", "मुष्", "ग्रह्", "स्वप्", "प्रच्छ्")
+
+private val tinVikaranaSutras =setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.33", "3.1.43")
 private val lakaraUpadeshas = setOf("लट्", "लिट्", "लुट्", "लृट्", "लेट्", "लोट्", "लङ्", "लिङ्", "लुङ्", "लृङ्")
 private val rawLitEndings = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "त", "झ")
 
@@ -105,7 +116,7 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
         val root = context.verbalRoot() ?: return false
         // हन् before हि is 6.4.36's own occasion (जहि), which 6.4.37 would otherwise always take.
         if (HanterJahSutra.matches(context) || "6.4.36" in context.appliedSutras) return false
-        if (sutra in context.appliedSutras) return false
+        if (sutra in context.appliedSutras || JanaSanaKhanamSanjhaloSutra.matches(context) || "6.4.42" in context.appliedSutras) return false
         if ((root.upadesha !in roots && root.upadesha !in plainRoots) || root.varnas.lastOrNull() !in setOf(Vyanjana.NA, Vyanjana.MA, Vyanjana.NNA)) return false
         val following = context.followingAffix(root) ?: return false
         return isJhal(following.firstVarna) && context.isKngit(following.affix)
@@ -134,6 +145,8 @@ object GamaHanaJanaKhanaGhasamLopaSutra : Sutra<DerivationState, DerivationChang
         val root = context.verbalRoot() ?: return false
         if (sutra in context.appliedSutras) return false
         if (root.upadesha !in roots || root.varnas.size != 3 || root.varnas[1] != Svara.A) return false
+        // 1.1.57: णि deleted by 6.4.51 still stands between the root and चङ्: अजीगमत्, not अजग्मत्.
+        if ("6.4.51" in context.appliedSutras) return false
         val following = context.followingAffix(root) ?: return false
         return following.firstVarna is Svara && !following.affix.matchesUpadesha("अङ्") && context.isKngit(following.affix)
     }
@@ -230,7 +243,7 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
         if (sutra in context.appliedSutras) return false
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() !in nasals || root.varnas.getOrNull(root.varnas.lastIndex - 1) !in lengthened.keys) return false
-        if (AnudattopadeshaAnunasikaLopaSutra.matches(context)) return false
+        if (AnudattopadeshaAnunasikaLopaSutra.matches(context) || JanaSanaKhanamSanjhaloSutra.matches(context)) return false
         val following = context.followingAffix(root) ?: return false
         return isJhal(following.firstVarna) && context.isKngit(following.affix)
     }
@@ -240,5 +253,37 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
         val index = root.varnas.lastIndex - 1
         return DerivationChange(context.replaceTermVarna(root.id, index, listOf(lengthened.getValue(root.varnas[index] as Svara)), sutra),
             "6.4.15 lengthens the upadhā of the nasal-final root before a झलादि kit/ṅit affix.")
+    }
+}
+
+/**
+ * 6.4.42 जनसनखनां सञ्झलोः: जन्, सन् and खन् take आ for their final nasal (1.1.52) before सन् or a झलादि kit/ṅit
+ * affix; the अ before it joins the आ (6.1.101): जातः, सातः, खातः, जातिः, सिषासति. It is the special rule for these
+ * roots, so 6.4.15's lengthening and 6.4.37's nasal loss (षणुँ is a तनादि root) give way to it.
+ */
+object JanaSanaKhanamSanjhaloSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.42", text = "जनसनखनां सञ्झलोः",
+    hindiExplanation = "जन्, सन्, खन् धातुओं के अन्त्य को सन् अथवा झलादि कित्-ङित् प्रत्यय परे आकार आदेश होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640042,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    private val roots = setOf("जनँ", "जनीँ", "षणँ", "षणुँ", "खनुँ", "जन्", "सन्", "खन्")
+
+    override fun matches(context: DerivationState): Boolean {
+        if (sutra in context.appliedSutras) return false
+        val root = context.verbalRoot() ?: return false
+        val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
+        if (upadesha !in roots && root.upadesha !in roots) return false
+        if (root.varnas.size != 3 || root.varnas[1] != Svara.A || root.varnas[2] != Vyanjana.NA) return false
+        val following = context.followingAffix(root) ?: return false
+        if (!isJhal(following.firstVarna)) return false
+        return following.affix.matchesAffix(dev.panini.core.SanadiAffix.SAN) || context.isKngit(following.affix)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(
+            context.replaceTermVarnaRange(root.id, 1, 2, listOf(Svara.AA), emptyMap(), sutra),
+            "6.4.42 substitutes आ for the final न of जन्, सन्, खन् before सन् or a झलादि kit/ṅit affix; the preceding अ merges with it (6.1.101).")
     }
 }

@@ -8,6 +8,8 @@ object Adhyaya2Pada4 {
         AdiprabhritibhyahShapahSutra,
         JuhotyadibhyahShluhSutra,
         GatisthaghupabhubhyahSicahParasmaipadesuSutra,
+        LungiCaSutra,
+        AtmanepadesvAnyatarasyamSutra,
         LutahPrathamasyaDarauRasahSutra,
         AvyayibhavasCaNapumsakamSutra,
         SupoDhatuPratipadikayohSutra,

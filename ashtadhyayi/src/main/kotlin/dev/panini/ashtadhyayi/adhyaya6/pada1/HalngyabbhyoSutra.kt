@@ -46,6 +46,8 @@ object HalngyabbhyoSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
         if (stem.id in setOf("yasut", "shna")) return false
+        // 7.3.96 gives the ending ईट् after सिच् and अस्, so it is no longer apṛkta: अपठीत्, आसीत्.
+        if (dev.panini.ashtadhyayi.adhyaya7.pada3.AstiSicoPrkteSutra.matches(context)) return false
 
         val hasPlacedBeginningAugment = context.allEffectiveTerms.any {
             it.augmentTargetId == affix.id && "1.1.46" in it.establishedBySutras

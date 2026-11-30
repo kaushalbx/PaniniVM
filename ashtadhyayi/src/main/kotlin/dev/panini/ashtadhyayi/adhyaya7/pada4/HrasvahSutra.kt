@@ -20,6 +20,8 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // 7.4.94 दीर्घो लघोः is the later, specific lengthening: अचीकरत्.
+        if ("7.4.94" in context.appliedSutras) return false
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.any { it in SHORTENABLE_ABHYASA_VOWELS }

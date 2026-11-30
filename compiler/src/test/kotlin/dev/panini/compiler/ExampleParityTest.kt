@@ -20,7 +20,10 @@ class ExampleParityTest {
         val differences = files.mapIndexedNotNull { index, file ->
             val source = file.readText(Charsets.UTF_8)
             val results = PaniniVM().evalScript(source)
-            val interpreted = (results.last() as? ExecutionResult.Success)?.value ?: results.last().toString()
+            // A loop's typed result is its परिणाम record (§12.3), which the compiler keeps; its display string is only the outcome.
+            val interpreted = (results.last() as? ExecutionResult.Success)?.let { last ->
+                (last.typedValue as? SanskritValue.Rupa)?.takeIf { last.loopOutcome != null }?.toDisplayText() ?: last.value
+            } ?: results.last().toString()
             @Suppress("UNCHECKED_CAST")
             val compiled = runCatching {
                 (BytecodeCompiler.compileAndLoad(source, "ExampleParity$index").getMethod("execute").invoke(null)

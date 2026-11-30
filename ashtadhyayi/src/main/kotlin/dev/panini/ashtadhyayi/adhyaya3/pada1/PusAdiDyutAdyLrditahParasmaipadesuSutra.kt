@@ -35,6 +35,8 @@ object PusAdiDyutAdyLrditahParasmaipadesuSutra : Sutra<DerivationState, Derivati
         context.effectiveContext.rupa.lakara == Lakara.LUNG &&
             context.effectiveContext.rupa.pada == PadaType.PARASMAIPADA &&
             context.terms.any { it.upadesha == "च्लि" } &&
+            // A ṇyanta root is not गम् but गमि: 3.1.48 चङ् applies (अजीगमत्).
+            context.terms.none { it.upadesha == "णिच्" || it.id.startsWith("nic") } &&
             eligibleDhatu(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {

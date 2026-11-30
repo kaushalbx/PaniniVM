@@ -83,4 +83,28 @@ class HantiAndAnunasikaRootsTest {
         }
         assertEquals("घात", krdanta.derive(KrdantaDerivationRequest("हन्", Samjna.GHAN)).final.surface)
     }
+
+    private val krdanta = KrdantaEngine()
+    private fun krt(root: String, samjna: Samjna) = krdanta.derive(KrdantaDerivationRequest(root, samjna)).final.surface
+
+    @Test
+    fun `jan san and khan take aa before a jhalaadi kit affix by 6_4_42`() {
+        assertEquals(listOf("जात", "जातवत्", "जाति"), listOf(Samjna.KTA, Samjna.KTAVATU, Samjna.KTIN).map { krt("जन्", it) })
+        assertEquals(listOf("खात", "खाति"), listOf(Samjna.KTA, Samjna.KTIN).map { krt("खन्", it) })
+        assertEquals(listOf("सात", "साति"), listOf(Samjna.KTA, Samjna.KTIN).map { krt("षणुँ", it) })
+        assertTrue("6.4.42" in krdanta.derive(KrdantaDerivationRequest("जन्", Samjna.KTA)).applications.map { it.sutra })
+    }
+
+    @Test
+    fun `an iidit root takes no it before a nishtha by 7_2_14`() {
+        assertEquals("दीप्त", krt("दीपीँ", Samjna.KTA))
+        assertEquals("दीपित्वा", krt("दीपीँ", Samjna.KTVA))
+    }
+
+    @Test
+    fun `a set ktva is not kit by 1_2_18 unless 1_2_7-8 make it so`() {
+        assertEquals("जनित्वा", krt("जन्", Samjna.KTVA))
+        assertEquals("खनित्वा", krt("खन्", Samjna.KTVA))
+        assertEquals("रुदित्वा", krt("रुद्", Samjna.KTVA))
+    }
 }

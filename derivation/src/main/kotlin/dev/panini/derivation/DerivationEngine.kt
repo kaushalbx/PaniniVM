@@ -587,6 +587,8 @@ class DerivationEngine(
                             deletion.sutra in setOf("8.3.13", "8.3.14") && deletion.replacement.isEmpty()
                         }) ||
                         (it.sutra == "6.1.87" && state.substitutions.lastOrNull()?.sutra in setOf("6.1.113", "6.1.114")) ||
+                        // सिज्लोप एकादेशे सिद्धो वाच्यः (vārttika on 8.2.28): the ekādeśa sees सिच्'s lopa, so इ+ईत् is ईत् (अपठीत्).
+                        (it.sutra == "6.1.101" && state.droppedTerms.any { dropped -> dropped.droppedBySutra == "8.2.28" }) ||
                         (it.sutra == "6.1.109" && state.substitutions.takeLast(2).let { changes ->
                             changes.size == 2 && changes[0].sutra == "6.1.113" &&
                                 changes[1].sutra == "6.1.87" && changes[0].targetId == changes[1].targetId
