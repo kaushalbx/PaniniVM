@@ -8,6 +8,8 @@ enum class Polarity { POSITIVE, NEGATIVE }
 /** Intended pragmatic disposition of an utterance. */
 enum class ExecutionDisposition {
     EXECUTE, REQUEST_EXECUTION, QUERY, DECLARE, CONSTRAIN, DESIRE, GRANT, OFFER,
+    /** A past-tense statement (लिट्, लङ्, लुङ्): recall the matching completed action instead of acting. */
+    RECALL,
 }
 
 /** Pragmatic sentence intention (Vākyaprayojana). */

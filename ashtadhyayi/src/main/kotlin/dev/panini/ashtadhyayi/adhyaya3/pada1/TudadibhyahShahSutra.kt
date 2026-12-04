@@ -33,6 +33,7 @@ object TudadibhyahShahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val lakara = context.effectiveContext.rupa.lakara
         if (lakara in setOf(Lakara.LUNG, Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)) return false
+        if (context.hasArdhadhatukaTing()) return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         return !context.hasSanadyantaDhatu() && dhatu.gana == DhatuGana.TUDADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&

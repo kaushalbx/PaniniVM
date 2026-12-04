@@ -24,6 +24,36 @@ class KrdantaEngineTest {
         assertEquals("ग्रहण", stem("ल्युट्"))
     }
 
+    @Test fun `yajadi take samprasarana before kit krt affixes`() {
+        fun stem(root: String, affix: String) = engine.deriveSourceStem(root, affix).surface
+        // 6.1.15 with 6.1.108; 8.2.30 कुत्व; 8.2.36 ष् with ष्टुत्व; हो ढः, धत्व, ष्टुत्व, ढलोप and 6.3.111.
+        assertEquals("उक्त", stem("वच्", "क्त"))
+        assertEquals("उक्त्वा", stem("वच्", "क्त्वा"))
+        assertEquals("इष्ट", stem("यज्", "क्त"))
+        assertEquals("इष्ट्वा", stem("यज्", "क्त्वा"))
+        assertEquals("इष्टि", stem("यज्", "क्तिन्"))
+        assertEquals("सुप्त", stem("स्वप्", "क्त"))
+        assertEquals("उप्त", stem("वप्", "क्त"))
+        assertEquals("ऊढ", stem("वह्", "क्त"))
+        assertEquals("उदित", stem("वद्", "क्त"))
+        assertEquals("उदित्वा", stem("वद्", "क्त्वा"))       // kit by 1.2.7 despite iṭ
+        assertEquals("उत", stem("वे", "क्त"))               // no consonant before उ: 6.4.2 does not apply
+        assertEquals("वीत", stem("व्ये", "क्त"))            // 6.1.37, then 6.4.2
+        assertEquals("हूत", stem("ह्वे", "क्त"))
+        assertEquals("शून", stem("श्वि", "क्त"))            // 8.2.45 ओदितश्च
+    }
+
+    @Test fun `tripadi consonant rules reach kit krt affixes`() {
+        fun stem(root: String, affix: String) = engine.deriveSourceStem(root, affix).surface
+        assertEquals("भुक्त", stem("भुज्", "क्त"))          // 8.2.30
+        assertEquals("सृष्ट", stem("सृज्", "क्त"))          // 8.2.36
+        assertEquals("दिष्ट", stem("दिश्", "क्त"))
+        assertEquals("लीढ", stem("लिह्", "क्त"))            // 8.2.31
+        assertEquals("दुग्ध", stem("दुहँ", "क्त"))          // 8.2.32, 8.2.40 (by form "दुह्" the bhvādi seṭ दुहँ gives दुहित)
+        assertEquals("दग्ध", stem("दह्", "क्त"))
+        assertEquals("क्षुधित", stem("क्षुध्", "क्त"))       // 7.2.52
+    }
+
     @Test
     fun `marker free root does not select a prederived causative homonym`() {
         assertEquals("चरण", engine.derive(KrdantaDerivationRequest("चर्", Samjna.LYUT)).final.surface)

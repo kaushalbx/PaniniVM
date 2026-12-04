@@ -8,6 +8,7 @@ import dev.panini.unadipatha.UnadiPatha
 import dev.panini.unadipatha.analysis.UnadiAnalyzer
 internal fun runCli(args: Array<String>): List<String> = when (args.firstOrNull()) {
     "--render-readable" -> ScriptCliCommands.renderReadable(args.drop(1))
+    "--certify" -> ScriptCliCommands.certify(args.drop(1))
     "--compile" -> ScriptCliCommands.compile(args.drop(1))
     "--eval", "--pvm", "--exec" -> ScriptCliCommands.evaluate(args.drop(1))
     "--grantha" -> GranthaCliCommands.execute(args.drop(1))

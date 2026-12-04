@@ -17,6 +17,19 @@ internal object ScriptCliCommands {
             unsourced.map { (file, stems) -> "  warning: ${file.path}: no sourced gender for ${stems.joinToString()}" }
     }
 
+    /** Each word of a .pvm program as written, its derived form, and the sūtras behind it. */
+    fun certify(args: List<String>): List<String> {
+        val file = File(args.getOrNull(0) ?: error("Usage: --certify path/to/file.pvm"))
+        require(file.isFile) { "PaniniVM script file not found: ${file.path}" }
+        return dev.panini.execution.PvmUktiSadhaka().certify(file.readText()).flatMap { word ->
+            buildList {
+                add("${word.source} → ${word.surface}")
+                word.derivations.forEach { DerivationTraceRenderer.appendTo(this, it) }
+                add("")
+            }
+        }
+    }
+
     fun compile(args: List<String>): List<String> {
         val filePath = args.getOrNull(0) ?: error("Usage: --compile path/to/file.pvm [ClassName] [OutputDir]")
         val className = args.getOrNull(1) ?: "CompiledProgram"

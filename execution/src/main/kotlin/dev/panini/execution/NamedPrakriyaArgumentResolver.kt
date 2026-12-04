@@ -116,19 +116,38 @@ object NamedPrakriyaArgumentResolver {
         // A unique slot and unique value determine the relation without word order.
         // Several slot/value pairs still require explicit local attachment evidence.
         val uniqueValue = positionalPadas.singleOrNull().takeIf { slots.size == 1 }
-        val pairs = padas.mapIndexedNotNull { index, pada ->
-            if (!pada.sup.supports(Vibhakti.SAPTAMI) && !pada.sup.supports(Vibhakti.SASTHI)) return@mapIndexedNotNull null
-            if (pada.sup.affixCandidates.none { it.vacana == dev.panini.core.Vacana.EKAVACANA }) {
-                return failure(
-                    code = "INVALID_PARAMETER_NUMBER",
-                    message = "Parameter slot '${pada.stem()}' is singular; dual or plural slot references are unsupported.",
-                    padas = listOf(pada),
-                )
-            }
-            val value = uniqueValue ?: padas.getOrNull(index + 1)?.takeIf { it.sup.supports(Vibhakti.DVITIYA) }
+        slots.firstOrNull { pada -> pada.sup.affixCandidates.none { it.vacana == dev.panini.core.Vacana.EKAVACANA } }?.let { pada ->
+            return failure(
+                code = "INVALID_PARAMETER_NUMBER",
+                message = "Parameter slot '${pada.stem()}' is singular; dual or plural slot references are unsupported.",
+                padas = listOf(pada),
+            )
+        }
+        // A value written directly after its slot is the explicit pairing. Nothing in the morphology links a
+        // सप्तमी slot to a द्वितीया value, so a slot without one takes the single value left unpaired, wherever
+        // it stands; with several left over, choosing by distance would be a guess.
+        val adjacent = padas.withIndex().mapNotNull { (index, pada) ->
+            if (slots.none { it === pada }) return@mapNotNull null
+            val next = padas.getOrNull(index + 1)?.takeIf { next -> next.sup.supports(Vibhakti.DVITIYA) && slots.none { it === next } }
+            next?.let { pada to it }
+        }
+        fun adjacentValue(slot: SubantaPada) = adjacent.firstOrNull { it.first === slot }?.second
+        val unpairedValues = positionalPadas.filter { value -> adjacent.none { it.second === value } }
+        val unpairedSlots = slots.filter { adjacentValue(it) == null }
+        if (uniqueValue == null && unpairedSlots.size > 1 && unpairedValues.size > 1) {
+            return failure(
+                code = dev.panini.execution.binding.CaseFormConstruction.AMBIGUOUS_ATTACHMENT,
+                message = "सम्बन्धसन्देहः: ${unpairedSlots.map { it.stem() }} इति मानस्थानानां मूल्यानि " +
+                    "${unpairedValues.map { it.sourceText }} इत्येषु अनिश्चितानि।",
+                padas = unpairedSlots + unpairedValues,
+            )
+        }
+        val pairs = slots.map { pada ->
+            val value = uniqueValue ?: adjacentValue(pada)
+                ?: unpairedValues.singleOrNull()?.takeIf { unpairedSlots.size == 1 }
                 ?: return failure(
                     code = "MISSING_NAMED_ARGUMENT_VALUE",
-                    message = "कारकदोषः: '${pada.stem()}' इति मानस्थानस्य अनन्तरं द्वितीयान्तं मूल्यम् अपेक्षितम्।",
+                    message = "कारकदोषः: '${pada.stem()}' इति मानस्थानस्य द्वितीयान्तं मूल्यम् अपेक्षितम्।",
                     padas = listOf(pada),
                 )
             NamedValue(pada.stem(), value, pada)

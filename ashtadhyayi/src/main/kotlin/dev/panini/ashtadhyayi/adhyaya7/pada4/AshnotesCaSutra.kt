@@ -24,7 +24,7 @@ object AshnotesCaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val abhyasaIndex = context.terms.indexOfFirst { it.id == "abhyasa" }
         val dhatu = context.terms.drop(abhyasaIndex + 1).firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return context.effectiveContext.rupa.lakara == Lakara.LIT &&
+        return context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.any { it.kind == TermKind.PRATYAYA } &&
             abhyasaIndex >= 0 && context.terms[abhyasaIndex].varnas.firstOrNull() == Svara.AA &&
             dhatu.matchesUpadesha("अश्") && context.terms.none { it.id == "nut" }
     }
@@ -33,14 +33,14 @@ object AshnotesCaSutra : Sutra<DerivationState, DerivationChange>(
         val abhyasaIndex = context.terms.indexOfFirst { it.id == "abhyasa" }
         val dhatu = context.terms.drop(abhyasaIndex + 1).first { it.kind == TermKind.DHATU }
         val nut = DerivationTerm(
-            "nut", "नुट्", TermKind.AGAMA,
-            upadesha = "नुट्", createdBySutra = sutra,
+            "nut", "नुँट्", TermKind.AGAMA,
+            upadesha = "नुँट्", createdBySutra = sutra,
             itProcessingPhase = ItProcessingPhase.RAW_UPADESHA,
             augmentTargetId = dhatu.id, mergeIntoAugmentTarget = false,
         )
         return DerivationChange(
             context.copy(terms = context.terms.take(abhyasaIndex + 1) + nut + context.terms.drop(abhyasaIndex + 1)),
-            "7.4.72 introduces raw नुट् after the lengthened abhyāsa, targeted at the beginning of अश्नोति.",
+            "7.4.72 introduces raw नुँट् after the lengthened abhyāsa, targeted at the beginning of अश्नोति.",
         )
     }
 }

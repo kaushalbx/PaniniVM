@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -25,6 +26,10 @@ object ArdhadhatukamSheshahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Samjna, action = SutraAction.SAMJNA, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
 
+    // In āśīrliṅ the lakāra becomes a tiṅ that 3.4.116 names ārdhadhātuka; it is not śeṣa.
+    private fun isAshirLakara(context: DerivationState, term: DerivationTerm) =
+        context.effectiveContext.isAshirling && term.upadesha == "लिङ्"
+
     private fun isTingOrShit(term: DerivationTerm): Boolean =
         term.upadesha in setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "वस्", "मस्", "त", "आताम्", "झ", "थास्", "आथाम्", "ध्वम्", "इट्", "वहि", "महिङ्", "शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना") ||
         term.hasEffectiveMarker(ItMarker.SH)
@@ -32,14 +37,14 @@ object ArdhadhatukamSheshahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { term ->
             term.kind == TermKind.PRATYAYA &&
-            !isTingOrShit(term) &&
+            !isTingOrShit(term) && !isAshirLakara(context, term) &&
             context.samjnas.none { it.targetId == term.id && (it.samjna == Samjna.SARVADHATUKA || it.samjna == Samjna.ARDHADHATUKA) }
         }
 
     override fun apply(context: DerivationState): DerivationChange {
         val newSamjnas = context.terms.filter { term ->
             term.kind == TermKind.PRATYAYA &&
-            !isTingOrShit(term) &&
+            !isTingOrShit(term) && !isAshirLakara(context, term) &&
             context.samjnas.none { it.targetId == term.id && (it.samjna == Samjna.SARVADHATUKA || it.samjna == Samjna.ARDHADHATUKA) }
         }.map { SamjnaAssignment(it.id, Samjna.ARDHADHATUKA) }.toSet()
 

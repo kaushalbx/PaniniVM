@@ -65,6 +65,16 @@ object NamedActionResultReferenceResolver {
     fun resolve(sourcePadas: List<Pada>): List<NamedActionResultReference> {
         val padas = members(sourcePadas)
         val nominals = padas.filterIsInstance<SubantaPada>()
+        val results = nominals.filter { PhalaReference.isReference(it) }
+        val actionGenitives = nominals.filter { HistoryPhrase.isActionGenitive(it) }
+        if (actionGenitives.isNotEmpty()) MemoryOrderQualifierResolver.requireClaimed(results, padas)
+        // Several फल with several action genitives: each फल takes the genitive of its own phrase, never the nearest one.
+        if (results.size > 1 && actionGenitives.size > 1) {
+            val own = results.map { HistoryPhrase.before(it, padas).genitive }
+            if (own.any { it == null } || actionGenitives.any { g -> own.none { it === g } }) HistoryPhrase.ambiguous(
+                "Ambiguous action-result reference: the genitive actions ${actionGenitives.joinToString { it.sourceText }} " +
+                    "do not each stand in the phrase of one फल.", actionGenitives + results)
+        }
         return nominals.withIndex().mapNotNull { (index, result) ->
             if (!PhalaReference.isReference(result)) return@mapNotNull null
             val singleResult = nominals.count { PhalaReference.isReference(it) } == 1
@@ -75,7 +85,8 @@ object NamedActionResultReferenceResolver {
                 "Ambiguous action-result reference: multiple genitive actions modify one फल."
             }
             val modifier = (if (singleResult) actionModifiers.singleOrNull()
-                else null) ?: nominals.take(index).lastOrNull { it.hasVibhakti(Vibhakti.SASTHI) }
+                else null) ?: (if (actionGenitives.size > 1) HistoryPhrase.before(result, padas).genitive
+                else nominals.take(index).lastOrNull { it.hasVibhakti(Vibhakti.SASTHI) })
                 ?: return@mapNotNull null
             val derivation = modifier.pratipadika as? KridantaPratipadika ?: return@mapNotNull null
             val dhatu = derivation.resolveActionHistoryDhatu()

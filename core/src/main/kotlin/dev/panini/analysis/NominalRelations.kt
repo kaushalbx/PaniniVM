@@ -38,14 +38,8 @@ object NominalRelationAnalyzer {
                 if (lexical.nominalUse == NominalUse.ENTITY) return@forEachIndexed
                 padas.forEachIndexed headLoop@{ headIndex, head ->
                     if (headIndex == modifierIndex || head.lexicalEntry?.nominalUse == NominalUse.MODIFIER) return@headLoop
-                    val genders = modifier.linga.intersect(head.linga)
-                    val agreements = buildSet {
-                        modifier.supCandidates.forEach { m -> head.supCandidates.forEach { h ->
-                            if (m.vibhakti == h.vibhakti && m.vacana == h.vacana) {
-                                genders.forEach { add(NominalAgreement(it, m.vacana, m.vibhakti)) }
-                            }
-                        } }
-                    }
+                    val agreements = NominalAgreementRule.agreements(
+                        modifier.supCandidates, modifier.linga, head.supCandidates, head.linga)
                     if (agreements.isEmpty()) return@headLoop
                     add(NominalAttachment(
                         modifierIndex, headIndex, NominalRelationKind.ATTRIBUTIVE, agreements,
@@ -68,4 +62,27 @@ object NominalRelationAnalyzer {
             padas[it].lexicalEntry?.nominalUse == NominalUse.ENTITY_OR_MODIFIER
         })
     }
+}
+
+/**
+ * The one agreement rule for a qualifier and its head (sāmānādhikaraṇya): the same vibhakti and vacana, and a shared
+ * liṅga. Clause analysis and execution-time attachment both call it, so they cannot disagree about what agrees.
+ */
+object NominalAgreementRule {
+    /** The modifier's sup readings whose vibhakti and vacana some head reading shares. */
+    fun sharedSup(modifier: Collection<dev.panini.core.SupAffix>, head: Collection<dev.panini.core.SupAffix>): Set<dev.panini.core.SupAffix> =
+        modifier.filterTo(linkedSetOf()) { m -> head.any { h -> h.vibhakti == m.vibhakti && h.vacana == m.vacana } }
+
+    /** Every attested liṅga-vacana-vibhakti combination the two words share. */
+    fun agreements(
+        modifier: Collection<dev.panini.core.SupAffix>, modifierLinga: Set<Linga>,
+        head: Collection<dev.panini.core.SupAffix>, headLinga: Set<Linga>,
+    ): Set<NominalAgreement> {
+        val genders = modifierLinga intersect headLinga
+        return sharedSup(modifier, head).flatMapTo(linkedSetOf()) { sup -> genders.map { NominalAgreement(it, sup.vacana, sup.vibhakti) } }
+    }
+
+    /** Liṅga evidence that is absent does not contradict; only two known, disjoint sets do. */
+    fun lingaCompatible(modifier: Set<Linga>, head: Set<Linga>): Boolean =
+        modifier.isEmpty() || head.isEmpty() || modifier.any { it in head }
 }

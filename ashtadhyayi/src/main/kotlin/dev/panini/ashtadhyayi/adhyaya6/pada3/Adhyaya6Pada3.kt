@@ -97,5 +97,6 @@ object Adhyaya6Pada3 {
         AnyesamApiDrsyateSutra,
         VopasarjanasyaSutra,
         DhralopePurvasyaDirghonahSutra,
+        SahivahorodavarnasyaSutra,
     )
 }

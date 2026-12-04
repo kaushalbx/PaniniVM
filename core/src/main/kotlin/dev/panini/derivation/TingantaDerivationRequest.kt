@@ -20,6 +20,8 @@ data class TingantaDerivationRequest(
     val pada: PadaType? = null,
     val sanadiPratyayas: List<String> = emptyList(),
     val gana: dev.panini.core.DhatuGana? = null,
+    /** For लिङ्: the benedictive āśīrliṅ (3.3.173) instead of vidhiliṅ (3.3.161). */
+    val ashis: Boolean = false,
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)
@@ -47,6 +49,7 @@ data class TingantaDerivationRequest(
         return DerivationState(
         listOf(stemTerm),
         context = DerivationalContext(
+            requestedMeaning = if (ashis) { require(lakara == Lakara.LING) { "Āśīḥ is a sense of लिङ् only." }; DerivationalMeaning.ASHIS } else null,
             requestedSanadi = affixes.map { requireNotNull(it).upadesha }.toSet(),
             kala = when (lakara) {
                 Lakara.LRT, Lakara.LRNG, Lakara.LUT -> Kala.BHAVISYAT

@@ -17,14 +17,15 @@ class AshnotesCaSutraTest {
             listOf(
                 DerivationTerm("abhyasa", "आ", TermKind.DHATU, upadesha = "अ"),
                 DerivationTerm("dhatu", "अश्", TermKind.DHATU, upadesha = "अश्"),
+                DerivationTerm("lit", "लिट्", TermKind.PRATYAYA, upadesha = "लिट्"),
             ),
             context = DerivationalContext(rupa = Rupa(lakara = Lakara.LIT)),
         )
 
         assertTrue(AshnotesCaSutra.matches(state))
         val result = AshnotesCaSutra.apply(state).state
-        assertEquals(listOf("आ", "नुट्", "अश्"), result.terms.map { it.surface })
-        assertEquals("नुट्", result.terms[1].upadesha)
+        assertEquals(listOf("आ", "नुँट्", "अश्"), result.terms.map { it.surface }.dropLast(1))
+        assertEquals("नुँट्", result.terms[1].upadesha)
         assertEquals("7.4.72", result.terms[1].createdBySutra)
         assertEquals("dhatu", result.terms[1].augmentTargetId)
     }

@@ -130,7 +130,8 @@ internal class SessionRuntime(
         if (phala is Phala.Siddha) {
             val publishedContext = publishBindings(turn.context, activeContext, phala, effectiveScope)
             if (sessionKey != null) recordSuccessfulTurn(sessionKey, publishedContext, persistSession)
-            analyzedBinding.analysis?.let {
+            // A recalled past action is already in memory; recalling it is not a new action.
+            analyzedBinding.analysis?.takeIf { phala.metadata[RECALL_METADATA] == null }?.let {
                 if (sessionKey != null) rememberKriyas(sessionKey, turn.context.turnNumber, it.frames, phala, persistSession)
             }
         }

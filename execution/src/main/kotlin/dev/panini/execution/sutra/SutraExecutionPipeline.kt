@@ -67,7 +67,7 @@ object SutraExecutionPipeline {
                 put(ExecutionMetadata.dhatu("$turnPrefix/${KriyaInvocationId.of(idx + 1)}"), inv.dhatu.upadesha)
             }
         }
-        return phala.copy(metadata = metadata)
+        return phala.copy(metadata = phala.metadata + metadata)
     }
 
     fun execute(
@@ -99,7 +99,7 @@ object SutraExecutionPipeline {
                 polarity = ukti.polarity,
                 lakara = ukti.lakara,
             ),
-            scope,
+            scope.copy(memory = memory),
             ProgramAvastha(environment(conversation, scope, memory)),
             evaluateCondition,
         )

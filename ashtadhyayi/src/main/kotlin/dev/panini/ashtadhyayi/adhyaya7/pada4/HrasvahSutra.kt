@@ -22,6 +22,10 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         // 7.4.94 दीर्घो लघोः is the later, specific lengthening: अचीकरत्.
         if ("7.4.94" in context.appliedSutras) return false
+        // So is 7.4.70 अत आदेः for the initial अ of a लिट् abhyāsa: आस, आनर्छ.
+        if ("7.4.70" in context.appliedSutras) return false
+        // And 7.4.82 गुणो यङ्लुकोः, 7.4.83 दीर्घोऽकितः in यङ्: बोभूयते, पापच्यते.
+        if ("7.4.82" in context.appliedSutras || "7.4.83" in context.appliedSutras) return false
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.any { it in SHORTENABLE_ABHYASA_VOWELS }
@@ -30,12 +34,14 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val abhyasa = context.terms.first { it.id == "abhyasa" }
         val replacements = abhyasa.varnas.indices.filter { abhyasa.varnas[it] in SHORTENABLE_ABHYASA_VOWELS }
-            .associateWith { (abhyasa.varnas[it] as Svara).toHrasva() }
+            // 1.1.48 एच इग्घ्रस्वादेशे: the short substitute of ए, ऐ is इ and of ओ, औ is उ (सिषेवे).
+            .associateWith { when (val vowel = abhyasa.varnas[it] as Svara) {
+                Svara.E, Svara.AI -> Svara.I; Svara.O, Svara.AU -> Svara.U; else -> vowel.toHrasva() } }
         return DerivationChange(
             context.replaceTermVarnaOccurrences(abhyasa.id, replacements, sutra),
             "7.4.59 shortens the vowel of the abhyāsa ${abhyasa.surface}.",
         )
     }
 
-    private val SHORTENABLE_ABHYASA_VOWELS = setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR)
+    private val SHORTENABLE_ABHYASA_VOWELS = setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.E, Svara.AI, Svara.O, Svara.AU)
 }

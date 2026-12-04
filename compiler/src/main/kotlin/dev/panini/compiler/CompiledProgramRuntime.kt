@@ -11,7 +11,8 @@ import java.util.LinkedHashMap
 
 internal val participantGroupOperations = setOf("सङ्ख्यायोजनम्", "सङ्ख्यावियोगः", "सङ्ख्यागुणनम्",
     "सङ्ख्याहरणम्", "सङ्ख्याशेषः", "सङ्ख्यागणनम्", "सूच्याकारः", "सूचीसंयोगः")
-
+/** History key holding every completed action in order: प्रथमं फलम् with no action named. */
+const val ANY_ACTION_RESULT = "@phala"
 /** Mutable execution context shared by all methods in one generated program invocation. */
 class CompiledProgramRuntime private constructor(
     private val maxConditionIterations: Long?,
@@ -352,6 +353,19 @@ class CompiledProgramRuntime private constructor(
         val snapshot = participants.mapValues { (_, members) -> members.map(::historySnapshot) }
         val completed = CompletedAction(historySnapshot(value), snapshot)
         actionResults.getOrPut(dhatuUpadesha, ::mutableListOf).add(completed)
+        actionResults.getOrPut(ANY_ACTION_RESULT, ::mutableListOf).add(completed)
+    }
+
+    /**
+     * A past-tense statement: the latest action under [key] (its exact identity, or its root) whose participants agree
+     * with every stated role. Nothing is recorded; a recall is not a new action.
+     */
+    fun recallActionValues(key: String, roles: Array<Karaka>, participants: Array<SanskritValue>): SanskritValue {
+        require(roles.size == participants.size) { "Participant values and roles must align." }
+        val stated = roles.indices.groupBy { roles[it] }.mapValues { (_, indices) -> indices.map { historySnapshot(participants[it]) } }
+        return actionResults[key]?.lastOrNull { action -> stated.all { (role, values) -> action.participants[role] == values } }?.result
+            ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
+                "No completed action with these participants is remembered; a past-tense statement only recalls (use लोट् to perform it).")
     }
 
     /** JVM entry point for atomically recording ordered typed participants. */

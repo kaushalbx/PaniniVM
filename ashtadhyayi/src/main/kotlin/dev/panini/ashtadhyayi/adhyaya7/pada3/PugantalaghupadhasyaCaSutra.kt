@@ -42,8 +42,9 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("7.4.1" in context.appliedSutras) return false
-        val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
+        if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
+        // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
+        val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         if (context.effectiveContext.rupa.lakara == Lakara.LING &&
             context.terms.none { it.id == "yasut" || it.id == "siyut" }) return false
         val hasNic = context.terms.any { it.matchesAffix(SanadiAffix.NIC) }
@@ -57,6 +58,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         val beforeArdhadhatuka = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) &&
             context.terms.dropWhile { it.id != dhatu.id }.drop(1).any {
                 it.kind == TermKind.PRATYAYA &&
+                    // The लिट् itself waits for its tiṅ substitute, whose kit-ness 1.2.5 decides.
+                    it.id != "lit" && "1.2.5" !in it.establishedBySutras &&
                     // 1.1.5 क्ङिति च: no guṇa before a kit or ṅit affix.
                     !it.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && !it.hasEffectiveMarker(dev.panini.core.ItMarker.NGIT) &&
                     !dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(it) &&
@@ -73,7 +76,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val dhatu = context.terms.first { it.kind == TermKind.DHATU }
+        val dhatu = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val index = requireNotNull(lightUpadhaIndex(dhatu.varnas))
         val source = dhatu.varnas[index] as Svara
         val replacement = requireNotNull(Varnamala.getGuna(source))

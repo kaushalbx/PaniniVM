@@ -524,6 +524,53 @@ class StructuredBytecodeCompilerTest {
     }
 
     @Test
+    fun `ambiguous upapada attachment is rejected identically`() {
+        // Two instrumentals and one सह: grammar does not say which one सह governs.
+        val source = "राम + टा दण्ड + टा सह एक + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val interpreted = PaniniVM().evalScript(source).last() as ExecutionResult.Failure
+        assertEquals("AMBIGUOUS_ATTACHMENT", assertNotNull(interpreted.diagnostic).code)
+        val compiled = assertFailsWith<CompilerUnsupportedException> {
+            BytecodeCompiler.compile(source, "RejectedAmbiguousAttachment")
+        }
+        assertEquals("AMBIGUOUS_ATTACHMENT", assertNotNull(compiled.diagnostic).code)
+    }
+
+    @Test
+    fun `a named slot without an adjacent value takes the one value left, and two leftovers are ambiguous`() {
+        val definition = "भेदन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "वाम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "दक्षिण + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "वाम + अम् दक्षिण + अम् च युज् + णिच् + लोट् + सिप् ॥\n"
+        // वाम + ङि has its value beside it; दक्षिण + ङि takes the single unpaired त्रि + शस्.
+        val paired = definition + "त्रि + शस् वाम + ङि द्वि + औट् दक्षिण + ङि भेदन + टा कृ + लोट् + सिप् ।"
+        val results = PaniniVM().evalScript(paired)
+        assertTrue(results.none { it is ExecutionResult.Failure }, results.toString())
+        assertEquals(5L, ((results.last() as ExecutionResult.Success).typedValue as SanskritValue.Sankhya).value)
+        assertEquals(5L, (compileAndInspect(paired, "CompiledLeftoverNamedValue")
+            .values.getValue("LastResult") as SanskritValue.Sankhya).value)
+        // Neither slot has a value beside it and two values are left: distance would be a guess.
+        val ambiguous = definition + "द्वि + औट् त्रि + शस् वाम + ङि दक्षिण + ङि भेदन + टा कृ + लोट् + सिप् ।"
+        val failure = PaniniVM().evalScript(ambiguous).last() as ExecutionResult.Failure
+        assertTrue(failure.message.contains("सम्बन्धसन्देहः"), failure.message)
+        assertFailsWith<Exception> { BytecodeCompiler.compile(ambiguous, "RejectedAmbiguousNamedValues") }
+    }
+
+    @Test
+    fun `two unassigned genitives are an ambiguous procedure domain in both backends`() {
+        val source = "गणित + सुँ इति अधिकार + सुँ असँ + लट् + तिप् ।\n" +
+            "परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥\n" +
+            "गणित + ङस् भाषा + ङस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।"
+        val interpreted = PaniniVM().evalScript(source).last() as ExecutionResult.Failure
+        assertEquals("AMBIGUOUS_ATTACHMENT", assertNotNull(interpreted.diagnostic, interpreted.message).code)
+        val compiled = assertFailsWith<CompilerUnsupportedException> {
+            BytecodeCompiler.compile(source, "RejectedAmbiguousDomain")
+        }
+        assertEquals("AMBIGUOUS_ATTACHMENT", assertNotNull(compiled.diagnostic, compiled.message).code)
+    }
+
+    @Test
     fun `unsupported prohibition is rejected rather than silently ignored`() {
         val source = "वाचन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
             "शून्य + अम् राम + अम् शून्य + अम् न भू + लिङ् + तिप् ।\n" +
@@ -1263,6 +1310,72 @@ class StructuredBytecodeCompilerTest {
         assertEquals("एक द्वि द्वि त्रि", (PaniniVM().evalScript(source).last() as ExecutionResult.Success).value)
         assertEquals("एक द्वि द्वि त्रि", compileAndInspect(source, "CompiledOrderedKarakaDisplay")
             .values.getValue("LastResult").toDisplayText())
+    }
+    @Test
+    fun `each ordering word qualifies the head of its own phrase in both backends`() {
+        val history = "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।\n" +
+            "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n"
+        val source = history + "युज् + ल्युट् + ङस् द्वि + तीय + अम् कर्मन् + अम् " +
+            "युज् + ल्युट् + ङस् प्रथम + अम् कर्मन् + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("द्वि त्रि एक द्वि", (PaniniVM().evalScript(source).last() as ExecutionResult.Success).value)
+        assertEquals("द्वि त्रि एक द्वि", compileAndInspect(source, "CompiledPhraseOrdinals")
+            .values.getValue("LastResult").toDisplayText())
+        val stray = history + "युज् + ल्युट् + ङस् कर्मन् + अम् प्रथम + अम् " +
+            "युज् + ल्युट् + ङस् कर्मन् + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val interpreted = PaniniVM().evalScript(stray).last() as ExecutionResult.Failure
+        assertEquals("AMBIGUOUS_ATTACHMENT", assertNotNull(interpreted.diagnostic, interpreted.message).code)
+        val compiled = assertFailsWith<CompilerUnsupportedException> { BytecodeCompiler.compile(stray, "RejectedStrayOrdinal") }
+        assertEquals("AMBIGUOUS_ATTACHMENT", assertNotNull(compiled.diagnostic, compiled.message).code)
+    }
+    @Test
+    fun `an ordering word before a plain phala selects among all earlier results in both backends`() {
+        val history = "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।\n" +
+            "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n"
+        for ((ordinal, expected) in listOf("प्रथम + अम्" to "त्रीणि", "द्वि + तीय + अम्" to "पञ्च")) {
+            val source = history + "$ordinal फल + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+            val name = "CompiledPlainPhalaOrdinal" + ordinal.length
+            assertEquals(expected, (PaniniVM().evalScript(source).last() as ExecutionResult.Success).value, source)
+            assertEquals(expected, compileAndInspect(source, name).values.getValue("LastResult").toDisplayText(), source)
+        }
+        val beyond = history + "त्रि + तीय + अम् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals(dev.panini.execution.ExecutionError.INVALID_VALUE, (PaniniVM().evalScript(beyond).last() as ExecutionResult.Failure).error)
+        val failure = assertFailsWith<InvocationTargetException> { compileAndInspect(beyond, "CompiledPlainPhalaBeyond") }
+        assertEquals(dev.panini.execution.ExecutionError.INVALID_VALUE, (failure.cause as CompiledPaniniExecutionException).error)
+    }
+    @Test
+    fun `a past-tense statement recalls the matching earlier action in both backends`() {
+        val history = "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n" +
+            "चतुर् + शस् पञ्चन् + शस् च युज् + णिच् + लोट् + सिप् ।\n"
+        // लिट्, लङ्, लुङ्: the earlier 2 + 3, not the latest action, and nothing is computed again.
+        for (lakara in listOf("लिट्", "लङ्", "लुङ्")) {
+            val source = history + "द्वि + औट् त्रि + शस् च युज् + णिच् + $lakara + तिप् ।"
+            assertEquals("पञ्च", (PaniniVM().evalScript(source).last() as ExecutionResult.Success).value, source)
+            assertEquals("पञ्च", compileAndInspect(source, "CompiledPastRecall" + lakara.length + lakara.last().code)
+                .values.getValue("LastResult").toDisplayText(), source)
+        }
+        // A recall is not a new action: the second result is still 4 + 5.
+        val after = history + "द्वि + औट् त्रि + शस् च युज् + णिच् + लिट् + तिप् ।\n" +
+            "द्वि + तीय + अम् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("नव", (PaniniVM().evalScript(after).last() as ExecutionResult.Success).value)
+        assertEquals("नव", compileAndInspect(after, "CompiledPastRecallNotRemembered").values.getValue("LastResult").toDisplayText())
+        // Never done with these operands (or at all): the statement is not true, in both backends.
+        for ((index, source) in listOf(history + "द्वि + औट् सप्तन् + शस् च युज् + णिच् + लिट् + तिप् ।",
+                "द्वि + औट् त्रि + शस् च युज् + णिच् + लिट् + तिप् ।").withIndex()) {
+            assertEquals(dev.panini.execution.ExecutionError.INVALID_VALUE,
+                (PaniniVM().evalScript(source).last() as ExecutionResult.Failure).error, source)
+            val failure = assertFailsWith<InvocationTargetException>(source) { compileAndInspect(source, "CompiledPastRecallMissing$index") }
+            assertEquals(dev.panini.execution.ExecutionError.INVALID_VALUE, (failure.cause as CompiledPaniniExecutionException).error)
+        }
+    }
+    @Test
+    fun `two ordering words in one phala phrase are rejected in both backends`() {
+        val source = "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।\n" +
+            "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n" +
+            "प्रथम + अम् द्वि + तीय + अम् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val interpreted = PaniniVM().evalScript(source).last() as ExecutionResult.Failure
+        assertEquals("INVALID_CONSTRUCTION", assertNotNull(interpreted.diagnostic, interpreted.message).code)
+        val compiled = assertFailsWith<CompilerUnsupportedException> { BytecodeCompiler.compile(source, "RejectedTwoPhalaOrdinals") }
+        assertEquals("INVALID_CONSTRUCTION", assertNotNull(compiled.diagnostic, compiled.message).code)
     }
     @Test
     fun `karaka history display compiles with participant semantics`() {

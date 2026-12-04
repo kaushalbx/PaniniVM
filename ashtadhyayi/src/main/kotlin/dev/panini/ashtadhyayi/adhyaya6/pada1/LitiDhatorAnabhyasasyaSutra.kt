@@ -23,7 +23,13 @@ object LitiDhatorAnabhyasasyaSutra : Sutra<DerivationState, DerivationChange>(
         context.effectiveContext.rupa.lakara == Lakara.LIT &&
             context.terms.any { it.kind == TermKind.DHATU } &&
             context.terms.none { it.id == "abhyasa" } &&
-            "6.4.120" !in context.appliedSutras
+            "6.4.120" !in context.appliedSutras &&
+            // 3.1.35 gives a sanādi-ending root आम् instead, and 2.4.81 deletes the लिट्: योजयाञ्चकार.
+            context.effectiveContext.requestedSanadi.isEmpty() &&
+            // 3.1.36 आम् stands between such a root and लिट्, and 2.4.81 deletes the लिट्: nothing reduplicates (एधाञ्चक्रे).
+            context.terms.none { it.kind == TermKind.DHATU && (dev.panini.ashtadhyayi.adhyaya3.pada1.takesIjadiAm(it) ||
+                // 3.1.35 कासप्रत्ययादाममन्त्रे लिटि: कास् too (कासाञ्चक्रे).
+                it.upadesha == "कास्" || it.surface == "कास्") }
 
     override fun apply(context: DerivationState): DerivationChange {
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU }

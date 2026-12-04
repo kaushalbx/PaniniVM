@@ -40,6 +40,7 @@ internal class CompilerIrJvmEmitter(
                     emitStore(instruction.dhatuUpadesha, "recordActionResult")
                     emitActionIdentityIndex(instruction.dhatuUpadesha, instruction.actionIdentity)
                 }
+                is CompilerInstruction.RecallAction -> emitRecallAction(instruction)
                 is CompilerInstruction.RecordActionFrame -> {
                     emitRecordActionFrame(instruction)
                     emitActionIdentityIndex(instruction.dhatuUpadesha, instruction.actionIdentity)
@@ -638,6 +639,31 @@ internal class CompilerIrJvmEmitter(
         mv.visitLdcInsn(identity.compiledHistoryKey())
         mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "indexActionIdentity",
             "(Ljava/lang/String;Ljava/lang/String;)V", false)
+    }
+
+    private fun emitRecallAction(instruction: CompilerInstruction.RecallAction) {
+        val values = List(instruction.participantRoles.size) { allocateLocal(1) }
+        values.asReversed().forEach { mv.visitVarInsn(ASTORE, it) }
+        mv.visitVarInsn(ALOAD, 0)
+        mv.visitLdcInsn(instruction.actionIdentity?.compiledHistoryKey() ?: instruction.dhatuUpadesha)
+        mv.visitLdcInsn(values.size)
+        mv.visitTypeInsn(ANEWARRAY, "dev/panini/core/Karaka")
+        instruction.participantRoles.forEachIndexed { index, role ->
+            mv.visitInsn(DUP)
+            mv.visitLdcInsn(index)
+            mv.visitFieldInsn(GETSTATIC, "dev/panini/core/Karaka", role.name, "Ldev/panini/core/Karaka;")
+            mv.visitInsn(AASTORE)
+        }
+        mv.visitLdcInsn(values.size)
+        mv.visitTypeInsn(ANEWARRAY, "dev/panini/execution/SanskritValue")
+        values.forEachIndexed { index, local ->
+            mv.visitInsn(DUP)
+            mv.visitLdcInsn(index)
+            mv.visitVarInsn(ALOAD, local)
+            mv.visitInsn(AASTORE)
+        }
+        mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "recallActionValues",
+            "(Ljava/lang/String;[Ldev/panini/core/Karaka;[Ldev/panini/execution/SanskritValue;)Ldev/panini/execution/SanskritValue;", false)
     }
 
     private fun emitRecordActionFrame(instruction: CompilerInstruction.RecordActionFrame) {

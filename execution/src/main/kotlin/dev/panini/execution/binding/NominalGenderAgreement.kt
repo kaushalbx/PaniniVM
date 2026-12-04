@@ -43,9 +43,6 @@ internal object NominalGenderAgreement {
     }
 
     fun compatible(modifier: Pada?, head: Pada): Boolean {
-        val modifierGenders = genders(modifier)
-        val headGenders = genders(head)
-        return modifierGenders.isEmpty() || headGenders.isEmpty() ||
-            modifierGenders.any { it in headGenders }
+        return dev.panini.analysis.NominalAgreementRule.lingaCompatible(genders(modifier), genders(head))
     }
 }

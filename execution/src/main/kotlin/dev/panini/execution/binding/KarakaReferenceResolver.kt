@@ -41,14 +41,30 @@ object KarakaReferenceResolver {
         val actionModifiers = subantas.filter {
             it.hasVibhakti(Vibhakti.SASTHI) && it.pratipadika is KridantaPratipadika
         }
-        require(referentCount != 1 || actionModifiers.size <= 1) {
-            "Ambiguous participant-history reference: multiple genitive actions modify one kāraka."
+        // योजनस्य कर्म: the genitive is a kṛdanta action and the head a kāraka noun. With several of each, a head takes
+        // the genitive of its own phrase: written before it with only words agreeing with the head in between
+        // (युज् + ल्युट् + ङस् प्रथम + अम् कर्मन् + अम्). A head outside any such phrase has no evidence for either.
+        fun phraseGenitive(referent: SubantaPada): SubantaPada? = HistoryPhrase.before(referent, padas).genitive
+        val heads = subantas.filter { Karaka.fromPratipadika(it.pratipadika.baseText()) != null }
+        if (actionModifiers.isNotEmpty()) MemoryOrderQualifierResolver.requireClaimed(heads, padas)
+        val phrased = if (actionModifiers.size > 1) subantas.filter { Karaka.fromPratipadika(it.pratipadika.baseText()) != null }
+            .map { it to phraseGenitive(it) } else emptyList()
+        if (referentCount >= 1 && actionModifiers.size > 1 &&
+            (phrased.any { it.second == null } || actionModifiers.any { m -> phrased.none { it.second === m } })) {
+            val spans = actionModifiers.mapNotNull { (it as? dev.panini.vyakaranam.ast.SourceLocatedNode)?.sourceSpan }
+            throw dev.panini.execution.PvmSemanticException(dev.panini.execution.ExecutionDiagnostic(
+                code = CaseFormConstruction.AMBIGUOUS_ATTACHMENT,
+                message = "Ambiguous participant-history reference: ${actionModifiers.size} genitive actions " +
+                    "(${actionModifiers.joinToString { it.sourceText }}) could each modify the kāraka; write one per sentence.",
+                span = spans.takeIf { it.isNotEmpty() }?.let {
+                    dev.panini.vyakaranam.ast.DocumentSourceSpan(it.minOf { s -> s.start }, it.maxOf { s -> s.endExclusive })
+                },
+                offendingText = actionModifiers.joinToString(" ") { it.sourceText },
+            ))
         }
-        return subantas.mapIndexedNotNull { index, referent ->
-            val karaka = Karaka.fromPratipadika(referent.pratipadika.baseText()) ?: return@mapIndexedNotNull null
-            val genitive = actionModifiers.singleOrNull() ?: subantas.take(index).lastOrNull {
-                it.hasVibhakti(Vibhakti.SASTHI) && it.pratipadika is KridantaPratipadika
-            } ?: return@mapIndexedNotNull null
+        return subantas.mapNotNull { referent ->
+            val karaka = Karaka.fromPratipadika(referent.pratipadika.baseText()) ?: return@mapNotNull null
+            val genitive = actionModifiers.singleOrNull() ?: phrased.firstOrNull { it.first === referent }?.second ?: return@mapNotNull null
             val derivation = genitive.pratipadika as KridantaPratipadika
             val actionDhatu = derivation.resolveActionHistoryDhatu()
             val order = MemoryOrderQualifierResolver.forHead(referent, genitive, padas, referentCount == 1)

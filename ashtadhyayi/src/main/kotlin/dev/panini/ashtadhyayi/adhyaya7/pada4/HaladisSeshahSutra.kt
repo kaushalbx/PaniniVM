@@ -21,6 +21,12 @@ object HaladisSeshahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
+        // The इय्/उव् of 6.4.78 is a later substitute in the abhyāsa, not a consonant of the copied root: इयेष.
+        if ("6.4.78" in context.appliedSutras) return false
+        // 6.1.17 and its 6.1.108 read the whole abhyāsa first: सुष्वाप, not सस्वाप.
+        if (SharpurvahKhayahSutra.matches(context)) return false
+        if (dev.panini.ashtadhyayi.adhyaya6.pada1.LityabhyasasyobhayesamSutra.matches(context) ||
+            dev.panini.ashtadhyayi.adhyaya6.pada1.SamprasaranacCaSutra.matches(context)) return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             shortenedAbhyasa(abhyasa.varnas) != abhyasa.varnas
     }

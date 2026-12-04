@@ -6,7 +6,7 @@ object Adhyaya7Pada2 {
     val sutras: List<Sutra<*, *>> = listOf(
         TaddhitesvAcamAdehSutra, KitiCaSutra,
         LingasSalopoAnantyasyaSutra, KrsrbhrvrstudrusrusruvoLitiSutra, AtoYeyahSutra,
-        AtoNgitahSutra, AcoNnitiSutra, ArdhadhatukasyedValadehSutra, GrahoLitiDirghahSutra, LingsicorAtmanepadesuSutra,
+        AtoNgitahSutra, AcoNnitiSutra, ArdhadhatukasyedValadehSutra, IdattyartivyayatinamSutra, RtoBharadvajasyaSutra, VasatiKsudhorItSutra, GrahoLitiDirghahSutra, LingsicorAtmanepadesuSutra,
         GamerItParasmaipadesuSutra, SiciVrddhihParasmaipadesuSutra, AtoLrantasyaSutra, VadavrajaHalantasyacahSutra, AtoHaladerLaghohSutra, YamaramanamatamSakCaSutra, VrtoVaSutra, AtaUpadhayahSutra,
         TyadadinamAhSutra, KimahKahSutra, KuTihohSutra, TadohSahSauAnantyayohSutra, IdoAyamSutra, TisrCatasruSutra, AciRaRtahSutra,
         AstanAaVibhaktuSutra, AaneMukSutra,

@@ -78,6 +78,21 @@ class ActionHistoryNominalTest {
         assertTrue(error.message.orEmpty().contains("Ambiguous participant-history"))
     }
 
+    @Test fun `each head takes the action genitive of its own phrase`() {
+        val padas = PaniniParser().parse("युज् + ल्युट् + ङस् कर्मन् + अम् भज् + ल्युट् + ङस् करण + अम् मुद्र् + णिच् + लोट् + सिप् ।")
+            .grammaticalVakyas().single().padas
+        assertEquals(listOf("युजिँर्", "भजँ"), KarakaReferenceResolver.references(padas).map { it.dhatuUpadesha })
+    }
+
+    @Test fun `a head outside any genitive phrase is ambiguous, not given the nearest genitive`() {
+        for (phrase in listOf("कर्मन् + अम् युज् + ल्युट् + ङस् करण + अम् भज् + ल्युट् + ङस्")) {
+            val padas = PaniniParser().parse("$phrase मुद्र् + णिच् + लोट् + सिप् ।").grammaticalVakyas().single().padas
+            val error = assertFailsWith<PvmSemanticException>(phrase) { KarakaReferenceResolver.references(padas) }
+            assertEquals("AMBIGUOUS_ATTACHMENT", error.diagnostic.code)
+            assertNotNull(error.diagnostic.span)
+        }
+    }
+
     @Test fun `recognized krt affix is not sufficient to denote a completed action`() {
         for (affix in listOf("क्त", "क्तवतुँ", "तृच्", "ण्वुल्", "तव्यत्")) {
             for (referent in listOf("फल", "कर्मन्")) {
@@ -108,5 +123,19 @@ class ActionHistoryNominalTest {
             "युज् + ल्युट् + मतुप् + ङस् कर्मन् + अम् मुद्र् + णिच् + लोट् + सिप् ।")
             .grammaticalVakyas().single().padas
         assertFailsWith<IllegalArgumentException> { KarakaReferenceResolver.references(padas) }
+    }
+
+    @Test fun `an ordering word belongs to the head whose phrase it agrees in`() {
+        val padas = PaniniParser().parse("युज् + ल्युट् + ङस् कर्मन् + अम् भज् + ल्युट् + ङस् द्वि + तीय + अम् करण + अम् मुद्र् + णिच् + लोट् + सिप् ।")
+            .grammaticalVakyas().single().padas
+        assertEquals(listOf(null, 2L), KarakaReferenceResolver.references(padas).map { it.ordinalFromOldest })
+    }
+
+    @Test fun `an ordering word outside every head phrase is ambiguous`() {
+        val padas = PaniniParser().parse("युज् + ल्युट् + ङस् कर्मन् + अम् प्रथम + अम् भज् + ल्युट् + ङस् करण + अम् मुद्र् + णिच् + लोट् + सिप् ।")
+            .grammaticalVakyas().single().padas
+        val error = assertFailsWith<PvmSemanticException> { KarakaReferenceResolver.references(padas) }
+        assertEquals("AMBIGUOUS_ATTACHMENT", error.diagnostic.code)
+        assertNotNull(error.diagnostic.span)
     }
 }

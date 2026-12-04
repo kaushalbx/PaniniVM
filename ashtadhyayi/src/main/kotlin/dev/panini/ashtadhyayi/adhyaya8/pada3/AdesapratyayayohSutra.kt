@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada3
 
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -63,7 +64,7 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
         val isFutureSya = context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG) &&
             context.allEffectiveTerms.any { it.upadesha == "स्य" }
         if (context.stage != DerivationStage.PADA_FORMED && context.stage != DerivationStage.FINAL &&
-            !isSipLet && !isLungSic && !isLabhPerfect && !isFutureSya
+            !isSipLet && !isLungSic && !isLabhPerfect && !isFutureSya && !context.effectiveContext.isAshirling
         ) return null
         if (isSipLet) {
             val sipIndex = context.terms.indexOfFirst { it.id == "sip-aorist" && Vyanjana.SA in it.varnas }
@@ -77,6 +78,16 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
                 return RetroflexTarget(context.terms[sicIndex], context.terms[sicIndex].varnas.indexOf(Vyanjana.SA))
             }
         }
+        // Āśīrliṅ: the स् of सीयुट् and of सुट् are pratyaya sounds (āgamas of the ending): एधिषीष्ट, कृषीष्ट.
+        if (context.effectiveContext.isAshirling) {
+            for (i in context.terms.indices) {
+                val term = context.terms[i]
+                if (term.id !in setOf("siyut", "lin-sut") || term.itProcessingPending || term.varnas.firstOrNull() != Vyanjana.SA) continue
+                if (context.terms.drop(i + 1).all { it.varnas.isEmpty() } && term.varnas.size == 1) continue
+                val preceding = context.terms.subList(0, i).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull() ?: continue
+                if (Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.IN, preceding) || preceding in ku) return RetroflexTarget(term, 0)
+            }
+        }
         if (isLabhPerfect) {
             val endingIndex = context.terms.indexOfFirst { it.upadesha == "थास्" && Vyanjana.SA in it.varnas }
             if (endingIndex > 0 && context.terms[endingIndex - 1].varnas.lastOrNull() == Svara.I) {
@@ -85,6 +96,16 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
         }
 
         val engine = Ashtadhyayi.pratyaharaEngine
+        // 6.1.64 धात्वादेः षः सः: the initial स of a ṣopadeśa root is an ādeśa, so after a reduplicating abhyāsa ending
+        // in iṇ it is ṣ again: सु + स्वाप → सुष्वाप, सि + सेव → सिषेव.
+        for (i in 1 until context.terms.size) {
+            val root = context.terms[i]
+            val abhyasa = context.terms[i - 1]
+            if (root.kind != TermKind.DHATU || root.id == "abhyasa" || abhyasa.id != "abhyasa") continue
+            if (root.varnas.firstOrNull() != Vyanjana.SA || !isShopadesha(root)) continue
+            val preceding = abhyasa.varnas.lastOrNull() ?: continue
+            if (engine.contains(Pratyahara.IN, preceding) || preceding in ku) return RetroflexTarget(root, 0)
+        }
         // An ādeśa s can be inside the stem, not only inside a pratyaya.
         // Require an exact recorded s-substitution at this current occurrence.
         for (term in context.terms.filter { it.kind != TermKind.PRATYAYA &&
@@ -127,6 +148,12 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
             if (isInIn || isInKu) return RetroflexTarget(term, sIndex)
         }
         return null
+    }
+
+    /** The Dhātupāṭha upadeśa begins with ष once its initial it-syllable (ञि, टु, डु) is set aside. */
+    private fun isShopadesha(root: DerivationTerm): Boolean {
+        val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
+        return listOf("ञि", "टु", "डु").fold(upadesha) { text, prefix -> text.removePrefix(prefix) }.startsWith("ष")
     }
 
     private data class RetroflexTarget(val term: DerivationTerm, val varnaIndex: Int)

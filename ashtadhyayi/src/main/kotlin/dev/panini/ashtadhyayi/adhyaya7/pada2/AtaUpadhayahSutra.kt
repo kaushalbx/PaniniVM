@@ -44,7 +44,7 @@ object AtaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.matchesAffix(SanadiAffix.NIC) } && MitDhatus.isMit(stem.surface)) return false
         // 1.1.57: an अ deleted by 6.4.48 stands in its place for this rule on the preceding vowel (कथयति, not काथयति).
         // 7.4.1 shortens what this rule lengthened; it does not lengthen it again.
-        if ("7.4.1" in context.appliedSutras) return false
+        if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if ("6.4.48" in context.appliedSutras) return false
         val isUpadhaA = penultimateAIndex(stem.varnas) != null
         val isNniti = affix.hasEffectiveMarker(ItMarker.NYIT) ||

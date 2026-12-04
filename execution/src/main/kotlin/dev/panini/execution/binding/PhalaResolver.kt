@@ -57,14 +57,24 @@ internal object PhalaResolver {
             )
             val explicitOrder = if (namedReference != null)
                 MemoryOrderQualifierResolver.from(namedReference.orderingQualifier)
-                else MemoryOrderQualifierResolver.before(phalaPada, padas)
+                else MemoryOrderQualifierResolver.inPhrase(phalaPada, padas)
             if (!explicitOrder.agreesWith(phalaPada)) throw MissingActionResultException(
                 "The ordering qualifier and फल must agree in case and number.",
             )
             val idx = subantas.indexOfFirst { it === phalaPada }
             val genitiveModifier = namedReference?.modifier ?: subantas.take(idx)
                 .lastOrNull { it.hasVibhakti(Vibhakti.SASTHI) && it !in resolvedGenitives }
-                ?: return@forEach
+                ?: run {
+                    // प्रथमं फलम्: with no action named, the ordering word counts over every earlier result.
+                    if (!explicitOrder.isExplicit) return@forEach
+                    val remembered = ctx.memory.entries.filter { it.phala != null }.map { it.frame.id.value }
+                    val earlier = remembered.ifEmpty { ctx.conversation?.resultHistory?.map { it.id }.orEmpty() }
+                    val selected = explicitOrder.select(earlier + (0 until ctx.clauseIndex).map { KriyaInvocationId.of(it + 1) })
+                        ?: throw MissingActionResultException("No completed result matches the ordering qualifier of '${phalaPada.sourceText}'.")
+                    phalaMap[phalaPada] = selected
+                    explicitOrder.pada?.let(resolvedQualifiers::add)
+                    return@forEach
+                }
 
             val base = genitiveModifier.pratipadika.baseText()
             val order = explicitOrder
@@ -126,5 +136,25 @@ internal object PhalaResolver {
         }
 
         return PhalaResolution(phalaMap, resolvedGenitives, resolvedQualifiers)
+    }
+}
+
+/**
+ * प्रथमं फलम्, पूर्वं फलम्: a फल with an ordering word and no genitive naming its action counts over every earlier
+ * result. The compiler loads these at run time, since history exists only then.
+ */
+object PlainPhalaOrder {
+    data class Reference(val result: SubantaPada, val qualifier: Pada?, val ordinalFromOldest: Long?, val previous: Boolean)
+
+    fun resolve(padas: List<Pada>): List<Reference> {
+        val named = NamedActionResultReferenceResolver.resolve(padas).map { it.result }
+        val subantas = padas.filterIsInstance<SubantaPada>()
+        return subantas.withIndex().mapNotNull { (index, pada) ->
+            if (!PhalaReference.isReference(pada) || named.any { it === pada }) return@mapNotNull null
+            if (subantas.take(index).any { it.hasVibhakti(Vibhakti.SASTHI) }) return@mapNotNull null
+            val order = MemoryOrderQualifierResolver.inPhrase(pada, padas)
+            if (!order.isExplicit || order.unresolvedOrdinal) return@mapNotNull null
+            Reference(pada, order.pada, order.ordinalNumber, order.previous)
+        }
     }
 }

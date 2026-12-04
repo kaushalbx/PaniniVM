@@ -23,7 +23,8 @@ object BhavaterAhSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         val bhu = context.terms.any { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.matchesUpadesha("भू") }
-        return context.effectiveContext.rupa.lakara == Lakara.LIT && bhu &&
+        // Only the लिट् abhyāsa of 6.1.8: the सन् abhyāsa of 6.1.9 stays बु (बुभूषाञ्चकार).
+        return context.effectiveContext.rupa.lakara == Lakara.LIT && bhu && "6.1.9" !in context.appliedSutras &&
             context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.lastOrNull() == Svara.U
     }

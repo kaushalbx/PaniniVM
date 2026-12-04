@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -29,17 +30,22 @@ object TinsitSarvadhatukamSutra : Sutra<DerivationState, DerivationChange>(
         "शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना"
     )
 
+    // 3.4.116 लिङाशिषि: an āśīrliṅ tiṅ is ārdhadhātuka instead.
+    private fun eligible(context: DerivationState, term: dev.panini.derivation.DerivationTerm): Boolean =
+        term.hasEffectiveMarker(ItMarker.SH) ||
+            (term.upadesha in tingAndShitAffixes && !(context.effectiveContext.isAshirling && term.upadesha !in setOf("शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना")))
+
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { term ->
             term.kind == TermKind.PRATYAYA &&
             context.samjnas.none { it.targetId == term.id && it.samjna == Samjna.SARVADHATUKA } &&
-            (term.upadesha in tingAndShitAffixes || term.hasEffectiveMarker(ItMarker.SH))
+            eligible(context, term)
         }
 
     override fun apply(context: DerivationState): DerivationChange {
         val newSamjnas = context.terms.filter { term ->
             term.kind == TermKind.PRATYAYA &&
-            (term.upadesha in tingAndShitAffixes || term.hasEffectiveMarker(ItMarker.SH))
+            eligible(context, term)
         }.map { SamjnaAssignment(it.id, Samjna.SARVADHATUKA) }.toSet()
 
         return DerivationChange(

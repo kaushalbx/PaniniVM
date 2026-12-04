@@ -35,6 +35,8 @@ object Adhyaya3Pada4 {
         TasasthamipamTantantamahSutra,
         LingasSiyutSutra,
         YasutParasmaipadesudattoNgicCaSutra,
+        KidAshishiSutra,
+        SutTithohSutra,
         JhasyaRanSutra,
         ItoAtSutra,
         JherJusSutra,

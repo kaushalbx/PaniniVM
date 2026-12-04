@@ -19,6 +19,9 @@ object ExecutionRuntime {
                 it.requiredEffects == setOf(ExecutionEffect.PURE) &&
                 Samjna.SATYA in it.resolved.operation.resultSamjnas
         }
+        if (semanticProgram.plans.isNotEmpty() && semanticProgram.plans.all { it.disposition == ExecutionDisposition.RECALL }) {
+            return recall(semanticProgram.plans, scope, environment)
+        }
         if (!executableDisposition && !grammaticalCondition) {
             val disposition = requireNotNull(semanticProgram.plans.firstOrNull()?.disposition)
             return Phala.Avagata(
@@ -153,3 +156,46 @@ object ExecutionRuntime {
         )
     }
 }
+
+/**
+ * A past-tense statement (लिट्, लङ्, लुङ्) asserts that an action was done. Nothing is computed: each clause finds the
+ * latest remembered action with the same identity (dhātu, upasargas, sanādi) whose participants agree with every role the
+ * statement names, and its
+ * remembered phala is the result. A clause with no such action fails: the statement is not true of this session.
+ */
+private fun recall(plans: List<ExecutionPlan>, scope: ExecutionScope, environment: ValueEnvironment): Phala {
+    val values = linkedMapOf<String, String>()
+    val typed = linkedMapOf<String, SanskritValue>()
+    val samjnas = linkedMapOf<String, Set<Samjna>>()
+    val trace = mutableListOf<String>()
+    for (plan in plans) {
+        val context = plan.resolved.context.copy(variables = scope.environment.mergedWith(environment).values + typed)
+        val participants = try {
+            context.historyParticipantValues().mapValues { (_, list) -> list.map { it.historySnapshot() } }
+        } catch (failure: IllegalArgumentException) {
+            return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
+                failure.message ?: "Invalid participant of a recalled action."), trace)
+        }
+        val invocation = plan.resolved.invocation
+        val match = scope.memory.entries.lastOrNull { entry ->
+            val identity = entry.frame.kriya?.actionIdentity
+            entry.phala != null && identity != null && identity.dhatupathaId == invocation.dhatu.id &&
+                identity.upasargas.toSet() == invocation.grammaticalFeatures.upasargaIdentities &&
+                identity.sanadi.toSet() == invocation.grammaticalFeatures.sanadiIdentities &&
+                // Every role the statement names must match; a role it leaves unsaid (the listener as agent of a
+                // लोट् command) is not contradicted.
+                participants.all { (role, stated) -> entry.participants[role] == stated }
+        } ?: return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
+            "No completed '${invocation.dhatu.upadesha}' action with these participants is remembered; " +
+                "a past-tense statement only recalls (use लोट् to perform it)."), trace)
+        val phala = requireNotNull(match.phala)
+        typed[plan.invocationId] = phala
+        values[plan.invocationId] = phala.toDisplayText()
+        samjnas[plan.invocationId] = phala.samjnas
+        trace += "Recalled ${match.frame.id.value} (turn ${match.turn}) for ${plan.invocationId}."
+    }
+    return Phala.Siddha(values, samjnas, trace, typed, metadata = mapOf(RECALL_METADATA to "true"))
+}
+
+/** Marks a result recalled from memory, which is not itself a new action to remember. */
+const val RECALL_METADATA = "panini.recall"

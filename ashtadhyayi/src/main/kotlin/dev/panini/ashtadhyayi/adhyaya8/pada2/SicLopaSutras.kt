@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
+import dev.panini.derivation.isAshirling
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -10,6 +11,9 @@ import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
+
+/** The सिच् or the āśīrliṅ सुट् (3.4.107), the two स् that 8.2.26 can drop. */
+private fun DerivationState.jhalSIndex(): Int = liveSicIndex().takeIf { it >= 0 } ?: terms.indexOfFirst { it.id == "lin-sut" && it.varnas.isNotEmpty() }
 
 private fun DerivationState.liveSicIndex(): Int =
     terms.indexOfFirst { it.upadesha == "सिँच्" && it.varnas.isNotEmpty() }
@@ -31,7 +35,7 @@ object JhaloJhaliSutra : Sutra<DerivationState, DerivationChange>(
     kramaValue = 820026, role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        val index = context.liveSicIndex()
+        val index = context.jhalSIndex()
         if (index <= 0 || index == context.terms.lastIndex) return false
         if (context.angaWorkPending()) return false
         if (context.terms[index].varnas != listOf(Vyanjana.SA) && context.terms[index].varnas != listOf(Vyanjana.SSA)) return false
@@ -41,9 +45,9 @@ object JhaloJhaliSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val sic = context.terms[context.liveSicIndex()]
+        val sic = context.terms[context.jhalSIndex()]
         return DerivationChange(context.removeTerm(sic.id, sutra),
-            "8.2.26 drops सिच् between two झल् sounds.")
+            "8.2.26 drops ${sic.upadesha} between two झल् sounds.")
     }
 }
 
@@ -118,5 +122,37 @@ object HrasvadAngatSutra : Sutra<DerivationState, DerivationChange>(
         val sic = context.terms[context.liveSicIndex()]
         return DerivationChange(context.removeTerm(sic.id, sutra),
             "8.2.27 drops सिच् before a झल् after an aṅga ending in a short vowel.")
+    }
+}
+
+/**
+ * 8.2.29 स्कोः संयोगाद्योरन्ते च: स् or क् at the start of a word-final cluster is dropped. It precedes 8.2.23
+ * संयोगान्तस्य लोपः as its apavāda: भूयास्+त् → भूयात्, भूयास्+स् → भूयाः.
+ */
+object SkohSamyogadyorAnteCaSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.2.29", text = "स्कोः संयोगाद्योरन्ते च",
+    hindiExplanation = "पदान्त संयोग के आदि सकार और ककार का लोप होता है।",
+    type = SutraType.APAVADA, chapter = 8, pada = 2, optional = false,
+    kramaValue = 820029, role = SutraRole.Apavada, action = SutraAction.LOPA, scope = SutraScope.PRATYAYA,
+    blocks = setOf("8.2.23"),
+), DerivationSutra {
+    private fun site(context: DerivationState): Pair<String, Int>? {
+        if (!context.effectiveContext.isAshirling) return null
+        if (context.angaWorkPending()) return null
+        // Flatten the word's final cluster, remembering each varṇa's term.
+        val flat = context.terms.flatMap { t -> t.varnas.indices.map { t.id to it } }
+        val sounds = context.terms.flatMap { it.varnas }
+        var start = sounds.size
+        while (start > 0 && sounds[start - 1] is Vyanjana) start--
+        if (sounds.size - start < 2) return null
+        return flat[start].takeIf { sounds[start] == Vyanjana.SA || sounds[start] == Vyanjana.KA }
+    }
+
+    override fun matches(context: DerivationState) = site(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val (id, index) = requireNotNull(site(context))
+        return DerivationChange(context.replaceTermVarnaRange(id, index, 1, emptyList(), emptyMap(), sutra),
+            "8.2.29 drops the स्/क् that begins the word-final cluster.")
     }
 }

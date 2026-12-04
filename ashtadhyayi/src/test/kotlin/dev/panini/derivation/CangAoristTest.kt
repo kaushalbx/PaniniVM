@@ -59,4 +59,21 @@ class CangAoristTest {
         val vadha = AtmanepadesvAnyatarasyamSutra.apply(state(PadaType.ATMANEPADA)).state.terms.single()
         assertEquals("वध", vadha.surface)
     }
+
+    @Test fun `7 4 3 makes the upadha shortening optional for bhraj and the others`() {
+        val nic = listOf("णिच्")
+        // The option taken: भ्राज्/भास् shortened despite 7.4.2; the rest keep the long vowel.
+        assertEquals("अबिभ्रजत्", lung("भ्राज्", sanadi = nic, gana = DhatuGana.BHVADI).final.surface)
+        assertEquals("अदिदीपत्", lung("दीप्", sanadi = nic).final.surface)
+        assertEquals("अपिपीडत्", lung("पीड्", sanadi = nic).final.surface)
+        assertEquals("अजिजीवत्", lung("जीव्", sanadi = nic).final.surface)
+        assertTrue("7.4.3" in lung("दीप्", sanadi = nic).applications.map { it.sutra })
+        // The option declined: 7.4.1 (with 7.4.93–94) or 7.4.2 as usual.
+        val declined = TingantaEngine(config = DerivationConfig(alternativeChoices = mapOf("7.4.3" to 1)))
+        fun alt(root: String) = declined.derive(TingantaDerivationRequest(root, Vacana.EKAVACANA, Purusha.PRATHAMA,
+            Lakara.LUNG, pada = PadaType.PARASMAIPADA, sanadiPratyayas = nic)).final.surface
+        assertEquals("अदीदिपत्", alt("दीप्"))
+        assertEquals("अपीपिडत्", alt("पीड्"))
+        assertEquals("अबभ्राजत्", alt("भ्राज्"))
+    }
 }

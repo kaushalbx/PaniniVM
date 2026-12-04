@@ -651,4 +651,17 @@ class PvmUktiSadhakaConnectorTest {
         kotlin.test.assertEquals("क्रमं निर्हर ।", render("क्रम + अम् निस् + हृ + लोट् + सिप् ।"))
         kotlin.test.assertTrue("उद्धृत्य" in render("सूची + ङस् अन्तिम + अम् उद् + हृ + ल्यप् मुद्र् + णिच् + लोट् + सिप् ।"))
     }
+
+    @Test fun `a numeral takes the gender of the noun it agrees with, not of its neighbour`() {
+        val render = { source: String -> PvmUktiSadhaka().sadhayaScript(source).trim() }
+        assertEquals("त्रीणि फलानि मुद्रय ।", render("त्रि + शस् फल + शस् मुद्र् + णिच् + लोट् + सिप् ।"))
+        // The ordinal agrees with फल too, and a feminine head gives it the strī affix a sūtra licenses (4.1.4 टाप्).
+        assertEquals("त्रीणि प्रथमानि फलानि मुद्रय ।", render("त्रि + शस् प्रथम + शस् फल + शस् मुद्र् + णिच् + लोट् + सिप् ।"))
+        assertEquals("द्वितीयां लतां मुद्रय ।", render("द्वि + तीय + अम् लता + अम् मुद्र् + णिच् + लोट् + सिप् ।"))
+        // A copular clause: both nominatives agree with प्रथम, and its phrase (प्रथमः शब्दः) decides.
+        assertEquals("फलं प्रथमः शब्दः अस्ति ।", render("फल + सुँ प्रथम + सुँ शब्द + सुँ असँ + लट् + तिप् ।"))
+        // Postposed त्रि heads no phrase; फल and बालक both agree but differ in gender, so the source stays as written.
+        val ambiguous = "फल + शस् बालक + शस् त्रि + शस् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals(ambiguous, render(ambiguous))
+    }
 }

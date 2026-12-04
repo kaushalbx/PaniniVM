@@ -7,6 +7,7 @@ import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.isAshirling
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -28,7 +29,8 @@ object VidhinimantranamantranadhistasamprashnaprarthanesuLingSutra : Sutra<Deriv
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == Lakara.LING && context.stage == DerivationStage.INITIAL
+        context.effectiveContext.rupa.lakara == Lakara.LING && context.stage == DerivationStage.INITIAL &&
+            !context.effectiveContext.isAshirling
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         context.addTerm(DerivationTerm("ling", "लिङ्", TermKind.PRATYAYA, upadesha = "लिङ्"))

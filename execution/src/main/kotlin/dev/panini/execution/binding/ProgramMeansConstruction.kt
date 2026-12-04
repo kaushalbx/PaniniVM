@@ -20,7 +20,7 @@ import dev.panini.vyakaranam.ast.Vikarana
 internal object ProgramMeansConstruction {
     fun infer(sentence: AkhyataVakya, dhatu: Dhatu?, frame: KriyaFrame): Map<Int, Set<SemanticRelation>> {
         val head = sentence.tinganta
-        if (dhatu == null || head.lakara != Lakara.LOT || head.vikarana == Vikarana.YAK ||
+        if (dhatu == null || head.lakara !in setOf(Lakara.LOT) + dev.panini.execution.DispositionResolver.PAST_LAKARAS || head.vikarana == Vikarana.YAK ||
             head.priorAction != null || head.upasargaIdentities.any { it == null } ||
             head.dhatu.sanadiAffixes.any { it == null }) return emptyMap()
         val features = GrammaticalFeatures(head.upasargas.toSet(), head.dhatu.sanadiPratyayas.toSet(), lakara = head.lakara)

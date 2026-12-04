@@ -205,6 +205,15 @@ internal sealed interface CompilerInstruction {
         init { require(dhatuUpadesha.isNotBlank()) }
     }
 
+    /**
+     * लिट्, लङ्, लुङ्: consumes the stated participant values and pushes the result of the latest earlier action with
+     * the same identity whose participants agree with every stated role. Nothing is computed or recorded.
+     */
+    data class RecallAction(val dhatuUpadesha: String, val participantRoles: List<dev.panini.core.Karaka>,
+        val actionIdentity: dev.panini.core.ActionIdentity? = null) : CompilerInstruction {
+        init { require(dhatuUpadesha.isNotBlank() && dev.panini.core.Karaka.ANIRDHARITA !in participantRoles) }
+    }
+
     /** Consumes ordered participant values followed by the successful result. */
     data class RecordActionFrame(val dhatuUpadesha: String, val participantRoles: List<dev.panini.core.Karaka>,
         val expandGroups: List<Boolean> = emptyList(),
@@ -1472,6 +1481,11 @@ internal object CompilerIrVerifier {
             CompilerInstruction.SnapshotHistoryValue -> { pop(); before }
             is CompilerInstruction.Store, is CompilerInstruction.StoreLocal,
             is CompilerInstruction.RecordActionResult -> pop().first
+            is CompilerInstruction.RecallAction -> {
+                val count = instruction.participantRoles.size
+                require(before.size >= count) { "IR value stack underflow at instruction $index: $instruction" }
+                before.dropLast(count) + ValueKind.UNKNOWN
+            }
             is CompilerInstruction.RecordActionFrame -> {
                 val count = instruction.participantRoles.size + 1
                 require(before.size >= count) { "IR value stack underflow at instruction $index: $instruction" }

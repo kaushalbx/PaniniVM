@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya1.pada2
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.PadaType
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -22,7 +23,8 @@ private val ik: Set<Varna> = setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R
  * together with the root it follows. Both 1.2.11 and 1.2.12 read this locus.
  */
 private fun jhaladiAtmanepadaSic(context: DerivationState): Pair<DerivationTerm, DerivationTerm>? {
-    val sicIndex = context.terms.indexOfFirst { it.upadesha == "सिँच्" && it.varnas.isNotEmpty() }
+    val sicIndex = context.terms.indexOfFirst { it.upadesha == "सिँच्" && it.varnas.isNotEmpty() }.takeIf { it >= 0 }
+        ?: context.terms.indexOfFirst { isLingSiyut(context, it) }
     if (sicIndex <= 0) return null
     if (context.terms.any { it.id == "it-agama" }) return null
     val ending = context.terms.last()
@@ -78,3 +80,17 @@ object UshcaSutra : Sutra<DerivationState, DerivationChange>(
 /** A सिच् made kit by 1.2.11 or 1.2.12: 1.1.5 क्ङिति च then blocks guṇa and vṛddhi before it. */
 fun isKitSic(term: DerivationTerm): Boolean =
     term.upadesha == "सिँच्" && ("1.2.11" in term.establishedBySutras || "1.2.12" in term.establishedBySutras)
+
+/** The āśīrliṅ सीयुट् once it-processing is done: the liṅ of 1.2.11 (its स् survives, 7.2.79 being sārvadhātuka). */
+private fun isLingSiyut(context: DerivationState, term: DerivationTerm): Boolean =
+    context.effectiveContext.isAshirling && term.id == "siyut" && !term.itProcessingPending &&
+        term.varnas.firstOrNull() == Vyanjana.SA
+
+/** An āśīrliṅ सीयुट् made kit by 1.2.11 or 1.2.12: कृषीष्ट, भित्सीष्ट, but नेषीष्ट. */
+fun isKitLingSiyut(context: DerivationState): Boolean = context.terms.any {
+    it.id == "siyut" && ("1.2.11" in it.establishedBySutras || "1.2.12" in it.establishedBySutras)
+}
+
+/** Whether 1.2.11 or 1.2.12 is still to decide the kit-ness of a liṅ or सिच्. */
+fun lingSicKitPending(context: DerivationState): Boolean =
+    LingSicavAtmanepadesuSutra.matches(context) || UshcaSutra.matches(context)

@@ -23,6 +23,8 @@ data class ExecutionScope(
     val acceptedInvocations: Set<String> = emptySet(),
     val prakriyaRegistry: PrakriyaRegistry? = null,
     val procedureBindings: ProcedureLocalBindings? = null,
+    /** Completed actions of this session, read by a past-tense statement (RECALL). */
+    val memory: dev.panini.execution.memory.KriyaMemory = dev.panini.execution.memory.KriyaMemory(),
 )
 
 sealed interface AuthorityDecision {

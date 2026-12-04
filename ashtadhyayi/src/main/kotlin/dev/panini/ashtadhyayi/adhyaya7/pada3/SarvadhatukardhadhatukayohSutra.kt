@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya1.pada2.AsamyogallitKitSutra
 import dev.panini.core.DhatuGana
@@ -51,7 +52,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
     dependencies = setOf("6.4.1")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("7.4.1" in context.appliedSutras) return false
+        if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
 
@@ -80,9 +81,13 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra.matches(context)) return false
         if (stem.gana == DhatuGana.BHVADI &&
             context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING, Lakara.LET) &&
+            !context.effectiveContext.isAshirling &&
             context.allEffectiveTerms.none { it.upadesha == "शप्" }
         ) return false
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        // 1.2.9 इको झल्: a jhal-initial सन् after an ik-final root is kit, so 1.1.5 bars guṇa (जिगीषाञ्चकार, चिकीर्षति).
+        if (affix.matchesAffix(SanadiAffix.SAN) && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA &&
+            stem.varnas.lastOrNull() in ikVowels) return false
         if (stem.gana == DhatuGana.KRYADI && context.terms.any { it.upadesha == "श्ना" }) return false
         if (stem.gana == DhatuGana.JUHOTYADI) {
             val isLangJus = context.effectiveContext.rupa.lakara == Lakara.LANG &&
@@ -92,6 +97,12 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             ) return false
         }
         if (affix.kind != TermKind.PRATYAYA) return false
+        // 1.1.5 with 3.4.104: the kit यासुट् of āśīrliṅ is part of the ending (1.1.46), so no guṇa: भूयात्, चीयात्.
+        if (context.effectiveContext.isAshirling && context.terms.any { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }) return false
+        if (context.effectiveContext.isAshirling && dev.panini.ashtadhyayi.adhyaya1.pada2.isKitLingSiyut(context)) return false
+        // Guṇa is read before the liṅ augment, so wait for it (and for 1.2.11–12 to settle whether it is kit).
+        if (context.effectiveContext.isAshirling && (context.terms.none { it.id == "yasut" || it.id == "siyut" } ||
+                context.terms.any { it.itProcessingPending } || dev.panini.ashtadhyayi.adhyaya1.pada2.lingSicKitPending(context))) return false
         if (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") ||
             affix.matchesUpadesha("क्त्वा") || affix.matchesUpadesha("ल्यप्")) return false
         if ("1.2.5" in affix.establishedBySutras || AsamyogallitKitSutra.matches(context)) return false

@@ -82,7 +82,9 @@ internal fun isKngitSarvadhatuka(context: DerivationState, shna: dev.panini.deri
         context.effectiveContext.rupa.purusha == Purusha.UTTAMA &&
         context.allEffectiveTerms.none { "3.4.92" in it.establishedBySutras }
     ) return false
-    val sarvadhatuka = context.samjnas.any { it.targetId == ending.id && it.samjna == Samjna.SARVADHATUKA }
+    val sarvadhatuka = context.samjnas.any { it.targetId == ending.id && it.samjna == Samjna.SARVADHATUKA } &&
+        // 3.4.115 लिट् च: a लिट् ending is ārdhadhātuka, not sārvadhātuka.
+        context.effectiveContext.rupa.lakara != Lakara.LIT
     val explicitKngit = following.any { it.hasEffectiveMarker(ItMarker.KIT) || it.hasEffectiveMarker(ItMarker.NGIT) }
     return sarvadhatuka && (explicitKngit || !ending.hasEffectiveMarker(ItMarker.P))
 }

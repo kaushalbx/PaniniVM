@@ -38,7 +38,7 @@ object AcoNnitiSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.3.84"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("7.4.1" in context.appliedSutras) return false
+        if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if ("6.4.1" !in context.activeAdhikaras) return false
         val stemIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (stemIndex < 0) return false

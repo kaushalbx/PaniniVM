@@ -78,6 +78,8 @@ object Ashtadhyayi {
         SutraStage.ANGAKARYA,
         SutraStage.IT_PROCESSING,
         SutraStage.VOWEL_SANDHI,
+        SutraStage.FINAL_CONSONANT_SANDHI,
+        SutraStage.THUK_PHONOLOGY,
         SutraStage.SANDHI,
     )
     val striPratyayaSutras: List<DerivationSutra> =

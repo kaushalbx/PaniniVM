@@ -43,6 +43,9 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         ) return false
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (nicIndex < 0) return false
+        // 6.4.55 makes णि अय् before आम्, and 3.1.35 brings that आम् to a णिजन्त root in लिट्: योजयाञ्चकार.
+        if (AyamantalvayyetnvishnushuSutra.matches(context) ||
+            dev.panini.ashtadhyayi.adhyaya3.pada1.KasPratyayadAmAmantreLitSutra.matches(context)) return false
         // 7.4.1 reads the aṅga before णि: it applies first (अचीकरत्).
         if (dev.panini.ashtadhyayi.adhyaya7.pada4.NauCangyUpadhayaHrasvahSutra.matches(context)) return false
         val following = context.terms.drop(nicIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false

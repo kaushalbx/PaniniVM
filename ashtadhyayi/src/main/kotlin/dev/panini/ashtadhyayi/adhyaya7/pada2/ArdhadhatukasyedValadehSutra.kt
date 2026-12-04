@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.Lakara
 import dev.panini.core.KrtAffix
 import dev.panini.core.SanadiAffix
@@ -37,6 +38,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         val ending = context.terms.lastOrNull() ?: return false
         // सिच् stands between the root and the tiṅ ending, so it is the valādi ārdhadhātuka affix here (अपठिषुः).
         if (sicTakesIt(context)) return true
+        if (siyutTakesIt(context)) return true
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val isLabhPerfectMiddle = context.effectiveContext.rupa.lakara == Lakara.LIT &&
             dhatu?.upadesha == "डुलभँष्" && ending.upadesha in setOf("थास्", "ध्वम्", "वहि", "महिङ्")
@@ -96,7 +98,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) }
         val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
-        val targetIndex = if (sicTakesIt(context)) sicIndex else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
+        val targetIndex = if (sicTakesIt(context)) sicIndex else if (siyutTakesIt(context)) context.terms.indexOfFirst { it.id == "siyut" } else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
         val target = context.terms[targetIndex]
         val itAgama = DerivationTerm(
             "it-agama", "इट्", TermKind.AGAMA,
@@ -139,5 +141,17 @@ private fun sicTakesIt(context: DerivationState): Boolean {
     if (dev.panini.ashtadhyayi.adhyaya2.pada4.GatisthaghupabhubhyahSicahParasmaipadesuSutra.matches(context)) return false
     if (YamaramanamatamSakCaSutra.matches(context)) return false
     val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
+    return dhatu.itStatus == ItStatus.SET
+}
+
+/**
+ * Āśīrliṅ ātmanepada: सीयुट् is the valādi ārdhadhātuka (3.4.116) after the root, so a seṭ root takes इट् before it:
+ * एधिषीष्ट, पविषीष्ट. यासुट् begins with य्, not a वल्, so the parasmaipada takes none: भूयात्.
+ */
+private fun siyutTakesIt(context: DerivationState): Boolean {
+    if (!context.effectiveContext.isAshirling || context.allEffectiveTerms.any { it.id == "it-agama" }) return false
+    val index = context.terms.indexOfFirst { it.id == "siyut" && !it.itProcessingPending }
+    if (index <= 0 || context.terms[index].varnas.firstOrNull() != dev.panini.shiksha.Vyanjana.SA) return false
+    val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU } ?: return false
     return dhatu.itStatus == ItStatus.SET
 }

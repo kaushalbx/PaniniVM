@@ -21,7 +21,7 @@ object AtaAdesSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
-        return context.effectiveContext.rupa.lakara == Lakara.LIT &&
+        return context.effectiveContext.rupa.lakara == Lakara.LIT && sutra !in context.appliedSutras &&
             context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.firstOrNull() == Svara.A
     }

@@ -25,11 +25,8 @@ object IjashChaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LIT &&
-        context.allEffectiveTerms.any { term ->
-            term.kind == TermKind.DHATU &&
-                (term.upadesha in setOf("ईक्ष्", "ईक्षँ") || term.varnas.firstOrNull() in setOf(Svara.II, Svara.UU))
-        } &&
-        context.allEffectiveTerms.none { it.upadesha == "आम्" }
+            context.terms.any { it.kind == TermKind.DHATU && it.id != "abhyasa" && takesIjadiAm(it) } &&
+            context.allEffectiveTerms.none { it.upadesha == "आम्" }
 
     override fun apply(context: DerivationState): DerivationChange {
         val am = DerivationTerm("am", "आम्", TermKind.PRATYAYA, upadesha = "आम्")
@@ -37,5 +34,23 @@ object IjashChaSutra : Sutra<DerivationState, DerivationChange>(
             state = context.insertBeforeTingOrLingAugment(am),
             explanation = "3.1.36 prescribes आम् affix for ijc-initial roots in Liṭ.",
         )
+    }
+}
+
+private val longVowels = setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.LL, Svara.E, Svara.AI, Svara.O, Svara.AU)
+
+/**
+ * 3.1.36: the root, as listed in the Dhātupāṭha, begins with an इच् vowel (any vowel but अ, आ), has a guru syllable
+ * (1.4.11 संयोगे गुरु, 1.4.12 दीर्घं च) and is not ऋच्छ्: एध्, ईक्ष्, ऊह्. उख् and इष् are laghu and reduplicate.
+ */
+fun takesIjadiAm(root: DerivationTerm): Boolean {
+    val source = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceVarnas } ?: root.varnas
+    val first = source.firstOrNull() as? Svara ?: return false
+    if (first == Svara.A || first == Svara.AA) return false
+    if (source == listOf(Svara.R, dev.panini.shiksha.Vyanjana.CA, dev.panini.shiksha.Vyanjana.CHA)) return false
+    return source.indices.any { i ->
+        val vowel = source[i] as? Svara ?: return@any false
+        vowel in longVowels || (source.getOrNull(i + 1).let { it != null && it !is Svara } &&
+            source.getOrNull(i + 2).let { it != null && it !is Svara })
     }
 }

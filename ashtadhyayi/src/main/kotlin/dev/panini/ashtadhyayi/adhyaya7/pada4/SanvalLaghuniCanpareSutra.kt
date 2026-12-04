@@ -52,15 +52,21 @@ object NauCangyUpadhayaHrasvahSutra : Sutra<DerivationState, DerivationChange>(
         Svara.RR to Svara.R, Svara.E to Svara.I, Svara.AI to Svara.I, Svara.O to Svara.U, Svara.AU to Svara.U)
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
-        if (sutra in context.appliedSutras) return null
+        if (sutra in context.appliedSutras || BhrajadiSutra.sutra in context.appliedSutras) return null
+        val site = shorteningSite(context) ?: return null
+        val upadesha = rootUpadeshaOf(site.first)
+        if (upadesha.endsWith("ृँ") || upadesha == "शासुँ") return null // 7.4.2
+        return site
+    }
+
+    /** The upadhā (or final ऐ/औ) that 7.4.1 would shorten, ignoring 7.4.2 and 7.4.3. */
+    internal fun shorteningSite(context: DerivationState): Pair<DerivationTerm, Int>? {
         val root = context.cangNicRoot() ?: return null
         if (context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return null
-        val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         // The vṛddhi of 7.2.115–116 and the guṇa of 7.3.84–86 come first; this rule shortens their result.
         if (listOf(dev.panini.ashtadhyayi.adhyaya7.pada2.AcoNnitiSutra, dev.panini.ashtadhyayi.adhyaya7.pada2.AtaUpadhayahSutra,
                 dev.panini.ashtadhyayi.adhyaya7.pada3.PugantalaghupadhasyaCaSutra,
                 dev.panini.ashtadhyayi.adhyaya7.pada3.SarvadhatukardhadhatukayohSutra).any { it.matches(context) }) return null
-        if (upadesha.endsWith("ृँ") || upadesha == "शासुँ") return null // 7.4.2
         val v = root.varnas
         // A root ending in ऐ or औ before the vowel of णि is आय् or आव् (6.1.78): भावि → भवि (अबीभवत्).
         if (v.lastOrNull() in setOf(Svara.AI, Svara.AU)) return root to v.lastIndex
@@ -71,8 +77,10 @@ object NauCangyUpadhayaHrasvahSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState) = target(context) != null
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val (root, index) = requireNotNull(target(context))
+    override fun apply(context: DerivationState): DerivationChange = shorten(context, requireNotNull(target(context)), sutra)
+
+    internal fun shorten(context: DerivationState, site: Pair<DerivationTerm, Int>, sutra: String): DerivationChange {
+        val (root, index) = site
         if (root.varnas[index] in setOf(Svara.AI, Svara.AU)) return DerivationChange(
             context.replaceTermVarnaRange(root.id, index, 1,
                 listOf(Svara.A, if (root.varnas[index] == Svara.AI) Vyanjana.YA else Vyanjana.VA), emptyMap(), sutra)
@@ -82,8 +90,44 @@ object NauCangyUpadhayaHrasvahSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             context.replaceTermVarna(root.id, index, listOf(short.getValue(root.varnas[index])), sutra)
                 .copy(stage = maxOf(context.stage, DerivationStage.ANGAKARYA)),
-            "7.4.1 shortens the upadhā of the aṅga before णि followed by चङ्.",
+            "$sutra shortens the upadhā of the aṅga before णि followed by चङ्.",
         )
+    }
+}
+
+internal fun rootUpadeshaOf(root: DerivationTerm): String =
+    root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
+
+/**
+ * 7.4.3 भ्राजभासभाषदीपजीवमीलपीडामन्यतरस्याम्: the 7.4.1 shortening is optional for these roots. For the ऋदित्
+ * भ्राज् and भास्, which 7.4.2 would bar, the rule grants it: अबिभ्रजत् / अबभ्राजत्, अबीभसत् / अबभासत्. For the
+ * others it may withhold it: अदिदीपत् / अदीदिपत्, अपिपीडत् / अपीपिडत्, अजिजीवत् / अजीजिवत्, अमिमीलत् / अमीमिलत्,
+ * अबभाषत् / अबीभषत्. Taking the option shortens the first pair and keeps the others long; declining it leaves
+ * 7.4.1 and 7.4.2 to act as usual.
+ */
+object BhrajadiSutra : Sutra<DerivationState, DerivationChange>(
+    number = "7.4.3", text = "भ्राजभासभाषदीपजीवमीलपीडामन्यतरस्याम्",
+    hindiExplanation = "भ्राज्, भास्, भाष्, दीप्, जीव्, मील् और पीड् की उपधा को चङ्परक णि में विकल्प से ह्रस्व होता है।",
+    type = SutraType.VIBHASHA, chapter = 7, pada = 4, optional = true, kramaValue = 740003,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, blocks = setOf("7.4.1"),
+), DerivationSutra {
+    private val rdit = setOf("भ्राजृँ", "टुभ्राजृँ", "भासृँ")
+    private val others = setOf("भाषँ", "दीपीँ", "जीवँ", "मीलँ", "पीडँ")
+
+    private fun site(context: DerivationState): Pair<DerivationTerm, Int>? {
+        if (sutra in context.appliedSutras || NauCangyUpadhayaHrasvahSutra.sutra in context.appliedSutras) return null
+        val site = NauCangyUpadhayaHrasvahSutra.shorteningSite(context) ?: return null
+        return site.takeIf { rootUpadeshaOf(it.first) in rdit + others }
+    }
+
+    override fun matches(context: DerivationState) = site(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val site = requireNotNull(site(context))
+        if (rootUpadeshaOf(site.first) in rdit) return NauCangyUpadhayaHrasvahSutra.shorten(context, site, sutra)
+        val root = site.first
+        return DerivationChange(context.replaceTerm(root.id, root.copy(establishedBySutras = root.establishedBySutras + sutra)),
+            "7.4.3 withholds the 7.4.1 shortening.")
     }
 }
 
@@ -115,7 +159,7 @@ object SanvalLaghuniCanpareSutra : Sutra<DerivationState, DerivationChange>(
 /** The finished abhyāsa (one consonant and one vowel) of a ṇyanta caṅ aorist whose root syllable is light. */
 internal fun sanvatAbhyasa(context: DerivationState): DerivationTerm? {
     val root = context.cangNicRoot() ?: return null
-    if (NauCangyUpadhayaHrasvahSutra.matches(context)) return null
+    if (NauCangyUpadhayaHrasvahSutra.matches(context) || BhrajadiSutra.matches(context)) return null
     if ("6.4.48" in context.appliedSutras) return null // अग्लोप
     val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return null
     // Wait for 7.4.59–7.4.66 and 8.4.54 to leave one consonant and a short vowel.

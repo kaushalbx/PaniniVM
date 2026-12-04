@@ -362,16 +362,48 @@ class PvmUktiSadhaka(
     private val sankhyaAbhyasaRenderer = SankhyaAbhyasaRenderer()
     private val taddhitaEngine = TaddhitaEngine()
 
+    /** One written word, the surface form derived for it and every derivation behind that form, in order. */
+    data class WordCertificate(val source: String, val surface: String,
+        val derivations: List<dev.panini.derivation.DerivationResult>)
+
+    private var certificates: MutableList<WordCertificate>? = null
+
+    /**
+     * A derivation certificate for [scriptContent]: each word as written, its derived form and the sūtras that
+     * produced it. The forms are exactly those [sadhayaScript] renders.
+     */
+    fun certify(scriptContent: String): List<WordCertificate> {
+        val collected = mutableListOf<WordCertificate>()
+        certificates = collected
+        try { sadhayaScript(scriptContent) } finally { certificates = null }
+        return collected
+    }
+
     private fun sadhayaPadas(padas: List<Pada>): String =
         padas.mapIndexed { index, pada ->
-            sadhayaPada(pada, numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index)
-                ?: anaphorLinga.takeIf { pada is SubantaPada && AnaphoricOperandProjection.agreement(pada) != null })
+            val linga = numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index)
+                ?: anaphorLinga.takeIf { pada is SubantaPada && AnaphoricOperandProjection.agreement(pada) != null }
+            val sink = certificates ?: return@mapIndexed sadhayaPada(pada, linga)
+            val (surface, derivations) = dev.panini.derivation.DerivationRecorder.recording { sadhayaPada(pada, linga) }
+            sink += WordCertificate(pada.sourceText, surface, derivations)
+            surface
         }.joinToString(" ")
 
     /** A predicative adjective agrees with the nominative subject of the copular clause. */
     private fun predicateAgreementLinga(padas: List<Pada>, index: Int): Linga? {
         val predicate = padas.getOrNull(index) as? SubantaPada ?: return null
-        if ((predicate.pratipadika as? MulaPratipadika)?.lexicalIdentity !in setOf(
+        if (!isAgreeingPredicate(predicate)) return null
+        val predicateSup = SupAffix.fromUpadesha(predicate.sup.text) ?: return null
+        if (predicateSup.vibhakti != Vibhakti.PRATHAMA) return null
+        // प्रथमा सङ्ख्या समा: the subject is a nominative agreeing with the predicate in number; word order does not choose it.
+        val subjects = padas.filter { candidate -> candidate !== predicate && !isAgreeingPredicate(candidate) && supAffixOf(candidate)?.let {
+            it.vibhakti == Vibhakti.PRATHAMA && it.vacana == predicateSup.vacana } == true }
+        val lingas = subjects.mapNotNull { subjectLinga(it, padas) }.toSet()
+        if (lingas.size > 1) ambiguousAgreement(predicate, subjects)
+        return lingas.singleOrNull()
+    }
+
+    private val agreeingPredicates = setOf(
                 MulaPratipadikaIdentity.SAMA,
                 MulaPratipadikaIdentity.NYUNA,
                 MulaPratipadikaIdentity.ADHIKA,
@@ -380,14 +412,13 @@ class PvmUktiSadhaka(
                 // फलम् असत्यम्: a truth predicate qualifies its subject and takes its gender.
                 MulaPratipadikaIdentity.SATYA,
                 MulaPratipadikaIdentity.ASATYA,
-            )
-        ) return null
-        val predicateSup = SupAffix.fromUpadesha(predicate.sup.text) ?: return null
-        if (predicateSup.vibhakti != Vibhakti.PRATHAMA) return null
-        // प्रथमा सङ्ख्या समा: the noun next to the predicate is the head, and an ordinal before it only qualifies it.
-        val subject = padas.take(index).lastOrNull { supAffixOf(it)?.vibhakti == Vibhakti.PRATHAMA } ?: padas.firstOrNull { candidate ->
-            candidate !== predicate && supAffixOf(candidate)?.vibhakti == Vibhakti.PRATHAMA
-        } ?: return null
+    )
+
+    // सम, गुप्त, सत्य …: adjectives whose gender comes from their subject, so they are never the noun a word agrees with.
+    private fun isAgreeingPredicate(pada: Pada): Boolean =
+        ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.lexicalIdentity in agreeingPredicates
+
+    private fun subjectLinga(subject: Pada, padas: List<Pada>): Linga? {
         if (numeralValue(subject) != null) {
             return numeralIntrinsicLinga(subject)
                 ?: numeralAgreementLinga(padas, padas.indexOf(subject)) ?: Linga.NAPUMSAKA
@@ -415,20 +446,58 @@ class PvmUktiSadhaka(
     private fun numeralAgreementLinga(padas: List<Pada>, index: Int): Linga? {
         val numeral = padas.getOrNull(index) ?: return null
         val numeralSup = supAffixOf(numeral) ?: return null
-        if (numeralValue(numeral) == null) return null
+        // प्रथमानि फलानि: an ordinal (पूरण) is an adjective too and takes the gender of the noun it agrees with.
+        if (numeralValue(numeral) == null && !isOrdinal(numeral)) return null
+        // प्रथमा: an explicit strī affix already fixes the gender; nothing is inferred.
+        if (numeral is SankhyaPuranaPada && numeral.striAffix != null) return null
+        if (((numeral as? SubantaPada)?.pratipadika as? MulaPratipadika)?.vikaras.orEmpty().any { it is StriVikara }) return null
+        // प्रथमः नाम: a word marked by नाम is a name, not a modifier of some noun.
+        if ((padas.getOrNull(index + 1) as? AvyayaPada)?.sourceText?.trim() == "नाम") return null
         numeralIntrinsicLinga(numeral)?.let { return it }
 
-        val counted = padas.getOrNull(index + 1) as? SubantaPada ?: return null
-        if (NumeralAstNormalizer.resolve(counted.pratipadika) != null) return null
-        val countedSup = SupAffix.fromUpadesha(counted.sup.text) ?: return null
-        if (countedSup.vibhakti != numeralSup.vibhakti || countedSup.vacana != numeralSup.vacana) return null
-
-        if ((counted.pratipadika as? MulaPratipadika)?.vikaras?.any { it is StriVikara } == true) {
-            return Linga.STRI
+        // पञ्च फलानि: the counted noun is a non-numeral noun agreeing with the numeral in case and number, wherever it stands.
+        // Within a च list a numeral and a noun may be one conjunct (द्वौ अश्वौ च) or two (सङ्ख्याम् एकं च); the script
+        // convention is that a numeral counts only the noun written directly after it there.
+        fun coordinated(other: Pada): Boolean {
+            val ca = padas.drop(maxOf(index, padas.indexOf(other)) + 1).takeWhile { it !is TingantaPada }
+            return ca.any { it is AvyayaPada && it.sourceText.trim() == "च" }
         }
+        // The counted noun lies in the numeral's own clause: a finite verb or an absolutive (विनिमाय) closes it.
+        fun verbal(pada: Pada) = pada is TingantaPada ||
+            (pada is AvyayaPada && pada.derivation is dev.panini.vyakaranam.ast.AvyayaKridantaDerivation)
+        val clauseStart = (index - 1 downTo 0).firstOrNull { verbal(padas[it]) }?.plus(1) ?: 0
+        val clauseEnd = (index + 1 until padas.size).firstOrNull { verbal(padas[it]) } ?: padas.size
+        val clause = padas.subList(clauseStart, clauseEnd)
+        fun agrees(candidate: SubantaPada) = SupAffix.fromUpadesha(candidate.sup.text)
+            ?.let { it.vibhakti == numeralSup.vibhakti && it.vacana == numeralSup.vacana } == true
+        fun isNoun(candidate: SubantaPada) = NumeralAstNormalizer.resolve(candidate.pratipadika) == null &&
+            !isOrdinal(candidate) && !isAgreeingPredicate(candidate)
+        fun gender(noun: SubantaPada): Linga? =
+            if ((noun.pratipadika as? MulaPratipadika)?.vikaras?.any { it is StriVikara } == true) Linga.STRI
+            else lexicalEntry(noun.pratipadika.baseText())?.linga?.singleOrNull()
+        // प्रथमः शब्दः: the numeral heads a phrase of agreeing words that ends in its noun, as genitive phrases do.
+        for (next in padas.drop(index + 1)) {
+            if (next !is SubantaPada || !agrees(next)) break
+            if (isNoun(next)) return gender(next)
+        }
+        // Postposed (फलानि त्रीणि): any agreeing noun of the clause outside a च list; differing genders are ambiguous.
+        val counted = clause.filterIsInstance<SubantaPada>().filter { candidate ->
+            !coordinated(candidate) && isNoun(candidate) && agrees(candidate)
+        }
+        val lingas = counted.mapNotNull(::gender).toSet()
+        if (lingas.size > 1) ambiguousAgreement(numeral, counted)
+        return lingas.singleOrNull()
+    }
 
-        val countedBase = counted.pratipadika.baseText()
-        return lexicalEntry(countedBase)?.linga?.singleOrNull()
+    private fun ambiguousAgreement(modifier: Pada, heads: List<Pada>): Nothing {
+        val spans = (heads + modifier).mapNotNull { (it as? dev.panini.vyakaranam.ast.SourceLocatedNode)?.sourceSpan }
+        throw PvmSemanticException(ExecutionDiagnostic(
+            code = dev.panini.execution.binding.CaseFormConstruction.AMBIGUOUS_ATTACHMENT,
+            message = "Ambiguous agreement: ${modifier.sourceText} agrees in case and number with nouns of different " +
+                "gender (${heads.joinToString { it.sourceText }}).",
+            span = spans.takeIf { it.isNotEmpty() }?.let { dev.panini.vyakaranam.ast.DocumentSourceSpan(it.minOf { s -> s.start }, it.maxOf { s -> s.endExclusive }) },
+            offendingText = modifier.sourceText,
+        ))
     }
 
     private fun numeralIntrinsicLinga(pada: Pada): Linga? = when (pada) {
@@ -446,7 +515,11 @@ class PvmUktiSadhaka(
         else -> null
     }
 
+    private fun isOrdinal(pada: Pada): Boolean = pada is SankhyaPuranaPada ||
+        runCatching { PuranaPratyayaResolver.semanticValue(pada) != null }.getOrDefault(false)
+
     private fun supAffixOf(pada: Pada): SupAffix? = when (pada) {
+        is SankhyaPuranaPada -> SupAffix.fromUpadesha(pada.sup.text)
         is SankhyaPada -> SupAffix.fromUpadesha(pada.sup.text)
         is SubantaPada -> SupAffix.fromUpadesha(pada.sup.text)
         else -> null
@@ -611,9 +684,8 @@ class PvmUktiSadhaka(
 
     fun sadhayaSankhyaPurana(pada: SankhyaPuranaPada, linga: Linga? = null): String {
         return try {
-            val striAffix = pada.striAffix
-            if (striAffix != null) {
-                val base = OrdinalFeminineDerivation.derive(pada)
+            if (pada.striAffix != null || linga == Linga.STRI) {
+                val (striAffix, base) = OrdinalFeminineDerivation.agreeing(pada)
                 val ending = SupAffix.fromUpadesha(pada.sup.text) ?: return pada.sourceText
                 return subantaEngine.derive(SubantaDerivationRequest(base, ending.vibhakti, ending.vacana,
                     Linga.STRI, if (striAffix == dev.panini.core.StriAffix.TAP) NominalStemFormation.AP

@@ -20,6 +20,7 @@ object Adhyaya3Pada3 {
         LutSutra,
         HetuhetumatorLingSutra,
         VidhinimantranamantranadhistasamprashnaprarthanesuLingSutra,
+        AshishiLingLotauSutra,
         LotCaSutra,
         KalaSamayaVelashuTumunSutra,
         SamanakartrkesuTumunSutra,

@@ -399,6 +399,9 @@ internal object CompilerFrontend {
             piped: Boolean = false,
             allowDirectStore: Boolean = false,
         ): List<CompilerInstruction> {
+            // लिट्, लङ्, लुङ्: a past-tense statement recalls an earlier action; the planned path carries its RECALL.
+            if (node.vakya.padas.filterIsInstance<TingantaPada>().singleOrNull()?.lakara in
+                dev.panini.execution.DispositionResolver.PAST_LAKARAS) return lowerPlannedNode(node)
             when (val analysis = dev.panini.execution.CopularAgreement.analyze(node)) {
                 dev.panini.execution.CopularAgreement.Analysis.Valid -> Unit
                 is dev.panini.execution.CopularAgreement.Analysis.Invalid ->
@@ -511,6 +514,12 @@ internal object CompilerFrontend {
                     dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
                 )
             }
+            val plainReferences = dev.panini.execution.binding.PlainPhalaOrder.resolve(node.vakya.padas)
+            if (namedReferences.isEmpty() && plainReferences.isNotEmpty()) {
+                val (projected, loads) = projectPlainHistoryOperands(node, plainReferences)
+                return loads + lowerInvocation(projected, null, piped = false, allowDirectStore = allowDirectStore) +
+                    CompilerInstruction.ExitFrame
+            }
             if (namedReferences.isNotEmpty()) {
                 val (projected, loads) = projectNamedHistoryOperands(node, namedReferences)
                 // Explicit result operands already satisfy the original prior-result
@@ -556,6 +565,32 @@ internal object CompilerFrontend {
                 ?: throw CompilerUnsupportedException(
                     CompilerUnsupportedKind.INVOCATION, source, "Cannot resolve invocation as a compiler leaf.",
                 )
+        }
+
+        /** प्रथमं फलम्: the ordering word counts over every earlier result, loaded at run time; the word itself is no operand. */
+        private fun projectPlainHistoryOperands(node: Invocation,
+            references: List<dev.panini.execution.binding.PlainPhalaOrder.Reference>
+        ): Pair<Invocation, List<CompilerInstruction>> {
+            val occupied = node.vakya.padas.filterIsInstance<SubantaPada>().mapTo(mutableSetOf()) { it.pratipadika.referenceKey() }
+            val names = references.map {
+                var name: String
+                do { name = "__pvm_history_operand_${nextLabel++}" } while (!occupied.add(name))
+                name
+            }
+            val padas = node.vakya.padas.filter { pada -> references.none { it.qualifier === pada } }.map { pada ->
+                val index = references.indexOfFirst { it.result === pada }
+                if (index < 0) pada else references[index].result.copy(
+                    pratipadika = MulaPratipadika(names[index], names[index])).inheritLocation(references[index].result)
+            }
+            val vakya = when (val original = node.vakya) {
+                is AkhyataVakya -> original.copy(padas = padas)
+                is dev.panini.vyakaranam.ast.NamaVakya -> original.copy(padas = padas)
+            }
+            val loads = references.map { reference ->
+                reference.ordinalFromOldest?.let { CompilerInstruction.LoadOrdinalActionResult(ANY_ACTION_RESULT, it) }
+                    ?: CompilerInstruction.LoadActionResult(ANY_ACTION_RESULT, if (reference.previous) 2 else 1)
+            } + CompilerInstruction.EnterFrame(names, scopedBinding = true)
+            return node.copy(vakya = vakya) to loads
         }
 
         private fun projectNamedHistoryOperands(node: Invocation,
@@ -1012,8 +1047,28 @@ internal object CompilerFrontend {
                 is CompilerInstruction.RecordActionFrame -> instruction.copy(actionIdentity = identity(instruction.dhatuUpadesha))
                 is CompilerInstruction.RecordActionResult -> instruction.copy(actionIdentity = identity(instruction.dhatuUpadesha))
                 is CompilerInstruction.CallParticipantGroup -> instruction.copy(actionIdentity = identity(instruction.dhatuUpadesha))
+                is CompilerInstruction.RecallAction -> instruction.copy(actionIdentity = identity(instruction.dhatuUpadesha))
                 else -> instruction
             } }
+        }
+
+        /** A past-tense statement recalls the matching earlier action from run-time history, as the interpreter does. */
+        private fun lowerRecall(plan: ExecutionPlan): List<CompilerInstruction> {
+            val stated = if (plan.resolved.context.historyParticipants.isEmpty())
+                plan.resolved.context.bindings.entries.filter { it.key != Karaka.ANIRDHARITA }.flatMap { (role, expression) ->
+                    CompilerIrLowering.lowerHistoryOperands(expression).map { role to it } }
+            else plan.resolved.context.historyParticipants.flatMap { occurrence ->
+                require(occurrence.projection != null) { "Unresolved occurrence cannot recall compiled history." }
+                occurrence.designations.flatMap { role -> CompilerIrLowering.lowerHistoryOperands(occurrence.expression).map { role to it } }
+            }
+            return buildList {
+                stated.forEach { (_, instructions) ->
+                    addAll(instructions)
+                    add(CompilerInstruction.SnapshotHistoryValue)
+                }
+                add(CompilerInstruction.RecallAction(plan.resolved.invocation.dhatu.upadesha, stated.map { it.first }))
+                add(CompilerInstruction.Store("LastResult"))
+            }
         }
 
         private fun lowerDirect(plan: ExecutionPlan): List<CompilerInstruction> {
@@ -1657,7 +1712,8 @@ internal object CompilerFrontend {
             val invocations = node.expandedInvocations()
             require(plans.size == invocations.size) { "Planned actions must retain their source morphology." }
             return plans.zip(invocations).flatMap { (plan, invocation) ->
-                withActionIdentity(lowerDirect(plan), invocation, plan.resolved.invocation.dhatu)
+                withActionIdentity(if (plan.disposition == dev.panini.execution.ExecutionDisposition.RECALL) lowerRecall(plan)
+                    else lowerDirect(plan), invocation, plan.resolved.invocation.dhatu)
             }
         }
 

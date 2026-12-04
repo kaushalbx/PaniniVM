@@ -37,7 +37,8 @@ sealed interface KrdantaSourceStem {
 
 class KrdantaEngine(
     private val pipeline: DerivationPipeline = DerivationPipeline(
-        stages = listOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI, SutraStage.SANDHI),
+        stages = listOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI,
+            SutraStage.FINAL_CONSONANT_SANDHI, SutraStage.THUK_PHONOLOGY, SutraStage.SANDHI),
         finalizeState = { it.copy(stage = DerivationStage.FINAL) },
         sutrasForStage = Ashtadhyayi::krdantaSutrasAt,
         interleaveItProcessingAt = setOf(SutraStage.SANDHI),

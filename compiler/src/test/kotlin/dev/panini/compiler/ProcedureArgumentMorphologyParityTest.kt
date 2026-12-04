@@ -16,10 +16,10 @@ class ProcedureArgumentMorphologyParityTest {
             """.trimIndent()
             val results = PaniniVM().evalScript(source)
             val failure = assertIs<ExecutionResult.Failure>(results.last(), "$call: $results")
-            assertTrue(failure.message.startsWith("INVALID_BINDING:"), failure.message)
+            assertTrue(failure.message.startsWith("INVALID_PROCEDURE_NUMBER:"), failure.message)
             assertContains(failure.message, "at offsets")
             val diagnostic = assertNotNull(failure.diagnostic)
-            assertEquals("INVALID_BINDING", diagnostic.code)
+            assertEquals("INVALID_PROCEDURE_NUMBER", diagnostic.code)
             assertNotNull(diagnostic.span)
             assertTrue(diagnostic.offendingText.isNotEmpty())
             assertFails(call) { BytecodeCompiler.compileAndLoad(source, "InvalidProcedureNumber$index") }

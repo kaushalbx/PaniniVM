@@ -318,7 +318,10 @@ class DerivationEngine(
         derive(initial, DerivationConfig(), maxSteps)
 
     fun derive(initial: DerivationState, config: DerivationConfig, maxSteps: Int = 100): DerivationResult =
-        deriveInternal(initial, emptySet(), config, maxSteps)
+        deriveInternal(initial, emptySet(), config, maxSteps).also { result ->
+            // The svara pass runs as its own engine with validation off; it is part of the word's result already.
+            if (config.validateFinalItProcessing) DerivationRecorder.record(result)
+        }
 
     /** Enumerates prescribed outcomes, including optional application/decline. */
     fun deriveAll(initial: DerivationState, maxSteps: Int = 100): List<DerivationResult> =
@@ -583,7 +586,7 @@ class DerivationEngine(
                             change.sutra in setOf("8.2.80", "8.2.81")
                         }) ||
                         (it.sutra in setOf("6.1.113", "6.1.114") && "8.2.66" in state.appliedSutras) ||
-                        (it.sutra == "6.3.111" && state.substitutions.any { deletion ->
+                        (it.sutra in setOf("6.3.111", "6.3.112") && state.substitutions.any { deletion ->
                             deletion.sutra in setOf("8.3.13", "8.3.14") && deletion.replacement.isEmpty()
                         }) ||
                         (it.sutra == "6.1.87" && state.substitutions.lastOrNull()?.sutra in setOf("6.1.113", "6.1.114")) ||

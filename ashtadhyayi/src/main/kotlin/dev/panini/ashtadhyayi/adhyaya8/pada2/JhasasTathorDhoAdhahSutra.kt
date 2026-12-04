@@ -24,11 +24,12 @@ object JhasasTathorDhoAdhahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi,
     action = SutraAction.ADESHA,
     scope = SutraScope.PRATYAYA,
+    stage = dev.panini.sutra.SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
     private val jhash = setOf(Vyanjana.JHA, Vyanjana.BHA, Vyanjana.GHA, Vyanjana.DDHA, Vyanjana.DHA)
 
     override fun matches(context: DerivationState): Boolean {
-        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU }
+        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (dhatuIndex < 0) return false
         val dhatu = context.terms[dhatuIndex]
         val affix = context.terms.getOrNull(dhatuIndex + 1) ?: return false
@@ -36,7 +37,7 @@ object JhasasTathorDhoAdhahSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU }
+        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val affix = context.terms[dhatuIndex + 1]
         val source = affix.varnas.first()
         return DerivationChange(

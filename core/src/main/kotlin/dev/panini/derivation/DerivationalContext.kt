@@ -15,6 +15,8 @@ enum class DerivationalMeaning {
     APATYA, GOTRA, ANANTARA_APATYA, TADRAJA, SAMUHA, VISHAYA_DESE, NIVASA,
     TATRA_BHAVA, JATA, VYAKHYANA, TATAH_AGATA, ABHIJANA, ADHYAYANA_VEDANA,
     KARTR_VEDANA, APADANA, BHAVA, BHAVISYAT, CARATI, JIVATI,
+    /** 3.3.173 आशिषि लिङ्लोटौ: the benedictive sense of liṅ (āśīrliṅ). */
+    ASHIS,
 }
 
 /** Non-semantic derivational circumstances that govern rule applicability. */
@@ -69,3 +71,7 @@ data class DerivationalContext(
 ) {
     fun has(environment: DerivationalEnvironment): Boolean = environment in environments
 }
+
+/** Āśīrliṅ: liṅ in the benedictive sense (3.3.173), whose tiṅ are ārdhadhātuka by 3.4.116. */
+val DerivationalContext.isAshirling: Boolean
+    get() = rupa.lakara == Lakara.LING && requestedMeaning == DerivationalMeaning.ASHIS

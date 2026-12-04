@@ -32,7 +32,7 @@ object RudhadibhyahShnamSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return !context.hasSanadyantaDhatu() && context.effectiveContext.rupa.lakara !in ardhadhatukaLakaras &&
+        return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() &&
             dhatu.gana == DhatuGana.RUDHADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
             context.allEffectiveTerms.none { it.upadesha == "श्नम्" }

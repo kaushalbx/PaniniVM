@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.Lakara
 import dev.panini.core.TingAffix
 import dev.panini.derivation.DerivationChange
@@ -31,6 +32,7 @@ object KartariShapSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara !in setOf(Lakara.LIT, Lakara.LUNG) &&
+                !context.effectiveContext.isAshirling && // 3.4.116: no vikaraṇa before an ārdhadhātuka ending
                 !(context.effectiveContext.rupa.lakara == Lakara.LET && context.effectiveContext.letFormation == LetFormation.SIP_AORIST) &&
                 context.terms.lastOrNull()?.upadesha in
                     (TingAffix.entries.map { it.upadesha } + setOf("शतृँ", "शानच्")) &&

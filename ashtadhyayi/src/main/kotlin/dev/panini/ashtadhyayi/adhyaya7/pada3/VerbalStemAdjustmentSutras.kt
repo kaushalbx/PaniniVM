@@ -41,6 +41,7 @@ object DaderDhatorGhahSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "दकारादि धातु के ह् को झल् परे घ् होता है।",
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false,
     kramaValue = 820032, role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+    stage = dev.panini.sutra.SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false
@@ -122,6 +123,7 @@ object HoDhahSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "झल् परे अथवा पदान्त में हकार को ढकार होता है।",
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false,
     kramaValue = 820031, role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+    stage = dev.panini.sutra.SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false

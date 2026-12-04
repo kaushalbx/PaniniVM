@@ -120,18 +120,15 @@ internal object CaseFormConstruction {
 
     /**
      * Upapada governance, from the case beside the written avyaya: रामेण सह (2.3.19), रामेण विना (2.3.32),
-     * and ग्रामं परितः (vārttika on 2.3.2). The nearest word in the governed case is taken, so the two need not touch.
+     * and ग्रामं परितः (vārttika on 2.3.2). Word order is free, so position decides nothing: the dependent is the one word
+     * of the clause wholly in the governed case. Several such words are an ambiguity reported with the avyaya's span.
      */
     fun upapadaDependents(sentence: AkhyataVakya, frame: KriyaFrame): Map<Int, Set<SemanticRelation>> {
-        val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
         return buildMap {
-            sentence.padas.forEachIndexed { position, pada ->
-                val form = (pada as? AvyayaPada)?.form ?: return@forEachIndexed
-                val neighbours = sentence.padas.indices.sortedBy { kotlin.math.abs(it - position) }.map { sentence.padas[it] }
-                    .mapNotNull { near -> nominals.indexOfFirst { it.pada === near }.takeIf { it >= 0 } }
-                fun inCase(vararg cases: Vibhakti) = neighbours.firstOrNull { index -> nominals[index].supCandidates.isNotEmpty() &&
-                    nominals[index].supCandidates.all { it.vibhakti in cases } }
-                when (form) {
+            sentence.padas.forEach { pada ->
+                val avyaya = pada as? AvyayaPada ?: return@forEach
+                fun inCase(vararg cases: Vibhakti) = governedDependent(avyaya, frame, cases.toSet())
+                when (avyaya.form) {
                     "सह" -> inCase(Vibhakti.TRTIYA)?.let { put(it, setOf(SemanticRelation.ACCOMPANIMENT, SemanticRelation.NON_PRINCIPAL_ACCOMPANIMENT)) }
                     "विना", "पृथक्", "नाना" -> inCase(Vibhakti.TRTIYA, Vibhakti.PANCHAMI, Vibhakti.DVITIYA)?.let {
                         put(it, setOf(SemanticRelation.EXCLUSION_VINA, SemanticRelation.PRTHAG_VINA_NANA_LINK)) }
@@ -144,32 +141,84 @@ internal object CaseFormConstruction {
 
     /** The written avyaya governing the accusative beside it, for the vārttika उभसर्वतसोः कार्या. */
     fun avyayaGovernors(sentence: AkhyataVakya, frame: KriyaFrame): Map<Int, AvyayaPada> {
-        val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
         return buildMap {
-            sentence.padas.forEachIndexed { position, pada ->
-                val avyaya = (pada as? AvyayaPada)?.takeIf { it.form in dativeGovernors || it.form in accusativeGovernors } ?: return@forEachIndexed
+            sentence.padas.forEach { pada ->
+                val avyaya = (pada as? AvyayaPada)?.takeIf { it.form in dativeGovernors || it.form in accusativeGovernors } ?: return@forEach
                 val case = if (avyaya.form in dativeGovernors) Vibhakti.CHATURTHI else Vibhakti.DVITIYA
-                sentence.padas.indices.sortedBy { kotlin.math.abs(it - position) }.map { sentence.padas[it] }
-                    .mapNotNull { near -> nominals.indexOfFirst { it.pada === near }.takeIf { it >= 0 } }
-                    .firstOrNull { index -> nominals[index].supCandidates.isNotEmpty() && nominals[index].supCandidates.all { it.vibhakti == case } }
-                    ?.let { put(it, avyaya) }
+                governedDependent(avyaya, frame, setOf(case))?.let { put(it, avyaya) }
             }
         }
     }
 
     /**
-     * Which accusative belongs to a non-finite action. Word order is free, so nothing requires adjacency: the nearest
-     * candidate belongs to it if it stands nearer that action than the finite verb, or if another candidate is left for the verb.
+     * The nominal an upapada avyaya governs: the unique word of the clause whose every reading is in [cases]. None
+     * leaves the avyaya without a dependent; more than one is [AMBIGUOUS_ATTACHMENT], never a nearest-word choice.
+     */
+    private fun governedDependent(avyaya: AvyayaPada, frame: KriyaFrame, cases: Set<Vibhakti>): Int? {
+        val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
+        val candidates = nominals.indices.filter { index ->
+            nominals[index].supCandidates.isNotEmpty() && nominals[index].supCandidates.all { it.vibhakti in cases }
+        }
+        if (candidates.size <= 1) return candidates.singleOrNull()
+        throw dev.panini.execution.PvmSemanticException(dev.panini.execution.ExecutionDiagnostic(
+            code = AMBIGUOUS_ATTACHMENT,
+            message = "सम्बन्धसन्देहः: '${avyaya.form}' इत्यनेन ${candidates.joinToString(", ") { "'${nominals[it].pada.sourceText}'" }} " +
+                "इत्येतेषु कतमस्य योगः इति न निश्चीयते। '${avyaya.form}' governs exactly one word in its case; " +
+                "rephrase so that only one stands in that case.",
+            span = (avyaya as? dev.panini.vyakaranam.ast.SourceLocatedNode)?.sourceSpan,
+            offendingText = avyaya.sourceText,
+        ))
+    }
+
+    /** Code for a modifier or dependent that more than one word could attach to. */
+    const val AMBIGUOUS_ATTACHMENT: String = "AMBIGUOUS_ATTACHMENT"
+
+    /**
+     * Which accusative belongs to a non-finite action. Morphology alone cannot say (शास्त्रं पठितुं विद्यालयं गच्छामि:
+     * both are accusative, and meaning pairs them), so this keeps a positional reading: the nearest candidate belongs to
+     * the action if it stands nearer that action than the finite verb, or if another candidate is left for the verb.
+     * Replacing it needs dhātu-domain semantics (a destination for गम्), not a stricter agreement check.
+     *
+     * Karmatva does decide it where the Dhātupāṭha settles it (1.4.49 कर्तुरीप्सिततमं कर्म): an akarmaka action takes
+     * no karma, so it owns no accusative (ग्रामं शयानो बालको गच्छति); and beside an akarmaka finite verb the one
+     * accusative can only be the action's, wherever it stands.
      */
     fun ownedBy(padas: List<dev.panini.vyakaranam.ast.Pada>, candidates: List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>,
         action: dev.panini.vyakaranam.ast.Pada, finite: dev.panini.vyakaranam.ast.Pada?): Int? {
+        if (akarmaka(action)) return null
+        if (finite != null && akarmaka(finite)) return candidates.singleOrNull()?.first
         val at = padas.indexOfFirst { it === action }
         val verb = padas.indexOfFirst { it === finite }
         if (at < 0) return null
         fun position(pada: dev.panini.vyakaranam.ast.Pada) = padas.indexOfFirst { it === pada }
         val nearest = candidates.minByOrNull { kotlin.math.abs(position(it.second) - at) } ?: return null
+        // ग्रामं पश्यन् गच्छति: one accusative, two sakarmaka actions. 1.4.49 fits both and word order is free,
+        // so form cannot say whose karma it is; the program must.
+        if (candidates.size == 1 && verb >= 0 && finite != null) HistoryPhrase.ambiguous(
+            "'${nearest.second.sourceText}' may be the karma of '${action.sourceText}' or of '${finite.sourceText}' (1.4.49); " +
+                "give each action its own karma", listOf(nearest.second, action, finite))
         val nearer = verb < 0 || kotlin.math.abs(position(nearest.second) - at) < kotlin.math.abs(position(nearest.second) - verb)
         return nearest.first.takeIf { candidates.size > 1 || nearer }
+    }
+
+    /**
+     * Whether the Dhātupāṭha makes [pada]'s action akarmaka. An upasarga or a sanādi affix can give a root a karma
+     * (उद्घटते तालम्, ṇic), and an unresolved root is not known to lack one, so all of those count as not akarmaka.
+     */
+    private fun akarmaka(pada: dev.panini.vyakaranam.ast.Pada): Boolean {
+        val dhatu = when (pada) {
+            is dev.panini.vyakaranam.ast.TingantaPada ->
+                if (pada.upasargas.isNotEmpty() || pada.dhatu.sanadiAffixes.isNotEmpty()) return false
+                else DhatuCache.resolve(pada)
+            is AvyayaPada -> (pada.derivation as? AvyayaKridantaDerivation)
+                ?.takeIf { it.upasargas.isEmpty() && it.dhatu.sanadiPratyayas.isEmpty() }
+                ?.let { DhatuCache.resolve(it.dhatu) }
+            is SubantaPada -> (pada.pratipadika as? KridantaPratipadika)
+                ?.takeIf { it.upasargas.isEmpty() && it.dhatu.sanadiPratyayas.isEmpty() }
+                ?.let { DhatuCache.resolve(it.dhatu) }
+            else -> null
+        }
+        return dhatu?.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA
     }
 
     /** शास्त्रं पठितुं गच्छामि: the accusative written directly before tumun belongs to it. */

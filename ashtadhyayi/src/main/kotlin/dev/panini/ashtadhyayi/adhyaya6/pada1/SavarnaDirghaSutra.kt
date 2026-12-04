@@ -79,6 +79,16 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
                 mapOf(0 to 0), sutra).copy(stage = DerivationStage.PADA_FORMED),
                 "6.1.101 coalesces adjacent internal savarṇa vowels, preserving the containing term.")
         }
+        abhyasaPair(context)?.let { index ->
+            val abhyasa = context.terms[index]
+            val root = context.terms[index + 1]
+            val long = (abhyasa.varnas.last() as Svara).toDirgha()
+            val withoutAbhyasaVowel = context.replaceTermVarna(abhyasa.id, abhyasa.varnas.lastIndex, emptyList(), sutra)
+            // आ + आर् (vṛddhi of ऋ): the root already begins with the long vowel that stands for both.
+            return DerivationChange(if (root.varnas.first() == long) withoutAbhyasaVowel
+                else withoutAbhyasaVowel.replaceTermVarna(root.id, 0, listOf(long), sutra),
+                "6.1.101 joins the abhyāsa vowel and the root vowel into one long vowel.")
+        }
         val terms = context.terms
         val (leftIndex, rightIndex) = requireNotNull(targetPair(context))
         val leftTerm = terms[leftIndex]
@@ -114,6 +124,20 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 
+    /** उ + उच् + अतुस्: a vowel-final abhyāsa and a vowel-initial root meet inside the word (ऊचतुः, ईजुः). */
+    private fun abhyasaPair(context: DerivationState): Int? = context.terms.indices.firstOrNull { index ->
+        // Before an apit ending (णल्, थल्) the root still takes guṇa (7.3.86): इ + इष् waits to become इ + एष्, then
+        // 6.4.78 gives इयेष. Only before a kit ending (1.2.5) do the two vowels meet unchanged: ईषतुः.
+        val ending = context.terms.lastOrNull()
+        val abhyasaFinal = context.terms[index].takeIf { it.id == "abhyasa" }?.varnas?.lastOrNull()
+        if (abhyasaFinal in setOf(Svara.I, Svara.U) && (ending == null || ending.kind != TermKind.PRATYAYA || ending.id == "lit" ||
+            !(ending.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) || "1.2.5" in ending.establishedBySutras))) return@firstOrNull false
+        val left = context.terms[index].takeIf { it.id == "abhyasa" }?.varnas?.lastOrNull()
+        val right = context.terms.getOrNull(index + 1)?.takeIf { it.kind == TermKind.DHATU }?.varnas?.firstOrNull()
+        left != null && right != null && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AK, left) &&
+            Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AK, right) && Varnamala.areSavarna(left, right)
+    }
+
     private fun internalPair(context: DerivationState): Pair<dev.panini.derivation.DerivationTerm, Int>? {
         val engine = Ashtadhyayi.pratyaharaEngine
         return context.findInternalVowelJunction { left, right ->
@@ -123,6 +147,7 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun targetPair(context: DerivationState): Pair<Int, Int>? {
         if (context.terms.size < 2) return null
+        abhyasaPair(context)?.let { return it to it + 1 }
         context.terms.indices.firstOrNull { index ->
             index > 0 && context.terms[index].feminineTargetId == context.terms[index - 1].id &&
                 context.terms[index].varnas == listOf(Svara.AA) && !context.terms[index].itProcessingPending
