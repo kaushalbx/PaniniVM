@@ -25,6 +25,8 @@ data class ExecutionScope(
     val procedureBindings: ProcedureLocalBindings? = null,
     /** Completed actions of this session, read by a past-tense statement (RECALL). */
     val memory: dev.panini.execution.memory.KriyaMemory = dev.panini.execution.memory.KriyaMemory(),
+    /** The names the program stores into ([StoredNames]): reading one before it holds a value fails. */
+    val storedNames: Set<String> = emptySet(),
 )
 
 sealed interface AuthorityDecision {

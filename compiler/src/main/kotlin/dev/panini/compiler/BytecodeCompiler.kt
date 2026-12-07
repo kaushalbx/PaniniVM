@@ -10,16 +10,16 @@ object BytecodeCompiler {
     fun compileFile(file: File, className: String): ByteArray {
         require(file.exists()) { "PaniniVM script file not found: ${file.absolutePath}" }
         val scriptContent = file.readText()
-        return compile(scriptContent, className)
+        return compile(scriptContent, className, file.absoluteFile.parent)
     }
 
     /**
      * Compiles a PaniniVM script content into JVM bytecode.
      */
-    fun compile(scriptContent: String, className: String): ByteArray {
+    fun compile(scriptContent: String, className: String, documentFolder: String? = null): ByteArray {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
         return GeneratedBytecodeVerifier.verify(
-            CompilerFrontend.compile(scriptContent, className),
+            CompilerFrontend.compile(scriptContent, className, documentFolder),
         )
     }
 
@@ -106,7 +106,7 @@ object BytecodeCompiler {
      */
     fun compileFile(file: File, className: String, outputDir: File) {
         require(file.exists()) { "Script file not found: ${file.absolutePath}" }
-        val bytecode = compile(file.readText(), className)
+        val bytecode = compile(file.readText(), className, file.absoluteFile.parent)
         if (!outputDir.exists()) {
             outputDir.mkdirs()
         }

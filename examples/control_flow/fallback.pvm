@@ -1,0 +1,8 @@
+# Failure handling with अन्यथा, "otherwise": an action followed by अन्यथा and a second action runs the second only if
+# the first fails. The list has one member: its first member is printed, but taking its second fails, so the program
+# prints शून्य instead and goes on. Then the reason for that failure, दोष ("the fault"), is printed.
+राम + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।
+जन + ङसिँ प्रथम + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
+जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा दोष + अम् मुद्र् + णिच् + लोट् + सिप् ।

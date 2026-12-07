@@ -25,6 +25,9 @@ class KarakaWordOrderTest {
         }
     }
 
+    // Re-runs every example once per reorderable sentence, so its time grows with the example corpus; the 5-minute
+    // default (a guard against runaway loops) is too short for it alone.
+    @org.junit.jupiter.api.Timeout(value = 15, unit = java.util.concurrent.TimeUnit.MINUTES)
     @Test fun `no sentence depends on word order`() {
         val parser = PaniniParser()
         val lines = mutableListOf<String>(); var same = 0; var checked = 0

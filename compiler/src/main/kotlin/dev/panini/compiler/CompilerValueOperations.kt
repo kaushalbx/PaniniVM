@@ -363,6 +363,9 @@ internal object CompilerValueOperations {
     @JvmStatic
     fun listContains(list: SanskritValue, query: SanskritValue): SanskritValue = SanskritValue.Satya(
         if (list is SanskritValue.Rupa) dev.panini.execution.Kosha.hasKey(list, query)
+        else if (list is SanskritValue.Shabda) try { dev.panini.execution.WordVarnas.contains(list, query) } catch (error: IllegalArgumentException) {
+            throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+        }
         else collectionItems(list).any { item -> item.semanticallyEquals(query) },
     )
 

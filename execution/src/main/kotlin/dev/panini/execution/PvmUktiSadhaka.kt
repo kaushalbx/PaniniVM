@@ -256,7 +256,14 @@ class PvmUktiSadhaka(
         }
         override fun visitConditional(node: Conditional): String = renderConditional(node, includePipelineTarget = true)
 
-        private fun renderConditional(node: Conditional, includePipelineTarget: Boolean): String = buildString {
+        private fun renderConditional(node: Conditional, includePipelineTarget: Boolean): String = if (node.relation ==
+            dev.panini.vyakaranam.ast.ConditionalRelation.FALLBACK) {
+            // गृहाण, अन्यथा शून्यं मुद्रय: the action, and after अन्यथा what to do if it fails.
+            // Keep the written marker: inside a यदि branch only न चेत् is unambiguous.
+            val between = node.sourceText.removePrefix(node.consequent.sourceText).substringBefore(requireNotNull(node.alternate).sourceText)
+            val marker = if ("चेत्" in between) "न चेत्" else "अन्यथा"
+            "${render(node.consequent)} $marker ${render(requireNotNull(node.alternate))}"
+        } else buildString {
             val hasSharedTarget = includePipelineTarget && node.surfacePipelineTarget != null
             val stripLoweredTargets = hasSharedTarget || !includePipelineTarget
             append(if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.TEMPORAL) "यदा " else "यदि ")

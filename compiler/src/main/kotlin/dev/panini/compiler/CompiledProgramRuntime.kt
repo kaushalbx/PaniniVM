@@ -41,6 +41,10 @@ class CompiledProgramRuntime private constructor(
 
     fun isBreakRequested(): Boolean = breakRequested
 
+    fun markCallInLoop() { parameterFrames.lastOrNull()?.calledInLoop = true }
+
+    fun isCalledInLoop(): Boolean = parameterFrames.any { it.calledInLoop }
+
     fun isProcedureReturnRequested(): Boolean =
         parameterFrames.lastOrNull { it.savedBindings == null }?.returnRequested == true
 
@@ -162,6 +166,24 @@ class CompiledProgramRuntime private constructor(
                     "not '${result.schema}' with fields ${result.fields.keys}.")
         }
     }
+
+    private val faultStack = ArrayDeque<SanskritValue?>()
+
+    /** `A … अन्यथा B`: A failed with [failure]; its message is दोष while B runs. */
+    fun bindFault(failure: Throwable) {
+        faultStack.addLast(values[dev.panini.execution.FAULT_NAME])
+        values[dev.panini.execution.FAULT_NAME] = SanskritValue.Shabda(failure.message.orEmpty())
+    }
+
+    /** B has run: दोष is what it was before. */
+    fun clearFault() {
+        val previous = faultStack.removeLast()
+        if (previous == null) values.remove(dev.panini.execution.FAULT_NAME) else values[dev.panini.execution.FAULT_NAME] = previous
+    }
+
+    /** A name the program stores into: its value, or a failure when nothing has been put in it yet. */
+    fun resolveStoredArgument(name: String): SanskritValue = runtimeValue(name)
+        ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, dev.panini.execution.StoredNames.unset(name))
 
     fun resolveArgument(name: String, fallback: SanskritValue?): SanskritValue = runtimeValue(name)
         ?: fallback
@@ -499,6 +521,8 @@ class CompiledProgramRuntime private constructor(
         var returnRequested: Boolean = false,
         /** For a procedure call: what its caller could see, restored when the call returns. */
         val callerState: CallerState? = null,
+        /** Made from inside a loop: a तिष्ठ in the call leaves that loop. */
+        var calledInLoop: Boolean = false,
     )
 
     private class CallerState(

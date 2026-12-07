@@ -8,7 +8,8 @@ internal object CompilerProgramJvmEmitter {
     private const val RUNTIME = "dev/panini/compiler/CompiledProgramRuntime"
     private const val RUNTIME_DESCRIPTOR = "Ldev/panini/compiler/CompiledProgramRuntime;"
 
-    fun emit(program: CompilerProgram): ByteArray {
+    /** [documentFolder]: the source file's folder, where the standalone main resolves documents (लेख), as the interpreter does. */
+    fun emit(program: CompilerProgram, documentFolder: String? = null): ByteArray {
         CompilerProgramVerifier.verify(program)
 
         val writer = ClassWriter(ClassWriter.COMPUTE_FRAMES or ClassWriter.COMPUTE_MAXS)
@@ -27,13 +28,13 @@ internal object CompilerProgramJvmEmitter {
             )
             method.visitCode()
             var nextLocal = 1
-            CompilerIrJvmEmitter(program.className, method) { width ->
+            CompilerIrJvmEmitter(program.className, method, program.storedNames) { width ->
                 nextLocal.also { nextLocal += width }
             }.emit(procedure.instructions)
             method.visitMaxs(0, 0)
             method.visitEnd()
         }
-        emitMain(writer, program.className)
+        emitMain(writer, program.className, documentFolder)
         writer.visitEnd()
         return writer.toByteArray()
     }
@@ -54,7 +55,7 @@ internal object CompilerProgramJvmEmitter {
         method.visitVarInsn(ASTORE, 0)
         guardStack(method) {
             var nextLocal = 1
-            CompilerIrJvmEmitter(program.className, method) { width -> nextLocal.also { nextLocal += width } }
+            CompilerIrJvmEmitter(program.className, method, program.storedNames) { width -> nextLocal.also { nextLocal += width } }
                 .emit(program.entryPoint)
         }
         method.visitVarInsn(ALOAD, 0)
@@ -85,7 +86,7 @@ internal object CompilerProgramJvmEmitter {
         method.visitVarInsn(ASTORE, 0)
         guardStack(method) {
         var nextLocal = 1
-        CompilerIrJvmEmitter(program.className, method) { width ->
+        CompilerIrJvmEmitter(program.className, method, program.storedNames) { width ->
             nextLocal.also { nextLocal += width }
         }.emit(program.entryPoint)
         }
@@ -115,9 +116,13 @@ internal object CompilerProgramJvmEmitter {
         method.visitLabel(after)
     }
 
-    private fun emitMain(writer: ClassWriter, className: String) {
+    private fun emitMain(writer: ClassWriter, className: String, documentFolder: String?) {
         val method = writer.visitMethod(ACC_PUBLIC or ACC_STATIC, "main", "([Ljava/lang/String;)V", null, null)
         method.visitCode()
+        if (documentFolder != null) {
+            method.visitLdcInsn(documentFolder)
+            method.visitMethodInsn(INVOKESTATIC, "dev/panini/execution/Documents", "useProgramFolder", "(Ljava/lang/String;)V", false)
+        }
         method.visitMethodInsn(INVOKESTATIC, className, "execute", "()Ljava/util/Map;", false)
         method.visitInsn(POP)
         method.visitInsn(RETURN)

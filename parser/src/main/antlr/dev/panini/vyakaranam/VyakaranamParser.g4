@@ -13,11 +13,11 @@ package dev.panini.parser;
 // ============================================================================
 
 ukti
-    : utterance (DANDA | DOUBLE_DANDA)? EOF
+    : sentence (DANDA | DOUBLE_DANDA)? EOF
     ;
 
 document
-    : documentItem* (trailingHeader=prakriyaHeader | trailing=utterance)? EOF
+    : documentItem* (trailingHeader=prakriyaHeader | trailing=sentence)? EOF
     ;
 
 // IDE completion entry points deliberately require EOF. This keeps error recovery
@@ -31,7 +31,7 @@ completionSankhyaAbhyasaEntry : sankhyaAbhyasaPada EOF ;
 documentItem
     : prakriyaBlock
     | prakriyaHeader DANDA
-    | utterance (DANDA | DOUBLE_DANDA)
+    | sentence (DANDA | DOUBLE_DANDA)
     ;
 
 prakriyaEntry
@@ -58,7 +58,7 @@ scopeDeclaration
 // validated from the parsed morphology by the AST builder.
 prakriyaBlock
     : prakriyaHeader DANDA
-      (body+=utterance DANDA)* body+=utterance DOUBLE_DANDA
+      (body+=sentence DANDA)* body+=sentence DOUBLE_DANDA
     ;
 
 prakriyaHeader
@@ -69,6 +69,15 @@ prakriyaHeader
 prakriyaDeclaration
     : qualifiers+=subantaPada* PRAKRIYA_NOUN PLUS markerSup=supPratyaya
       result=subantaPada? copula=tingantaPada
+    ;
+
+// A whole sentence. The अन्यथा fallback stands only here: inside a clause body (प्रति …, a branch) अन्यथा
+// belongs to the enclosing यदि.
+sentence
+    // न चेत् first: after a finite action it is the fallback, not a postposed चेत् condition (whose न precedes its verb).
+    : guardedAction
+    | utterance
+    | fallbackClause
     ;
 
 // Reusable clause content: document/block entry rules own their delimiters and EOF.
@@ -121,13 +130,13 @@ quantifiedCollectionClause
 
 // Accusative distributive प्रति: “for each member of the genitive whole”.
 distributiveClause
-    : collection=subantaPada member=subantaPada index=subantaPada? PRATI body=utterance
+    : collection=subantaPada member=subantaPada index=subantaPada? PRATI body=sentence
     ;
 
 // Natural left reduction: “from this initial value, for each accumulated value and member …”.
 reductionClause
     : collection=subantaPada initial=subantaPada connector=IDENTIFIER
-      accumulator=subantaPada member=subantaPada (PRATI | acquisition=avyayaKridanta) body=utterance
+      accumulator=subantaPada member=subantaPada (PRATI | acquisition=avyayaKridanta) body=sentence
     ;
 
 // Natural indexed iteration: “having taken each member of the collection and its index ...”.
@@ -139,12 +148,12 @@ naturalIndexedDistributiveClause
       (relations+=subantaPada selections+=subantaPada)+
       CHA acquisition=avyayaKridanta
       sequential=KRAMASHAH?
-      body=utterance
+      body=sentence
     // दत्तसूच्याः प्रत्येकं सदस्यं गृहीत्वा: प्रत्येक marks a loop where no other word could.
     | collection=subantaPada each=eachQuantifier member=subantaPada
       acquisition=avyayaKridanta
       sequential=KRAMASHAH?
-      body=utterance
+      body=sentence
     ;
 
 eachQuantifier
@@ -204,6 +213,18 @@ pipelineResult
     : subantaPada
     ;
 
+// गृहाण, अन्यथा शून्यं मुद्रय: an action, and what to do instead if it fails. Without यदि, अन्यथा after a finite
+// action is "otherwise", i.e. if that action does not succeed. The failure is read in the alternate as दोष.
+fallbackClause
+    // The attempt may be several actions joined by च or अथ: a failure in any of them is the failure.
+    : (attemptSequence=conditionalActionSequence | attempt=vakya) ANYATHA alternate=conditionalArm
+    ;
+
+// न चेत् ("if not, then"): the same fallback, but never the else of a यदि, so it may stand inside a branch too.
+guardedAction
+    : (attemptSequence=conditionalActionSequence | attempt=vakya) NA CHET alternate=conditionalArm
+    ;
+
 conditionalClause
     : (conditionalExpression | temporalConditionalExpression) (TATAH target=vakya)?
     ;
@@ -242,7 +263,9 @@ conjoinedCondition
     ;
 
 conditionalArm
-    : reductionClause
+    // First, so that न चेत् after an action is always its fallback, never a postposed चेत् condition.
+    : guardedAction
+    | reductionClause
     | naturalIndexedDistributiveClause
     | distributiveClause
     | conditionalPipelineClause

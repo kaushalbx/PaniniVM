@@ -815,6 +815,11 @@ gives `[रा, मायण]`, so the first part is the word's first two varṇ
 consumed. The ordinal may be a procedure's `पूरण` parameter; a place at the first
 varṇa or beyond the word is an error.
 
+The place may also be `पद`, a saṃjñā (1.4.14 सुप्तिङन्तं पदम्), so it names the padas
+and not its own varṇas (1.1.68): `पङ्क्ति + अम् पद + सुप् वि + भजँ + लोट् + सिप्`
+(`पङ्क्तिं पदेषु विभज`) divides a line into the words written in it, at the spaces.
+This is how the fields of a line read from a document (§8.2) are taken apart.
+
 ### 7.12.2 Pratyāhāras
 
 A pratyāhāra is a saṃjñā (1.1.71 आदिरन्त्येन सहेता), so its name denotes the
@@ -848,6 +853,29 @@ word itself, `आदि` or `अन्त` beside a genitive, makes it the predi
 stands. `आदि` or `अन्त` with no
 genitive, or beside `सम`/`न्यून`/`अधिक`, is
 an ordinary name. See [`word_boundary.pvm`](../examples/linguistic/word_boundary.pvm).
+
+### 7.12.4 A part inside a word, and substitution
+
+Locative membership (§7.1) with a word as the place asks whether the part occurs
+anywhere in it (1.4.45 आधारोऽधिकरणम्):
+
+```pvm
+यदि यण + सुँ रामायण + ङि असँ + लट् + तिप् तर्हि …
+```
+
+(`यदि यणः रामायणे अस्ति …`.) Both are compared as varṇas, as in §7.12.3.
+
+`आङ् + दिश्` enjoins an ādeśa the way the sūtras do: the word is the locative,
+the part replaced (sthānin) is genitive (1.1.49 षष्ठी स्थानेयोगा), and the
+substitute is the accusative karman:
+
+```pvm
+रामायण + ङि य् + ङस् व् + अम् आङ् + दिशँ + लोट् + सिप् ।
+```
+
+(`रामायणे यस्य वम् आदिश`.) It returns the new word, `रामावण`. Every occurrence is
+replaced, left to right without overlap; the varṇas stay in saṃhitā, so no sandhi
+acts at the seams. A word without the sthānin is returned unchanged.
 
 ### 7.13 Each member with its neighbours
 
@@ -926,6 +954,9 @@ markers are an error before the prompt. A choice list needs at least one choice,
 and every choice must resolve. The program validates whatever the host returns,
 so a host cannot bypass these checks.
 
+A compiled program reads the same way: its `main` prompts on standard input, and a
+host (or a test) can give the answers with `PaniniRuntime.supplyInput`.
+
 ### 8.1 Numeric range
 
 Declare one inclusive range:
@@ -956,6 +987,33 @@ range. To exclude values from a random choice, use the prior action
 
 The second sentence chooses as a prior action and places the choice; the
 exclusion still qualifies the choice it precedes, not a subtraction.
+
+### 8.2 Documents: लेख
+
+A document is a text file beside the program, named by one word. `पठ्` reads it
+and returns its lines as a list; `लिख्` writes into it (the document is the
+locative, where the writing goes), and `अनु + लिख्` adds after its end:
+
+```pvm
+जन + अम् दत्त-लेख + ङि लिखँ + लोट् + सिप् ।            # replace its contents
+लक्ष्मण + अम् दत्त-लेख + ङि अनु + लिखँ + लोट् + सिप् ।  # add a line at the end
+दत्त-लेख + अम् पठँ + लोट् + सिप् ।                     # read its lines
+```
+
+(`जनान् दत्तलेखे लिख`, `लक्ष्मणं दत्तलेखे अनुलिख`, `दत्तलेखं पठ`.)
+
+- **The name.** `दत्त-लेख` and `दत्त` both name the file `दत्त`, or `दत्त.txt`
+  when there is no file of the bare name.
+- **Only beside the program.** The interpreter looks in the folder of the file
+  being run. A compiled program's `main` looks in the folder of the source file
+  it was compiled from; a host that calls `execute` chooses the folder with
+  `Documents.within`, or else the working directory is used. A name with a
+  folder in it (`/`, `\`, `..`) is an error, so a program cannot read or write
+  anywhere else.
+- **What is written.** A list is written one member per line; any other value is
+  one line. Reading a missing document is an error, which `अन्यथा` can catch.
+- **Host control.** Reading and writing need the host's resource permissions, as
+  input does.
 
 ## 9. Conditionals
 
@@ -1086,6 +1144,54 @@ a later clause may rely on an earlier one:
     अङ्क + सुँ पूर्वाङ्क + ङसिँ न्यून + सुँ असँ + लट् + तिप्
 तर्हि स्थान + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
+
+### 9.4 When an action fails: अन्यथा
+
+A failing action normally stops the program. Without `यदि`, `अन्यथा` ("otherwise")
+after an action gives what to do instead if that action fails: "take the second
+member, otherwise print zero" (जनाद् द्वितीये मूल्यं गृहाण अन्यथा शून्यं मुद्रय).
+
+```pvm
+जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+If the first action succeeds, its result stands and the alternate does not run.
+If it fails, the failure is set aside, the alternate runs in its place, and the
+program goes on. Inside the alternate, `दोष` ("the fault") holds the reason for
+the failure:
+
+```pvm
+जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा दोष + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+Several actions joined by `च` or `अथ` may stand before `अन्यथा`. A failure in any
+of them sends the program to the alternate; what the earlier ones did stands (a
+print is not taken back).
+
+A loop body may be a fallback, so one failing member does not end the loop
+(`जनस्य सदस्यं प्रति मूल्यकोशात् सदस्ये मूल्यं गृहाण अन्यथा शून्यं मुद्रय`):
+
+```pvm
+जन + ङस् सदस्य + अम् प्रति मूल्य-कोश + ङसिँ सदस्य + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+A sentence that no operation of its dhātu fits fails when it runs, so `अन्यथा`
+catches it too. The compiler accepts it under `अन्यथा` and fails at the same
+point; without `अन्यथा` it rejects the program before it runs.
+
+`न चेत्` ("if not") marks the same fallback. Inside a `यदि … तर्हि` branch,
+`अन्यथा` always belongs to the `यदि`, so there the fallback is written with `न चेत्`:
+
+```pvm
+यदि एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप्
+तर्हि जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् न चेत् शून्य + अम् मुद्र् + णिच् + लोट् + सिप्
+अन्यथा नव + शस् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+Only failures while the program runs are caught. A sentence the grammar or the
+compiler rejects before running, such as the varṇas of a number, is still an
+error. Both backends behave the same. See
+[fallback.pvm](../examples/control_flow/fallback.pvm).
 
 ## 10. Repetition and loops
 
@@ -1507,7 +1613,9 @@ next danda ends it.
   no body. An unselected branch does not iterate. Verbal prefix `प्रति + …` is
   unrelated.
 - **Stopping.** Inside a loop, plain `स्था + लोट् + सिप्` (`तिष्ठ`) leaves the
-  nearest loop; outside one it keeps its ordinary meaning. `वि + रम् + लोट् + सिप्`
+  nearest loop; outside one it keeps its ordinary meaning. A procedure called
+  inside a loop (including `यावत् … तावत्`) is inside it, so its `तिष्ठ` leaves
+  that loop and ends the call. `वि + रम् + लोट् + सिप्`
   (`विरम`) ends the whole top-level script. See
   [foreach.pvm](../examples/control_flow/foreach.pvm).
 

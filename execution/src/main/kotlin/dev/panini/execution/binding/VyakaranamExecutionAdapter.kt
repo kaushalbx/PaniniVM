@@ -840,7 +840,12 @@ object VyakaranamExecutionAdapter {
                 }
                 Shape(shapes.first().entries, shapes.last().exits)
             }
-            is Conditional -> {
+            is Conditional -> if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.FALLBACK) {
+                // A … अन्यथा B: the attempt once, and B in its place when it fails.
+                val attempt = visit(node.consequent)
+                val alternate = visit(requireNotNull(node.alternate))
+                Shape(attempt.entries, attempt.exits + alternate.exits)
+            } else {
                 val condition = visit(node.condition)
                 node.conjuncts.forEach(::visit)
                 val consequent = visit(node.consequent)

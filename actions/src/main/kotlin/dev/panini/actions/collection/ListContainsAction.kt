@@ -30,6 +30,17 @@ object ListContainsAction : DhatuAction("सूच्यस्तित्वम
                 listOf("Selected operation ${operation.name}.", "Checked whether ${query.toDisplayText()} is a key of the kośa."),
                 SanskritValue.Satya(present))
         }
+        // यण् रामायणे अस्ति: a word holds its parts, compared as varṇas.
+        if (collection is SanskritValue.Shabda && Karaka.ADHIKARANA in context.bindings) {
+            val query = context.bindings[Karaka.KARTR]?.let(context::resolveValues)?.singleOrNull()
+                ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Membership requires one subject value.")
+            val present = try { dev.panini.execution.WordVarnas.contains(collection, query) } catch (error: IllegalArgumentException) {
+                return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            }
+            return ExecutionResult.Success(if (present) "सत्यम्" else "असत्यम्", operation.name,
+                listOf("Selected operation ${operation.name}.", "Looked for ${query.toDisplayText()} in ${collection.toDisplayText()} by varṇas."),
+                SanskritValue.Satya(present))
+        }
         if (Karaka.ADHIKARANA in context.bindings && collection !is SanskritValue.Suchi && collection !is SanskritValue.Gana) {
             return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "The locative membership source must be one collection.")
         }

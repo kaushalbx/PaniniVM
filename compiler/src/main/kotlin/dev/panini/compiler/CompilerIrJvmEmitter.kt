@@ -9,6 +9,7 @@ import org.objectweb.asm.Opcodes.*
 internal class CompilerIrJvmEmitter(
     private val className: String,
     private val mv: MethodVisitor,
+    private val storedNames: Set<String> = emptySet(),
     private val allocateLocal: (width: Int) -> Int,
 ) {
     fun emit(instructions: List<CompilerInstruction>) {
@@ -223,7 +224,10 @@ internal class CompilerIrJvmEmitter(
                     false,
                 )
                 is CompilerInstruction.Call -> emitCall(instruction)
-                is CompilerInstruction.EnterFrame -> emitEnterFrame(instruction)
+                is CompilerInstruction.EnterFrame -> {
+                    emitEnterFrame(instruction)
+                    if (instruction.calledInLoop) emitRuntimeVoid("markCallInLoop")
+                }
                 is CompilerInstruction.InvokeProcedure -> {
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitMethodInsn(
@@ -256,8 +260,26 @@ internal class CompilerIrJvmEmitter(
                     requireNotNull(labels[instruction.target]),
                 )
                 is CompilerInstruction.Label -> mv.visitLabel(requireNotNull(labels[instruction.name]))
+                is CompilerInstruction.TryFault -> mv.visitTryCatchBlock(requireNotNull(labels[instruction.start]),
+                    requireNotNull(labels[instruction.end]), requireNotNull(labels[instruction.handler]),
+                    "dev/panini/compiler/CompiledPaniniExecutionException")
+                CompilerInstruction.CatchFault -> {
+                    // The handler starts with the exception alone on the stack.
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitInsn(SWAP)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "bindFault", "(Ljava/lang/Throwable;)V", false)
+                }
+                CompilerInstruction.ClearFault -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "clearFault", "()V", false)
+                }
+                is CompilerInstruction.FailAction -> {
+                    mv.visitLdcInsn(instruction.message)
+                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "failAction", "(Ljava/lang/String;)V", false)
+                }
                 CompilerInstruction.ConsumeBreak -> emitRuntimeBoolean("consumeBreak")
                 CompilerInstruction.IsBreakRequested -> emitRuntimeBoolean("isBreakRequested")
+                CompilerInstruction.IsCalledInLoop -> emitRuntimeBoolean("isCalledInLoop")
                 CompilerInstruction.IsProcedureReturnRequested -> emitRuntimeBoolean("isProcedureReturnRequested")
                 CompilerInstruction.IsProcedureExitRequested -> emitRuntimeBoolean("isProcedureExitRequested")
                 CompilerInstruction.RequestProcedureReturn -> {
@@ -751,6 +773,13 @@ internal class CompilerIrJvmEmitter(
     private fun emitResolveArgument(argument: CompilerInstruction.ResolveArgument) {
         mv.visitVarInsn(ALOAD, 0)
         mv.visitLdcInsn(argument.name)
+        // A name the program stores into has no fallback text: read before it holds a value, it fails (StoredNames).
+        if (argument.name in storedNames && (argument.fallback == null ||
+                (argument.fallback as? dev.panini.execution.SanskritValue.Shabda)?.text == argument.name)) {
+            mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "resolveStoredArgument",
+                "(Ljava/lang/String;)Ldev/panini/execution/SanskritValue;", false)
+            return
+        }
         argument.fallback?.let { StructuredValueBytecodeEmitter.emit(mv, it) } ?: mv.visitInsn(ACONST_NULL)
         mv.visitMethodInsn(
             INVOKEVIRTUAL,

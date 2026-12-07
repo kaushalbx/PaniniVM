@@ -4006,11 +4006,7 @@ object BhvadiDhatus {
                 "विशरणे", "", "to burst,to break open,to split open, to destroy, to shatter, explode",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
-            dhatu(
-                "01.0381", 381, "पठँ", "पठ्",
-                "व्यक्तायां वाचि", "पढ़ना, सीखना", "to learn, to read, to study, to recite",
-                PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
-            )
+            dhatu(PathDhatu())
             dhatu(
                 "01.0382", 382, "वठँ", "वठ्",
                 "स्थौल्ये", "मोटा होना, शक्तिवान होना, स्थूल होना", "to become fat, to gain weight",

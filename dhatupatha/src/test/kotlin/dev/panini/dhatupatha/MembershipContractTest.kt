@@ -9,7 +9,7 @@ import kotlin.test.*
 class MembershipContractTest {
     @Test fun `natural membership requires one entity and one collection whole`() {
         val signature = AsDhatu().operations.single {
-            it.signature.requirements.any { requirement -> requirement.karaka == Karaka.ADHIKARANA }
+            it.signature.requirements.any { requirement -> requirement.karaka == Karaka.ADHIKARANA && requirement.valueType == OperationValueType.MEMBERS }
         }.signature
         val subject = signature.requirements.single { it.karaka == Karaka.KARTR }
         assertEquals(1, subject.maximumMembers)

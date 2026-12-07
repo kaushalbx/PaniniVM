@@ -1,0 +1,57 @@
+package dev.panini.execution
+
+import java.io.File
+
+/**
+ * लेख: a document is a text file in the program's own folder, named by one word. दत्त-लेखं पठ reads दत्त (or दत्त.txt);
+ * the name may not hold a folder, so a program reads and writes only beside itself. Both backends use this.
+ */
+object Documents {
+    private val folder = ThreadLocal<File?>()
+
+    /** Runs [block] with documents resolved in [directory], the folder of the program being run. */
+    fun <T> within(directory: File?, block: () -> T): T {
+        val previous = folder.get()
+        folder.set(directory?.absoluteFile)
+        try { return block() } finally { folder.set(previous) }
+    }
+
+    @Volatile private var programFolder: File? = null
+
+    /** A compiled program's main: documents are beside its source file, as when the interpreter runs that file. */
+    @JvmStatic fun useProgramFolder(directory: String) { programFolder = File(directory).absoluteFile }
+
+    private fun root(): File = folder.get() ?: programFolder ?: File(System.getProperty("user.dir")).absoluteFile
+
+    /** The document a name denotes: the word, without the लेख member of a compound (दत्त-लेख is दत्त). */
+    fun file(name: SanskritValue): File {
+        val word = (name as? SanskritValue.Shabda)?.text?.removeSuffix("-लेख")?.takeIf { it.isNotBlank() }
+            ?: throw IllegalArgumentException("लेखस्य नाम शब्दः भवेत्; '${name.toDisplayText()}' न।")
+        require(word.none { it == '/' || it == '\\' || it == ':' } && word != "." && word != "..") {
+            "'$word' लेखस्य नाम, न मार्गः: लेखाः कार्यक्रमस्य स्वस्मिन् कोष्ठे एव भवन्ति। (A document is named by one word in the program's own folder.)"
+        }
+        val root = root()
+        val exact = File(root, word)
+        return if (exact.isFile) exact else File(root, "$word.txt")
+    }
+
+    /** पठ: the document's lines, in order. */
+    fun read(name: SanskritValue): SanskritValue.Suchi {
+        val file = file(name)
+        if (!file.isFile) throw IllegalArgumentException("'${file.name}' इति लेखः न विद्यते। (No document '${file.name}' in ${file.parentFile}.)")
+        return SanskritValue.Suchi(file.readLines(Charsets.UTF_8).map { SanskritValue.Shabda(it) }, ListMemberType.TEXT)
+    }
+
+    /** लिख, or अनु + लिख with [append]: a list as one line per member, anything else as one line. Returns the document's name. */
+    fun write(name: SanskritValue, content: SanskritValue, append: Boolean): SanskritValue.Shabda {
+        val file = file(name)
+        val lines = when (content) {
+            is SanskritValue.Suchi -> content.items.map { it.toDisplayText() }
+            is SanskritValue.Gana -> content.elements.map { it.toDisplayText() }
+            else -> listOf(content.toDisplayText())
+        }
+        val text = lines.joinToString("") { it + "\n" }
+        if (append) file.appendText(text, Charsets.UTF_8) else file.writeText(text, Charsets.UTF_8)
+        return SanskritValue.Shabda(file.name)
+    }
+}

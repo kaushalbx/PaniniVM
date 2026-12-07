@@ -88,6 +88,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
 
         val effectiveScope = scope.copy(
             prakriyaRegistry = registry,
+            storedNames = scope.storedNames + StoredNames.of(scriptContent),
         )
         val structStore = mutableMapOf<String, TaddhitaStruct>()
         val structSchemas = mutableMapOf<String, TaddhitaStructSchema>()
@@ -458,6 +459,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         node: Conditional,
         context: ExecutionContext,
     ): List<ExecutionResult> {
+        if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.FALLBACK) return executeFallback(node, context)
         val condition = node.condition as? Invocation
         val bound = condition?.let {
             when (val analysis = LocalAnaphorBinding.analyze(it, context.scope,
@@ -488,6 +490,22 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             onResult = context.onResult,
         ),
     )
+    }
+
+    /**
+     * A … अन्यथा B: A runs with its results held back. If none failed they are published and stand. If one failed, what
+     * A did before it stands (a print is not taken back), the failure is dropped, its message is bound to दोष ("the
+     * fault") for B alone, and B runs in its place.
+     */
+    private fun executeFallback(node: Conditional, context: ExecutionContext): List<ExecutionResult> {
+        val attempt = executeProgramNode(node.consequent, context.copy(onResult = null))
+        val failure = attempt.filterIsInstance<ExecutionResult.Failure>().firstOrNull()
+            ?: return attempt.also(context::publish)
+        val alternate = requireNotNull(node.alternate) { "अन्यथा needs an alternate action." }
+        val done = attempt.takeWhile { it !is ExecutionResult.Failure }.also(context::publish)
+        val scope = context.scope.copy(environment = context.scope.environment.with(FAULT_NAME,
+            SanskritValue.Shabda(failure.message)))
+        return done + executeProgramNode(alternate, context.copy(scope = scope))
     }
 
     private fun List<ExecutionResult>.hasControlSignal(): Boolean = any {

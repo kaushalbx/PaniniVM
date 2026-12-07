@@ -18,6 +18,8 @@ internal data class CompilerProgram(
     val procedures: List<CompilerProcedure> = emptyList(),
     val dependencies: List<CompilerDependencyProcedure> = emptyList(),
     val initialValueKinds: Map<String, CompilerValueKind> = emptyMap(),
+    /** Names the program stores into (StoredNames): reading one before it holds a value fails. */
+    val storedNames: Set<String> = emptySet(),
 )
 
 internal data class CompilerDependencyProcedure(
@@ -181,6 +183,7 @@ internal object CompilerProgramVerifier {
             val target = when (instruction) {
                 is CompilerInstruction.Branch -> instruction.target
                 is CompilerInstruction.Jump -> instruction.target
+                is CompilerInstruction.TryFault -> instruction.handler
                 else -> null
             }
             if (target != null && target in labels) require(frameScopes[index] == frameScopes[labels.getValue(target)]) {
@@ -330,6 +333,8 @@ internal sealed interface CompilerInstruction {
         val scopedBinding: Boolean = false,
         val typedParticipants: Boolean = false,
         val argumentDiagnostics: List<ExecutionDiagnostic?> = emptyList(),
+        /** A procedure call made inside a loop: a तिष्ठ in it leaves that loop. */
+        val calledInLoop: Boolean = false,
     ) : CompilerInstruction
 
     data class ResolveArgument(val name: String, val fallback: SanskritValue?) : CompilerInstruction
@@ -369,6 +374,18 @@ internal sealed interface CompilerInstruction {
 
     data class Label(val name: String) : CompilerInstruction
 
+    /** `A … अन्यथा B`: a failure of the language between [start] and [end] goes to [handler]. */
+    data class TryFault(val start: String, val end: String, val handler: String) : CompilerInstruction
+
+    /** Entered at a [TryFault] handler: binds the failure's message to दोष for the alternate. */
+    data object CatchFault : CompilerInstruction
+
+    /** After the alternate: दोष is no longer bound. */
+    data object ClearFault : CompilerInstruction
+
+    /** A sentence no operation fits, under अन्यथा: it fails when reached, as in the interpreter, so the alternate runs. */
+    data class FailAction(val message: String) : CompilerInstruction
+
     data object ConsumeBreak : CompilerInstruction
     /** Inspect control state without consuming the enclosing loop's break. */
     data object IsBreakRequested : CompilerInstruction
@@ -390,6 +407,9 @@ internal sealed interface CompilerInstruction {
     data class CaptureReportedCondition(val name: String) : CompilerInstruction
 
     data object RequestBreak : CompilerInstruction
+
+    /** Whether the running procedure was called, directly or through others, from inside a loop. */
+    data object IsCalledInLoop : CompilerInstruction
 
     data object Return : CompilerInstruction
 
@@ -891,6 +911,8 @@ internal object CompilerIrLowering {
                 val list = (naturalFrame?.collection
                     ?: plan.resolved.context.bindings[Karaka.KARMAN])
                     ?.let(::lowerSingleCollectionValue)
+                    // यण् रामायणे अस्ति: a locative name that holds nothing is the word itself, searched by varṇas.
+                    ?.map { if (it is CompilerInstruction.Load && it.name != dev.panini.execution.Kosha.NAME) it.copy(orWord = true) else it }
                     ?: return null
                 val query = (naturalFrame?.item
                     ?: plan.resolved.context.bindings[Karaka.KARANA]
@@ -1230,6 +1252,9 @@ internal object CompilerIrVerifier {
             }
             val successors = when (instruction) {
                 is CompilerInstruction.Jump -> listOf(requireNotNull(labelIndices[instruction.target]))
+                // Any instruction of the guarded region may fail into the handler, which starts with an empty stack.
+                is CompilerInstruction.TryFault -> listOfNotNull((index + 1).takeIf { it < instructions.size },
+                    requireNotNull(labelIndices[instruction.handler]))
                 is CompilerInstruction.Branch -> listOfNotNull(
                     requireNotNull(labelIndices[instruction.target]),
                     (index + 1).takeIf { it < instructions.size },
@@ -1549,6 +1574,7 @@ internal object CompilerIrVerifier {
             CompilerInstruction.RequestProcedureReturn -> pop().first
             CompilerInstruction.ConsumeBreak,
             CompilerInstruction.IsBreakRequested,
+            CompilerInstruction.IsCalledInLoop,
             CompilerInstruction.IsProcedureReturnRequested,
             CompilerInstruction.IsProcedureExitRequested,
             is CompilerInstruction.TestLoopCondition,

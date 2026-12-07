@@ -60,8 +60,8 @@ internal object CompilerFrontend {
     }
     internal data class SourceUnit(val name: String, val content: String, val isEntryPoint: Boolean = true)
 
-    fun compile(scriptContent: String, className: String): ByteArray =
-        CompilerProgramJvmEmitter.emit(lower(scriptContent, className))
+    fun compile(scriptContent: String, className: String, documentFolder: String? = null): ByteArray =
+        CompilerProgramJvmEmitter.emit(lower(scriptContent, className), documentFolder)
 
     /** Frontend boundary: parses and lowers a complete source unit without emitting JVM bytecode. */
     internal fun lower(scriptContent: String, className: String): CompilerProgram {
@@ -170,6 +170,7 @@ internal object CompilerFrontend {
                 }
             }
         }
+        lowering.inProcedureBody = true
         val procedures = analyzed.procedures.map { procedure ->
             lowering.callerSourceFile = procedure.source.name
             val definition = procedure.definition
@@ -211,7 +212,8 @@ internal object CompilerFrontend {
                 )
             }
         }
-        return CompilerProgram(className, entryPoint, procedures, dependencyProcedures)
+        return CompilerProgram(className, entryPoint, procedures, dependencyProcedures,
+            storedNames = descriptor.sources.flatMap { dev.panini.execution.StoredNames.readBeforeStored(it.content) }.toSet())
             .also(CompilerProgramVerifier::verify)
     }
 
@@ -226,6 +228,8 @@ internal object CompilerFrontend {
         private var inProcedure = false
         private var resultRoleShadowed = false
         private var loopDepth = 0
+        /** Lowering a procedure body, where a तिष्ठ outside any loop of its own leaves the caller's loop, if any. */
+        var inProcedureBody = false
 
         private inline fun <T> withinLoop(block: () -> T): T {
             loopDepth++
@@ -398,7 +402,15 @@ internal object CompilerFrontend {
             exactSource: String?,
             piped: Boolean = false,
             allowDirectStore: Boolean = false,
+            stopChecked: Boolean = false,
         ): List<CompilerInstruction> {
+            // As in the interpreter, a call made inside a loop is inside it: a तिष्ठ in the procedure leaves that loop,
+            // and outside any loop it keeps its ordinary meaning.
+            if (!stopChecked && !piped && inProcedureBody && loopDepth == 0 && dev.panini.execution.NaturalLoopStop.matches(node)) {
+                return CompilerIrLowering.lowerConditional(listOf(CompilerInstruction.IsCalledInLoop),
+                    listOf(CompilerInstruction.RequestBreak),
+                    lowerInvocation(node, exactSource, piped, allowDirectStore, stopChecked = true), "procedure_stop_${nextLabel++}")
+            }
             // लिट्, लङ्, लुङ्: a past-tense statement recalls an earlier action; the planned path carries its RECALL.
             if (node.vakya.padas.filterIsInstance<TingantaPada>().singleOrNull()?.lakara in
                 dev.panini.execution.DispositionResolver.PAST_LAKARAS) return lowerPlannedNode(node)
@@ -563,7 +575,7 @@ internal object CompilerFrontend {
             )?.let { withActionIdentity(lowerDirect(it), node, it.resolved.invocation.dhatu) }
                 ?: CompilerParticipantGroupLowering.lower(node, procedureEnvironment)?.let { withActionIdentity(it, node) }
                 ?: throw CompilerUnsupportedException(
-                    CompilerUnsupportedKind.INVOCATION, source, "Cannot resolve invocation as a compiler leaf.",
+                    CompilerUnsupportedKind.INVOCATION, source, "Cannot resolve invocation as a compiler leaf.", unresolvedAction = true,
                 )
         }
 
@@ -713,6 +725,7 @@ internal object CompilerFrontend {
                     parameterKinds,
                     typedParticipants = signature.hasTypedParticipants,
                     argumentDiagnostics = argumentDiagnostics,
+                    calledInLoop = loopDepth > 0,
                 ))
                 add(when (target) {
                     is ProcedureTarget.Local -> CompilerInstruction.InvokeProcedure(
@@ -819,7 +832,7 @@ internal object CompilerFrontend {
                 }
                 val kinds = parameters.map { it.type.toCompilerValueKind() }
                 add(CompilerInstruction.EnterFrame(parameters.map { it.nameStem }, kinds,
-                    typedParticipants = kriya.signature.hasTypedParticipants))
+                    typedParticipants = kriya.signature.hasTypedParticipants, calledInLoop = loopDepth > 0))
                 add(when (target) {
                     is ProcedureTarget.Local -> CompilerInstruction.InvokeProcedure(
                         target.methodName,
@@ -1136,6 +1149,7 @@ internal object CompilerFrontend {
 
         /** Lowers branches and their invocation/frame semantics into compiler IR. */
         private fun lowerConditionalIr(node: Conditional): List<CompilerInstruction>? {
+            if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.FALLBACK) return lowerFallbackIr(node)
             val truthTest = (node.condition as? Invocation)?.let(NaturalSemanticNormalizer::normalize)
                 as? NaturalSemanticNormalizer.Operation.TruthTest
             val condition = if (node.conjuncts.isNotEmpty()) {
@@ -1172,6 +1186,26 @@ internal object CompilerFrontend {
                 alternate = alternate,
                 labelPrefix = "conditional_${nextLabel++}",
             )
+        }
+
+        /** `A … अन्यथा B`: A guarded by a JVM handler; on a failure of the language, दोष is bound and B runs instead. */
+        private fun lowerFallbackIr(node: Conditional): List<CompilerInstruction> {
+            fun branch(part: ProgramNode) = lowerPrimitiveBranchIr(part) ?: throw CompilerUnsupportedException(
+                CompilerUnsupportedKind.CONDITIONAL, render(part), "Cannot lower an अन्यथा branch to compiler IR.")
+            // A sentence no operation fits is not an error of the program as a whole: the interpreter fails on it
+            // only when it runs it, and अन्यथा catches that failure. The compiled sentence fails at the same point.
+            fun guarded(part: ProgramNode) = try { branch(part) } catch (error: CompilerUnsupportedException) {
+                if (generateSequence<Throwable>(error) { it.cause }.none { (it as? CompilerUnsupportedException)?.unresolvedAction == true }) throw error
+                listOf(CompilerInstruction.FailAction(
+                    "'${render(part).trim()}' इति वाक्यं कस्यापि व्यापारस्य न भवति। (No operation fits this sentence.)"))
+            }
+            val prefix = "fallback_${nextLabel++}"
+            return listOf(CompilerInstruction.TryFault("${prefix}_start", "${prefix}_end", "${prefix}_handler"),
+                CompilerInstruction.Label("${prefix}_start")) + guarded(node.consequent) +
+                listOf(CompilerInstruction.Label("${prefix}_end"), CompilerInstruction.Jump("${prefix}_done"),
+                    CompilerInstruction.Label("${prefix}_handler"), CompilerInstruction.CatchFault) +
+                branch(requireNotNull(node.alternate)) +
+                listOf(CompilerInstruction.ClearFault, CompilerInstruction.Label("${prefix}_done"))
         }
 
         /**
@@ -1281,6 +1315,7 @@ internal object CompilerFrontend {
                             "Cannot lower conditional invocation with padas " +
                                 node.vakya.padas.joinToString { it::class.simpleName.orEmpty() } +
                                 (cause?.message?.let { " ($it)" } ?: ""),
+                            unresolvedAction = (cause as? CompilerUnsupportedException)?.unresolvedAction == true,
                         )
                     }
                 }

@@ -163,6 +163,8 @@ enum class ConditionalRelation {
     HYPOTHETICAL,
     /** यदा … तदा — an action selected when an event/state obtains now. */
     TEMPORAL,
+    /** A … अन्यथा B: the action A, and B in its place only if A fails. The failure is read in B as दोष. */
+    FALLBACK,
 }
 
 /** A command mentioned with इति and supplied as data to a reporting command. */

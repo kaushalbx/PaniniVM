@@ -46,7 +46,7 @@ class VyakaranamAstBuilder {
         val items = context.documentItem().mapTo(mutableListOf<VyakaranamNode>()) { item ->
             item.prakriyaBlock()?.let { block -> locatedConstraints(block) { buildPrakriya(block) } }
                 ?: item.prakriyaHeader()?.let { header -> locatedConstraints(header) { buildPrakriyaHeader(header, item.text, emptyList()) } }
-                ?: classifyDocumentUtterance(build(requireNotNull(item.utterance())))
+                ?: classifyDocumentUtterance(build(requireNotNull(item.sentence())))
         }
         context.trailing?.let {
             items += classifyDocumentUtterance(build(it))
@@ -84,7 +84,7 @@ class VyakaranamAstBuilder {
             names[items.lastIndex] = DocumentSourceSpan(requireNotNull(it.start).startIndex,
                 requireNotNull(it.stop).stopIndex + 1)
         }
-        fun scopeSpan(utterance: PaniniyaVyakaranamParser.UtteranceContext): DocumentSourceSpan? {
+        fun scopeSpan(utterance: ParserRuleContext): DocumentSourceSpan? {
             // The written copula moves the domain under a quotation, so read the first word wherever it stands.
             fun first(tree: ParserRuleContext): ParserRuleContext? {
                 if (tree is PaniniyaVyakaranamParser.VakyaPadaContext) return tree
@@ -94,7 +94,7 @@ class VyakaranamAstBuilder {
             return DocumentSourceSpan(requireNotNull(domain.start).startIndex, requireNotNull(domain.stop).stopIndex + 1)
         }
         val domains = context.documentItem().mapIndexedNotNull { index, item ->
-            if (items[index] is Scope) item.utterance()?.let(::scopeSpan)?.let { index to it } else null
+            if (items[index] is Scope) item.sentence()?.let(::scopeSpan)?.let { index to it } else null
         }.toMap().toMutableMap()
         context.trailing?.let { if (items.last() is Scope) scopeSpan(it)?.let { span -> domains[items.lastIndex] = span } }
         items.forEachIndexed { index, item -> requireWrittenVerbs(item, sourceOf(context), spans.getOrNull(index)?.start ?: 0) }
@@ -314,7 +314,24 @@ class VyakaranamAstBuilder {
 
     fun build(
         context: PaniniyaVyakaranamParser.UktiContext,
-    ): Ukti = build(context.utterance())
+    ): Ukti = build(requireNotNull(context.sentence()))
+
+    /** A whole sentence: an utterance, or an action with its अन्यथा fallback. */
+    fun build(
+        context: PaniniyaVyakaranamParser.SentenceContext,
+    ): Ukti = context.utterance()?.let(::build) ?: context.guardedAction()?.let { guarded ->
+        locatedConstraints(guarded) {
+            Ukti(sourceText = guarded.text, body = fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
+                ?: Invocation(buildVakya(requireNotNull(guarded.attempt))), requireNotNull(guarded.alternate)))
+        }
+    } ?: requireNotNull(context.fallbackClause()).let { clause ->
+        locatedConstraints(clause) {
+            // अन्यथा without यदि: run the attempt; only if it fails, the alternate. The attempt stands as condition and
+            // consequent alike, so tree walks see one clause; the executors run it once.
+            Ukti(sourceText = clause.text, body = fallback(clause.text, clause.attemptSequence?.let(::buildActionSequence)
+                ?: Invocation(buildVakya(requireNotNull(clause.attempt))), requireNotNull(clause.alternate)))
+        }
+    }
 
     /** Builds one utterance; a failed grammatical constraint becomes a diagnostic located at that utterance. */
     fun build(
@@ -851,6 +868,11 @@ class VyakaranamAstBuilder {
         )
     }
 
+    /** A … अन्यथा (or न चेत्) B: the attempt is condition and consequent alike; the executors run it once. */
+    private fun fallback(text: String, attempt: ProgramNode, alternate: PaniniyaVyakaranamParser.ConditionalArmContext) =
+        Conditional(sourceText = text, condition = attempt, consequent = attempt,
+            alternate = buildConditionalArm(alternate), relation = ConditionalRelation.FALLBACK)
+
     private fun buildConditionalArm(
         context: PaniniyaVyakaranamParser.ConditionalArmContext,
     ): ProgramNode = context.reductionClause()?.let(::buildReductionClause)
@@ -859,6 +881,10 @@ class VyakaranamAstBuilder {
         ?: context.conditionalPipelineClause()?.let(::buildConditionalPipeline)
         ?: context.temporalConditionalExpression()?.let(::buildTemporalConditional)
         ?: context.conditionalActionSequence()?.let(::buildActionSequence)
+        ?: context.guardedAction()?.let { guarded ->
+            fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
+                ?: Invocation(buildVakya(requireNotNull(guarded.attempt))), requireNotNull(guarded.alternate))
+        }
         ?: context.vakya()?.let {
         val vakya = buildVakya(it)
         writtenValueReturn(vakya) ?: Invocation(vakya)

@@ -211,9 +211,10 @@ class PaniniVM(
         listener: String = "यन्त्रम्",
         onResult: ((ExecutionResult) -> Unit)? = null,
         persistSession: Boolean = sessionKey != null,
-    ): List<ExecutionResult> = scriptExecutor.evalFile(
-        file, sessionKey, scope, speaker, listener, onResult, persistSession,
-    )
+    ): List<ExecutionResult> = Documents.within(file.absoluteFile.parentFile) {
+        // लेख: a program reads and writes documents beside itself.
+        scriptExecutor.evalFile(file, sessionKey, scope, speaker, listener, onResult, persistSession)
+    }
 
     fun loadSession(sessionKey: String): SambhashanaContext? = sessionRuntime.load(sessionKey)
 

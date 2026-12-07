@@ -5,11 +5,21 @@ import dev.panini.shiksha.toVarnas
 
 /** शब्दात् वर्णान् गृहाण and its converse, वर्णान् सन्धेहि. */
 object WordVarnas {
+    private const val PADA = "पद"
+
+    /**
+     * The varṇas of [text], or a plain error when it is not Devanāgarī Sanskrit: a value name such as प्रथम-शब्द
+     * that was never given a word, or text with a hyphen, digit or Latin letter, has no varṇas to take.
+     */
+    private fun varnasOf(text: String) = try { text.toVarnas() } catch (error: IllegalStateException) {
+        throw IllegalArgumentException("$text इत्यस्य वर्णाः न गृह्यन्ते: एषः संस्कृतशब्दः न। (Not a Sanskrit word; a value name that holds no word has no varṇas.)", error)
+    }
+
     /** A word's varṇas in order, each written alone (र्, आ, म्, अ). */
     fun of(value: SanskritValue): SanskritValue.Suchi {
         val word = value as? SanskritValue.Shabda
             ?: throw IllegalArgumentException("वर्णाः शब्दादेव गृह्यन्ते; '${value.toDisplayText()}' शब्दः न।")
-        return SanskritValue.Suchi(word.text.toVarnas().map { SanskritValue.Shabda(listOf(it).toDevanagari()) }, ListMemberType.TEXT)
+        return SanskritValue.Suchi(varnasOf(word.text).map { SanskritValue.Shabda(listOf(it).toDevanagari()) }, ListMemberType.TEXT)
     }
 
     /**
@@ -22,11 +32,42 @@ object WordVarnas {
         require(members.isNotEmpty()) { "संहितायै न्यूनातिन्यूनम् एकः वर्णः अपेक्षितः।" }
         val varnas = members.flatMap { member ->
             val text = (member as? SanskritValue.Shabda)?.text
-            val sounds = text?.toVarnas()
+            val sounds = text?.let(::varnasOf)
             require(sounds?.size == 1) { "सूच्याः प्रत्येकं सदस्यः एकः वर्णः भवेत्; '${member.toDisplayText()}' न।" }
             sounds!!
         }
         return SanskritValue.Shabda(varnas.toDevanagari())
+    }
+
+    /** यण् रामायणे अस्ति: whether [part] occurs anywhere in [whole], compared as varṇas. */
+    fun contains(whole: SanskritValue, part: SanskritValue): Boolean {
+        val wholeVarnas = of(whole).items.map { it.toDisplayText() }
+        val partVarnas = of(part).items.map { it.toDisplayText() }
+        return partVarnas.isNotEmpty() && partVarnas.size <= wholeVarnas.size && wholeVarnas.windowed(partVarnas.size).any { it == partVarnas }
+    }
+
+    /**
+     * रामायणे य्-वर्णस्य व्-वर्णम् आदिश: [adesha] in place of every occurrence of [sthanin] in [value] (1.1.49 षष्ठी
+     * स्थानेयोगा), compared as varṇas and scanned left to right without overlap. The varṇas stay in saṃhitā, so no
+     * sandhi acts at the seams. A word without the sthānin is returned as it is.
+     */
+    fun substitute(value: SanskritValue, sthanin: SanskritValue, adesha: SanskritValue): SanskritValue.Shabda {
+        val word = (value as? SanskritValue.Shabda)?.text
+            ?: throw IllegalArgumentException("आदेशाय शब्दः अपेक्षितः; '${value.toDisplayText()}' शब्दः न।")
+        val from = (sthanin as? SanskritValue.Shabda)?.text?.let(::varnasOf)?.takeIf { it.isNotEmpty() }
+            ?: throw IllegalArgumentException("स्थानी वर्णः वर्णसमूहः वा भवेत्; '${sthanin.toDisplayText()}' न।")
+        val to = (adesha as? SanskritValue.Shabda)?.text?.let(::varnasOf)?.takeIf { it.isNotEmpty() }
+            ?: throw IllegalArgumentException("आदेशः वर्णः वर्णसमूहः वा भवेत्; '${adesha.toDisplayText()}' न।")
+        val sounds = varnasOf(word)
+        val result = mutableListOf<dev.panini.shiksha.Varna>()
+        var index = 0
+        while (index < sounds.size) {
+            if (index + from.size <= sounds.size && sounds.subList(index, index + from.size) == from) {
+                result += to
+                index += from.size
+            } else result += sounds[index++]
+        }
+        return SanskritValue.Shabda(result.toDevanagari())
     }
 
     /**
@@ -37,10 +78,16 @@ object WordVarnas {
     fun split(value: SanskritValue, at: SanskritValue): SanskritValue.Suchi {
         val word = (value as? SanskritValue.Shabda)?.text
             ?: throw IllegalArgumentException("विभागाय शब्दः अपेक्षितः; '${value.toDisplayText()}' शब्दः न।")
+        // पङ्क्तिं पदेषु विभज: पद is a saṃjñā (1.4.14 सुप्तिङन्तं पदम्), so as the place of division its name denotes the
+        // padas, not its own varṇas (1.1.68 स्वं रूपं शब्दस्याशब्दसंज्ञा): a line is divided into the words written in it.
+        if ((at as? SanskritValue.Shabda)?.text == PADA) {
+            return SanskritValue.Suchi(word.split(Regex("\\s+")).filter { it.isNotEmpty() }.map { SanskritValue.Shabda(it) },
+                ListMemberType.TEXT)
+        }
         // रामायणं तृतीये विभज: an ordinal is the place where the second part begins, so the first part is the varṇas
         // before it (रा) and the second the rest (मायण). No varṇa is consumed, unlike a varṇa named as the place.
         if (at is SanskritValue.Purana) {
-            val sounds = word.toVarnas()
+            val sounds = varnasOf(word)
             require(at.value in 2..sounds.size.toLong()) {
                 "विभागस्थानं ${at.word} शब्दस्य वर्णेषु (२–${sounds.size}) भवेत्; '$word' इत्यस्य ${sounds.size} वर्णाः सन्ति।"
             }
@@ -48,9 +95,9 @@ object WordVarnas {
             return SanskritValue.Suchi(listOf(sounds.subList(0, cut), sounds.subList(cut, sounds.size))
                 .map { SanskritValue.Shabda(it.toDevanagari()) }, ListMemberType.TEXT)
         }
-        val point = (at as? SanskritValue.Shabda)?.text?.toVarnas()?.takeIf { it.isNotEmpty() }
+        val point = (at as? SanskritValue.Shabda)?.text?.let(::varnasOf)?.takeIf { it.isNotEmpty() }
             ?: throw IllegalArgumentException("विभागस्थानं वर्णः वर्णसमूहः वा भवेत्; '${at.toDisplayText()}' न।")
-        val sounds = word.toVarnas()
+        val sounds = varnasOf(word)
         val parts = mutableListOf<List<dev.panini.shiksha.Varna>>()
         var start = 0
         var index = 0

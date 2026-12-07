@@ -12,7 +12,8 @@ import kotlin.test.assertTrue
 class ExampleParityTest {
     // Random draws and a stop marker (NaturalScriptStopTest) differ by design; an unapproved effect fails
     // differently in each (NeedsApproval, a refused call), as SmallAlgorithmExamplesTest checks.
-    private val apart = setOf("dice_opposite_face", "lotto_guesser", "random_demo", "two_sum", "external_demo")
+    // io_demo reads input: with no host the interpreter gets a placeholder, a compiled main reads standard input.
+    private val apart = setOf("dice_opposite_face", "lotto_guesser", "random_demo", "two_sum", "external_demo", "io_demo")
 
     @Test fun `examples agree in both backends`() {
         val files = File("examples").walkTopDown().filter { it.extension == "pvm" && it.nameWithoutExtension !in apart }.sorted().toList()

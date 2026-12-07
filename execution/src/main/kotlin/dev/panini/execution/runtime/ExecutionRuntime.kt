@@ -1,5 +1,10 @@
 package dev.panini.execution
 
+import dev.panini.execution.ExecutionContext
+import dev.panini.execution.ExecutionExpression
+import dev.panini.execution.ExecutionScope
+import dev.panini.execution.SanskritValue
+import dev.panini.execution.StoredNames
 import dev.panini.execution.binding.PhalaReference
 import dev.panini.shiksha.Samjna
 
@@ -97,6 +102,9 @@ object ExecutionRuntime {
             } catch (failure: IllegalArgumentException) {
                 return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
                     failure.message ?: "Invalid action-history participant."), trace)
+            }
+            unsetStoredName(refreshedContext, scope)?.let { name ->
+                return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE, StoredNames.unset(name)), trace)
             }
             when (val result = plan.resolved.operation.action.execute(refreshedContext, plan.resolved.operation)) {
                 is ExecutionResult.Success -> {
@@ -199,3 +207,20 @@ private fun recall(plans: List<ExecutionPlan>, scope: ExecutionScope, environmen
 
 /** Marks a result recalled from memory, which is not itself a new action to remember. */
 const val RECALL_METADATA = "panini.recall"
+
+/**
+ * A participant that names a stored-into variable ([ExecutionScope.storedNames]) which holds nothing yet, and so stands
+ * only as the text of its name. The locus is left out: it is where स्थापय puts the value.
+ */
+private fun unsetStoredName(context: ExecutionContext, scope: ExecutionScope): String? {
+    if (scope.storedNames.isEmpty()) return null
+    fun names(expression: ExecutionExpression): List<String> = when (expression) {
+        is ExecutionExpression.Pada -> listOfNotNull(expression.prakriti.takeIf { name ->
+            name in scope.storedNames && name !in context.variables &&
+                (expression.value == null || (expression.value as? SanskritValue.Shabda)?.text == name)
+        })
+        is ExecutionExpression.Coordination -> expression.members.flatMap(::names)
+        else -> emptyList()
+    }
+    return context.bindings.filterKeys { it != dev.panini.core.Karaka.ADHIKARANA }.values.flatMap(::names).firstOrNull()
+}

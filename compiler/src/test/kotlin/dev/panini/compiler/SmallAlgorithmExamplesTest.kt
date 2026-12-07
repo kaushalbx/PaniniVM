@@ -122,6 +122,16 @@ class SmallAlgorithmExamplesTest {
         kotlin.test.assertFailsWith<Exception> { compiledLast(source, "VarnasOfNumber") }
     }
 
+    @Test fun `a value name that holds no word has no varṇas and fails plainly`() {
+        // प्रथम-शब्द was never given a word: its letters are no Sanskrit word, so this fails instead of crashing.
+        val source = "प्रथम-शब्द + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।"
+        val failure = PaniniVM().evalScript(source).last()
+        assertTrue(failure is ExecutionResult.Failure && failure.error == dev.panini.execution.ExecutionError.INVALID_VALUE, "$failure")
+        val compiled = kotlin.test.assertFailsWith<Exception> { compiledLast(source, "VarnasOfUnboundName") }
+        val chain = generateSequence<Throwable>(compiled) { it.cause }.toList()
+        assertTrue(chain.none { it.message.orEmpty().contains("Unsupported Devan") }, chain.joinToString { "${it::class.simpleName}: ${it.message}" })
+    }
+
     @Test fun `euclid finds six for forty-eight and eighteen`() = check(example("gcd"), "Gcd", "षट्")
 
     @Test fun `भारत has three vowels`() = check(example("vowel_count"), "VowelCount", "त्रीणि")

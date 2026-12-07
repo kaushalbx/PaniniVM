@@ -1343,6 +1343,229 @@ class StructuredBytecodeCompilerTest {
         assertEquals(dev.panini.execution.ExecutionError.INVALID_VALUE, (failure.cause as CompiledPaniniExecutionException).error)
     }
     @Test
+    fun `an ordinal agreeing with फल qualifies it from any position in both backends`() {
+        val history = "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n" +
+            "चतुर् + शस् पञ्चन् + शस् च युज् + णिच् + लोट् + सिप् ।\n"
+        for ((index, print) in listOf("प्रथम + अम् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।",
+                "फल + अम् प्रथम + अम् मुद्र् + णिच् + लोट् + सिप् ।", "मुद्र् + णिच् + लोट् + सिप् फल + अम् प्रथम + अम् ।").withIndex()) {
+            val source = history + print
+            assertEquals("पञ्च", (PaniniVM().evalScript(source).last() as ExecutionResult.Success).value, source)
+            assertEquals("पञ्च", compileAndInspect(source, "CompiledOrdinalAnyOrder$index")
+                .values.getValue("LastResult").toDisplayText(), source)
+        }
+    }
+
+    @Test
+    fun `an action with अन्यथा runs the alternate only when it fails in both backends`() {
+        val number = "राम + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
+        val attempt = "जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप्"
+        // The list has one member, so there is no second: the attempt fails, the alternate runs and the program goes on.
+        val failing = number + "$attempt अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("शून्य", (PaniniVM().evalScript(failing).last() as ExecutionResult.Success).value)
+        assertEquals("शून्य", compileAndInspect(failing, "CompiledFallbackTaken").values.getValue("LastResult").toDisplayText())
+        // दोष, the fault, holds why it failed.
+        val fault = number + "$attempt अन्यथा दोष + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val interpretedFault = (PaniniVM().evalScript(fault).last() as ExecutionResult.Success).value
+        assertTrue(interpretedFault.isNotBlank() && interpretedFault != "दोष", interpretedFault)
+        val compiledFault = compileAndInspect(fault, "CompiledFallbackFault").values.getValue("LastResult").toDisplayText()
+        assertEquals(interpretedFault, compiledFault)
+        // A word has varṇas: the attempt succeeds and the alternate does not run.
+        val succeeding = "सीता + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("[स्, ई, त्, आ]", (PaniniVM().evalScript(succeeding).last() as ExecutionResult.Success).value)
+        assertEquals("[स्, ई, त्, आ]", compileAndInspect(succeeding, "CompiledFallbackSkipped").values.getValue("LastResult").toDisplayText())
+    }
+
+    @Test
+    fun `several actions may stand before अन्यथा and a loop body may be a fallback in both backends`() {
+        val list = "राम + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
+        val second = "जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप्"
+        // Print, then fail: the print stands, the failure is dropped, and the alternate runs.
+        val chain = list + "सीता + अम् मुद्र् + णिच् + लोट् + सिप् च $second अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val printed = PaniniVM().evalScript(chain).filterIsInstance<ExecutionResult.Success>()
+            .filter { it.outputKind == dev.panini.execution.OutputKind.CONSOLE }.map { it.value }
+        assertEquals(listOf("सीता", "शून्य"), printed)
+        assertEquals("शून्य", compileAndInspect(chain, "CompiledFallbackChain").values.getValue("LastResult").toDisplayText())
+        // Each name: its value in the kośa, or शून्य for a name that is not a key. The loop goes on past the failure.
+        val loop = "कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + क्त्वा मूल्य-कोश + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "राम + सुँ लता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "जन + ङस् सदस्य + अम् प्रति मूल्य-कोश + ङसिँ सदस्य + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् " +
+            "अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val results = PaniniVM().evalScript(loop)
+        assertTrue(results.none { it is ExecutionResult.Failure }, "$results")
+        assertEquals(compileAndInspect(loop, "CompiledFallbackLoop").values.getValue("LastResult").toDisplayText(),
+            (results.last() as ExecutionResult.Success).value)
+    }
+
+    @Test
+    fun `न चेत् guards an action inside a यदि branch in both backends`() {
+        fun interpreted(text: String) = PaniniVM().evalScript(text).last().let { assertIs<ExecutionResult.Success>(it, "$it").value }
+        val list = "राम + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
+        val second = "जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप्"
+        // The true branch tries the second member, न चेत् prints शून्य; अन्यथा is still the यदि's else.
+        val source = list + "यदि एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप् तर्हि $second न चेत् शून्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
+            "अन्यथा नव + शस् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("शून्य", interpreted(source))
+        assertEquals("शून्य", compileAndInspect(source, "CompiledGuardedBranch").values.getValue("LastResult").toDisplayText())
+        val otherwise = source.replace("यदि एक + सुँ एक + टा", "यदि एक + सुँ द्वि + भ्याम्")
+        assertEquals("नव", interpreted(otherwise))
+        assertEquals("नव", compileAndInspect(otherwise, "CompiledGuardedElse").values.getValue("LastResult").toDisplayText())
+        // At sentence level न चेत् is the same as अन्यथा.
+        val plain = list + "$second न चेत् शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("शून्य", interpreted(plain))
+        assertEquals("शून्य", compileAndInspect(plain, "CompiledGuardedPlain").values.getValue("LastResult").toDisplayText())
+    }
+
+    @Test
+    fun `a stored-into name read before anything is put in it fails in both backends`() {
+        val store = "पञ्चन् + शस् प्रथम-शब्द + ङि स्था + णिच् + लोट् + सिप् ।"
+        // Read first, stored later: the name is a variable that holds nothing yet, not the text प्रथम-शब्द.
+        for ((index, read) in listOf("प्रथम-शब्द + अम् मुद्र् + णिच् + लोट् + सिप् ।",
+                "प्रथम-शब्द + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।").withIndex()) {
+            val source = read + "\n" + store
+            val result = PaniniVM().evalScript(source).first()
+            assertTrue(result is ExecutionResult.Failure && result.error == dev.panini.execution.ExecutionError.INVALID_VALUE &&
+                "प्रथम-शब्द" in result.message, "$result")
+            val failure = assertFailsWith<InvocationTargetException>(source) { compileAndInspect(source, "CompiledUnsetName$index") }
+            assertEquals(dev.panini.execution.ExecutionError.INVALID_VALUE, (failure.cause as CompiledPaniniExecutionException).error)
+        }
+        // Stored first, it gives its value; a word never stored into (a bracket token) stays a word.
+        val stored = store + "\nप्रथम-शब्द + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("पञ्चन्", (PaniniVM().evalScript(stored).last() as ExecutionResult.Success).value)
+        assertEquals("पञ्चन्", compileAndInspect(stored, "CompiledSetName").values.getValue("LastResult").toDisplayText())
+        val token = "कोण-अन्त + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("कोण-अन्त", (PaniniVM().evalScript(token).last() as ExecutionResult.Success).value)
+        assertEquals("कोण-अन्त", compileAndInspect(token, "CompiledToken").values.getValue("LastResult").toDisplayText())
+    }
+
+    @Test
+    fun `a part found inside a word and an adesha in place of a sthanin in both backends`() {
+        val cases = listOf(
+            // यण् रामायणे अस्ति: compared as varṇas, so राम् is in रामायण but राम is not.
+            "यदि यण + सुँ रामायण + ङि असँ + लट् + तिप् तर्हि प्राप्त + अम् मुद्र् + णिच् + लोट् + सिप् अन्यथा अप्राप्त + अम् मुद्र् + णिच् + लोट् + सिप् ।" to "प्राप्त",
+            "यदि सीता + सुँ रामायण + ङि असँ + लट् + तिप् तर्हि प्राप्त + अम् मुद्र् + णिच् + लोट् + सिप् अन्यथा अप्राप्त + अम् मुद्र् + णिच् + लोट् + सिप् ।" to "अप्राप्त",
+            // रामायणे य्-वर्णस्य व्-वर्णम् आदिश (1.1.49 षष्ठी स्थानेयोगा).
+            "रामायण + ङि य् + ङस् व् + अम् आङ् + दिशँ + लोट् + सिप् ।" to "रामावण",
+            "रामराम + ङि राम + ङस् सीता + अम् आङ् + दिशँ + लोट् + सिप् ।" to "सीतासीता",
+            "राम + ङि य् + ङस् व् + अम् आङ् + दिशँ + लोट् + सिप् ।" to "राम",
+        )
+        for ((index, case) in cases.withIndex()) {
+            val (source, expected) = case
+            assertEquals(expected, PaniniVM().evalScript(source).last().let { assertIs<ExecutionResult.Success>(it, "$it").value }, source)
+            assertEquals(expected, compileAndInspect(source, "CompiledWordPart$index").values.getValue("LastResult").toDisplayText(), source)
+        }
+    }
+
+    @Test
+    fun `documents are written, added to and read in the program's folder in both backends`() {
+        val write = "राम + सुँ सीता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "जन + अम् दत्त-लेख + ङि लिखँ + लोट् + सिप् ।\n" +
+            "लक्ष्मण + अम् दत्त-लेख + ङि अनु + लिखँ + लोट् + सिप् ।\n" +
+            "दत्त-लेख + अम् पठँ + लोट् + सिप् ।"
+        for ((index, backend) in listOf("interpreter", "compiler").withIndex()) {
+            val folder = kotlin.io.path.createTempDirectory("pvm-documents").toFile()
+            try {
+                val lines = dev.panini.execution.Documents.within(folder) {
+                    if (index == 0) PaniniVM().evalScript(write).last().let { assertIs<ExecutionResult.Success>(it, "$it").typedValue!! }
+                    else compileAndInspect(write, "CompiledDocuments").values.getValue("LastResult")
+                }
+                assertEquals("राम\nसीता\nलक्ष्मण\n", File(folder, "दत्त.txt").readText(), backend)
+                assertEquals(listOf("राम", "सीता", "लक्ष्मण"), (lines as SanskritValue.Suchi).items.map { it.toDisplayText() }, backend)
+                // A name is one word: no folder, so a program cannot reach outside its own.
+                val escape = dev.panini.execution.Documents.within(folder) {
+                    PaniniVM().evalScript("../बाह्य + अम् पठँ + लोट् + सिप् ।").last()
+                }
+                assertTrue(escape is ExecutionResult.Failure, "$escape")
+            } finally { folder.deleteRecursively() }
+        }
+    }
+
+    @Test
+    fun `a compiled program's main writes its documents beside its source file`() {
+        val folder = kotlin.io.path.createTempDirectory("pvm-program").toFile()
+        try {
+            val source = File(folder, "लेखक.pvm").apply { writeText("राम + अम् दत्त-लेख + ङि लिखँ + लोट् + सिप् ।") }
+            val bytes = BytecodeCompiler.compileFile(source, "CompiledBesideSource")
+            val loader = object : ClassLoader(javaClass.classLoader) {
+                fun load(): Class<*> = defineClass("CompiledBesideSource", bytes, 0, bytes.size)
+            }
+            loader.load().getMethod("main", Array<String>::class.java).invoke(null, arrayOf<String>())
+            assertEquals("राम\n", File(folder, "दत्त.txt").readText())
+        } finally {
+            dev.panini.execution.Documents.useProgramFolder(System.getProperty("user.dir"))
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `ग्रह् reads the user's answer in both backends`() {
+        val source = "एक + ङसिँ षष् + शस् परि + अन्त + अम् इति सीमा + सुँ असँ + लट् + तिप् ।\n" +
+            "निवेश + अम् सङ्ख्या + टा ग्रहँ + श्ना + लोट् + सिप् ।\n" +
+            "सप्तन् + शस् ग्रह् + ल्युट् + ङस् फल + अम् च वि + युज् + णिच् + ल्यप् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        val vm = PaniniVM().apply {
+            registerExternalCapability(dev.panini.execution.ExecutionEffect.READ_RESOURCE) { _, _ -> "३" }
+        }
+        val interpreted = vm.evalScript(source).last().let { assertIs<ExecutionResult.Success>(it, "$it").value }
+        val compiled = PaniniRuntime.supplyInput(listOf("३")) {
+            compileAndInspect(source, "CompiledInput").values.getValue("LastResult").toDisplayText()
+        }
+        assertEquals("चत्वारि", interpreted)
+        assertEquals(interpreted, compiled)
+        // An answer outside सीमा is refused, as in the interpreter.
+        assertFailsWith<Exception> { PaniniRuntime.supplyInput(listOf("९")) { compileAndInspect(source, "CompiledInputBad") } }
+    }
+
+    @Test
+    fun `a line read from a document is divided into its padas in both backends`() {
+        val source = "दत्त-लेख + अम् पठँ + लोट् + सिप् ।\n" +
+            "पठ् + ल्युट् + ङस् फल + अम् पङ्क्ति + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "पङ्क्ति + ङस् प्रथम + अम् मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।\n" +
+            "ग्रह् + ल्युट् + ङस् फल + अम् पद + सुप् वि + भजँ + लोट् + सिप् ।"
+        for ((index, backend) in listOf("interpreter", "compiler").withIndex()) {
+            val folder = kotlin.io.path.createTempDirectory("pvm-fields").toFile()
+            try {
+                File(folder, "दत्त.txt").writeText("राम  सीता लक्ष्मण\nभरत\n")
+                val parts = dev.panini.execution.Documents.within(folder) {
+                    if (index == 0) PaniniVM().evalScript(source).last().let { assertIs<ExecutionResult.Success>(it, "$it").typedValue!! }
+                    else compileAndInspect(source, "CompiledFields").values.getValue("LastResult")
+                }
+                assertEquals(listOf("राम", "सीता", "लक्ष्मण"), (parts as SanskritValue.Suchi).items.map { it.toDisplayText() }, backend)
+            } finally { folder.deleteRecursively() }
+        }
+    }
+
+    @Test
+    fun `अन्यथा catches a sentence no operation fits in both backends`() {
+        // युज् + णिच् joins numbers; रामेण has no role it accepts, so the sentence fails where it stands.
+        val source = "एक + अम् राम + टा युज् + णिच् + लोट् + सिप् अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("शून्य", PaniniVM().evalScript(source).last().let { assertIs<ExecutionResult.Success>(it, "$it").value })
+        assertEquals("शून्य", compileAndInspect(source, "CompiledUnfitFallback").values.getValue("LastResult").toDisplayText())
+        // Without अन्यथा the compiler still rejects it before it runs.
+        assertFailsWith<Exception> { BytecodeCompiler.compile("एक + अम् राम + टा युज् + णिच् + लोट् + सिप् ।", "CompiledUnfit") }
+    }
+
+    @Test
+    fun `तिष्ठ leaves a यावत् loop in both backends`() {
+        val source = "पद + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "गणना + अम् एक + अम् च युज् + णिच् + क्त्वा गणना + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "यदि गणना + सुँ त्रि + भिस् सम + सुँ असँ + लट् + तिप् तर्हि स्था + लोट् + सिप् ॥\n\n" +
+            "शून्य + अम् गणना + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "यावत् गणना + सुँ दशन् + भ्यस् न्यून + सुँ असँ + लट् + तिप् तावत् पद + टा डुकृञ् + उ + लोट् + सिप् ।\n" +
+            "गणना + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals("त्रीणि", PaniniVM().evalScript(source).last().let { assertIs<ExecutionResult.Success>(it, "$it").value })
+        assertEquals("त्रीणि", compileAndInspect(source, "CompiledWhileStop").values.getValue("LastResult").toDisplayText())
+    }
+
+    @Test
+    fun `a name read before its store in a library file is a variable to the compiler`() {
+        val library = "प्रथम-शब्द + अम् मुद्र् + णिच् + लोट् + सिप् ।\nपञ्चन् + शस् प्रथम-शब्द + ङि स्था + णिच् + लोट् + सिप् ।"
+        val program = CompilerFrontend.lowerModule(listOf(
+            CompilerFrontend.SourceUnit("lib.pvm", library, isEntryPoint = false),
+            CompilerFrontend.SourceUnit("main.pvm", "एक + अम् मुद्र् + णिच् + लोट् + सिप् ।"),
+        ), "CompiledLibraryStoredNames")
+        assertTrue("प्रथम-शब्द" in program.storedNames, "${program.storedNames}")
+    }
+
+    @Test
     fun `a past-tense statement recalls the matching earlier action in both backends`() {
         val history = "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n" +
             "चतुर् + शस् पञ्चन् + शस् च युज् + णिच् + लोट् + सिप् ।\n"

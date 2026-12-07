@@ -72,8 +72,20 @@ internal object MemoryOrderQualifierResolver {
             phrased.size > 1 -> MemoryOrderQualifier(unresolvedOrdinal = true)
             phrased.size == 1 -> phrased.single()
             preceding.isExplicit && !excluded(preceding.pada) -> preceding
-            else -> MemoryOrderQualifier()
+            else -> agreeingElsewhere(target, padas, excluded)
         }
+    }
+
+    /**
+     * फलं प्रथमं मुद्रय: samānādhikaraṇya, not position, joins an adjective to its noun, so one ordering word that agrees
+     * with the head qualifies it wherever it stands. Two such words, or one agreeing with another फल too, stay unclaimed.
+     */
+    private fun agreeingElsewhere(target: Pada, padas: List<Pada>, excluded: (Pada?) -> Boolean): MemoryOrderQualifier {
+        val heads = padas.filter { it is SubantaPada && PhalaReference.isReference(it) }
+        if (heads.size != 1 || heads.single() !== target) return MemoryOrderQualifier()
+        return padas.filter { it !== target && it !is dev.panini.vyakaranam.ast.TingantaPada && !excluded(it) }
+            .map(::from).filter { it.isExplicit && HistoryPhrase.agrees(it.pada!!, target) }
+            .singleOrNull() ?: MemoryOrderQualifier()
     }
 
     /** With several history heads, an ordering word in no head's phrase could qualify any of them. */

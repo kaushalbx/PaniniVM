@@ -60,6 +60,13 @@ class AsDhatu : Dhatu(
                 valueType = OperationValueType.MEMBERS) // the collection, or kośa, in which it exists
             triggeredBy(allowedLakaras = setOf(Lakara.LAT))
             returns(Samjna.SATYA)
+        },
+        // यण् रामायणे अस्ति: the part occurs somewhere in the locative word.
+        dev.panini.actions.linguistic.WordContainsAction.op {
+            requires(Karaka.KARTR, maximum = 1, valueType = OperationValueType.TEXT)
+            requires(Karaka.ADHIKARANA, maximum = 1, valueType = OperationValueType.TEXT)
+            triggeredBy(allowedLakaras = setOf(Lakara.LAT))
+            returns(Samjna.SATYA)
         }
     )
 )

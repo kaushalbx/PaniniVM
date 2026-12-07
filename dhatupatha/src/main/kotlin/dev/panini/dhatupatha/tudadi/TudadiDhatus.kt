@@ -20,11 +20,7 @@ object TudadiDhatus {
             "प्रेरणे", "प्रेरणा करना", "to inspire",
             PadaType.UBHAYAPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
         )
-        dhatu(
-            "06.0003", 3, "दिशँ", "दिश्",
-            "अतिसर्जने", "दान देना", "to give, to donate, to grant, to leave",
-            PadaType.UBHAYAPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
-        )
+        dhatu(DishDhatu())
         dhatu(
             "06.0004", 4, "भ्रस्जँ", "भ्रज्ज्",
             "पाके", "पकाना, भुजना", "to fry,to roast,to parch",
@@ -457,11 +453,7 @@ object TudadiDhatus {
             "श्लेषणे", "मिलना, संयुक्त होना, जुड़ना", "to join, to unite, to meet",
             PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
         )
-        dhatu(
-            "06.0092", 92, "लिखँ", "लिख्",
-            "अक्षरविन्यासे", "लिखना", "to write,to scratch,to draw, to scribble",
-            PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
-        )
+        dhatu(LikhDhatu())
         dhatu(
             "06.0093", 93, "कुटँ", "कुट्",
             "कौटिल्ये", "टेढ़ा होना, उगाना, फसाना", "to be crooked,to bend, to grow, to cheat",

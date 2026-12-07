@@ -1,0 +1,9 @@
+# Add two and three, and four and five; print the first result.
+# Then say what adding two and three, and four and five, gave (लिट्, लङ्): the results are recalled, not computed again.
+# A recall is not a new action, so the second result is still four and five.
+द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
+चतुर् + शस् पञ्चन् + शस् च युज् + णिच् + लोट् + सिप् ।
+प्रथम + अम् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
+द्वि + औट् त्रि + शस् च युज् + णिच् + लिट् + तिप् ।
+चतुर् + शस् पञ्चन् + शस् च युज् + णिच् + लङ् + तिप् ।
+द्वि + तीय + अम् फल + अम् मुद्र् + णिच् + लोट् + सिप् ।

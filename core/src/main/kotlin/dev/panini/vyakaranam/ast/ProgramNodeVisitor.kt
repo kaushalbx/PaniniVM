@@ -66,7 +66,8 @@ private object ProgramNodeChildren : ProgramNodeVisitor<List<ProgramNode>> {
     override fun visitInvocation(node: Invocation): List<ProgramNode> = emptyList()
     override fun visitSequence(node: Sequence): List<ProgramNode> = node.statements
     override fun visitConditional(node: Conditional): List<ProgramNode> =
-        listOf(node.condition) + node.conjuncts + listOfNotNull(node.consequent, node.alternate)
+        if (node.relation == ConditionalRelation.FALLBACK) listOfNotNull(node.consequent, node.alternate)
+        else listOf(node.condition) + node.conjuncts + listOfNotNull(node.consequent, node.alternate)
     override fun visitQuotation(node: Quotation): List<ProgramNode> = listOf(node.reporting)
     override fun visitRepeat(node: Repeat): List<ProgramNode> = listOf(node.body)
     override fun visitRecurrence(node: Recurrence): List<ProgramNode> = listOf(node.body)
@@ -90,7 +91,12 @@ open class ProgramNodeTransformer : ProgramNodeVisitor<ProgramNode> {
     override fun visitSequence(node: Sequence): ProgramNode =
         node.copy(statements = node.statements.map(::transform))
 
-    override fun visitConditional(node: Conditional): ProgramNode = node.copy(
+    override fun visitConditional(node: Conditional): ProgramNode = if (node.relation == ConditionalRelation.FALLBACK) {
+        // The attempt is both condition and consequent: transform it once.
+        transform(node.consequent).let { attempt ->
+            node.copy(condition = attempt, consequent = attempt, alternate = node.alternate?.let(::transform))
+        }
+    } else node.copy(
         condition = transform(node.condition),
         conjuncts = node.conjuncts.map { transform(it) as Invocation },
         consequent = transform(node.consequent),
