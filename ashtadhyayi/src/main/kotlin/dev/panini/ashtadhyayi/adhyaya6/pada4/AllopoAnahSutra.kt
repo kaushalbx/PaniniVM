@@ -53,7 +53,7 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
         // 2. Affix must start with a vowel (ac-adi bha affix)
         val isVowelAffix = affix.varnas.firstOrNull() is Svara
         val isBhaVowelAffix = isVowelAffix && affix.id in setOf(
-            "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os_6", "sup-os_7", "sup-am_6", "sup-ngi", "sup-sas"
+            "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-ngi", "sup-sas"
         )
         return isBhaVowelAffix
     }

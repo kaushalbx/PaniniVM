@@ -135,10 +135,12 @@ object SkohSamyogadyorAnteCaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.APAVADA, chapter = 8, pada = 2, optional = false,
     kramaValue = 820029, role = SutraRole.Apavada, action = SutraAction.LOPA, scope = SutraScope.PRATYAYA,
     blocks = setOf("8.2.23"),
+    stage = dev.panini.sutra.SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
     private fun site(context: DerivationState): Pair<String, Int>? {
-        if (!context.effectiveContext.isAshirling) return null
         if (context.angaWorkPending()) return null
+        jhaliSite(context)?.let { return it }
+        if (!context.effectiveContext.isAshirling) return null
         // Flatten the word's final cluster, remembering each varṇa's term.
         val flat = context.terms.flatMap { t -> t.varnas.indices.map { t.id to it } }
         val sounds = context.terms.flatMap { it.varnas }
@@ -148,11 +150,26 @@ object SkohSamyogadyorAnteCaSutra : Sutra<DerivationState, DerivationChange>(
         return flat[start].takeIf { sounds[start] == Vyanjana.SA || sounds[start] == Vyanjana.KA }
     }
 
+    /**
+     * झलि: the स्/क् that begins a root-final cluster before a झल्-initial affix (Kāśikā: लग्नः, मग्नः, तष्टः).
+     * Kept to a root's own final cluster.
+     */
+    private fun jhaliSite(context: DerivationState): Pair<String, Int>? {
+        val index = context.terms.indexOfFirst { it.kind == dev.panini.derivation.TermKind.DHATU && it.id != "abhyasa" }
+        val root = context.terms.getOrNull(index) ?: return null
+        val next = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() }?.varnas?.firstOrNull() ?: return null
+        if (next !in jhal) return null
+        var start = root.varnas.size
+        while (start > 0 && root.varnas[start - 1] is Vyanjana) start--
+        if (root.varnas.size - start < 2) return null
+        return (root.id to start).takeIf { root.varnas[start] == Vyanjana.SA || root.varnas[start] == Vyanjana.KA }
+    }
+
     override fun matches(context: DerivationState) = site(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val (id, index) = requireNotNull(site(context))
         return DerivationChange(context.replaceTermVarnaRange(id, index, 1, emptyList(), emptyMap(), sutra),
-            "8.2.29 drops the स्/क् that begins the word-final cluster.")
+            "8.2.29 drops the स्/क् that begins the cluster.")
     }
 }

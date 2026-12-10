@@ -48,7 +48,20 @@ object RcchatyrtamSutra : Sutra<DerivationState, DerivationChange>(
 
     private val parasmaipadaTin = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "वस्", "मस्")
 
-    override fun apply(context: DerivationState): DerivationChange {
+    // 7.4.12 शॄदॄप्रां ह्रस्वो वा: before the kit endings शॄ, दॄ, पॄ may instead shorten: विशश्रुः, विशशरुः.
+    override val hasAlternatives = true
+
+    override fun apply(context: DerivationState): DerivationChange = applyAll(context).first()
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val (root, index) = requireNotNull(target(state))
+        val source = root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha }
+        if (source !in setOf("शॄ", "शॄञ्", "दॄ", "पॄ") || state.terms.last().upadesha in setOf("णल्", "थल्")) return listOf(guna(state))
+        return listOf(guna(state), DerivationChange(state.replaceTermVarna(root.id, index, listOf(Svara.R), "7.4.12"),
+            "7.4.12 optionally shortens the ॠ of ${root.surface} in लिट्."))
+    }
+
+    private fun guna(context: DerivationState): DerivationChange {
         val (root, index) = requireNotNull(target(context))
         // 1.1.51 उरण् रपरः: the guṇa of ऋ is अर्.
         return DerivationChange(

@@ -60,6 +60,8 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
             ) return false
         }
         if (leftTerm.id == "shap" && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) return false
+        // 6.1.125 प्लुतप्रगृह्या अचि नित्यम्: a pragṛhya or pluta before the ec keeps its form.
+        if (context.isBlockedAtBoundary(sutra, leftTerm.id, context.terms.last().id)) return false
         val right = context.terms.last().varnas.firstOrNull() ?: return false
 
         val engine = Ashtadhyayi.pratyaharaEngine

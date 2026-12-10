@@ -100,6 +100,15 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
             )
         }
 
+        // An upasarga before its verb keeps its own term, as it does when no vowel sandhi joins them: the ṣatva of
+        // 8.3.63 ff. reads the root and the upasarga across the अट् (नि + असिञ्चत् → न्यषिञ्चत्).
+        val upasargaBeforeVerb = rightTerm.sourceDhatuId != null &&
+            context.samjnas.any { it.targetId == leftTerm.id && it.samjna == Samjna.UPASARGA }
+        if (upasargaBeforeVerb) return DerivationChange(
+            state = context.replaceTermVarna(leftTerm.id, leftTerm.varnas.lastIndex, replacement, sutra)
+                .copy(stage = DerivationStage.PADA_FORMED),
+            explanation = "6.1.77: substituted ${replacement.toDevanagari()} for $leftVowel before the verb's vowel.",
+        )
         return DerivationChange(
             state = context.replaceTermVarna(leftTerm.id, leftTerm.varnas.lastIndex, replacement, sutra)
                 .concatenateFollowingTerm(leftTerm.id, rightTerm.id, sutra)

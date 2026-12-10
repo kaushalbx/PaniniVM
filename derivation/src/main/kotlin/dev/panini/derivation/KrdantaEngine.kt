@@ -16,6 +16,8 @@ data class KrdantaDerivationRequest(
     val samjna: Samjna,
     val upasarga: String? = null,
     val sanadiPratyayas: List<String> = emptyList(),
+    /** A requested meaning that rules read (6.1.81 śakyārtha, 6.1.82 tadartha); never inferred. */
+    val meaning: DerivationalMeaning? = null,
 )
 
 sealed interface KrdantaSourceStem {
@@ -38,7 +40,7 @@ sealed interface KrdantaSourceStem {
 class KrdantaEngine(
     private val pipeline: DerivationPipeline = DerivationPipeline(
         stages = listOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI,
-            SutraStage.FINAL_CONSONANT_SANDHI, SutraStage.THUK_PHONOLOGY, SutraStage.SANDHI),
+            SutraStage.FINAL_CONSONANT_SANDHI, SutraStage.SIBILANT_SANDHI, SutraStage.THUK_PHONOLOGY, SutraStage.SANDHI),
         finalizeState = { it.copy(stage = DerivationStage.FINAL) },
         sutrasForStage = Ashtadhyayi::krdantaSutrasAt,
         interleaveItProcessingAt = setOf(SutraStage.SANDHI),
@@ -113,6 +115,7 @@ class KrdantaEngine(
         KrtAffix.TAVYAT -> Samjna.TAVYA
         KrtAffix.ANIYAR -> Samjna.ANIYAR
         KrtAffix.NYAT -> Samjna.NYAT
+        KrtAffix.YAT -> Samjna.YAT
         KrtAffix.NVUL -> Samjna.NVUL
         KrtAffix.TRC -> Samjna.TRC
         KrtAffix.GHAN -> Samjna.GHAN
@@ -123,7 +126,16 @@ class KrdantaEngine(
         else -> null
     }
 
-    fun derive(request: KrdantaDerivationRequest): DerivationResult {
+    /**
+     * Every optional branch of the iṭ, aṅga and final-consonant stages (7.2.56, 6.4.18, 8.2.33): क्रमित्वा, क्रान्त्वा,
+     * क्रन्त्वा; मूढ, मुग्ध.
+     */
+    fun deriveAll(request: KrdantaDerivationRequest): List<DerivationResult> =
+        derive(request, setOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.FINAL_CONSONANT_SANDHI))
+
+    fun derive(request: KrdantaDerivationRequest): DerivationResult = derive(request, emptySet()).single()
+
+    private fun derive(request: KrdantaDerivationRequest, branching: Set<SutraStage>): List<DerivationResult> {
         require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) {
             "Unsupported sanādi pratyaya in kṛdanta derivation: ${request.sanadiPratyayas.joinToString()}"
         }
@@ -151,7 +163,7 @@ class KrdantaEngine(
                 add(canonicalSutra("6.1.71"))
             }
         }
-        return pipeline.derive(initial, bootstrap)
+        return pipeline.deriveAll(initial, branching, bootstrap)
     }
 
     private fun canonicalSelectionSutra(request: KrdantaDerivationRequest): DerivationSutra = canonicalSutra(when (request.samjna) {
@@ -159,6 +171,7 @@ class KrdantaEngine(
         Samjna.TUMUN -> "3.3.158"
         Samjna.TAVYA, Samjna.ANIYAR -> "3.1.96"
         Samjna.NYAT -> "3.1.124"
+        Samjna.YAT -> "3.1.97"
         Samjna.KTA, Samjna.KTAVATU -> "3.2.102"
         Samjna.NVUL, Samjna.TRC -> "3.1.133"
         Samjna.GHAN -> "3.3.18"
@@ -217,7 +230,7 @@ class KrdantaEngine(
             samjnas = samjnas,
             activeAdhikaras = setOf("3.1.91", "6.4.1"),
             stage = DerivationStage.INITIAL,
-            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA)),
+            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA), requestedMeaning = request.meaning),
         )
     }
 }

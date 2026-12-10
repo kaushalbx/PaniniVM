@@ -9,6 +9,7 @@ class SamasantaCanonicalIdentityTest {
     @Test
     fun `registered samasanta rules have canonical identities and executable implementations`() {
         val expected = linkedMapOf(
+            "5.4.57" to "अव्यक्तानुकरणाद् द्व्यजवरार्धादनितौ डाच्",
             "5.4.69" to "न पूजनात्", "5.4.70" to "किमः क्षेपे", "5.4.71" to "नञस्तत्पुरुषात्",
             "5.4.72" to "पथो विभाषा", "5.4.73" to "बहुव्रीहौ संख्येये डजबहुगणात्",
             "5.4.74" to "ऋक्पूरप्धूःपथामानक्षे", "5.4.75" to "अच् प्रत्यन्ववपूर्वात् सामलोम्नः",

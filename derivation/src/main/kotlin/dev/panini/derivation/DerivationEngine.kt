@@ -585,7 +585,7 @@ class DerivationEngine(
                         (it.sutra == "1.1.12" && state.substitutions.any { change ->
                             change.sutra in setOf("8.2.80", "8.2.81")
                         }) ||
-                        (it.sutra in setOf("6.1.113", "6.1.114") && "8.2.66" in state.appliedSutras) ||
+                        (it.sutra in setOf("6.1.113", "6.1.114") && state.appliedSutras.any { applied -> applied in setOf("8.2.66", "8.2.68") }) ||
                         (it.sutra in setOf("6.3.111", "6.3.112") && state.substitutions.any { deletion ->
                             deletion.sutra in setOf("8.3.13", "8.3.14") && deletion.replacement.isEmpty()
                         }) ||
@@ -660,7 +660,7 @@ class DerivationEngine(
             state.allEffectiveTerms.none { it.kind == TermKind.DHATU || it.kind == TermKind.PRATYAYA } &&
             state.terms.none { it.kind == TermKind.ADESHA }
         if (isPadaBoundaryDerivation && sutra.stage !in SutraStage.sandhiPhases &&
-            sutra.sutra !in setOf("1.1.11", "1.1.12") && // Licensed pragṛhya prerequisites of external sandhi.
+            sutra.sutra !in setOf("1.1.11", "1.1.12", "1.1.14", "1.1.15", "1.1.16", "1.1.17", "1.1.18", "1.1.19") && // Licensed pragṛhya prerequisites of external sandhi.
             !(sutra.stage == SutraStage.IT_PROCESSING && state.terms.any { it.itProcessingPending })
         ) return false
         if (!isPadaBoundaryDerivation && sutra.scope == SutraScope.PADA_BOUNDARY) return false

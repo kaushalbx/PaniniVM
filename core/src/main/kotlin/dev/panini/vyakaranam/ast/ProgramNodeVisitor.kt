@@ -89,49 +89,58 @@ open class ProgramNodeTransformer : ProgramNodeVisitor<ProgramNode> {
     override fun visitInvocation(node: Invocation): ProgramNode = node
 
     override fun visitSequence(node: Sequence): ProgramNode =
-        node.copy(statements = node.statements.map(::transform))
+        node.statements.map(::transform).let { if (same(it, node.statements)) node else node.copy(statements = it) }
 
     override fun visitConditional(node: Conditional): ProgramNode = if (node.relation == ConditionalRelation.FALLBACK) {
         // The attempt is both condition and consequent: transform it once.
         transform(node.consequent).let { attempt ->
-            node.copy(condition = attempt, consequent = attempt, alternate = node.alternate?.let(::transform))
+            val alternate = node.alternate?.let(::transform)
+            if (attempt === node.consequent && attempt === node.condition && alternate === node.alternate) node
+            else node.copy(condition = attempt, consequent = attempt, alternate = alternate)
         }
-    } else node.copy(
-        condition = transform(node.condition),
-        conjuncts = node.conjuncts.map { transform(it) as Invocation },
-        consequent = transform(node.consequent),
-        alternate = node.alternate?.let(::transform),
-    )
+    } else {
+        val condition = transform(node.condition)
+        val conjuncts = node.conjuncts.map { transform(it) as Invocation }
+        val consequent = transform(node.consequent)
+        val alternate = node.alternate?.let(::transform)
+        if (condition === node.condition && same(conjuncts, node.conjuncts) && consequent === node.consequent && alternate === node.alternate) node
+        else node.copy(condition = condition, conjuncts = conjuncts, consequent = consequent, alternate = alternate)
+    }
 
     override fun visitQuotation(node: Quotation): ProgramNode =
-        node.copy(reporting = transform(node.reporting))
+        transform(node.reporting).let { if (it === node.reporting) node else node.copy(reporting = it) }
 
     override fun visitRepeat(node: Repeat): ProgramNode =
-        node.copy(body = transform(node.body))
+        transform(node.body).let { if (it === node.body) node else node.copy(body = it) }
 
     override fun visitRecurrence(node: Recurrence): ProgramNode =
-        node.copy(body = transform(node.body))
+        transform(node.body).let { if (it === node.body) node else node.copy(body = it) }
 
-    override fun visitForEach(node: ForEach): ProgramNode = node.copy(body = transform(node.body))
+    override fun visitForEach(node: ForEach): ProgramNode =
+        transform(node.body).let { if (it === node.body) node else node.copy(body = it) }
 
     override fun visitCollectionRelativeAction(node: CollectionRelativeAction): ProgramNode =
-        node.copy(continuation = node.continuation?.let(::transform))
+        node.continuation?.let(::transform).let { if (it === node.continuation) node else node.copy(continuation = it) }
 
     override fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): ProgramNode =
-        node.copy(predicate = transform(node.predicate) as Invocation)
+        (transform(node.predicate) as Invocation).let { if (it === node.predicate) node else node.copy(predicate = it) }
 
-    override fun visitWhileLoop(node: WhileLoop): ProgramNode =
-        node.copy(
-            body = transform(node.body),
-            exhausted = node.exhausted?.let(::transform),
-            resultTarget = node.resultTarget?.let(::transform),
-        )
+    override fun visitWhileLoop(node: WhileLoop): ProgramNode {
+        val body = transform(node.body)
+        val exhausted = node.exhausted?.let(::transform)
+        val resultTarget = node.resultTarget?.let(::transform)
+        return if (body === node.body && exhausted === node.exhausted && resultTarget === node.resultTarget) node
+        else node.copy(body = body, exhausted = exhausted, resultTarget = resultTarget)
+    }
 
     override fun visitPipeline(node: Pipeline): ProgramNode = node
 
     override fun visitPrakriya(node: Prakriya): ProgramNode =
-        node.copy(body = node.body.map(::transform))
+        node.body.map(::transform).let { if (same(it, node.body)) node else node.copy(body = it) }
 
     override fun visitScope(node: Scope): ProgramNode =
-        node.copy(body = node.body.map(::transform))
+        node.body.map(::transform).let { if (same(it, node.body)) node else node.copy(body = it) }
+
+    /** An unchanged subtree keeps its identity, so identity-keyed caches (the sentence analysis) still hit. */
+    private fun same(a: List<*>, b: List<*>) = a.size == b.size && a.indices.all { a[it] === b[it] }
 }

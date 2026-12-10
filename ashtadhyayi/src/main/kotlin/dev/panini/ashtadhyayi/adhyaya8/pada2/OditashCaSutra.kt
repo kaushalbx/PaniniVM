@@ -17,7 +17,7 @@ import dev.panini.sutra.SutraType
 
 /**
  * 8.2.45 ओदितश्च (in 8.2.42's निष्ठातो नः): the त of a niṣṭhā (क्त, क्तवतु) directly after an ओदित् root becomes न्:
- * टुओँश्वि + क्त gives शून.
+ * टुओँश्वि + क्त gives शून, भन्जोँ + क्त gives भग्न.
  */
 object OditashCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.45", text = "ओदितश्च",
@@ -31,7 +31,8 @@ object OditashCaSutra : Sutra<DerivationState, DerivationChange>(
         if (rootIndex < 0) return null
         val root = context.terms[rootIndex]
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
-        if (!upadesha.contains("ओँ")) return null
+        // The ओ it is written as a letter (टुओँश्वि) or as a vowel sign on the final consonant (भन्जोँ).
+        if (!upadesha.contains("ओँ") && !upadesha.contains("ोँ")) return null
         val affix = context.terms.getOrNull(rootIndex + 1) ?: return null
         return affix.takeIf {
             it.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && it.varnas.firstOrNull() == Vyanjana.TA

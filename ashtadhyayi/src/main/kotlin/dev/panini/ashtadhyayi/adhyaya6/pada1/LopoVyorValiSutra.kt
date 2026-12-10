@@ -38,6 +38,7 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
             if (leftTerm.matchesAffix(SanadiAffix.NIC)) continue
             val rightTerm = context.terms[index + 1]
             val hasPadaScope = context.samjnas.any { it.targetId == leftTerm.id && it.samjna == Samjna.PADA }
+            if (hasPadaScope && DivaUtSutra.isDiv(leftTerm)) continue // 6.1.131 दिव उत् is its apavāda
             val isLateLingVikarana = context.effectiveContext.rupa.lakara == Lakara.LING &&
                 leftTerm.upadesha in setOf("शप्", "श्यन्", "श") &&
                 TingAffix.entries.any { it.upadesha == rightTerm.upadesha }
@@ -70,6 +71,7 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
             if (left.matchesAffix(SanadiAffix.NIC)) continue
             val rightTerm = context.terms[index + 1]
             val hasPadaScope = context.samjnas.any { it.targetId == left.id && it.samjna == Samjna.PADA }
+            if (hasPadaScope && DivaUtSutra.isDiv(left)) continue // 6.1.131 दिव उत् is its apavāda
             val isLateLingVikarana = context.effectiveContext.rupa.lakara == Lakara.LING &&
                 left.upadesha in setOf("शप्", "श्यन्", "श") &&
                 TingAffix.entries.any { it.upadesha == rightTerm.upadesha }

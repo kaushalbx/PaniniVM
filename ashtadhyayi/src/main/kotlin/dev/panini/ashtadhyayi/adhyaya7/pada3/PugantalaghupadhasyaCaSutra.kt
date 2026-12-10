@@ -1,5 +1,8 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.matchesAffix
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.core.KrtAffix
@@ -13,7 +16,6 @@ import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.TermKind
 import dev.panini.derivation.DerivationalEnvironment
 import dev.panini.derivation.HasDerivationalEnvironment
-import dev.panini.derivation.matchesAffix
 import dev.panini.derivation.matchesAnyAffix
 import dev.panini.derivation.hasCurrentAffix
 import dev.panini.shiksha.Varnamala
@@ -47,6 +49,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         if (context.effectiveContext.rupa.lakara == Lakara.LING &&
             context.terms.none { it.id == "yasut" || it.id == "siyut" }) return false
+        if (beforeShap(context, dhatu) || optionalKtva(context, dhatu)) return lightUpadhaIndex(dhatu.varnas) != null
         val hasNic = context.terms.any { it.matchesAffix(SanadiAffix.NIC) }
         val ending = TingAffix.entries.firstOrNull { context.terms.lastOrNull()?.hasCurrentAffix(it) == true }
         val isAdadiStrong = ending != null && dhatu.gana == DhatuGana.ADADI && when (context.effectiveContext.rupa.lakara) {
@@ -57,6 +60,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         }
         val beforeArdhadhatuka = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) &&
             context.terms.dropWhile { it.id != dhatu.id }.drop(1).any {
+                setKtvaTakesGuna(context, dhatu, it) ||
                 it.kind == TermKind.PRATYAYA &&
                     // The लिट् itself waits for its tiṅ substitute, whose kit-ness 1.2.5 decides.
                     it.id != "lit" && "1.2.5" !in it.establishedBySutras &&
@@ -75,7 +79,42 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             lightUpadhaIndex(dhatu.varnas) != null
     }
 
-    override fun apply(context: DerivationState): DerivationChange {
+    // 1.2.26 रलो व्युपधाद्धलादेः संश्च: the seṭ क्त्वा is optionally kit, so both लिखित्वा and लेखित्वा stand.
+    override val hasAlternatives = true
+
+    override fun apply(context: DerivationState): DerivationChange = applyAll(context).first()
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val dhatu = state.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        val guna = guna(state)
+        if (!optionalKtva(state, dhatu)) return listOf(guna)
+        val index = requireNotNull(lightUpadhaIndex(dhatu.varnas))
+        return listOf(DerivationChange(state.retainTermVarna(dhatu.id, index, dhatu.varnas[index], "1.2.26"),
+            "1.2.26: the seṭ क्त्वा counts as kit, so there is no guṇa (one option)."), guna)
+    }
+
+    /** A root whose own following affix is शप् (not one that 2.4.72 or 2.4.75 elides): बोधति, वर्तते, रोचते. */
+    private fun beforeShap(context: DerivationState, dhatu: DerivationTerm): Boolean {
+        if (dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI)) return false
+        // पश्यति (7.3.78) and ष्ठीवति (7.3.75): the substitute and the long vowel are taught for this very शित्.
+        if (PaghraSthaSutra.matches(context) || ShitiDirghaSutra.matches(context)) return false
+        val next = context.terms.getOrNull(context.terms.indexOfFirst { it.id == dhatu.id } + 1) ?: return false
+        return next.upadesha == "शप्" && next.varnas.isNotEmpty()
+    }
+
+    private fun optionalKtva(context: DerivationState, dhatu: DerivationTerm): Boolean {
+        if ("1.2.26" in dhatu.establishedBySutras) return false
+        val affix = context.terms.lastOrNull { it.matchesAffix(KrtAffix.KTVA) } ?: return false
+        return context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } && !context.isKngit(affix) && isVyupadhaRalanta(dhatu)
+    }
+
+    private fun isVyupadhaRalanta(dhatu: DerivationTerm): Boolean {
+        val v = dhatu.varnas
+        return v.first() is Vyanjana && v.getOrNull(v.lastIndex - 1) in setOf(Svara.I, Svara.U) &&
+            v.last() !in setOf(Vyanjana.YA, Vyanjana.VA)
+    }
+
+    private fun guna(context: DerivationState): DerivationChange {
         val dhatu = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val index = requireNotNull(lightUpadhaIndex(dhatu.varnas))
         val source = dhatu.varnas[index] as Svara
@@ -85,6 +124,15 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
                 .copy(stage = DerivationStage.ANGAKARYA),
             explanation = "7.3.86 applies guṇa to the light upadhā before ṇic or a strong ending.",
         )
+    }
+
+    /**
+     * 1.2.18 न क्त्वा सेट्: देवित्वा, वर्तित्वा, एषित्वा. For the roots of 1.2.26 see [optionalKtva].
+     */
+    private fun setKtvaTakesGuna(context: DerivationState, dhatu: DerivationTerm, affix: DerivationTerm): Boolean {
+        if (!affix.matchesAffix(KrtAffix.KTVA) || context.terms.none { it.id == "it-agama" && it.augmentTargetId == affix.id }) return false
+        if (context.isKngit(affix)) return false
+        return !isVyupadhaRalanta(dhatu)
     }
 
     private fun lightUpadhaIndex(varnas: List<Varna>): Int? =

@@ -40,7 +40,7 @@ object LityabhyasasyobhayesamSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     // The roots of 6.1.16: ग्रह्, ज्या, वे (as वय्), व्यध्, वश्, व्यच्, व्रश्च्, प्रच्छ्, भ्रस्ज्.
-    private val grahadi = setOf("ग्रह्", "ज्या", "व्यध्", "वश्", "व्यच्", "व्रश्च्", "प्रच्छ्", "भ्रस्ज्")
+    private val grahadi = setOf("ग्रह्", "ज्या", "व्यध्", "वश्", "व्यच्", "व्रस्च्", "प्रच्छ्", "भ्रस्ज्")
 
     private fun isGrahadi(root: dev.panini.derivation.DerivationTerm): Boolean =
         root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceSurface } in grahadi

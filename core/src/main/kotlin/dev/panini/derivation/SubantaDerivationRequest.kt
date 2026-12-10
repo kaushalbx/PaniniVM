@@ -29,6 +29,10 @@ data class SubantaDerivationRequest(
     val pratipadikaUpadesha: String = pratipadika,
     /** प्रथमा in address (2.3.47 सम्बोधने च); its singular is सम्बुद्धि (2.3.49). */
     val sambodhana: Boolean = false,
+    /** Dhātupāṭha id of the root a supplied kṛt stem was formed from (प्राच् from अञ्च्); never guessed from spelling. */
+    val sourceDhatuId: String? = null,
+    /** First member of a supplied compound stem before sandhi (प्रति for प्रत्यच्). */
+    val purvapadaUpadesha: String? = null,
 ) {
     init {
         require(pratipadika.isNotBlank()) { "A prātipadika is required." }
@@ -47,6 +51,8 @@ data class SubantaDerivationRequest(
                 establishedBySutras = stemFormation.establishedBySutras,
                 compoundHeadUpadesha = compoundHeadUpadesha,
                 sourceSuffixUpadeshas = sourceSuffixUpadeshas,
+                sourceDhatuId = sourceDhatuId,
+                purvapadaUpadesha = purvapadaUpadesha,
             ),
         ),
         context = DerivationalContext(

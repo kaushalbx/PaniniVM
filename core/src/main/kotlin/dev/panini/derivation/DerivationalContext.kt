@@ -17,6 +17,10 @@ enum class DerivationalMeaning {
     KARTR_VEDANA, APADANA, BHAVA, BHAVISYAT, CARATI, JIVATI,
     /** 3.3.173 आशिषि लिङ्लोटौ: the benedictive sense of liṅ (āśīrliṅ). */
     ASHIS,
+    /** 6.1.81 क्षय्यजय्यौ शक्यार्थे: the kṛtya means "able to be" (क्षेतुं शक्यम्). */
+    SHAKYA,
+    /** 6.1.82 क्रय्यस्तदर्थे: क्री + यत् means "set out for purchase" (क्रय्यो गौः). */
+    KRAYARTHA,
 }
 
 /** Non-semantic derivational circumstances that govern rule applicability. */
@@ -27,6 +31,72 @@ enum class DerivationalEnvironment {
     SAMASA_PURVAPADA,
     /** Vedic usage (छन्दसि): licenses rules restricted to the Veda. */
     CHANDAS,
+    /** 6.1.137 भूषणे: कृ in the sense of adorning. */
+    BHUSHANA,
+    /** 6.1.138 समवाये: कृ in the sense of a gathering. */
+    SAMAVAYA,
+    /** 6.1.139: उप + कृ for effort, alteration or supplying an ellipsis (प्रतियत्नवैकृतवाक्याध्याहार). */
+    PRATIYATNA_VAIKRTA_VAKYADHYAHARA,
+    /** 6.1.92 सुपि: the verb joined is a nāmadhātu (सुब्धातु), made from a nominal (ऋषभीयति from ऋषभ). */
+    NAMADHATU,
+    /** 8.4.6: the prior member of a compound names a herb (ओषधि) or a tree (वनस्पति). */
+    OSHADHI_VANASPATI,
+    /** 8.2.83 प्रत्यभिवादेऽशूद्रे: the sentence answers a greeting (not to a śūdra). */
+    PRATYABHIVADA,
+    /** 8.2.84 दूराद्धूते च: the sentence calls someone from afar. */
+    DURAD_DHUTA,
+    /** 8.4.3, 8.4.4: the compound is a name (संज्ञा). */
+    SAMJNA,
+    /** 8.4.8 वाहनमाहितात्: the prior member names what is loaded on the vehicle. */
+    AHITA,
+    /** 8.4.9 पानं देशे: the compound with पान names a country (its people). */
+    DESHA,
+    /** 8.4.10 वा भावकरणयोः: पान means the act of drinking or its instrument. */
+    BHAVA_KARANA,
+    /** 8.4.48 नादिन्याक्रोशे पुत्रस्य: the word is said in abuse. */
+    AKROSHA,
+    /** 8.2.95 आम्रेडितं भर्त्सने: a threat, with the word repeated. */
+    BHARTSANA,
+    /** 8.2.97 विचार्यमाणानाम्: the sentence weighs alternatives. */
+    VICARYAMANA,
+    /** 8.2.99 प्रतिश्रवणे च: the sentence answers a call or grants a request. */
+    PRATISHRAVANA,
+    /** 8.2.100 अनुदात्तं प्रश्नान्ताभिपूजितयोः: the sentence ends a question. */
+    PRASHNANTA,
+    /** 8.2.94 निगृह्यानुयोगे च: the speaker repeats an opponent's claim as a question, to refute it. */
+    NIGRHYANUYOGA,
+    /** 8.2.93 विभाषा पृष्टप्रतिवचने हेः: the sentence answers a question put to the speaker. */
+    PRSHTA_PRATIVACANA,
+    /** 8.2.100 अनुदात्तं प्रश्नान्ताभिपूजितयोः: the sentence praises the one addressed. */
+    ABHIPUJITA,
+    /** 8.2.87 ओमभ्यादाने: the sentence begins a recitation. */
+    ABHYADANA,
+    /** 8.2.88, 8.2.91 (यज्ञकर्मणि): the sentence is said in a sacrificial act. */
+    YAJNAKARMA,
+    /** 8.2.89 प्रणवष्टेः: a ṛc pāda recited in a sacrificial act, closed by the praṇava. */
+    PRANAVA,
+    /** 8.2.90 याज्यान्तः: the sentence ends a yājyā. */
+    YAJYANTA,
+    /** 8.2.92 अग्नीत्प्रेषणे परस्य च: the agnīdh is dispatched (ओ श्रावय). */
+    AGNIT_PRESHANA,
+    /** 8.2.101 चिदिति चोपमार्थे प्रयुज्यमाने: चित् is used in the sense of comparison. */
+    UPAMA,
+    /** 8.2.103: the repetition shows envy. */
+    ASUYA,
+    /** 8.2.103: the repetition shows approval. */
+    SAMMATI,
+    /** 8.2.103: the repetition shows anger. */
+    KOPA,
+    /** 8.2.103: the repetition shows contempt. */
+    KUTSANA,
+    /** 8.2.104: reproach. */
+    KSHIYA,
+    /** 8.2.104: a blessing. */
+    ASHIH,
+    /** 8.2.104: a command. */
+    PRAISHA,
+    /** 8.2.105 अनन्त्यस्यापि प्रश्नाख्यानयोः: the sentence reports (ākhyāna). */
+    AKHYANA,
 }
 
 enum class PhonologicalRequest { GUNA, VRDDHI }

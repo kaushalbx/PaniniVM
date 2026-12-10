@@ -46,7 +46,7 @@ object VasohSamprasaranamSutra : Sutra<DerivationState, DerivationChange>(
         if (!isVasStem) return false
 
         val isBhaVowelAffix = affix.id in setOf(
-            "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os_6", "sup-os_7", "sup-am_6", "sup-ngi", "sup-sas"
+            "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-ngi", "sup-sas"
         ) || affix.upadesha in setOf("शस्", "टा", "ङे", "ङसि", "ङस्", "ओस्", "आम्", "ङि")
         return isBhaVowelAffix
     }

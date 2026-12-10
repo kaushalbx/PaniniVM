@@ -5,6 +5,7 @@ import dev.panini.core.DhatuGana
 import dev.panini.core.TingAffix
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
+import dev.panini.derivation.matchesAnyAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
@@ -101,6 +102,11 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         // 8.4.39: kṣubhnādiṣu ca blocks ṇatva for kṣubhnādi gaṇa words (e.g. bhuvana, kṣubdha)
         val allVarnas = positions.map { it.varna }
         if (allVarnas.containsSubsequence(bhuvana) || allVarnas.containsSubsequence(kshubdha)) return false
+        // क्षुभ्नाति is the gaṇa's head, and the gaṇa is an ākṛtigaṇa (Kāśikā); under 8.3.77 the Kāśikā cites
+        // विष्कभ्नाति with the श्ना's न kept. So the न right after the भ् of क्षुभ्/स्कभ् stays.
+        if (allVarnas.getOrNull(target.targetPosition - 1) == Vyanjana.BHA &&
+            context.allEffectiveTerms.any { term -> (term.sourceDhatuId?.let { id ->
+                dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return false
 
         // 8.4.34 न भाभूपूकमिगमिप्यायीवेपाम्: after an upasarga, the न of a kṛt affix of these roots stays
         // (प्रभानम्, प्रभवनम्, प्रपवनम्, प्रकमनम्, प्रगमनम्, प्रप्यायनम्, प्रवेपनम्).
@@ -181,7 +187,9 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
             val isKrdantaNimitta = context.samjnas.any {
                 it.targetId == triggerOwned.term.id &&
                     it.samjna in setOf(dev.panini.shiksha.Samjna.ANIYAR, dev.panini.shiksha.Samjna.LYUT)
-            }
+            } ||
+                // The niṣṭhā न of 8.2.42 ff. (द्राण, वृक्ण) is in the same pada as its root.
+                targetOwned.term.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU)
             if (triggerOwned.term.kind == TermKind.DHATU && !isKrdantaNimitta) return null
         }
         return Target(targetOwned.term, targetOwned.varnaIndex, triggerPosition, targetPosition)
@@ -212,3 +220,4 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
 
 /** The roots of 8.4.34 by Dhātupāṭha upadeśa: भा, भू, पू (पूङ्, पूञ्), कमि, गमि, प्यायी, वेपृ. */
 private val naBhaBhuRoots = setOf("भा", "भू", "पूङ्", "पूञ्", "कमुँ", "गमॢँ", "ओँप्यायीँ", "टुवेपृँ")
+private val kshubhnadiRoots = setOf("क्षुभँ", "स्कन्भुँ", "स्कभिँ")

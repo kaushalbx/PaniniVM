@@ -79,6 +79,7 @@ object Ashtadhyayi {
         SutraStage.IT_PROCESSING,
         SutraStage.VOWEL_SANDHI,
         SutraStage.FINAL_CONSONANT_SANDHI,
+        SutraStage.SIBILANT_SANDHI,
         SutraStage.THUK_PHONOLOGY,
         SutraStage.SANDHI,
     )

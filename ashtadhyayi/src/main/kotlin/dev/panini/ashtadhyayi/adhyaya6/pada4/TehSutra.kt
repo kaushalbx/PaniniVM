@@ -43,7 +43,10 @@ object TehSutra : Sutra<DerivationState, DerivationChange>(
         // retained in sthānī provenance continues to license this rule.
         val isDit = ending.kind == TermKind.PRATYAYA &&
             ending.hasEffectiveMarker(ItMarker.T) &&
-            (ending.matchesUpadesha("डा") || ending.matchesUpadesha("डट्"))
+            (ending.matchesUpadesha("डा") || ending.matchesUpadesha("डट्") || ending.matchesUpadesha("डाच्"))
+
+        // डाच् is added with the imitation said twice (डाचि विवक्षिते द्वे) and 6.1.100 applied; ṭi-lopa waits for them.
+        if (ending.matchesUpadesha("डाच्") && "6.1.100" !in context.appliedSutras) return false
 
         return isDit && (
             (stem.id == "tasi" && stem.varnas in setOf(
@@ -65,7 +68,11 @@ object TehSutra : Sutra<DerivationState, DerivationChange>(
         // so the tāsi term can still have its upadeśa surface here.
         val source = stem.varnas.last()
         val replacement = if (source == Svara.I) listOf(Svara.A) else emptyList()
-        val result = if (stem.id == "tasi") listOf(Vyanjana.TA) else stem.varnas.dropLast(1) + replacement
+        // Before डाच् the ṭi (1.1.64 अचोऽन्त्यादि टि) is the whole अत्: पटपटत् → पटपट्.
+        val dac = context.terms.last().matchesUpadesha("डाच्")
+        val result = if (stem.id == "tasi") listOf(Vyanjana.TA)
+            else if (dac) stem.varnas.subList(0, stem.varnas.indexOfLast { it is Svara })
+            else stem.varnas.dropLast(1) + replacement
 
         val state = if (stem.kind in setOf(TermKind.PRATYAYA, TermKind.AGAMA, TermKind.AUGMENT)) {
             context.replaceWholeAffix(

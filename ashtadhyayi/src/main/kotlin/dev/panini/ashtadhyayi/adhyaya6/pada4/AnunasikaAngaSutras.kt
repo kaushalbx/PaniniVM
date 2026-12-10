@@ -67,7 +67,9 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     // (रुदित्वा, गृहीत्वा, उदित्वा).
     if (affix.matchesAffix(dev.panini.core.KrtAffix.KTVA) &&
         terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
-        verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots } != true) return false
+        verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots ||
+            // After samprasāraṇa the root is still the one 1.2.7–8 name (वद् → उद्, ग्रह् → गृह्).
+            root.sourceDhatuId?.let { id -> dev.panini.dhatupatha.DhatuPatha.find(id)?.sourceSurface } in ktvaKitRoots } != true) return false
     if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)) return true
     if ("1.2.5" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
@@ -244,6 +246,8 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() !in nasals || root.varnas.getOrNull(root.varnas.lastIndex - 1) !in lengthened.keys) return false
         if (AnudattopadeshaAnunasikaLopaSutra.matches(context) || JanaSanaKhanamSanjhaloSutra.matches(context)) return false
+        // 6.4.18 क्रमश्च क्त्वि makes this optional for क्रम् before a झलादि क्त्वा (that sūtra gives both).
+        if (isKramKtva(context)) return false
         val following = context.followingAffix(root) ?: return false
         return isJhal(following.firstVarna) && context.isKngit(following.affix)
     }
@@ -285,5 +289,32 @@ object JanaSanaKhanamSanjhaloSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             context.replaceTermVarnaRange(root.id, 1, 2, listOf(Svara.AA), emptyMap(), sutra),
             "6.4.42 substitutes आ for the final न of जन्, सन्, खन् before सन् or a झलादि kit/ṅit affix; the preceding अ merges with it (6.1.101).")
+    }
+}
+
+private fun isKramKtva(context: DerivationState): Boolean {
+    val root = context.verbalRoot() ?: return false
+    val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
+    val following = context.followingAffix(root) ?: return false
+    return upadesha == "क्रमुँ" && following.affix.matchesAffix(dev.panini.core.KrtAffix.KTVA) && isJhal(following.firstVarna)
+}
+
+/**
+ * 6.4.18 क्रमश्च क्त्वि: the upadhā of क्रम् is optionally lengthened before a झलादि क्त्वा (Kāśikā: क्रन्त्वा,
+ * क्रान्त्वा; with इट्, क्रमित्वा). Not before ल्यप् (प्रक्रम्य).
+ */
+object KramashCaKtviSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.18", text = "क्रमश्च क्त्वि",
+    hindiExplanation = "क्रम् की उपधा को झलादि क्त्वा परे विकल्प से दीर्घ होता है।",
+    type = SutraType.VIBHASHA, chapter = 6, pada = 4, optional = true, kramaValue = 640018,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean = sutra !in context.appliedSutras && isKramKtva(context) &&
+        context.verbalRoot()!!.varnas.let { it.getOrNull(it.lastIndex - 1) == Svara.A }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex - 1, listOf(Svara.AA), sutra),
+            "6.4.18 lengthens the upadhā of क्रम् before झलादि क्त्वा.")
     }
 }

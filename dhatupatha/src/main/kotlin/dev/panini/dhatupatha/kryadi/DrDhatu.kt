@@ -11,7 +11,7 @@ class DrDhatu : Dhatu(
     id = "09.0026",
     krama = 26,
     upadesha = "दॄ",
-    sourceSurface = "दृ",
+    sourceSurface = "दॄ",
     artha = "विदारणे",
     arthaHindi = "चीरना, फाड़ना, टुकड़े टुकड़े करना",
     arthaEnglish = "to break apart, to tear off, to cut",

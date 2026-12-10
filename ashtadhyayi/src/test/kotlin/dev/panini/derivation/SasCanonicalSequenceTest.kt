@@ -63,7 +63,10 @@ class SasCanonicalSequenceTest {
         for (sup in listOf(SupAffix.AU, SupAffix.AUT, SupAffix.JAS)) {
             val before = state(Svara.II, Linga.STRI)
             val suffix = sup.term("suffix").copy(surface = if (sup == SupAffix.JAS) "अस्" else "औ")
-            assertFalse(PrathamayohPurvaSavarnahSutra.matches(before.replaceTerm("suffix", suffix)))
+            // 6.1.105 दीर्घाज्जसि च forbids it: after that sūtra applies, 6.1.102 no longer matches.
+            val state = before.replaceTerm("suffix", suffix)
+            assertTrue(dev.panini.ashtadhyayi.adhyaya6.pada1.DirghajJasiCaSutra.matches(state))
+            assertFalse(PrathamayohPurvaSavarnahSutra.matches(dev.panini.ashtadhyayi.adhyaya6.pada1.DirghajJasiCaSutra.apply(state).state))
         }
     }
 

@@ -52,7 +52,7 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
         val finalTermIndex = context.terms.indexOfLast { it.varnas.isNotEmpty() }
         val finalTerm = context.terms.getOrNull(finalTermIndex)
         if (finalTerm != null && finalTerm.varnas.lastOrNull() in kuSubstitutes.keys && finalTerm.id !in abhyasaIds &&
-            !setAsideBy8236(finalTerm)) {
+            !setAsideBy8236(finalTerm, context)) {
             return Match(finalTermIndex, finalTerm.varnas.lastIndex)
         }
         for (termIndex in 0 until context.terms.lastIndex) {
@@ -60,7 +60,7 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
             val following = context.terms[termIndex + 1]
             val final = target.varnas.lastOrNull()
             val initial = following.varnas.firstOrNull()
-            if (final in kuSubstitutes.keys && target.id !in abhyasaIds && !setAsideBy8236(target) && initial is Vyanjana &&
+            if (final in kuSubstitutes.keys && target.id !in abhyasaIds && !setAsideBy8236(target, context) && initial is Vyanjana &&
                 Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, initial)
             ) {
                 return Match(termIndex, target.varnas.lastIndex)
@@ -70,8 +70,8 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     /** 8.2.36 is the apavāda of this rule for यज्, राज्, सृज् and the rest. */
-    private fun setAsideBy8236(term: dev.panini.derivation.DerivationTerm) =
-        term.kind == dev.panini.derivation.TermKind.DHATU && VrashcaBhrasjaShahSutra.isEligible(term)
+    private fun setAsideBy8236(term: dev.panini.derivation.DerivationTerm, context: DerivationState) =
+        term.kind == dev.panini.derivation.TermKind.DHATU && VrashcaBhrasjaShahSutra.isEligible(term) && !OditashCaSutra.matches(context)
 
     private data class Match(val termIndex: Int, val varnaIndex: Int)
 

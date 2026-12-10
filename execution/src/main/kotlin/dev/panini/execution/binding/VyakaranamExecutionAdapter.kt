@@ -312,7 +312,8 @@ object VyakaranamExecutionAdapter {
                 else Repeat(node.sourceText, requireNotNull(count), body)
             }
         }.transform(ukti.body)
-        return ukti.copy(body = body)
+        // Unchanged, the sentence keeps its identity so the identity-keyed analysis cache hits.
+        return if (body === ukti.body) ukti else ukti.copy(body = body)
     }
 
     fun bind(
@@ -469,7 +470,7 @@ object VyakaranamExecutionAdapter {
                     dev.panini.execution.ExecutionDiagnostic.from(diagnostic),
                 ))
             }
-            ukti.copy(body = priorActions)
+            if (priorActions === ukti.body) ukti else ukti.copy(body = priorActions)
         } catch (error: IllegalArgumentException) {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid prior-action construction.", error.languageDiagnostic("Invalid prior-action construction.", input.text)))
         }

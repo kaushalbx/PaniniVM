@@ -69,7 +69,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG) &&
             context.allEffectiveTerms.none { it.upadesha == "स्य" }) return false
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == "6.1.78" }) return false
-        if (stem.gana == DhatuGana.JUHOTYADI && context.droppedTerms.none { it.upadesha == "शप्" }) return false
+        if (stem.gana == DhatuGana.JUHOTYADI && !isFutureArdhadhatuka(context) && context.droppedTerms.none { it.upadesha == "शप्" }) return false
         // Before a tiṅ ending of a sārvadhātuka lakāra the aṅga is fixed only once the vikaraṇa is placed (3.1.68 ff.):
         // otherwise अदादि स्तु would take guṇa before its शप् is even introduced and lost by luk (स्तौति, 7.3.89).
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) &&
@@ -89,7 +89,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (affix.matchesAffix(SanadiAffix.SAN) && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA &&
             stem.varnas.lastOrNull() in ikVowels) return false
         if (stem.gana == DhatuGana.KRYADI && context.terms.any { it.upadesha == "श्ना" }) return false
-        if (stem.gana == DhatuGana.JUHOTYADI) {
+        if (stem.gana == DhatuGana.JUHOTYADI && !isFutureArdhadhatuka(context)) {
             val isLangJus = context.effectiveContext.rupa.lakara == Lakara.LANG &&
                 context.terms.lastOrNull()?.upadesha == TingAffix.JHI.upadesha
             if ((!isLangJus && context.terms.lastOrNull()?.upadesha !in strongAffixes(context).map { it.upadesha }) ||
@@ -183,6 +183,10 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
                 lotAtmanepadaReady(context)
         }
 
+    /** लुट्, लृट्, लृङ् take तास् or स्य, with no शप् or its श्लु: होता, होष्यति. */
+    private fun isFutureArdhadhatuka(context: DerivationState) =
+        context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG)
+
     private fun gradesNicEnding(context: DerivationState, nicId: String): Boolean {
         val nicIndex = context.terms.indexOfFirst { it.id == nicId }
         if (nicIndex < 0) return false
@@ -193,6 +197,9 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             "क्त", "क्तवतुँ", "क्त्वा", "ल्यप्", "तुमुँन्", "तव्यत्", "अनीयर्", "ण्यत्", "ण्वुल्", "तृच्", "घञ्", "ल्युट्",
         )
         if (followingAffix.upadesha in setOf("क्त", "क्तवतुँ") && followingAffix.hasEffectiveMarker(ItMarker.KIT)) return false
+        // चोरयिता, चोरयिष्यति: णि before the इट् of an ārdhadhātuka तास् or स्य.
+        if (context.terms.getOrNull(nicIndex + 1)?.id == "it-agama" &&
+            context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG)) return true
         return context.allEffectiveTerms.any { it.id == "shap" } ||
             (isArdhadhatukaKrt && HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
     }

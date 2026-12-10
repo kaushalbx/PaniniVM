@@ -14,6 +14,7 @@ object Adhyaya7Pada3 {
         ShitiDirghaSutra,
         JnaJanorJaSutra,
         MucadiNumSutra,
+        MasjiNashorJhaliSutra, PvadinamHrasvahSutra, MiderGunahSutra,
         AniditamNasalLopaSutra,
         DaderDhatorGhahSutra,
         EkacoBashoBhashSutra,

@@ -209,15 +209,21 @@ object KarakaDhatuDomains {
      * The Dhātupāṭha entries a written root can be: those with that upadeśa (णीञ्) and those with that root form (नी),
      * which leaves every sense open. चि and हृ are both: the upadeśa of चि भाषायाम्, हृ प्रसह्यकरणे and the form of चिञ्, हृञ्.
      */
-    fun dhatuEntryIds(dhatu: DhatuIdentity): Set<String> =
+    fun dhatuEntryIds(dhatu: DhatuIdentity): Set<String> = entryIdsBySurface.computeIfAbsent(dhatu.surface) { entryIdsUncached(dhatu) }
+
+    // The Dhātupāṭha is fixed, so the entries a written root can be depend only on its surface; isDvikarmaka asks often.
+    private val entryIdsBySurface = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+    private val entrySurfacesBySurface = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+
+    private fun entryIdsUncached(dhatu: DhatuIdentity): Set<String> =
         dev.panini.dhatupatha.DhatuPatha.all.filter { it.upadesha == dhatu.surface || it.sourceSurface == dhatu.surface ||
             // दण्ड्: an अदन्त curādi root (दण्ड) written after 6.4.48 has deleted its अ.
             it.gana == dev.panini.core.DhatuGana.CURADI && dhatu.surface.endsWith("्") && it.sourceSurface == dhatu.surface.dropLast(1)
         }.map { it.id }.toSet()
 
-    private fun entrySurfaces(dhatu: DhatuIdentity): Set<String> {
+    private fun entrySurfaces(dhatu: DhatuIdentity): Set<String> = entrySurfacesBySurface.computeIfAbsent(dhatu.surface) {
         val ids = dhatuEntryIds(dhatu)
-        return dev.panini.dhatupatha.DhatuPatha.all.filter { it.id in ids }.map { it.sourceSurface }.toSet() + dhatu.surface
+        dev.panini.dhatupatha.DhatuPatha.all.filter { it.id in ids }.map { it.sourceSurface }.toSet() + dhatu.surface
     }
 
     /** Kāśikā/Kaumudī's attested classes plus meaning equivalents the Kaumudī admits (भाष्, वच्, अभि + वद्), since the designation is अर्थनिबन्धन. */

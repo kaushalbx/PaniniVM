@@ -129,7 +129,7 @@ object CuradiDhatus {
                 PadaType.UBHAYAPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "10.0023", 23, "उर्जँ", "ऊर्ज्",
+                "10.0023", 23, "उर्जँ", "उर्ज्",
                 "बलप्राणनयोः", "शक्तिमान होण ,पराक्रमी होना, जीना, जिलाना", "to be strong,to live with energy, to win",
                 PadaType.UBHAYAPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
@@ -155,7 +155,7 @@ object CuradiDhatus {
                 "10.0026",
                 26,
                 "चुर्णँ",
-                "चूर्ण्",
+                "चुर्ण्",
                 "प्रेरणे ",
                 "आज्ञा करना, प्रेरणा करना, रंग देना, रंगना, खींचना, संकोच करना",
                 "to order, to motivate, to inspire, to paint, to color, to pull",
@@ -1130,7 +1130,7 @@ object CuradiDhatus {
                 PadaType.UBHAYAPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "10.0180", 180, "गुर्दँ", "गूद्",
+                "10.0180", 180, "गुर्दँ", "गुर्द्",
                 "पूर्वनिकेतने", "रहना, वास करना, बसना, आमंत्रण करना", "to dwell, to reside, to stay, to invite",
                 PadaType.UBHAYAPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )

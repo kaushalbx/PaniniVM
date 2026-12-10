@@ -37,6 +37,8 @@ object NaloPratipadikantasyaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.isEmpty()) return null
         if (NaNgiSambuddhyohSutra.protects(context) && context.terms.size == 1) return null
         return context.terms.withIndex().firstNotNullOfOrNull { (index, stem) ->
+            // 8.2.68 अहन् and 8.2.69 रोऽसुपि are its apavādas: the n of the word अहन् becomes रुँ or र्.
+            if (stem.upadesha == "अहन्") return@firstNotNullOfOrNull null
             val affix = context.terms.getOrNull(index + 1)
 
             val insideSankhyaCompound = affix != null && context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SANKHYA } &&

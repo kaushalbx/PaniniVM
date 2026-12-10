@@ -45,7 +45,8 @@ class KrdantaEngineTest {
 
     @Test fun `tripadi consonant rules reach kit krt affixes`() {
         fun stem(root: String, affix: String) = engine.deriveSourceStem(root, affix).surface
-        assertEquals("भुक्त", stem("भुज्", "क्त"))          // 8.2.30
+        assertEquals("भुक्त", stem("भुजँ", "क्त"))          // 8.2.30 (भुजँ पालनाभ्यवहारयोः)
+        assertEquals("भुग्न", stem("भुजोँ", "क्त"))         // 8.2.45 (भुजोँ कौटिल्ये is odit)
         assertEquals("सृष्ट", stem("सृज्", "क्त"))          // 8.2.36
         assertEquals("दिष्ट", stem("दिश्", "क्त"))
         assertEquals("लीढ", stem("लिह्", "क्त"))            // 8.2.31

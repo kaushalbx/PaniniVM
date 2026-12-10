@@ -20,8 +20,8 @@ import dev.panini.sutra.SutraType
  * मृज् and of श-final roots becomes ष् before झल् or at the end of the pada. It sets aside 8.2.30 for these roots:
  * यज् + क्त gives इष्ट, सृज् + क्त सृष्ट, दिश् + क्त दिष्ट.
  *
- * व्रश्च् and भ्रस्ज् also need 8.2.29 (and भ्रस्ज् 6.4.47), and छ-final roots need 6.4.19 first; those are not
- * modelled here, so they are left out rather than given wrong forms.
+ * भ्रस्ज् and व्रश्च् lose their स् by 8.2.29 (भ्रष्टा, व्रष्टा), and the तुक् of a छ-final root goes with its छ् (प्रष्टा). The niṣṭhā
+ * न of 8.2.45 counts as already there for this rule (vārttika on 8.2.3), so व्रश्च् takes 8.2.30 instead: वृक्ण.
  */
 object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.36", text = "व्रश्चभ्रस्जसृजमृजयजराजभ्राजच्छशां षः",
@@ -30,7 +30,7 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
     stage = SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
-    private val jRoots = setOf("यजँ", "राजृँ", "टुभ्राजृँ", "भ्राजृँ", "सृजँ", "सृजीँ", "मृजूँ", "मृजँ")
+    private val jRoots = setOf("यजँ", "राजृँ", "टुभ्राजृँ", "भ्राजृँ", "सृजँ", "सृजीँ", "मृजूँ", "मृजँ", "भ्रस्जँ", "ओँव्रस्चूँ")
 
     /** The root (not an abhyāsa) whose final 8.2.36 replaces, if one stands before झल् or at the pada's end. */
     fun target(context: DerivationState): DerivationTerm? {
@@ -38,6 +38,7 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
         if (index < 0) return null
         val root = context.terms[index]
         if (!isEligible(root)) return null
+        if (OditashCaSutra.matches(context)) return null
         val next = context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull()
         return root.takeIf {
             next == null || (next is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, next))
@@ -46,7 +47,7 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
 
     fun isEligible(root: DerivationTerm): Boolean {
         val final = root.varnas.lastOrNull()
-        if (final == Vyanjana.SHA) return true
+        if (final == Vyanjana.SHA || final == Vyanjana.CHA) return true
         if (final != Vyanjana.JA && final != Vyanjana.CA) return false
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         return upadesha in jRoots
@@ -57,7 +58,9 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(target(context))
         return DerivationChange(
-            context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.SSA), sutra),
+            if (root.varnas.takeLast(2) == listOf(Vyanjana.CA, Vyanjana.CHA))
+                context.replaceTermVarnaRange(root.id, root.varnas.lastIndex - 1, 2, listOf(Vyanjana.SSA), mapOf(0 to 1), sutra)
+            else context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.SSA), sutra),
             "8.2.36 replaces the root's final ${root.varnas.last()} with ष् before झल् or at the end of the pada.",
         )
     }
