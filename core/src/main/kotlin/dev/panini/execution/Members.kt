@@ -24,3 +24,10 @@ fun correspondingPart(value: SanskritValue?, part: Int, count: Int): SanskritVal
     if (parts.size != count) throw PersistentListOperationException(CollectionDiagnostics.unequal(parts.size, count))
     return parts[part - 1]
 }
+
+/**
+ * What a यद् clause tests for one [member] of [source]: a kośa is visited by its keys but each is tested by the value
+ * placed under it (मूल्यकोशे यः षड्भ्यः अधिकः: the key whose value is more than six); any other member is tested as itself.
+ */
+fun testedMember(source: SanskritValue?, member: SanskritValue): SanskritValue =
+    (source as? SanskritValue.Rupa)?.let { Kosha.of(it) }?.let { Kosha.lookup(it, member) } ?: member

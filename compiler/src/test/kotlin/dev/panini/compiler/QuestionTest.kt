@@ -33,6 +33,19 @@ class QuestionTest {
     @Test fun `के names every member that fits`() =
         assertPrints(listOf("[सप्तन्, नवन्]"), list + "सूची + ङि किम् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि ।")
 
+    @Test fun `questions are asked of a range too`() = assertPrints(listOf("त्रीणि", "[एकम्, द्वे]"),
+        "एक + ङसिँ दशन् + शस् परि + अन्त + अम् इति सीमा + सुँ असँ + लट् + तिप् ।\n" +
+            "सीमा + ङि किम् + डति + जस् सप्तन् + भ्यस् अधिक + जस् असँ + लट् + झि ।\nसीमा + ङि किम् + जस् त्रि + भ्यस् न्यून + जस् असँ + लट् + झि ।")
+
+    @Test fun `a kośa is asked by its values and answered by its keys`() {
+        val kosha = "कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा " +
+            "मूल्य-कोश + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        assertPrints(listOf("एकम्", "राम", "[राम, लता]"), kosha +
+            "मूल्य-कोश + ङि किम् + डति + जस् षष् + भ्यस् न्यून + जस् असँ + लट् + झि ।\n" +
+            "मूल्य-कोश + ङि किम् + सुँ षष् + भ्यस् अधिक + सुँ असँ + लट् + तिप् ।\n" +
+            "मूल्य-कोश + ङि किम् + जस् एक + ङसिँ अधिक + जस् असँ + लट् + झि ।")
+    }
+
     @Test fun `कति elsewhere is an error, not a crash`() {
         assertTrue(PaniniVM().evalScript("किम् + डति + शस् मुद्र् + णिच् + लोट् + सिप् ।").last() is ExecutionResult.Failure)
     }

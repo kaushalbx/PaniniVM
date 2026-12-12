@@ -1,13 +1,11 @@
-# Primality by trial division: count the divisors of लक्ष्य from two up to itself
-# that leave no remainder. Thirteen has none, so it is prime and सत्यम् is printed.
+# Primality by trial division: count the numbers from two to twelve that divide
+# लक्ष्य with no remainder. Thirteen has none, so it is prime and सत्यम् is printed.
 लक्ष्यः त्रयोदश भवतु ।
-भाजकः द्वे भवतु ।
 गणनः शून्यः भवतु ।
+द्वाभ्यां द्वादशपर्यन्तम् इति सीमा अस्ति ।
 
-परीक्षणं नाम प्रक्रिया अस्ति ।
-लक्ष्यं भाजकं च शेषय ।
-यदि शेषस्य फलं शून्येन समम् अस्ति तर्हि गणनम् एकेन वर्धय ।
-भाजकम् एकेन वर्धय ॥
+सीमायाः भाजकं प्रति अथ
+    यदि लक्ष्यस्य भाजकस्य च शेषः शून्येन समः अस्ति तर्हि गणनम् एकेन वर्धय ।
+इति ।
 
-यावद् भाजकः लक्ष्याद् न्यूनः अस्ति तावत् परीक्षणेन कुरु ।
 यदि गणनः शून्येन समः अस्ति तर्हि सत्यं मुद्रय अन्यथा असत्यं मुद्रय ।

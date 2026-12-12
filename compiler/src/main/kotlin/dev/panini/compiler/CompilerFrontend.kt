@@ -1809,6 +1809,8 @@ internal object CompilerFrontend {
             fun number(value: Long) = CompilerInstruction.Constant(SanskritValue.Sankhya(value, value.toString()))
             return buildList {
                 add(CompilerInstruction.Load(source))
+                add(CompilerInstruction.StoreLocal("${prefix}_source"))
+                add(CompilerInstruction.LoadLocal("${prefix}_source"))
                 add(CompilerInstruction.Collection(CollectionOperator.SNAPSHOT))
                 add(CompilerInstruction.StoreLocal("${prefix}_collection"))
                 add(number(1))
@@ -1865,6 +1867,8 @@ internal object CompilerFrontend {
             fun number(value: Long) = CompilerInstruction.Constant(SanskritValue.Sankhya(value, value.toString()))
             return buildList {
                 add(CompilerInstruction.Load(source))
+                add(CompilerInstruction.StoreLocal("${prefix}_source"))
+                add(CompilerInstruction.LoadLocal("${prefix}_source"))
                 add(CompilerInstruction.Collection(CollectionOperator.SNAPSHOT))
                 add(CompilerInstruction.StoreLocal("${prefix}_collection"))
                 add(CompilerInstruction.LoadLocal("${prefix}_collection"))
@@ -1881,9 +1885,11 @@ internal object CompilerFrontend {
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
                 add(CompilerInstruction.CheckCollectionIteration)
                 for (predicate in predicates) {
+                add(CompilerInstruction.LoadLocal("${prefix}_source"))
                 add(CompilerInstruction.LoadLocal("${prefix}_collection"))
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
                 add(CompilerInstruction.Collection(CollectionOperator.INDEX))
+                add(CompilerInstruction.Collection(CollectionOperator.MEMBER_VALUE))
                 add(CompilerInstruction.EnterFrame(listOf(name), scopedBinding = true))
                 addAll(predicate)
                 add(CompilerInstruction.ExitFrame)

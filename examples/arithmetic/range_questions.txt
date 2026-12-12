@@ -14,9 +14,10 @@
 सूच्यां कः पञ्चभ्यः न्यूनः अस्ति ।
 सूच्यां के पञ्चभ्यः अधिकाः सन्ति ।
 
-# Fractions, as भाग and as अंश: a third of twelve is four, half and a quarter make three quarters,
-# and five divided by four is one and a quarter.
+# Fractions, as an ordinal with भाग or अंश: a third of twelve is four, half and a quarter make three quarters,
+# five divided by four is one and a quarter, and two third parts are two thirds..
 द्वादश अङ्के स्थापय ।
-अङ्कस्य त्रिभागं मुद्रय ।
-अर्धं चतुर्थांशं च योजय ततः मुद्रय ।
+अङ्कस्य तृतीयं भागं मुद्रय ।
+अर्धं पादं च योजय ततः मुद्रय ।
 पञ्चानां चतुर्णां च भिन्नं मुद्रय ।
+द्वौ तृतीयौ भागौ मुद्रय ।

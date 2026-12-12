@@ -152,6 +152,10 @@ internal object CompilerValueOperations {
                 "Member summation requires valid numeric members and a representable result.")
     }
 
+    /** What a यद् clause tests for one member of [source] (a kośa key tests its value). */
+    @JvmStatic
+    fun memberValue(source: SanskritValue, member: SanskritValue): SanskritValue = dev.panini.execution.testedMember(source, member)
+
     /** सूच्याः घातः: the product of a list's numbers. */
     @JvmStatic
     fun listProduct(value: SanskritValue): SanskritValue {

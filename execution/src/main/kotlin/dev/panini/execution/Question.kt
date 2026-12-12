@@ -32,7 +32,7 @@ object Question {
         }
         val selection = runCatching { parser.parse("$clause ${if (many) "तद् + शस्" else "तद् + अम्"} मुद्र् + णिच् + लोट् + सिप् ।").body }.getOrNull()
             as? RelativeSelection ?: return null
-        return selection.copy(sourceText = node.sourceText, main = parser.parse(answer).body)
+        return Divisibility.lower(selection.copy(sourceText = node.sourceText, main = parser.parse(answer).body))
     }
 
     private fun kati(pada: Pada) = pada is SankhyaPada && pada.stems.map(String::trim) == listOf("किम्", "डति") && pada.sup.text == "जस्"

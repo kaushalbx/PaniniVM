@@ -440,6 +440,13 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 "A structured field operand could not be resolved.")).also(context::publish)
         val operandContext = context.copy(scope = bound.scope.copy(environment =
             bound.scope.environment.mergedWith(resolved.environment)))
+        // भाजकं भाज्यस्य भाजकस्य च शेषं च … यथासङ्ख्यं स्थापय: with its value phrases worked out first, a sentence may be a paired placing.
+        if (resolved.invocation !== bound.invocation) when (val paired = PairedPlacement.analyze(resolved.invocation)) {
+            PairedPlacement.Analysis.NotPaired -> Unit
+            is PairedPlacement.Analysis.Resolved -> return executeSequenceNode(paired.sequence, operandContext)
+            is PairedPlacement.Analysis.Invalid -> return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
+                paired.diagnostic.message, diagnostic = ExecutionDiagnostic.from(paired.diagnostic))).also(context::publish)
+        }
         NaturalUpdate.placing(resolved.invocation)?.let { return executeInvocationNode(it, operandContext) }
         return invocationExecutor.execute(
         PvmInvocationExecutor.Request(
@@ -802,6 +809,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
         val source = (bound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada)
             .pratipadika.referenceKey()
+        val sourceValue = bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source)
         val collection = members(source, bound, context) ?: return notACollection(context)
         val items = collection.items
         val name = dev.panini.vyakaranam.ast.RelativeSelection.RELATIVE
@@ -821,7 +829,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             var fits = true
             for (predicate in node.predicates) {
             val result = vm.withRestoredBinding(context.sessionKey, name, context.persistSession) {
-                evaluateTest(predicate, scoped(item), context)
+                evaluateTest(predicate, scoped(testedMember(sourceValue, item)), context)
             }
             if (result is ExecutionResult.Failure) return done + listOf(result.copy(
                 message = "यद्वाक्यं न सिद्धम्। (The यद् clause failed for member ${index + 1}: ${result.message})")).also(context::publish)

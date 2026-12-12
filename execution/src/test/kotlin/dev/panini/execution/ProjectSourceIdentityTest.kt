@@ -30,9 +30,15 @@ class ProjectSourceIdentityTest {
         val root = directory.toFile()
         val entry = root.resolve("main.pvm").apply { writeText("एक + अम् मुद्र् + णिच् + लोट् + सिप् ।") }
         root.resolve("other.pvm").writeText("द्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।")
-        repeat(5_001) { root.resolve("junk-$it.txt").writeText("") }
-        assertFalse(PvmProjectLoader().hasSiblingSource(entry))
-        val results = PaniniVM().evalFile(entry)
+        // The bound is lowered so the folder is "too large" with a few files; 5,001 real files timed out under load.
+        PvmProjectLoader.maxEntries = 50
+        val results = try {
+            repeat(51) { root.resolve("junk-$it.txt").writeText("") }
+            assertFalse(PvmProjectLoader().hasSiblingSource(entry))
+            PaniniVM().evalFile(entry)
+        } finally {
+            PvmProjectLoader.maxEntries = PvmProjectLoader.MAX_ENTRIES
+        }
         assertTrue(results.isNotEmpty() && results.all { it is ExecutionResult.Success }, "$results")
         // A hidden folder is no part of a project.
         val small = root.resolve("small").apply { mkdirs() }

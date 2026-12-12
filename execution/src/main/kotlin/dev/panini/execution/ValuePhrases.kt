@@ -55,7 +55,9 @@ object ValuePhrases {
 
     private data class Match(val indices: List<Int>, val phrase: Phrase, val sup: SupPratyaya,
         /** The coordination whose first member is the phrase's head. */
-        val joined: SamuccitaSubanta? = null)
+        val joined: SamuccitaSubanta? = null,
+        /** How many of [joined]'s leading members the phrase takes. */
+        val taken: Int = 1)
 
     fun present(invocation: Invocation): Boolean = find(invocation, emptySet()) != null
 
@@ -69,7 +71,7 @@ object ValuePhrases {
             val replacement = SubantaPada("$name + ${match.sup.text}", MulaPratipadika(name, name), match.sup)
             // The head is the last of its words; the phrase's other words go with it.
             val padas = current.vakya.padas.mapIndexedNotNull { at, pada ->
-                if (at == match.indices.last()) match.joined?.copy(members = listOf(replacement) + match.joined.members.drop(1)) ?: replacement
+                if (at == match.indices.last()) match.joined?.copy(members = listOf(replacement) + match.joined.members.drop(match.taken)) ?: replacement
                 else pada.takeIf { at !in match.indices } }
             current = current.copy(vakya = when (val vakya = current.vakya) {
                 is AkhyataVakya -> vakya.copy(padas = padas)
@@ -93,8 +95,16 @@ object ValuePhrases {
             val first = (pada as? SamuccitaSubanta)?.members?.firstOrNull() as? SubantaPada ?: return@forEach
             val written = padas.toMutableList().also { it[at] = first }
             written.indices.firstNotNullOfOrNull { index ->
-                member(written, index, verb) ?: arithmetic(written, index, verb, procedures) ?: multiple(written, index, procedures)
+                member(written, index, verb) ?: arithmetic(written, index, verb, procedures) ?: multiple(written, index, procedures) ?: fraction(written, index)
             }?.takeIf { it.indices.last() == at }?.let { return it.copy(joined = pada) }
+        }
+        // तृतीयं भागं त्रीणि च गुणय: a fraction may be the first members of a coordination; it replaces just those members.
+        padas.withIndex().forEach { (at, pada) ->
+            val group = pada as? SamuccitaSubanta ?: return@forEach
+            val expanded = padas.take(at) + group.members + padas.drop(at + 1)
+            fraction(expanded, at)?.takeIf { match -> match.indices.first() == at && match.indices.size < group.members.size &&
+                match.indices.all { it < at + group.members.size } }?.let { match ->
+                return match.copy(indices = listOf(at), joined = group, taken = match.indices.size) }
         }
         // Word order is free: with one genitive in the sentence there is nothing else its selector and head could go with.
         val genitive = padas.indices.filter { genitive(padas[it]) }.singleOrNull() ?: return null
@@ -196,49 +206,58 @@ object ValuePhrases {
     }
 
     /**
-     * The हर a fraction word names (Līlāvatī, bhinna-parikarma): त्रि-भाग and त्रि-अंश are a third, चतुर्थ-अंश a fourth part,
-     * अर्ध a half and पाद a quarter. Null for any other word.
+     * The हर a single fraction word names: अर्ध a half and पाद a quarter (Amarakośa: पादस्तुरीयो भागः). Null for any other word.
      */
-    internal fun fractionDenominator(pada: Pada): Long? {
-        val subanta = pada as? SubantaPada ?: return null
-        val written = subanta.pratipadika.referenceKey()
-        when (written) { "अर्ध" -> return 2L; "पाद" -> return 4L }
-        val (number, part) = written.split("-").takeIf { it.size == 2 } ?: return null
-        val value = when (part) {
-            "भाग" -> PrimitiveSankhya.fromAnnotatedPratipadika(number)?.value
-            "अंश" -> PrimitiveSankhya.fromAnnotatedPratipadika(number)?.value ?: ordinalStems[number]
-            else -> null
-        }
-        return value?.takeIf { it >= 2L }
+    internal fun fractionDenominator(pada: Pada): Long? = when ((pada as? SubantaPada)?.pratipadika?.referenceKey()) {
+        "अर्ध" -> 2L
+        "पाद" -> 4L
+        else -> null
     }
 
     private val segmented = dev.panini.sankhya.SankhyaEvaluator()
 
-    private val ordinalStems = mapOf("द्वितीय" to 2L, "तृतीय" to 3L, "चतुर्थ" to 4L, "पञ्चम" to 5L, "षष्ठ" to 6L, "सप्तम" to 7L,
-        "अष्टम" to 8L, "नवम" to 9L, "दशम" to 10L)
+    /**
+     * One part: अर्धम्, पादः, or an ordinal agreeing with भाग or अंश, as the kośa says it (कला तु षोडशो भागः, Amarakośa 1.3.206):
+     * तृतीयः भागः is a third. The indices it spans, its हर and its sup.
+     */
+    private fun bhaga(padas: List<Pada>, at: Int): Triple<List<Int>, Long, SupPratyaya>? {
+        val word = padas.getOrNull(at) ?: return null
+        fractionDenominator(word)?.let { return Triple(listOf(at), it, (word as SubantaPada).sup) }
+        // Word order is free: the ordinal may stand on either side of its noun (भागं तृतीयम्).
+        fun noun(pada: Pada?) = (pada as? SubantaPada)?.takeIf {
+            (it.pratipadika as? MulaPratipadika)?.takeIf { stem -> stem.vikaras.isEmpty() }?.text in setOf("भाग", "अंश") }
+        val next = padas.getOrNull(at + 1) ?: return null
+        val (ordinal, head) = noun(next)?.let { word to it } ?: noun(word)?.let { next to it } ?: return null
+        if ((ordinal as? SupBearingPada)?.sup?.text != head.sup.text) return null
+        val den = PuranaPratyayaResolver.ordinalValue(ordinal)?.takeIf { it >= 2L } ?: return null
+        return Triple(listOf(at, at + 1), den, head.sup)
+    }
 
     /**
-     * त्रयः चतुर्भागाः (¾): a count agreeing with the fraction word is its अंश. अङ्कस्य त्रिभागः: a genitive before it is what it
-     * is a part of (प्रभाग when that is itself a fraction).
+     * त्रयः चतुर्थाः भागाः (¾): a count agreeing with the part is its अंश. अङ्कस्य तृतीयः भागः: a genitive before it is what it is a
+     * part of (प्रभाग when that is itself a fraction).
      */
     private fun fraction(padas: List<Pada>, index: Int): Match? {
         fun literal(at: Int): Triple<List<Int>, SanskritValue, SupPratyaya>? {
-            // त्रि + तीय + अंश, सार्ध + द्वि, सपाद, पादोन: one segmented word the number grammar reads as a fraction.
+            // सार्ध + द्वि, सपाद, पादोन: one segmented word the number grammar reads as a whole number and a part.
             (padas.getOrNull(at) as? dev.panini.vyakaranam.ast.SankhyaPada)?.let { word ->
                 (runCatching { segmented.evaluateStems(word.stems) }.getOrNull() as? dev.panini.sankhya.SankhyaExpression.RationalFraction)
                     ?.takeIf { it.denominator > 1L }?.let { f -> return Triple(listOf(at), Fractions.of(f.numerator, f.denominator) ?: return null, word.sup) } }
-            fractionDenominator(padas.getOrNull(at) ?: return null)?.let { den ->
-                return Triple(listOf(at), Fractions.of(1, den) ?: return null, (padas[at] as SubantaPada).sup) }
+            // The count may follow the part too: भागौ तृतीयौ द्वौ.
+            bhaga(padas, at)?.let { (indices, den, sup) -> (padas.getOrNull(indices.last() + 1) as? SupBearingPada)?.takeIf { it.sup.text == sup.text }
+                ?.let { count -> (NumeralPadaBinder.resolveSemanticValue(count) as? SanskritValue.Sankhya)?.value?.takeIf { it >= 2L } }
+                ?.let { n -> return Triple(indices + (indices.last() + 1), Fractions.of(n, den) ?: return null, sup) } }
+            bhaga(padas, at)?.let { (indices, den, sup) -> return Triple(indices, Fractions.of(1, den) ?: return null, sup) }
             val count = padas.getOrNull(at) as? SupBearingPada ?: return null
-            val part = padas.getOrNull(at + 1) as? SubantaPada ?: return null
-            val den = fractionDenominator(part) ?: return null
-            if (count.sup.text != part.sup.text) return null
-            val n = (NumeralPadaBinder.resolveSemanticValue(count) as? SanskritValue.Sankhya)?.value ?: return null
-            return Triple(listOf(at, at + 1), Fractions.of(n, den) ?: return null, part.sup)
+            val (indices, den, sup) = bhaga(padas, at + 1) ?: return null
+            if (count.sup.text != sup.text) return null
+            // एकम् अर्धम् is two members, one and a half; only a count of two or more counts parts (द्वौ तृतीयौ भागौ).
+            val n = (NumeralPadaBinder.resolveSemanticValue(count) as? SanskritValue.Sankhya)?.value?.takeIf { it >= 2L } ?: return null
+            return Triple(listOf(at) + indices, Fractions.of(n, den) ?: return null, sup)
         }
-        // The literal first: in त्रयाणां चतुर्भागानाम् the genitive count belongs to the fraction.
+        // The literal first: in त्रयाणां चतुर्थानां भागानाम् the genitive count belongs to the fraction.
         literal(index)?.let { (indices, value, sup) ->
-            // मुद्रय त्रिभागम् अङ्कस्य: word order is free, so a genitive elsewhere in the sentence is what the part is of.
+            // मुद्रय तृतीयं भागम् अङ्कस्य: word order is free, so a genitive elsewhere in the sentence is what the part is of.
             if (padas.indices.any { it !in indices && it != index - 1 && singularGenitive(padas, it) is SubantaPada }) return null
             return Match(indices, Phrase.Product(listOf(Source.Literal(value))), sup)
         }

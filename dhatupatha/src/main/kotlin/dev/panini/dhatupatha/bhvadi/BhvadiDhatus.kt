@@ -7198,9 +7198,9 @@ object BhvadiDhatus {
                 "मारना,चोट पोहोचाना, तृप्त होना, अनुभव करना, समझना",
                 "to kill, to hurt, to please, to satisfy, to perceive, to understand",
                 PadaType.PARASMAIPADA,
-                ItStatus.SET,
+                ItStatus.ANIT,
                 Karmatva.SAKARMAKA,
-                Accent.UDATTA,
+                Accent.ANUDATTA,
             )
             dhatu(
                 "01.0924", 924, "चलँ", "चल्",

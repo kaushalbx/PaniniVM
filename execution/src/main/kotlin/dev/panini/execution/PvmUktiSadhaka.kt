@@ -1,5 +1,6 @@
 package dev.panini.execution
 
+import dev.panini.execution.binding.referenceKey
 import dev.panini.core.Linga
 import dev.panini.core.Lakara
 import dev.panini.core.DhatuGana
@@ -502,10 +503,10 @@ class PvmUktiSadhaka(
         fun gender(noun: SubantaPada): Linga? =
             if ((noun.pratipadika as? MulaPratipadika)?.vikaras?.any { it is StriVikara } == true) Linga.STRI
             // 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: a hyphen-joined compound (चतुर्-भाग) has its last member's gender.
-            else (lexicalEntry(noun.pratipadika.baseText()) ?: lexicalEntry(noun.pratipadika.baseText().substringAfterLast("-")))?.linga?.singleOrNull()
+            else (lexicalEntry(noun.pratipadika.baseText()) ?: lexicalEntry(noun.pratipadika.sourceText.trim().substringAfterLast("-")))?.linga?.singleOrNull()
                 // A fraction word without a sourced gender agrees as it is itself declined.
-                ?: noun.takeIf { ValuePhrases.fractionDenominator(it) != null }?.pratipadika?.baseText()?.substringAfterLast("-")
-                    ?.let { stem -> lingaEngine.resolveOrNull(LingaRuleContext(stem))?.linga ?: defaultLinga(stem) }
+                ?: noun.takeIf { ValuePhrases.fractionDenominator(it) != null }?.pratipadika?.sourceText?.trim()?.substringAfterLast("-")
+                    ?.let { stem -> lexicalEntry(stem)?.linga?.singleOrNull() ?: lingaEngine.resolveOrNull(LingaRuleContext(stem))?.linga ?: defaultLinga(stem) }
         // प्रथमः शब्दः: the numeral heads a phrase of agreeing words that ends in its noun, as genitive phrases do.
         for (next in padas.drop(index + 1)) {
             if (next !is SubantaPada || !agrees(next)) break
@@ -731,7 +732,14 @@ class PvmUktiSadhaka(
             val req = SubantaDerivationRequest(baseText, supAffix.vibhakti, supAffix.vacana, linga ?: Linga.PUMS)
             subantaEngine.derive(req).final.surface
         } catch (_: Throwable) {
-            pada.sourceText
+            // चतुर् + थ is PVM shorthand for 5.2.48 डट् with 5.2.51 थुक्; the generator derives the ordinal from its number instead.
+            runCatching {
+                // Only there: any other affix the derivation cannot read stays as written.
+                require(pada.stems.map(String::trim).let { it.size == 2 && it[1] == "थ" && it[0] in setOf("चतुर्", "षष्") })
+                val stem = sankhyaGenerator.ordinal(requireNotNull(PuranaPratyayaResolver.ordinalValue(pada))).final.surface
+                val supAffix = requireNotNull(SupAffix.fromUpadesha(pada.sup.text))
+                subantaEngine.derive(SubantaDerivationRequest(stem, supAffix.vibhakti, supAffix.vacana, linga ?: Linga.PUMS)).final.surface
+            }.getOrDefault(pada.sourceText)
         }
     }
 
@@ -856,8 +864,7 @@ class PvmUktiSadhaka(
             taddhitaBase != null -> taddhitaBase
             else -> sourceStem?.surface ?: normalized.pratipadika.baseText()
         }
-        val striVikaras = (normalized.pratipadika as? MulaPratipadika)
-            ?.vikaras
+        val striVikaras = ((normalized.pratipadika as? MulaPratipadika)?.vikaras ?: kridanta?.vikaras)
             ?.filterIsInstance<StriVikara>()
             .orEmpty()
         if (striVikaras.size > 1) return subanta.sourceText
@@ -891,7 +898,9 @@ class PvmUktiSadhaka(
         val sankhya = normalized.pratipadika as? SankhyaPratipadika
         val intrinsicNumeralLinga = sankhya?.semanticValue?.value
             ?.let { sankhyaGenerator.intrinsicLinga(it) }
-        val lexicalLinga = lexicalEntry(baseText)?.linga?.let(::sourcedLinga)
+        // 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: a hyphen-joined compound (चतुर्-भाग) has its last member's gender.
+        val lastMember = subanta.pratipadika.sourceText.trim().takeIf { "-" in it }?.substringAfterLast("-")?.trim()
+        val lexicalLinga = (lexicalEntry(baseText)?.takeIf { it.linga.isNotEmpty() } ?: lastMember?.let(::lexicalEntry))?.linga?.takeIf { it.isNotEmpty() }?.let(::sourcedLinga)
         val linga = when {
             explicitStri != null -> Linga.STRI
             intrinsicNumeralLinga != null -> intrinsicNumeralLinga
@@ -942,7 +951,7 @@ class PvmUktiSadhaka(
                 stemFormation,
                 sourceSuffixUpadeshas = buildSet {
                     kridanta?.krtPratyaya?.let(::add)
-                    mula?.vikaras?.forEach { vikara ->
+                    (mula?.vikaras ?: kridanta?.vikaras)?.forEach { vikara ->
                         when (vikara) {
                             is TaddhitaVikara -> add(vikara.pratyaya)
                             is StriVikara -> if (!isTyadadiPronoun) add(vikara.pratyaya)

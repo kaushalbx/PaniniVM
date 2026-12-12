@@ -148,7 +148,7 @@ object PvmScript {
     }
 
     private fun nativeSentence(original: dev.panini.vyakaranam.ast.Ukti): PvmScriptStatement.Sentence {
-        val ukti = VyakaranamExecutionAdapter.normalizeFrequencyAst(original)
+        val ukti = VyakaranamExecutionAdapter.normalizeFrequencyAst(original).let { it.copy(body = Divisibility.lower(it.body)) }
         val isNishedha = isProhibitionSentence(ukti)
         val sentence = PvmScriptStatement.Sentence(original.sourceText, ukti, isNishedha)
         return sentence.copy(semantics = PvmSentenceClassifier.classify(sentence))

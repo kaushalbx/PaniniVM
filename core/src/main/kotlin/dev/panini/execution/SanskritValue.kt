@@ -54,7 +54,7 @@ sealed interface SanskritValue {
         override fun toDisplayText(): String {
             val fraction = "$numerator/$denominator"
             // A fraction said in words by Fractions.words is shown as said; any other word keeps its numeric label.
-            if (word == Fractions.words(numerator, denominator)) return word
+            if (denominator != 0L && word == Fractions.words(numerator, denominator)) return word
             return if (word.isBlank() || word == fraction) fraction else "$fraction ($word)"
         }
     }

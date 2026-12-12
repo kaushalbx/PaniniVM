@@ -44,8 +44,8 @@ object Fractions {
     }
 
     /**
-     * The fraction said in words. अर्धम् is ½ and पादः ¼; otherwise the हर names the part, भाग, and the अंश counts the parts in
-     * agreement with it: त्रिभागः (⅓), त्रयः चतुर्भागाः (¾). A whole number before it is joined with च: त्रीणि अर्धं च (3½).
+     * The fraction said in words. अर्धम् is ½ and पादः ¼; otherwise the हर names the part by its ordinal with भाग, and the अंश counts the parts in
+     * agreement with it, as two words: तृतीयः भागः (⅓), त्रयः चतुर्थाः भागाः (¾). A whole number before it is joined with च: त्रीणि अर्धं च (3½).
      */
     fun words(numerator: Long, denominator: Long): String {
         if (numerator < 0) return NEGATIVE_PREFIX + words(-numerator, denominator)
@@ -54,16 +54,16 @@ object Fractions {
         val part = when {
             rest == 1L && denominator == 2L -> "अर्धम्"
             rest == 1L && denominator == 4L -> "पादः"
-            else -> partStem(denominator)?.let { stem ->
-                if (rest == 1L) "${stem}भागः" else "${count(rest)} ${stem}भागाः"
+            else -> ordinal(denominator)?.let { stem ->
+                when (rest) { 1L -> "${stem}ः भागः"; 2L -> "द्वौ ${stem}ौ भागौ"; else -> "${count(rest)} ${stem}ाः भागाः" }
             } ?: "अंशाः ${renderSankhyaResult(rest) ?: rest} हरः ${renderSankhyaResult(denominator) ?: denominator}"
         }
         return if (whole == 0L) part else "${renderSankhyaResult(whole) ?: whole} $part च"
     }
 
-    /** The हर as the first member of a compound with भाग: पञ्चन् loses its न् (8.2.7), षष् becomes षड्. */
-    private fun partStem(denominator: Long): String? = when (denominator) {
-        2L -> "द्वि"; 3L -> "त्रि"; 4L -> "चतुर्"; 5L -> "पञ्च"; 6L -> "षड्"; 7L -> "सप्त"; 8L -> "अष्ट"; 9L -> "नव"; 10L -> "दश"
+    /** The ordinal that names the part, agreeing with भाग: तृतीयः भागः. */
+    private fun ordinal(denominator: Long): String? = when (denominator) {
+        2L -> "द्वितीय"; 3L -> "तृतीय"; 4L -> "चतुर्थ"; 5L -> "पञ्चम"; 6L -> "षष्ठ"; 7L -> "सप्तम"; 8L -> "अष्टम"; 9L -> "नवम"; 10L -> "दशम"
         else -> null
     }
 

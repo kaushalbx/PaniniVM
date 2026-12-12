@@ -449,6 +449,7 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.SAMHITA -> "varnaSamhita"
             CollectionOperator.CONCAT -> "listConcat"
             CollectionOperator.INDEX -> "listIndex"
+            CollectionOperator.MEMBER_VALUE -> "memberValue"
             CollectionOperator.INDEX_OF -> "listIndexOf"
             CollectionOperator.CONTAINS -> "listContains"
             CollectionOperator.APPEND -> "listAppend"
@@ -468,6 +469,7 @@ internal class CompilerIrJvmEmitter(
         val value = "Ldev/panini/execution/SanskritValue;"
         val descriptor = when (operator) {
             CollectionOperator.CONCAT,
+            CollectionOperator.MEMBER_VALUE,
             CollectionOperator.INDEX,
             CollectionOperator.INDEX_OF,
             CollectionOperator.CONTAINS,

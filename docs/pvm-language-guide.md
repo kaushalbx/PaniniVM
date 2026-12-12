@@ -1062,29 +1062,33 @@ Only equal numbers correspond (समानाम्), so anything else is `UNEQ
 
 ### 7.17 Fractions: भिन्न
 
-Fractions are written as the Sanskrit mathematicians wrote them in words (Brahmagupta, Śrīdhara, Mahāvīra, Bhāskara's
-*Līlāvatī*): the हर names the part, and the अंश counts the parts, agreeing with it. Both the भाग and the अंश forms are read.
+Fractions are written as two words, the way the kośa states them (Amarakośa: कला तु षोडशो भागः, पादस्तुरीयो भागः): an
+ordinal names the part, agreeing with `भाग` or `अंश`, and a count before them is the number of parts. No compound is needed.
+The mathematicians (Brahmagupta, Śrīdhara, Mahāvīra, Bhāskara's *Līlāvatī*) call the counted parts अंश and the part's
+number हर.
 
 | Write | Read | Value |
 |---|---|---|
-| `त्रि-भाग + सुँ` | त्रिभागः | ⅓ |
-| `त्रि-अंश + सुँ` | त्र्यंशः | ⅓ |
-| `चतुर्थ-अंश + सुँ` | चतुर्थांशः | ¼ |
-| `त्रि + जस् चतुर्-भाग + जस्` | त्रयः चतुर्भागाः | ¾ |
+| `त्रि + तीय + सुँ भाग + सुँ`, `त्रि + तीय + सुँ अंश + सुँ` | तृतीयः भागः, तृतीयः अंशः | ⅓ |
+| `चतुर् + थ + सुँ भाग + सुँ` | चतुर्थः भागः | ¼ |
+| `त्रि + जस् चतुर् + थ + जस् भाग + जस्` | त्रयः चतुर्थाः भागाः | ¾ |
+| `द्वि + औ त्रि + तीय + औ भाग + औ` | द्वौ तृतीयौ भागौ | ⅔ |
 | `अर्ध + सुँ`, `पाद + सुँ` | अर्धम्, पादः | ½, ¼ |
 | `सार्ध + द्वि + शस्`, `सपाद + एक + अम्`, `पादोन + त्रि + शस्` | सार्धद्वयम्, … | 2½, 1¼, 2¾ |
-| `अङ्क + ङस् त्रि-भाग + अम्` | अङ्कस्य त्रिभागम् | a third of अङ्क |
+| `अङ्क + ङस् त्रि + तीय + अम् भाग + अम्` | अङ्कस्य तृतीयं भागम् | a third of अङ्क |
 | `पञ्चन् + आम् चतुर् + आम् च भिन्न + अम्` | पञ्चानां चतुर्णां च भिन्नम् | 5 ÷ 4 exactly, एकम् पादः च |
 
 - **Arithmetic.** With a fraction among them, `युज्`, `गुण`, `वि + युज्` and `वि + भज्` are exact. Between whole numbers `वि + भज्`
   still gives the whole quotient (§7.16 `लब्धि`); `भिन्न` keeps the rest as a fraction. A remainder (`शेष`, `शिष्`) is of whole
   numbers only.
-- **Printing.** A result is said in words: अर्धम्, पादः, त्रिभागः, त्रयः चतुर्भागाः. A whole number before it is joined with च:
-  त्रीणि अर्धम् च (3½). A हर above ten is said as `अंशाः … हरः …`. A whole result is a plain number again.
-- **Names.** A word counts as a fraction only with a number before `भाग` or `अंश`, so `पूर्व-भाग` and a bare `अंश` remain names;
-  `अर्ध` and `पाद` are always ½ and ¼.
-- **Gender.** No sūtra in the project's sources fixes the gender of भाग or पाद, so the readable text declines them masculine by
-  the default, and warns.
+- **Printing.** A result is said in the same words: अर्धम्, पादः, तृतीयः भागः, त्रयः चतुर्थाः भागाः. A whole number before it is
+  joined with च: त्रीणि अर्धम् च (3½). A हर above ten is said as `अंशाः … हरः …`. A whole result is a plain number again.
+- **Lists and order.** Fractions are numbers like any other: they may be list members, are summed, sorted (with whole
+  numbers, exactly), compared, selected with यद् … तद्, and tested with भवेत्. एकम् अर्धम् is two members; a count before a
+  part counts parts only from two (द्वौ तृतीयौ भागौ).
+- **Names.** Only an ordinal makes भाग or अंश a part, so `पूर्व-भाग` and a bare `अंश` remain names; `अर्ध` and `पाद` are always
+  ½ and ¼.
+- **Gender.** भाग, अंश and पाद are masculine by the same Amarakośa verse (पादस्तुरीयो भागः स्यादंशभागौ तु वण्टके).
 
 ## 8. Input and validation
 
@@ -1409,6 +1413,13 @@ A question asked of a list is answered by printing:
 कति is किम् + डति (5.2.41 किमः सङ्ख्यापरिमाणे डति च). By 1.1.25 डति च it is a षट्, so 7.1.22 षड्भ्यो लुक् drops
 जस् and शस्. Each question is the यद् … तद् selection (§17) with its तद् counted or printed, so `कः` fails unless
 exactly one member fits.
+
+A declared range is a list (§8.1), so questions are asked of it too: `सीमा + ङि किम् + डति + जस् सप्तन् + भ्यस् अधिक + जस्
+असँ + लट् + झि ।` counts the numbers in the range above seven.
+
+A kośa (§7.10) is asked by the values placed under its keys and answered with the keys: after placing दश under राम and
+पञ्च under लता, `मूल्य-कोश + ङि किम् + सुँ षष् + भ्यस् अधिक + सुँ असँ + लट् + तिप् ।` (मूल्यकोशे कः षड्भ्यः अधिकः अस्ति)
+prints राम. Every यद् … तद् selection over a kośa reads it this way.
 
 ## 10. Repetition and loops
 
@@ -1772,6 +1783,9 @@ On Windows:
 
 Rerun `:cli:installDist` after source changes; `:cli:run` uses the current build
 but does not refresh the installed launcher.
+`installDist` also trains the launcher's ahead-of-time cache (`lib/pvm.aot`) on one example program, so later runs
+start with the classes and methods that run needed, about a fifth faster. `--test file.pvm|directory` runs the
+`भवेत्` checks of programs (§9.5).
 
 Running or compiling a program prints its coded warnings, such as
 `UNREACHABLE_STATEMENT` (§15), on the error stream with file, line and column. A

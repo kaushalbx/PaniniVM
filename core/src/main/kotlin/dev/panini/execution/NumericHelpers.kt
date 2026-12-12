@@ -104,7 +104,7 @@ fun sumNumericCollection(value: SanskritValue, render: (Long) -> String?): Sansk
         val n = numerator.longValueExact()
         val d = denominator.longValueExact()
         if (d == 1L) render(n)?.let { SanskritValue.Sankhya(n, it) }
-        else SanskritValue.Rational(n, d, "$n/$d")
+        else Fractions.of(n, d)
     }.getOrNull()
 }
 

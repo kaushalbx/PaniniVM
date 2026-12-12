@@ -73,19 +73,22 @@ internal class PvmProjectLoader(private val metrics: ExecutionMetrics? = null,
     /**
      * The .pvm files of a project: its folder and subfolders down to [MAX_DEPTH], hidden folders left out. A script run
      * from a folder that is no project, such as a temp or home folder, would otherwise make this walk the whole tree;
-     * past [MAX_ENTRIES] entries the folder is not treated as a project.
+     * past [maxEntries] entries the folder is not treated as a project.
      */
     private fun projectSources(directory: File): Sequence<File> {
         var seen = 0
         return directory.walkTopDown().maxDepth(MAX_DEPTH)
             .onEnter { it == directory || !it.name.startsWith(".") }
-            .onEach { if (++seen > MAX_ENTRIES) throw HostException(HostDiagnostics.projectTooLarge(directory, MAX_ENTRIES)) }
+            .onEach { if (++seen > maxEntries) throw HostException(HostDiagnostics.projectTooLarge(directory, maxEntries)) }
             .filter { it.isFile && it.extension == "pvm" }
     }
 
-    private companion object {
-        const val MAX_DEPTH = 4
+    internal companion object {
+        private const val MAX_DEPTH = 4
         const val MAX_ENTRIES = 5_000
+
+        /** The entry bound; tests lower it so a "too large" folder needs only a few files. */
+        @Volatile internal var maxEntries: Int = MAX_ENTRIES
     }
 
 }

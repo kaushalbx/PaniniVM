@@ -463,6 +463,8 @@ internal enum class CollectionOperator {
     /** वर्णान् सन्धेहि: a list of varṇas to the word they form (1.4.109). */
     SAMHITA,
     CONCAT,
+    /** The value a यद् clause tests for a member: a kośa key's value, else the member (testedMember). */
+    MEMBER_VALUE,
     INDEX,
     INDEX_OF,
     CONTAINS,
@@ -1438,6 +1440,7 @@ internal object CompilerIrVerifier {
             is CompilerInstruction.Collection -> {
                 val arity = when (instruction.operator) {
                     CollectionOperator.CONCAT,
+                    CollectionOperator.MEMBER_VALUE,
                     CollectionOperator.INDEX,
                     CollectionOperator.INDEX_OF,
                     CollectionOperator.CONTAINS,
@@ -1486,6 +1489,7 @@ internal object CompilerIrVerifier {
                 val isRecord = keyed && operands[0] == ValueKind.RECORD
                 when {
                     instruction.operator == CollectionOperator.VARNAS -> requireKind(0, ValueKind.TEXT)
+                    instruction.operator == CollectionOperator.MEMBER_VALUE -> Unit
                     !isRecord -> requireKind(0, ValueKind.LIST)
                 }
                 // A key is a word; a list position is a number.
@@ -1519,7 +1523,7 @@ internal object CompilerIrVerifier {
                     // Member type is determined by the collection's runtime
                     // payload, not an opaque scalar type or an integer guess.
                     // A superlative chooses one member, so it is typed like an indexed read.
-                    CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.MEMBER_VALUE, CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
                     CollectionOperator.LEAST, CollectionOperator.GREATEST, CollectionOperator.PART -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
                     CollectionOperator.SAMHITA -> ValueKind.TEXT

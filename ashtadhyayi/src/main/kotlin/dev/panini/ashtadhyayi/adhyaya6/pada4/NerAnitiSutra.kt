@@ -54,7 +54,9 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         if (dev.panini.ashtadhyayi.adhyaya7.pada4.NauCangyUpadhayaHrasvahSutra.matches(context)) return false
         val following = context.terms.drop(nicIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         val vowelInitialAfterItProcessing = following.upadesha == "यक्" || following.upadesha == "चिण्" || following.varnas.firstOrNull() is Svara ||
-            following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT)
+            following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT) ||
+            // यत् (भाजि + यत्, भाज्य): 7.2.35 gives इट् only before a वल्-initial affix, and वल् excludes य, so a य-initial affix is aniṭ.
+            (following.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA && !following.matchesAffix(KrtAffix.LYAP))
         // ल्यप् is consonant-initial but aniṭ. The heavy preceding syllable
         // leaves the light-syllable अय् replacement to 6.4.56.
         val base = context.terms.take(nicIndex).lastOrNull { it.kind == TermKind.DHATU }
