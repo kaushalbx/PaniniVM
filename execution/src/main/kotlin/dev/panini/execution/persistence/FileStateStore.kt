@@ -17,8 +17,12 @@ import java.util.Base64
 /** Versioned file store that round-trips complete conversation state. */
 class FileStateStore(private val storageDir: File) : StateStore {
     init {
-        require(storageDir.exists() || storageDir.mkdirs()) { "Cannot create state directory: $storageDir" }
-        require(storageDir.isDirectory) { "State path is not a directory: $storageDir" }
+        // The folder is made on the first save: a VM that never persists leaves nothing behind in the temp folder.
+        require(!storageDir.exists() || storageDir.isDirectory) { "State path is not a directory: $storageDir" }
+    }
+
+    private fun ensureDirectory() {
+        require(storageDir.isDirectory || storageDir.mkdirs()) { "Cannot create state directory: $storageDir" }
     }
 
     override fun save(key: String, context: SambhashanaContext) {
@@ -40,6 +44,7 @@ class FileStateStore(private val storageDir: File) : StateStore {
             )
         }
         context.metadata.forEach { (name, value) -> lines += record(StateRecordType.META, name, value) }
+        ensureDirectory()
         fileFor(key).writeText(lines.joinToString("\n", postfix = "\n"))
     }
 

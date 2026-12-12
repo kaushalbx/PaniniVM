@@ -36,6 +36,7 @@ internal class FileKriyaMemoryStore(private val storageDir: File) {
                 }
             }
         }
+        require(storageDir.isDirectory || storageDir.mkdirs()) { "Cannot create memory directory: $storageDir" }
         fileFor(key).writeBytes(bytesStream.toByteArray())
     }
 
