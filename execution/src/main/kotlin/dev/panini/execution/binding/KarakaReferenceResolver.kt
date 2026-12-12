@@ -54,8 +54,8 @@ object KarakaReferenceResolver {
             val spans = actionModifiers.mapNotNull { (it as? dev.panini.vyakaranam.ast.SourceLocatedNode)?.sourceSpan }
             throw dev.panini.execution.PvmSemanticException(dev.panini.execution.ExecutionDiagnostic(
                 code = CaseFormConstruction.AMBIGUOUS_ATTACHMENT,
-                message = "Ambiguous participant-history reference: ${actionModifiers.size} genitive actions " +
-                    "(${actionModifiers.joinToString { it.sourceText }}) could each modify the kāraka; write one per sentence.",
+                message = "क्रिया न निश्चिता। (Ambiguous participant-history reference: ${actionModifiers.size} genitive actions " +
+                    "(${actionModifiers.joinToString { it.sourceText }}) could each modify the kāraka; write one per sentence)",
                 span = spans.takeIf { it.isNotEmpty() }?.let {
                     dev.panini.vyakaranam.ast.DocumentSourceSpan(it.minOf { s -> s.start }, it.maxOf { s -> s.endExclusive })
                 },

@@ -18,7 +18,7 @@ data class ScriptStopDiagnostic(
     override val offendingText: String,
 ) : SemanticDiagnostic<String>
 
-/** वि + रमुँ + लोट् + सिप् (विरम): finish the current script. */
+/** वि + रमुँ + लोट् + सिप् (विरम), or भावे विरम्यताम्: finish the current script. */
 object NaturalScriptStop {
     fun matches(invocation: Invocation): Boolean {
         val head = invocation.vakya.padas.filterIsInstance<TingantaPada>().singleOrNull() ?: return false
@@ -29,7 +29,7 @@ object NaturalScriptStop {
             head.canonicalDhatuIdentity() == CanonicalDhatuIdentity.RAM &&
             head.dhatu.sanadiPratyayas.isEmpty() &&
             head.upasargaIdentities == listOf(Upasarga.VI) &&
-            head.lakara == Lakara.LOT && head.ting.affix == TingAffix.SIP
+            head.lakara == Lakara.LOT && (head.ting.affix == TingAffix.SIP || head.isBhaveImperative())
 
     fun contextDiagnostic(invocation: Invocation, insideProcedure: Boolean): ScriptStopDiagnostic? =
         if (matches(invocation) && insideProcedure) ScriptStopDiagnostic(

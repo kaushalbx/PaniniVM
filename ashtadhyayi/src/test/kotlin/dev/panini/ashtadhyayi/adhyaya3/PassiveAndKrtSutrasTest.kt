@@ -18,13 +18,22 @@ class PassiveAndKrtSutrasTest {
     @Test
     fun `derives yak vikaraṇa in karmaṇi via SarvadhatukeYakSutra`() {
         val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "कृ", TermKind.DHATU, upadesha = "कृ")),
+            terms = listOf(DerivationTerm("root", "कृ", TermKind.DHATU, upadesha = "कृ"),
+                DerivationTerm("ting", "त", TermKind.PRATYAYA, upadesha = "त")),
             context = DerivationalContext(rupa = Rupa(prayoga = Prayoga.KARMANI))
         )
         val result = DerivationEngine(listOf(SarvadhatukeYakSutra)).derive(state)
         assertTrue(result.applications.any { it.sutra == "3.1.67" })
-        assertEquals("यक्", result.final.allEffectiveTerms.last().upadesha)
+        assertEquals(listOf("कृ", "यक्", "त"), result.final.allEffectiveTerms.map { it.upadesha })
     }
 
 
+    @Test
+    fun `no yak without a following sarvadhatuka ending`() {
+        val state = DerivationState(
+            terms = listOf(DerivationTerm("root", "कृ", TermKind.DHATU, upadesha = "कृ")),
+            context = DerivationalContext(rupa = Rupa(prayoga = Prayoga.KARMANI))
+        )
+        assertTrue(DerivationEngine(listOf(SarvadhatukeYakSutra)).derive(state).applications.isEmpty())
+    }
 }

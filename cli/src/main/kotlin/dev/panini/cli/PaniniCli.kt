@@ -5,6 +5,8 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.execution.ExecutionResult
 import dev.panini.execution.ExecutionEffect
 import dev.panini.execution.ExecutionError
+import dev.panini.execution.ExecutionScope
+import dev.panini.execution.HostDiagnostics
 import dev.panini.execution.InputRequest
 import dev.panini.execution.InputValueType
 import dev.panini.execution.InputValidation
@@ -81,14 +83,21 @@ class PaniniCli(
 
     fun executeScriptFile(file: File): List<ExecutionResult> {
         outputStream.println("[PaniniVM CLI] Executing file: ${file.name}")
+        // Warnings go to the error stream, so a program's own output is unchanged.
+        dev.panini.execution.ScriptWarnings.of(file).forEach(System.err::println)
+        if (!file.exists()) return HostDiagnostics.failure(HostDiagnostics.programNotFound(file)).let {
+            outputStream.println("Error: ${it.message}")
+            listOf(it)
+        }
         val checkpoint = vm.checkpointSession(sessionKey)
         val resolvedResults = try {
             vm.evalFile(
                 file,
                 sessionKey = sessionKey,
+                scope = vm.defaultScope.copy(requestAuthority = ::askAuthority),
                 onResult = ::streamResult,
                 persistSession = false,
-            ).map { resolveInteractive(it) }
+            )
         } catch (terminated: InteractiveInputTerminated) {
             vm.restoreSession(sessionKey, checkpoint)
             listOf(terminated.toFailure())
@@ -127,42 +136,23 @@ class PaniniCli(
 
     private fun ExecutionResult.Success.isExplicitOutput(): Boolean = outputKind != OutputKind.INTERNAL
 
-    private fun resolveInteractive(initial: ExecutionResult): ExecutionResult {
-        var result = initial
-        var scope = vm.defaultScope
-        while (true) {
-            when (val current = result) {
-                is ExecutionResult.NeedsApproval -> {
-                    outputStream.println(
-                        "Operation ${current.invocationId} requires: ${current.requiredEffects.joinToString()}.",
-                    )
-                    if (!readConfirmation("Allow execution? [y/N]:")) {
-                        return ExecutionResult.Failure(
-                            ExecutionError.ACTION_FAILED,
-                            "Execution denied by user for ${current.invocationId}.",
-                            current.trace,
-                        )
-                    }
-                    scope = scope.copy(capabilities = scope.capabilities + current.requiredEffects)
-                    result = vm.resume(current.continuation, sessionKey, scope)
-                }
-                is ExecutionResult.NeedsAcceptance -> {
-                    outputStream.println(
-                        "${current.speaker} requests ${current.listener} to execute ${current.invocationId}.",
-                    )
-                    if (!readConfirmation("Accept request? [y/N]:")) {
-                        return ExecutionResult.Failure(
-                            ExecutionError.ACTION_FAILED,
-                            "Execution request rejected by user for ${current.invocationId}.",
-                            current.trace,
-                        )
-                    }
-                    scope = scope.copy(acceptedInvocations = scope.acceptedInvocations + current.invocationId)
-                    result = vm.resume(current.continuation, sessionKey, scope)
-                }
-                else -> return current
-            }
+    /** Asks the user to permit a suspended action; null refuses it. */
+    private fun askAuthority(suspended: ExecutionResult): ExecutionScope? = when (suspended) {
+        is ExecutionResult.NeedsApproval -> {
+            outputStream.println(
+                "Operation ${suspended.invocationId} requires: ${suspended.requiredEffects.joinToString()}.",
+            )
+            if (readConfirmation("Allow execution? [y/N]:"))
+                ExecutionScope(capabilities = suspended.requiredEffects) else null
         }
+        is ExecutionResult.NeedsAcceptance -> {
+            outputStream.println(
+                "${suspended.speaker} requests ${suspended.listener} to execute ${suspended.invocationId}.",
+            )
+            if (readConfirmation("Accept request? [y/N]:"))
+                ExecutionScope(acceptedInvocations = setOf(suspended.invocationId)) else null
+        }
+        else -> null
     }
 
     private fun readConfirmation(prompt: String): Boolean {
@@ -185,12 +175,12 @@ class PaniniCli(
     }
 
     private fun InteractiveInputTerminated.toFailure(): ExecutionResult.Failure {
-        val message = when (response) {
-            InputResponse.Cancelled -> "Execution cancelled while reading $subject."
-            InputResponse.EndOfInput -> "Execution stopped at end of input while reading $subject."
+        val diagnostic = when (response) {
+            InputResponse.Cancelled -> HostDiagnostics.inputCancelled(subject)
+            InputResponse.EndOfInput -> HostDiagnostics.inputEnded(subject)
             is InputResponse.Value -> error("A value response does not terminate interactive input.")
         }
-        return ExecutionResult.Failure(ExecutionError.ACTION_FAILED, message)
+        return HostDiagnostics.failure(diagnostic, ExecutionError.ACTION_FAILED)
     }
 
     fun processCommand(command: ReplCommand): Boolean {
@@ -229,7 +219,8 @@ class PaniniCli(
 
     private fun evalSingle(utterance: String) {
         val result = try {
-            resolveInteractive(vm.eval(utterance, sessionKey = sessionKey))
+            vm.eval(utterance, sessionKey = sessionKey,
+                scope = vm.defaultScope.copy(requestAuthority = ::askAuthority))
         } catch (terminated: InteractiveInputTerminated) {
             terminated.toFailure()
         }
@@ -280,11 +271,12 @@ class PaniniCli(
         }
         val file = File(filePath)
         if (!file.exists()) {
-            outputStream.println("File not found: $filePath")
+            outputStream.println(HostDiagnostics.programNotFound(file).message)
             return
         }
         val targetClass = if (className.isBlank()) "GeneratedProgram" else className
         val outputDir = File("build/compiled_classes")
+        dev.panini.execution.ScriptWarnings.of(file).forEach(System.err::println)
         BytecodeCompiler.compileFile(file, targetClass, outputDir)
         val compiledFile = File(outputDir, "$targetClass.class")
         outputStream.println("✓ Compiled ${file.name} -> $targetClass.class (${compiledFile.length()} bytes)")
@@ -383,7 +375,7 @@ class PaniniCli(
                 if (scriptFile.exists()) {
                     cli.executeScriptFile(scriptFile)
                 } else {
-                    println("Script file not found: ${args[0]}")
+                    println(HostDiagnostics.programNotFound(scriptFile).message)
                 }
             }
         }

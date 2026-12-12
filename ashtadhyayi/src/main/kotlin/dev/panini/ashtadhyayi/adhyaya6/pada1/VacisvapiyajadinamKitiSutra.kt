@@ -23,7 +23,7 @@ import dev.panini.sutra.SutraType
  * earlier यण् of व्ये alone, so only the last यण् before a vowel changes. 6.1.108 then keeps the new vowel, and 6.4.2
  * lengthens it at the end of the aṅga after a consonant.
  *
- * The kit affixes are the āśīrliṅ यासुट् (3.4.104) and the kṛt क्त, क्तवतु, क्तिन्, क्त्वा and ल्यप्:
+ * The kit affixes are यक् (3.1.67), the āśīrliṅ यासुट् (3.4.104) and the kṛt क्त, क्तवतु, क्तिन्, क्त्वा and ल्यप्:
  * उच्यात्, इज्यात्, उक्त, इष्ट, सुप्त, ऊढ, उषित, हूत, वीत, शून.
  */
 object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
@@ -40,7 +40,8 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         if (upadesha !in roots) return false
         // The यजादि are bhvādi roots: the adādi वसँ (आच्छादने) is not among them.
-        return upadesha != "वसँ" || root.gana == dev.panini.core.DhatuGana.BHVADI
+        val gana = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.gana } ?: root.gana
+        return upadesha != "वसँ" || gana == dev.panini.core.DhatuGana.BHVADI
     }
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
@@ -59,7 +60,9 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         // 1.2.5 असंयोगाल्लिट् कित्: the apit लिट् endings are kit: ऊदतुः, ऊचुः.
         val kitLit = context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && affix != null &&
             affix.kind == TermKind.PRATYAYA && (affix.hasEffectiveMarker(ItMarker.KIT) || "1.2.5" in affix.establishedBySutras)
-        if (!kitAshis && !kitKrt && !kitLit) return null
+        // A dropped णि still stands between the root and यक् (1.1.56): वाच्यते.
+        val yak = affix?.upadesha == "यक्" && "6.4.51" !in context.appliedSutras
+        if (!kitAshis && !kitKrt && !kitLit && !yak) return null
         // 1.1.45 इग्यणः: a यण् standing before a vowel; by 6.1.37 only the last one (व्ये: the य्).
         val index = root.varnas.indices.lastOrNull {
             (root.varnas[it] == Vyanjana.YA || root.varnas[it] == Vyanjana.VA) && root.varnas.getOrNull(it + 1) is Svara

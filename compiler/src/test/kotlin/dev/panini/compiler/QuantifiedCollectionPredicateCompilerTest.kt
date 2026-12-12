@@ -32,7 +32,7 @@ class QuantifiedCollectionPredicateCompilerTest {
             )),
         )).boolean)
         assertTrue(
-            CompilerInstruction.Collection(CollectionOperator.QUANTIFIER_SNAPSHOT) in
+            CompilerInstruction.Collection(CollectionOperator.SNAPSHOT) in
                 CompilerFrontend.lower(any, "DirectAnyIr").entryPoint,
         )
     }

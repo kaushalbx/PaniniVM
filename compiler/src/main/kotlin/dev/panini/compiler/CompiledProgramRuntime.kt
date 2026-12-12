@@ -13,6 +13,9 @@ internal val participantGroupOperations = setOf("सङ्ख्यायोज�
     "सङ्ख्याहरणम्", "सङ्ख्याशेषः", "सङ्ख्यागणनम्", "सूच्याकारः", "सूचीसंयोगः")
 /** History key holding every completed action in order: प्रथमं फलम् with no action named. */
 const val ANY_ACTION_RESULT = "@phala"
+/** Where a condition leaves its truth value, for an enclosing loop. */
+internal const val CONDITION_RESULT = "__pvm_condition_result"
+
 /** Mutable execution context shared by all methods in one generated program invocation. */
 class CompiledProgramRuntime private constructor(
     private val maxConditionIterations: Long?,
@@ -387,7 +390,7 @@ class CompiledProgramRuntime private constructor(
         val stated = roles.indices.groupBy { roles[it] }.mapValues { (_, indices) -> indices.map { historySnapshot(participants[it]) } }
         return actionResults[key]?.lastOrNull { action -> stated.all { (role, values) -> action.participants[role] == values } }?.result
             ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
-                "No completed action with these participants is remembered; a past-tense statement only recalls (use लोट् to perform it).")
+                "एषा क्रिया पूर्वं न कृता। (No completed action with these participants is remembered; a past-tense statement only recalls (use लोट् to perform it))")
     }
 
     /** JVM entry point for atomically recording ordered typed participants. */
@@ -500,6 +503,10 @@ class CompiledProgramRuntime private constructor(
     fun loadValueOrWord(name: String): SanskritValue = runtimeValue(name) ?: SanskritValue.Shabda(name)
 
     fun storeValue(name: String, value: SanskritValue) {
+        if (name == CONDITION_RESULT) {
+            reportedCondition = (value as? SanskritValue.Satya)?.boolean
+            return
+        }
         if (name != "LastResult") {
             parameterFrames.reversed().firstOrNull { name in it.parameterValues }?.let { frame ->
                 frame.aliases.getValue(name).forEach { frame.parameterValues[it] = value }

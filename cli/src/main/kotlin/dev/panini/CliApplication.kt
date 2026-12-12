@@ -20,6 +20,8 @@ internal class CliApplication(
             SUCCESS
         }
         args.first() in scriptCommands -> executeScript(args)
+        args.first() == "--test" -> commandRunner(args).also { it.forEach(output::println) }
+            .let { lines -> if (lines.any { it.startsWith(ProgramTests.FAILED_MARK) }) FAILURE else SUCCESS }
         else -> {
             commandRunner(args).forEach(output::println)
             SUCCESS

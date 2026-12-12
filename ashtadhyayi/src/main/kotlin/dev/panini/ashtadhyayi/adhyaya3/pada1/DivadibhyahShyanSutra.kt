@@ -33,7 +33,7 @@ object DivadibhyahShyanSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && dhatu.gana == DhatuGana.DIVADI &&
+        return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() && dhatu.gana == DhatuGana.DIVADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
             context.allEffectiveTerms.none { it.upadesha == "श्यन्" }
     }
@@ -59,6 +59,10 @@ object DivadibhyahShyanSutra : Sutra<DerivationState, DerivationChange>(
  * लुङ् the root meets an ārdhadhātuka affix first (लिट् by 3.4.115, तास्, स्य, च्लि), so no शप् or its apavāda arises.
  */
 internal val ardhadhatukaLakaras = setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG, Lakara.LUNG)
+
+/** 3.1.68 कर्तरि carries through 3.1.81: in कर्मणि and भावे यक् (3.1.67) takes the place of शप् and its apavādas. */
+internal fun dev.panini.derivation.DerivationState.isBhavaKarman(): Boolean =
+    effectiveContext.rupa.prayoga in setOf(dev.panini.core.Prayoga.KARMANI, dev.panini.core.Prayoga.BHAVE)
 
 /** The tiṅ is ārdhadhātuka (3.4.115–116), so no sārvadhātuka vikaraṇa (3.1.67–3.1.81) follows the root. */
 internal fun dev.panini.derivation.DerivationState.hasArdhadhatukaTing(): Boolean =

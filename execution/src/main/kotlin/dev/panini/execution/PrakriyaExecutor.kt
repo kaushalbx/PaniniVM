@@ -80,22 +80,20 @@ internal class PrakriyaExecutor {
                 val sourceFile = invocation.kriya.sourceFile ?: request.callerSourceFile
                 val produced = request.executeBody(boundProgram, localScope, sourceFile)
                 results += produced
-                // Failure and suspension are not completed procedure results.
-                if (produced.any { it !is ExecutionResult.Success }) return results
-                if (produced.any { it is ExecutionResult.Success &&
-                        it.controlSignal == ExecutionControlSignal.RETURN_PROCEDURE }) {
-                    validateResult(invocation, request.registry, results)?.let { results += it }
-                    return results.map { result ->
-                        if (result is ExecutionResult.Success &&
-                            result.controlSignal == ExecutionControlSignal.RETURN_PROCEDURE)
-                            result.copy(controlSignal = null) else result
+                when (produced.completion) {
+                    Completion.NORMAL -> Unit
+                    // Neither a failure nor a suspension is a completed result.
+                    Completion.FAILED, Completion.SUSPENDED, Completion.HALTED -> return results
+                    Completion.RETURNED -> {
+                        validateResult(invocation, request.registry, results)?.let { results += it }
+                        return results.map { if (it.completion == Completion.RETURNED)
+                            (it as ExecutionResult.Success).copy(controlSignal = null) else it }
                     }
-                }
-                if (produced.any { it is ExecutionResult.Success &&
-                        it.controlSignal == ExecutionControlSignal.BREAK_LOOP }) {
-                    // Legacy break propagation must not bypass the result contract.
-                    validateResult(invocation, request.registry, results)?.let { results += it }
-                    return results
+                    // तिष्ठ leaves the caller's loop; it must not bypass the result contract.
+                    Completion.LEFT_LOOP -> {
+                        validateResult(invocation, request.registry, results)?.let { results += it }
+                        return results
+                    }
                 }
             }
         }

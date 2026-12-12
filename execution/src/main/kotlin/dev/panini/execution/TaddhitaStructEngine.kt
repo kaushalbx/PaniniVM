@@ -46,8 +46,8 @@ data class TaddhitaStructSchema(
     val fields: List<String>,
 ) {
     init {
-        require(fields.distinct().size == fields.size) {
-            "Duplicate fields in Panini schema '$nameStem': ${fields.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}."
+        requireLanguage(fields.distinct().size == fields.size, "RESULT_SCHEMA_DUPLICATE_FIELDS") {
+            "'$nameStem' इत्यस्य क्षेत्राणि पुनरुक्तानि। (Duplicate fields in Panini schema '$nameStem': ${fields.groupingBy { it }.eachCount().filterValues { it > 1 }.keys}.)"
         }
     }
 }

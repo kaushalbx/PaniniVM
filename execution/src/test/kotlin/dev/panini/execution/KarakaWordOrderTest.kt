@@ -40,8 +40,9 @@ class KarakaWordOrderTest {
                 val vakya = (body as? Invocation)?.vakya as? AkhyataVakya ?: return@forEach
                 val padas = vakya.padas
                 if (padas.size < 3 || padas.any { it is AvyayaPada }) return@forEach
-                // Genitives in a chain relate to one another, and only their order tells the owner from the owned.
-                if (padas.count { it.sourceText.replace(" ", "").endsWith("+ङस्") } > 1) return@forEach
+                // Genitives in a chain relate to one another, and only their order tells the owner from the owned, or the dividend from the divisor.
+                if (padas.flatMap { (it as? dev.panini.vyakaranam.ast.SamuccitaSubanta)?.members ?: listOf(it) }
+                    .count { Regex("\\+(ङस्|ओस्|आम्)$").containsMatchIn(it.sourceText.replace(" ", "")) } > 1) return@forEach
                 // Two nominatives are subject and predicate, and only their order tells which is which.
                 if (padas.count { Regex("\\+(सुँ|औ|जस्)$").containsMatchIn(it.sourceText) } > 1) return@forEach
                 val terminator = source.substring(span.start, span.endExclusive).trimEnd().last()

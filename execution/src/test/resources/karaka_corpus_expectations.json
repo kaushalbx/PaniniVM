@@ -25,6 +25,110 @@
   },
   "reviews": [
     {
+      "id": "natural_update_bhavatu",
+      "path": "examples/algorithms/collatz.pvm",
+      "clause": "सङ्ख्या+सुँषष्+जस्भू+लोट्+तिप्",
+      "occurrence": 0,
+      "rationale": "अङ्कः षड् भवतु: the name is the independent kartā of भू (1.4.54), and the numeral is said of it, so it takes prathamā with no kāraka (2.3.46). Judged by hand before running the analyzer.",
+      "participants": [
+        {
+          "source": "सङ्ख्या+सुँ",
+          "resolution": "RESOLVED",
+          "karaka": "KARTR",
+          "case": "PRATHAMA",
+          "chain": [
+            "1.4.54",
+            "2.3.46"
+          ],
+          "candidates": [],
+          "additionalDesignations": [],
+          "alternatives": []
+        },
+        {
+          "source": "षष्+जस्",
+          "resolution": "RESOLVED",
+          "karaka": "ANIRDHARITA",
+          "case": "PRATHAMA",
+          "chain": [
+            "2.3.46"
+          ],
+          "candidates": [],
+          "additionalDesignations": [],
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "id": "natural_update_vardhaya",
+      "path": "examples/algorithms/collatz.pvm",
+      "clause": "पद-गणन+अम्एक+टावृधुँ+णिच्+लोट्+सिप्",
+      "occurrence": 0,
+      "rationale": "पदगणनम् एकेन वर्धय: what is increased is the karman of causative वृध् (1.4.49, 2.3.2), and एक is the means it is increased by (1.4.42, 2.3.18). Judged by hand before running the analyzer.",
+      "participants": [
+        {
+          "source": "पद-गणन+अम्",
+          "resolution": "RESOLVED",
+          "karaka": "KARMAN",
+          "case": "DVITIYA",
+          "chain": [
+            "1.4.49",
+            "2.3.2"
+          ],
+          "candidates": [],
+          "additionalDesignations": [],
+          "alternatives": []
+        },
+        {
+          "source": "एक+टा",
+          "resolution": "RESOLVED",
+          "karaka": "KARANA",
+          "case": "TRTIYA",
+          "chain": [
+            "1.4.42",
+            "2.3.18"
+          ],
+          "candidates": [],
+          "additionalDesignations": [],
+          "alternatives": []
+        }
+      ]
+    },
+    {
+      "id": "natural_update_apanaya",
+      "path": "examples/algorithms/insertion_sort.pvm",
+      "clause": "पूर्वस्थान+ङसिँएक+अम्अप+णीञ्+लोट्+सिप्",
+      "occurrence": 0,
+      "rationale": "पूर्वस्थानाद् एकम् अपनय: the fixed point the one is taken away from is the apādāna (1.4.24, 2.3.28), and एक is what is taken, the karman of अप + नी (1.4.49, 2.3.2). Judged by hand before running the analyzer.",
+      "participants": [
+        {
+          "source": "पूर्वस्थान+ङसिँ",
+          "resolution": "RESOLVED",
+          "karaka": "APADANA",
+          "case": "PANCHAMI",
+          "chain": [
+            "1.4.24",
+            "2.3.28"
+          ],
+          "candidates": [],
+          "additionalDesignations": [],
+          "alternatives": []
+        },
+        {
+          "source": "एक+अम्",
+          "resolution": "RESOLVED",
+          "karaka": "KARMAN",
+          "case": "DVITIYA",
+          "chain": [
+            "1.4.49",
+            "2.3.2"
+          ],
+          "candidates": [],
+          "additionalDesignations": [],
+          "alternatives": []
+        }
+      ]
+    },
+    {
       "id": "two_sum_nonfinite_print_ownership",
       "path": "examples/algorithms/two_sum.pvm",
       "frames": [
@@ -74,146 +178,6 @@
           "source": 0
         }
       ]
-    },
-    {
-      "participants": [
-        {
-          "additionalDesignations": [],
-          "source": "एक+अम्",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "KARMAN",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "case": "DVITIYA"
-        },
-        {
-          "additionalDesignations": [],
-          "source": "गुणक+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "ADHIKARANA",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "case": "SAPTAMI"
-        }
-      ],
-      "path": "examples/arithmetic/factorial.pvm",
-      "rationale": "The written initial value is placed in the named state. Its object designation is distinct from the state locus.",
-      "occurrence": 0,
-      "id": "factorial_initialize_factor",
-      "clause": "एक + अम् गुणक + ङि स्था + णिच् + लोट् + सिप्"
-    },
-    {
-      "participants": [
-        {
-          "additionalDesignations": [],
-          "source": "एक+अम्",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "KARMAN",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "case": "DVITIYA"
-        },
-        {
-          "additionalDesignations": [],
-          "source": "सङ्ख्या+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "ADHIKARANA",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "case": "SAPTAMI"
-        }
-      ],
-      "path": "examples/arithmetic/factorial.pvm",
-      "rationale": "The written initial value is placed in the named state. Its object designation is distinct from the state locus.",
-      "occurrence": 0,
-      "id": "factorial_initialize_product",
-      "clause": "एक + अम् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप्"
-    },
-    {
-      "participants": [
-        {
-          "additionalDesignations": [],
-          "source": "पञ्चन्+शस्",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "KARMAN",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "case": "DVITIYA"
-        },
-        {
-          "additionalDesignations": [],
-          "source": "सङ्ख्या+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "ADHIKARANA",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "case": "SAPTAMI"
-        }
-      ],
-      "path": "examples/arithmetic/sum_iterative.pvm",
-      "rationale": "The written initial value is placed in the named state. Its object designation is distinct from the state locus.",
-      "occurrence": 0,
-      "id": "sum_iterative_initialize_term",
-      "clause": "पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप्"
-    },
-    {
-      "participants": [
-        {
-          "additionalDesignations": [],
-          "source": "शून्य+अम्",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "KARMAN",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "case": "DVITIYA"
-        },
-        {
-          "additionalDesignations": [],
-          "source": "योग+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "karaka": "ADHIKARANA",
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "case": "SAPTAMI"
-        }
-      ],
-      "path": "examples/arithmetic/sum_iterative.pvm",
-      "rationale": "The written initial value is placed in the named state. Its object designation is distinct from the state locus.",
-      "occurrence": 0,
-      "id": "sum_iterative_initialize_total",
-      "clause": "शून्य + अम् योग + ङि स्था + णिच् + लोट् + सिप्"
     },
     {
       "participants": [
@@ -747,174 +711,6 @@
       "occurrence": 0,
       "id": "cumulative_sum_result",
       "clause": "युज् + घञ् + ङस् फल + अम् मुद्र् + णिच् + लोट् + सिप्"
-    },
-    {
-      "occurrence": 0,
-      "rationale": "The numeral value is what is placed; the named state is its supporting locus. Cardinal number selects the accusative dual or plural without changing the object role.",
-      "id": "power_demo_base",
-      "participants": [
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "additionalDesignations": [],
-          "source": "त्रि+शस्",
-          "candidates": [],
-          "alternatives": [],
-          "case": "DVITIYA",
-          "karaka": "KARMAN"
-        },
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "additionalDesignations": [],
-          "source": "आधार+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "case": "SAPTAMI",
-          "karaka": "ADHIKARANA"
-        }
-      ],
-      "clause": "त्रि + शस् आधार + ङि स्था + णिच् + लोट् + सिप्",
-      "path": "examples/arithmetic/power_demo.pvm",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ]
-    },
-    {
-      "occurrence": 0,
-      "rationale": "The numeral value is what is placed; the named state is its supporting locus. Cardinal number selects the accusative dual or plural without changing the object role.",
-      "id": "power_demo_initial_power",
-      "participants": [
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "additionalDesignations": [],
-          "source": "त्रि+शस्",
-          "candidates": [],
-          "alternatives": [],
-          "case": "DVITIYA",
-          "karaka": "KARMAN"
-        },
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "additionalDesignations": [],
-          "source": "घात+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "case": "SAPTAMI",
-          "karaka": "ADHIKARANA"
-        }
-      ],
-      "clause": "त्रि + शस् घात + ङि स्था + णिच् + लोट् + सिप्",
-      "path": "examples/arithmetic/power_demo.pvm",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ]
-    },
-    {
-      "occurrence": 0,
-      "rationale": "The numeral value is what is placed; the named state is its supporting locus. Cardinal number selects the accusative dual or plural without changing the object role.",
-      "id": "geometric_progression_initial_term",
-      "participants": [
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "additionalDesignations": [],
-          "source": "द्वि+औट्",
-          "candidates": [],
-          "alternatives": [],
-          "case": "DVITIYA",
-          "karaka": "KARMAN"
-        },
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "additionalDesignations": [],
-          "source": "पद-सङ्ख्या+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "case": "SAPTAMI",
-          "karaka": "ADHIKARANA"
-        }
-      ],
-      "clause": "द्वि + औट् पद-सङ्ख्या + ङि स्था + णिच् + लोट् + सिप्",
-      "path": "examples/arithmetic/geometric_progression.pvm",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ]
-    },
-    {
-      "occurrence": 0,
-      "rationale": "The numeral value is what is placed; the named state is its supporting locus. Cardinal number selects the accusative dual or plural without changing the object role.",
-      "id": "geometric_progression_ratio",
-      "participants": [
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "additionalDesignations": [],
-          "source": "त्रि+शस्",
-          "candidates": [],
-          "alternatives": [],
-          "case": "DVITIYA",
-          "karaka": "KARMAN"
-        },
-        {
-          "resolution": "RESOLVED",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "additionalDesignations": [],
-          "source": "गुणक+ङि",
-          "candidates": [],
-          "alternatives": [],
-          "case": "SAPTAMI",
-          "karaka": "ADHIKARANA"
-        }
-      ],
-      "clause": "त्रि + शस् गुणक + ङि स्था + णिच् + लोट् + सिप्",
-      "path": "examples/arithmetic/geometric_progression.pvm",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ]
     },
     {
       "occurrence": 0,
@@ -1862,41 +1658,6 @@
       ]
     },
     {
-      "id": "punah_review_initialize",
-      "clause": "शून्य + अम् गणना + ङि स्था + णिच् + लोट् + सिप्",
-      "occurrence": 0,
-      "rationale": "Zero is the value placed; the count state is its supporting locus.",
-      "path": "examples/control_flow/punah.pvm",
-      "participants": [
-        {
-          "case": "DVITIYA",
-          "source": "शून्य+अम्",
-          "alternatives": [],
-          "resolution": "RESOLVED",
-          "candidates": [],
-          "additionalDesignations": [],
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "karaka": "KARMAN"
-        },
-        {
-          "case": "SAPTAMI",
-          "source": "गणना+ङि",
-          "alternatives": [],
-          "resolution": "RESOLVED",
-          "candidates": [],
-          "additionalDesignations": [],
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "karaka": "ADHIKARANA"
-        }
-      ]
-    },
-    {
       "id": "punah_review_addition",
       "clause": "गणना + अम् एक + अम् च युज् + णिच् + लोट् + सिप्",
       "occurrence": 0,
@@ -2055,41 +1816,6 @@
             "2.3.2"
           ],
           "karaka": "KARMAN"
-        }
-      ]
-    },
-    {
-      "id": "sequence_initial_value_and_state_locus",
-      "path": "examples/control_flow/print_1_to_10.pvm",
-      "clause": "एक + अम् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप्",
-      "occurrence": 0,
-      "rationale": "One is placed in the named current-number state. The value is the object and the state is its locus; their roles are distinct.",
-      "participants": [
-        {
-          "source": "एक+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "additionalDesignations": [],
-          "alternatives": []
-        },
-        {
-          "source": "सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "additionalDesignations": [],
-          "alternatives": []
         }
       ]
     },
@@ -4182,226 +3908,6 @@
       "headSource": "मुद्र्+णिच्+लोट्+सिप्"
     },
     {
-      "id": "judged_examples_algorithms_fibonacci_pvm_item_0_clause_0",
-      "path": "examples/algorithms/fibonacci.pvm",
-      "clause": "एक+अम्पूर्व-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "एक+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "पूर्व-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_algorithms_fibonacci_pvm_item_1_clause_0",
-      "path": "examples/algorithms/fibonacci.pvm",
-      "clause": "एक+अम्वर्तमान-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "एक+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "वर्तमान-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_algorithms_fibonacci_pvm_item_2_clause_1",
-      "path": "examples/algorithms/fibonacci.pvm",
-      "clause": "फल+अम्उत्तर-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "फल+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "उत्तर-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_algorithms_fibonacci_pvm_item_2_clause_2",
-      "path": "examples/algorithms/fibonacci.pvm",
-      "clause": "वर्तमान-सङ्ख्या+अम्पूर्व-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "वर्तमान-सङ्ख्या+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "पूर्व-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_algorithms_fibonacci_pvm_item_2_clause_3",
-      "path": "examples/algorithms/fibonacci.pvm",
-      "clause": "उत्तर-सङ्ख्या+अम्वर्तमान-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "उत्तर-सङ्ख्या+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "वर्तमान-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
       "id": "judged_examples_algorithms_fibonacci_pvm_item_3_clause_0",
       "path": "examples/algorithms/fibonacci.pvm",
       "clause": "वर्तमान-सङ्ख्या+अम्मुद्र्+णिच्+लोट्+सिप्",
@@ -4430,94 +3936,6 @@
       ],
       "headKind": "FINITE",
       "headSource": "मुद्र्+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_algorithms_fibonacci_array_pvm_item_0_clause_0",
-      "path": "examples/algorithms/fibonacci_array.pvm",
-      "clause": "एक+अम्पूर्व-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "एक+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "पूर्व-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_algorithms_fibonacci_array_pvm_item_1_clause_0",
-      "path": "examples/algorithms/fibonacci_array.pvm",
-      "clause": "एक+अम्वर्तमान-सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "एक+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "वर्तमान-सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
     },
     {
       "id": "judged_examples_algorithms_fibonacci_array_pvm_item_2_clause_0",
@@ -8581,50 +7999,6 @@
       "headSource": "स्था+णिच्+लोट्+सिप्"
     },
     {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_0_clause_2",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "द्वि+औट्अवस्था+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "द्वि+औट्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "अवस्था+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
       "id": "judged_examples_control_flow_two_counter_machine_pvm_item_1_clause_0",
       "path": "examples/control_flow/two_counter_machine.pvm",
       "clause": "सङ्ख्या+अम्एक+अम्चवि+युज्+णिच्+लोट्+सिप्",
@@ -8715,94 +8089,6 @@
       "headSource": "स्था+णिच्+लोट्+सिप्"
     },
     {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_1_clause_2",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "एक+अम्अवस्था+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "एक+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "अवस्था+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_2_clause_0",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "शून्य+अम्अवस्था+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "शून्य+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "अवस्था+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
       "id": "judged_examples_control_flow_two_counter_machine_pvm_item_3_clause_0",
       "path": "examples/control_flow/two_counter_machine.pvm",
       "clause": "शून्य+सुँसङ्ख्या+ङसिँन्यून+सुँअसँ+लट्+तिप्",
@@ -8857,66 +8143,6 @@
       ],
       "headKind": "FINITE",
       "headSource": "असँ+लट्+तिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_3_clause_1",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "हृ+ल्युट्+टाडुकृञ्+उ+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "हृ+ल्युट्+टा",
-          "resolution": "RESOLVED",
-          "karaka": "KARANA",
-          "case": "TRTIYA",
-          "chain": [
-            "1.4.42",
-            "2.3.18"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "डुकृञ्+उ+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_3_clause_2",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "स्था+ल्युट्+टाडुकृञ्+उ+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "स्था+ल्युट्+टा",
-          "resolution": "RESOLVED",
-          "karaka": "KARANA",
-          "case": "TRTIYA",
-          "chain": [
-            "1.4.42",
-            "2.3.18"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "डुकृञ्+उ+लोट्+सिप्"
     },
     {
       "id": "judged_examples_control_flow_two_counter_machine_pvm_item_4_clause_0",
@@ -8975,198 +8201,6 @@
       "headSource": "असँ+लट्+तिप्"
     },
     {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_4_clause_1",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "चर्+ल्युट्+टाडुकृञ्+उ+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "चर्+ल्युट्+टा",
-          "resolution": "RESOLVED",
-          "karaka": "KARANA",
-          "case": "TRTIYA",
-          "chain": [
-            "1.4.42",
-            "2.3.18"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "डुकृञ्+उ+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_4_clause_2",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "वृध्+ल्युट्+टाडुकृञ्+उ+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "वृध्+ल्युट्+टा",
-          "resolution": "RESOLVED",
-          "karaka": "KARANA",
-          "case": "TRTIYA",
-          "chain": [
-            "1.4.42",
-            "2.3.18"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "डुकृञ्+उ+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_5_clause_0",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "द्वि+औट्अवस्था+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 1,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "द्वि+औट्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "अवस्था+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_6_clause_0",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "त्रि+शस्सङ्ख्या+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "त्रि+शस्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "सङ्ख्या+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_7_clause_0",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "शून्य+अम्योग+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          2,
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "शून्य+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        },
-        {
-          "source": "योग+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "स्था+णिच्+लोट्+सिप्"
-    },
-    {
       "id": "judged_examples_control_flow_two_counter_machine_pvm_item_8_clause_0",
       "path": "examples/control_flow/two_counter_machine.pvm",
       "clause": "शून्य+सुँअवस्था+ङसिँन्यून+सुँअसँ+लट्+तिप्",
@@ -9221,36 +8255,6 @@
       ],
       "headKind": "FINITE",
       "headSource": "असँ+लट्+तिप्"
-    },
-    {
-      "id": "judged_examples_control_flow_two_counter_machine_pvm_item_8_clause_1",
-      "path": "examples/control_flow/two_counter_machine.pvm",
-      "clause": "दिश्+ल्युट्+टाडुकृञ्+उ+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Judged from endings and clause type by the audit table, independently of analyzer roles, cases and chains; the agreement was then checked.",
-      "wordOrders": [
-        [
-          1,
-          0
-        ]
-      ],
-      "participants": [
-        {
-          "source": "दिश्+ल्युट्+टा",
-          "resolution": "RESOLVED",
-          "karaka": "KARANA",
-          "case": "TRTIYA",
-          "chain": [
-            "1.4.42",
-            "2.3.18"
-          ],
-          "candidates": [],
-          "alternatives": [],
-          "additionalDesignations": []
-        }
-      ],
-      "headKind": "FINITE",
-      "headSource": "डुकृञ्+उ+लोट्+सिप्"
     },
     {
       "id": "judged_examples_control_flow_two_counter_machine_pvm_item_9_clause_0",
@@ -16284,41 +15288,6 @@
           "chain": [
             "1.4.49",
             "2.3.2"
-          ],
-          "candidates": [],
-          "additionalDesignations": [],
-          "alternatives": []
-        }
-      ]
-    },
-    {
-      "id": "rereview_examples_linguistic_rajakosha_pvm_item_0_clause_0",
-      "path": "examples/linguistic/rajakosha.pvm",
-      "clause": "शत+अम्कोष+ङिस्था+णिच्+लोट्+सिप्",
-      "occurrence": 0,
-      "rationale": "Sentence rewritten with its verb. Each word was judged from its ending and clause type against the audit table, then read by hand; the same author wrote the sentence and this review.",
-      "participants": [
-        {
-          "source": "शत+अम्",
-          "resolution": "RESOLVED",
-          "karaka": "KARMAN",
-          "case": "DVITIYA",
-          "chain": [
-            "1.4.49",
-            "2.3.2"
-          ],
-          "candidates": [],
-          "additionalDesignations": [],
-          "alternatives": []
-        },
-        {
-          "source": "कोष+ङि",
-          "resolution": "RESOLVED",
-          "karaka": "ADHIKARANA",
-          "case": "SAPTAMI",
-          "chain": [
-            "1.4.45",
-            "2.3.36"
           ],
           "candidates": [],
           "additionalDesignations": [],

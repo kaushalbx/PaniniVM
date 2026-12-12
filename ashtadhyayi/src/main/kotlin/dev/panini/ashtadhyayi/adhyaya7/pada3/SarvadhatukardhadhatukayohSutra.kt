@@ -56,6 +56,9 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
 
+        // 1.1.5: यक् is kit, and 6.4.51 drops a णि before it.
+        if (context.terms.any { it.upadesha == "यक्" }) return false
+
         val nic = context.terms.firstOrNull { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (nic != null && gradesNicEnding(context, nic.id)) return true
 

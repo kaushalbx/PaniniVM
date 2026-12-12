@@ -73,7 +73,12 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             // लुङ्: इट्-सिच् is ārdhadhātuka (3.4.114) and, being इडादि, not kit by 1.2.11: अदेवीत्, अमोदिष्ट.
             context.terms.dropWhile { it.id != dhatu.id }.drop(1).take(2).let { next ->
                 next.size == 2 && next[0].id == "it-agama" && next[1].upadesha == "सिँच्" && next[1].varnas.isNotEmpty()
-            }
+            } ||
+            // चिण् is ārdhadhātuka: अदर्शि, अलेखि.
+            context.terms.any { it.upadesha == "चिण्" && !it.itProcessingPending }
+        // 6.1.58: सृज् and दृश् take अम् before तास् and स्य instead, even while the लकार still stands for them.
+        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) && !hasNic &&
+            dev.panini.ashtadhyayi.adhyaya6.pada1.SrjidrsorJhalyAmAkitiSutra.governs(dhatu)) return false
         if (dhatu.blocksNicGuna) return false
         return ((((hasNic && !dhatu.blocksNicGuna) && ending != null) || isAdadiStrong || beforeArdhadhatuka)) &&
             lightUpadhaIndex(dhatu.varnas) != null

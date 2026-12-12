@@ -1,7 +1,7 @@
 # Loop 10 times in PaniniVM to build sequence 1..10 and output the list
 
 # Step 1: Place one in the current-number state.
-एकं सङ्ख्यायां स्थापय ।
+सङ्ख्या एका भवतु ।
 
 # Step 2: Gather the first number into क्रम and place the result there.
 सङ्ख्यां सङ्गृहाण ततः फलं क्रमे स्थापय ।

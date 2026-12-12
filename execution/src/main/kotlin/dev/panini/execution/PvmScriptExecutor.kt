@@ -56,35 +56,20 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         val effectiveSessionKey = sessionKey ?: "script-${System.identityHashCode(scriptContent)}"
         val parsed = try {
             parsedStatements ?: PvmScript.parse(scriptContent)
-        } catch (error: PvmSemanticException) {
-            return listOf(ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                error.diagnostic.message,
-                diagnostic = error.diagnostic,
-            )).also { failures -> failures.forEach { onResult?.invoke(it) } }
-        } catch (error: dev.panini.vyakaranam.parser.PaniniParseException) {
-            val first = error.errors.firstOrNull()
-            val diagnostic = ExecutionDiagnostic(
-                code = SYNTAX_ERROR,
-                message = error.message ?: "Invalid Sanskrit syntax.",
-                span = first?.span,
-                offendingText = first?.span?.let { scriptContent.substring(it.start, it.endExclusive) }.orEmpty(),
-            )
-            return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE, diagnostic.message,
-                diagnostic = diagnostic)).also { failures -> failures.forEach { onResult?.invoke(it) } }
-        } catch (error: dev.panini.vyakaranam.parser.PaniniSemanticException) {
-            val diagnostic = ExecutionDiagnostic.from(error.diagnostic)
-            return listOf(ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                diagnostic.message,
-                diagnostic = diagnostic,
-            )).also { failures -> failures.forEach { onResult?.invoke(it) } }
+        } catch (error: RuntimeException) {
+            val diagnostic = sourceDiagnostic(error, scriptContent) ?: throw error
+            return listOf(HostDiagnostics.failure(diagnostic)).also { failures -> failures.forEach { onResult?.invoke(it) } }
         }
         if (sourceFile != null) vm.executionMetrics.recordParsedFile()
         vm.executionMetrics.recordParsedSentences(parsed.sentenceCount())
 
         val registry = prakriyaRegistry ?: PrakriyaRegistry()
-        projectLoader.registerDeclarations(registry, parsed, sourceFile)
+        try {
+            projectLoader.registerDeclarations(registry, parsed, sourceFile)
+        } catch (error: PvmSemanticException) {
+            return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.diagnostic.message,
+                diagnostic = error.diagnostic)).also { failures -> failures.forEach { onResult?.invoke(it) } }
+        }
 
         val effectiveScope = scope.copy(
             prakriyaRegistry = registry,
@@ -184,8 +169,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 results[index] = locateFailure(results[index], sourceMap, sentenceStart, statement.text)
             }
             val last = results.lastOrNull()
-            if (last != null && (last !is ExecutionResult.Success ||
-                    last.controlSignal == ExecutionControlSignal.HALT_SCRIPT)) break
+            if (last != null && last.completion in setOf(Completion.HALTED, Completion.FAILED, Completion.SUSPENDED)) break
         }
         return results
     }
@@ -238,6 +222,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     controlSignal = ExecutionControlSignal.BREAK_LOOP,
                 )).also(context::publish)
             }
+            if (!context.conditionEvaluation) ShouldStatement.condition(node)?.let { return executeShould(node, it, context) }
             if (!context.conditionEvaluation && context.scope.procedureBindings?.hasProcedureOwner == true) {
                 val bound = when (val analysis = LocalAnaphorBinding.analyze(node, context.scope)) {
                     is LocalAnaphorBinding.Analysis.Resolved -> analysis.value
@@ -316,7 +301,16 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     diagnostic = ExecutionDiagnostic.from(analysis.diagnostic),
                 )).also(context::publish)
             }
-            val expanded = listExpansion ?: ordinalExpansion ?: priorExpansion
+            val placements = when (val analysis = PairedPlacement.analyze(node)) {
+                PairedPlacement.Analysis.NotPaired -> null
+                is PairedPlacement.Analysis.Resolved -> analysis.sequence
+                is PairedPlacement.Analysis.Invalid -> return listOf(ExecutionResult.Failure(
+                    ExecutionError.INVALID_VALUE,
+                    analysis.diagnostic.message,
+                    diagnostic = ExecutionDiagnostic.from(analysis.diagnostic),
+                )).also(context::publish)
+            }
+            val expanded = listExpansion ?: ordinalExpansion ?: priorExpansion ?: placements
             expanded?.let { executeSequenceNode(it, context) } ?: executeInvocationNode(node, context)
         }
         is Sequence -> executeSequenceNode(node, context)
@@ -328,7 +322,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     onResult = { context.publish(it.consumeLoopBreak()) },
                 ))
                 addAll(produced.map(ExecutionResult::consumeLoopBreak))
-                if (produced.hasControlSignal() || produced.any { it !is ExecutionResult.Success }) return@buildList
+                if (produced.endsEarly) return@buildList
             }
         }
         is Recurrence -> executeRecurrence(node, context)
@@ -336,6 +330,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         is ForEach -> executeForEach(node, context)
         is CollectionRelativeAction -> executeCollectionRelativeAction(node, context)
         is QuantifiedCollectionPredicate -> executeQuantifiedCollectionPredicate(node, context)
+        is dev.panini.vyakaranam.ast.RelativeSelection -> executeRelativeSelection(node, context)
         is Pipeline -> PurvaparaPipelineEngine.executePipeline(
             node, vm, context.sessionKey, context.scope, context.speaker, context.listener,
             context.registry, callerSourceFile = context.sourceFile,
@@ -378,7 +373,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         for (statement in body) {
             val produced = executeProgramNode(statement, context)
             addAll(produced)
-            if (produced.any { it !is ExecutionResult.Success || it.controlSignal != null }) break
+            if (produced.endsEarly) break
         }
     }
 
@@ -425,18 +420,27 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         node: Invocation,
         context: ExecutionContext,
     ): List<ExecutionResult> {
+        Question.selection(node)?.let { return executeProgramNode(it, context) }
         val operations = context.registry.all().mapTo(mutableSetOf()) { it.nameStem }
+        ProcedureInput.means(node, operations)?.let { means ->
+            val key = means.pratipadika.referenceKey()
+            val named = context.scope.environment.values[key] ?: vm.runtimeValue(context.sessionKey, key)
+            (named as? SanskritValue.Shabda)?.text?.takeIf { it != key && it in operations }?.let {
+                return executeInvocationNode(ProcedureInput.naming(node, means, it), context) }
+        }
         val bound = when (val analysis = LocalAnaphorBinding.analyze(node, context.scope, operations)) {
             is LocalAnaphorBinding.Analysis.Resolved -> analysis.value
             is LocalAnaphorBinding.Analysis.Invalid -> return anaphorFailure(analysis.diagnostic, context)
         }
-        val resolved = structuredValueExecutor.resolveInvocation(
+        val resolved = try { structuredValueExecutor.resolveInvocation(
             bound.invocation, context.structStore, operations,
         ) { name -> bound.scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name) }
+        } catch (error: ValuePhraseException) { return listOf(error.failure).also(context::publish) }
             ?: return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
                 "A structured field operand could not be resolved.")).also(context::publish)
         val operandContext = context.copy(scope = bound.scope.copy(environment =
             bound.scope.environment.mergedWith(resolved.environment)))
+        NaturalUpdate.placing(resolved.invocation)?.let { return executeInvocationNode(it, operandContext) }
         return invocationExecutor.execute(
         PvmInvocationExecutor.Request(
             node = resolved.invocation,
@@ -453,6 +457,31 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             executePrakriya = { executePrakriyaInvocation(it, operandContext) },
         ),
     )
+    }
+
+    /** Tests what the sentence says should hold, as a यदि would, and fails where it does not. */
+    private fun executeShould(node: Invocation, condition: Invocation, context: ExecutionContext): List<ExecutionResult> {
+        fun outcome() = Invocation(dev.panini.vyakaranam.ast.NamaVakya(node.sourceText, node.vakya.padas))
+        val holds = outcome()
+        val fails = outcome()
+        val quiet = context.copy(onResult = null, conditionEvaluation = true)
+        val results = conditionalExecutor.execute(PvmConditionalExecutor.Request(
+            conditional = Conditional(node.sourceText, condition, holds, fails),
+            executeNode = { child, _ -> when {
+                child === holds -> listOf(ExecutionResult.Success("सिद्धम्", "pvm.should"))
+                child === fails -> listOf(CollectionDiagnostics.failure(ShouldStatement.failure(node)))
+                else -> executeProgramNode(child, quiet)
+            } },
+            sessionKey = context.sessionKey,
+            scope = context.scope,
+            speaker = context.speaker,
+            listener = context.listener,
+            persistSession = context.persistSession,
+            structStore = context.structStore,
+            resolveValue = { vm.runtimeValue(context.sessionKey, it) },
+            onResult = null,
+        ))
+        return listOf(results.last()).also(context::publish)
     }
 
     private fun executeConditionalNode(
@@ -499,17 +528,13 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
      */
     private fun executeFallback(node: Conditional, context: ExecutionContext): List<ExecutionResult> {
         val attempt = executeProgramNode(node.consequent, context.copy(onResult = null))
-        val failure = attempt.filterIsInstance<ExecutionResult.Failure>().firstOrNull()
+        val failure = attempt.firstOrNull { it.completion == Completion.FAILED }
             ?: return attempt.also(context::publish)
         val alternate = requireNotNull(node.alternate) { "अन्यथा needs an alternate action." }
-        val done = attempt.takeWhile { it !is ExecutionResult.Failure }.also(context::publish)
+        val done = attempt.takeWhile { it.completion != Completion.FAILED }.also(context::publish)
         val scope = context.scope.copy(environment = context.scope.environment.with(FAULT_NAME,
-            SanskritValue.Shabda(failure.message)))
+            SanskritValue.Shabda(failure.faultMessage())))
         return done + executeProgramNode(alternate, context.copy(scope = scope))
-    }
-
-    private fun List<ExecutionResult>.hasControlSignal(): Boolean = any {
-        it is ExecutionResult.Success && it.controlSignal != null
     }
 
     private fun anaphorFailure(
@@ -521,6 +546,13 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         diagnostic = with(LocalAnaphorBinding) { diagnostic.executionDiagnostic() },
     )).also(context::publish)
 
+    /** The members a form visits: one reading for every form ([membersOf]). */
+    private fun members(source: String, bound: LocalAnaphorBinding.Bound, context: ExecutionContext): SanskritValue.Suchi? =
+        membersOf(bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source))
+
+    private fun notACollection(context: ExecutionContext): List<ExecutionResult> =
+        listOf(CollectionDiagnostics.failure(CollectionDiagnostics.notACollection())).also(context::publish)
+
     private fun executeForEach(loop: ForEach, context: ExecutionContext): List<ExecutionResult> {
         val whole = Invocation(dev.panini.vyakaranam.ast.NamaVakya(loop.collection.sourceText, listOf(loop.collection)))
         val bound = when (val analysis = LocalAnaphorBinding.analyze(whole, context.scope)) {
@@ -529,12 +561,20 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
         val source = (bound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada)
             .pratipadika.referenceKey()
-        val written = bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source)
-        // A kośa is iterated over its keys, in the order they were placed.
-        val value = (written as? SanskritValue.Rupa)?.let(Kosha::keys) ?: written
-        if (value !is SanskritValue.Suchi) return listOf(ExecutionResult.Failure(
-            ExecutionError.INVALID_VALUE, "Distributive iteration requires a list: '$source'.")).also(context::publish)
-        val items = value.items.toList()
+        val value = members(source, bound, context) ?: return notACollection(context)
+        val items = value.items
+        val companions = loop.companions.map { companion ->
+            val listBound = when (val analysis = LocalAnaphorBinding.analyze(Invocation(dev.panini.vyakaranam.ast.NamaVakya(
+                companion.collection.sourceText, listOf(companion.collection))), context.scope)) {
+                is LocalAnaphorBinding.Analysis.Resolved -> analysis.value
+                is LocalAnaphorBinding.Analysis.Invalid -> return anaphorFailure(analysis.diagnostic, context)
+            }
+            val listName = (listBound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada).pratipadika.referenceKey()
+            val list = members(listName, listBound, context) ?: return notACollection(context)
+            if (list.items.size != items.size) return listOf(CollectionDiagnostics.failure(
+                CollectionDiagnostics.unequal(list.items.size, items.size))).also(context::publish)
+            companion.member to list.items
+        }
         val name = loop.member.pratipadika.referenceKey()
         val indexName = loop.index?.pratipadika?.referenceKey()
         val previousSelection = loop.relativeSelections.singleOrNull {
@@ -552,10 +592,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         val reduction = loop.reduction
         val accumulatorName = reduction?.accumulator?.pratipadika?.referenceKey()
         var accumulator: SanskritValue? = reduction?.let {
-            value.items.firstOrNull() ?: return listOf(ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                "Reduction from प्रथम requires a non-empty list: '$source'.",
-            )).also(context::publish)
+            value.items.firstOrNull() ?: return listOf(CollectionDiagnostics.failure(CollectionDiagnostics.empty())).also(context::publish)
         }
         data class Iteration(
             val ordinal: Int,
@@ -595,9 +632,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     break
                 }
                 val active = if (!loop.sequential) iteration else {
-                    val current = vm.runtimeValue(context.sessionKey, source)
-                        ?: context.scope.environment.values[source]
-                    if (current !is SanskritValue.Suchi || current.items.size != items.size) {
+                    val current = membersOf(vm.runtimeValue(context.sessionKey, source)
+                        ?: context.scope.environment.values[source])
+                    if (current == null || current.items.size != items.size) {
                         val failure = ExecutionResult.Failure(
                             ExecutionError.INVALID_VALUE,
                             "क्रमशः collection iteration requires '$source' to remain a list of ${items.size} members.",
@@ -625,8 +662,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     indexBindings, previousName, requireNotNull(active.previous), previousSelection.binding)
                 val loopBindings = if (nextName == null) previousBindings else ProcedureLocalBindings.member(
                     previousBindings, nextName, requireNotNull(active.next), nextSelection.binding)
-                val reductionBindings = if (accumulatorName == null) loopBindings else ProcedureLocalBindings.member(
-                    loopBindings, accumulatorName, requireNotNull(accumulator), reduction.accumulator)
+                val reductionBindings = companions.fold(if (accumulatorName == null) loopBindings else ProcedureLocalBindings.member(
+                    loopBindings, accumulatorName, requireNotNull(accumulator), reduction.accumulator)) { bindings, (member, list) ->
+                    ProcedureLocalBindings.member(bindings, member.pratipadika.referenceKey(), list[active.ordinal], member) }
                 val loopEnvironment = context.scope.environment
                     .mergedWith(ValueEnvironment.live(memberBindings.values))
                     .let { environment -> if (reductionBindings === memberBindings) environment else
@@ -647,15 +685,15 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     }
                 }
                 val produced = withRestored(
-                    listOfNotNull(name, indexName, previousName, nextName, accumulatorName), executeBody)
+                    listOfNotNull(name, indexName, previousName, nextName, accumulatorName) +
+                        companions.map { it.first.pratipadika.referenceKey() }, executeBody)
                 addAll(produced.map(ExecutionResult::consumeLoopBreak))
-                if (reduction != null && produced.all { it is ExecutionResult.Success } &&
-                    !produced.hasControlSignal()) {
+                if (reduction != null && !produced.endsEarly) {
                     val next = produced.filterIsInstance<ExecutionResult.Success>().lastOrNull()?.typedValue
                     if (next == null) {
                         val failure = ExecutionResult.Failure(
                             ExecutionError.INVALID_VALUE,
-                            "Reduction body must produce one typed result for the next accumulator.",
+                            "प्रतिसदस्यं फलम् अपेक्षितम्। (Reduction body must produce one typed result for the next accumulator)",
                         )
                         add(failure)
                         context.publish(failure)
@@ -663,7 +701,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     }
                     accumulator = next
                 }
-                if (produced.hasControlSignal() || produced.any { it !is ExecutionResult.Success }) break
+                if (produced.endsEarly) break
             }
         }
     }
@@ -683,12 +721,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
         val source = (bound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada)
             .pratipadika.referenceKey()
-        val collection = bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source)
-        val items = (collection as? SanskritValue.Suchi)?.items?.toList()
-            ?: return listOf(ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                "A collection-relative action requires a list: '$source'.",
-            )).also(context::publish)
+        val items = members(source, bound, context)?.items ?: return notACollection(context)
 
         val pairs = sequence {
             for (currentIndex in items.indices) {
@@ -750,9 +783,84 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     ),
                 )
                 addAll(continued.map(ExecutionResult::consumeLoopBreak))
-                if (continued.hasControlSignal() || continued.any { it !is ExecutionResult.Success }) break
+                if (continued.endsEarly) break
             }
         }
+    }
+
+    /** Keeps the members the यद् clause holds for, then runs the main clause with तद् naming them. */
+    private fun executeRelativeSelection(
+        node: dev.panini.vyakaranam.ast.RelativeSelection,
+        context: ExecutionContext,
+    ): List<ExecutionResult> {
+        fun failed(error: ExecutionError, message: String) =
+            listOf(ExecutionResult.Failure(error, message)).also(context::publish)
+        val whole = Invocation(dev.panini.vyakaranam.ast.NamaVakya(node.collection.sourceText, listOf(node.collection)))
+        val bound = when (val analysis = LocalAnaphorBinding.analyze(whole, context.scope)) {
+            is LocalAnaphorBinding.Analysis.Resolved -> analysis.value
+            is LocalAnaphorBinding.Analysis.Invalid -> return anaphorFailure(analysis.diagnostic, context)
+        }
+        val source = (bound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada)
+            .pratipadika.referenceKey()
+        val collection = members(source, bound, context) ?: return notACollection(context)
+        val items = collection.items
+        val name = dev.panini.vyakaranam.ast.RelativeSelection.RELATIVE
+        fun scoped(value: SanskritValue): ExecutionScope {
+            val bindings = ProcedureLocalBindings.member(context.scope.procedureBindings, name, value, node.member)
+            return context.scope.copy(
+                environment = context.scope.environment.mergedWith(ValueEnvironment.live(bindings.values)),
+                procedureBindings = bindings,
+            )
+        }
+        val selected = mutableListOf<SanskritValue>()
+        val done = mutableListOf<ExecutionResult>()
+        for ((index, item) in items.withIndex()) {
+            val budget = vm.executionLimits.maxConditionIterations
+            if (budget != null && index.toLong() >= budget)
+                return done + failed(ExecutionError.ACTION_FAILED, "A यद् clause exhausted its host execution budget.")
+            var fits = true
+            for (predicate in node.predicates) {
+            val result = vm.withRestoredBinding(context.sessionKey, name, context.persistSession) {
+                evaluateTest(predicate, scoped(item), context)
+            }
+            if (result is ExecutionResult.Failure) return done + listOf(result.copy(
+                message = "यद्वाक्यं न सिद्धम्। (The यद् clause failed for member ${index + 1}: ${result.message})")).also(context::publish)
+            val holds = (result as? ExecutionResult.Success)?.let {
+                it.conditionValue ?: (it.typedValue as? SanskritValue.Satya)?.boolean
+            } ?: return done + failed(ExecutionError.INVALID_VALUE, "A यद् clause must state something true or false.")
+            if (!holds) { fits = false; break }
+            }
+            if (!fits) continue
+            if (!node.distributive) { selected += item; continue }
+            // यः यः … तं तम्: the main clause is done for this member before the next is tested.
+            val produced = vm.withRestoredBinding(context.sessionKey, name, context.persistSession) {
+                executeProgramNode(node.boundMain(), context.copy(scope = scoped(item), loopDepth = context.loopDepth + 1,
+                    onResult = { context.publish(it.consumeLoopBreak()) }))
+            }
+            done += produced.map(ExecutionResult::consumeLoopBreak)
+            if (produced.endsEarly) break
+        }
+        if (node.distributive) return done
+        val value = try {
+            relativeSelection(SanskritValue.Suchi(selected, collection.memberType), node.number)
+        } catch (error: RelativeCountException) {
+            return listOf(CollectionDiagnostics.failure(error.diagnostic)).also(context::publish)
+        }
+        return vm.withRestoredBinding(context.sessionKey, name, context.persistSession) {
+            executeProgramNode(node.boundMain(), context.copy(scope = scoped(value)))
+        }
+    }
+
+    /** The test of one member: its fields and value phrases are worked out for that member. */
+    private fun evaluateTest(test: Invocation, scope: ExecutionScope, context: ExecutionContext): ExecutionResult {
+        val resolved = try { structuredValueExecutor.resolveInvocation(test, context.structStore,
+            context.registry.all().mapTo(mutableSetOf()) { it.nameStem }) { name ->
+            scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name)
+        } } catch (error: ValuePhraseException) { return error.failure }
+            ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "A structured field operand could not be resolved.")
+        return vm.evalParsed(Ukti(test.sourceText, body = resolved.invocation), context.sessionKey,
+            scope.copy(environment = scope.environment.mergedWith(resolved.environment)),
+            context.speaker, context.listener, evaluateCondition = true, persistSession = context.persistSession)
     }
 
     private fun executeQuantifiedCollectionPredicate(
@@ -769,15 +877,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
         val source = (bound.invocation.vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada)
             .pratipadika.referenceKey()
-        val collection = bound.scope.environment.values[source] ?: vm.runtimeValue(context.sessionKey, source)
-        val items = when (collection) {
-            is SanskritValue.Suchi -> collection.items.toList()
-            is SanskritValue.Gana -> collection.elements.toList()
-            else -> return listOf(ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                "A quantified predicate requires a list or group: '$source'.",
-            )).also(context::publish)
-        }
+        val items = members(source, bound, context)?.items ?: return notACollection(context)
         val memberName = expression.member.pratipadika.referenceKey()
         val trace = mutableListOf<String>()
         var inspected = 0
@@ -802,31 +902,23 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 procedureBindings = memberBindings,
             )
             val predicateResult = vm.withRestoredBinding(context.sessionKey, memberName, context.persistSession) {
-                vm.evalParsed(
-                    Ukti(expression.predicate.sourceText, body = expression.predicate),
-                    context.sessionKey,
-                    predicateScope,
-                    context.speaker,
-                    context.listener,
-                    evaluateCondition = true,
-                    persistSession = context.persistSession,
-                )
+                evaluateTest(expression.predicate, predicateScope, context)
             }
             val matches = when (predicateResult) {
                 is ExecutionResult.Success -> predicateResult.conditionValue
                     ?: (predicateResult.typedValue as? SanskritValue.Satya)?.boolean
                     ?: return listOf(ExecutionResult.Failure(
                         ExecutionError.INVALID_VALUE,
-                        "The quantified member predicate must produce a truth value.",
+                        "सदस्यपरीक्षायाः फलं सत्यम् असत्यं वा भवेत्। (The quantified member predicate must produce a truth value)",
                         trace + predicateResult.trace,
                     )).also(context::publish)
                 is ExecutionResult.Failure -> return listOf(predicateResult.copy(
-                    message = "Collection predicate failed for member ${index + 1}: ${predicateResult.message}",
+                    message = "सदस्यस्य परीक्षा न सिद्धा। (Collection predicate failed for member ${index + 1}: ${predicateResult.message})",
                     trace = trace + predicateResult.trace,
                 )).also(context::publish)
                 else -> return listOf(ExecutionResult.Failure(
                     ExecutionError.ACTION_FAILED,
-                    "Collection predicate could not resolve member ${index + 1} to truth.",
+                    "सदस्यपरीक्षायाः फलं सत्यम् असत्यं वा भवेत्। (Collection predicate could not resolve member ${index + 1} to truth)",
                     trace + predicateResult.trace,
                 )).also(context::publish)
             }
@@ -923,14 +1015,17 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     )
                     is LocalAnaphorBinding.Analysis.Resolved -> {
                         val bound = analysis.value
-                        structuredValueExecutor.resolveInvocation(bound.invocation, context.structStore)
+                        try { structuredValueExecutor.resolveInvocation(bound.invocation, context.structStore,
+                            context.registry.all().mapTo(mutableSetOf()) { it.nameStem }) { name ->
+                            bound.scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name)
+                        }
                             ?.let { resolved -> PvmLoopExecutor.ConditionResolution.Resolved(resolved.copy(
                                 environment = bound.scope.environment.mergedWith(resolved.environment),
                             )) }
                             ?: PvmLoopExecutor.ConditionResolution.Invalid(ExecutionResult.Failure(
                                 ExecutionError.INVALID_VALUE,
                                 "A structured attribute used by the loop condition could not be resolved.",
-                            ))
+                            )) } catch (error: ValuePhraseException) { PvmLoopExecutor.ConditionResolution.Invalid(error.failure) }
                     }
                 }
             },
@@ -948,14 +1043,12 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         onResult: ((ExecutionResult) -> Unit)? = null,
         persistSession: Boolean = sessionKey != null,
     ): List<ExecutionResult> {
-        require(entryFile.exists()) { "PaniniVM entry-point file not found: ${entryFile.absolutePath}" }
-
-        val registry = projectLoader.loadLibraryRegistry(entryFile)
+        val registry = projectLoader.loadLibraryRegistry(entryFile, HostDiagnostics.readProgram(entryFile))
 
         val effectiveSessionKey = sessionKey
             ?: "project-${entryFile.nameWithoutExtension}-${System.currentTimeMillis()}"
         return evalScript(
-            entryFile.readText(),
+            HostDiagnostics.readProgram(entryFile),
             sourceFile = entryFile.name,
             sessionKey = effectiveSessionKey,
             scope = scope,
@@ -975,16 +1068,18 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         listener: String,
         onResult: ((ExecutionResult) -> Unit)? = null,
         persistSession: Boolean = sessionKey != null,
-    ): List<ExecutionResult> {
-        require(file.exists()) { "PaniniVM script file not found: ${file.absolutePath}" }
-        return if (projectLoader.hasSiblingSource(file)) {
+    ): List<ExecutionResult> = try {
+        val source = HostDiagnostics.readProgram(file)
+        if (projectLoader.hasSiblingSource(file)) {
             evalProject(file, sessionKey, scope, speaker, listener, onResult, persistSession)
         } else {
             evalScript(
-                file.readText(), sourceFile = file.name, sessionKey = sessionKey, scope = scope, speaker = speaker,
+                source, sourceFile = file.name, sessionKey = sessionKey, scope = scope, speaker = speaker,
                 listener = listener, onResult = onResult, persistSession = persistSession,
             )
         }
+    } catch (failure: HostException) {
+        listOf(failure.toFailure()).also { failures -> failures.forEach { onResult?.invoke(it) } }
     }
 
     fun executePrakriyaInvocation(

@@ -1,10 +1,10 @@
 # Exponentiation / Power Algorithm: Compute 3^4 (81)
 
 # Set base 'आधार' = 3 (त्रि)
-त्रीणि आधारे स्थापय ।
+आधारः त्रीणि भवतु ।
 
 # Initialize power result 'घात' = 3 (त्रि)
-त्रीणि घाते स्थापय ।
+घातः त्रीणि भवतु ।
 
 # Loop 3 times (त्रिः): multiply 'घात' by 'आधार' and place the result in 'घात' (घाते)
 त्रिः घातम् आधारं च गुणय ततः फलं घाते स्थापय ।

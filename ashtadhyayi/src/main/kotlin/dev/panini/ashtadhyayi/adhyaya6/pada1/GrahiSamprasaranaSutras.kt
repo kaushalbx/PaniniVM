@@ -28,6 +28,8 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         // In लिट् the first DHATU term is the abhyāsa; the rule is for the root.
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (index < 0 || sutra in context.appliedSutras) return false
+        // A dropped णि still stands between the root and a kit affix (1.1.56): ग्राह्यते.
+        if ("6.4.51" in context.appliedSutras && context.terms.any { it.upadesha == "यक्" }) return false
         val following = context.terms.getOrNull(index + 1)
         // The other roots before any kit or ṅit affix: विध्यति, उष्टः, भृज्जति, पृष्ट. 1.2.5 leaves a लिट् ending after a cluster
         // non-kit (बभ्रज्जतुः). वय् stands only for वे in लिट् and is not modelled.
@@ -37,6 +39,7 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         // क्त, क्तवतु, क्त्वा (kit even with iṭ by 1.2.8) and its substitute ल्यप्: गृहीत, गृहीत्वा, सङ्गृह्य.
         val affix = context.terms.drop(index + 1).firstOrNull { it.kind != TermKind.AGAMA }
         if (affix != null && affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA, KrtAffix.LYAP)) return true
+        if (affix?.upadesha == "यक्") return true
         // 1.2.5 असंयोगाल्लिट् कित्: the apit लिट् endings are kit: जगृहतुः, जगृहुः.
         if (context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && affix != null && affix.kind == TermKind.PRATYAYA &&
             (affix.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) || "1.2.5" in affix.establishedBySutras)) return true

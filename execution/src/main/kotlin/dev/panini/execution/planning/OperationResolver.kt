@@ -1,5 +1,6 @@
 package dev.panini.execution
 
+import dev.panini.execution.bindingName
 import dev.panini.core.Karaka
 
 object OperationResolver {
@@ -55,7 +56,7 @@ object OperationResolver {
             if (rejectedAmbiguous != null) {
                 evaluations += Triple(operation, invocation.executionContext(variables),
                     SignatureEvaluation.Incompatible(
-                        "Explicit participant ${rejectedAmbiguous.expression} has no grammatical role " +
+                        "Explicit participant '${rejectedAmbiguous.expression.shown()}' has no grammatical role " +
                             "accepted by operation ${operation.name}: it licenses " +
                             "${rejectedAmbiguous.candidates.joinToString { it.sanskritName }}, but operation " +
                             "accepts ${accepted.joinToString { it.sanskritName }} " +
@@ -301,6 +302,14 @@ object OperationResolver {
 
         fun accepts(expected: OperationValueType): Boolean = value?.let(expected::accepts)
             ?: constraint?.valueType?.let(expected::admits) ?: true
+    }
+
+    /** The operand as a reader names it, never its internal form. */
+    private fun ExecutionExpression.shown(): String = bindingName() ?: when (this) {
+        is ExecutionExpression.TypedOperand -> value.toDisplayText()
+        is ExecutionExpression.Coordination -> members.joinToString(", ") { it.shown() }
+        is ExecutionExpression.Superlative -> group.shown()
+        else -> toString()
     }
 
     private fun ExecutionExpression.valueFacts(

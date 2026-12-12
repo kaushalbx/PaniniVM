@@ -33,7 +33,7 @@ object Adhyaya3Pada1 {
         ShalIgupadhadAnitahKsahSutra,
         NiShriDruSruBhyahKartariChangSutra,
         PusAdiDyutAdyLrditahParasmaipadesuSutra,
-        ChinKarmaniChaSutra,
+        CinBhavakarmanohSutra,
         SarvadhatukeYakSutra,
         SibbahulamLetiSutra,
         KartariShapSutra,

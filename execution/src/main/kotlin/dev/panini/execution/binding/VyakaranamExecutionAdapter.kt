@@ -126,7 +126,7 @@ object VyakaranamExecutionAdapter {
         is dev.panini.vyakaranam.ast.ForEach -> {
             val selections = node.relativeSelections.flatMap { listOf(it.relation, it.binding) }
             val padas = listOfNotNull(node.collection, node.reduction?.initial, node.reduction?.accumulator, node.quantifier, node.member,
-                node.indexRelation, node.index) + selections
+                node.indexRelation, node.index) + selections + node.companions.flatMap { listOf(it.collection, it.member) }
             listOf(AkhyataVakya(node.sourceText, padas + takingHead, takingHead)) + loopHeaders(node.body)
         }
         is dev.panini.vyakaranam.ast.Sequence -> node.statements.flatMap(::loopHeaders)
@@ -323,7 +323,7 @@ object VyakaranamExecutionAdapter {
         environment: ValueEnvironment = ValueEnvironment(),
     ): ExecutionBindingResult {
         if (input.text.isBlank()) {
-            return ExecutionBindingResult.Invalid("The Sanskrit utterance is empty.")
+            return ExecutionBindingResult.Invalid("वाक्यं रिक्तम् अस्ति। (The Sanskrit utterance is empty)")
         }
         val ukti = try {
             parser.parse(input.text)
@@ -353,7 +353,7 @@ object VyakaranamExecutionAdapter {
         environment: ValueEnvironment = ValueEnvironment(),
     ): AnalyzedExecutionBinding {
         if (input.text.isBlank()) {
-            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid("The Sanskrit utterance is empty."))
+            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid("वाक्यं रिक्तम् अस्ति। (The Sanskrit utterance is empty)"))
         }
         val ukti = try {
             parser.parse(input.text)
@@ -393,7 +393,7 @@ object VyakaranamExecutionAdapter {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(failure.message ?: "Invalid structured value.", failure.languageDiagnostic("Invalid structured value.", input.text)))
         }
         if (input.text.isBlank()) {
-            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid("The Sanskrit utterance is empty."))
+            return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid("वाक्यं रिक्तम् अस्ति। (The Sanskrit utterance is empty)"))
         }
         val loweredUkti = try {
             var semanticDiagnostic: dev.panini.vyakaranam.ast.SemanticDiagnostic<*>? = null
@@ -493,11 +493,15 @@ object VyakaranamExecutionAdapter {
                 ExecutionBindingResult.Invalid("Utterance speaker does not match the trusted conversation context."),
             )
         }
+        // कति asks how many of a collection fit (§9.6); anywhere else it names no number.
+        executableUkti.grammaticalVakyas().flatMap { it.padas }.firstOrNull { it is dev.panini.vyakaranam.ast.SankhyaPada &&
+            it.stems.map(String::trim) == listOf("किम्", "डति") }?.let { return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
+            "कति प्रश्नः, न सङ्ख्या। (कति asks how many members of a collection fit; it names no number: ${it.sourceText})")) }
         val unresolved = executableUkti.grammaticalVakyas().filterIsInstance<AkhyataVakya>()
             .firstOrNull { DhatuCache.resolve(it.tinganta) == null }
         if (unresolved != null) {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
-                "Unknown verbal action/dhātu: ${unresolved.tinganta.sourceText}",
+                "अज्ञातः धातुः। (Unknown verbal action/dhātu: ${unresolved.tinganta.sourceText})",
             ))
         }
         // A verb ending that contradicts its root's pada (धातोः पदविरोधः) is a grammatical error, not a crash.
@@ -547,7 +551,7 @@ object VyakaranamExecutionAdapter {
             val dhatu = if (tinganta != null) {
                 DhatuCache.resolve(tinganta)
                     ?: return AnalyzedExecutionBinding(
-                        ExecutionBindingResult.Invalid("Unknown verbal action/dhātu: ${tinganta.sourceText}"),
+                        ExecutionBindingResult.Invalid("अज्ञातः धातुः। (Unknown verbal action/dhātu: ${tinganta.sourceText})"),
                     )
             } else {
                 DhatuCache["असँ"]
@@ -607,7 +611,7 @@ object VyakaranamExecutionAdapter {
         val purpose = when {
             prohibition -> VakyaPrayojana.NISHEDHA
             prayer -> VakyaPrayojana.PRARTHANA
-            lakara == Lakara.LOT || lakara == null -> VakyaPrayojana.AJNA
+            lakara == null || lakara.commands -> VakyaPrayojana.AJNA
             else -> VakyaPrayojana.VIDHANA
         }
         if (invocations.isEmpty()) {
@@ -682,6 +686,8 @@ object VyakaranamExecutionAdapter {
             override fun visitQuantifiedCollectionPredicate(
                 node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
             ): ExecutionNode = build(node.predicate)
+            override fun visitRelativeSelection(node: dev.panini.vyakaranam.ast.RelativeSelection): ExecutionNode =
+                ExecuteSequence(node.predicates.map(::build) + build(node.main))
             override fun visitPipeline(node: Pipeline): ExecutionNode =
                 error("Pipelines are executed through their semantic stage engine.")
             override fun visitPrakriya(node: Prakriya): ExecutionNode =
@@ -693,7 +699,7 @@ object VyakaranamExecutionAdapter {
     }
 
     private fun purposeRequiresListenerAsAgent(prayer: Boolean, lakara: Lakara): Boolean =
-        prayer || lakara == Lakara.LOT
+        prayer || lakara.commands
 
     /**
      * Extracts kāraka bindings for [padas] and constructs the [DhatuInvocation] for
@@ -723,6 +729,14 @@ object VyakaranamExecutionAdapter {
                 ExecutionExpression.Coordination(listOf(expression, written))
             } ?: expression
         }
+        // ततः द्वे च योजय: the object stands open with च, so the result joins it, as an injected one does above.
+        val written = bindings[Karaka.KARMAN]
+        if (pipelineKarmanSource != null && written != null && Karaka.KARMAN !in injectedBindings &&
+            written !is ExecutionExpression.Coordination && padas.none { it is dev.panini.vyakaranam.ast.SamuccitaSubanta } &&
+            padas.any { it is AvyayaPada && it.form == "च" } &&
+            padas.none { it is SubantaPada && PhalaReference.isReference(it) }
+        ) bindings[Karaka.KARMAN] = ExecutionExpression.Coordination(listOf(
+            ExecutionExpression.Reference(KriyaInvocationId.of(pipelineKarmanSource)), written))
         val pipedObject = pipelineKarmanSource != null && Karaka.KARMAN !in bindings
         if (pipedObject) {
             bindings[Karaka.KARMAN] = ExecutionExpression.Reference(
@@ -872,6 +886,11 @@ object VyakaranamExecutionAdapter {
                 Shape(action.entries, continuation?.exits ?: action.exits)
             }
             is dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate -> visit(node.predicate)
+            is dev.panini.vyakaranam.ast.RelativeSelection -> {
+                val predicate = node.predicates.map(::visit).first()
+                val main = visit(node.main)
+                Shape(predicate.entries, main.exits)
+            }
             is Pipeline -> Shape(emptySet(), emptySet())
             is Prakriya -> Shape(emptySet(), emptySet())
             is Scope -> Shape(emptySet(), emptySet())

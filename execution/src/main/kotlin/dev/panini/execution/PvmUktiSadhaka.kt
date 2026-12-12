@@ -35,7 +35,7 @@ import dev.panini.sankhya.SankhyaVacana
 import dev.panini.sankhya.PrimitiveSankhya
 import dev.panini.vyakaranam.ast.AvyayaPada
 import dev.panini.vyakaranam.ast.lexicalGanaConstraint
-import dev.panini.vyakaranam.ast.hasContradictoryActiveCausativeVikarana
+import dev.panini.vyakaranam.ast.hasContradictorySanadiVikarana
 import dev.panini.vyakaranam.ast.AvyayaKridantaDerivation
 import dev.panini.vyakaranam.ast.KridantaPratipadika
 import dev.panini.vyakaranam.ast.AryabhatiyaPada
@@ -125,10 +125,16 @@ class PvmUktiSadhaka(
         val renderedLines = mutableListOf<String>()
         val pendingCode = mutableListOf<String>()
         val pendingComments = mutableListOf<String>()
+        val blockComments = linkedMapOf<Int, MutableList<String>>()
+        fun note(comment: String) {
+            val source = pendingCode.joinToString(" ")
+            if (BlockLayout.depth(source) > 0) blockComments.getOrPut(BlockLayout.lines(source), ::mutableListOf) += comment
+            else pendingComments += comment
+        }
 
-        // Top-level तद् agrees in gender with its antecedent in the preceding top-level sentence
+        // Top-level तद् agrees in gender with its antecedent in an earlier top-level sentence
         // (TopLevelAnaphora); a procedure body is its own scope, so it neither supplies nor takes one.
-        var previousTopLevel: dev.panini.vyakaranam.ast.Ukti? = null
+        val earlier = mutableListOf<dev.panini.vyakaranam.ast.Ukti>()
         var insideProcedure = false
 
         fun renderPending() {
@@ -137,7 +143,7 @@ class PvmUktiSadhaka(
             val opensProcedure = !insideProcedure && PrakriyaDefinitionMarkerParser.hasExplicitMarker(source)
             if (opensProcedure) insideProcedure = true
             val current = if (insideProcedure) null else runCatching { parser.parse(source) }.getOrNull()
-            anaphorLinga = current?.let { TopLevelAnaphora.antecedentLingas(it, previousTopLevel).singleOrNull() }
+            anaphorLinga = current?.let { TopLevelAnaphora.antecedentLingas(it, earlier).singleOrNull() }
             val surface = try {
                 sadhayaLine(source)
             } catch (_: Throwable) {
@@ -147,15 +153,21 @@ class PvmUktiSadhaka(
             }
             if (insideProcedure && source.trimEnd().endsWith("॥")) {
                 insideProcedure = false
-                previousTopLevel = null
-            } else if (!insideProcedure) previousTopLevel = current
-            renderedLines += if (pendingComments.isEmpty()) {
+                earlier.clear()
+            } else if (!insideProcedure) {
+                if (current != null) earlier += current else earlier.clear()
+            }
+            if (BlockLayout.OPENS in surface) {
+                renderedLines += pendingComments
+                renderedLines += BlockLayout.layOut(surface, blockComments)
+            } else renderedLines += if (pendingComments.isEmpty()) {
                 surface
             } else {
                 "$surface ${pendingComments.joinToString(" ")}"
             }
             pendingCode.clear()
             pendingComments.clear()
+            blockComments.clear()
         }
 
         scriptContent.lines().forEach { line ->
@@ -163,7 +175,7 @@ class PvmUktiSadhaka(
             when {
                 trimmed.isEmpty() && pendingCode.isEmpty() -> renderedLines += ""
                 trimmed.startsWith("#") || trimmed.startsWith("//") -> {
-                    if (pendingCode.isEmpty()) renderedLines += line else pendingComments += trimmed
+                    if (pendingCode.isEmpty()) renderedLines += line else note(trimmed)
                 }
                 else -> {
                     val commentIdx = when {
@@ -176,11 +188,11 @@ class PvmUktiSadhaka(
                     val commentPart = if (commentIdx != -1) line.substring(line.indexOf(if (trimmed.contains('#')) '#' else '/')) else ""
 
                     if (codePart.isEmpty()) {
-                        if (pendingCode.isEmpty()) renderedLines += line else if (commentPart.isNotEmpty()) pendingComments += commentPart
+                        if (pendingCode.isEmpty()) renderedLines += line else if (commentPart.isNotEmpty()) note(commentPart)
                     } else {
                         pendingCode += codePart
-                        if (commentPart.isNotEmpty()) pendingComments += commentPart
-                        if (codePart.contains('।') || codePart.contains('॥')) renderPending()
+                        if (commentPart.isNotEmpty()) note(commentPart)
+                        if ((codePart.contains('।') || codePart.contains('॥')) && BlockLayout.depth(pendingCode.joinToString(" ")) <= 0) renderPending()
                     }
                 }
             }
@@ -222,7 +234,7 @@ class PvmUktiSadhaka(
             // pada has not been derived. Source operators and punctuation
             // are syntax boundaries, not phonological padas.
             val hasSourceSyntax = listOf(left, right).any { word ->
-                word.any { it in "+।॥,():={}[]" }
+                word.any { it in "+।॥,():={}[]" || it == BlockLayout.OPENS }
             }
             rendered += (if (hasSourceSyntax) "$left $right" else sandhiEngine.joinPadas(left, right))
                 .split(' ')
@@ -234,13 +246,13 @@ class PvmUktiSadhaka(
     private val programRenderer = object : ProgramNodeVisitor<String> {
         private fun render(node: ProgramNode): String = node.accept(this)
         override fun visitInvocation(node: Invocation): String = when {
-            NaturalScriptStop.matches(node) -> "विरम"
+            NaturalScriptStop.matches(node) && node is Invocation && !(node.vakya.padas.single() as TingantaPada).isBhaveImperative() -> "विरम"
             node.implicitValuePada != null -> sadhayaPada(requireNotNull(node.implicitValuePada)) +
                 node.vakya.padas.filterIsInstance<dev.panini.vyakaranam.ast.TingantaPada>().joinToString("") { " " + sadhayaPada(it) }
             node.implicitValue != null -> requireNotNull(node.implicitValue)
             else -> sadhayaPadas(node.vakya.padas)
         }
-        override fun visitSequence(node: Sequence): String = buildString {
+        override fun visitSequence(node: Sequence): String = if (node.isBlock) "अथ${BlockLayout.OPENS} ${node.statements.joinToString(" । ") { render(it) }} । इति" else buildString {
             node.statements.forEachIndexed { index, statement ->
                 if (index > 0) {
                     val connector = node.connectors.getOrNull(index - 1) ?: "।"
@@ -294,6 +306,11 @@ class PvmUktiSadhaka(
         override fun visitRecurrence(node: dev.panini.vyakaranam.ast.Recurrence): String =
             "पुनः ${render(node.body)}"
         override fun visitForEach(node: ForEach): String {
+            if (node.companions.isNotEmpty()) {
+                val lists = listOf(node.collection) + node.companions.map { it.collection }
+                val members = listOf(node.member) + node.companions.map { it.member }
+                return "${lists.joinToString(" ") { sadhayaSubanta(it) }} च ${members.joinToString(" ") { sadhayaSubanta(it) }} च यथासङ्ख्यं प्रति ${render(node.body)}"
+            }
             node.reduction?.let { reduction ->
                 return "${sadhayaSubanta(node.collection)} ${sadhayaSubanta(reduction.initial)} आरभ्य " +
                     "${sadhayaSubanta(reduction.accumulator)} ${sadhayaSubanta(node.member)} प्रति ${render(node.body)}"
@@ -334,6 +351,9 @@ class PvmUktiSadhaka(
             return "${sadhayaSubanta(node.collection)} $quantifier ${sadhayaSubanta(node.member)} " +
                 sadhayaPadas(node.predicate.vakya.padas.drop(1))
         }
+        override fun visitRelativeSelection(node: dev.panini.vyakaranam.ast.RelativeSelection): String =
+            node.tests.mapIndexed { index, test -> sadhayaPadas(if (index == 0) List<Pada>(if (node.distributive) 2 else 1) { node.relative } + test else test) }
+                .joinToString(" च ", prefix = "${sadhayaSubanta(node.collection)} ", postfix = " ${render(node.writtenMain())}")
         override fun visitWhileLoop(node: WhileLoop): String = buildString {
             if (node.maximumIterationStems.isNotEmpty() && node.maximumBoundaryPadas.isEmpty()) {
                 val count = sankhyaEvaluator.evaluateStems(node.maximumIterationStems).value
@@ -477,11 +497,15 @@ class PvmUktiSadhaka(
         val clause = padas.subList(clauseStart, clauseEnd)
         fun agrees(candidate: SubantaPada) = SupAffix.fromUpadesha(candidate.sup.text)
             ?.let { it.vibhakti == numeralSup.vibhakti && it.vacana == numeralSup.vacana } == true
-        fun isNoun(candidate: SubantaPada) = NumeralAstNormalizer.resolve(candidate.pratipadika) == null &&
+        fun isNoun(candidate: SubantaPada) = (NumeralAstNormalizer.resolve(candidate.pratipadika) == null || ValuePhrases.fractionDenominator(candidate) != null) &&
             !isOrdinal(candidate) && !isAgreeingPredicate(candidate)
         fun gender(noun: SubantaPada): Linga? =
             if ((noun.pratipadika as? MulaPratipadika)?.vikaras?.any { it is StriVikara } == true) Linga.STRI
-            else lexicalEntry(noun.pratipadika.baseText())?.linga?.singleOrNull()
+            // 2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः: a hyphen-joined compound (चतुर्-भाग) has its last member's gender.
+            else (lexicalEntry(noun.pratipadika.baseText()) ?: lexicalEntry(noun.pratipadika.baseText().substringAfterLast("-")))?.linga?.singleOrNull()
+                // A fraction word without a sourced gender agrees as it is itself declined.
+                ?: noun.takeIf { ValuePhrases.fractionDenominator(it) != null }?.pratipadika?.baseText()?.substringAfterLast("-")
+                    ?.let { stem -> lingaEngine.resolveOrNull(LingaRuleContext(stem))?.linga ?: defaultLinga(stem) }
         // प्रथमः शब्दः: the numeral heads a phrase of agreeing words that ends in its noun, as genitive phrases do.
         for (next in padas.drop(index + 1)) {
             if (next !is SubantaPada || !agrees(next)) break
@@ -500,8 +524,8 @@ class PvmUktiSadhaka(
         val spans = (heads + modifier).mapNotNull { (it as? dev.panini.vyakaranam.ast.SourceLocatedNode)?.sourceSpan }
         throw PvmSemanticException(ExecutionDiagnostic(
             code = dev.panini.execution.binding.CaseFormConstruction.AMBIGUOUS_ATTACHMENT,
-            message = "Ambiguous agreement: ${modifier.sourceText} agrees in case and number with nouns of different " +
-                "gender (${heads.joinToString { it.sourceText }}).",
+            message = "विशेष्यं न निश्चितम्। (Ambiguous agreement: ${modifier.sourceText} agrees in case and number with nouns of different " +
+                "gender (${heads.joinToString { it.sourceText }}))",
             span = spans.takeIf { it.isNotEmpty() }?.let { dev.panini.vyakaranam.ast.DocumentSourceSpan(it.minOf { s -> s.start }, it.maxOf { s -> s.endExclusive }) },
             offendingText = modifier.sourceText,
         ))
@@ -675,6 +699,9 @@ class PvmUktiSadhaka(
     }
 
     fun sadhayaSankhya(pada: SankhyaPada, linga: Linga? = null): String {
+        // किम् + डति (5.2.41) is a ṣaṭ by 1.1.25 डति च: जस् and शस् drop by 7.1.22 षड्भ्यो लुक्, and आम् takes नुट् by 7.1.55.
+        if (pada.stems.map(String::trim) == listOf("किम्", "डति")) mapOf("जस्" to "कति", "शस्" to "कति", "भिस्" to "कतिभिः",
+            "भ्यस्" to "कतिभ्यः", "आम्" to "कतीनाम्", "सुप्" to "कतिषु")[pada.sup.text]?.let { return it }
         return try {
             val expr = sankhyaEvaluator.evaluateStems(pada.stems)
             val baseText = sankhyaGenerator.cardinal(expr.value).final.surface
@@ -726,7 +753,8 @@ class PvmUktiSadhaka(
     fun sadhayaSubanta(subanta: SubantaPada, lingaOverride: Linga? = null): String {
         // An ordinal adjective has numeric reference, but is not a cardinal
         // stem: preserving its nominal morphology is essential for rendering.
-        val normalized = if (PuranaPratyayaResolver.ordinalValue(subanta) != null) subanta
+        // अर्धम्, पादः, त्रिभागः: a fraction word is a noun (भिन्न), declined as written, not a cardinal.
+        val normalized = if (PuranaPratyayaResolver.ordinalValue(subanta) != null || ValuePhrases.fractionDenominator(subanta) != null) subanta
             else NumeralAstNormalizer.normalize(subanta)
         // ऋण-त्रि + जस्: the compound ऋण + the declined magnitude, joined as compound members are (ऋणत्रीणि, ऋणैकम्).
         (normalized.pratipadika as? SankhyaPratipadika)?.semanticValue?.value?.takeIf { it < 0L && it != Long.MIN_VALUE }?.let { negative ->
@@ -929,32 +957,15 @@ class PvmUktiSadhaka(
         }
     }
 
-    /**
-     * 3.1.67 सार्वधातुके यक्: मुद्र्यते, मुद्र्यन्ते. A consonant-final root takes य, then the ātmanepada ending of an a-stem,
-     * read from लभते so the endings stay derived. Vowel-final roots change their stem, so they keep their written form.
-     */
-    private fun passiveSurface(tinganta: TingantaPada): String? {
-        if (tinganta.vikarana != dev.panini.vyakaranam.ast.Vikarana.YAK || tinganta.dhatu.sanadiPratyayas.isNotEmpty() ||
-            tinganta.upasargas.isNotEmpty() || tinganta.lakara !in setOf(dev.panini.core.Lakara.LAT, dev.panini.core.Lakara.LOT)) return null
-        val root = tinganta.dhatu.mulaDhatu
-        if (!root.endsWith("्")) return null
-        val affix = tinganta.ting.affix ?: return null
-        val model = runCatching { tingantaEngine.derive(dev.panini.derivation.TingantaDerivationRequest(dhatu = "डुलभँष्",
-            vacana = affix.vacana, purusha = affix.purusha, lakara = tinganta.lakara,
-            pada = dev.panini.core.PadaType.ATMANEPADA, gana = dev.panini.core.DhatuGana.BHVADI)).final.surface }.getOrNull() ?: return null
-        return if (model.startsWith("लभ")) root + "य" + model.removePrefix("लभ") else null
-    }
-
     fun sadhayaTinganta(tinganta: TingantaPada): String {
-        if (NaturalScriptStop.matchesHead(tinganta)) return "विरम"
-        if (tinganta.hasContradictoryActiveCausativeVikarana()) return tinganta.sourceText
+        if (NaturalScriptStop.matchesHead(tinganta) && !tinganta.isBhaveImperative()) return "विरम"
+        if (tinganta.hasContradictorySanadiVikarana()) return tinganta.sourceText
         tinganta.priorAction?.let { derivation ->
             val source = (derivation.upasargas + derivation.dhatu.sourceText + derivation.pratyaya)
                 .joinToString(" + ")
             return sadhayaPada(AvyayaPada(source, source, derivation))
         }
         val rawDhatu = tinganta.dhatu.mulaDhatu
-        passiveSurface(tinganta)?.let { return it }
         val explicitGana = tinganta.lexicalGanaConstraint()
         val matchingDhatus = DhatuPatha.all.filter { candidate ->
             sameDhatuSurface(candidate.upadesha, rawDhatu) ||
@@ -1003,6 +1014,9 @@ class PvmUktiSadhaka(
                 pada = tingAffix.pada,
                 sanadiPratyayas = tinganta.dhatu.sanadiPratyayas,
                 gana = derivationEntry?.gana,
+                // 3.1.67 सार्वधातुके यक्: the written यक् says the sentence is कर्मणि or भावे.
+                prayoga = if (tinganta.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK) dev.panini.core.Prayoga.KARMANI
+                    else dev.panini.core.Prayoga.KARTARI,
             )
             val engineSurface = tingantaEngine.derive(req).final.surface
             joinUpasargas(tinganta.upasargas, engineSurface, derivationEntry)

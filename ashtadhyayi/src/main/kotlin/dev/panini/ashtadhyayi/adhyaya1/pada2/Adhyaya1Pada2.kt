@@ -7,6 +7,7 @@ object Adhyaya1Pada2 {
         AsamyogallitKitSutra,
         LingSicavAtmanepadesuSutra,
         UshcaSutra,
+        SthaghvorIccaSutra,
         IndhiBhavatibhyamCaSutra,
         UpasarjanamPurvamSutra,
         PrathamanirdistamSamasaUpasarjanamSutra,

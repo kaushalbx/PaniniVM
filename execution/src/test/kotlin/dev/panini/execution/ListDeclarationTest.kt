@@ -90,10 +90,10 @@ class ListDeclarationTest {
     fun `persistent list operations report bounds member type and empty failures`() {
         val declaration = "एक + सुँ द्वि + औ इति क्रम + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।"
         val invalidOperations = mapOf(
-            "क्रम + ङस् त्रि + तीय + ङि नवन् + शस् स्था + णिच् + लोट् + सिप् ।" to "Replacement index 3",
-            "क्रम + ङस् चतुर् + सुप् नवन् + शस् नि + क्षिप् + लोट् + सिप् ।" to "Insertion index 4",
-            "क्रम + ङस् त्रि + तीय + ङि सदस्य + अम् निस् + हृ + लोट् + सिप् ।" to "Removal index 3",
-            "क्रम + ङस् प्रथम + ङि राम + शस् स्था + णिच् + लोट् + सिप् ।" to "number member",
+            "क्रम + ङस् त्रि + तीय + ङि नवन् + शस् स्था + णिच् + लोट् + सिप् ।" to "no position 3; the last is 2",
+            "क्रम + ङस् चतुर् + सुप् नवन् + शस् नि + क्षिप् + लोट् + सिप् ।" to "no position 4; the last is 3",
+            "क्रम + ङस् त्रि + तीय + ङि सदस्य + अम् निस् + हृ + लोट् + सिप् ।" to "no position 3; the last is 2",
+            "क्रम + ङस् प्रथम + ङि राम + शस् स्था + णिच् + लोट् + सिप् ।" to "only number members",
         )
         invalidOperations.forEach { (operation, message) ->
             val failure = assertIs<ExecutionResult.Failure>(PaniniVM().evalScript("$declaration\n$operation").last())
@@ -102,7 +102,7 @@ class ListDeclarationTest {
         val empty = "रिक्तक्रम + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
             "रिक्तक्रम + अम् निस् + हृ + लोट् + सिप् ।"
         assertContains(assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(empty).last()).message,
-            "empty list")
+            "list is empty")
     }
 
     @Test

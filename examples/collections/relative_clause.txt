@@ -1,0 +1,11 @@
+# Select members of a list with यद्, and take them up with तद् (2.3.41 यतश्च निर्धारणम्).
+एकं सप्त नव इति क्रमः नाम सङ्ख्यानां सूची अस्ति ।
+
+# Those that are greater than five: a list.
+क्रमे ये पञ्चभ्यः अधिकाः सन्ति तान् मुद्रय ।
+
+# The one that is less than five: a single number.
+क्रमे यः पञ्चभ्यः न्यूनः अस्ति तं दश च योजयित्वा मुद्रय ।
+
+# Each one that is greater than five, in turn: यः यः … तं तम् (8.1.4 नित्यवीप्सयोः).
+क्रमे यः यः पञ्चभ्यः अधिकः अस्ति तं तं मुद्रय ।

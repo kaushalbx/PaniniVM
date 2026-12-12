@@ -19,30 +19,33 @@ internal class PvmProjectLoader(private val metrics: ExecutionMetrics? = null,
         includeExecutionModifiers: Boolean = true,
     ) = registry.registerDeclarations(statements, sourceFile, includeExecutionModifiers)
 
-    fun loadLibraryRegistry(entryFile: File): PrakriyaRegistry {
+    /** With [entrySource], only the files that declare something it may call, directly or through another such file. */
+    fun loadLibraryRegistry(entryFile: File, entrySource: String? = null): PrakriyaRegistry {
         val projectDir = entryFile.parentFile ?: entryFile.absoluteFile.parentFile
             ?: error("Cannot determine project directory for ${entryFile.path}")
         val registry = PrakriyaRegistry()
-        projectSources(projectDir)
+        val libraries = projectSources(projectDir)
             .filter { it.canonicalPath != entryFile.canonicalPath }
-            .sortedBy { it.relativeTo(projectDir).invariantSeparatorsPath }
+            .sortedBy { it.relativeTo(projectDir).invariantSeparatorsPath }.toList()
+        (if (entrySource == null) libraries else LibraryUse.called(libraries, entrySource) { HostDiagnostics.readProgram(it, readSource) })
             .forEach { library ->
-                val parsed = parsedLibrary(library)
-                registerDeclarations(
-                    registry,
-                    parsed,
-                    sourceFile = library.relativeTo(projectDir).invariantSeparatorsPath,
-                    includeExecutionModifiers = false,
-                )
+                val path = library.relativeTo(projectDir).invariantSeparatorsPath
+                inLibrary(path) {
+                    registerDeclarations(registry, parsedLibrary(library), sourceFile = path, includeExecutionModifiers = false)
+                }
             }
         return registry
     }
 
+    /** A wrong library fails the program with the library named; its error has no place in the entry file. */
+    private fun inLibrary(path: String, block: () -> Unit) = try { block() } catch (error: RuntimeException) {
+        val diagnostic = sourceDiagnostic(error) ?: throw error
+        throw HostException(diagnostic.copy(message = "$path: ${diagnostic.message}", span = null), error)
+    }
+
     private fun parsedLibrary(library: File): List<PvmScriptStatement> {
         val path = library.canonicalPath
-        val source = try { readSource(library) } catch (failure: java.io.IOException) {
-            throw IllegalArgumentException("Cannot read PVM library '$path'.", failure)
-        }
+        val source = HostDiagnostics.readProgram(library, readSource)
         parsedLibraries[path]?.takeIf { it.source == source }?.let {
             metrics?.recordProjectCacheHit()
             return it.statements
@@ -76,8 +79,7 @@ internal class PvmProjectLoader(private val metrics: ExecutionMetrics? = null,
         var seen = 0
         return directory.walkTopDown().maxDepth(MAX_DEPTH)
             .onEnter { it == directory || !it.name.startsWith(".") }
-            .onEach { require(++seen <= MAX_ENTRIES) {
-                "'${directory.path}' holds more than $MAX_ENTRIES files, so it is not read as a PVM project; move the script into its own folder." } }
+            .onEach { if (++seen > MAX_ENTRIES) throw HostException(HostDiagnostics.projectTooLarge(directory, MAX_ENTRIES)) }
             .filter { it.isFile && it.extension == "pvm" }
     }
 
@@ -86,4 +88,16 @@ internal class PvmProjectLoader(private val metrics: ExecutionMetrics? = null,
         const val MAX_ENTRIES = 5_000
     }
 
+}
+
+/** The diagnostic of source that does not parse or declare rightly, or null for any other error. */
+internal fun sourceDiagnostic(error: RuntimeException, source: String = ""): ExecutionDiagnostic? = when (error) {
+    is PvmSemanticException -> error.diagnostic
+    is dev.panini.vyakaranam.parser.PaniniSemanticException -> ExecutionDiagnostic.from(error.diagnostic)
+    is dev.panini.vyakaranam.parser.PaniniParseException -> {
+        val span = error.errors.firstOrNull()?.span
+        ExecutionDiagnostic(SYNTAX_ERROR, error.message ?: "Invalid Sanskrit syntax.", span,
+            span?.takeIf { it.endExclusive <= source.length }?.let { source.substring(it.start, it.endExclusive) }.orEmpty())
+    }
+    else -> null
 }

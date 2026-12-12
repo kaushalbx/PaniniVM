@@ -1,13 +1,14 @@
 package dev.panini.ashtadhyayi.adhyaya3
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
-import dev.panini.ashtadhyayi.adhyaya3.pada1.ChinKarmaniChaSutra
+import dev.panini.ashtadhyayi.adhyaya3.pada1.CinBhavakarmanohSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.NiShriDruSruBhyahKartariChangSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.PusAdiDyutAdyLrditahParasmaipadesuSutra
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.core.PadaType
 import dev.panini.core.Prayoga
+import dev.panini.core.TingAffix
 import dev.panini.derivation.DerivationEngine
 import dev.panini.derivation.DerivationalContext
 import dev.panini.derivation.DerivationState
@@ -101,13 +102,14 @@ class LungAoristSutrasTest {
     }
 
     @Test
-    fun `derives ciṇ vikaraṇa in Luṅ karmaṇi via ChinKarmaniChaSutra`() {
-        val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "कृ", TermKind.DHATU, upadesha = "कृ")),
-            context = DerivationalContext(rupa = Rupa(prayoga = Prayoga.KARMANI, lakara = Lakara.LUNG))
-        )
-        val result = DerivationEngine(listOf(ChinKarmaniChaSutra)).derive(state)
-        assertTrue(result.applications.any { it.sutra == "3.1.60" })
-        assertTrue(result.final.allEffectiveTerms.any { it.upadesha == "चिण्" })
+    fun `चिण् replaces च्लि in the passive only before त`() {
+        fun state(prayoga: Prayoga, ending: TingAffix) = DerivationState(
+            terms = listOf(DerivationTerm("root", "कृ", TermKind.DHATU, upadesha = "कृ"),
+                DerivationTerm("cli", "च्लि", TermKind.PRATYAYA, upadesha = "च्लि", itProcessingPhase = ItProcessingPhase.DEFERRED_SUBSTITUTION),
+                DerivationTerm("ting", ending.upadesha, TermKind.PRATYAYA, upadesha = ending.upadesha, sourceTingAffix = ending)),
+            context = DerivationalContext(rupa = Rupa(prayoga = prayoga, lakara = Lakara.LUNG)))
+        assertTrue(CinBhavakarmanohSutra.matches(state(Prayoga.KARMANI, TingAffix.TA)))
+        assertFalse(CinBhavakarmanohSutra.matches(state(Prayoga.KARMANI, TingAffix.JHA)))
+        assertFalse(CinBhavakarmanohSutra.matches(state(Prayoga.KARTARI, TingAffix.TA)))
     }
 }

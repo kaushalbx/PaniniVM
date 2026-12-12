@@ -17,6 +17,16 @@ internal object CompilerValueOperations {
         val operands = values.flatMapIndexed { index, value -> expandParticipant(value, groups[index] == '1') }
         if (operands.size < minimumOperands) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
             "Numeric folding requires at least $minimumOperands number operands.")
+        if (operands.any { it is SanskritValue.Rational }) {
+            val exact = when (ArithmeticOperator.valueOf(operator)) {
+                ArithmeticOperator.ADD -> dev.panini.execution.Fractions.Operation.ADD
+                ArithmeticOperator.SUBTRACT -> dev.panini.execution.Fractions.Operation.SUBTRACT
+                ArithmeticOperator.MULTIPLY -> dev.panini.execution.Fractions.Operation.MULTIPLY
+                ArithmeticOperator.DIVIDE -> dev.panini.execution.Fractions.Operation.DIVIDE
+                else -> throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "शेषः पूर्णसङ्ख्यानाम् एव। (A remainder is of whole numbers.)")
+            }
+            return operands.drop(1).fold(operands.first()) { acc, value -> fraction(exact, acc, value) }
+        }
         // Validate every input, including a single remembered participant.
         val numbers = operands.map(::number)
         val operation = ArithmeticOperator.valueOf(operator)
@@ -62,22 +72,8 @@ internal object CompilerValueOperations {
             ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
                 "Participant expansion requires a grammatical group wrapper.")
     @JvmStatic
-    fun listSnapshot(written: SanskritValue): SanskritValue {
-        // A kośa is iterated over its keys, in the order they were placed.
-        val value = (written as? SanskritValue.Rupa)?.let(dev.panini.execution.Kosha::keys) ?: written
-        if (value !is SanskritValue.Suchi) throw CompiledPaniniExecutionException(
-            ExecutionError.INVALID_VALUE, "Distributive iteration requires a list.")
-        return value.copy(items = value.items.toList())
-    }
-    @JvmStatic
-    fun quantifierSnapshot(value: SanskritValue): SanskritValue = when (value) {
-        is SanskritValue.Suchi -> value.copy(items = value.items.toList())
-        is SanskritValue.Gana -> SanskritValue.Suchi(value.elements.toList())
-        else -> throw CompiledPaniniExecutionException(
-            ExecutionError.INVALID_VALUE,
-            "A quantified predicate requires a list or group.",
-        )
-    }
+    fun listSnapshot(written: SanskritValue): SanskritValue = dev.panini.execution.membersOf(written)
+        ?: throw collectionError(dev.panini.execution.CollectionDiagnostics.notACollection())
     @JvmStatic
     fun checkNumericProhibition(left: SanskritValue, right: SanskritValue) {
         if (left is SanskritValue.Sankhya && right is SanskritValue.Sankhya && left.value == right.value) {
@@ -156,8 +152,18 @@ internal object CompilerValueOperations {
                 "Member summation requires valid numeric members and a representable result.")
     }
 
+    /** सूच्याः घातः: the product of a list's numbers. */
+    @JvmStatic
+    fun listProduct(value: SanskritValue): SanskritValue {
+        val items = dev.panini.execution.membersOf(value)?.items ?: throw collectionError(dev.panini.execution.CollectionDiagnostics.notACollection())
+        val total = items.fold(1L) { acc, item -> Math.multiplyExact(acc, (item as? SanskritValue.Sankhya)?.value
+            ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)")) }
+        return SanskritValue.Sankhya(total, dev.panini.execution.renderSankhyaResult(total) ?: total.toString())
+    }
+
     @JvmStatic
     fun listNumberMemberSum(value: SanskritValue): SanskritValue {
+        if (value is SanskritValue.Range) return listNumberMemberSum(requireNotNull(dev.panini.execution.membersOf(value)))
         if (value !is SanskritValue.Suchi) throw CompiledPaniniExecutionException(
             ExecutionError.INVALID_VALUE, "Member summation requires one list as its genitive whole.")
         return listSum(value)
@@ -184,21 +190,41 @@ internal object CompilerValueOperations {
         return SanskritValue.Sankhya(number, word)
     }
 
+    /** With a fraction on either side the operation is exact (भिन्न); null for two whole numbers, which keep their own path. */
+    private fun exactly(operation: dev.panini.execution.Fractions.Operation, left: SanskritValue, right: SanskritValue): SanskritValue? {
+        if (left !is SanskritValue.Rational && right !is SanskritValue.Rational) return null
+        return fraction(operation, left, right)
+    }
+
+    private fun fraction(operation: dev.panini.execution.Fractions.Operation, left: SanskritValue, right: SanskritValue): SanskritValue {
+        if (dev.panini.execution.Fractions.parts(left) == null || dev.panini.execution.Fractions.parts(right) == null)
+            throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)")
+        if (operation == dev.panini.execution.Fractions.Operation.DIVIDE && dev.panini.execution.Fractions.parts(right)!!.first.signum() == 0)
+            throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "शून्येन भागः न सम्भवति। (Division by zero.)")
+        return dev.panini.execution.Fractions.combine(operation, left, right)
+            ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "सङ्ख्या अतिमहती। (The number is too large.)")
+    }
+
+    /** भिन्न: the exact fraction, whole numbers included. */
+    @JvmStatic
+    fun divideExactly(left: SanskritValue, right: SanskritValue): SanskritValue =
+        fraction(dev.panini.execution.Fractions.Operation.DIVIDE, left, right)
+
     @JvmStatic
     fun add(left: SanskritValue, right: SanskritValue): SanskritValue =
-        numeric(Math.addExact(number(left), number(right)))
+        exactly(dev.panini.execution.Fractions.Operation.ADD, left, right) ?: numeric(Math.addExact(number(left), number(right)))
 
     @JvmStatic
     fun subtract(left: SanskritValue, right: SanskritValue): SanskritValue =
-        numeric(Math.subtractExact(number(left), number(right)))
+        exactly(dev.panini.execution.Fractions.Operation.SUBTRACT, left, right) ?: numeric(Math.subtractExact(number(left), number(right)))
 
     @JvmStatic
     fun multiply(left: SanskritValue, right: SanskritValue): SanskritValue =
-        numeric(Math.multiplyExact(number(left), number(right)))
+        exactly(dev.panini.execution.Fractions.Operation.MULTIPLY, left, right) ?: numeric(Math.multiplyExact(number(left), number(right)))
 
     @JvmStatic
     fun divide(left: SanskritValue, right: SanskritValue): SanskritValue =
-        numeric(number(left) / nonZero(number(right), "Division by zero (शून्य) is undefined."))
+        exactly(dev.panini.execution.Fractions.Operation.DIVIDE, left, right) ?: numeric(number(left) / nonZero(number(right), "Division by zero (शून्य) is undefined."))
 
     @JvmStatic
     fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue =
@@ -286,6 +312,21 @@ internal object CompilerValueOperations {
                 "Ordering requires two defined numeric values.")
 
     @JvmStatic
+    fun listEmptied(value: SanskritValue): SanskritValue = typedList(emptyList(), value)
+
+    @JvmStatic
+    fun listOnlyMember(value: SanskritValue): SanskritValue = selected(value, dev.panini.core.Vacana.EKAVACANA)
+
+    @JvmStatic
+    fun listOnlyPair(value: SanskritValue): SanskritValue = selected(value, dev.panini.core.Vacana.DVIVACANA)
+
+    private fun selected(value: SanskritValue, number: dev.panini.core.Vacana): SanskritValue = try {
+        dev.panini.execution.relativeSelection(typedList(collectionItems(value), value), number)
+    } catch (error: dev.panini.execution.RelativeCountException) {
+        throw collectionError(error.diagnostic)
+    }
+
+    @JvmStatic
     fun listLength(value: SanskritValue): SanskritValue =
         numeric(((value as? SanskritValue.Rupa)?.fields?.size ?: collectionItems(value).size).toLong())
 
@@ -333,11 +374,7 @@ internal object CompilerValueOperations {
                 "Index must be a cardinal or ordinal position.",
             )
         if (numericIndex !in 1L..items.size.toLong()) {
-            throw CompiledPaniniExecutionException(
-                ExecutionError.INVALID_VALUE,
-                if (numericIndex < 1L) "Index $numericIndex is not a position: positions count from एक (1)."
-                else "Index $numericIndex out of bounds for list of size ${items.size}.",
-            )
+            throw collectionError(dev.panini.execution.CollectionDiagnostics.position(numericIndex, items.size))
         }
         return items[numericIndex.toInt() - 1]
     }
@@ -346,10 +383,7 @@ internal object CompilerValueOperations {
     fun listIndexOf(list: SanskritValue, query: SanskritValue): SanskritValue {
         val index = collectionItems(list).indexOfFirst { it.semanticallyEquals(query) }
         if (index < 0) {
-            throw CompiledPaniniExecutionException(
-                ExecutionError.INVALID_VALUE,
-                "The sought item '${query.toDisplayText()}' is not present in the collection.",
-            )
+            throw collectionError(dev.panini.execution.CollectionDiagnostics.itemNotFound(query))
         }
         val position = index.toLong() + 1L
         val word = dev.panini.execution.renderSankhyaResult(position)
@@ -374,10 +408,13 @@ internal object CompilerValueOperations {
         collectionItems(list) + item, list,
     )
 
+    private fun collectionError(diagnostic: dev.panini.execution.ExecutionDiagnostic) =
+        CompiledPaniniExecutionException.from(dev.panini.execution.CollectionDiagnostics.failure(diagnostic), "List operation")
+
     private inline fun persistentListOperation(block: () -> SanskritValue): SanskritValue = try {
         block()
     } catch (error: dev.panini.execution.PersistentListOperationException) {
-        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+        throw CompiledPaniniExecutionException.from(error.failure(), "List operation")
     }
 
     @JvmStatic
@@ -396,6 +433,17 @@ internal object CompilerValueOperations {
         persistentListOperation { dev.panini.execution.insertListMember(list, index, inserted) }
 
     @JvmStatic
+    fun corresponding(first: SanskritValue, second: SanskritValue): SanskritValue = (listSnapshot(second) as SanskritValue.Suchi).also {
+        val places = collectionItems(first).size
+        if (it.items.size != places) throw collectionError(dev.panini.execution.CollectionDiagnostics.unequal(it.items.size, places))
+    }
+
+    @JvmStatic
+    fun correspondingPart(value: SanskritValue, part: SanskritValue, count: SanskritValue): SanskritValue = persistentListOperation {
+        dev.panini.execution.correspondingPart(value, number(part).toInt(), number(count).toInt())
+    }
+
+    @JvmStatic
     fun listRemoveAt(list: SanskritValue, index: SanskritValue): SanskritValue =
         persistentListOperation { dev.panini.execution.removeListMember(list, index) }
 
@@ -412,10 +460,7 @@ internal object CompilerValueOperations {
         }
         val items = collectionItems(list)
         if (items.isEmpty()) {
-            throw CompiledPaniniExecutionException(
-                ExecutionError.INVALID_VALUE,
-                "Cannot pop from an empty list.",
-            )
+            throw collectionError(dev.panini.execution.CollectionDiagnostics.empty())
         }
         return items.last()
     }

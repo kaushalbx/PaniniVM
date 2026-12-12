@@ -1,10 +1,10 @@
 # Geometric Progression Algorithm (2 -> 6 -> 18 -> 54)
 
 # Set initial term variable 'पदसङ्ख्या' = 2 (द्वि)
-द्वे पदसङ्ख्यायां स्थापय ।
+पदसङ्ख्या द्वे भवतु ।
 
 # Set common ratio variable 'गुणक' = 3 (त्रि)
-त्रीणि गुणके स्थापय ।
+गुणकः त्रीणि भवतु ।
 
 # Loop 3 times (त्रिः): multiply 'पदसङ्ख्या' by 'गुणक' and place the result in 'पदसङ्ख्या'.
 त्रिः पदसङ्ख्यां गुणकं च गुणय ततः फलं पदसङ्ख्यायां स्थापय ।

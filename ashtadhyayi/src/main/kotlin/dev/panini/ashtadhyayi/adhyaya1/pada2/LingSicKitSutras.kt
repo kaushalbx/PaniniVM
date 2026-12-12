@@ -77,9 +77,30 @@ object UshcaSutra : Sutra<DerivationState, DerivationChange>(
             "1.2.12 makes the झलादि ātmanepada सिच् kit after an ऋ-final root.")
 }
 
-/** A सिच् made kit by 1.2.11 or 1.2.12: 1.1.5 क्ङिति च then blocks guṇa and vṛddhi before it. */
+/** 1.2.17 स्थाघ्वोरिच्च: the आ of स्था and the घु roots becomes इ before an ātmanepada सिच्, which is kit: अस्थिषाताम्, अदिषाताम्. */
+object SthaghvorIccaSutra : Sutra<DerivationState, DerivationChange>(
+    number = "1.2.17", text = "स्थाघ्वोरिच्च",
+    hindiExplanation = "स्था और घु धातुओं के आ को इ होता है और आत्मनेपद में सिच् कित् होता है।",
+    type = SutraType.ATIDESHA, chapter = 1, pada = 2, optional = false, kramaValue = 120017,
+    role = SutraRole.Atidesha, action = SutraAction.ATIDESHA, scope = SutraScope.PRATYAYA,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean {
+        val (dhatu, sic) = jhaladiAtmanepadaSic(context) ?: return false
+        return sic.upadesha == "सिँच्" && dhatu.varnas.lastOrNull() == Svara.AA && (dhatu.sourceDhatuId == "01.1077" ||
+            dev.panini.derivation.SamjnaAssignment(dhatu.id, dev.panini.shiksha.Samjna.GHU) in context.samjnas)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val (dhatu, sic) = requireNotNull(jhaladiAtmanepadaSic(context))
+        val marked = context.replaceTerm(sic.id, sic.copy(establishedBySutras = sic.establishedBySutras + sutra))
+        return DerivationChange(marked.replaceTermVarna(dhatu.id, dhatu.varnas.lastIndex, listOf(Svara.I), sutra),
+            "1.2.17 makes the आ of ${dhatu.surface} इ and the ātmanepada सिच् kit.")
+    }
+}
+
+/** A सिच् made kit by 1.2.11, 1.2.12 or 1.2.17: 1.1.5 क्ङिति च then blocks guṇa and vṛddhi before it. */
 fun isKitSic(term: DerivationTerm): Boolean =
-    term.upadesha == "सिँच्" && ("1.2.11" in term.establishedBySutras || "1.2.12" in term.establishedBySutras)
+    term.upadesha == "सिँच्" && term.establishedBySutras.any { it in setOf("1.2.11", "1.2.12", "1.2.17") }
 
 /** The āśīrliṅ सीयुट् once it-processing is done: the liṅ of 1.2.11 (its स् survives, 7.2.79 being sārvadhātuka). */
 private fun isLingSiyut(context: DerivationState, term: DerivationTerm): Boolean =

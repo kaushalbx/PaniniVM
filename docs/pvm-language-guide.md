@@ -248,7 +248,8 @@ Unqualified `फल` is the latest action result:
 ```
 
 Results stay typed: a sum is still a number for the next action. Display is the
-exception: its result is the rendered `शब्द`. Earlier or action-specific results
+exception: its result is the rendered `शब्द`. A condition is judged, not
+performed, so inside its branch `फल` is still the result of the action before it. Earlier or action-specific results
 are selected with the history forms in §6.4.
 
 ### 5.3 Quote a command
@@ -414,6 +415,32 @@ nominative is then the patient, and an omitted patient is the prior result:
 patient is kept. An instrumental agent stands after the prior actions. Different
 explicit agents are rejected.
 
+**Passive sentences.** Any sentence may be put in the passive (कर्मणि) with `यक्`
+(3.1.67) and an ātmanepada ending (1.3.13). What is acted on stands in the
+nominative, and the verb agrees with it:
+
+```pvm
+द्वि + औ त्रि + जस् च युज् + णिच् + यक् + लोट् + झ ।
+द्वि + औ गणन + टा डुकृञ् + यक् + लोट् + आताम् ।
+```
+
+(`द्वे त्रीणि च योज्यन्ताम्`; `द्वे गणनेन क्रियेताम्`, a procedure call; also
+`द्वयोः गणनः क्रियताम्`.) The impersonal (भावे) `वि + रमुँ + यक् + लोट् + त`
+(विरम्यताम्) stops the script and `स्था + यक् + लोट् + त` (स्थीयताम्) a loop. Passive
+forms are derived in लट्, लोट्, लङ् and विधिलिङ् with `यक्`, and without it in लिट्, लुट्,
+लृट्, लृङ् and लुङ् (चक्रे, कर्ता, करिष्यते, अकरिष्यत, अकारि). The benedictive, and the लुङ् of a
+causative beyond its third singular, are refused.
+
+**Commands in विधिलिङ्.** लिङ् commands an action as लोट् does (3.3.161
+विधिनिमन्त्रणामन्त्रणाधीष्टसम्प्रश्नप्रार्थनेषु लिङ्, 3.3.162 लोट् च), in the active or the passive:
+
+```pvm
+एक + अम् द्वि + औट् च युज् + णिच् + लिङ् + तिप् ।
+एक + सुँ द्वि + औ च युज् + णिच् + यक् + लिङ् + आताम् ।
+```
+
+(`एकं द्वे च योजयेत्`; `एकं द्वे च योज्येयाताम्`.) The stops `विरम` and `तिष्ठ` stay in लोट्.
+
 ### 6.4 Selecting earlier results
 
 A kṛdanta genitive names the action whose result is wanted:
@@ -476,6 +503,19 @@ prior action.
 a single undeclared stem, whose ending never makes it feminine, so `पूर्व-सङ्ख्या`
 and `पूर्वसङ्ख्या` are different names.
 
+#### 7.0.1 Letting a name be a value
+
+`स्थापय` says a thing is put somewhere. Where nothing is being put anywhere, say what the name is, or how it changes:
+
+| Write | Read |
+|---|---|
+| `अङ्क + सुँ पञ्चन् + जस् भू + लोट् + तिप्` | अङ्कः पञ्च भवतु (also `असँ + लोट् + तिप्`, अस्तु) |
+| `अङ्क + अम् एक + टा वृधुँ + णिच् + लोट् + सिप्` | अङ्कम् एकेन वर्धय |
+| `अङ्क + ङसिँ एक + अम् अप + णीञ् + लोट् + सिप्` | अङ्कात् एकम् अपनय |
+
+`भवतु` sets and `भवेत्` tests (§9.5). The name comes first, unless the other word is a numeral. Often no name is needed:
+`फल` is the last result, `ततः` hands it on, and a value phrase (§7.16) is worked out where it stands.
+
 ### 7.1 Membership
 
 The member is nominative and the collection locative ("two is in the list"):
@@ -499,11 +539,12 @@ member. The member name is local to the predicate.
 सूची + ङस् कश्चित् सदस्य + सुँ द्वि + भ्याम् अधिक + सुँ असँ + लट् + तिप् ।
 
 # all: every member is greater than zero
-सूची + ङस् प्रत्येकः सदस्य + सुँ शून्य + ङसिँ अधिक + सुँ असँ + लट् + तिप् ।
+सूची + ङस् एकैकः सदस्य + सुँ शून्य + ङसिँ अधिक + सुँ असँ + लट् + तिप् ।
 ```
 
-Both short-circuit. On an empty collection `कश्चित्` is `असत्यम्` and `प्रत्येकः`
-is `सत्यम्`. Lists and `गण` groups are accepted; the predicate must yield typed
+Both short-circuit. On an empty collection `कश्चित्` is `असत्यम्` and `एकैकः`
+is `सत्यम्`. Like every form that visits members (§7.6.1, §7.13, §17), this one takes a
+list, a `गण` group, or a kośa, whose members are its keys; the predicate must yield typed
 `सत्य`. Use locative membership for one known value, a quantifier for a
 condition, and distributive `प्रति` (§17) when each member needs an action. See
 `examples/collections/quantified_predicates.pvm`.
@@ -613,6 +654,33 @@ filter, partition and grouping pass one member; a fold passes two.
 Reading a field of the result (`विभाग + मतुप् + ङस् सत्यसूची + अम् ग्रहँ + श्ना +
 लोट् + सिप्`) is itself a ग्रहण, so a later `ग्रहँ + ल्युट् + ङस् फल` is that
 field's value. See `examples/collections/sort_and_partition.pvm`.
+
+### 7.6.1 Selecting with यद् … तद्
+
+A `यद्` clause says which members of a list are meant, and `तद्` in the main
+clause takes them up:
+
+```pvm
+# print those in the list that are greater than five
+सूची + ङि यद् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`सूच्यां ये पञ्चभ्यः अधिकाः सन्ति तान् मुद्रय`.)
+
+- **The list** stands in the locative or genitive singular, before or after `यद्`
+  (2.3.41 यतश्च निर्धारणम्).
+- **Plural** `यद् + जस् … असँ + लट् + झि … तद्` gives a list, empty if no member fits.
+- **Singular** `यद् + सुँ … असँ + लट् + तिप् … तद्` gives the one member that fits; none
+  or several is an error.
+- **Agreement.** `तद्` takes the number and gender of its `यद्`, and whatever case its
+  own clause needs.
+- **Dual** `यद् + औ … असँ + लट् + तस् … तद् + औट्` gives the list of the two that fit.
+- **Doubled** `यद् + सुँ यद् + सुँ … असँ + लट् + तिप् … तद् + अम् तद् + अम्` (यः यः … तं तम्) runs the main
+  clause once for each member that fits, in turn (8.1.4 नित्यवीप्सयोः). Both pronouns are doubled, in the
+  singular. It is a loop: `तिष्ठ` leaves it, and if no member fits nothing runs.
+- **Several tests** are joined by `च` after the first verb: `… असँ + लट् + झि च … असँ + लट् + झि तद् …`.
+- The clause is made of comparisons of the §9 kind, and may stand in a branch. See
+  [`relative_clause.pvm`](../examples/collections/relative_clause.pvm).
 
 ### 7.7 Concatenation
 
@@ -930,6 +998,94 @@ Dual `सङ्ख्या + औट्` selects the two members of a pair. Memb
 the list is unchanged, and a derived member noun is not read as `सङ्ख्या`. See
 `examples/collections/member_sum.pvm`.
 
+### 7.15 When something is not there
+
+Reading never invents a member. These fail with a code, in both backends, and
+`अन्यथा` (§9.4) can catch them:
+
+| Code | When |
+|---|---|
+| `NOT_A_COLLECTION` | a member-visiting form (§7.2, §7.6.1, §7.13, §17) over a value with no members |
+| `EMPTY_LIST` | taking a member of an empty list, or reducing one from `प्रथमम्` |
+| `POSITION_OUT_OF_RANGE` | the place is not in the list |
+| `ITEM_NOT_FOUND` | the place of an item the list does not hold (§7.12) |
+| `KEY_NOT_FOUND` | a kośa without that key |
+| `MEMBER_TYPE` | a member the list's type does not allow |
+| `MIXED_MEMBERS` | sorting members of different kinds |
+| `SELECTION_COUNT` | a singular or dual `यद्` that fits another number |
+
+Whole-list forms accept an empty list: sorting, reversing, mapping, filtering,
+grouping and slicing give an empty list, and counting and summing give `शून्यम्`.
+A word that names no stored value is itself the member (1.1.68).
+
+### 7.16 Values inside a sentence
+
+A noun phrase may name a value to be worked out, in any case of a sentence, so it need not be stored first:
+
+| Phrase | Value |
+|---|---|
+| `सूची + ङस् प्रथम + सुँ सदस्य + सुँ` (सूच्याः प्रथमः सदस्यः) | the member at that place; `अन्तिम` is the last |
+| `सूची + ङस् क्रम + ङि सदस्य + सुँ` (सूच्याः क्रमे सदस्यः) | the member at the place held by `क्रम`, or a kośa's value under that key |
+| `द्वि + ओस् त्रि + आम् च योग + अम्` (द्वयोः त्रयाणां च योगम्) | the sum; `घात` is the product |
+| `अङ्क + ङस् द्वि-गुण + अम्` (अङ्कस्य द्विगुणम्) | that many times the genitive |
+| `सीमा + ङस् योग + अम्` (सीमायाः योगम्) | the sum of every member of one list, group or range; `घात` is their product |
+| `सप्तन् + दशन् + आम् पञ्चन् + आम् च शेष + अम्` (सप्तदशानां पञ्चानां च शेषम्) | the remainder of the first divided by the second; `लब्धि` is the whole quotient |
+
+```pvm
+यदि सूची + ङस् प्रथम + सुँ सदस्य + सुँ सूची + ङस् अन्तिम + ङसिँ सदस्य + ङसिँ अधिक + सुँ असँ + लट् + तिप्
+    तर्हि सूची + ङस् प्रथम + अम् सदस्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+- **When.** Phrases are worked out in the order written, just before their sentence; a loop's condition works them
+  out again each time. They are not actions, so `फल` is unchanged.
+- **Word order** is free when the sentence has one genitive; with more, keep the phrase together: genitive,
+  selector, `सदस्य`. The genitive is singular unless it is a numeral.
+- **Procedures.** With `कृ` the genitives are a procedure's objects, even for one named `योग` or `घात` (§11.3).
+
+**Several placings.** One verb may place several objects, each beside its own place, with a closing `च`:
+
+```pvm
+एक + अम् वाम + ङि द्वि + औट् दक्षिण + ङि च स्था + णिच् + लोट् + सिप् ।
+```
+
+They are made in order, so an object that an earlier pair has just changed is an error (`PLACEMENT_ORDER`).
+
+**In order: यथासङ्ख्यम्** (1.3.10 यथासङ्ख्यमनुदेशः समानाम्). The first object goes to the first place, the second to the second.
+One object for several places is taken apart: a list or group into its members, a record into its values.
+
+```pvm
+एक + अम् द्वि + औट् च वाम + ङि दक्षिण + ङि च यथासङ्ख्यम् स्था + णिच् + लोट् + सिप् ।
+दत्तसूची + अम् वाम + ङि दक्षिण + ङि च यथासङ्ख्यम् स्था + णिच् + लोट् + सिप् ।
+```
+
+Only equal numbers correspond (समानाम्), so anything else is `UNEQUAL_CORRESPONDENCE`.
+
+### 7.17 Fractions: भिन्न
+
+Fractions are written as the Sanskrit mathematicians wrote them in words (Brahmagupta, Śrīdhara, Mahāvīra, Bhāskara's
+*Līlāvatī*): the हर names the part, and the अंश counts the parts, agreeing with it. Both the भाग and the अंश forms are read.
+
+| Write | Read | Value |
+|---|---|---|
+| `त्रि-भाग + सुँ` | त्रिभागः | ⅓ |
+| `त्रि-अंश + सुँ` | त्र्यंशः | ⅓ |
+| `चतुर्थ-अंश + सुँ` | चतुर्थांशः | ¼ |
+| `त्रि + जस् चतुर्-भाग + जस्` | त्रयः चतुर्भागाः | ¾ |
+| `अर्ध + सुँ`, `पाद + सुँ` | अर्धम्, पादः | ½, ¼ |
+| `सार्ध + द्वि + शस्`, `सपाद + एक + अम्`, `पादोन + त्रि + शस्` | सार्धद्वयम्, … | 2½, 1¼, 2¾ |
+| `अङ्क + ङस् त्रि-भाग + अम्` | अङ्कस्य त्रिभागम् | a third of अङ्क |
+| `पञ्चन् + आम् चतुर् + आम् च भिन्न + अम्` | पञ्चानां चतुर्णां च भिन्नम् | 5 ÷ 4 exactly, एकम् पादः च |
+
+- **Arithmetic.** With a fraction among them, `युज्`, `गुण`, `वि + युज्` and `वि + भज्` are exact. Between whole numbers `वि + भज्`
+  still gives the whole quotient (§7.16 `लब्धि`); `भिन्न` keeps the rest as a fraction. A remainder (`शेष`, `शिष्`) is of whole
+  numbers only.
+- **Printing.** A result is said in words: अर्धम्, पादः, त्रिभागः, त्रयः चतुर्भागाः. A whole number before it is joined with च:
+  त्रीणि अर्धम् च (3½). A हर above ten is said as `अंशाः … हरः …`. A whole result is a plain number again.
+- **Names.** A word counts as a fraction only with a number before `भाग` or `अंश`, so `पूर्व-भाग` and a bare `अंश` remain names;
+  `अर्ध` and `पाद` are always ½ and ¼.
+- **Gender.** No sūtra in the project's sources fixes the gender of भाग or पाद, so the readable text declines them masculine by
+  the default, and warns.
+
 ## 8. Input and validation
 
 `ग्रह्` requests input; the declaration fixes the type:
@@ -952,7 +1108,8 @@ ASCII and Devanagari digits are accepted for numbers; `:cancel` cancels.
 Untyped input is text even if it looks numeric (`००७` stays `००७`). Conflicting
 markers are an error before the prompt. A choice list needs at least one choice,
 and every choice must resolve. The program validates whatever the host returns,
-so a host cannot bypass these checks.
+so a host cannot bypass these checks. A wrong answer is `INVALID_INPUT`; input
+that runs out is `INPUT_ENDED`.
 
 A compiled program reads the same way: its `main` prompts on standard input, and a
 host (or a test) can give the answers with `PaniniRuntime.supplyInput`.
@@ -988,6 +1145,17 @@ range. To exclude values from a random choice, use the prior action
 The second sentence chooses as a prior action and places the choice; the
 exclusion still qualifies the choice it precedes, not a subtraction.
 
+**A range is a list.** Wherever a list is read, a declared range gives its numbers in order, so a loop or a sum
+needs no counter:
+
+```pvm
+एक + ङसिँ दशन् + शस् परि + अन्त + अम् इति सीमा + सुँ असँ + लट् + तिप् ।
+सीमा + ङस् योग + अम् मुद्र् + णिच् + लोट् + सिप् ।
+सीमा + ङस् एकैक + अम् सङ्ख्या + अम् ग्रह् + क्त्वा सङ्ख्या + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`सीमायाः योगं मुद्रय` prints पञ्चपञ्चाशत्.) A range of more than a million numbers is not taken apart.
+
 ### 8.2 Documents: लेख
 
 A document is a text file beside the program, named by one word. `पठ्` reads it
@@ -1011,9 +1179,13 @@ locative, where the writing goes), and `अनु + लिख्` adds after its
   folder in it (`/`, `\`, `..`) is an error, so a program cannot read or write
   anywhere else.
 - **What is written.** A list is written one member per line; any other value is
-  one line. Reading a missing document is an error, which `अन्यथा` can catch.
+  one line. Failures are coded, and `अन्यथा` can catch them: `DOCUMENT_NOT_FOUND`,
+  `DOCUMENT_UNREADABLE`, `DOCUMENT_UNWRITABLE`, and `DOCUMENT_NAME` for a name
+  that is not one word.
 - **Host control.** Reading and writing need the host's resource permissions, as
-  input does.
+  input does. A host may answer a request where it stands with
+  `ExecutionScope.requestAuthority`; the procedure or loop around the action then
+  goes on. A refusal is a failure there. Without it the run ends and returns the request.
 
 ## 9. Conditionals
 
@@ -1036,14 +1208,14 @@ own value, in both backends.
 अन्यथा शून्य + अम् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।
 ```
 
-Alternatives nest, and bare branch values become the result:
+Alternatives nest, and the chosen branch's result goes on to `ततः`:
 
 ```pvm
 यदि फल + सुँ रहस्य + टा सम + सुँ असँ + लट् + तिप्
-तर्हि विजय + सुँ
+तर्हि फल + अम् एक + अम् च युज् + णिच् + लोट् + सिप्
 अन्यथा यदि फल + सुँ रहस्य + ङसिँ न्यून + सुँ असँ + लट् + तिप्
-तर्हि लघु
-अन्यथा गुरु
+तर्हि फल + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप्
+अन्यथा फल + अम् एक + अम् च वि + युज् + णिच् + लोट् + सिप्
 ततः मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
@@ -1111,6 +1283,23 @@ each further one with `तदा`. Any `अन्यथा` comes after the last
 `तदा` attaches to the nearest preceding `यदि`, whatever the line breaks, and
 keeps loop-local names in scope. After `अन्यथा` begins, a `तदा` no longer extends
 the true branch.
+
+### 9.1.1 Several sentences: अथ … इति
+
+`अथ … । … । इति` makes whole sentences one, as the body of a loop, a branch or each member. Every sentence in
+it ends with `।`, and blocks may stand inside blocks:
+
+```pvm
+यावत् अङ्क + सुँ पञ्चन् + भ्यस् न्यून + सुँ असँ + लट् + तिप् तावत् अथ
+    अङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।
+    अङ्क + अम् एक + अम् च युज् + णिच् + क्त्वा अङ्क + ङि स्था + णिच् + लोट् + सिप् ।
+इति ।
+```
+
+The words are those that open and close a section of a work: `अथ` is glossed as opening a topic (अथेत्ययमधिकारार्थः), and
+chapters close with `इति … अध्यायः`.
+
+A `तिष्ठ` or a return leaves the rest of the block. See [block.pvm](../examples/control_flow/block.pvm).
 
 ### 9.2 Temporal conditions: यदा … तदा
 
@@ -1192,6 +1381,34 @@ Only failures while the program runs are caught. A sentence the grammar or the
 compiler rejects before running, such as the varṇas of a number, is still an
 error. Both backends behave the same. See
 [fallback.pvm](../examples/control_flow/fallback.pvm).
+
+### 9.5 A program that tests itself: भवेत्
+
+A comparison (`सम`, `न्यून`, `अधिक`) with `भू` or `असँ` in विधिलिङ् says what should hold (3.3.161):
+
+```pvm
+द्वि + ओस् त्रि + आम् च योग + सुँ पञ्चन् + भिस् सम + सुँ भू + लिङ् + तिप् ।
+```
+
+(`द्वयोः त्रयाणां च योगः पञ्चभिः समः भवेत्`.) Where it holds nothing happens; where it does not, the sentence fails
+with `SHOULD_HOLD`, which `अन्यथा` may catch. `न` negates it.
+
+**Running the checks: `--test`.** `--test file.pvm` or `--test directory` runs each program without showing what it
+prints and reports how many checks held, or the first that did not. The command exits with 1 when any program fails.
+
+### 9.6 Questions: कति, कः, के
+
+A question asked of a list is answered by printing:
+
+| Write | Read | Prints |
+|---|---|---|
+| `सूची + ङि किम् + डति + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि ।` | सूच्यां कति पञ्चभ्यः अधिकाः सन्ति | how many fit |
+| `सूची + ङि किम् + सुँ पञ्चन् + भ्यस् न्यून + सुँ असँ + लट् + तिप् ।` | सूच्यां कः पञ्चभ्यः न्यूनः अस्ति | the one member that fits |
+| `सूची + ङि किम् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि ।` | सूच्यां के पञ्चभ्यः अधिकाः सन्ति | the list of those that fit |
+
+कति is किम् + डति (5.2.41 किमः सङ्ख्यापरिमाणे डति च). By 1.1.25 डति च it is a षट्, so 7.1.22 षड्भ्यो लुक् drops
+जस् and शस्. Each question is the यद् … तद् selection (§17) with its तद् counted or printed, so `कः` fails unless
+exactly one member fits.
 
 ## 10. Repetition and loops
 
@@ -1369,6 +1586,28 @@ Declarations open the body and are not executed:
   (`मान + ङस् सङ्ख्या + शस् युज् + णिच् + लोट् + सिप्`). `समवाय` is an ordinary
   name, not "all arguments".
 
+**Defaults.** An input may say what it is when a call leaves it unsaid (2.3.37, the locative absolute):
+
+```pvm
+मूल्य + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+मूल्य + ङि अनुक्त + ङि मूल्य + सुँ दशन् + जस् असँ + लट् + तिप् ।
+```
+
+(`मूल्ये अनुक्ते मूल्यं दश अस्ति`.) A positional call may leave out inputs at the end of the list, a named call any.
+
+**A procedure as an input.** A word denotes itself (1.1.68), so a `शब्द` input may hold a procedure's name, and `कृ` with
+that input in the instrumental does it:
+
+```pvm
+प्रयोग + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+विधि + सुँ नाम मान + सुँ शब्द + सुँ असँ + लट् + तिप् ।
+पञ्चन् + शस् विधि + टा डुकृञ् + उ + लोट् + सिप् ॥
+
+विधि + ङि गणन + अम् प्रयोग + टा डुकृञ् + उ + लोट् + सिप् ।
+```
+
+A collection action takes it too: `सूची + अम् विधि + टा अनु + क्रमुँ + णिच् + …` orders by the procedure `विधि` names (§7.6).
+
 ### 11.3 Positional and named calls
 
 Positional arguments bind in declaration order:
@@ -1379,6 +1618,17 @@ Positional arguments bind in declaration order:
 
 `प्रथम`, `द्वितीय` and so on also select positions, unless a parameter with that
 name is declared.
+
+**Genitive objects.** The procedure may also be the thing done, with what it is
+done to in the genitive (2.3.65 कर्तृकर्मणोः कृति):
+
+```pvm
+द्वि + ओस् त्रि + आम् च योजन + अम् डुकृञ् + उ + लोट् + सिप् ।
+```
+
+(`द्वयोः त्रयाणां च योजनं कुरु`.) These bind in declaration order, like positional
+arguments. A genitive that names a declared domain (§11.5) is the domain, wherever
+it stands, and not an object.
 
 Named arguments put the slot in the locative, followed by its accusative value
 ("three in the right-hand slot"):
@@ -1523,6 +1773,10 @@ On Windows:
 Rerun `:cli:installDist` after source changes; `:cli:run` uses the current build
 but does not refresh the installed launcher.
 
+Running or compiling a program prints its coded warnings, such as
+`UNREACHABLE_STATEMENT` (§15), on the error stream with file, line and column. A
+warning never stops a program or changes its output.
+
 `--render-readable` writes the `.txt` beside each source and warns about any noun
 whose gender has no source: no lexicon entry, no Liṅgānuśāsana sūtra (reached
 through a stated or derived formation, such as योग from युज् + घञ् by 3.3.18), no
@@ -1556,7 +1810,21 @@ The plugin provides highlighting, run actions and live diagnostics, including:
 - unknown, missing or duplicate named arguments;
 - arity and type mismatches;
 - incompatible pipeline stages;
-- missing result schemas.
+- missing result schemas;
+- an action that can never run (warning `UNREACHABLE_STATEMENT`): one that follows a
+  procedure result, `तिष्ठ` in a loop or a top-level `विरम`, or a condition both of
+  whose branches leave. It is not reported where leaving depends on the caller or
+  on a loop running;
+- a procedure that declares a result but ends in a `यदि` without `अन्यथा` (warning
+  `RESULT_MAY_BE_MISSING`);
+- an `अन्यथा यदि` that repeats a test already made above it (warning
+  `REPEATED_CONDITION`);
+- a name read before the sentence that sets it (warning `READ_BEFORE_SET`); until
+  then the word stands for itself (1.1.68 स्वं रूपं शब्दस्य);
+- a `ततः` action that cannot take a result before it, in any branch (warning
+  `PIPELINE_TYPE_MISMATCH`);
+- a procedure that returns a literal of another type than it declares (warning
+  `RESULT_TYPE_MISMATCH`).
 
 It also offers quick fixes:
 
@@ -1574,9 +1842,15 @@ It also offers quick fixes:
 | Wrong number or type of arguments | Compare the call with the `… नाम मान …` declarations; in a named call each locative slot is followed by its value. |
 | A structured result is rejected | Declare the schema first (`…स्य क्षेत्राणि सन्ति`) and return exactly its fields. |
 | An ambiguous role | More than one complete assignment fits, or the analysis budget ran out. Choose an unambiguous ending or name. |
+| `UNUSED_LOCATIVE` | Printing was given a place it cannot use (`दत्ते रिक्ते … मुद्रय`); state a condition with `यदि`. |
+| `STATEMENT_ONLY` | A sentence only states something (`अङ्कः षड्भिः समः अस्ति`); test it with `यदि`. |
+| `TADA_WITHOUT_YADI` | A `तदा` follows no `यदि`. After a loop it is outside the loop. |
+| `SANADI_VIKARANA` | A gaṇa vikaraṇa stands after a sanādi affix (`युज् + णिच् + श्ना`). Such a stem takes only शप्, or यक् in the passive (3.1.32); drop it. |
 | `RESERVED_NUMERAL_NAME` | A cardinal was used as a name; choose another (§7). |
 | `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga can fix the pada (1.3.17–1.3.85): `वि + रमुँ` takes `सिप्` by 1.3.83 (व्याङ्परिभ्यो रमः), and `नि + विशँ` takes ātmanepada by 1.3.17 (नेर्विशः). Where the sūtra turns on the verb having an object, the clause decides: `उप + रमुँ` with an object takes parasmaipada (1.3.84 उपाच्च) and either pada without one (1.3.85); `सम् + गमॢँ` is ātmanepada without an object (1.3.29); `आङ् + यमँ`, `उद्`/`वि + तपँ` and `उप + ष्ठा` are ātmanepada without one (1.3.25–1.3.28) and take either with one, since a limb as object or praise by mantra is a meaning. Where the sūtra depends on meaning alone (1.3.20 आङो दोऽनास्यविहरणे, 1.3.24), both padas are accepted. |
 | `… needs approval for …` in a compiled program | The action's effects are not granted. A host that approves them widens `PaniniRuntime.grantedEffects`, as the interpreter's scope does. |
+| `PROGRAM_NOT_FOUND`, `PROGRAM_UNREADABLE`, `PROJECT_TOO_LARGE` | The `.pvm` file or its folder cannot be read. An error in another file of the folder starts with that file's name. |
+| `SHOULD_HOLD` | A `भवेत्` statement does not hold (§9.5). |
 | Output appears after an input prompt | Use the installed launcher; Gradle buffers stdin. |
 
 ### 16.1 Compatibility forms
@@ -1680,6 +1954,16 @@ another length is an error.
 When the only aim is one action per member and neighbour pair, the `तदुत्तर`
 sentence of §7.13 is shorter. Use `गृहीत्वा` when later sentences need the names.
 
+**Two lists together.** Lists of equal length are visited member by member (1.3.10), each with its own name:
+
+```pvm
+वामसूची + ङस् दक्षिणसूची + ङस् च वाम + अम् दक्षिण + अम् च यथासङ्ख्यम् प्रति
+    वाम + ङस् दक्षिण + ङस् च घात + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`वामसूच्याः दक्षिणसूच्याः च वामं दक्षिणं च यथासङ्ख्यं प्रति …`.) Unequal lengths fail with `UNEQUAL_CORRESPONDENCE` before the
+first member.
+
 ### 17.1 First-member reduction
 
 `प्रथमम् आरभ्य` folds a non-empty list without a seed:
@@ -1704,9 +1988,11 @@ own ending gives its role in the clause:
 सूची + ङस् मान + अम् प्रति तद् + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
-At top level, `तद्` refers to a participant of the immediately preceding
-sentence. `फल`, literal numerals and an intervening procedure definition provide
-no antecedent:
+At top level, `तद्` refers to a participant of the preceding sentence. When nothing
+there agrees, the sentences before it are considered together: one agreeing
+participant is taken up, and several are an ambiguity error, however recent. `फल`
+and literal numerals provide no antecedent, and a procedure definition ends the
+search:
 
 ```pvm
 पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।
@@ -1739,7 +2025,7 @@ sorting-specific action.
 | [`insertion_sort.pvm`](../examples/algorithms/insertion_sort.pvm) | A `क्रमशः` traversal calls a procedure that finds each member's place among the earlier ones (two clauses joined by `च`, §9.3) and moves it with `निस् + हृ` and `नि + क्षिप्`. Its procedures take no parameters, so their names are program state (§11.4). |
 | [`merge_sort.pvm`](../examples/algorithms/merge_sort.pvm) | Splits at `मध्य` (`वि + भज्`), slices each half (§7.9), sorts both recursively and merges recursively by inserting the smaller head at `प्रथम + ङि`. Each call keeps its own values (§11.4). |
 | [`quick_sort.pvm`](../examples/algorithms/quick_sort.pvm) | Removes the first member as `आधार` and partitions the rest with its procedure `लघु` (§7.6), which reads `आधार` from the calling procedure. It sorts both parts and joins them with `सम् + युज् + णिच्`. |
-| [`heap_sort.pvm`](../examples/algorithms/heap_sort.pvm) | Builds a heap in place, then repeatedly exchanges the root with the heap's last member and sinks the new root `यावत् स्थिरः न अस्ति`. Results are placed with prior actions such as `मूल्यं गृहीत्वा शाखाङ्के स्थापय`. |
+| [`heap_sort.pvm`](../examples/algorithms/heap_sort.pvm) | Builds a heap in place, then repeatedly exchanges the root with the heap's last member and sinks the new root `यावत् स्थिरः न अस्ति`. Each step is an `अथ … इति` block (§9.1.1), and members are compared where they stand (§7.16). |
 | [`binary_search.pvm`](../examples/algorithms/binary_search.pvm) | Narrows `आदि`..`अन्त` on a sorted list, halving with `वि + भज्` (whole quotient). It prints the member at `आदि` if it matches, else `शून्य`. |
 | [`prime_check.pvm`](../examples/algorithms/prime_check.pvm) | Trial division: a procedure takes `लक्ष्य` modulo each `भाजक` below it and counts the zero remainders, so `सत्यम्` means prime. |
 | [`list_reverse.pvm`](../examples/algorithms/list_reverse.pvm) | Reverses with `प्रतिवर्तय`, then again by placing each member at `प्रथम + ङि` of an empty typed list. |

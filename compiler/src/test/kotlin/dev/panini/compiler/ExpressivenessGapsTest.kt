@@ -43,6 +43,12 @@ class ExpressivenessGapsTest {
         assertEquals("त्रयोदशन्", source.substring(diagnostic.offset, diagnostic.offset + diagnostic.length))
     }
 
+    @Test fun `an open object after tatah takes the result in both backends`() {
+        val source = "त्रि + शस् द्वि + औट् च गुण + णिच् + लोट् + सिप् ततः द्वि + औट् च युज् + णिच् + लोट् + सिप् ततः अङ्क + ङि स्था + णिच् + लोट् + सिप् ।\nअङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+        assertEquals(8L, (compiled(source, "GapOpenObject")["अङ्क"] as SanskritValue.Sankhya).value)
+        assertEquals("अष्ट", interpreted(source))
+    }
+
     @Test fun `eleven to nineteen must be plural in both backends`() {
         val source = "एक + दशन् + अम् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।"
         assertFails { PaniniVM().evalScript(source).forEach { check(it is ExecutionResult.Success) { it } } }

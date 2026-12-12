@@ -23,7 +23,7 @@ object ListIndexAction : DhatuAction("सूचीस्थानम्", "स�
             val key = context.resolveValues(naturalFrame.index).singleOrNull()
                 ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "A kośa lookup requires exactly one key.")
             val value = try { dev.panini.execution.Kosha.lookup(kosha, key) } catch (error: dev.panini.execution.PersistentListOperationException) {
-                return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+                return error.failure()
             }
             return ExecutionResult.Success(value.toDisplayText(), operation.name,
                 listOf("Selected operation ${operation.name}.", "Took the value of ${key.toDisplayText()} from ${kosha.schema}."), value)
@@ -48,11 +48,7 @@ object ListIndexAction : DhatuAction("सूचीस्थानम्", "स�
             )
 
         if (position !in 1L..listItems.size.toLong()) {
-            return ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                if (position < 1L) "Index $position is not a position: positions count from एक (1)."
-                else "Index $position out of bounds for list of size ${listItems.size}."
-            )
+            return dev.panini.execution.CollectionDiagnostics.run { failure(position(position, listItems.size)) }
         }
         val index = position.toInt() - 1
 

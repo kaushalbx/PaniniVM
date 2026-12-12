@@ -31,6 +31,36 @@ private fun upadeshaOf(root: DerivationTerm) =
 private fun toE(context: DerivationState, root: DerivationTerm, sutra: String, why: String) = DerivationChange(
     context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.E), sutra), why)
 
+// पा is the bhvādi पा पाने (01.1074), not the adādi पा रक्षणे; गै and सो are आ-final by 6.1.45.
+private val ghumasthadi = setOf("मा", "माङ्", "मेङ्", "ष्ठा", "स्थाञँ", "गै", "गाङ्", "ओँहाक्", "षो")
+
+/** The roots of 6.4.66 घुमास्थागापाजहातिसाम्. */
+private fun isGhumasthadi(root: DerivationTerm, context: DerivationState) =
+    SamjnaAssignment(root.id, Samjna.GHU) in context.samjnas || upadeshaOf(root) in ghumasthadi || root.sourceDhatuId == "01.1074"
+
+/** 6.4.66 घुमास्थागापाजहातिसां हलि: their आ becomes ई before the kit, consonant-initial यक्: दीयते, स्थीयते, पीयते. */
+object GhumasthaSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.66", text = "घुमास्थागापाजहातिसां हलि",
+    hindiExplanation = "घु, मा, स्था, गा, पा, हा और सा के आकार को हलादि कित्-ङित् आर्धधातुक परे ईकार होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640066,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+), DerivationSutra {
+    private fun root(context: DerivationState): DerivationTerm? {
+        val yak = context.terms.indexOfFirst { it.upadesha == "यक्" && !it.itProcessingPending }
+        return context.terms.getOrNull(yak - 1)?.takeIf {
+            it.kind == TermKind.DHATU && it.varnas.lastOrNull() == Svara.AA && isGhumasthadi(it, context)
+        }
+    }
+
+    override fun matches(context: DerivationState) = root(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(root(context))
+        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.II), sutra),
+            "6.4.66 replaces the आ of the root with ई before यक्.")
+    }
+}
+
 /**
  * 6.4.67 एर्लिङि (with 6.4.66 घुमास्थागापाजहातिसां): before a kit liṅ (āśīrliṅ) the घु roots, मा, स्था, गा, पा
  * (to drink), हा (ओहाक्) and सो take ए for their आ: देयात्, धेयात्, स्थेयात्, गेयात्, पेयात्, हेयात्, सेयात्.
@@ -41,13 +71,8 @@ object ErLingiSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640067,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
 ), DerivationSutra {
-    // पा is the bhvādi पा पाने (01.1074), not the adādi पा रक्षणे; गै and सो are आ-final by 6.1.45.
-    private val named = setOf("मा", "माङ्", "मेङ्", "ष्ठा", "गै", "गाङ्", "ओँहाक्", "षो")
 
-    private fun root(context: DerivationState): DerivationTerm? = aFinalRootBeforeKitLing(context)?.takeIf { root ->
-        SamjnaAssignment(root.id, Samjna.GHU) in context.samjnas || upadeshaOf(root) in named ||
-            root.sourceDhatuId == "01.1074"
-    }
+    private fun root(context: DerivationState): DerivationTerm? = aFinalRootBeforeKitLing(context)?.takeIf { isGhumasthadi(it, context) }
 
     override fun matches(context: DerivationState) = root(context) != null
 

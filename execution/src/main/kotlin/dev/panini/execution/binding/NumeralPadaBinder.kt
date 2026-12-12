@@ -83,7 +83,7 @@ internal object NumeralPadaBinder {
     internal fun extractNumeralValue(pada: Pada): Long? {
         if (dev.panini.execution.PuranaPratyayaResolver.ordinalValue(pada) != null) return null
         return when (pada) {
-        is SankhyaPada -> pada.value ?: sharedSankhyaEvaluator.evaluateStems(pada.stems).value
+        is SankhyaPada -> pada.value ?: runCatching { sharedSankhyaEvaluator.evaluateStems(pada.stems).value }.getOrNull()
         is SubantaPada -> if (NumeralAstNormalizer.hasNonGenderDerivation(pada.pratipadika)) null
             else NumeralAstNormalizer.resolve(pada.pratipadika)?.semanticValue?.value
                 ?: PrimitiveSankhya.fromAnnotatedPratipadika(pada.pratipadika.sourceText)?.value

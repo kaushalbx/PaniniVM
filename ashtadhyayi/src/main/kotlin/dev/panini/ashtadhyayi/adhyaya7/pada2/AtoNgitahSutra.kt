@@ -32,9 +32,9 @@ object AtoNgitahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val ending = context.terms.last()
-        if (context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) return false
+        if (context.terms.none { it.id == "yak" } && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) return false
         val hasAEndingAnga = context.terms.any {
-            it.id in setOf("shap", "shyan", "sha", "sya") && it.varnas.lastOrNull() == Svara.A
+            it.id in setOf("shap", "shyan", "sha", "sya", "yak") && it.varnas.lastOrNull() == Svara.A
         }
         return context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LANG, Lakara.LRNG) &&
             ending.upadesha in setOf("आताम्", "आथाम्") &&

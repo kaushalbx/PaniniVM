@@ -58,7 +58,7 @@ scopeDeclaration
 // validated from the parsed morphology by the AST builder.
 prakriyaBlock
     : prakriyaHeader DANDA
-      (body+=sentence DANDA)* body+=sentence DOUBLE_DANDA
+      (body+=sentence DANDA)*? body+=sentence DOUBLE_DANDA
     ;
 
 prakriyaHeader
@@ -75,17 +75,26 @@ prakriyaDeclaration
 // belongs to the enclosing यदि.
 sentence
     // न चेत् first: after a finite action it is the fallback, not a postposed चेत् condition (whose न precedes its verb).
-    : guardedAction
+    : block
+    | guardedAction
     | utterance
     | fallbackClause
+    ;
+
+// अथ … । … । इति: several whole sentences standing as one, the body of a loop or a branch. अथ opens a topic
+// (अथेत्ययमधिकारार्थः) and इति closes it, as it closes a chapter (इति … अध्यायः).
+block
+    : ATHA ({ tokenStream.LA(1) != Tokens.ITI }? statements+=sentence DANDA)+ ITI
     ;
 
 // Reusable clause content: document/block entry rules own their delimiters and EOF.
 utterance
     : reductionClause
+    | relativeClause
     | quantifiedCollectionClause
     | naturalRelativeActionClause
     | naturalIndexedDistributiveClause
+    | correspondingClause
     | distributiveClause
     | quotationClause
     | whileClause
@@ -126,6 +135,28 @@ compoundSubantaPada
 quantifiedCollectionClause
     : collection=subantaPada quantifier=(KASHCHIT | EKAIKAH)
       member=subantaPada predicate=akhyataVakya
+    ;
+
+// सूच्यां ये पञ्चभ्यः अधिकाः सन्ति तान् मुद्रय: the यद् clause selects members of the whole named in the
+// locative or genitive (2.3.41 यतश्च निर्धारणम्), and तद् in the main clause takes them up.
+relativeClause
+    : (collection=subantaPada relative=relativePada repeated=relativePada? | relative=relativePada repeated=relativePada? collection=subantaPada)
+      (tests+=relativeTest CHA)* tests+=relativeTest
+      (mainSequence=conditionalActionSequence | main=vakya)
+    ;
+
+relativeTest
+    : vakyaPada+ tingantaPada
+    ;
+
+relativePada
+    : YAD pratipadikaVikara* PLUS supPratyaya
+    ;
+
+// वामसूच्याः दक्षिणसूच्याः च वामं दक्षिणं च यथासङ्ख्यं प्रति: lists of equal length, member by member (1.3.10).
+correspondingClause
+    : collections+=subantaPada collections+=subantaPada+ CHA
+      members+=subantaPada members+=subantaPada+ CHA order=IDENTIFIER PRATI body=sentence
     ;
 
 // Accusative distributive प्रति: “for each member of the genitive whole”.
@@ -175,9 +206,9 @@ attributePipelineClause
     ;
 
 whileClause
-    : (limit=sankhyaAbhyasaPada YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT body=vakya
-      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT boundary=ordinalAttemptBoundary body=vakya
-      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT body=vakya)
+    : (limit=sankhyaAbhyasaPada YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT (block | body=vakya)
+      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT boundary=ordinalAttemptBoundary (block | body=vakya)
+      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT (block | body=vakya))
       (ANYATHA exhausted=whileExhausted)? (TATAH target=vakya)?
     ;
 
@@ -264,9 +295,12 @@ conjoinedCondition
 
 conditionalArm
     // First, so that न चेत् after an action is always its fallback, never a postposed चेत् condition.
-    : guardedAction
+    : block
+    | guardedAction
+    | relativeClause
     | reductionClause
     | naturalIndexedDistributiveClause
+    | correspondingClause
     | distributiveClause
     | conditionalPipelineClause
     | conditionalActionSequence
@@ -527,6 +561,7 @@ pratipadikaVikara
 
 mulaPratipadika
     : IDENTIFIER
+    | YAD
     | AC | AT | AN | UK   // pratyāhāra names, homophonous with kṛt affixes (1.1.71)
     | SUP_AM              // अम् (अ … म्), homophonous with the accusative ending
     | EKAIKA
@@ -1016,7 +1051,6 @@ mulaAvyaya
     | HI
     | KHALU
     | NANU
-    | ATHA
     // TATAH is reserved as the structural sequence boundary. Allowing it here
     // lets an akhyāta greedily absorb the next stage's pre-verbal operands.
     | ANANTARAM

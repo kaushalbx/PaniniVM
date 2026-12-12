@@ -37,10 +37,7 @@ object ListPositionAction : DhatuAction("सूचीस्थानान्व
             )
         val index = items.indexOfFirst { it.semanticallyEquals(sought) }
         if (index < 0) {
-            return ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                "The sought item '${sought.toDisplayText()}' is not present in the collection.",
-            )
+            return dev.panini.execution.CollectionDiagnostics.run { failure(itemNotFound(sought)) }
         }
         val position = index.toLong() + 1L
         val word = context.renderSankhyaResult(position)

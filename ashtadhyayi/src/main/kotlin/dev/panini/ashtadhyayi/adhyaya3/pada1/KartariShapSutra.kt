@@ -34,7 +34,7 @@ object KartariShapSutra : Sutra<DerivationState, DerivationChange>(
         context.effectiveContext.rupa.lakara !in setOf(Lakara.LIT, Lakara.LUNG) &&
                 !context.effectiveContext.isAshirling && // 3.4.116: no vikaraṇa before an ārdhadhātuka ending
                 !(context.effectiveContext.rupa.lakara == Lakara.LET && context.effectiveContext.letFormation == LetFormation.SIP_AORIST) &&
-                context.terms.lastOrNull()?.upadesha in
+                !context.isBhavaKarman() && context.terms.lastOrNull()?.upadesha in
                     (TingAffix.entries.map { it.upadesha } + setOf("शतृँ", "शानच्")) &&
                 context.allEffectiveTerms.none { it.upadesha in setOf("शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना", "उ", "स्य", "तासि") }
 

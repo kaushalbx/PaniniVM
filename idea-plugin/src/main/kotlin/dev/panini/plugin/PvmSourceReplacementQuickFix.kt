@@ -11,7 +11,7 @@ class PvmSourceReplacementQuickFix(
     private val replacement: String,
     private val explanation: String,
 ) : IntentionAction {
-    override fun getText(): String = "Apply grammatical fix: '$replacement'"
+    override fun getText(): String = if (replacement.isEmpty()) explanation else "Apply grammatical fix: '$replacement'"
 
     override fun getFamilyName(): String = explanation
 

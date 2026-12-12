@@ -94,6 +94,8 @@ data class Sequence(
     val connectors: List<String> = emptyList(),
     /** Execute coordinated clauses independently without piping or reparsing them as one sentence. */
     val independentActions: Boolean = false,
+    /** अथ … इति: whole sentences grouped as one. */
+    val isBlock: Boolean = false,
 ) : ProgramNode {
     val connectorKinds: List<SequenceConnector> = connectors.map(SequenceConnector::fromSurface)
     /** Typed statement boundaries; consumers must not reinterpret connector text themselves. */
@@ -221,7 +223,11 @@ data class ForEach(
     val sequential: Boolean = false,
     /** आरभ्य reduction threads each body result into this scoped accumulator. */
     val reduction: CollectionReduction? = null,
+    /** Further lists visited with this one, यथासङ्ख्यम्: each with the name of its own member. */
+    val companions: List<CollectionCompanion> = emptyList(),
 ) : ProgramNode
+
+data class CollectionCompanion(val collection: SubantaPada, val member: SubantaPada)
 
 data class CollectionReduction(
     val initial: SubantaPada,
@@ -280,6 +286,82 @@ data class QuantifiedCollectionPredicate(
     val member: SubantaPada,
     val predicate: Invocation,
 ) : ProgramNode
+
+/**
+ * यद् … तद्: the members of [collection] for which [predicates] hold, taken up by तद् in [main].
+ *
+ * [tests] keeps the written words of the यद् clause; [predicates] states them of one member, whose name
+ * is यद् itself. A plural यद् selects a list, a dual the two members and a singular the one member that fit.
+ */
+data class RelativeSelection(
+    override val sourceText: String,
+    val collection: SubantaPada,
+    val relative: SubantaPada,
+    /** The written words of each test, its copula last. */
+    val tests: List<List<Pada>>,
+    /** Each test said of one member; all must hold, read left to right. */
+    val predicates: List<Invocation>,
+    val main: ProgramNode,
+    /** यः यः … तं तम् (8.1.4 नित्यवीप्सयोः): [main] is done for each member that fits, in turn. It holds each तद् once. */
+    val distributive: Boolean = false,
+) : ProgramNode {
+    val member: SubantaPada get() = predicates.first().vakya.padas.first() as SubantaPada
+    val number: dev.panini.core.Vacana get() = relative.sup.affixCandidates.first { it.vibhakti == dev.panini.core.Vibhakti.PRATHAMA }.vacana
+
+    /** [main] with each तद् naming what यद् selected (यत्तदोर्नित्यसम्बन्धः). */
+    fun boundMain(): ProgramNode = withPadas(main) { padas ->
+        fun bind(pada: Pada): Pada = when {
+            pada is SubantaPada && pada.isCorrelative() -> pada.copy(sourceText = "$RELATIVE + ${pada.sup.text}",
+                pratipadika = MulaPratipadika(RELATIVE, RELATIVE)).inheritLocation(pada)
+            pada is SamuccitaSubanta -> pada.copy(members = pada.members.map { bind(it) as SupBearingPada })
+            else -> pada
+        }
+        padas.map(::bind)
+    }
+
+    /** [main] as it is written: a distributive तद् twice. */
+    fun writtenMain(): ProgramNode = if (!distributive) main else withPadas(main) { padas ->
+        fun twice(pada: Pada): List<Pada> = when {
+            pada is SubantaPada && pada.isCorrelative() -> listOf(pada, pada)
+            pada is SamuccitaSubanta -> listOf(pada.copy(members = pada.members.flatMap { twice(it) }.map { it as SupBearingPada }))
+            else -> listOf(pada)
+        }
+        padas.flatMap(::twice)
+    }
+
+    companion object {
+        const val RELATIVE: String = "यद्"
+
+        private fun withPadas(main: ProgramNode, change: (List<Pada>) -> List<Pada>): ProgramNode =
+            object : ProgramNodeTransformer() {
+                override fun visitInvocation(node: Invocation): ProgramNode {
+                    val padas = change(node.vakya.padas)
+                    return node.copy(vakya = when (val vakya = node.vakya) {
+                        is AkhyataVakya -> vakya.copy(padas = padas)
+                        is NamaVakya -> vakya.copy(padas = padas)
+                    })
+                }
+            }.transform(main)
+
+        /** [main] with each doubled तद् (तं तम्) written once, and how many were doubled. */
+        fun undoubled(main: ProgramNode): Pair<ProgramNode, Int> {
+            var doubled = 0
+            fun <T : Pada> once(padas: List<T>): List<T> = padas.filterIndexed { index, pada ->
+                val before = padas.getOrNull(index - 1)
+                val repeats = pada is SubantaPada && pada.isCorrelative() && before is SubantaPada && before.isCorrelative() &&
+                    pada.sup == before.sup && pada.pratipadika == before.pratipadika
+                if (repeats) doubled++
+                !repeats
+            }
+            val result = withPadas(main) { padas ->
+                once(padas.map { if (it is SamuccitaSubanta) it.copy(members = once(it.members)) else it })
+            }
+            return result to doubled
+        }
+
+        fun SubantaPada.isCorrelative(): Boolean = (pratipadika as? MulaPratipadika)?.text == "तद्"
+    }
+}
 
 data class PipelineStage(
     override val sourceText: String,

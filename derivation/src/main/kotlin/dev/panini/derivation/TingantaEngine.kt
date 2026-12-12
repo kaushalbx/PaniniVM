@@ -3,6 +3,7 @@ package dev.panini.derivation
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.core.PadaType
+import dev.panini.core.Prayoga
 import dev.panini.core.TingAffix
 import dev.panini.dhatupatha.DhatuPatha
 
@@ -67,6 +68,7 @@ class TingantaEngine(
         deriveAll(request, phoneticVariants).map { it.final.surface }
 
     private fun prepare(request: TingantaDerivationRequest, allowExplicitPlan: Boolean): Prepared {
+        if (request.prayoga in setOf(Prayoga.KARMANI, Prayoga.BHAVE)) return preparePassive(request)
         require(request.sanadiPratyayas.isEmpty() || supportsSanadi(request.dhatu, request.sanadiPratyayas, request.pada) ||
             (allowExplicitPlan && hasExplicitSanadiPlan(request))) {
             "No complete sanādi derivation plan exists for ${request.dhatu} + ${request.sanadiPratyayas.joinToString(" + ")}."
@@ -86,6 +88,26 @@ class TingantaEngine(
         // The resolved lexical pada is grammatical input to pada-conditioned
         // rules even when the caller did not need to disambiguate it explicitly.
         return Prepared(request.copy(pada = targetPada).initialState(dhatu), plan, targetPada)
+    }
+
+    /** 1.3.13 भावकर्मणोः: ātmanepada whatever the root's own pada, and यक् whatever its gaṇa. */
+    private fun preparePassive(request: TingantaDerivationRequest): Prepared {
+        require(!request.ashis) { "No passive plan exists for the benedictive." }
+        val sarvadhatuka = request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) || request.lakara == Lakara.LING
+        require(request.sanadiPratyayas.all { it == "णिच्" }) { "No passive plan exists for ${request.sanadiPratyayas}." }
+        val affix = requireNotNull(TingAffix.select(request.purusha, request.vacana, PadaType.ATMANEPADA))
+        val plan = if (sarvadhatuka) TingantaFormPlan(affix, request.lakara, setOf("3.4.78", "3.1.67"),
+            if (request.lakara == Lakara.LANG) DerivationStage.IT_PROCESSED else DerivationStage.FINAL)
+            else requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, PadaType.ATMANEPADA, request.lakara,
+                DhatuGana.BHVADI, request.ashis)) { "No passive plan exists for ${request.lakara}." }
+        val dhatu = findDhatu(request.dhatu, gana = request.gana)
+        // 3.1.66 gives a ṇyanta its चिण् form (अकारि); its other लुङ् forms need the चिण्वद्भाव of 6.4.62, not yet taught.
+        require(request.lakara != Lakara.LUNG || affix == TingAffix.TA || request.sanadiPratyayas.isEmpty() && dhatu.gana != DhatuGana.CURADI) {
+            "No passive plan exists for the लुङ् of a ṇyanta root outside the third person singular."
+        }
+        // 2.4.37 and 2.4.43 replace अद् and हन् in लुङ्.
+        require(request.lakara != Lakara.LUNG || dhatu.upadesha !in setOf("अदँ", "हनँ")) { "No passive लुङ् plan exists for ${request.dhatu}." }
+        return Prepared(request.copy(pada = PadaType.ATMANEPADA).initialState(dhatu), plan, PadaType.ATMANEPADA)
     }
 
     /**

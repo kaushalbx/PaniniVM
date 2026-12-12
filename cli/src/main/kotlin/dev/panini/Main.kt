@@ -10,6 +10,9 @@ fun main(args: Array<String>) {
     val output = PrintStream(FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8)
     System.setOut(output)
 
-    val exitCode = CliApplication(output = output).run(args)
+    val exitCode = try { CliApplication(output = output).run(args) } catch (failure: dev.panini.execution.HostException) {
+        System.err.println("Error: ${failure.message}")
+        1
+    }
     if (exitCode != 0) exitProcess(exitCode)
 }

@@ -9,7 +9,7 @@ object PrakriyaInvocationArgumentResolver {
         knownOperationStems: Set<String> = emptySet()): PrakriyaArgumentResolution {
         if (invocation.arguments.any { it.actionResult?.orderingAgrees == false }) {
             return failure(invocation, "RESULT_ORDERING_AGREEMENT",
-                "The ordering qualifier and फल must agree in case and number.")
+                "विशेषणं फलं च समानविभक्तिवचने भवेताम्। (The ordering qualifier and फल must agree in case and number)")
         }
         val signature = invocation.kriya.signature
         val expectedParameters = try { signature.parameters.ifEmpty {
@@ -19,11 +19,16 @@ object PrakriyaInvocationArgumentResolver {
             return failure(invocation, "INVALID_PROCEDURE_SIGNATURE",
                 failure.message ?: "Invalid procedure parameter morphology.")
         }
-        fun checked(result: PrakriyaArgumentResolution.Success): PrakriyaArgumentResolution =
-            if (expectedParameters.isNotEmpty() && result.arguments.size != expectedParameters.size) {
+        fun checked(supplied: PrakriyaArgumentResolution.Success): PrakriyaArgumentResolution {
+            // Inputs left out at the end of the list take their defaults.
+            val omitted = expectedParameters.drop(supplied.arguments.size)
+            val result = if (omitted.isEmpty() || omitted.any { it.default == null }) supplied
+                else supplied.copy(arguments = supplied.arguments + omitted.map(ResolvedPrakriyaArgument::default))
+            return if (expectedParameters.isNotEmpty() && result.arguments.size != expectedParameters.size) {
                 failure(invocation, "PROCEDURE_ARITY_MISMATCH", PrakriyaDiagnostics.arity(
                     invocation.kriya.nameStem, expectedParameters.size, result.arguments.size))
             } else result
+        }
         // Attach compatibility payloads before grammatical ordering changes source positions.
         val sourceArguments = invocation.arguments.mapIndexed { index, argument ->
             val fallback = invocation.argumentValues.getOrNull(index)
@@ -53,6 +58,7 @@ object PrakriyaInvocationArgumentResolver {
         }
         val remaining = sourceArguments.toMutableList()
         val resolved = resolution.arguments.mapIndexed { index, grammatical ->
+            if (grammatical.bindingKind == PrakriyaArgumentBindingKind.DEFAULT) return@mapIndexed grammatical
             val term = grammatical.argument.term
             val sourceIndex = remaining.indexOfFirst { source ->
                 val grammaticalPada = grammatical.argument.pada
@@ -78,7 +84,7 @@ object PrakriyaInvocationArgumentResolver {
             invocation,
             "PROCEDURE_ARITY_MISMATCH",
             PrakriyaDiagnostics.arity(invocation.kriya.nameStem, expectedParameters.size,
-                resolved.size + remaining.size),
+                resolved.count { it.bindingKind != PrakriyaArgumentBindingKind.DEFAULT } + remaining.size),
         )
         return checked(PrakriyaArgumentResolution.Success(resolved, resolution.named))
     }

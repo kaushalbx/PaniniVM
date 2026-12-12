@@ -1,164 +1,145 @@
 # PaniniVM next plans
 
-Updated: 2026-10-26.
+Updated: 2026-12-10.
 
-This document tracks the next language and semantic-analysis work. Completed
-syntax belongs in [`pvm-language-guide.md`](pvm-language-guide.md); derivation
-coverage belongs in [`rule-roadmap.md`](rule-roadmap.md); implementation design
-belongs in [`panini-vm-architecture.md`](panini-vm-architecture.md). This file is
-not a chronological work log.
+Open PVM work, in the order it should be done. Finished features are in
+[`pvm-language-guide.md`](pvm-language-guide.md), sūtra coverage in
+[`rule-roadmap.md`](rule-roadmap.md) and [`sandhi-roadmap.md`](sandhi-roadmap.md),
+design in [`panini-vm-architecture.md`](panini-vm-architecture.md).
+Remove an item from this file when it is done.
 
-## Direction
+## Rules
 
-PaniniVM should interpret natural, segmented Sanskrit through explicit typed
-meaning. Grammar, morphology, agreement, attachment, discourse, and control
-relations must be represented before execution. The interpreter and compiler
-must consume the same semantic result and produce the same diagnostics.
+- **Authentic grammar only.** A new construction needs a sūtra or an attested
+  usage. Disputed readings are left alone.
+- **No action for one example.** A construction must be useful outside the
+  program that prompted it.
+- **No guessing.** Ambiguity is a located error, never the nearest word.
+- **One meaning.** The interpreter, compiler and editor read the same analysis.
 
-The project should not add a special action merely to solve one example. A new
-construction must express a reusable grammatical relation and remain meaningful
-outside the motivating program.
+## At a glance
 
-## P0: General attachment analysis
+Status checked on 2026-12-10 by running small programs.
 
-Replace remaining proximity and fixed-frame assumptions with typed attachment
-relations.
+| # | Work | Status | Size | Needs first |
+|---|---|---|---|---|
+| 1 | Relative clauses (यद् … तद्) | Done for lists | – | – |
+| 2 | Pronouns beyond the previous sentence | Done; a name without known gender still cannot be taken up | – | – |
+| 3 | Word order | Done | – | – |
+| 4 | Genitive procedure calls (2.3.65) | Done | – | – |
+| 5 | Warnings outside the editor | Done | – | – |
+| 6 | Coded errors instead of generic ones | Done | – | – |
+| 7 | Checks before running | Done for types that are certain | Medium | – |
+| 8 | Optional inputs, time, imports | Not started (imports: automatic loading only) | Medium | see below |
+| 9 | Passive and bhāve | Done but for 6.4.62 | Small | – |
+| 10 | One control-flow model | Done | – | – |
+| 11 | One collection model | Partly (members and failures done) | Medium | – |
 
-- Model adjective–head agreement by case, number, gender, and semantic type.
-- Model genitive whole/member, possessor/field, and modifier attachment.
-- Represent ambiguity explicitly instead of selecting the nearest word.
-- Preserve every participating pada and its source span.
-- Reuse one analyzed relation in the interpreter, compiler, validator, and IDE.
+Source stays segmented (`द्वि + औट्`): unsegmented words are not planned.
+Naturalness comes from how a sentence is built.
 
-Completion evidence:
+## Next
 
-- equivalent supported word orders produce the same typed relation;
-- genuinely ambiguous phrases receive a stable source-located diagnostic;
-- no consumer reconstructs attachment from rendered text or operand position;
-- parser, semantic, negative, interpreter, and compiler-parity tests pass.
+### 1. Relative clauses
 
-## P0: Discourse and anaphora
+Done (guide §7.6.1): `यद्` selects members of a list and `तद्` takes them up, in
+both backends, in any number, with joined tests and in branches. Left: a `यद्` clause
+that does not name a list.
 
-Generalize the existing procedure-local and iteration-local referent model.
+### 2. Pronouns beyond the previous sentence
 
-- Support safe top-level discourse references across completed sentences.
-- Define antecedent visibility, recency, agreement, and shadowing explicitly.
-- Keep interrogative, relative, demonstrative, and quantifier senses distinct.
-- Reject missing or ambiguous antecedents without lexical fallback.
-- Preserve referent identity through assignment, branches, loops, and calls.
+Done (guide §17.2): when the preceding sentence has no antecedent, the earlier ones
+are considered together. One agreeing name is taken up; several are an error.
 
-Completion evidence:
+### 3. Word order
 
-- anaphora resolves from typed discourse state rather than rendered history;
-- interpreter and compiler select the same antecedent;
-- scope exit and procedure boundaries cannot leak local referents;
-- diagnostics identify both the unresolved reference and relevant candidates.
+- Done: a declared domain is recognised wherever it stands in a call.
+- Done already: a history ordinal qualifies the फल it agrees with, wherever it stands.
+- Done: one agreement rule (case, number, gender) decides which noun a qualifier goes with.
 
-## P0: Remove semantic fallbacks
+### 4. Genitive procedure calls
 
-Eliminate compatibility behavior that can manufacture meaning after analysis.
+Done (guide §11.3).
 
-- Replace remaining nullable recognizers with `NotApplicable`, `Resolved`, and
-  `Invalid` results where malformed intent can be distinguished.
-- Remove literal-value fallback when a phrase is a failed reference.
-- Replace generic language-facing `IllegalArgumentException` failures with typed
-  diagnostics carrying code, message, offending text, and source span.
-- Type nested structured-value traversal and missing-field failures.
-- Keep internal `require` checks only for unreachable implementation invariants.
+### 5. Warnings outside the editor
 
-Completion evidence:
+Done (guide §14).
 
-- a repository audit finds no language-facing generic exception path;
-- invalid input never becomes an unrelated literal or action;
-- validator, interpreter, and compiler diagnostics agree.
+### 6. Coded errors
 
-## P1: Morphology and agreement
+Done: wrong declarations (procedure headers, parameters, schemas, domains) fail with
+a code and a Sanskrit message, and never throw at the host. Most of the remaining
+`require` sites check the engine itself and stay.
 
-Broaden validation beyond the currently supported construction-specific checks.
+- Done: the common run-time errors have Sanskrit messages with the English in brackets.
+  So do syntax errors, which now fail with a code and never throw at the host.
+  Host errors (missing files, documents and input) are coded too (guide §8, §16).
+- Done: a name read before it is set is a warning. Other unknown words stand for
+  themselves by design (1.1.68), so they are not errors.
 
-- General sanādi–vikaraṇa compatibility.
-- Passive and bhāve relations in prior-action and finite clauses.
-- Derivational gender propagation without assuming every suffix is transparent.
-- Additional upasarga, vowel-sandhi, and root-specific rendering rules.
-- Consistent morphology evidence for procedure names and action-history nouns.
+## Then
 
-Every new rule must cite its grammatical basis, retain derivation provenance,
-and include positive and negative tests. Unsupported derivations must remain
-segmented rather than being rendered as invented surface Sanskrit.
+### 7. Checks before running
 
-## P1: Unified control and result flow
+- Done: a procedure that declares a result but may not produce one.
+- Done: a condition that repeats an earlier one in its chain.
+- Done: a branch or pipeline stage whose result cannot fit what follows, and a returned
+  literal of the wrong type. Where the type is not certain nothing is said.
 
-- Consolidate procedure return, loop exit, script stop, and failure propagation
-  into an explicit typed control-effect model.
-- Complete suspended enclosing procedure continuations.
-- Make branch and pipeline result types statically visible where provable.
-- Diagnose unreachable statements and missing declared results.
-- Preserve the same behavior through interpreted and compiled nested control
-  flow.
+### 8. More functions
 
-## P1: Uniform collection relations
+- **Time.** Left out for now, by decision.
+- **Optional inputs.** How a declaration states a default is not chosen.
+- **Imports.** Files in the entry's folder load automatically. How a file names
+  another, and reports a cycle, is not chosen.
 
-Existing list construction, indexing, indexed iteration, previous/next member
-selection, quantifiers, grouping, uniqueness, sorting, partitioning, and related
-operations should share one collection-semantic model.
+## Later
 
-- Represent collection source, member binder, index, relative selection, key
-  function, predicate, and result type explicitly.
-- Remove older compatibility frames once examples use the natural forms.
-- Generalize quantified collection phrases through attachment analysis.
-- Ensure empty collections, heterogeneous values, and key failures have defined
-  typed behavior.
-- Keep all operations available to both interpreter and compiler without
-  operation-specific reparsing.
+### 9. Passive and bhāve
 
-## P2: Static analysis and tooling
+- Done: finite passive sentences, passive procedure calls and the bhāve stops, with
+  their forms derived by 3.1.67 (guide §6.3).
+- Done: विधिलिङ्, which commands as लोट् does (3.3.161), active or passive.
+- Done: the ārdhadhātuka lakāras and लुङ् (3.1.66, 6.4.104); which vikaraṇas a sanādi stem takes.
+- Left: the चिण्वद्भाव of 6.4.62 (causative लुङ्, optional कारिष्यते) and the passive benedictive.
 
-- Exhaustiveness checks for structured result variants.
-- Duplicate and unreachable branch detection.
-- Branch and pipeline result-type compatibility.
-- Definite procedure-result analysis.
-- Navigation and completion from analyzed procedure signatures and schemas.
-- Quick fixes driven by diagnostic codes, never by parsing message strings.
+### 10. One control-flow model
 
-## P2: Language composition
+Done: every executor reads how a piece ended from one type (`Completion`), and a host that answers
+a permission request where it stands lets the procedures and loops around it go on. A request
+returned to the host instead still resumes only its own sentence.
 
-After the P0 and P1 semantic foundations are stable, evaluate:
+### 11. One collection model
 
-- optional or default procedure parameters;
-- structured destructuring;
-- generic collection signatures;
-- higher-order kriyā values;
-- explicit modules, imports, aliases, and cycle diagnostics.
+Done: one reading of what may be visited (guide §7.2) and of what can fail (§7.15). Left: one typed
+form for grouping, sorting and partition. Retire an older form (guide §16.1) once no example uses it.
 
-No syntax should be selected before its Sanskrit relation, type behavior,
-scoping, diagnostics, and compiler representation are designed together.
+### Editor
 
-## Delivery order
+Done: completing a procedure's inputs and record fields; a quick fix for `SANADI_VIKARANA`. Left: quick
+fixes for the other error codes.
 
-1. General attachment relations.
-2. Top-level discourse and anaphora.
-3. Removal of semantic fallbacks and generic language errors.
-4. Passive/bhāve and general morphology validation.
-5. Unified control-effect and procedure-continuation model.
-6. Uniform collection semantic nodes.
-7. Static flow analysis and IDE support.
-8. Reassess advanced composition features.
+## Direction (2026-12-11)
 
-## Required gate for every change
+Programs read like assembly: 317 of about 830 example commands only stored a value (2026-12-11).
 
-Each semantic change must include the applicable layers:
+Done: values inside a sentence (guide §7.16), blocks (§9.1.1), pairing in order and taking apart (§7.16), self-tests (§9.5),
+defaults and procedures as inputs (§11.2.2), and start-up (`heap_sort` from 16 to about 4 seconds: a program now loads only
+the files of its folder that it may call).
 
-1. parser acceptance and rejection;
-2. typed AST or semantic relation assertions;
-3. morphology and agreement tests;
-4. source-located negative diagnostics;
-5. interpreter behavior;
-6. compiler parity;
-7. rendering or readable-example verification;
-8. language-guide updates;
-9. a passing complete repository test suite;
-10. a clean `git diff --check`.
 
-An item is complete only when the implementation no longer depends on a hidden
-fallback for the supported construction and the checked-in documentation shows
-the natural form users should write.
+## Needs a decision
+
+| Feature | Undecided |
+|---|---|
+| Taking a record apart | How several fields are named at once |
+| Procedures as values | How one is passed without being called |
+| `Program*Construction` readings | Which are sound Sanskrit; see [naturalness review](PVM_NATURALNESS.md) |
+
+## Before an item counts as done
+
+1. Positive and negative tests, with the error's place checked.
+2. Interpreter and compiler give the same result.
+3. Examples that use it render as readable Sanskrit.
+4. The language guide shows the form to write.
+5. Targeted tests pass while working; the full suite passes before a commit.

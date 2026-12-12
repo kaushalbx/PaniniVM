@@ -28,7 +28,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
         }
         val kind = members.firstOrNull()?.javaClass
         if (members.any { it.javaClass != kind } || members.any { orderKey(it) == null }) {
-            return failure("Sort requires members of one comparable typed kind (number, ordinal, rational, text, or truth).")
+            return dev.panini.execution.CollectionDiagnostics.run { failure(mixedMembers()) }
         }
         val comparator = Comparator<SanskritValue> { left, right -> compareTyped(left, right) }
         val ordered = if (descending) members.sortedWith(comparator.reversed()) else members.sortedWith(comparator)

@@ -3,6 +3,8 @@ package dev.panini.analysis
 import dev.panini.core.Linga
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
+import dev.panini.vyakaranam.ast.*
+import dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon
 
 /** Lexical possibilities, independent of the grammatical role in this clause. */
 enum class NominalUse { ENTITY, MODIFIER, ENTITY_OR_MODIFIER }
@@ -80,6 +82,26 @@ object NominalAgreementRule {
     ): Set<NominalAgreement> {
         val genders = modifierLinga intersect headLinga
         return sharedSup(modifier, head).flatMapTo(linkedSetOf()) { sup -> genders.map { NominalAgreement(it, sup.vacana, sup.vibhakti) } }
+    }
+
+    /** A word's liṅga as written: a strī affix settles it, another derivation leaves it unknown, else the lexicon's. */
+    fun writtenLinga(pada: SubantaPada): Set<Linga> {
+        val stem = pada.pratipadika
+        val vikaras = when (stem) {
+            is MulaPratipadika -> stem.vikaras
+            is SankhyaPratipadika -> stem.vikaras
+            is KridantaPratipadika -> stem.vikaras
+            is UnadyantaPratipadika -> stem.vikaras
+            is SamasaPratipadika -> stem.vikaras
+        }
+        if (vikaras.lastOrNull()?.isRecognizedStriAffix == true) return setOf(Linga.STRI)
+        if (vikaras.isNotEmpty()) return emptySet()
+        val lexicalForm = when (stem) {
+            is MulaPratipadika -> stem.text
+            is SankhyaPratipadika -> stem.semanticValue.word
+            else -> return emptySet()
+        }
+        return StandardPratipadikaLexicon.findPratipadika(lexicalForm)?.linga.orEmpty()
     }
 
     /** Liṅga evidence that is absent does not contradict; only two known, disjoint sets do. */

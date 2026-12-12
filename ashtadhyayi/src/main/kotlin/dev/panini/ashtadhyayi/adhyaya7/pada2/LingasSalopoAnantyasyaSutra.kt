@@ -43,7 +43,7 @@ object LingasSalopoAnantyasyaSutra : Sutra<DerivationState, DerivationChange>(
             DhatuGana.RUDHADI -> context.droppedTerms.any { it.id == "shnam" }
             DhatuGana.ADADI, DhatuGana.JUHOTYADI -> context.allEffectiveTerms.any { it.id == "shap" }
             else -> context.terms.any {
-                it.id in setOf("shap", "shyan", "shnu", "sha", "tanadi-u", "shna")
+                it.id in setOf("shap", "shyan", "shnu", "sha", "tanadi-u", "shna", "yak")
             }
         }
         return stemFormationComplete && yasut.varnas.lastOrNull() == Vyanjana.SA

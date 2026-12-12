@@ -160,6 +160,10 @@ class PadaAnalyzer(
         }
 
     private fun analyzeSankhya(pada: Pada, sup: dev.panini.vyakaranam.ast.SupPratyaya): AnalyzedSubanta {
+        // कति (किम् + डति, 5.2.41) is a saṅkhyā by 1.1.25 whose number is what is asked: its case is known, its value is not.
+        if (pada is dev.panini.vyakaranam.ast.SankhyaPada && pada.stems.map(String::trim) == listOf("किम्", "डति"))
+            return AnalyzedSubanta(pada, SubantaAnalysis(pada, null, SupAffix.candidates(sup.text).takeIf { it.isNotEmpty() }
+                ?: error("सुप्प्रत्ययस्य विवरणं न प्राप्तम्: ${sup.text}"), emptySet()))
         val semanticValue = requireNotNull(sankhyaValueResolver.resolve(pada)) {
             "सङ्ख्यायाः अर्थः न निर्धारितः: ${pada.sourceText}"
         }

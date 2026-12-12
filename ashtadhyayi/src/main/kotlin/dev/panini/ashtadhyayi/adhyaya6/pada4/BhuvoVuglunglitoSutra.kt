@@ -28,6 +28,8 @@ object BhuvoVuglunglitoSutra : Sutra<DerivationState, DerivationChange>(
                 index >= 0 && context.terms.getOrNull(index + 1)?.varnas?.firstOrNull() is Svara
             } &&
             context.terms.none { it.id == "vuk" } &&
+            // Before ṇit चिण् the vṛddhi of 7.2.115 is read: अभावि.
+            context.terms.none { it.upadesha == "चिण्" } &&
             // भुवः is the root itself: a ṇyanta भावि meets णि, not the लुङ् affix (अबीभवत्).
             context.terms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) } && context.droppedTerms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }
 

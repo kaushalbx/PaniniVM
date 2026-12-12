@@ -48,7 +48,7 @@ data class PrakriyaArgumentDiagnostic(
     val missingParameters: List<PrakriyaParameter> = emptyList(),
 ) : SemanticDiagnostic<String>
 
-enum class PrakriyaArgumentBindingKind { POSITIONAL, NAMED, PIPE }
+enum class PrakriyaArgumentBindingKind { POSITIONAL, NAMED, PIPE, DEFAULT }
 
 /** A call operand after grammatical resolution, retaining its declared role and source AST/value. */
 data class ResolvedPrakriyaArgument(
@@ -58,6 +58,15 @@ data class ResolvedPrakriyaArgument(
     /** Written सप्तमी/षष्ठी slot label for a named binding, retained for IDE/source tooling. */
     val parameterPada: SubantaPada? = null,
 ) {
+    companion object {
+        /** The value a declaration gives an input its call leaves unsaid. */
+        fun default(parameter: PrakriyaParameter): ResolvedPrakriyaArgument {
+            val value = requireNotNull(parameter.default)
+            return ResolvedPrakriyaArgument(parameter, PrakriyaArgument(value.toDisplayText(), value = value,
+                origin = PrakriyaArgumentOrigin.WRITTEN), PrakriyaArgumentBindingKind.DEFAULT)
+        }
+    }
+
     /** Whether this operand is the grammatical discourse anaphor for the preceding result. */
     val isPriorResult: Boolean
         get() = when {
@@ -100,7 +109,7 @@ object NamedPrakriyaArgumentResolver {
         }
         if (unsupported != null) return failure(
             code = "UNSUPPORTED_ARGUMENT_MORPHOLOGY",
-            message = "Unsupported procedure argument morphology: '${unsupported.sourceText}'.",
+            message = "मानस्य रूपम् अत्र न स्वीकृतम्। (Unsupported procedure argument morphology: '${unsupported.sourceText}')",
             padas = listOf(unsupported),
         )
         val positionalPadas = padas.filter { it.sup.supports(Vibhakti.DVITIYA) }
@@ -119,7 +128,7 @@ object NamedPrakriyaArgumentResolver {
         slots.firstOrNull { pada -> pada.sup.affixCandidates.none { it.vacana == dev.panini.core.Vacana.EKAVACANA } }?.let { pada ->
             return failure(
                 code = "INVALID_PARAMETER_NUMBER",
-                message = "Parameter slot '${pada.stem()}' is singular; dual or plural slot references are unsupported.",
+                message = "मानपदम् एकवचने प्रयोज्यम्। (Parameter slot '${pada.stem()}' is singular; dual or plural slot references are unsupported)",
                 padas = listOf(pada),
             )
         }
@@ -170,7 +179,7 @@ object NamedPrakriyaArgumentResolver {
         if (unknown.isNotEmpty()) {
             return failure("UNKNOWN_NAMED_ARGUMENT", "अज्ञातमानानि: $unknown।", padas)
         }
-        val missing = expected.filterNot(supplied::containsKey)
+        val missing = signature.parameters.filter { it.default == null }.map(PrakriyaParameter::nameStem).filterNot(supplied::containsKey)
         if (missing.isNotEmpty()) {
             return failure(
                 "MISSING_NAMED_ARGUMENT",
@@ -181,7 +190,7 @@ object NamedPrakriyaArgumentResolver {
         }
         return PrakriyaArgumentResolution.Success(
             signature.parameters.map { parameter ->
-                val named = supplied.getValue(parameter.nameStem)
+                val named = supplied[parameter.nameStem] ?: return@map ResolvedPrakriyaArgument.default(parameter)
                 val value = named.pada
                 ResolvedPrakriyaArgument(
                     parameter = parameter,

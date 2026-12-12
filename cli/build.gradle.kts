@@ -23,6 +23,16 @@ dependencies {
 
 application {
     mainClass.set("dev.panini.MainKt")
+    // The JVM keeps the loaded classes of the first run in an archive, which halves the start of every later one.
+    applicationDefaultJvmArgs = listOf("-XX:+IgnoreUnrecognizedVMOptions", "-XX:+AutoCreateSharedArchive",
+        "-XX:SharedArchiveFile=__APP_HOME__/lib/pvm.jsa", "-Xlog:cds=off", "-Xlog:cds*=off")
+}
+
+tasks.named<CreateStartScripts>("startScripts") {
+    doLast {
+        unixScript.writeText(unixScript.readText().replace("__APP_HOME__", "'\"\$APP_HOME\"'"))
+        windowsScript.writeText(windowsScript.readText().replace("__APP_HOME__", "%APP_HOME%"))
+    }
 }
 
 tasks.withType<Test> {

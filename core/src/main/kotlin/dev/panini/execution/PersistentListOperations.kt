@@ -6,7 +6,12 @@ const val LIST_REMOVAL_LIST_FIELD: String = "शेषसूची"
 const val LIST_REMOVAL_VALUE_FIELD: String = "निष्कासितमूल्य"
 
 /** Language-level collection failure shared by interpreted and compiled execution. */
-class PersistentListOperationException(message: String) : IllegalArgumentException(message)
+class PersistentListOperationException(message: String, val diagnostic: ExecutionDiagnostic? = null) : IllegalArgumentException(message) {
+    constructor(diagnostic: ExecutionDiagnostic) : this(diagnostic.message, diagnostic)
+
+    fun failure(): ExecutionResult.Failure =
+        ExecutionResult.Failure(ExecutionError.INVALID_VALUE, message.orEmpty(), diagnostic = diagnostic)
+}
 
 private fun SanskritValue.asPersistentList(operation: String): SanskritValue.Suchi = this as? SanskritValue.Suchi
     ?: throw PersistentListOperationException("$operation requires one list value.")
@@ -17,19 +22,17 @@ private fun SanskritValue.oneBasedIndex(operation: String): Long = when (this) {
     else -> throw PersistentListOperationException("$operation requires a cardinal or ordinal one-based index.")
 }
 
-private fun SanskritValue.Suchi.requireMember(value: SanskritValue, operation: String) {
+private fun SanskritValue.Suchi.requireMember(value: SanskritValue) {
     if (memberType != null && !memberType.accepts(value)) throw PersistentListOperationException(
-        "$operation requires a ${memberType.name.lowercase()} member for this typed list.",
-    )
+        CollectionDiagnostics.memberType(memberType))
 }
 
 fun replaceListMember(list: SanskritValue, index: SanskritValue, replacement: SanskritValue): SanskritValue.Suchi {
     val source = list.asPersistentList("Indexed replacement")
     val position = index.oneBasedIndex("Indexed replacement")
     if (position !in 1L..source.items.size.toLong()) throw PersistentListOperationException(
-        "Replacement index $position is outside the one-based bounds 1..${source.items.size}.",
-    )
-    source.requireMember(replacement, "Indexed replacement")
+        CollectionDiagnostics.position(position, source.items.size))
+    source.requireMember(replacement)
     return source.copy(items = source.items.toMutableList().also { it[position.toInt() - 1] = replacement })
 }
 
@@ -39,8 +42,7 @@ fun exchangeListMembers(list: SanskritValue, firstIndex: SanskritValue, secondIn
     val second = secondIndex.oneBasedIndex("Indexed exchange")
     val bounds = 1L..source.items.size.toLong()
     if (first !in bounds || second !in bounds) throw PersistentListOperationException(
-        "Exchange positions $first and $second must both be inside the one-based bounds 1..${source.items.size}.",
-    )
+        CollectionDiagnostics.position(if (first in bounds) second else first, source.items.size))
     if (first == second) return source.copy(items = source.items.toList())
     return source.copy(items = source.items.toMutableList().also { members ->
         val left = first.toInt() - 1
@@ -55,9 +57,8 @@ fun insertListMember(list: SanskritValue, index: SanskritValue, inserted: Sanskr
     val source = list.asPersistentList("Indexed insertion")
     val position = index.oneBasedIndex("Indexed insertion")
     if (position !in 1L..source.items.size.toLong() + 1L) throw PersistentListOperationException(
-        "Insertion index $position is outside the one-based bounds 1..${source.items.size + 1}.",
-    )
-    source.requireMember(inserted, "Indexed insertion")
+        CollectionDiagnostics.position(position, source.items.size + 1))
+    source.requireMember(inserted)
     return source.copy(items = source.items.toMutableList().also { it.add(position.toInt() - 1, inserted) })
 }
 
@@ -65,14 +66,13 @@ fun removeListMember(list: SanskritValue, index: SanskritValue): SanskritValue.S
     val source = list.asPersistentList("Indexed removal")
     val position = index.oneBasedIndex("Indexed removal")
     if (position !in 1L..source.items.size.toLong()) throw PersistentListOperationException(
-        "Removal index $position is outside the one-based bounds 1..${source.items.size}.",
-    )
+        CollectionDiagnostics.position(position, source.items.size))
     return source.copy(items = source.items.toMutableList().also { it.removeAt(position.toInt() - 1) })
 }
 
 fun removeFinalListMember(list: SanskritValue): SanskritValue.Rupa {
     val source = list.asPersistentList("Final-member removal")
-    if (source.items.isEmpty()) throw PersistentListOperationException("Cannot remove the final member of an empty list.")
+    if (source.items.isEmpty()) throw PersistentListOperationException(CollectionDiagnostics.empty())
     return SanskritValue.Rupa(
         LIST_REMOVAL_RESULT_SCHEMA,
         linkedMapOf(

@@ -104,6 +104,11 @@ object NonKriyaWords {
         // सूच्याः कश्चित् सदस्यः: the genitive names the group selected from, 2.3.41.
         is QuantifiedCollectionPredicate -> located(listOf(node.collection), SELECTED_FROM) +
             located(listOf(node.member), kartr) + walk(node.predicate, analyze)
+        // सूच्यां ये अधिकाः तान् मुद्रय: the whole selected from, 2.3.41.
+        is RelativeSelection -> located(listOf(node.collection), SELECTED_FROM) +
+            located(listOf(node.relative), kartr) +
+            located(node.tests.flatten().filter { it is SubantaPada && it.sup.supports(dev.panini.core.Vibhakti.PRATHAMA) }, KARTR_PREDICATE) +
+            walk(node.main, analyze)
         is Pipeline -> (node.argumentPadas + node.renderPadas).flatMap { pada ->
             // गणितस्य गणनेन कुरु: read each word from its case; any other case fails the source test.
             val case = pada.sourceText.replace(" ", "").substringAfterLast("+")

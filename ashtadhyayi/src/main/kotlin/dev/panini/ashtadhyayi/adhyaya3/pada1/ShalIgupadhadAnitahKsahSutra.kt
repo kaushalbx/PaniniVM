@@ -40,6 +40,8 @@ object ShalIgupadhadAnitahKsahSutra : Sutra<DerivationState, DerivationChange>(
         // A surviving derivational suffix changes the aṅga; do not inspect its bare parent root.
         if (context.terms.subList(rootIndex + 1, cliIndex).any { it.kind == TermKind.PRATYAYA }) return false
         val root = context.terms[rootIndex]
+        // 3.1.47 न दृशः: दृश् takes सिच् (अद्राक्षीत्).
+        if (root.varnas == listOf(Vyanjana.DA, Svara.R, Vyanjana.SHA)) return false
         return root.itStatus == ItStatus.ANIT && root.varnas.lastOrNull() in shal &&
             root.varnas.getOrNull(root.varnas.lastIndex - 1) in ik
     }

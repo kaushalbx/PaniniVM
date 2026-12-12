@@ -10,7 +10,9 @@ import kotlin.test.assertTrue
 
 /** prime_check, list_reverse, stack and count_matching print the same in both backends. */
 class SmallAlgorithmExamplesTest {
-    private fun example(name: String) = File("examples/algorithms/$name.pvm").readText(Charsets.UTF_8)
+    /** The program without the भवेत् test of its own answer, since these tests change its input. */
+    private fun example(name: String) = File("examples/algorithms/$name.pvm").readLines(Charsets.UTF_8)
+        .filterNot { "भू + लिङ् + तिप्" in it }.joinToString("\n")
 
     private fun interpreted(source: String): List<String> {
         val results = PaniniVM().evalScript(source)
@@ -46,7 +48,7 @@ class SmallAlgorithmExamplesTest {
     @Test fun `thirteen is prime`() = check(example("prime_check"), "PrimeThirteen", "सत्यम्")
 
     @Test fun `fifteen is not prime`() = check(
-        example("prime_check").replace("त्रि + दशन् + शस् लक्ष्य", "पञ्चन् + दशन् + शस् लक्ष्य"), "PrimeFifteen", "असत्यम्")
+        example("prime_check").replace("लक्ष्य + सुँ त्रि + दशन् + जस्", "लक्ष्य + सुँ पञ्चन् + दशन् + जस्"), "PrimeFifteen", "असत्यम्")
 
     @Test fun `both reversals agree`() {
         val printed = interpreted(example("list_reverse")).filter { it.startsWith("[") }
@@ -163,12 +165,12 @@ class SmallAlgorithmExamplesTest {
     @Test fun `modular exponentiation squares and halves`() {
         check(example("modulo_exponentiation"), "ModExp", "पञ्च")
         // (3 ^ 6) mod 7 = 729 mod 7 = 1.
-        check(example("modulo_exponentiation").replace("पञ्चन् + शस् घात", "षष् + शस् घात"), "ModExpOther", "एकम्")
+        check(example("modulo_exponentiation").replace("घात + सुँ पञ्चन् + जस्", "घात + सुँ षष् + जस्"), "ModExpOther", "एकम्")
     }
 
     @Test fun `fibonacci runs to the stated term`() {
         check(example("fibonacci"), "Fibonacci", "एकविंशतिः")
-        check(example("fibonacci").replace("अष्टन् + शस् लक्ष्यपद", "दशन् + शस् लक्ष्यपद"), "FibonacciTen", "पञ्चपञ्चाशत्")
+        check(example("fibonacci").replace("लक्ष्यपद + सुँ अष्टन् + जस्", "लक्ष्यपद + सुँ दशन् + जस्"), "FibonacciTen", "पञ्चपञ्चाशत्")
     }
 
     @Test fun `a loop keeps a value named परिणाम apart from its own record`() = check(

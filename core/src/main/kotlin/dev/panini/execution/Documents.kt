@@ -26,10 +26,9 @@ object Documents {
     /** The document a name denotes: the word, without the लेख member of a compound (दत्त-लेख is दत्त). */
     fun file(name: SanskritValue): File {
         val word = (name as? SanskritValue.Shabda)?.text?.removeSuffix("-लेख")?.takeIf { it.isNotBlank() }
-            ?: throw IllegalArgumentException("लेखस्य नाम शब्दः भवेत्; '${name.toDisplayText()}' न।")
-        require(word.none { it == '/' || it == '\\' || it == ':' } && word != "." && word != "..") {
-            "'$word' लेखस्य नाम, न मार्गः: लेखाः कार्यक्रमस्य स्वस्मिन् कोष्ठे एव भवन्ति। (A document is named by one word in the program's own folder.)"
-        }
+            ?: throw HostException(HostDiagnostics.documentNameNotWord(name.toDisplayText()))
+        if (word.any { it == '/' || it == '\\' || it == ':' } || word == "." || word == "..")
+            throw HostException(HostDiagnostics.documentNameIsPath(word))
         val root = root()
         val exact = File(root, word)
         return if (exact.isFile) exact else File(root, "$word.txt")
@@ -38,8 +37,11 @@ object Documents {
     /** पठ: the document's lines, in order. */
     fun read(name: SanskritValue): SanskritValue.Suchi {
         val file = file(name)
-        if (!file.isFile) throw IllegalArgumentException("'${file.name}' इति लेखः न विद्यते। (No document '${file.name}' in ${file.parentFile}.)")
-        return SanskritValue.Suchi(file.readLines(Charsets.UTF_8).map { SanskritValue.Shabda(it) }, ListMemberType.TEXT)
+        if (!file.isFile) throw HostException(HostDiagnostics.documentNotFound(file))
+        val lines = try { file.readLines(Charsets.UTF_8) } catch (failure: java.io.IOException) {
+            throw HostException(HostDiagnostics.documentUnreadable(file), failure)
+        }
+        return SanskritValue.Suchi(lines.map { SanskritValue.Shabda(it) }, ListMemberType.TEXT)
     }
 
     /** लिख, or अनु + लिख with [append]: a list as one line per member, anything else as one line. Returns the document's name. */
@@ -51,7 +53,9 @@ object Documents {
             else -> listOf(content.toDisplayText())
         }
         val text = lines.joinToString("") { it + "\n" }
-        if (append) file.appendText(text, Charsets.UTF_8) else file.writeText(text, Charsets.UTF_8)
+        try {
+            if (append) file.appendText(text, Charsets.UTF_8) else file.writeText(text, Charsets.UTF_8)
+        } catch (failure: java.io.IOException) { throw HostException(HostDiagnostics.documentUnwritable(file), failure) }
         return SanskritValue.Shabda(file.name)
     }
 }

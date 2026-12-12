@@ -11,6 +11,7 @@ interface ProgramNodeVisitor<out R> {
     fun visitForEach(node: ForEach): R
     fun visitCollectionRelativeAction(node: CollectionRelativeAction): R
     fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): R
+    fun visitRelativeSelection(node: RelativeSelection): R
     fun visitPipeline(node: Pipeline): R
     fun visitPrakriya(node: Prakriya): R
     fun visitScope(node: Scope): R
@@ -27,6 +28,7 @@ fun <R> ProgramNode.accept(visitor: ProgramNodeVisitor<R>): R = when (this) {
     is ForEach -> visitor.visitForEach(this)
     is CollectionRelativeAction -> visitor.visitCollectionRelativeAction(this)
     is QuantifiedCollectionPredicate -> visitor.visitQuantifiedCollectionPredicate(this)
+    is RelativeSelection -> visitor.visitRelativeSelection(this)
     is Pipeline -> visitor.visitPipeline(this)
     is Prakriya -> visitor.visitPrakriya(this)
     is Scope -> visitor.visitScope(this)
@@ -76,6 +78,7 @@ private object ProgramNodeChildren : ProgramNodeVisitor<List<ProgramNode>> {
         listOfNotNull(node.actionInvocation(), node.continuation)
     override fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): List<ProgramNode> =
         listOf(node.predicate)
+    override fun visitRelativeSelection(node: RelativeSelection): List<ProgramNode> = node.predicates + node.main
     override fun visitWhileLoop(node: WhileLoop): List<ProgramNode> =
         listOfNotNull(node.body, node.exhausted, node.resultTarget)
     override fun visitPipeline(node: Pipeline): List<ProgramNode> = emptyList()
@@ -124,6 +127,13 @@ open class ProgramNodeTransformer : ProgramNodeVisitor<ProgramNode> {
 
     override fun visitQuantifiedCollectionPredicate(node: QuantifiedCollectionPredicate): ProgramNode =
         (transform(node.predicate) as Invocation).let { if (it === node.predicate) node else node.copy(predicate = it) }
+
+    override fun visitRelativeSelection(node: RelativeSelection): ProgramNode {
+        val predicates = node.predicates.map { transform(it) as Invocation }
+        val main = transform(node.main)
+        return if (same(predicates, node.predicates) && main === node.main) node
+        else node.copy(predicates = predicates, main = main)
+    }
 
     override fun visitWhileLoop(node: WhileLoop): ProgramNode {
         val body = transform(node.body)

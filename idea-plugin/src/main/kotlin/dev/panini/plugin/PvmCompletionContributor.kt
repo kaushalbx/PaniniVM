@@ -311,6 +311,11 @@ class PvmCompletionContributor : CompletionContributor() {
 
             val currentFile = parameters.originalFile as? PvmFile ?: return
             if (afterSegmentSeparator) return
+            val local = dev.panini.execution.LocalNames.at(parameters.editor.document.text, parameters.offset)
+            local.parameters.forEach { parameter ->
+                result.addElement(buildLookup(parameter.nameStem, "मानम्", parameter.type.name.lowercase(), bold = true))
+            }
+            local.fields.forEach { field -> result.addElement(buildLookup(field.name, "क्षेत्रम्", field.schema, bold = true)) }
             val seenPrakriyas = mutableSetOf<Pair<String, String?>>()
             PvmProjectFileIndex.declarationDocuments(currentFile).forEach { (sourceFile, document) ->
                 var activeDomain: String? = null

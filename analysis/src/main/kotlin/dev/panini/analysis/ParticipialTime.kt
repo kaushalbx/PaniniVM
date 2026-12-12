@@ -24,8 +24,8 @@ val KriyaFrame.participialRelations: List<ParticipialRelation>
     get() {
         val nominals = nominalRelations?.nominalPadas.orEmpty()
         fun affix(index: Int) = ((nominals[index].pada as? SubantaPada)?.pratipadika as? KridantaPratipadika)?.krtPratyaya
-        fun agrees(first: Int, second: Int) = nominals[first].supCandidates.any { one ->
-            nominals[second].supCandidates.any { other -> one.vibhakti == other.vibhakti && one.vacana == other.vacana } }
+        fun agrees(first: Int, second: Int) =
+            NominalAgreementRule.sharedSup(nominals[first].supCandidates, nominals[second].supCandidates).isNotEmpty()
         fun isCase(index: Int, case: Vibhakti) = nominals[index].supCandidates.isNotEmpty() &&
             nominals[index].supCandidates.all { it.vibhakti == case }
         return nominals.indices.mapNotNull { index ->

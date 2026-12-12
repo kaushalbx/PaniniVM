@@ -553,7 +553,7 @@ class VakyaAnalyzer(
             )
         }
         val links = NominalCaseLinkAnalyzer.analyze(subantas, allParticipants,
-            copularComparison = tinganta.pada.dhatu.mulaDhatu in setOf("अस्", "असँ") &&
+            copularComparison = tinganta.pada.dhatu.mulaDhatu in setOf("अस्", "असँ", "भू", "भूँ") &&
                 tinganta.pada.upasargas.isEmpty() && tinganta.pada.dhatu.sanadiAffixes.isEmpty())
         val linkedParticipants = allParticipants.mapIndexed { index, participant ->
             val link = links.established.singleOrNull { it.dependent == index }

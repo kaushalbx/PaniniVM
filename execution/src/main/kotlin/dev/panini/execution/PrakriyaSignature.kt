@@ -58,6 +58,8 @@ data class PrakriyaParameter(
     val nameStem: String,
     val type: PrakriyaValueType,
     val participantOrdinal: Long? = null,
+    /** What it is when the call does not say: मूल्ये अनुक्ते मूल्यं दश अस्ति. */
+    val default: SanskritValue? = null,
 ) {
     init { participantOrdinal?.let { TypedParticipantSlot(type, it) } }
 }
@@ -84,7 +86,7 @@ data class PrakriyaSignature(
 
 internal fun requireUniqueParameters(parameters: List<PrakriyaParameter>) {
     val duplicates = parameters.groupingBy { it.nameStem }.eachCount().filterValues { it > 1 }.keys
-    require(duplicates.isEmpty()) { "Procedure parameters declared more than once: $duplicates." }
+    requireLanguage(duplicates.isEmpty(), "DUPLICATE_PARAMETER") { "मानानि पुनरुक्तानि: $duplicates। (Procedure parameters declared more than once: $duplicates.)" }
 }
 
 /**
@@ -130,24 +132,30 @@ object PrakriyaSignatureCompiler {
             "A result-producing procedure header requires both its result and predicate."
         }
         if (headerResult != null) {
-            require(headerResult.sup.supports(Vibhakti.DVITIYA, dev.panini.core.Vacana.EKAVACANA)) {
-                "A procedure's declared product requires the accusative singular."
+            requireLanguage(headerResult.sup.supports(Vibhakti.DVITIYA, dev.panini.core.Vacana.EKAVACANA), "DECLARED_RESULT_CASE") {
+                "उत्पाद्यं द्वितीयैकवचनान्तम् अपेक्षितम्। (A procedure's declared product requires the accusative singular.)"
             }
         }
-        if (headerResult != null) require(headerPredicate != null &&
-            dev.panini.dhatupatha.DhatuPatha.all.any { it.denotesResultProduction(headerPredicate) }) {
-            "A typed procedure header requires a result-producing declaration predicate."
+        if (headerResult != null) requireLanguage(headerPredicate != null &&
+            dev.panini.dhatupatha.DhatuPatha.all.any { it.denotesResultProduction(headerPredicate) }, "DECLARED_RESULT_VERB") {
+            "परिणामनिर्देशाय जननार्थकं क्रियापदम् अपेक्षितम्। (A typed procedure header requires a result-producing declaration predicate.)"
         }
         val declaredParameters = body.mapNotNull(PrakriyaSignatureDeclarationParser::parameter)
         val participants = TypedParticipantAnalysis.inferParameters(body)
-        require(declaredParameters.isEmpty() || participants.isEmpty()) {
-            "Use either named parameter declarations or typed participant phrases in a procedure."
+        requireLanguage(declaredParameters.isEmpty() || participants.isEmpty(), "MIXED_PARAMETER_DECLARATION") {
+            "नामनिर्दिष्टानि क्रमनिर्दिष्टानि च मानानि एकत्र न योजनीयानि। (Use either named parameter declarations or typed participant phrases in a procedure.)"
         }
-        val parameters = declaredParameters.ifEmpty { participants }
+        val defaults = body.mapNotNull(PrakriyaSignatureDeclarationParser::default)
+        requireLanguage(defaults.map { it.name }.distinct().size == defaults.size &&
+            defaults.all { default -> declaredParameters.any { it.nameStem == default.name } }, "DEFAULT_WITHOUT_PARAMETER") {
+            "अनुक्तस्य मानस्य नाम न निर्दिष्टम्। (A default belongs to one declared input, once.)"
+        }
+        val parameters = declaredParameters.map { parameter ->
+            parameter.copy(default = defaults.firstOrNull { it.name == parameter.nameStem }?.value) }.ifEmpty { participants }
         val resultDeclarations = listOfNotNull(headerResult?.let(PrakriyaSignatureDeclarationParser::result)) +
             body.mapNotNull(PrakriyaSignatureDeclarationParser::result)
         requireUniqueParameters(parameters)
-        require(resultDeclarations.size <= 1) { "A प्रक्रिया may declare only one result." }
+        requireLanguage(resultDeclarations.size <= 1, "DUPLICATE_RESULT") { "एकः एव परिणामः निर्देश्यः। (A प्रक्रिया may declare only one result.)" }
         val resultType = resultDeclarations.singleOrNull()?.type
         val resultSchema = resultDeclarations.singleOrNull()?.schema
         val guardedTypes = body.asSequence()
@@ -155,7 +163,7 @@ object PrakriyaSignatureCompiler {
             .mapNotNull(::inferGuardType)
             .distinct()
             .toList()
-        require(guardedTypes.size <= 1) { "Procedure has conflicting argument type guards: $guardedTypes." }
+        requireLanguage(guardedTypes.size <= 1, "CONFLICTING_PROHIBITIONS") { "मानप्रकाराः परस्परविरुद्धाः। (Procedure has conflicting argument type guards: $guardedTypes.)" }
         return PrakriyaSignature(
             argumentType = guardedTypes.singleOrNull(),
             parameters = parameters,
@@ -195,14 +203,36 @@ object PrakriyaSignatureCompiler {
 object PrakriyaSignatureDeclarationParser {
     data class ResultDeclaration(val type: PrakriyaValueType? = null, val schema: String? = null)
 
+    data class ParameterDefault(val name: String, val value: SanskritValue)
+
     sealed interface Declaration {
         data class Parameter(val value: PrakriyaParameter) : Declaration
         data class Result(val value: ResultDeclaration) : Declaration
+        data class Default(val value: ParameterDefault) : Declaration
     }
 
     fun declaration(sentence: PvmScriptStatement.Sentence): Declaration? =
         parameterOrNull(sentence)?.let(Declaration::Parameter)
             ?: resultOrNull(sentence)?.let(Declaration::Result)
+            ?: defaultOrNull(sentence)?.let(Declaration::Default)
+
+    fun default(sentence: PvmScriptStatement.Sentence): ParameterDefault? =
+        (declaration(sentence) as? Declaration.Default)?.value
+
+    /** मूल्ये अनुक्ते मूल्यं दश अस्ति, "when the price is not said, the price is ten": यस्य च भावेन भावलक्षणम् (2.3.37). */
+    private fun defaultOrNull(sentence: PvmScriptStatement.Sentence): ParameterDefault? {
+        val vakya = (sentence.ukti?.body as? dev.panini.vyakaranam.ast.Invocation)?.vakya as? dev.panini.vyakaranam.ast.AkhyataVakya ?: return null
+        if (vakya.tinganta.canonicalDhatuIdentity() != CanonicalDhatuIdentity.AS || vakya.tinganta.lakara != Lakara.LAT) return null
+        val words = vakya.padas.filterNot { it === vakya.tinganta }.map { it as? dev.panini.vyakaranam.ast.SupBearingPada ?: return null }
+        if (words.size != 4) return null
+        val (named, unsaid, subject, value) = words
+        if (named !is SubantaPada || unsaid !is SubantaPada || subject !is SubantaPada) return null
+        if ((unsaid.pratipadika as? MulaPratipadika)?.text != "अनुक्त" || listOf(named, unsaid).any { !it.sup.supports(Vibhakti.SAPTAMI) } ||
+            listOf(subject, value).any { !it.sup.supports(Vibhakti.PRATHAMA) }) return null
+        val name = named.pratipadika.referenceKey()
+        if (subject.pratipadika.referenceKey() != name) return null
+        return ParameterDefault(name, PrakriyaValueClassifier.literalValue(value) ?: PrakriyaValueClassifier.fallbackValue(value) ?: return null)
+    }
 
     fun parameter(sentence: PvmScriptStatement.Sentence): PrakriyaParameter? =
         (declaration(sentence) as? Declaration.Parameter)?.value

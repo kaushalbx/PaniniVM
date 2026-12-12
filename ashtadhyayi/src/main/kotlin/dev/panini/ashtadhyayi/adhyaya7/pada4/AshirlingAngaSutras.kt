@@ -18,11 +18,13 @@ import dev.panini.sutra.SutraType
 
 /**
  * The root before a यकारादि kit affix that is neither kṛt nor sārvadhātuka (7.4.22 यि क्ङिति, 7.4.25
- * अकृत्सार्वधातुकयोः): here the kit यासुट् of āśīrliṅ (3.4.104).
+ * अकृत्सार्वधातुकयोः): here the kit यासुट् of āśīrliṅ (3.4.104) and यक् (3.1.67): क्रियते, श्रूयते, स्मर्यते.
  */
 private fun rootBeforeKitYasut(context: DerivationState): DerivationTerm? {
-    if (!context.effectiveContext.isAshirling) return null
-    val index = context.terms.indexOfFirst { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }
+    val index = context.terms.indexOfFirst {
+        (it.upadesha == "यक्" && !it.itProcessingPending) ||
+            (context.effectiveContext.isAshirling && it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT))
+    }
     if (index <= 0) return null
     return context.terms[index - 1].takeIf { it.kind == TermKind.DHATU && it.id != "abhyasa" }
 }

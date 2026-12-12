@@ -23,14 +23,15 @@ internal object ProgramAgentConstruction {
 
     fun infer(sentence: AkhyataVakya, dhatu: Dhatu?, frame: KriyaFrame, declared: Boolean = false): Map<Int, Set<SemanticRelation>> {
         val head = sentence.tinganta
-        if (dhatu == null || head.lakara !in setOf(Lakara.LOT, Lakara.LAT) + dev.panini.execution.DispositionResolver.PAST_LAKARAS || head.vikarana == Vikarana.YAK ||
+        if (dhatu == null || head.lakara !in setOf(Lakara.LOT, Lakara.LING, Lakara.LAT) + dev.panini.execution.DispositionResolver.PAST_LAKARAS || head.vikarana == Vikarana.YAK ||
             head.upasargaIdentities.any { it == null } || head.dhatu.sanadiAffixes.any { it == null }) return emptyMap()
         val features = GrammaticalFeatures(head.upasargas.toSet(), head.dhatu.sanadiPratyayas.toSet(), lakara = head.lakara)
         if (dhatu.operations.none { it.trigger.matches(features) }) return emptyMap()
         val meaning = if (SanadiAffix.NIC in head.dhatu.sanadiAffixes) SemanticRelation.PROMPTER_CAUSE
             else SemanticRelation.INDEPENDENT_AGENT
         // A copular comparison predicate is not an agent; its subject remains one.
-        val copular = head.dhatu.mulaDhatu in setOf("अस्", "असँ")
+        val copular = head.dhatu.mulaDhatu in setOf("अस्", "असँ") || head.dhatu.mulaDhatu in setOf("भू", "भूँ") &&
+            head.upasargas.isEmpty() && head.dhatu.sanadiAffixes.isEmpty()
         val predicateStems = setOf("सम", "समान", "तुल्य", "सदृश", "न्यून", "अधिक")
         val written = sentence.padas
         val namedDeclarations = written.indices.filter { written[it].let { p -> p is dev.panini.vyakaranam.ast.AvyayaPada && p.form == "नाम" } }

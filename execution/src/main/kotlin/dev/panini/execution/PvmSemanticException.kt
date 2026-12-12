@@ -32,3 +32,8 @@ internal fun IllegalArgumentException.toFailure(default: String, source: String 
     val diagnostic = languageDiagnostic(default, source)
     return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, diagnostic.message, diagnostic = diagnostic)
 }
+
+/** A requirement a program itself can fail to meet: unlike [require], it reports a coded diagnostic. */
+internal inline fun requireLanguage(condition: Boolean, code: String, message: () -> String) {
+    if (!condition) throw PvmSemanticException(ExecutionDiagnostic(code, message()))
+}

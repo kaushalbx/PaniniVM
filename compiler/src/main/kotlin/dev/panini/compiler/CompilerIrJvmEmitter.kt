@@ -275,7 +275,7 @@ internal class CompilerIrJvmEmitter(
                 }
                 is CompilerInstruction.FailAction -> {
                     mv.visitLdcInsn(instruction.message)
-                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "failAction", "(Ljava/lang/String;)V", false)
+                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", if (instruction.should) "failShould" else "failAction", "(Ljava/lang/String;)V", false)
                 }
                 CompilerInstruction.ConsumeBreak -> emitRuntimeBoolean("consumeBreak")
                 CompilerInstruction.IsBreakRequested -> emitRuntimeBoolean("isBreakRequested")
@@ -437,9 +437,12 @@ internal class CompilerIrJvmEmitter(
     private fun emitCollection(operator: CollectionOperator) {
         val method = when (operator) {
             CollectionOperator.SNAPSHOT -> "listSnapshot"
-            CollectionOperator.QUANTIFIER_SNAPSHOT -> "quantifierSnapshot"
+            CollectionOperator.EMPTIED -> "listEmptied"
+            CollectionOperator.ONLY_MEMBER -> "listOnlyMember"
+            CollectionOperator.ONLY_PAIR -> "listOnlyPair"
             CollectionOperator.SUM -> "listSum"
             CollectionOperator.SUM_NUMBER_MEMBERS -> "listNumberMemberSum"
+            CollectionOperator.PRODUCT -> "listProduct"
             CollectionOperator.LENGTH -> "listLength"
             CollectionOperator.REVERSE -> "listReverse"
             CollectionOperator.VARNAS -> "wordVarnas"
@@ -456,6 +459,8 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.POP -> "listPop"
             CollectionOperator.POP_PAIR -> "listPopPair"
             CollectionOperator.SLICE -> "listSlice"
+            CollectionOperator.PART -> "correspondingPart"
+            CollectionOperator.CORRESPONDING -> "corresponding"
             CollectionOperator.FLATTEN -> "listFlatten"
             CollectionOperator.LEAST -> "listLeast"
             CollectionOperator.GREATEST -> "listGreatest"
@@ -467,18 +472,23 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.INDEX_OF,
             CollectionOperator.CONTAINS,
             CollectionOperator.APPEND,
+            CollectionOperator.CORRESPONDING,
             CollectionOperator.REMOVE_AT,
             -> "($value$value)$value"
             CollectionOperator.SLICE,
+            CollectionOperator.PART,
             CollectionOperator.REPLACE,
             CollectionOperator.EXCHANGE,
             CollectionOperator.INSERT_AT,
             -> "($value$value$value)$value"
             CollectionOperator.LENGTH,
             CollectionOperator.SNAPSHOT,
-            CollectionOperator.QUANTIFIER_SNAPSHOT,
+            CollectionOperator.EMPTIED,
+            CollectionOperator.ONLY_MEMBER,
+            CollectionOperator.ONLY_PAIR,
             CollectionOperator.SUM,
             CollectionOperator.SUM_NUMBER_MEMBERS,
+            CollectionOperator.PRODUCT,
             CollectionOperator.REVERSE,
             CollectionOperator.VARNAS,
             CollectionOperator.SAMHITA,
@@ -541,6 +551,7 @@ internal class CompilerIrJvmEmitter(
             ArithmeticOperator.MINIMUM -> "minimum"
             ArithmeticOperator.POWER -> "power"
             ArithmeticOperator.HYPOTENUSE -> "hypotenuse"
+            ArithmeticOperator.FRACTION -> "divideExactly"
         }
         mv.visitMethodInsn(
             INVOKESTATIC,

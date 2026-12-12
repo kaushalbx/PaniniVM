@@ -1,0 +1,22 @@
+# Ranges, division words and questions, with no counter or stored intermediate.
+# The numbers from one to ten add to fifty-five. Seventeen divided by five leaves two,
+# with a quotient of three. Of 1, 7 and 9, two are more than five, the one less than
+# five is 1, and those more than five are 7 and 9. Then fractions.
+एकस्माद् दशपर्यन्तम् इति सीमा अस्ति ।
+सीमायाः योगं मुद्रय ।
+सीमायाः योगः पञ्चपञ्चाशता समः भवेत् ।
+
+सप्तदशानां पञ्चानां च शेषं मुद्रय ।
+सप्तदशानां पञ्चानां च लब्धिं मुद्रय ।
+
+एकं सप्त नव इति सूची अस्ति ।
+सूच्यां कति पञ्चभ्यः अधिकाः सन्ति ।
+सूच्यां कः पञ्चभ्यः न्यूनः अस्ति ।
+सूच्यां के पञ्चभ्यः अधिकाः सन्ति ।
+
+# Fractions, as भाग and as अंश: a third of twelve is four, half and a quarter make three quarters,
+# and five divided by four is one and a quarter.
+द्वादश अङ्के स्थापय ।
+अङ्कस्य त्रिभागं मुद्रय ।
+अर्धं चतुर्थांशं च योजय ततः मुद्रय ।
+पञ्चानां चतुर्णां च भिन्नं मुद्रय ।

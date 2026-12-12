@@ -384,7 +384,7 @@ internal sealed interface CompilerInstruction {
     data object ClearFault : CompilerInstruction
 
     /** A sentence no operation fits, under अन्यथा: it fails when reached, as in the interpreter, so the alternate runs. */
-    data class FailAction(val message: String) : CompilerInstruction
+    data class FailAction(val message: String, /** विधिलिङ्: what should hold does not. */ val should: Boolean = false) : CompilerInstruction
 
     data object ConsumeBreak : CompilerInstruction
     /** Inspect control state without consuming the enclosing loop's break. */
@@ -437,6 +437,7 @@ internal enum class ArithmeticOperator {
     MINIMUM,
     POWER,
     HYPOTENUSE,
+    FRACTION,
 }
 
 internal enum class NumericUnaryOperator {
@@ -446,9 +447,15 @@ internal enum class NumericUnaryOperator {
 
 internal enum class CollectionOperator {
     SNAPSHOT,
-    QUANTIFIER_SNAPSHOT,
+    /** A list of the same member type with no members. */
+    EMPTIED,
+    /** The one member of a list that a singular यद् selected. */
+    ONLY_MEMBER,
+    /** The two members that a dual यद् selected. */
+    ONLY_PAIR,
     SUM,
     SUM_NUMBER_MEMBERS,
+    PRODUCT,
     LENGTH,
     REVERSE,
     /** शब्दात् वर्णान् गृहाण: a word to the list of its varṇas. */
@@ -467,6 +474,10 @@ internal enum class CollectionOperator {
     POP,
     POP_PAIR,
     SLICE,
+    /** One of the parts a value is taken apart into (1.3.10). */
+    PART,
+    /** The second list, when it has as many members as the first. */
+    CORRESPONDING,
     FLATTEN,
     LEAST,
     GREATEST,
@@ -759,13 +770,16 @@ internal object CompilerIrLowering {
             else -> null
         }
 
+    /** A condition is judged, not performed: a loop may ask what it reported, but फल is not touched. */
     private fun lowerGenericCondition(plan: ExecutionPlan): List<CompilerInstruction> =
         lowerPrimitiveLeafValues(plan)?.let { primitive ->
-            primitive + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize
+            if (primitive.last() == CompilerInstruction.Store("LastResult")) primitive.dropLast(1) +
+                CompilerInstruction.Duplicate + CompilerInstruction.Store(CONDITION_RESULT) + CompilerInstruction.Booleanize
+            else primitive + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize
         } ?: listOf(
             lowerLeaf(plan),
             CompilerInstruction.Duplicate,
-            CompilerInstruction.Store("LastResult"),
+            CompilerInstruction.Store(CONDITION_RESULT),
             CompilerInstruction.Booleanize,
         )
 
@@ -903,7 +917,7 @@ internal object CompilerIrLowering {
                 val naturalFrame = naturalOperation as? NaturalOperation.CollectionPosition
                     ?: return null
                 val list = lowerSingleCollectionValue(naturalFrame.collection) ?: return null
-                val item = lowerOperand(naturalFrame.item) ?: return null
+                val item = lowerMember(naturalFrame.item) ?: return null
                 list + item + CompilerInstruction.Collection(CollectionOperator.INDEX_OF)
             }
             collection == CollectionOperator.CONTAINS -> {
@@ -941,7 +955,7 @@ internal object CompilerIrLowering {
                 val frame = naturalOperation as? NaturalOperation.IndexedReplacement ?: return null
                 val list = lowerSingleCollectionValue(frame.collection) ?: return null
                 val index = lowerPositionOrKey(frame.index) ?: return null
-                val replacement = lowerOperand(frame.replacement) ?: return null
+                val replacement = lowerMember(frame.replacement) ?: return null
                 list + index + replacement + CompilerInstruction.Collection(CollectionOperator.REPLACE)
             }
             collection == CollectionOperator.EXCHANGE -> {
@@ -955,7 +969,7 @@ internal object CompilerIrLowering {
                 val frame = naturalOperation as? NaturalOperation.IndexedInsertion ?: return null
                 val list = lowerSingleCollectionValue(frame.collection) ?: return null
                 val index = lowerNumericOperand(frame.index, allowOrdinal = true) ?: return null
-                val inserted = lowerOperand(frame.inserted) ?: return null
+                val inserted = lowerMember(frame.inserted) ?: return null
                 list + index + inserted + CompilerInstruction.Collection(CollectionOperator.INSERT_AT)
             }
             collection == CollectionOperator.REMOVE_AT -> {
@@ -1136,6 +1150,11 @@ internal object CompilerIrLowering {
         // A superlative names one member, not a collection.
         is ExecutionExpression.Superlative -> null
     }
+
+    /** One member of a list: a word with no stored value is itself the member (1.1.68), as in the interpreter. */
+    private fun lowerMember(expression: ExecutionExpression): List<CompilerInstruction>? =
+        if (expression is ExecutionExpression.Coordination) null
+        else lowerAssignmentOperand(expression) ?: lowerOperand(expression)
 
     private fun lowerAssignmentOperand(expression: ExecutionExpression): List<CompilerInstruction>? = when (expression) {
         is ExecutionExpression.Reference -> if (expression.name == "LastResult" || expression.name.startsWith("__")) lowerOperand(expression)
@@ -1423,18 +1442,23 @@ internal object CompilerIrVerifier {
                     CollectionOperator.INDEX_OF,
                     CollectionOperator.CONTAINS,
                     CollectionOperator.APPEND,
+                    CollectionOperator.CORRESPONDING,
                     CollectionOperator.REMOVE_AT,
                     -> 2
                     CollectionOperator.SLICE,
+                    CollectionOperator.PART,
                     CollectionOperator.REPLACE,
                     CollectionOperator.EXCHANGE,
                     CollectionOperator.INSERT_AT,
                     -> 3
                     CollectionOperator.LENGTH,
                     CollectionOperator.SNAPSHOT,
-                    CollectionOperator.QUANTIFIER_SNAPSHOT,
+                    CollectionOperator.EMPTIED,
+                    CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.ONLY_PAIR,
                     CollectionOperator.SUM,
                     CollectionOperator.SUM_NUMBER_MEMBERS,
+                    CollectionOperator.PRODUCT,
                     CollectionOperator.REVERSE,
                     CollectionOperator.VARNAS,
                     CollectionOperator.SAMHITA,
@@ -1451,13 +1475,14 @@ internal object CompilerIrVerifier {
                 val operands = before.takeLast(arity)
                 fun requireKind(position: Int, expected: ValueKind) {
                     val actual = operands[position]
-                    require(actual == expected || actual == ValueKind.UNKNOWN) {
+                    require(actual == expected || actual == ValueKind.UNKNOWN ||
+                        expected == ValueKind.LIST && actual == ValueKind.RANGE) {
                         "IR collection operation requires $expected but found $actual at instruction $index: $instruction"
                     }
                 }
                 // A kośa or record answers lookup, replacement, counting, membership and iteration by key (§7.10.2).
                 val keyed = instruction.operator in setOf(CollectionOperator.INDEX, CollectionOperator.REPLACE,
-                    CollectionOperator.LENGTH, CollectionOperator.CONTAINS, CollectionOperator.SNAPSHOT)
+                    CollectionOperator.LENGTH, CollectionOperator.CONTAINS, CollectionOperator.SNAPSHOT, CollectionOperator.PART)
                 val isRecord = keyed && operands[0] == ValueKind.RECORD
                 when {
                     instruction.operator == CollectionOperator.VARNAS -> requireKind(0, ValueKind.TEXT)
@@ -1480,7 +1505,7 @@ internal object CompilerIrVerifier {
                         require(operands[1] in setOf(ValueKind.NUMBER, ValueKind.ORDINAL, ValueKind.UNKNOWN)) {
                             "IR collection transformation requires a cardinal or ordinal position at instruction $index"
                         }
-                    CollectionOperator.SLICE -> {
+                    CollectionOperator.SLICE, CollectionOperator.PART -> {
                         requireKind(1, ValueKind.NUMBER)
                         requireKind(2, ValueKind.NUMBER)
                     }
@@ -1488,14 +1513,14 @@ internal object CompilerIrVerifier {
                 }
                 val remaining = before.dropLast(arity)
                 remaining + when (instruction.operator) {
-                    CollectionOperator.LENGTH, CollectionOperator.SUM, CollectionOperator.SUM_NUMBER_MEMBERS,
+                    CollectionOperator.LENGTH, CollectionOperator.SUM, CollectionOperator.SUM_NUMBER_MEMBERS, CollectionOperator.PRODUCT,
                     CollectionOperator.INDEX_OF -> ValueKind.NUMBER
                     CollectionOperator.CONTAINS -> ValueKind.BOOLEAN
                     // Member type is determined by the collection's runtime
                     // payload, not an opaque scalar type or an integer guess.
                     // A superlative chooses one member, so it is typed like an indexed read.
-                    CollectionOperator.INDEX, CollectionOperator.POP,
-                    CollectionOperator.LEAST, CollectionOperator.GREATEST -> ValueKind.UNKNOWN
+                    CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.LEAST, CollectionOperator.GREATEST, CollectionOperator.PART -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
                     CollectionOperator.SAMHITA -> ValueKind.TEXT
                     // Placing under a key returns a new kośa.

@@ -5,7 +5,7 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.vyakaranam.ast.DhatuPrakriti
 import dev.panini.vyakaranam.ast.TingantaPada
 import dev.panini.vyakaranam.ast.lexicalGanaConstraint
-import dev.panini.vyakaranam.ast.hasContradictoryActiveCausativeVikarana
+import dev.panini.vyakaranam.ast.hasContradictorySanadiVikarana
 
 /** Stable lexical identities for dhātus that carry language-level syntax. */
 internal enum class CanonicalDhatuIdentity(val dhatupathaId: String) {
@@ -131,7 +131,7 @@ internal object DhatuCache {
      */
     internal fun resolve(tinganta: TingantaPada): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
-        if (tinganta.hasContradictoryActiveCausativeVikarana()) return null
+        if (tinganta.hasContradictorySanadiVikarana()) return null
         val text = tinganta.dhatu.mulaDhatu
         val requiredGana = tinganta.lexicalGanaConstraint()
         if (requiredGana != null) {

@@ -75,7 +75,10 @@ class PaniniVM(
         listener: String = "यन्त्रम्",
         isExecutingScript: Boolean = false,
     ): ExecutionResult {
-        if (!isExecutingScript && PvmScript.classify(utterance) == PvmSourceKind.SCRIPT) {
+        val kind = if (isExecutingScript) null else try { PvmScript.classify(utterance) }
+            // The session reports what the grammar could not read, as a failure with its place.
+            catch (_: dev.panini.vyakaranam.parser.PaniniParseException) { null }
+        if (kind == PvmSourceKind.SCRIPT) {
             val scriptResults = evalScript(utterance, sessionKey, scope, speaker, listener)
             return scriptResults.lastOrNull()
                 ?: ExecutionResult.Success(operation = "panini.evalScript", value = "संसिद्धम्")
@@ -108,7 +111,8 @@ class PaniniVM(
         fun structured(node: dev.panini.vyakaranam.ast.ProgramNode): Boolean = when (node) {
             is dev.panini.vyakaranam.ast.Conditional, is dev.panini.vyakaranam.ast.WhileLoop,
             is dev.panini.vyakaranam.ast.ForEach,
-            is dev.panini.vyakaranam.ast.CollectionRelativeAction -> true
+            is dev.panini.vyakaranam.ast.CollectionRelativeAction,
+            is dev.panini.vyakaranam.ast.RelativeSelection -> true
             is dev.panini.vyakaranam.ast.Scope -> true
             is dev.panini.vyakaranam.ast.Sequence -> node.statements.any(::structured)
             else -> false

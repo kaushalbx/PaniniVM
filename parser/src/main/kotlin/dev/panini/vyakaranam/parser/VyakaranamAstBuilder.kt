@@ -1,13 +1,11 @@
 package dev.panini.vyakaranam.parser
 
 import dev.panini.core.Lakara
-import dev.panini.core.Linga
 import dev.panini.core.SupAffix
 import dev.panini.core.TingAffix
 import dev.panini.core.Vibhakti
 import dev.panini.core.SupLopa
 import dev.panini.vyakaranam.ast.*
-import dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon
 import dev.panini.parser.VyakaranamParser as PaniniyaVyakaranamParser
 import org.antlr.v4.kotlinruntime.ParserRuleContext
 
@@ -143,6 +141,7 @@ class VyakaranamAstBuilder {
                 is WhileLoop -> { check(node.body); check(node.exhausted) }
                 is Repeat -> check(node.body)
                 is Recurrence -> check(node.body)
+                is RelativeSelection -> check(node.main)
                 is ForEach -> check(node.body)
                 is CollectionRelativeAction -> check(node.continuation)
                 else -> Unit
@@ -316,10 +315,22 @@ class VyakaranamAstBuilder {
         context: PaniniyaVyakaranamParser.UktiContext,
     ): Ukti = build(requireNotNull(context.sentence()))
 
+    private fun buildBlock(context: PaniniyaVyakaranamParser.BlockContext): Sequence {
+        val statements = context.statements.map { build(it).body }
+        return Sequence(
+            sourceText = context.text,
+            statements = statements,
+            connectors = List(statements.size - 1) { SequenceConnector.VAKYANTARA.surface },
+            independentActions = true,
+            isBlock = true,
+        )
+    }
+
     /** A whole sentence: an utterance, or an action with its अन्यथा fallback. */
     fun build(
         context: PaniniyaVyakaranamParser.SentenceContext,
-    ): Ukti = context.utterance()?.let(::build) ?: context.guardedAction()?.let { guarded ->
+    ): Ukti = context.block()?.let { Ukti(sourceText = it.text, body = buildBlock(it)) }
+        ?: context.utterance()?.let(::build) ?: context.guardedAction()?.let { guarded ->
         locatedConstraints(guarded) {
             Ukti(sourceText = guarded.text, body = fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
                 ?: Invocation(buildVakya(requireNotNull(guarded.attempt))), requireNotNull(guarded.alternate)))
@@ -358,9 +369,11 @@ class VyakaranamAstBuilder {
         context: PaniniyaVyakaranamParser.UtteranceContext,
     ): Ukti {
         val body = context.reductionClause()?.let(::buildReductionClause)
+            ?: context.relativeClause()?.let(::buildRelativeClause)
             ?: context.quantifiedCollectionClause()?.let(::buildQuantifiedCollectionClause)
             ?: context.naturalRelativeActionClause()?.let(::buildNaturalRelativeActionClause)
             ?: context.naturalIndexedDistributiveClause()?.let(::buildNaturalIndexedDistributiveClause)
+            ?: context.correspondingClause()?.let(::buildCorrespondingClause)
             ?: context.distributiveClause()?.let(::buildDistributiveClause) ?: context.quotationClause()?.let { quotation ->
             Quotation(
                 sourceText = quotation.text,
@@ -396,7 +409,7 @@ class VyakaranamAstBuilder {
                 sourceText = loop.text,
                 condition = loop.conjoined?.let { conjoinedClauses(it).first() } ?: Invocation(buildVakya(loop.condition!!)),
                 conjuncts = loop.conjoined?.let { conjoinedClauses(it).drop(1) }.orEmpty(),
-                body = Invocation(buildVakya(loop.body!!)),
+                body = loop.block()?.let(::buildBlock) ?: Invocation(buildVakya(loop.body!!)),
                 maximumFrequency = limit,
                 maximumIterationStems = limit?.stems?.dropLast(1)
                     ?: (boundary.firstOrNull() as? SankhyaPuranaPada)?.stems?.dropLast(1).orEmpty(),
@@ -582,6 +595,86 @@ class VyakaranamAstBuilder {
             member = member,
             predicate = Invocation(predicateWithSubject),
         )
+    }
+
+    private fun buildRelativeClause(clause: PaniniyaVyakaranamParser.RelativeClauseContext): RelativeSelection {
+        fun demand(condition: Boolean, message: String) =
+            semanticRequire(condition, clause, PaniniSemanticDiagnosticCode.GRAMMAR_CONSTRAINT, message)
+        val collection = buildSubanta(requireNotNull(clause.collection))
+        demand(collection.sup.affixCandidates.any { it.vacana == dev.panini.core.Vacana.EKAVACANA &&
+            it.vibhakti in setOf(Vibhakti.SAPTAMI, Vibhakti.SASTHI) },
+            "The list selected from stands in the locative or genitive singular (2.3.41 यतश्च निर्धारणम्).")
+        val pronoun = requireNotNull(clause.relative)
+        val supText = pronoun.supPratyaya().text
+        fun pada(stem: Pratipadika, sup: String) =
+            SubantaPada("${stem.sourceText} + $sup", stem, SupPratyaya(sup, sup))
+        val derived = pronoun.pratipadikaVikara().map(::buildPratipadikaVikara)
+        val span = DocumentSourceSpan(requireNotNull(pronoun.start).startIndex, requireNotNull(pronoun.stop).stopIndex + 1)
+        val stem = MulaPratipadika(RelativeSelection.RELATIVE, RelativeSelection.RELATIVE)
+        val relative = SubantaPada(pronoun.text, attachVikaras(stem, derived), SupPratyaya(supText, supText)).locatedAt(span)
+        val nominatives = relative.sup.affixCandidates.filter { it.vibhakti == Vibhakti.PRATHAMA }
+        demand(nominatives.size == 1, "यद् is the subject of its clause, in the nominative.")
+        val number = nominatives.single().vacana
+        val many = number != dev.panini.core.Vacana.EKAVACANA
+        val ending = when (number) {
+            dev.panini.core.Vacana.EKAVACANA -> TingAffix.TIP
+            dev.panini.core.Vacana.DVIVACANA -> TingAffix.TAS
+            dev.panini.core.Vacana.BAHUVACANA -> TingAffix.JHI
+        }
+        // What is said of the selected many is said of each, so the test is put in the singular.
+        fun ofOne(pada: Pada): Pada = if (many && pada is SubantaPada && pada.sup.affixCandidates.any { it in nominatives })
+            pada(pada.pratipadika, SupAffix.SU.upadesha).inheritLocation(pada) else pada
+        val member = pada(stem, SupAffix.SU.upadesha).locatedAt(span)
+        val tests = clause.tests.map { test -> test.vakyaPada().flatMap(::buildVakyaPada) + buildTinganta(requireNotNull(test.tingantaPada())) }
+        val predicates = tests.map { test ->
+            val copula = test.last() as TingantaPada
+            demand(copula.ting.affix == ending,
+                "The verb of the यद् clause agrees with यद् in number (${ending.upadesha}).")
+            val head = if (many) copula.copy(ting = TingPratyaya("तिप्", "तिप्")).inheritLocation(copula) else copula
+            val padas = listOf<Pada>(member) + test.dropLast(1).map(::ofOne) + head
+            Invocation(AkhyataVakya(padas.joinToString(" ") { it.sourceText }, padas, head))
+        }
+        val written = clause.mainSequence?.let(::buildActionSequence) ?: Invocation(buildVakya(requireNotNull(clause.main)))
+        // यः यः … तं तम्: both pronouns are doubled, for one member after another (8.1.4 नित्यवीप्सयोः).
+        val distributive = clause.repeated != null
+        clause.repeated?.let { again ->
+            demand(again.text == pronoun.text, "A doubled यद् has the same form twice (यः यः).")
+            demand(!many, "यद् is doubled in the singular (यः यः … तं तम्).")
+        }
+        val (main, doubled) = RelativeSelection.undoubled(written)
+        val pronouns = main.grammaticalInvocations().flatMap { it.vakya.padas }.flatMap {
+            if (it is SamuccitaSubanta) it.members else listOf(it)
+        }.filterIsInstance<SubantaPada>().filter { with(RelativeSelection) { it.isCorrelative() } }.toList()
+        demand(pronouns.isNotEmpty(), "A यद् clause needs तद् in the main clause.")
+        demand(doubled == if (distributive) pronouns.size else 0,
+            "यद् and तद् are doubled together (यः यः … तं तम्), or neither is.")
+        fun feminine(pada: SubantaPada) = (pada.pratipadika as? MulaPratipadika)?.vikaras.orEmpty().isNotEmpty()
+        demand(pronouns.all { taken -> taken.sup.affixCandidates.any { it.vacana == number } &&
+            feminine(taken) == feminine(relative) }, "तद् agrees with its यद् in number and gender.")
+        return RelativeSelection(
+            sourceText = clause.text,
+            collection = collection,
+            relative = relative,
+            tests = tests,
+            predicates = predicates,
+            main = main,
+            distributive = distributive,
+        )
+    }
+
+    private fun buildCorrespondingClause(clause: PaniniyaVyakaranamParser.CorrespondingClauseContext): ForEach {
+        require(clause.order?.text == "यथासङ्ख्यम्") { "Lists are visited together with यथासङ्ख्यम् before प्रति." }
+        val collections = clause.collections.map(::buildSubanta)
+        val members = clause.members.map(::buildSubanta)
+        require(collections.size == members.size) { "यथासङ्ख्यम् names one member for each list." }
+        require(collections.all { it.sup.affixCandidates == listOf(SupAffix.NGAS) }) { "The lists visited together are genitive singular." }
+        require(members.all { it.sup.affixCandidates == listOf(SupAffix.AM) && (it.pratipadika as? MulaPratipadika)?.vikaras?.isEmpty() == true }) {
+            "The members visited together are underived accusative singular names."
+        }
+        require(members.map { it.pratipadika.semanticKey() }.distinct().size == members.size) { "Each list needs a member name of its own." }
+        return ForEach(clause.text, collections.first(), members.first(), body = build(requireNotNull(clause.body)).body,
+            companions = collections.drop(1).zip(members.drop(1)) { collection, member ->
+                dev.panini.vyakaranam.ast.CollectionCompanion(collection, member) })
     }
 
     private fun buildDistributiveClause(clause: PaniniyaVyakaranamParser.DistributiveClauseContext): ForEach {
@@ -782,30 +875,10 @@ class VyakaranamAstBuilder {
             clause.relativeType ?: requireNotNull(clause.relative),
             PaniniSemanticDiagnosticCode.MEMBER_TYPE_MISMATCH,
             "The current and relative collection members require the same written member type.")
-        fun genders(pada: SubantaPada): Set<Linga> {
-            val stem = pada.pratipadika
-            val vikaras = when (stem) {
-                is MulaPratipadika -> stem.vikaras
-                is SankhyaPratipadika -> stem.vikaras
-                is KridantaPratipadika -> stem.vikaras
-                is UnadyantaPratipadika -> stem.vikaras
-                is SamasaPratipadika -> stem.vikaras
-            }
-            if (vikaras.lastOrNull()?.isRecognizedStriAffix == true) return setOf(Linga.STRI)
-            if (vikaras.isNotEmpty()) return emptySet()
-            val lexical = when (stem) {
-                is MulaPratipadika -> stem.text
-                is SankhyaPratipadika -> stem.semanticValue.word
-                else -> return emptySet()
-            }
-            return StandardPratipadikaLexicon.findPratipadika(lexical)?.linga.orEmpty()
-        }
         fun requireGenderAgreement(left: SubantaPada, right: SubantaPada,
             context: ParserRuleContext, message: String) {
-            val leftGenders = genders(left)
-            val rightGenders = genders(right)
-            semanticRequire(leftGenders.isEmpty() || rightGenders.isEmpty() ||
-                leftGenders.any { it in rightGenders }, context,
+            semanticRequire(dev.panini.analysis.NominalAgreementRule.lingaCompatible(
+                dev.panini.analysis.NominalAgreementRule.writtenLinga(left), dev.panini.analysis.NominalAgreementRule.writtenLinga(right)), context,
                 PaniniSemanticDiagnosticCode.GENDER_MISMATCH, message)
         }
         requireGenderAgreement(quantifier, member,
@@ -875,8 +948,11 @@ class VyakaranamAstBuilder {
 
     private fun buildConditionalArm(
         context: PaniniyaVyakaranamParser.ConditionalArmContext,
-    ): ProgramNode = context.reductionClause()?.let(::buildReductionClause)
+    ): ProgramNode = context.block()?.let(::buildBlock)
+        ?: context.relativeClause()?.let(::buildRelativeClause)
+        ?: context.reductionClause()?.let(::buildReductionClause)
         ?: context.naturalIndexedDistributiveClause()?.let(::buildNaturalIndexedDistributiveClause)
+        ?: context.correspondingClause()?.let(::buildCorrespondingClause)
         ?: context.distributiveClause()?.let(::buildDistributiveClause)
         ?: context.conditionalPipelineClause()?.let(::buildConditionalPipeline)
         ?: context.temporalConditionalExpression()?.let(::buildTemporalConditional)

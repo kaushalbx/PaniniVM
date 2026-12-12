@@ -194,8 +194,8 @@ private fun recall(plans: List<ExecutionPlan>, scope: ExecutionScope, environmen
                 // लोट् command) is not contradicted.
                 participants.all { (role, stated) -> entry.participants[role] == stated }
         } ?: return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
-            "No completed '${invocation.dhatu.upadesha}' action with these participants is remembered; " +
-                "a past-tense statement only recalls (use लोट् to perform it)."), trace)
+            "एषा क्रिया पूर्वं न कृता। (No completed '${invocation.dhatu.upadesha}' action with these participants is remembered; " +
+                "a past-tense statement only recalls (use लोट् to perform it))"), trace)
         val phala = requireNotNull(match.phala)
         typed[plan.invocationId] = phala
         values[plan.invocationId] = phala.toDisplayText()

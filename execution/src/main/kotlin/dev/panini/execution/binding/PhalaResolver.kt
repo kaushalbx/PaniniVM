@@ -59,7 +59,7 @@ internal object PhalaResolver {
                 MemoryOrderQualifierResolver.from(namedReference.orderingQualifier)
                 else MemoryOrderQualifierResolver.inPhrase(phalaPada, padas)
             if (!explicitOrder.agreesWith(phalaPada)) throw MissingActionResultException(
-                "The ordering qualifier and फल must agree in case and number.",
+                "विशेषणं फलं च समानविभक्तिवचने भवेताम्। (The ordering qualifier and फल must agree in case and number)",
             )
             val idx = subantas.indexOfFirst { it === phalaPada }
             val genitiveModifier = namedReference?.modifier ?: subantas.take(idx)

@@ -13,9 +13,9 @@ class KsaVarnaApplicabilityTest {
         ), stage = DerivationStage.PRATYAYA_SELECTED)
 
     @Test fun `ksa requires shal final ik penult and anit metadata`() {
-        for (root in listOf("दिश्", "दृश्", "द्विष्", "दुह्"))
+        for (root in listOf("दिश्", "कृष्", "द्विष्", "दुह्"))
             assertTrue(ShalIgupadhadAnitahKsahSutra.matches(state(root)), root)
-        for (root in listOf("लिख्", "दाश्", "दिशत्", "दिश"))
+        for (root in listOf("लिख्", "दाश्", "दिशत्", "दिश", "दृश्"))
             assertFalse(ShalIgupadhadAnitahKsahSutra.matches(state(root)), root)
         assertFalse(ShalIgupadhadAnitahKsahSutra.matches(state("दिश्", ItStatus.SET)))
         assertFalse(ShalIgupadhadAnitahKsahSutra.matches(state("दिश्", null)))

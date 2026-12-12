@@ -30,6 +30,8 @@ object AniditamNasalLopaSutra : Sutra<DerivationState, DerivationChange>(
     private fun nasalIndex(context: DerivationState): Int? {
         val root = context.verbalRoot() ?: return null
         val next = context.terms.getOrNull(context.terms.indexOf(root) + 1) ?: return null
+        // A dropped णि still stands between the root and यक् (1.1.56): बन्ध्यते of बन्धयति.
+        if (next.upadesha == "यक्" && "6.4.51" in context.appliedSutras) return null
         if (root.varnas.size < 3 || iditRoot(root)) return null
         // The नुम् of 7.1.59 शे मुचादीनाम् is caused by the very ṅit श, so it does not fall to that affix: मुञ्चति.
         if ("7.1.59" in context.appliedSutras) return null

@@ -44,7 +44,7 @@ object NamedActionResultReferenceResolver {
         }
         return ActionResultReferenceDiagnostic(
             code = "RESULT_ORDERING_AGREEMENT",
-            message = "The ordering qualifier and फल must agree in case and number.",
+            message = "विशेषणं फलं च समानविभक्तिवचने भवेताम्। (The ordering qualifier and फल must agree in case and number)",
             span = span,
             offendingText = participants.joinToString(" ") { it.sourceText },
         )

@@ -190,6 +190,11 @@ object PaniniRuntime {
     fun failAction(message: String): Unit = throw CompiledPaniniExecutionException(
         dev.panini.execution.ExecutionError.ACTION_FAILED, message)
 
+    @JvmStatic
+    fun failShould(message: String): Unit = throw CompiledPaniniExecutionException.from(
+        dev.panini.execution.CollectionDiagnostics.failure(
+            dev.panini.execution.ExecutionDiagnostic(dev.panini.execution.ShouldStatement.CODE, message)), "Test")
+
     /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
     @JvmStatic
     fun callStackExhausted(): RuntimeException = CompiledPaniniExecutionException(
@@ -216,8 +221,7 @@ object PaniniRuntime {
             ?: dev.panini.execution.InputRequest(payload, dev.panini.execution.InputValueType.TEXT)
         val supplied = suppliedInput.get()
         if (supplied != null) return supplied.removeFirstOrNull()
-            ?: throw CompiledPaniniExecutionException(dev.panini.execution.ExecutionError.ACTION_FAILED,
-                "${request.variableName} इत्यस्य निवेशः न दत्तः। (No input left for ${request.variableName}.)")
+            ?: throw inputEnded(request.variableName)
         val hint = when (request.type) {
             dev.panini.execution.InputValueType.TEXT -> ""
             dev.panini.execution.InputValueType.NUMBER -> listOfNotNull(request.minimum, request.maximum)
@@ -228,9 +232,11 @@ object PaniniRuntime {
         print("${request.variableName}$hint: ")
         System.out.flush()
         return standardInput.readLine()
-            ?: throw CompiledPaniniExecutionException(dev.panini.execution.ExecutionError.ACTION_FAILED,
-                "${request.variableName} पठनकाले निवेशः समाप्तः। (Input ended while reading ${request.variableName}.)")
+            ?: throw inputEnded(request.variableName)
     }
+
+    private fun inputEnded(name: String) = CompiledPaniniExecutionException.from(dev.panini.execution.HostDiagnostics.run {
+        failure(inputEnded(name), dev.panini.execution.ExecutionError.ACTION_FAILED) }, "Input")
 
     @JvmStatic
     val defaultDispatcher = dev.panini.execution.external.ExternalCapabilityDispatcher().apply {

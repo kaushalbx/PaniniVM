@@ -138,12 +138,11 @@ class ForEachTest {
         assertTrue(PaniniVM().evalScript(unselected).all { it is ExecutionResult.Success })
         assertEquals("नव", compiled(unselected, "UnselectedForEach").getValue("LastResult").toDisplayText())
     }
-    @Test fun `snapshot preserves typed empty lists and rejects participant groups`() {
+    @Test fun `snapshot preserves typed empty lists and reads a group by its members`() {
         val empty = SanskritValue.Suchi(emptyList(), ListMemberType.NUMBER)
         assertEquals(empty, CompilerValueOperations.listSnapshot(empty))
-        assertFailsWith<CompiledPaniniExecutionException> {
-            CompilerValueOperations.listSnapshot(SanskritValue.Gana(emptyList()))
-        }
+        assertEquals(SanskritValue.Suchi(emptyList()), CompilerValueOperations.listSnapshot(SanskritValue.Gana(emptyList())))
+        assertFailsWith<CompiledPaniniExecutionException> { CompilerValueOperations.listSnapshot(SanskritValue.Shabda("राम")) }
     }
 
     @Test fun `scoped runtime binding restores assignment target`() {

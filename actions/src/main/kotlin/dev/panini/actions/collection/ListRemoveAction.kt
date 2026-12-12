@@ -14,7 +14,7 @@ object ListRemoveAtAction : DhatuAction("सूचीस्थाननिष्
             ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Indexed removal requires one index.")
         val result = try { removeListMember(collection, index) }
         catch (error: PersistentListOperationException) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            return error.failure()
         }
         return ExecutionResult.Success(result.toDisplayText(), operation.name,
             listOf("Returned a persistent list without the selected member."), result)
@@ -31,7 +31,7 @@ object ListRemoveFinalAction : DhatuAction("सूच्यन्त्यनि
             ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Final removal requires one collection.")
         val result = try { removeFinalListMember(collection) }
         catch (error: PersistentListOperationException) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            return error.failure()
         }
         return ExecutionResult.Success(result.toDisplayText(), operation.name,
             listOf("Returned the shortened list and removed final member."), result)

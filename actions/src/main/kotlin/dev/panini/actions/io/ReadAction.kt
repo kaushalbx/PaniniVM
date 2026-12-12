@@ -109,6 +109,7 @@ object ReadAction : dev.panini.execution.DhatuAction("स्वीकरणम�
             is InputValidation.Valid -> validation.value
             is InputValidation.Invalid -> return ExecutionResult.Failure(
                 dev.panini.execution.ExecutionError.INVALID_VALUE, validation.message,
+                diagnostic = dev.panini.execution.HostDiagnostics.invalidInput(validation.message),
             )
         }
         val typedValue = when (inputType) {

@@ -39,17 +39,21 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras || !(context.terms.any { it.upadesha == "चङ्" } ||
+            // 3.4.114: यक् is ārdhadhātuka: योज्यते.
+            context.terms.any { it.upadesha == "यक्" || it.upadesha == "चिण्" } ||
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
         ) return false
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (nicIndex < 0) return false
+        // तास् and स्य take इट् after णि (7.2.35), so णि is not before an aniṭ affix: मुद्रयिष्येते.
+        if (context.effectiveContext.rupa.lakara in setOf(dev.panini.core.Lakara.LUT, dev.panini.core.Lakara.LRT, dev.panini.core.Lakara.LRNG)) return false
         // 6.4.55 makes णि अय् before आम्, and 3.1.35 brings that आम् to a णिजन्त root in लिट्: योजयाञ्चकार.
         if (AyamantalvayyetnvishnushuSutra.matches(context) ||
             dev.panini.ashtadhyayi.adhyaya3.pada1.KasPratyayadAmAmantreLitSutra.matches(context)) return false
         // 7.4.1 reads the aṅga before णि: it applies first (अचीकरत्).
         if (dev.panini.ashtadhyayi.adhyaya7.pada4.NauCangyUpadhayaHrasvahSutra.matches(context)) return false
         val following = context.terms.drop(nicIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
-        val vowelInitialAfterItProcessing = following.varnas.firstOrNull() is Svara ||
+        val vowelInitialAfterItProcessing = following.upadesha == "यक्" || following.upadesha == "चिण्" || following.varnas.firstOrNull() is Svara ||
             following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT)
         // ल्यप् is consonant-initial but aniṭ. The heavy preceding syllable
         // leaves the light-syllable अय् replacement to 6.4.56.
@@ -60,11 +64,20 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         return (vowelInitialAfterItProcessing || heavyLyap) && context.terms.none { it.id == "it-agama" }
     }
 
+    private val avadesha: Map<dev.panini.shiksha.Varna, List<dev.panini.shiksha.Varna>> = mapOf(
+        Svara.AI to listOf(Svara.AA, dev.panini.shiksha.Vyanjana.YA), Svara.AU to listOf(Svara.AA, dev.panini.shiksha.Vyanjana.VA))
+
     override fun apply(context: DerivationState): DerivationChange {
         val nic = context.terms.first { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
+        // 6.1.78 has read the vṛddhi vowel before this णि: भौ + इ is भावि, so भाव्यते, नाय्यते.
+        val base = context.terms.getOrNull(context.terms.indexOf(nic) - 1)?.takeIf {
+            it.varnas.lastOrNull() in avadesha && context.terms.any { term -> term.upadesha == "यक्" || term.upadesha == "चिण्" }
+        }
+        val ready = if (base == null) context else context.replaceTermVarna(base.id, base.varnas.lastIndex,
+            avadesha.getValue(base.varnas.last()), "6.1.78")
         return DerivationChange(
-            state = context.copy(
-                terms = context.terms.filterNot { it.id == nic.id },
+            state = ready.copy(
+                terms = ready.terms.filterNot { it.id == nic.id },
                 droppedTerms = context.droppedTerms + consumeAffixForDrop(nic, sutra),
                 stage = DerivationStage.ANGAKARYA,
             ),

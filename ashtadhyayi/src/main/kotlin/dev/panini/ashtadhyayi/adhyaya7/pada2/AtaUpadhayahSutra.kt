@@ -46,6 +46,9 @@ object AtaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
         // 7.4.1 shortens what this rule lengthened; it does not lengthen it again.
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if ("6.4.48" in context.appliedSutras) return false
+        // 7.3.34 नोदात्तोपदेशस्य मान्तस्यानाचमेः, 7.3.35 जनिवध्योश्च: no vṛddhi before चिण् (अशमि, अजनि).
+        if (affix.upadesha == "चिण्" && (stem.varnas.lastOrNull() == dev.panini.shiksha.Vyanjana.MA && stem.itStatus == dev.panini.shiksha.ItStatus.SET ||
+                stem.surface in setOf("जन्", "वध्"))) return false
         val isUpadhaA = penultimateAIndex(stem.varnas) != null
         val isNniti = affix.hasEffectiveMarker(ItMarker.NYIT) ||
                       affix.hasEffectiveMarker(ItMarker.NIT)

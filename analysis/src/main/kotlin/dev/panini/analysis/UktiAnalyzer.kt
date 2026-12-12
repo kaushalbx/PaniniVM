@@ -284,6 +284,11 @@ class UktiAnalyzer(
             override fun visitQuantifiedCollectionPredicate(
                 node: dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate,
             ): FrameBoundary = visit(node.predicate)
+            override fun visitRelativeSelection(node: dev.panini.vyakaranam.ast.RelativeSelection): FrameBoundary {
+                val restriction = node.predicates.map(::visit).first()
+                val main = visit(node.main)
+                return FrameBoundary(restriction.entry, main.exits)
+            }
             override fun visitPipeline(node: Pipeline): FrameBoundary =
                 error("A semantic pipeline does not contain grammatical kriya frames.")
             override fun visitPrakriya(node: Prakriya): FrameBoundary =
