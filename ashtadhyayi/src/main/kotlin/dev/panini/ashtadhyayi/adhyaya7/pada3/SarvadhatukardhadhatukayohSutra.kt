@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya1.pada2.AsamyogallitKitSutra
@@ -106,14 +107,23 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         // Guṇa is read before the liṅ augment, so wait for it (and for 1.2.11–12 to settle whether it is kit).
         if (context.effectiveContext.isAshirling && (context.terms.none { it.id == "yasut" || it.id == "siyut" } ||
                 context.terms.any { it.itProcessingPending } || dev.panini.ashtadhyayi.adhyaya1.pada2.lingSicKitPending(context))) return false
-        if (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") ||
-            affix.matchesUpadesha("क्त्वा") || affix.matchesUpadesha("ल्यप्")) return false
+        // 1.2.18 न क्त्वा सेट्: a क्त्वा with इट् is not kit, so the root's final ik takes guṇa: श्वयित्वा, डयित्वा.
+        // 1.2.19 निष्ठा शीङ्स्विदिमिदिक्ष्विदिधृषः: nor is a seṭ niṣṭhā after शीङ्: शयितः. 7.3.85 जाग्रोऽविचिण्णल्ङित्सु
+        // gives जागृ guṇa even before a kit: जागरितः. 1.1.6 दीधीवेवीटाम् bars guṇa for दीधी and वेवी.
+        val stemUpadesha = stem.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: stem.upadesha
+        val takesIt = context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id }
+        val setKtva = stem.varnas.lastOrNull() in ikVowels && takesIt && stemUpadesha !in setOf("दीधीङ्", "वेवीङ्") && (
+            (affix.matchesUpadesha("क्त्वा") && !context.isKngit(affix)) ||
+            (stemUpadesha in setOf("शीङ्", "जागृ") && (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ"))) ||
+            (stemUpadesha == "जागृ" && affix.matchesUpadesha("क्त्वा")))
+        if ((affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") || affix.matchesUpadesha("क्त्वा")) && !setKtva ||
+            affix.matchesUpadesha("ल्यप्")) return false
         if ("1.2.5" in affix.establishedBySutras || AsamyogallitKitSutra.matches(context)) return false
         if (dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(affix) ||
             dev.panini.ashtadhyayi.adhyaya1.pada2.UshcaSutra.matches(context)) return false
         // 1.1.5 क्ङिति च: no guṇa before an affix whose own it-letter is क् or ङ् (इक्, कि).
         // The ङ् of a tiṅ upadeśa (महिङ्) only closes the pratyāhāra तिङ्, so tiṅ affixes are not covered here.
-        if (affix.sourceTingAffix == null && (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT))) return false
+        if (!setKtva && affix.sourceTingAffix == null && (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT))) return false
         // 3.4.87: the लोट् सिप् is always replaced by the apit हि, so guṇa does not read the pit सिप् first (इहि).
         if (context.effectiveContext.rupa.lakara == Lakara.LOT && affix.matchesUpadesha("सिप्") && "3.4.87" !in context.appliedSutras &&
             affix.sourceTingAffix != null && context.terms.lastOrNull() === affix) return false

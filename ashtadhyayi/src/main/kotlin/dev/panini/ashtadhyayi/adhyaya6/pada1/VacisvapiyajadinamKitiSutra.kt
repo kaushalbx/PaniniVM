@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.core.ItMarker
 import dev.panini.core.KrtAffix
 import dev.panini.derivation.matchesAnyAffix
@@ -53,10 +54,11 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         val kitAshis = context.effectiveContext.isAshirling &&
             context.terms.any { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }
         // The kit kṛt affixes: क्त, क्तवतु, क्तिन्, क्त्वा and its ल्यप्. A seṭ क्त्वा would not be kit (1.2.18 न क्त्वा
-        // सेट्), but the seṭ roots here are वद् and वस्, for which 1.2.7 मृडमृदगुधकुषक्लिशवदवसः क्त्वा keeps it kit.
+        // सेट्): श्वयित्वा. For वद् and वस् 1.2.7 मृडमृदगुधकुषक्लिशवदवसः क्त्वा keeps it kit: उदित्वा, उषित्वा.
         val affix = context.terms.drop(rootIndex + 1).firstOrNull { it.kind != TermKind.AGAMA }
         val kitKrt = affix != null && !context.effectiveContext.isAshirling &&
-            affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTIN, KrtAffix.KTVA, KrtAffix.LYAP)
+            affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTIN, KrtAffix.KTVA, KrtAffix.LYAP) &&
+            (!affix.matchesAnyAffix(KrtAffix.KTVA) || context.isKngit(affix))
         // 1.2.5 असंयोगाल्लिट् कित्: the apit लिट् endings are kit: ऊदतुः, ऊचुः.
         val kitLit = context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && affix != null &&
             affix.kind == TermKind.PRATYAYA && (affix.hasEffectiveMarker(ItMarker.KIT) || "1.2.5" in affix.establishedBySutras)

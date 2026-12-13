@@ -15,7 +15,15 @@ object DhatuPatha {
         return provider()
     }
 
-    fun find(id: String): Dhatu? = all.singleOrNull { it.id == id }
+    /** The roots by id, built once for each list the provider gives; an id listed twice finds nothing, as before. */
+    @Volatile private var idIndex: Pair<List<Dhatu>, Map<String, Dhatu?>>? = null
+
+    fun find(id: String): Dhatu? {
+        val list = all
+        val index = idIndex?.takeIf { it.first === list }?.second
+            ?: list.groupBy { it.id }.mapValues { (_, roots) -> roots.singleOrNull() }.also { idIndex = list to it }
+        return index[id]
+    }
 
     /**
      * Entries the Dhātupāṭha numbering lists inside ghaṭādi that are gaṇasūtras, not roots: 01.0929 शमो दर्शने and

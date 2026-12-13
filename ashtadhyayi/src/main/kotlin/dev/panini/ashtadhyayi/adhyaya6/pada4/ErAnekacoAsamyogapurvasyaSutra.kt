@@ -28,12 +28,17 @@ object ErAnekacoAsamyogapurvasyaSutra : Sutra<DerivationState, DerivationChange>
     role = SutraRole.Vidhi,
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
     private val iVowels = setOf(Svara.I, Svara.II)
 
     override fun matches(context: DerivationState): Boolean {
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
-        if (dhatuIndex < 0 || context.terms.none { it.id == "abhyasa" }) return false
+        if (dhatuIndex < 0) return false
+        // Outside the reduplicated लिट् the aṅga is a many-vowel root itself before इट्: चिरि + इत → चिर्यित.
+        val anekacRoot = context.terms.getOrNull(dhatuIndex + 1)?.id == "it-agama" &&
+            context.terms[dhatuIndex].varnas.count { it is Svara } > 1
+        if (context.terms.none { it.id == "abhyasa" } && !anekacRoot) return false
         val dhatu = context.terms[dhatuIndex]
         val following = context.terms.getOrNull(dhatuIndex + 1) ?: return false
         val final = dhatu.varnas.lastOrNull() ?: return false

@@ -8,6 +8,7 @@ object Adhyaya2Pada4 {
         AdiprabhritibhyahShapahSutra,
         JuhotyadibhyahShluhSutra,
         GatisthaghupabhubhyahSicahParasmaipadesuSutra,
+        AdoJagdhiSutra,
         HanoVadhaLingiSutra,
         LungiCaSutra,
         AmahSutra,

@@ -37,7 +37,7 @@ data class ExecutionLimits(
  * and capability-based security.
  */
 class PaniniVM(
-    /** Where sessions are kept. Left out, a temporary folder is used and removed when the program exits. */
+    /** Where sessions are kept. Left out, sessions are kept in memory and end with the VM. */
     storageDir: File? = null,
     val executionLimits: ExecutionLimits = ExecutionLimits(),
     val defaultScope: ExecutionScope = ExecutionScope(
@@ -53,9 +53,8 @@ class PaniniVM(
     ),
     val executionMetrics: ExecutionMetrics = ExecutionMetrics(),
 ) {
-    private val sessionDir: File = storageDir ?: TemporarySessionFolders.next()
-    val store: StateStore = FileStateStore(sessionDir)
-    private val kriyaMemoryStore = FileKriyaMemoryStore(sessionDir)
+    val store: StateStore = FileStateStore(storageDir)
+    private val kriyaMemoryStore = FileKriyaMemoryStore(storageDir)
     private val externalDispatcher = ExternalCapabilityDispatcher()
 
     init {
@@ -258,16 +257,4 @@ class PaniniVM(
         externalDispatcher.register(effect, handler)
     }
 
-}
-
-/** The temporary session folders of VMs given no folder of their own; whichever were made are removed at exit. */
-internal object TemporarySessionFolders {
-    private val folders = java.util.concurrent.ConcurrentLinkedQueue<File>()
-
-    init {
-        Runtime.getRuntime().addShutdownHook(Thread { folders.forEach { runCatching { it.deleteRecursively() } } })
-    }
-
-    fun next(): File = File(System.getProperty("java.io.tmpdir"), "paninivm_sessions_" + java.util.UUID.randomUUID())
-        .also(folders::add)
 }

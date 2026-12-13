@@ -32,7 +32,9 @@ object OditashCaSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.terms[rootIndex]
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         // The ओ it is written as a letter (टुओँश्वि) or as a vowel sign on the final consonant (भन्जोँ).
-        if (!upadesha.contains("ओँ") && !upadesha.contains("ोँ")) return null
+        // The gaṇasūtra स्वादय ओदितः makes the divādi षूङ् … व्रीङ् ओदित् too: सून, दीन, लीन.
+        val svadi = root.sourceDhatuId?.let { it.startsWith("04.") && it.substringAfter('.').toIntOrNull() in 27..35 } == true
+        if (!upadesha.contains("ओँ") && !upadesha.contains("ोँ") && !svadi) return null
         val affix = context.terms.getOrNull(rootIndex + 1) ?: return null
         return affix.takeIf {
             it.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && it.varnas.firstOrNull() == Vyanjana.TA

@@ -103,3 +103,32 @@ object NudavidondaSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 }
+
+/**
+ * 8.2.51 शुषः कः, 8.2.52 पचो वः, 8.2.53 क्षायो मः: after शुष्, पच् and क्षै the niṣṭhā त becomes क, व and म:
+ * शुष्कः, पक्वः, क्षामः.
+ */
+abstract class NisthaSubstitute(
+    number: String, text: String, hindiExplanation: String, kramaValue: Int,
+    private val roots: Set<String>, private val substitute: Vyanjana,
+) : Sutra<DerivationState, DerivationChange>(
+    number = number, text = text, hindiExplanation = hindiExplanation,
+    type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = kramaValue,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.PRATYAYA,
+    stage = SutraStage.FINAL_CONSONANT_SANDHI,
+), DerivationSutra {
+    private fun site(context: DerivationState) = context.nisthaSite()?.takeIf { it.upadesha in roots }
+    override fun matches(context: DerivationState) = site(context) != null
+    override fun apply(context: DerivationState) = DerivationChange(
+        context.replaceTermVarna(requireNotNull(site(context)).affix.id, 0, listOf(substitute), sutra),
+        "$sutra replaces the niṣṭhā त with ${substitute.devanagari}.")
+}
+
+object ShushahKahSutra : NisthaSubstitute("8.2.51", "शुषः कः", "शुष् से परे निष्ठा के त को क होता है।", 820051,
+    setOf("शुषँ"), Vyanjana.KA)
+
+object PacoVahSutra : NisthaSubstitute("8.2.52", "पचो वः", "पच् से परे निष्ठा के त को व होता है।", 820052,
+    setOf("डुपचँष्"), Vyanjana.VA)
+
+object KshayoMahSutra : NisthaSubstitute("8.2.53", "क्षायो मः", "क्षै से परे निष्ठा के त को म होता है।", 820053,
+    setOf("क्षै"), Vyanjana.MA)

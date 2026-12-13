@@ -13,6 +13,7 @@ object Adhyaya8Pada2 {
         CohKuhSutra,
         VrashcaBhrasjaShahSutra,
         RadabhyamNisthatoNahSutra, SamyogaderAtoDhatohSutra, LvadibhyahSutra,
+        ShushahKahSutra, PacoVahSutra, KshayoMahSutra,
         OditashCaSutra,
         NudavidondaSutra,
         JhalamJashonteSutra,

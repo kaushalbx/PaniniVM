@@ -34,7 +34,8 @@ object VasatiKsudhorItSutra : Sutra<DerivationState, DerivationChange>(
         if (rootIndex < 0) return null
         val root = context.terms[rootIndex]
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
-        val eligible = (upadesha == "वसँ" && root.gana == DhatuGana.BHVADI) || upadesha == "क्षुधँ"
+        val gana = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.gana } ?: root.gana
+        val eligible = (upadesha == "वसँ" && gana == DhatuGana.BHVADI) || upadesha == "क्षुधँ"
         if (!eligible) return null
         val affix = context.terms.getOrNull(rootIndex + 1) ?: return null
         return (rootIndex + 1).takeIf { affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA) }

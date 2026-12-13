@@ -199,3 +199,26 @@ private fun iditRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
     return upadesha.endsWith("िँ")
 }
+
+/** 8.2.34 नहो धः: the final ह् of नह् becomes ध् before झल् or at the end of the pada: नद्धः, उपानत्. */
+object NahoDhahSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.2.34", text = "नहो धः",
+    hindiExplanation = "झल् परे अथवा पदान्त में नह् धातु के हकार को धकार होता है।",
+    type = SutraType.NITYA, chapter = 8, pada = 2, optional = false,
+    kramaValue = 820034, role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
+    stage = dev.panini.sutra.SutraStage.FINAL_CONSONANT_SANDHI,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (root.varnas != listOf(Vyanjana.NA, Svara.A, Vyanjana.HA)) return false
+        val next = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }.firstOrNull()
+        return next == null || (next is Vyanjana && dev.panini.ashtadhyayi.Ashtadhyayi.pratyaharaEngine.contains(
+            dev.panini.pratyahara.Pratyahara.JHAL, next))
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.DHA), sutra),
+            "8.2.34 replaces the final ह् of नह् with ध्.")
+    }
+}

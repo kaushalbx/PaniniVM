@@ -135,9 +135,13 @@ private val vibhashaItRoots = setOf("स्वृ", "षूङ्", "धूञ�
 private fun shviOrIdit(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
     // 7.2.16 आदितश्च, for the आदित् roots (ञिमिदाँ: मिन्न). त्वर् has its own option in 7.2.28, and फल् its nipātana फुल्ल.
-    return upadesha.endsWith("ीँ") || upadesha == "टुओँश्वि" ||
-        (upadesha.endsWith("ाँ") && upadesha !in setOf("ञित्वराँ", "ञिफलाँ"))
+    val marked = withoutFinalShit(upadesha)
+    return marked.endsWith("ीँ") || upadesha == "टुओँश्वि" ||
+        (marked.endsWith("ाँ") && upadesha !in setOf("ञित्वराँ", "ञिफलाँ"))
 }
+
+/** A षित् root writes its ष् after the nasalised it-vowel (त्रपूँष्, क्षमूँष्); that vowel still marks it ऊदित्. */
+private fun withoutFinalShit(upadesha: String) = if (upadesha.endsWith("ष्")) upadesha.dropLast("ष्".length) else upadesha
 
 private fun shriOrUk(dhatu: DerivationTerm): Boolean {
     val varnas = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceVarnas } ?: return false
@@ -148,7 +152,8 @@ private fun shriOrUk(dhatu: DerivationTerm): Boolean {
 /** The Dhātupāṭha upadeśa decides: a kṛdanta request carries the root without anubandhas. */
 private fun optionalItRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
-    return upadesha.endsWith("ुँ") || upadesha.endsWith("ूँ") || upadesha in vibhashaItRoots
+    val marked = withoutFinalShit(upadesha)
+    return marked.endsWith("ुँ") || marked.endsWith("ूँ") || upadesha in vibhashaItRoots
 }
 
 internal fun isLiveSic(term: DerivationTerm): Boolean = term.upadesha == "सिँच्" && term.varnas.isNotEmpty()

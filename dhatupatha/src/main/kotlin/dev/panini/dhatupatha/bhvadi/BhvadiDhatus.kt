@@ -6374,7 +6374,7 @@ object BhvadiDhatus {
             dhatu(
                 "01.0794", 794, "विषुँ", "विष्",
                 "सेचने", "प्रोक्षण करना, सींचना", "to sprinkle",
-                PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.UDATTA,
+                PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
                 "01.0795", 795, "मिषुँ", "मिष्",

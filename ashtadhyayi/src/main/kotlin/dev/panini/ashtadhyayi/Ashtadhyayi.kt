@@ -97,8 +97,10 @@ object Ashtadhyayi {
 
     /** Canonical compatibility view; owned extensions remain in executableSutras. */
     val kriyavatSutras: List<Sutra<*, *>> = cataloguedSutras.filter { it is DerivationSutra }
-    val catalogIssues: List<SutraCatalogIssue> =
+    /** Worked out on first use: only tests and reports read it, and validating the whole catalogue slowed every start. */
+    val catalogIssues: List<SutraCatalogIssue> by lazy {
         SutraCatalogValidator.validate(registry) + AshtadhyayiSutraValidator.validate(cataloguedSutras)
+    }
     val patha = SutraPatha(cataloguedSutras)
     val pathitaCount: Int get() = patha.pathitaCount
     val kriyavatCount: Int get() = patha.kriyavatCount

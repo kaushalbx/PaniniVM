@@ -58,7 +58,7 @@ class KrdantaEngine(
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INVALID_AFFIX_CONTEXT)
         }
         val samjna = sourceAffixSamjna(pratyaya)
-        val hasDhatu = DhatuPatha.all.any { it.matchesSurface(dhatu) }
+        val hasDhatu = DhatuPatha.find(dhatu) != null || DhatuPatha.all.any { it.matchesSurface(dhatu) }
         if (samjna == null) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_KRT_AFFIX)
         if (!hasDhatu) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_DHATU)
 
@@ -187,7 +187,9 @@ class KrdantaEngine(
 
     private fun canonicalSutra(number: String) = Ashtadhyayi.requireExecutable(number)
 
+    /** A Dhātupāṭha id such as 04.0067 names one root exactly; a surface may name several. */
     private fun findDhatu(dhatu: String): Dhatu {
+        DhatuPatha.find(dhatu)?.let { return it }
         val candidates = DhatuPatha.preferRoots(DhatuPatha.all.filter { it.matchesSurface(dhatu) })
         return candidates.firstOrNull { it.preferredForSourceDerivation }
             ?: candidates.firstOrNull { it.derivationalSurface.removeSuffix("्") == dhatu.removeSuffix("्") }
@@ -217,7 +219,7 @@ class KrdantaEngine(
         val adanta = entry.gana == dev.panini.core.DhatuGana.CURADI &&
             entry.upadesha.toVarnas().lastOrNull() == dev.panini.shiksha.Svara.A
         val surface = if (!adanta && lexicalSurface.lastOrNull()?.let(Varnamala::isConsonant) == true) "$lexicalSurface्" else lexicalSurface
-        val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus, blocksNicGuna = entry.blocksNicGuna,
+        val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus, gana = entry.gana, blocksNicGuna = entry.blocksNicGuna,
             sourceDhatuId = entry.id, sourceDhatuKrama = entry.krama)
         terms += dhatu
         samjnas += SamjnaAssignment(dhatu.id, Samjna.DHATU)

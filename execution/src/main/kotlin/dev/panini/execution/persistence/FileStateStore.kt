@@ -14,18 +14,20 @@ import java.io.DataOutputStream
 import java.io.File
 import java.util.Base64
 
-/** Versioned file store that round-trips complete conversation state. */
-class FileStateStore(private val storageDir: File) : StateStore {
-    init {
-        // The folder is made on the first save: a VM that never persists leaves nothing behind in the temp folder.
-        require(!storageDir.exists() || storageDir.isDirectory) { "State path is not a directory: $storageDir" }
-    }
+/**
+ * Versioned store that round-trips complete conversation state. Given a folder it keeps each session in a file there;
+ * given none it keeps the context objects themselves in memory (they are immutable), for a VM whose sessions need not
+ * outlive it.
+ */
+class FileStateStore(private val storageDir: File?) : StateStore {
+    private val inMemory = java.util.concurrent.ConcurrentHashMap<String, SambhashanaContext>()
 
-    private fun ensureDirectory() {
-        require(storageDir.isDirectory || storageDir.mkdirs()) { "Cannot create state directory: $storageDir" }
+    init {
+        require(storageDir == null || !storageDir.exists() || storageDir.isDirectory) { "State path is not a directory: $storageDir" }
     }
 
     override fun save(key: String, context: SambhashanaContext) {
+        if (storageDir == null) { inMemory[key] = context; return }
         val lines = mutableListOf(StateFileSchema.HEADER_V2)
         lines += record(StateRecordType.CONTEXT, context.speaker, context.listener, context.turnNumber.toString())
         context.mentionedEntities.forEach { (name, value) ->
@@ -44,14 +46,14 @@ class FileStateStore(private val storageDir: File) : StateStore {
             )
         }
         context.metadata.forEach { (name, value) -> lines += record(StateRecordType.META, name, value) }
-        ensureDirectory()
-        fileFor(key).writeText(lines.joinToString("\n", postfix = "\n"))
+        val text = lines.joinToString("\n", postfix = "\n")
+        require(storageDir.isDirectory || storageDir.mkdirs()) { "Cannot create state directory: $storageDir" }
+        fileFor(storageDir, key).writeText(text)
     }
 
     override fun load(key: String): SambhashanaContext? {
-        val file = fileFor(key)
-        if (!file.exists()) return null
-        val lines = file.readLines()
+        if (storageDir == null) return inMemory[key]
+        val lines = fileFor(storageDir, key).takeIf { it.exists() }?.readLines() ?: return null
         if (lines.firstOrNull() != StateFileSchema.HEADER_V2) return null
 
         var speaker = "प्रयोक्ता"
@@ -95,16 +97,17 @@ class FileStateStore(private val storageDir: File) : StateStore {
         )
     }
 
-    override fun delete(key: String): Boolean = fileFor(key).let { it.exists() && it.delete() }
+    override fun delete(key: String): Boolean =
+        if (storageDir == null) inMemory.remove(key) != null else fileFor(storageDir, key).let { it.exists() && it.delete() }
 
-    override fun listKeys(): List<String> = storageDir.listFiles { _, name -> name.endsWith(EXTENSION) }
+    override fun listKeys(): List<String> = if (storageDir == null) inMemory.keys.toList() else storageDir.listFiles { _, name -> name.endsWith(EXTENSION) }
         ?.mapNotNull { file ->
             runCatching { decode(file.name.removeSuffix(EXTENSION)) }.getOrNull()
         }.orEmpty()
 
-    private fun fileFor(key: String): File {
+    private fun fileFor(directory: File, key: String): File {
         val safe = encode(key)
-        return File(storageDir, safe + EXTENSION)
+        return File(directory, safe + EXTENSION)
     }
 
     private fun record(type: StateRecordType, vararg values: String): String =

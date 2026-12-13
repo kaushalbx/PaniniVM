@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.derivation.matchesAnyAffix
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.Lakara
 import dev.panini.core.TingAffix
@@ -31,6 +32,7 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.LOPA,
     scope = SutraScope.VARNA,
     blocks = setOf("6.1.87"),
+    stage = dev.panini.sutra.SutraStage.VOWEL_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         for (index in 0 until context.terms.lastIndex) {
@@ -49,7 +51,7 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
             val isMergedLingYasut = context.effectiveContext.rupa.lakara == Lakara.LING &&
                 context.droppedTerms.any { it.matchesUpadesha("यासुट्") } &&
                 TingAffix.entries.any { it.upadesha == rightTerm.upadesha }
-            if (!hasPadaScope && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
+            if (!hasPadaScope && !rootYBeforeNistha(context, leftTerm, rightTerm) && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
             if (context.effectiveContext.rupa.lakara == Lakara.LUNG &&
                 leftTerm.id == "vuk" && rightTerm.upadesha in setOf("च्लि", "सिँच्")
             ) continue
@@ -82,7 +84,7 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
             val isMergedLingYasut = context.effectiveContext.rupa.lakara == Lakara.LING &&
                 context.droppedTerms.any { it.matchesUpadesha("यासुट्") } &&
                 TingAffix.entries.any { it.upadesha == rightTerm.upadesha }
-            if (!hasPadaScope && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
+            if (!hasPadaScope && !rootYBeforeNistha(context, left, rightTerm) && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
             if (context.effectiveContext.rupa.lakara == Lakara.LUNG &&
                 left.id == "vuk" && rightTerm.upadesha in setOf("च्लि", "सिँच्")
             ) continue
@@ -104,3 +106,12 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(context, "6.1.66 found no eligible व् or य्.")
     }
 }
+
+/**
+ * A य्-final root before क्त, क्तवतु or क्त्वा with no इट् (the ईदित् ऊयी, पूयी, क्ष्मायी: 7.2.14): ऊतः, पूतः, क्ष्मातः.
+ * A व्-final root there takes 6.4.19's ऊठ् instead (द्यूत, धौत).
+ */
+private fun rootYBeforeNistha(context: DerivationState, left: dev.panini.derivation.DerivationTerm, right: dev.panini.derivation.DerivationTerm) =
+    left.kind == dev.panini.derivation.TermKind.DHATU && left.varnas.lastOrNull() == Vyanjana.YA &&
+        right.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KTVA) &&
+        context.terms.none { it.id == "it-agama" }
