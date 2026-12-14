@@ -1,0 +1,272 @@
+<!-- Part of the PVM language reference; sections keep the numbers they have everywhere (§19). -->
+# Further forms
+
+[Language reference](README.md) · [Error codes](../error-codes.md)
+
+## 19. Further forms
+
+Each form below takes a meaning the grammar already gives it. All run the same way in the interpreter and the compiler;
+see `compiler/src/test/kotlin/dev/panini/compiler/LanguageFeaturesTest.kt`.
+
+### 19.1 A guard inside the sentence: the locative absolute
+
+A comparison in the locative absolute (2.3.37 यस्य च भावेन भावलक्षणम्) guards the command it stands in:
+
+```pvm
+अङ्क + ङि पञ्चन् + भ्यस् अधिक + ङि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`अङ्के पञ्चभ्यः अधिके अङ्कं मुद्रय`, "the number being above five, print it".) The subject and `सम`, `न्यून` or `अधिक`
+agree in the locative; read in the nominative with `असँ` they are the condition `यदि` would read. When it does not
+hold, nothing runs and the result is `असत्यम्`, as for `यदि` without `अन्यथा`. A guard may stand in a stage after
+`ततः`; the stage's command still takes what the stage before it made:
+
+```pvm
+त्रि + शस् द्वि + औट् च गुण + णिच् + लोट् + सिप् ततः अङ्क + ङि पञ्चन् + भ्यस् अधिक + ङि द्वि + औट् च गुण + णिच् + लोट् + सिप् ।
+```
+
+### 19.2 Contracts
+
+A `भवेत्` test (§9.5) before a procedure's first action is its precondition, and one after its last action is its
+postcondition, in which `फल` is the procedure's result:
+
+```pvm
+योग + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+प्रथम + टाप् + सुँ सङ्ख्या + सुँ शून्य + ङसिँ अधिक + सुँ भू + लिङ् + तिप् ।
+प्रथम + टाप् + अम् सङ्ख्या + अम् च द्वितीय + टाप् + अम् सङ्ख्या + अम् च युज् + णिच् + लोट् + सिप् ।
+फल + सुँ दशन् + भ्यस् न्यून + सुँ भू + लिङ् + तिप् ॥
+```
+
+A broken precondition is `PRECONDITION`, located at the call; a broken postcondition is `POSTCONDITION`. A
+postcondition that holds leaves the result as it was. Tests between actions stay ordinary `SHOULD_HOLD` tests.
+
+### 19.3 Deferred values: तव्यत् and अनीयर्
+
+A kṛtya (3.1.96) names what is *to be* done (3.4.70), so a sentence ending in one is not run where it stands:
+
+```pvm
+द्वि + औट् त्रि + शस् च युज् + णिच् + क्त्वा फल + सुँ मूल्य + ङि स्था + णिच् + तव्यत् + सुँ ।
+```
+
+(`द्वौ त्रीणि च योजयित्वा फलं मूल्ये स्थापयितव्यम्`.) Its object stands in the nominative, the kṛtya agreeing with it.
+It runs once, as the command in लोट्, just before the first later sentence that names its place (`मूल्य`). A kṛtya
+sentence with no locative place is `DEFERRED_WITHOUT_PLACE`; one whose place no later sentence names never runs, and
+the editor warns `UNREAD_DEFERRED`.
+
+A procedure call is deferred the same way, with `कृ` in the kṛtya:
+
+```pvm
+द्वि + औ त्रि + जस् च योग + टा मूल्य + ङि डुकृञ् + तव्यत् + सुँ ।
+```
+
+(`द्वौ त्रयश्च योगेन मूल्ये कर्तव्यम्`.) When `मूल्य` is first read, the call runs and its result is placed there.
+
+### 19.4 Particles
+
+`एव` restricts (avadhāraṇa). A sentence already says exactly one thing, so `एव` is accepted anywhere and changes
+nothing: `… पञ्चन् + भिस् सम + सुँ एव भू + लिङ् + तिप्` tests what the sentence without it tests. `इव` likens; a
+likeness would need a tolerance the sentence does not give, so it is `PARTICLE_WITHOUT_OPERATION`. `अपि` keeps its
+existing uses (`तथा + अपि`); "including" is not one of its meanings, so it gives no inclusive bound.
+
+### 19.5 Trials: लृङ्
+
+लृङ् says what would have happened (3.3.139 लिङ्निमित्ते लृङ् क्रियातिपत्तौ). A command in लृङ् runs on a copy of the
+program's state; afterwards every name is as it was, and only its result stays as `फल`:
+
+```pvm
+दशन् + शस् अङ्क + ङि स्था + णिच् + लृङ् + तिप् ।
+द्वि + औट् त्रि + शस् च युज् + णिच् + लृङ् + तिप् ।
+फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+The first leaves `अङ्क` unchanged; the third prints पञ्च. A print cannot be taken back, so printing in लृङ् is
+`TRIAL_OUTPUT`. A trial that fails leaves the state as it was before it, in both backends, and its failure goes on to
+any `अन्यथा`. लुट् and लृट् remain `FUTURE_STATEMENT`.
+
+### 19.6 Again and again: यङ् on कृ
+
+यङ् marks an action done repeatedly (3.1.22 धातोरेकाचो हलादेः क्रियासमभिहारे यङ्). A procedure call with `डुकृञ् + यङ्`
+(चेक्रीयस्व, ātmanepada by 1.3.12) applies the procedure, then applies it to its own result until the result stops
+changing:
+
+```pvm
+पञ्चन् + शस् ह्रास + टा डुकृञ् + यङ् + लोट् + थास् ।
+```
+
+With `ह्रास` taking one away down to zero, the result is शून्य. Its first object is replaced by `फल` from the second
+application on. A result still changing after 1000 applications is `UNSETTLED`. 3.1.22 allows यङ् only on a
+one-syllable root beginning with a consonant; कृ is one, and no other form is invented for other roots.
+
+### 19.7 Search: सन्
+
+`ज्ञा + सन्` is the wish to know (3.1.7; ātmanepada by 1.3.57, जिज्ञासस्व). Said of a quality in the accusative over a
+locative collection, it seeks the first member that has it:
+
+```pvm
+सूची + ङि पञ्चन् + भ्यस् अधिक + अम् ज्ञा + सन् + लोट् + थास् ।
+```
+
+(`सूच्यां पञ्चभ्यः अधिकं जिज्ञासस्व`.) It is the singular `यद् … तद्` selection (§7.6.1) stopping at the first fit; the
+member is `फल` and is kept as `अन्विष्ट`. If none fits it fails, and `अन्यथा अभाव + ङसिँ …` catches that.
+Several collections coordinated with `च` (`राशि + ङि सूची + ङि च …`) are searched in the order written; they are
+joined first (§7.7) and kept as `संयुक्त`.
+
+### 19.8 A cause after अन्यथा
+
+A cause in the ablative first in the alternate (2.3.25 विभाषा गुणेऽस्त्रियाम्) limits `अन्यथा` to failures with that
+cause; any other failure goes on as if there were no `अन्यथा`:
+
+```pvm
+सूची + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा अभाव + ङसिँ शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+| Cause | Failures |
+|---|---|
+| `रिक्तत्व + ङसिँ` (रिक्तत्वात्) | `EMPTY_LIST` |
+| `अभाव + ङसिँ` (अभावात्) | `ITEM_NOT_FOUND`, `KEY_NOT_FOUND`, `POSITION_OUT_OF_RANGE`, `SELECTION_COUNT` |
+| `असिद्धत्व + ङसिँ` (असिद्धत्वात्) | `SHOULD_HOLD`, `PRECONDITION`, `POSTCONDITION` |
+
+### 19.9 Addressing a domain: the vocative
+
+A vocative (2.3.47 सम्बोधने च) before a procedure call addresses a domain (§11.5), and the call goes to that domain's
+procedure, as if its genitive were written:
+
+```pvm
+हे गणित + सुँ , पञ्चन् + शस् द्वि + औट् च योजन + टा डुकृञ् + उ + लोट् + सिप् ।
+```
+
+(`हे गणित, पञ्च द्वौ च योजनेन कुरु` = `गणितस्य योजनेन कुरु`.) A call that writes its own genitive domain keeps it.
+
+Several parts addressed together, coordinated with `च` and followed by the comma, each do the same work on the same
+inputs, apart from one another:
+
+```pvm
+हे गणित + सुँ विपरीत + सुँ च , पञ्चन् + शस् द्वि + औट् च योजन + टा डुकृञ् + उ + लोट् + सिप् ।
+```
+
+The result is the list of their results in the order addressed, `[सप्त, त्रीणि]`, and each part's is kept as
+`{part}-फल` (`गणित-फल`). No part sees what another does; they run one after another, which gives the same results
+as running together.
+
+### 19.10 Compounds of procedures
+
+A tatpuruṣa of two procedure names is one after the other; the last member is the head (`वृद्धिद्विगुणः`, the doubling
+of the increase):
+
+```pvm
+त्रि + शस् वृद्धि-द्विगुण + टा डुकृञ् + उ + लोट् + सिप् ।
+```
+
+runs `वृद्धि` on three, then `द्विगुण` on its result: अष्ट. More members chain the same way (`वृद्धि-द्विगुण-वृद्धि`).
+
+An itaretara-dvandva (2.2.29 चार्थे द्वन्द्वः) takes the number of its members, dual for two and plural for more, and runs
+each on the same inputs:
+
+```pvm
+त्रि + शस् वृद्धि-द्विगुण + भ्याम् डुकृञ् + उ + लोट् + सिप् ।
+```
+
+gives `[चत्वारि, षट्]`; each member's result is also kept as `{member}-फल`. A bahuvrīhi (2.2.24 अनेकमन्यपदार्थे)
+qualifies another word, so it names a procedure by its steps:
+
+```pvm
+उन्नति + सुँ वृद्धि-द्विगुण + सुँ प्रक्रिया + सुँ असँ + लट् + तिप् ।
+```
+
+(`उन्नतिः वृद्धिद्विगुणा प्रक्रिया अस्ति`.) A call by `उन्नति + टा` is then the tatpuruṣa call. Every member must name a
+procedure of the file or of another file of the project, and a compound that is itself a procedure's name keeps that
+meaning.
+
+### 19.11 Measures
+
+`हस्त + सुँ मान + सुँ असँ + लट् + तिप्` (हस्तः मानम् अस्ति) declares a measure (प्रमाण, the sense of 5.2.37). A numeral
+with the measure in its own case and number beside it is that many of the measure:
+
+```pvm
+पञ्चन् + शस् हस्त + शस् द्वि + औट् हस्त + औट् च युज् + णिच् + लोट् + सिप् ।
+```
+
+gives सप्त. The number is what runs; the measure is checked before running. A name a measured value is placed in keeps
+the measure, and so does `फल` after a join. Joining or taking away quantities of two measures is `UNIT_MISMATCH`, in
+plain sentences and inside branches and loops alike.
+
+A ratio between two measures is stated as the kośas state them, the larger measure so many of the smaller:
+
+```pvm
+हस्त + सुँ षष् + जस् अङ्गुल + जस् असँ + लट् + तिप् ।
+दीर्घ + अम् अङ्गुल + ङि परि + णीञ् + लोट् + सिप् ।
+```
+
+The second sentence (`दीर्घम् अङ्गुले परिणय`, "lead the length into aṅgulas") converts: into the smaller measure the
+number is multiplied, into the larger divided, and between measures with no ratio of their own it goes through the
+measures between. A measure no ratio reaches is `UNIT_CONVERSION`. A conversion is a sentence of its own: read its result with `फल` in
+the next sentence, not with `ततः` in the same one.
+
+**Time.** The measures of time are the Amarakośa's (1.4.11–14) and need no declaration: 18 `निमेष` are a `काष्ठा`,
+30 `काष्ठा` a `कला`, 30 `कला` a `क्षण`, 12 `क्षण` a `मुहूर्त`, 30 `मुहूर्त` an `अहोरात्र`, 15 `अहोरात्र` a `पक्ष`,
+2 `पक्ष` a `मास`, 2 `मास` an `ऋतु`, 3 `ऋतु` an `अयन`, and 2 `अयन` a `वत्सर`. `एक + अम् अहोरात्र + अम्` led into
+`क्षण` is 360. The program reads no clock: a time is a quantity the program is given, so a run gives the same result
+every time.
+
+### 19.12 Choosing between two: तरप्
+
+`तरप्` is the comparative of two (5.3.57 द्विवचनविभज्योपपदे तरबीयसुनौ). With a dual compound of two names before it, the
+action takes the greater (`अधिक + तरप्`) or the lesser (`न्यून + तरप्`) of the two:
+
+```pvm
+अङ्क-भाग + ओस् अधिक + तरप् + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`अङ्कभागयोः अधिकतरं मुद्रय`, "print the greater of अङ्क and भाग".) Where the two are equal it is the first. More than
+two members is `COMPARATIVE_OF_TWO`; the greatest of a group is `तमप्` (§9).
+
+`ईयसुन्`, taught in the same sūtra, does the same: `बहु + ईयसुन्` (भूयस्, 6.4.158) is the greater and `अल्प + ईयसुन्`
+(कनीयस्, 5.3.64) the lesser: `अङ्क-भाग + ओस् बहु + ईयसुन् + अम् मुद्र् + णिच् + लोट् + सिप्`.
+
+### 19.13 Sets
+
+The ablative with `ऋते`, `अन्य` or `इतर` (2.3.29 अन्यारादितरर्तेदिक्शब्दाञ्चूत्तरपदाजाहियुक्ते) says "other than" and "without":
+
+```pvm
+राशि + अम् वर्जित + ङसिँ ऋते मुद्र् + णिच् + लोट् + सिप् ।
+राशि + ङि यद् + जस् वर्जित + ङसिँ अन्य + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`वर्जितात् ऋते राशिं मुद्रय`; `राशौ ये वर्जितात् अन्ये सन्ति तान् मुद्रय`.) Both print the members of `राशि` that are not
+in `वर्जित`; the first keeps the difference as `राशि-शेष`. The other set operations use forms the language had:
+
+| Set | Write |
+|---|---|
+| Intersection | `राशि + ङि यद् + जस् वर्जित + ङि असँ + लट् + झि तद् + शस् …` (those in राशि that are in वर्जित, §7.6.1) |
+| Difference | as above, or `… वर्जित + ङि न असँ + लट् + झि …`: a यद् clause may now be denied with `न` |
+| Union | `सम् + युज्` (§7.7), then `वि + शिषॢँ` (§7.4) |
+
+### 19.14 Prohibitions: मा with लुङ्
+
+`मा` with लुङ् forbids (3.3.175 माङि लुङ्; the augment is not added, 6.4.74). A comparison so forbidden is checked after
+every later sentence that names its subject, at the top level and in every procedure's body:
+
+```pvm
+मा अङ्क + सुँ शून्य + ङसिँ न्यून + सुँ भू + लुङ् + तिप् ।
+```
+
+(`अङ्कः शून्यात् न्यूनः मा भूत्`, "let अङ्क never become less than zero".) A sentence after which it is broken fails
+with `PROHIBITED`, so the program stops there; `अन्यथा` does not catch it. Where it holds nothing happens, and `फल`
+keeps the sentence's result. A procedure's body is checked against every prohibition of its file, since it may be
+called after any of them, and these checks are not part of its contract (§19.2). Printing sentences are not checked,
+since they change nothing. A check stands after a whole sentence, so a value broken and mended within one sentence is
+not seen.
+
+### 19.15 Pairs: action on each other
+
+The ātmanepada of `वि + अति` is action on each other (1.3.14 कर्तरि कर्मव्यतिहारे). With a list and a two-parameter
+procedure, it runs the procedure on every pair of members, each with every later one:
+
+```pvm
+राशि + अम् मेलन + टा वि + अति + डुकृञ् + लोट् + थास् ।
+```
+
+(`राशिं मेलनेन व्यतिकुरुष्व`.) For `[1, 2, 3]` and a `मेलन` that adds, the result is `[3, 4, 5]`: 1+2, 1+3, 2+3. It is
+kept as `युग्म-फल`; like a conversion, the sentence stands on its own, and the next reads it with `फल`. The
+results may be of any kind: a procedure that gathers its two inputs gives the list of all pairs,
+`[[1, 2], [1, 3], [2, 3]]`.

@@ -4,7 +4,7 @@ The project adds Pāṇinian rules as typed executable transformations. A rule i
 
 ## Current Scope
 
-- **893 registered executable sūtras out of 3,959**: Integrated across nominal derivation, verbal derivation, compound formation (Samāsa), phonology (Sandhi), and sentence-level Kāraka/Vibhakti scopes.
+- **1,124 registered executable sūtras out of 3,959** (`cli --coverage`, 2026-12-14): Integrated across nominal derivation, verbal derivation, compound formation (Samāsa), phonology (Sandhi), and sentence-level Kāraka/Vibhakti scopes.
 - **33 registered Uṇādipāṭha sūtras**: Integrated under Aṣṭādhyāyī 3.3.1 (*उणादयो बहुलम्*) with etymological reverse lookup and step-by-step derivation tracing (`UnadiDerivationEngine`).
 - **Centralized & Partitioned Pāṇinian Saṁjñās & Artha**: Typed in `:core` (`Samjna.Unit`, `Samjna.Affix`, `Samjna.Phono`, `Samjna.Stem`, `Samjna.Avyaya`, `Samjna.Karaka`, `Samjna.Rudhi`, `Artha.Karaka`, `Artha.Dispositional`, `Artha.Taddhita`, `Artha.Rudhi`, `Artha.Explanation`).
 - **100% Full Coverage of Aṣṭādhyāyī 1.4 Kāraka Sūtras**: All 33 classical Kāraka saṃjñā sūtras implemented and verified.

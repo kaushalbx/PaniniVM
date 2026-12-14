@@ -3,9 +3,9 @@
 Updated: 2026-12-14.
 
 New PVM features, in the order they should be built. Finished features are in
-[`pvm-language-guide.md`](pvm-language-guide.md), sūtra coverage in
+the [language reference](../reference/language/README.md), sūtra coverage in
 [`rule-roadmap.md`](rule-roadmap.md) and [`sandhi-roadmap.md`](sandhi-roadmap.md),
-design in [`panini-vm-architecture.md`](panini-vm-architecture.md).
+design in [architecture](../explanation/architecture.md).
 Remove an item from this file when it is done.
 
 ## Rules
@@ -97,7 +97,7 @@ separates the two by form.
 
 | Feature | Decision |
 |---|---|
-| `Program*Construction` readings | Four are ordinary kāraka readings, one is a stated convention, one is 2.3.15; see [naturalness review](PVM_NATURALNESS.md) |
+| `Program*Construction` readings | Four are ordinary kāraka readings, one is a stated convention, one is 2.3.15; see [naturalness review](../explanation/naturalness.md) |
 | Imports | `गणित + ङसिँ योजन + अम् आङ् + णीञ् + लोट् + सिप्`: the file in the ablative (1.4.24), done (guide §13) |
 | Time | The Amarakośa's time measures with their ratios (guide §19.11); no clock, so runs stay repeatable |
 

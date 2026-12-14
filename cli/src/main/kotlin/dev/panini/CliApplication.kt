@@ -22,6 +22,9 @@ internal class CliApplication(
         args.first() in scriptCommands -> executeScript(args)
         args.first() == "--trace" -> trace(args)
         args.first() == "--lsp" -> { PvmLanguageServer.run(); SUCCESS }
+        args.first() == "--explain" -> args.getOrNull(1)?.uppercase()?.let(dev.panini.execution.ErrorGuide::explain)
+            ?.let { output.println(it); SUCCESS }
+            ?: run { output.println("Usage: --explain CODE, with a code from docs/reference/error-codes.md"); FAILURE }
         args.first() == "--test" -> commandRunner(args).also { it.forEach(output::println) }
             .let { lines -> if (lines.any { it.startsWith(ProgramTests.FAILED_MARK) }) FAILURE else SUCCESS }
         else -> {

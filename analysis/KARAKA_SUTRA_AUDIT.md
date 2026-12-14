@@ -53,7 +53,7 @@ are now उद्धृत्य, निर्हर, सावय and आदय
 Sorting now uses अनु or प्रति with the causative of क्रमु: अनुक्रमय, प्रतिक्रमय. Plain क्राम means to step.
 क्रम् is an अमन्त root, so मित्, and stays short by 6.4.92, as संक्रमय्य in the commentaries shows; the
 engine had no such step and would have produced अनुक्रामय. The equational subject and the
-procedure call form are recorded as decisions in docs/PVM_NATURALNESS.md.
+procedure call form are recorded as decisions in docs/explanation/naturalness.md.
 
 ## Further Bhāṣya checks
 
@@ -78,7 +78,7 @@ genitive construction now covers only the syncretic ओस् dual in a declarat
 
 ## Naturalness pass
 
-See docs/PVM_NATURALNESS.md. `गुण` now multiplies and `गण` only counts; the compiler lowers counting
+See docs/explanation/naturalness.md. `गुण` now multiplies and `गण` only counts; the compiler lowers counting
 over remembered values directly. Result-storing datives became a plain स्थापय sentence. The
 equational subject list was removed: the first nominative is the subject, on a recalled convention
 not found in the commentary files searched, and this is open under 1.4.54.

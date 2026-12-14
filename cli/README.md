@@ -6,6 +6,9 @@ Command-line interface runner for PaniniVM.
 
 Main entry point (`Main.kt`) supporting CLI flags:
 - `--eval <file.pvm>`: Evaluates `.pvm` script files.
+- `--trace <file.pvm>`: Runs a program and shows each step: the operation chosen, its value, and the sūtras that assigned each role.
+- `--test <file.pvm|directory>`: Runs programs' `भवेत्` checks without their output; exits with 1 if any fails.
+- `--lsp`: Starts a Language Server Protocol server on standard input and output, for editors other than IDEA.
 - `--compile <file.pvm> [ClassName]`: Compiles `.pvm` files directly to JVM bytecode.
 - `--render-readable <path>`: Generates readable Sanskrit `.txt` companions.
 - `--emit-grantha <file.pvm> <file.sutra>`: Emits a canonical sūtra program.

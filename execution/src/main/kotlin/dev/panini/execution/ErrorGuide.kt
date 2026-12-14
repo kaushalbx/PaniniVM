@@ -1,22 +1,49 @@
 package dev.panini.execution
 
-/** Where the language guide (docs/pvm-language-guide.md) explains each error code, so a message can point there. */
+/**
+ * The error reference (docs/reference/error-codes.md), read from the copy that ships with the runtime: what each code
+ * means and which section of the language reference explains it. Messages point there, and `cli --explain` prints it.
+ */
 object ErrorGuide {
-    private val sections: Map<String, String> = mapOf(
-        "UNUSED_LOCATIVE" to "16", "STATEMENT_ONLY" to "9", "TADA_WITHOUT_YADI" to "9.2", "SANADI_VIKARANA" to "16",
-        "UNCHANGING_LOOP" to "10.2", "FUTURE_STATEMENT" to "6.3", "RESERVED_NUMERAL_NAME" to "7",
-        "PROGRAM_NOT_FOUND" to "14", "PROGRAM_UNREADABLE" to "14", "PROJECT_TOO_LARGE" to "13",
-        ShouldStatement.CODE to "9.5", ShouldStatement.PRECONDITION to "19.2", ShouldStatement.POSTCONDITION to "19.2",
-        "DEFERRED_WITHOUT_PLACE" to "19.3", "UNREAD_DEFERRED" to "19.3", "PARTICLE_WITHOUT_OPERATION" to "19.4",
-        "TRIAL_OUTPUT" to "19.5", "UNSETTLED" to "19.6", Measures.CODE to "19.11", Measures.CONVERSION to "19.11",
-        Imports.CODE to "13", Comparative.CODE to "19.12", Prohibitions.CODE to "19.14", "UNEQUAL_CORRESPONDENCE" to "17",
-        "NUMERAL_NUMBER_AGREEMENT" to "4.1", "NO_MATCHING_OPERATION" to "7.7",
-    )
+    /** One row of the reference: the codes it names, what they mean, and the sections that explain them. */
+    data class Entry(val codes: List<String>, val meaning: String, val sections: List<String>)
 
-    /** The guide section for [code], or null when the guide has none. */
-    fun section(code: String): String? = sections[code] ?: if (code.startsWith("LIST_DECLARATION")) "6.1"
-        else if (code.startsWith("RETIRED_")) "16.2" else null
+    private fun resource(name: String): String? = ErrorGuide::class.java.getResource("/pvm-docs/$name")?.readText()
 
-    /** One line pointing at the guide, for a message with [code]. */
-    fun hint(code: String?): String? = code?.let { c -> section(c)?.let { "($c: docs/pvm-language-guide.md §$it)" } }
+    private val entries: List<Entry> by lazy {
+        resource("error-codes.md").orEmpty().lines().filter { it.startsWith("| `") }.map { row ->
+            val cells = row.trim().trim('|').split(" | ").map(String::trim)
+            Entry(Regex("`([A-Z_…]+)`").findAll(cells[0]).map { it.groupValues[1] }.toList(),
+                cells.getOrElse(1) { "" }, Regex("§(\\d+(?:\\.\\d+)*)").findAll(cells.getOrElse(2) { "" }).map { it.groupValues[1] }.toList())
+        }
+    }
+
+    /** The page of the language reference that holds section [section]. */
+    private val pages: Map<String, String> by lazy {
+        Regex("\"(\\d+)\":\"([^\"]+)\"").findAll(resource("sections.json").orEmpty()).associate { it.groupValues[1] to it.groupValues[2] }
+    }
+
+    /** The entry for [code]; a row that names a family (`LIST_DECLARATION_…`) covers each of its codes. */
+    fun entry(code: String): Entry? = entries.firstOrNull { code in it.codes }
+        ?: entries.firstOrNull { entry -> entry.codes.any { it.endsWith("…") && code.startsWith(it.removeSuffix("…")) } }
+
+    /** The guide section for [code], or null when the reference names none. */
+    fun section(code: String): String? = entry(code)?.sections?.firstOrNull()
+
+    /** Where section [section] is, relative to the repository. */
+    fun page(section: String): String = "docs/reference/language/" + (pages[section.substringBefore('.')] ?: "README.md")
+
+    /** One line pointing at the explanation, for a message with [code]. */
+    fun hint(code: String?): String? = code?.let { c ->
+        entry(c)?.let { "($c: cli --explain $c" + (section(c)?.let { s -> "; §$s in ${page(s)}" } ?: "") + ")" }
+    }
+
+    /** The full explanation of [code], as `cli --explain` prints it. */
+    fun explain(code: String): String? = entry(code)?.let { found ->
+        buildString {
+            appendLine(code)
+            appendLine(found.meaning.replace("*", ""))
+            found.sections.forEach { appendLine("  §$it: ${page(it)}") }
+        }.trimEnd()
+    }
 }
