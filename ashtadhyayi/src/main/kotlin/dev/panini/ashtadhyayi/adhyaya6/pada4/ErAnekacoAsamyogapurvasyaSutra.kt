@@ -29,7 +29,20 @@ object ErAnekacoAsamyogapurvasyaSutra : Sutra<DerivationState, DerivationChange>
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, dev.panini.ashtadhyayi.vakya.VakyaSutra {
+    /**
+     * The sentence: the इवर्ण-final aṅga of more than one vowel, with no cluster before that इवर्ण, takes यण् before a
+     * vowel-initial affix (निन्यतुः, but यवक्रियौ keeps इयङ्).
+     * अचि and धातोः come from 6.4.77, यण् from 6.4.81 इणो यण्.
+     */
+    override val vakya = dev.panini.ashtadhyayi.vakya.Vakya(
+        sthani = dev.panini.ashtadhyayi.vakya.Sthani(dev.panini.ashtadhyayi.vakya.Sthana.ANTYA,
+            antya = setOf(Svara.I, Svara.II), anekac = true, asamyogapurva = true),
+        para = dev.panini.ashtadhyayi.vakya.ParaNimitta(adi = dev.panini.pratyahara.Pratyahara.AC),
+        karya = dev.panini.ashtadhyayi.vakya.Karya.ADESHA,
+        anuvrtti = "अङ्गस्य (6.4.1) धातोः अचि (6.4.77) यण् (6.4.81) एः अनेकाचः असंयोगपूर्वस्य",
+    )
+
     private val iVowels = setOf(Svara.I, Svara.II)
 
     override fun matches(context: DerivationState): Boolean {

@@ -83,6 +83,7 @@ object VyakaranamExecutionAdapter {
         override val message: String,
         override val span: dev.panini.vyakaranam.ast.DocumentSourceSpan?,
         override val offendingText: String,
+        override val corrections: List<dev.panini.vyakaranam.ast.SourceCorrection> = emptyList(),
     ) : dev.panini.vyakaranam.ast.SemanticDiagnostic<String>
 
     sealed interface FrequencyAnalysis {
@@ -94,6 +95,7 @@ object VyakaranamExecutionAdapter {
         val code: String,
         val invocation: Invocation,
         message: String,
+        val corrections: List<dev.panini.vyakaranam.ast.SourceCorrection> = emptyList(),
     ) : IllegalArgumentException(message)
 
     private val parser = PaniniParser()
@@ -222,7 +224,6 @@ object VyakaranamExecutionAdapter {
                     ProgramMeansConstruction.infer(akhyata, dhatu, objectFrame) +
                     ProgramLocusConstruction.infer(akhyata, dhatu, objectFrame) +
                     procedureCall?.let { ProgramProcedureCallConstruction.infer(it, objectFrame) }.orEmpty() +
-                    ProgramGenitiveConstruction.infer(akhyata, objectFrame) +
                     ProgramPurposeConstruction.infer(dhatu, objectFrame) +
                     CaseFormConstruction.infinitiveObjects(akhyata, initialFrame).keys.associateWith { setOf(dev.panini.analysis.SemanticRelation.DESIRED_OBJECT) },
                 purposeGovernors = CaseFormConstruction.infinitiveObjects(akhyata, initialFrame),
@@ -264,6 +265,7 @@ object VyakaranamExecutionAdapter {
             error.message.orEmpty(),
             error.invocation.relationSpan(),
             error.invocation.sourceText,
+            error.corrections,
         ))
     }
 
@@ -291,11 +293,14 @@ object VyakaranamExecutionAdapter {
                 val numericCount = FrequencyExtractor.extractAbhyasaCount(node.vakya.padas)
                 val punah = node.vakya.padas.filterIsInstance<AvyayaPada>()
                     .filter { it.function == AvyayaFunction.REPETITION }
+                // The fix removes the पुनः that says nothing more: all of them beside a count, all but the first otherwise.
+                fun removing(markers: List<AvyayaPada>) = markers.mapNotNull { marker -> marker.sourceSpan?.let {
+                    dev.panini.vyakaranam.ast.SourceCorrection(it, "", "पुनः इति अपनय (remove पुनः)") } }
                 if (numericCount != null && punah.isNotEmpty()) throw InvalidFrequency(
                     "REPETITION_MARKER_CONFLICT", node,
-                    "Use either an explicit repetition count or पुनः, not both.")
+                    "Use either an explicit repetition count or पुनः, not both.", removing(punah))
                 if (punah.size > 1) throw InvalidFrequency(
-                    "REPEATED_PUNAH_MARKER", node, "Use पुनः only once on an action.")
+                    "REPEATED_PUNAH_MARKER", node, "Use पुनः only once on an action.", removing(punah.drop(1)))
                 if (numericCount == null && punah.isEmpty()) return node
                 val count = numericCount
                 val padas = node.vakya.padas.filterNot {

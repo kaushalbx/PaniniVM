@@ -2,7 +2,6 @@ package dev.panini.derivation
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.shiksha.Samjna
-import dev.panini.sutra.SutraStage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -260,7 +259,7 @@ class KrdantaEngineTest {
     }
 
     @Test
-    fun `krdanta provenance contains only explicitly staged rules`() {
+    fun `krdanta provenance contains only registered executable rules`() {
         val requests = listOf(
             KrdantaDerivationRequest("कृ", Samjna.KTVA, upasarga = "अनु"),
             KrdantaDerivationRequest("भू", Samjna.TUMUN),
@@ -270,8 +269,8 @@ class KrdantaEngineTest {
             val result = engine.derive(request)
             assertTrue(result.applications.isNotEmpty())
             result.applications.forEach { application ->
-                val sutra = Ashtadhyayi.registry.require(application.sutra)
-                assertTrue(sutra.stage != SutraStage.UNSPECIFIED, "${application.sutra} lacks pipeline metadata")
+                // Kṛdanta runs every executable sūtra in one engine, so a rule needs no stage, only a place in the registry.
+                assertTrue(Ashtadhyayi.executableSutras.any { it.sutra == application.sutra }, "${application.sutra} is not an executable sūtra")
             }
             assertEquals(
                 result.final,

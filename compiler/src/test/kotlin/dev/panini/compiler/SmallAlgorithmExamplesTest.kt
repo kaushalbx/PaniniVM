@@ -282,6 +282,44 @@ class SmallAlgorithmExamplesTest {
         check(source, "KoshaCollection", "कोश(मूल्य: पञ्चन्, भार: नवन्)")
     }
 
+    @Test fun `kośas are grouped by the value under a key, as they are ordered`() {
+        val things = file("collections/kosha_collection").lines().filter { it.startsWith("कोश + ङस् मूल्य") || it.startsWith("रत्न + सुँ") }
+            .joinToString("\n", postfix = "\n")
+        // Prices 5, 3, 5: two classes, the first holding रत्न and फलक in their written order.
+        check(things + "वस्तु + अम् मूल्य + टा वि + भजँ + लोट् + सिप् ।", "GroupByKey",
+            "[वर्ग(कुञ्जी: पञ्चन्, सदस्यसूची: [कोश(मूल्य: पञ्चन्, भार: नवन्), कोश(मूल्य: पञ्चन्, भार: चतुर्)]), " +
+                "वर्ग(कुञ्जी: त्रि, सदस्यसूची: [कोश(मूल्य: त्रि, भार: द्वि)])]")
+        // मूल्येन अधिकतमम्: the superlative by a key; the first of equal members wins.
+        check(things + "वस्तु + ङि मूल्य + टा अधिक + तमप् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "GreatestByKey",
+            "कोश(मूल्य: पञ्चन्, भार: नवन्)")
+        check(things + "वस्तु + ङि मूल्य + टा न्यून + तमप् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "LeastByKey",
+            "कोश(मूल्य: त्रि, भार: द्वि)")
+        // यस्य मूल्यं त्रिभिः समम् अस्ति: the member found by the value under a key.
+        check(things + "वस्तु + ङि यद् + ङस् मूल्य + सुँ त्रि + भिस् सम + सुँ असँ + लट् + तिप् तद् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "FindByKey",
+            "कोश(मूल्य: त्रि, भार: द्वि)")
+        // Partition reads a truth value the members hold.
+        val marked = "कोश + ङस् मूल्य + ङि पञ्चन् + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् विक्रीत + ङि सत्य + अम् स्था + णिच् + क्त्वा रत्न + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "कोश + ङस् मूल्य + ङि त्रि + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् विक्रीत + ङि असत्य + अम् स्था + णिच् + क्त्वा पुष्प + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "रत्न + सुँ पुष्प + सुँ च इति वस्तु + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n"
+        check(marked + "वस्तु + अम् विक्रीत + टा प्रति + वि + भजँ + लोट् + सिप् ।", "PartitionByKey",
+            "द्विविभाग(सत्यसूची: [कोश(मूल्य: पञ्चन्, विक्रीत: सत्यम्)], असत्यसूची: [कोश(मूल्य: त्रि, विक्रीत: असत्यम्)])")
+        // A key some member lacks is an error, as in ordering.
+        val lacking = things.replace("फल + ङस् भार + ङि द्वि + औट् स्था + णिच् + क्त्वा पुष्प", "फल + ङस् रङ्ग + ङि द्वि + औट् स्था + णिच् + क्त्वा पुष्प")
+        val failure = PaniniVM().evalScript(lacking + "वस्तु + अम् भार + टा वि + भजँ + लोट् + सिप् ।").filterIsInstance<ExecutionResult.Failure>()
+        assertTrue(failure.any { "member 2" in it.message }, failure.joinToString { it.message })
+    }
+
+    /** A kośa may be the collection a यद् clause selects from: its keys whose values fit. With none, the clause has no domain. */
+    @Test fun `a यद् clause selects keys of a kośa, and needs a collection`() {
+        val kosha = "कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा " +
+            "मूल्य-कोश + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        check(kosha + "मूल्य-कोश + ङि यद् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।",
+            "RelativeKosha", "[राम]")
+        val failure = PaniniVM().evalScript("यद् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।")
+            .filterIsInstance<ExecutionResult.Failure>().single()
+        assertTrue("2.3.41" in failure.message, failure.message)
+    }
+
     @Test fun `a मतुप् record is read as a kośa of its fields`() {
         val record = "गुण + मतुप् + ङस् मूल्य + सुँ दशन् + जस् असँ + लट् + तिप् ।\n" +
             "गुण + मतुप् + ङस् परिमाण + सुँ पञ्चन् + जस् असँ + लट् + तिप् ।\n"

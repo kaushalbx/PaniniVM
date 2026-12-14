@@ -11,11 +11,11 @@ import dev.panini.shiksha.Accent
 import dev.panini.shiksha.ItStatus
 import dev.panini.shiksha.Karmatva
 
-/** Executable Bhvādi dhātu भूँ सत्तायाम्. */
+/** Executable Bhvādi dhātu भू सत्तायाम्: taught without an anunāsika it, as 2.4.77 and 6.4.88 name it. */
 class BhuDhatu : Dhatu(
     id = "01.9904",
     krama = 9904,
-    upadesha = "भूँ",
+    upadesha = "भू",
     sourceSurface = "भू",
     artha = "सत्तायाम्",
     arthaHindi = "होना, उत्पन्न होना, सत्ता प्राप्त करना",

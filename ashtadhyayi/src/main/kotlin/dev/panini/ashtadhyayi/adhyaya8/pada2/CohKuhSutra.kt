@@ -46,6 +46,9 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private fun findMatch(context: DerivationState): Match? {
+        // Kutva is done inside each pada's own derivation (वाक्). Joining finished padas does not redo it, and a
+        // quoted name keeps its sound: अच्, इञ्, आदैच् stay as Pāṇini utters them (एरच्, अत इञ्).
+        if (isPadaJunction(context)) return null
         val abhyasaIds = context.samjnas
             .filter { it.samjna == dev.panini.shiksha.Samjna.ABHYASA }
             .mapTo(mutableSetOf()) { it.targetId }
@@ -72,6 +75,11 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
     /** 8.2.36 is the apavāda of this rule for यज्, राज्, सृज् and the rest. */
     private fun setAsideBy8236(term: dev.panini.derivation.DerivationTerm, context: DerivationState) =
         term.kind == dev.panini.derivation.TermKind.DHATU && VrashcaBhrasjaShahSutra.isEligible(term) && !OditashCaSutra.matches(context)
+
+    private fun isPadaJunction(context: DerivationState) =
+        context.samjnas.count { it.samjna == dev.panini.shiksha.Samjna.PADA } >= 2 &&
+            context.allEffectiveTerms.none { it.kind == dev.panini.derivation.TermKind.DHATU || it.kind == dev.panini.derivation.TermKind.PRATYAYA } &&
+            context.terms.none { it.kind == dev.panini.derivation.TermKind.ADESHA }
 
     private data class Match(val termIndex: Int, val varnaIndex: Int)
 

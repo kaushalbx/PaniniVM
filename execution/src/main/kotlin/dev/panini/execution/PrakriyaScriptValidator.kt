@@ -149,7 +149,7 @@ object PrakriyaScriptValidator {
                 message = "Source contains invalid Sanskrit: ${error.message.orEmpty()}",
                 code = semantic?.code?.name ?: executionSemantic?.code ?: "INVALID_SOURCE",
                 offendingText = semantic?.offendingText ?: executionSemantic?.offendingText.orEmpty(),
-                corrections = executionSemantic?.corrections.orEmpty(),
+                corrections = semantic?.corrections?.takeIf { it.isNotEmpty() } ?: executionSemantic?.corrections.orEmpty(),
             )
             return diagnostics
         }
@@ -158,6 +158,14 @@ object PrakriyaScriptValidator {
         diagnostics += RepeatedConditions.analyze(source, statements)
         diagnostics += EarlyReads.analyze(source, statements)
         diagnostics += StrayTada.analyze(source, statements)
+        diagnostics += RetiredLoopExits.analyze(statements)
+        diagnostics += UnchangingLoops.analyze(source, statements)
+        diagnostics += runCatching { Deferral.unread(PvmScript.parseWritten(source)) }.getOrDefault(emptyList()).map { unread ->
+            val offset = source.indexOf(unread.text.trim()).coerceAtLeast(0)
+            PrakriyaDiagnostic(offset, unread.text.trim().length.coerceAtMost(source.length - offset),
+                "करणीयम् इदं कदापि न पठ्यते। (No later sentence names the place this deferred value fills, so it never runs.)",
+                severity = PrakriyaDiagnosticSeverity.WARNING, code = Deferral.UNREAD, offendingText = unread.text.trim())
+        }
         diagnostics += ResultTypes.analyze(source, statements)
         val registry = PrakriyaRegistry()
 

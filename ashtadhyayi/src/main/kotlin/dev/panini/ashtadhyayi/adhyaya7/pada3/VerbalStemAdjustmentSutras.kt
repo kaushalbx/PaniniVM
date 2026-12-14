@@ -8,6 +8,7 @@ import dev.panini.shiksha.Varna
 import dev.panini.shiksha.toDevanagari
 import dev.panini.shiksha.Vyanjana
 import dev.panini.sutra.*
+import dev.panini.ashtadhyayi.vakya.*
 
 private fun DerivationState.verbalRoot(): DerivationTerm? =
     terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
@@ -23,9 +24,17 @@ object AniditamNasalLopaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false,
     kramaValue = 640024, role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU,
     stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
     private val nasals: Set<Varna> = setOf(Vyanjana.NA, Vyanjana.NNA, Vyanjana.NYA, Vyanjana.NGA, Vyanjana.MA,
         dev.panini.shiksha.Ayogavaha.ANUSVARA)
+
+    /** The Kāśikā: अनिदितां हलन्तानाम् अङ्गानाम् उपधाया नकारस्य लोपो भवति किति ङिति च प्रत्यये परतः (न from 6.4.23). */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.UPADHA, antya = Vyanjana.entries.toSet(), upadha = nasals, anidit = true),
+        para = ParaNimitta(kngit = true),
+        karya = Karya.LOPA,
+        anuvrtti = "अङ्गस्य (6.4.1) न (6.4.23) अनिदितां हलः उपधायाः लोपः क्ङिति",
+    )
 
     private fun nasalIndex(context: DerivationState): Int? {
         val root = context.verbalRoot() ?: return null
@@ -38,6 +47,7 @@ object AniditamNasalLopaSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.32" in root.establishedBySutras) return null
         // 6.4.31 स्कन्दिस्यन्दोः: before क्त्वा these two keep the nasal (स्कन्त्वा, स्यन्त्वा).
         if (isKtva(context, root) && root.varnas.toDevanagari() in setOf("स्कन्द्", "स्यन्द्")) return null
+        if (dev.panini.ashtadhyayi.vartika.IkShtipauDhatuNirdesheVartika.isNameIk(next)) return null
         val kngit = next.matchesUpadesha("श्ना") || context.followingAffix(root)?.let { context.isKngit(it.affix) } == true
         if (!kngit) return null
         return (root.varnas.size - 2).takeIf { root.varnas[it] in nasals && root.varnas.last() is Vyanjana }

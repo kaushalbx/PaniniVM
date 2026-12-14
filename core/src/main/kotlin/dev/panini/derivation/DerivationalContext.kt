@@ -124,6 +124,11 @@ data class DerivationalContext(
     val requestedMeaning: DerivationalMeaning? = null,
     /** Sanādi identities explicitly requested by the derivation input. */
     val requestedSanadi: Set<String> = emptySet(),
+    /**
+     * The kṛt affix the speaker means (vivakṣā): kṛt affixes are taught for meanings (3.1.91 ff.), so a derivation
+     * that asks for one introduces that one and no other. Empty when no kṛt affix is asked for.
+     */
+    val requestedKrt: Set<String> = emptySet(),
     /** Meanings established during the derivation by an executable sūtra. */
     val derivedMeanings: Set<DerivationalMeaning> = emptySet(),
     val environments: Set<DerivationalEnvironment> = emptySet(),

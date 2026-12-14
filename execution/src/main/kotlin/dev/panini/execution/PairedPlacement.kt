@@ -45,7 +45,9 @@ object PairedPlacement {
         if (verb.canonicalDhatuIdentity() == CanonicalDhatuIdentity.MUDR) {
             val nominals = ValuePhrases.project(node, "__pvm_check_").invocation.vakya.padas.flatMap(::members)
             // Only a range, from the ablative to the locative, gives printing a place.
-            if (nominals.any { place(it) } && nominals.none { it.sup.supports(Vibhakti.PANCHAMI) } &&
+            // A superlative's locative is the group it is chosen from (2.3.41), not a place: अधिकतमं मुद्रय.
+            if (nominals.any { place(it) } && nominals.none { (it as? dev.panini.vyakaranam.ast.SubantaPada)?.let { dev.panini.execution.binding.superlativeOrder(it) } != null } &&
+                nominals.none { it.sup.supports(Vibhakti.PANCHAMI) } &&
                 sentence.padas.none { it is AvyayaPada && it.derivation != null })
                 return invalid(UNUSED_LOCATIVE, "मुद्रणस्य सप्तम्यन्तेन सम्बन्धः नास्ति। (Printing has no use for the locative; state a condition with यदि … तर्हि.)")
             return Analysis.NotPaired

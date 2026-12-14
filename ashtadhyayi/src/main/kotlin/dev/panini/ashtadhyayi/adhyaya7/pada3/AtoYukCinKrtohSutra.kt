@@ -20,7 +20,7 @@ object AtoYukCinKrtohSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.1" !in state.activeAdhikaras) return null
         for ((index, root) in state.terms.withIndex()) {
             if (root.kind != TermKind.DHATU || root.varnas.lastOrNull() != Svara.AA || root.itProcessingPending) continue
-            val suffix = state.terms.drop(index + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: continue
+            val suffix = dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.gradingAffix(state.terms, index) ?: continue
             if (suffix.itProcessingPending || suffix.itDesignations.isNotEmpty() || suffix.deferredItDesignations.isNotEmpty()) continue
             val isKrt = state.samjnas.any { it.targetId == suffix.id && it.samjna == Samjna.KRT }
             val excluded = suffix.sourceSupAffix != null || suffix.sourceTingAffix != null ||
@@ -28,7 +28,8 @@ object AtoYukCinKrtohSutra : Sutra<DerivationState, DerivationChange>(
                 suffix.sourceTaddhitaAffix != null || state.samjnas.any {
                     it.targetId == suffix.id && it.samjna == Samjna.TADDHITA
                 }
-            val eligible = suffix.upadesha == "चिण्" || (!excluded && isKrt &&
+            val eligible = suffix.upadesha == "चिण्" ||
+                dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in suffix.establishedBySutras || (!excluded && isKrt &&
                 (suffix.hasEffectiveMarker(ItMarker.NYIT) || suffix.hasEffectiveMarker(ItMarker.NIT)))
             if (eligible && state.allEffectiveTerms.none {
                 it.kind == TermKind.AGAMA && it.createdBySutra == number && it.augmentTargetId == root.id

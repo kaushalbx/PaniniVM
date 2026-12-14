@@ -36,7 +36,15 @@ object OperationResolver {
         if (named.isEmpty()) {
             val message = invocation.selectedOperation?.let {
                 "Dhātu ${dhatu.upadesha} has no operation '$it'."
-            } ?: "No operation of dhātu ${dhatu.upadesha} matches the parsed grammatical features."
+            } ?: run {
+                // A prefix changes what a root does only where it is taught for it: name the forms this root has.
+                val forms = operations.map { operation ->
+                    (operation.trigger.requiredUpasargas.toList() + dhatu.upadesha + operation.trigger.requiredSanadi.toList())
+                        .joinToString(" + ")
+                }.distinct()
+                "${dhatu.upadesha} इत्यस्य एतादृशः प्रयोगः न उपदिष्टः; उपदिष्टाः: ${forms.joinToString(", ")}। " +
+                    "(No operation of dhātu ${dhatu.upadesha} matches the parsed grammatical features; it has: ${forms.joinToString(", ")}.)"
+            }
             return OperationResolution.Invalid(
                 ExecutionError.OPERATION_NOT_FOUND,
                 message,

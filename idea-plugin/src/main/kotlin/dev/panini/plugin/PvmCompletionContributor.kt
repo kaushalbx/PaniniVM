@@ -294,6 +294,16 @@ class PvmCompletionContributor : CompletionContributor() {
                 }
             }
 
+            // After its prefixes, a root taught with them comes first, with the form it is written in.
+            if (afterUpasarga) {
+                val prefixes = beforeCurrentToken.trimEnd().removeSuffix("+").trimEnd().split(Regex("\\s*\\+\\s*|\\s+"))
+                    .takeLastWhile { it in upasargaSurfaces }
+                DhatuPathaRegistration.operationCatalog.prefixedForms(prefixes).forEach { (root, form) ->
+                    result.addElement(com.intellij.codeInsight.completion.PrioritizedLookupElement.withPriority(
+                        buildLookup(root, "उपसर्गयुक्तः धातुः", form, bold = true), 100.0))
+                }
+            }
+
             dhatus.forEach { (word, type, doc) ->
                 if (!afterSegmentSeparator || parserAccepts(word)) {
                     result.addElement(buildLookup(word, type, doc))

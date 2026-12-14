@@ -29,6 +29,9 @@ object GrahoLitiDirghahSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.lakara == Lakara.LIT) return false
+        // 6.4.62: the इट् of the चिण्वद्भाव is not lengthened (ग्राहिष्यते).
+        if (context.terms.any { dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in it.establishedBySutras }) return false
+        if (dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.awaits(context)) return false
         val index = context.terms.indexOfFirst { it.id == "it-agama" }
         val root = context.terms.getOrNull(index - 1) ?: return false
         return root.kind == TermKind.DHATU && root.varnas in grah && context.terms[index].varnas == listOf(Svara.I)

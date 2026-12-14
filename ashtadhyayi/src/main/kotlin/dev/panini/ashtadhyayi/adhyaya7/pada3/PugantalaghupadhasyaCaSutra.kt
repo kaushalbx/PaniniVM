@@ -27,6 +27,7 @@ import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
+import dev.panini.ashtadhyayi.vakya.*
 
 /** 7.3.86: पुगन्तलघूपधस्य च. */
 object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
@@ -42,7 +43,19 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
+    /**
+     * The Kāśikā: पुगन्तस्य अङ्गस्य लघूपधस्य च इको गुणो भवति सार्वधातुकार्धधातुकयोः. Stated here is the laghūpadha half, the
+     * one this sūtra applies; the पुगन्त half (अर्पयति) is not implemented. After a root every affix is sārvadhātuka
+     * or ārdhadhātuka (3.4.113–114), so the nimitta is any following affix. A light upadhā stands before one consonant.
+     */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.UPADHA, antya = Vyanjana.entries.toSet(), upadha = setOf(Svara.I, Svara.U, Svara.R, Svara.L)),
+        para = ParaNimitta(),
+        karya = Karya.GUNA,
+        anuvrtti = "अङ्गस्य (6.4.1) पुगन्तलघूपधस्य इकः (1.1.3) गुणः (7.3.82) सार्वधातुकार्धधातुकयोः (7.3.84)",
+    )
+
     override fun matches(context: DerivationState): Boolean {
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
@@ -78,7 +91,9 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             context.terms.any { it.upadesha == "चिण्" && !it.itProcessingPending }
         // 6.1.58: सृज् and दृश् take अम् before तास् and स्य instead, even while the लकार still stands for them.
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) && !hasNic &&
-            dev.panini.ashtadhyayi.adhyaya6.pada1.SrjidrsorJhalyAmAkitiSutra.governs(dhatu)) return false
+            dev.panini.ashtadhyayi.adhyaya6.pada1.SrjidrsorJhalyAmAkitiSutra.governs(dhatu) &&
+            // 6.4.62: with the इट् of the चिण्वद्भाव the affix no longer begins with a jhal (दर्शिष्यते).
+            context.terms.none { dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in it.establishedBySutras }) return false
         if (dhatu.blocksNicGuna) return false
         return ((((hasNic && !dhatu.blocksNicGuna) && ending != null) || isAdadiStrong || beforeArdhadhatuka)) &&
             lightUpadhaIndex(dhatu.varnas) != null

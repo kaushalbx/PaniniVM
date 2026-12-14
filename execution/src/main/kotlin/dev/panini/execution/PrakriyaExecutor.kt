@@ -72,13 +72,24 @@ internal class PrakriyaExecutor {
         repeat(repetitionCount) {
             // A सीमा declared in the body is this call's active range from that sentence on.
             var localScope = callFrame.localScope
-            boundBodies.forEach { boundProgram ->
+            boundBodies.forEachIndexed { index, boundProgram ->
                 RangeDeclarationReading.range(boundProgram)?.let { range ->
                     localScope = localScope.copy(environment = localScope.environment.with(ACTIVE_RANGE_NAME, range))
-                    return@forEach
+                    return@forEachIndexed
                 }
                 val sourceFile = invocation.kriya.sourceFile ?: request.callerSourceFile
                 val produced = request.executeBody(boundProgram, localScope, sourceFile)
+                val contract = ShouldStatement.contractCode(boundBodies, index)
+                if (contract != null && produced.completion == Completion.FAILED) {
+                    // A precondition blames the call; a postcondition, the procedure's own sentence.
+                    val message = ShouldStatement.contractMessage(contract, boundProgram as dev.panini.vyakaranam.ast.Invocation)
+                    val diagnostic = if (contract == ShouldStatement.PRECONDITION)
+                        ExecutionDiagnostic.from(PrakriyaCallDiagnostics.atInvocation(invocation, contract, message))
+                    else ExecutionDiagnostic(contract, message)
+                    return results + CollectionDiagnostics.failure(diagnostic)
+                }
+                // A postcondition that holds leaves the procedure's result as it was.
+                if (contract == ShouldStatement.POSTCONDITION) return@forEachIndexed
                 results += produced
                 when (produced.completion) {
                     Completion.NORMAL -> Unit

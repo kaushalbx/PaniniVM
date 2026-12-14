@@ -382,9 +382,21 @@ internal sealed interface CompilerInstruction {
 
     /** After the alternate: दोष is no longer bound. */
     data object ClearFault : CompilerInstruction
+    /** लृङ्: keep the state before a trial, and put it back after, all but फल. */
+    /** यङ्: keep फल as the value to compare with, and drop it after the loop. */
+    data object BeginUntilUnchanged : CompilerInstruction
+    data object EndUntilUnchanged : CompilerInstruction
+    /** Pushes whether फल equals the kept value; otherwise keeps फल and counts, failing past the bound. */
+    data object IsUnchanged : CompilerInstruction
+    data object BeginTrial : CompilerInstruction
+    data object EndTrial : CompilerInstruction
+    /** At a trial's handler: the state before the trial is put back and the failure goes on. */
+    data object AbortTrial : CompilerInstruction
+    /** अन्यथा with a cause: a caught failure of another cause is thrown on. */
+    data class RequireFaultCause(val cause: String) : CompilerInstruction
 
     /** A sentence no operation fits, under अन्यथा: it fails when reached, as in the interpreter, so the alternate runs. */
-    data class FailAction(val message: String, /** विधिलिङ्: what should hold does not. */ val should: Boolean = false) : CompilerInstruction
+    data class FailAction(val message: String, /** विधिलिङ्: what should hold does not. */ val should: Boolean = false, /** A procedure contract's code. */ val code: String? = null) : CompilerInstruction
 
     data object ConsumeBreak : CompilerInstruction
     /** Inspect control state without consuming the enclosing loop's break. */
@@ -465,6 +477,8 @@ internal enum class CollectionOperator {
     CONCAT,
     /** The value a यद् clause tests for a member: a kośa key's value, else the member (testedMember). */
     MEMBER_VALUE,
+    /** यस्य मूल्यं …: the value a member holds under a key word. */
+    VALUE_UNDER_KEY,
     INDEX,
     INDEX_OF,
     CONTAINS,
@@ -1056,7 +1070,8 @@ internal object CompilerIrLowering {
 
     /** उत्तरेषु न्यूनतमः: load the group, then choose its extreme member. */
     private fun lowerSuperlative(expression: ExecutionExpression.Superlative): List<CompilerInstruction>? =
-        lowerSingleCollectionValue(expression.group)?.plus(CompilerInstruction.Collection(
+        // A keyed superlative is left to the runtime expression, which compares the members' values under the key.
+        if (expression.key != null) null else lowerSingleCollectionValue(expression.group)?.plus(CompilerInstruction.Collection(
             if (expression.predicate == dev.panini.execution.CopularPredicate.LESS_THAN) CollectionOperator.LEAST
             else CollectionOperator.GREATEST))
 
@@ -1280,7 +1295,7 @@ internal object CompilerIrVerifier {
                     requireNotNull(labelIndices[instruction.target]),
                     (index + 1).takeIf { it < instructions.size },
                 )
-                CompilerInstruction.Return -> emptyList()
+                CompilerInstruction.Return, CompilerInstruction.AbortTrial -> emptyList()
                 else -> listOfNotNull((index + 1).takeIf { it < instructions.size })
             }
             successors.forEach { successor ->
@@ -1441,6 +1456,7 @@ internal object CompilerIrVerifier {
                 val arity = when (instruction.operator) {
                     CollectionOperator.CONCAT,
                     CollectionOperator.MEMBER_VALUE,
+                    CollectionOperator.VALUE_UNDER_KEY,
                     CollectionOperator.INDEX,
                     CollectionOperator.INDEX_OF,
                     CollectionOperator.CONTAINS,
@@ -1489,7 +1505,7 @@ internal object CompilerIrVerifier {
                 val isRecord = keyed && operands[0] == ValueKind.RECORD
                 when {
                     instruction.operator == CollectionOperator.VARNAS -> requireKind(0, ValueKind.TEXT)
-                    instruction.operator == CollectionOperator.MEMBER_VALUE -> Unit
+                    instruction.operator == CollectionOperator.MEMBER_VALUE || instruction.operator == CollectionOperator.VALUE_UNDER_KEY -> Unit
                     !isRecord -> requireKind(0, ValueKind.LIST)
                 }
                 // A key is a word; a list position is a number.
@@ -1523,7 +1539,7 @@ internal object CompilerIrVerifier {
                     // Member type is determined by the collection's runtime
                     // payload, not an opaque scalar type or an integer guess.
                     // A superlative chooses one member, so it is typed like an indexed read.
-                    CollectionOperator.MEMBER_VALUE, CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.MEMBER_VALUE, CollectionOperator.VALUE_UNDER_KEY, CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
                     CollectionOperator.LEAST, CollectionOperator.GREATEST, CollectionOperator.PART -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
                     CollectionOperator.SAMHITA -> ValueKind.TEXT
@@ -1604,6 +1620,7 @@ internal object CompilerIrVerifier {
             CompilerInstruction.ConsumeBreak,
             CompilerInstruction.IsBreakRequested,
             CompilerInstruction.IsCalledInLoop,
+            CompilerInstruction.IsUnchanged,
             CompilerInstruction.IsProcedureReturnRequested,
             CompilerInstruction.IsProcedureExitRequested,
             is CompilerInstruction.TestLoopCondition,

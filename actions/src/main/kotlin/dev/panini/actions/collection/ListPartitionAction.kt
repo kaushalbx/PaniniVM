@@ -28,15 +28,23 @@ object ListPartitionAction : DhatuAction("सूचीद्विविभा�
             ?: return failure("The partition predicate must resolve to exactly one name.")
         val predicate = context.operationCatalog.resolve(
             predicateName, setOf(Karaka.KARMAN), ExpressionShape.LITERAL,
-        ) ?: return ExecutionResult.Failure(
-            ExecutionError.ACTION_FAILED,
-            "Partition predicate '$predicateName' is not registered as a unary operation.",
         )
+        // With no operation of that name, the members (kośas or records) are judged by a truth value they hold.
+        if (predicate == null) return when (val reading = MemberKey.read(members, predicateName, "Partition")) {
+            is MemberKey.Reading.Lacking -> reading.failure
+            is MemberKey.Reading.Values -> {
+                val truths = reading.values.mapIndexed { index, value -> (value as? SanskritValue.Satya)?.boolean
+                    ?: return failure("Partition by '$predicateName' requires a truth value at member ${index + 1}.") }
+                partitioned(members.zip(truths), collection, operation.name)
+            }
+            null -> ExecutionResult.Failure(
+                ExecutionError.ACTION_FAILED,
+                "Partition predicate '$predicateName' is not registered as a unary operation.",
+            )
+        }
 
-        val matching = mutableListOf<SanskritValue>()
-        val rejected = mutableListOf<SanskritValue>()
         val trace = mutableListOf("Partitioning ${members.size} member(s) with '$predicateName'.")
-        members.forEachIndexed { index, member ->
+        val judged = members.mapIndexed { index, member ->
             val inner = ExecutionContext(
                 bindings = mapOf(Karaka.KARMAN to ExecutionExpression.Reference("partition_member")),
                 selectedOperation = predicate.name,
@@ -64,10 +72,21 @@ object ListPartitionAction : DhatuAction("सूचीद्विविभा�
                     trace + result.trace,
                 )
             }
-            (if (truth.boolean) matching else rejected) += member
             trace += "Member ${index + 1} joined the ${if (truth.boolean) "true" else "false"} partition."
+            member to truth.boolean
         }
+        return partitioned(judged, collection, operation.name, trace)
+    }
 
+    /** One `द्विविभाग` record: the members found true, then those found false, each in source order. */
+    private fun partitioned(
+        judged: List<Pair<SanskritValue, Boolean>>,
+        collection: SanskritValue,
+        operationName: String,
+        trace: List<String> = listOf("Partitioned ${judged.size} member(s) by a truth value each holds."),
+    ): ExecutionResult {
+        val matching = judged.filter { it.second }.map { it.first }
+        val rejected = judged.filterNot { it.second }.map { it.first }
         val memberType = (collection as? SanskritValue.Suchi)?.memberType
         val value = SanskritValue.Rupa(
             "द्विविभाग",
@@ -76,7 +95,7 @@ object ListPartitionAction : DhatuAction("सूचीद्विविभा�
                 "असत्यसूची" to SanskritValue.Suchi(rejected, memberType),
             ),
         )
-        return ExecutionResult.Success(value.toDisplayText(), operation.name, trace, value)
+        return ExecutionResult.Success(value.toDisplayText(), operationName, trace, value)
     }
 
     private fun failure(message: String) = ExecutionResult.Failure(ExecutionError.INVALID_VALUE, message)

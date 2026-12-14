@@ -157,7 +157,7 @@ internal object DhatuCache {
      */
     private fun defaultVikaranaRoot(tinganta: TingantaPada, text: String): Dhatu? {
         val pada = tinganta.ting.affix?.pada
-        val active = tinganta.vikarana != dev.panini.vyakaranam.ast.Vikarana.YAK && tinganta.dhatu.sanadiAffixes.isEmpty()
+        val active = !tinganta.isKarmani && tinganta.dhatu.sanadiAffixes.isEmpty()
         val candidates = DhatuPatha.all.filter { it.upadesha == text || it.sourceSurface == text || it.derivationalSurface == text }
             // A curādi root requires ṇic (3.1.25), so a form without it cannot be curādi.
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || tinganta.dhatu.sanadiAffixes.isNotEmpty() }

@@ -31,6 +31,12 @@ internal class CompilerIrJvmEmitter(
                 else -> null
             }
         }.distinct().associateWith { allocateLocal(1) }
+        // The JVM tries handlers in the order they are registered; an inner region comes later in the
+        // instructions, so registering in reverse lets the innermost handler catch first.
+        instructions.filterIsInstance<CompilerInstruction.TryFault>().asReversed().forEach { instruction ->
+            mv.visitTryCatchBlock(requireNotNull(labels[instruction.start]), requireNotNull(labels[instruction.end]),
+                requireNotNull(labels[instruction.handler]), "dev/panini/compiler/CompiledPaniniExecutionException")
+        }
 
         instructions.forEach { instruction ->
             when (instruction) {
@@ -260,20 +266,50 @@ internal class CompilerIrJvmEmitter(
                     requireNotNull(labels[instruction.target]),
                 )
                 is CompilerInstruction.Label -> mv.visitLabel(requireNotNull(labels[instruction.name]))
-                is CompilerInstruction.TryFault -> mv.visitTryCatchBlock(requireNotNull(labels[instruction.start]),
-                    requireNotNull(labels[instruction.end]), requireNotNull(labels[instruction.handler]),
-                    "dev/panini/compiler/CompiledPaniniExecutionException")
+                is CompilerInstruction.TryFault -> Unit
                 CompilerInstruction.CatchFault -> {
                     // The handler starts with the exception alone on the stack.
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitInsn(SWAP)
                     mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "bindFault", "(Ljava/lang/Throwable;)V", false)
                 }
+                is CompilerInstruction.RequireFaultCause -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitLdcInsn(instruction.cause)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "requireFaultCause", "(Ljava/lang/String;)V", false)
+                }
+                CompilerInstruction.BeginUntilUnchanged -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "beginUntilUnchanged", "()V", false)
+                }
+                CompilerInstruction.EndUntilUnchanged -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "endUntilUnchanged", "()V", false)
+                }
+                CompilerInstruction.IsUnchanged -> emitRuntimeBoolean("isUnchanged")
+                CompilerInstruction.BeginTrial -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "beginTrial", "()V", false)
+                }
+                CompilerInstruction.AbortTrial -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitInsn(SWAP)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "abortTrial", "(Ljava/lang/Throwable;)Ljava/lang/Throwable;", false)
+                    mv.visitInsn(ATHROW)
+                }
+                CompilerInstruction.EndTrial -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "endTrial", "()V", false)
+                }
                 CompilerInstruction.ClearFault -> {
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "clearFault", "()V", false)
                 }
-                is CompilerInstruction.FailAction -> {
+                is CompilerInstruction.FailAction -> if (instruction.code != null) {
+                    mv.visitLdcInsn(instruction.code)
+                    mv.visitLdcInsn(instruction.message)
+                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "failContract", "(Ljava/lang/String;Ljava/lang/String;)V", false)
+                } else {
                     mv.visitLdcInsn(instruction.message)
                     mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", if (instruction.should) "failShould" else "failAction", "(Ljava/lang/String;)V", false)
                 }
@@ -450,6 +486,7 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.CONCAT -> "listConcat"
             CollectionOperator.INDEX -> "listIndex"
             CollectionOperator.MEMBER_VALUE -> "memberValue"
+            CollectionOperator.VALUE_UNDER_KEY -> "valueUnderKey"
             CollectionOperator.INDEX_OF -> "listIndexOf"
             CollectionOperator.CONTAINS -> "listContains"
             CollectionOperator.APPEND -> "listAppend"
@@ -470,6 +507,7 @@ internal class CompilerIrJvmEmitter(
         val descriptor = when (operator) {
             CollectionOperator.CONCAT,
             CollectionOperator.MEMBER_VALUE,
+            CollectionOperator.VALUE_UNDER_KEY,
             CollectionOperator.INDEX,
             CollectionOperator.INDEX_OF,
             CollectionOperator.CONTAINS,
@@ -869,11 +907,12 @@ internal class CompilerIrJvmEmitter(
             is ExecutionExpression.Superlative -> {
                 emitExpression(expression.group)
                 mv.visitLdcInsn(expression.predicate.name)
+                expression.key?.let(mv::visitLdcInsn) ?: mv.visitInsn(ACONST_NULL)
                 mv.visitMethodInsn(
                     INVOKESTATIC,
                     "dev/panini/compiler/PaniniRuntime",
                     "createSuperlativeExpression",
-                    "(Ldev/panini/execution/ExecutionExpression;Ljava/lang/String;)Ldev/panini/execution/ExecutionExpression\$Superlative;",
+                    "(Ldev/panini/execution/ExecutionExpression;Ljava/lang/String;Ljava/lang/String;)Ldev/panini/execution/ExecutionExpression\$Superlative;",
                     false,
                 )
             }

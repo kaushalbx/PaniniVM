@@ -143,8 +143,11 @@ object PvmScript {
             }
         }
 
+    /** The statements in written order, before deferred sentences move to their readers. */
+    fun parseWritten(source: String): List<PvmScriptStatement> = fromDocument(parser.parseDocument(source))
+
     fun parse(source: String): List<PvmScriptStatement> {
-        return fromDocument(parser.parseDocument(source))
+        return Deferral.reorder(Composition.lower(Measures.lower(Imports.strip(fromDocument(parser.parseDocument(source))))))
     }
 
     private fun nativeSentence(original: dev.panini.vyakaranam.ast.Ukti): PvmScriptStatement.Sentence {

@@ -6,6 +6,7 @@ import dev.panini.execution.ExecutionExpression
 import dev.panini.execution.ExecutionError
 import dev.panini.execution.bindingName
 import dev.panini.execution.SanskritValue
+import dev.panini.execution.semanticallyEquals
 import dev.panini.core.Karaka
 import java.util.LinkedHashMap
 
@@ -174,8 +175,18 @@ class CompiledProgramRuntime private constructor(
 
     /** `A … अन्यथा B`: A failed with [failure]; its message is दोष while B runs. */
     fun bindFault(failure: Throwable) {
+        caught = failure
         faultStack.addLast(values[dev.panini.execution.FAULT_NAME])
         values[dev.panini.execution.FAULT_NAME] = SanskritValue.Shabda(failure.message.orEmpty())
+    }
+
+    private var caught: Throwable? = null
+
+    /** अन्यथा रिक्तत्वात्: a failure of another cause is not this handler's; it is thrown on, with दोष restored. */
+    fun requireFaultCause(cause: String) {
+        val failure = caught ?: return
+        val code = generateSequence(failure) { it.cause }.filterIsInstance<CompiledPaniniExecutionException>().firstOrNull()?.diagnostic?.code
+        if (!dev.panini.execution.FailureCause.matches(cause, code)) { clearFault(); throw failure }
     }
 
     /** B has run: दोष is what it was before. */
@@ -352,6 +363,42 @@ class CompiledProgramRuntime private constructor(
     }
 
     fun snapshot(): Map<String, SanskritValue> = LinkedHashMap(values)
+
+    private val trials = ArrayDeque<Map<String, SanskritValue>>()
+
+    private val settling = ArrayDeque<Pair<SanskritValue?, Int>>()
+
+    fun beginUntilUnchanged() { settling.addLast(values["LastResult"] to 0) }
+
+    fun endUntilUnchanged() { settling.removeLast() }
+
+    fun isUnchanged(): Boolean {
+        val (previous, count) = settling.removeLast()
+        val now = values["LastResult"]
+        if (now != null && previous != null && now.semanticallyEquals(previous)) { settling.addLast(previous to count); return true }
+        if (count + 1 >= dev.panini.execution.UntilUnchanged.BOUND) throw CompiledPaniniExecutionException.from(
+            dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.UntilUnchanged.unsettled()), "UntilUnchanged")
+        settling.addLast(now to count + 1)
+        return false
+    }
+
+    fun beginTrial() { trials.addLast(LinkedHashMap(values)) }
+
+    /** लृङ्: the state is what it was before the trial; only the trial's result stays. */
+    fun endTrial() {
+        val result = values["LastResult"]
+        values.clear()
+        values.putAll(trials.removeLast())
+        if (result != null) values["LastResult"] = result
+    }
+
+    /** A trial that fails leaves the state as it was before it, as in the interpreter. */
+    fun abortTrial(failure: Throwable): Throwable {
+        val before = trials.removeLast()
+        values.clear()
+        values.putAll(before)
+        return failure
+    }
 
     internal fun resolveValue(name: String): SanskritValue? = runtimeValue(name)
 

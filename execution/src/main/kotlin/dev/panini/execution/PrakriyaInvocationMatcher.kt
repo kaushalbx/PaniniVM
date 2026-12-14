@@ -65,7 +65,7 @@ object PrakriyaInvocationMatcher {
         }
         val written = operands.flatMap(::argumentPadas)
         // द्वे गणनेन क्रियेताम्: the passive verb expresses the object, so it stands in the nominative (2.3.46).
-        val passive = head.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK
+        val passive = head.isKarmani
         val objects = if (!passive) written else written.map { objectFrom(it, Vibhakti.PRATHAMA) ?: it }
         val karmaText = (if (passive) objects else operands).joinToString(" ") { normalizeIdentity(it.sourceText) }.trim()
         return PrakriyaInvocationShape(
@@ -88,7 +88,7 @@ object PrakriyaInvocationMatcher {
     private fun matchActionNoun(ukti: Ukti, padas: List<Pada>, knownOperationStems: Set<String>,
         knownDomainStems: Set<String>): PrakriyaInvocationShape? {
         // द्वयोः गणनं क्रियताम्: in the passive the action is the expressed object.
-        val passive = padas.any { it is TingantaPada && it.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK }
+        val passive = padas.any { it is TingantaPada && it.isKarmani }
         val action = padas.filterIsInstance<SubantaPada>().singleOrNull { pada ->
             pada.sup.supports(if (passive) Vibhakti.PRATHAMA else Vibhakti.DVITIYA, Vacana.EKAVACANA) && pada.pratipadika.prakriyaIdentity() in knownOperationStems
         } ?: return null

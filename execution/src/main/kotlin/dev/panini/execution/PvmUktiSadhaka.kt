@@ -391,8 +391,11 @@ class PvmUktiSadhaka(
     private val taddhitaEngine = TaddhitaEngine()
 
     /** One written word, the surface form derived for it and every derivation behind that form, in order. */
+    /** [alternatives]: the other forms grammar allows for the same word (6.4.62 कारिष्यते beside करिष्यते). */
     data class WordCertificate(val source: String, val surface: String,
-        val derivations: List<dev.panini.derivation.DerivationResult>)
+        val derivations: List<dev.panini.derivation.DerivationResult>, val alternatives: List<String> = emptyList())
+
+    private var lastAlternatives: List<String> = emptyList()
 
     private var certificates: MutableList<WordCertificate>? = null
 
@@ -412,8 +415,9 @@ class PvmUktiSadhaka(
             val linga = numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index)
                 ?: anaphorLinga.takeIf { pada is SubantaPada && AnaphoricOperandProjection.agreement(pada) != null }
             val sink = certificates ?: return@mapIndexed sadhayaPada(pada, linga)
+            lastAlternatives = emptyList()
             val (surface, derivations) = dev.panini.derivation.DerivationRecorder.recording { sadhayaPada(pada, linga) }
-            sink += WordCertificate(pada.sourceText, surface, derivations)
+            sink += WordCertificate(pada.sourceText, surface, derivations, lastAlternatives)
             surface
         }.joinToString(" ")
 
@@ -1024,10 +1028,16 @@ class PvmUktiSadhaka(
                 sanadiPratyayas = tinganta.dhatu.sanadiPratyayas,
                 gana = derivationEntry?.gana,
                 // 3.1.67 सार्वधातुके यक्: the written यक् says the sentence is कर्मणि or भावे.
-                prayoga = if (tinganta.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK) dev.panini.core.Prayoga.KARMANI
+                prayoga = if (tinganta.isKarmani) dev.panini.core.Prayoga.KARMANI
                     else dev.panini.core.Prayoga.KARTARI,
             )
             val engineSurface = tingantaEngine.derive(req).final.surface
+            // An optional rule (vibhāṣā) may allow more than one form; the sentence keeps the first, the ordinary one,
+            // and the certificate names the rest.
+            if (certificates != null) {
+                lastAlternatives = tingantaEngine.deriveAll(req).map { joinUpasargas(tinganta.upasargas, it.final.surface, derivationEntry) }
+                    .distinct().filter { it != joinUpasargas(tinganta.upasargas, engineSurface, derivationEntry) }
+            }
             joinUpasargas(tinganta.upasargas, engineSurface, derivationEntry)
         } catch (e: Exception) {
             tinganta.sourceText

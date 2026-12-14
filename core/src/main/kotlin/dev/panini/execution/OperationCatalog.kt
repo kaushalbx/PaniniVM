@@ -15,6 +15,17 @@ class OperationCatalog(
         dhatu.operations.map { operation -> Entry(dhatu, operation) }
     }
 
+    /**
+     * The roots taught with exactly these prefixes (1.4.59 उपसर्गाः क्रियायोगे), each with the form it is written in, as
+     * `अनु + क्रमुँ + णिच्`: what an editor offers after the prefixes are typed.
+     */
+    fun prefixedForms(upasargas: List<String>): List<Pair<String, String>> = entries
+        .filter { it.operation.trigger.requiredUpasargas == upasargas.toSet() && upasargas.isNotEmpty() }
+        .map { (dhatu, operation) ->
+            dhatu.upadesha to (operation.trigger.requiredUpasargas.toList() + dhatu.upadesha +
+                operation.trigger.requiredSanadi.toList()).joinToString(" + ")
+        }.distinct()
+
     fun resolveAll(upadesha: String): List<DhatuOperation> =
         operationsForUpadesha(upadesha).distinct()
 

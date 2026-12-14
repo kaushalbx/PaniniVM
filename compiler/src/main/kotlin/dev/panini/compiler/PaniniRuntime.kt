@@ -123,8 +123,8 @@ object PaniniRuntime {
     }
 
     @JvmStatic
-    fun createSuperlativeExpression(group: ExecutionExpression, predicate: String): ExecutionExpression.Superlative =
-        ExecutionExpression.Superlative(group, dev.panini.execution.CopularPredicate.valueOf(predicate))
+    fun createSuperlativeExpression(group: ExecutionExpression, predicate: String, key: String?): ExecutionExpression.Superlative =
+        ExecutionExpression.Superlative(group, dev.panini.execution.CopularPredicate.valueOf(predicate), key)
 
     @JvmStatic
     fun createTypedOperandExpression(
@@ -194,6 +194,11 @@ object PaniniRuntime {
     fun failShould(message: String): Unit = throw CompiledPaniniExecutionException.from(
         dev.panini.execution.CollectionDiagnostics.failure(
             dev.panini.execution.ExecutionDiagnostic(dev.panini.execution.ShouldStatement.CODE, message)), "Test")
+
+    /** A procedure's precondition or postcondition that does not hold. */
+    @JvmStatic
+    fun failContract(code: String, message: String): Unit = throw CompiledPaniniExecutionException.from(
+        dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.ExecutionDiagnostic(code, message)), "Contract")
 
     /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
     @JvmStatic

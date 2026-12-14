@@ -37,7 +37,7 @@ object PriorActionStructure {
     /** A hypothesis for semantic checking, never a resolved ownership assignment. */
     fun passiveOwnershipCandidate(node: Invocation): AkhyataVakya? {
         val sentence = node.vakya as? AkhyataVakya ?: return null
-        if (sentence.tinganta.vikarana != Vikarana.YAK) return null
+        if (!sentence.tinganta.isKarmani) return null
         val boundary = sentence.padas.indexOfLast {
             ((it as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation)?.krtAffix in setOf(KrtAffix.KTVA, KrtAffix.LYAP)
         }
@@ -64,7 +64,7 @@ object PriorActionStructure {
             derivation?.krtAffix in setOf(KrtAffix.KTVA, KrtAffix.LYAP)
         }
         if (boundaries.isEmpty()) return null
-        val passiveMain = sentence.tinganta.vikarana == Vikarana.YAK
+        val passiveMain = sentence.tinganta.isKarmani
         fun established(pada: Pada): Boolean = when (pada) {
             is SupBearingPada -> establishedFiniteAgents.any { it === pada }
             is SamuccitaSubanta -> pada.members.isNotEmpty() && pada.members.all { member -> establishedFiniteAgents.any { it === member } }

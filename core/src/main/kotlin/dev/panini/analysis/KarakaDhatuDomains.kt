@@ -72,7 +72,7 @@ object KarakaDhatuDomains {
         val root = governingRoot(context) ?: return false
         if (verb.lakara != dev.panini.core.Lakara.LOT ||
             verb.ting.affix != dev.panini.core.TingAffix.SIP ||
-            verb.dhatu.sanadiPratyayas.isNotEmpty() || verb.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK) return false
+            verb.dhatu.sanadiPratyayas.isNotEmpty() || verb.isKarmani) return false
         if (root.exact("ब्रू")) return true
         val lexical = context.baseDhatu ?: return false
         return root.exact("इष्", "इष") && verb.upasargaIdentities == listOf(dev.panini.core.Upasarga.PRA) &&
@@ -372,7 +372,7 @@ object KarakaDhatuDomains {
         if (context.governingKrt != null) return false
         val verb = context.verbNode as? dev.panini.vyakaranam.ast.TingantaPada ?: return false
         // Passive endings alone do not establish the underlying causative's lexical pada.
-        if (verb.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK) return false
+        if (verb.isKarmani) return false
         return verb.ting.affix?.pada == dev.panini.core.PadaType.ATMANEPADA &&
             verb.upasargaIdentities.none { it == null } &&
             (verb.dhatu.mulaDhatu in setOf("दृश्", "दृश") || isAbhivadSalutation(context))

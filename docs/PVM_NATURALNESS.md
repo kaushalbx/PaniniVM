@@ -37,6 +37,15 @@ These are the auditor's grammatical judgments, recorded with their basis.
 - **`एधय`, `वेदय`, `मूलय`, `विशिष`:** kept. `एध्` is `वृद्धौ`, `वेदय` is "make known", `मूलय` is a denominative from the mathematical `मूल`, and `विशिष्` is "distinguish".
 - **Equational subject:** the first nominative is the subject, since `उद्देश्य` ordinarily precedes `विधेय`. Paramalaghumañjūṣā attests that structure; the word-order rule is usage, not a stated sūtra, so a reversed sentence can read differently.
 
-## Not yet settled
+- **`Program*Construction` files (2026-12-14):** each was read against the kāraka sūtras. The syncretic `ओस्` dual reading was removed on 2026-12-13, and unambiguous genitives need none (2.3.50).
 
-- **`Program*Construction` files:** these give programs readings ordinary Sanskrit does not get. Objects and agents of imperatives match natural usage, and procedure calls are a program convention. Unambiguous genitives no longer need one: ordinary analysis reads them under 2.3.50. Only the syncretic `ओस्` dual in a declaration remains.
+| Construction | Reading | Basis | Decision |
+|---|---|---|---|
+| `ProgramAgentConstruction` | The nominative of an active imperative is its agent | 1.4.54 स्वतन्त्रः कर्ता; the agent is expressed by the tiṅ (3.4.69), so it stands in the nominative (2.3.46) | Ordinary Sanskrit |
+| `ProgramObjectConstruction` | The accusatives of an imperative are its objects | 1.4.49 कर्तुरीप्सिततमं कर्म, 2.3.2 कर्मणि द्वितीया | Ordinary Sanskrit |
+| `ProgramMeansConstruction` | One instrumental beside a proven object is the means used | 1.4.42 साधकतमं करणम्, 2.3.18 कर्तृकरणयोस्तृतीया | Ordinary Sanskrit |
+| `ProgramLocusConstruction` | A locative is the collection, position or state the action is in | 1.4.45 आधारोऽधिकरणम्, 2.3.36 सप्तम्यधिकरणे च | Ordinary Sanskrit; the premise is only which locus a program means |
+| `ProgramProcedureCallConstruction` | A known procedure in the instrumental is the means of कृ | The idiom `विधिना कुरु` (see above) | A stated convention of the language: it applies only to names declared as procedures |
+| `ProgramPurposeConstruction` | `धारणाय गणय`: what a result is for | 2.3.15 तुमर्थाच्च भाववचनात् | Ordinary Sanskrit |
+
+Like the rest of this review, these are reasoned judgments that a Sanskritist should confirm.

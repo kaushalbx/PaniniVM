@@ -1,7 +1,6 @@
 package dev.panini.dhatupatha.bhvadi
 
 import dev.panini.actions.collection.ListReplaceAction
-import dev.panini.actions.control.LoopBreakAction
 import dev.panini.actions.state.StateWaitAction
 import dev.panini.actions.state.VariableAssignAction
 import dev.panini.core.DhatuGana
@@ -32,12 +31,6 @@ class SthaDhatu : Dhatu(
     karmatva = Karmatva.SAKARMAKA,
     svara = UDATTA,
     operations = listOf(
-        LoopBreakAction.op {
-            signals(dev.panini.execution.ExecutionControlSignal.BREAK_LOOP)
-            optional(Karaka.KARTR)
-            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.VI))
-            returns(Samjna.SHABDA)
-        },
         ListReplaceAction.op {
             requires(Karaka.KARMAN)       // replacement value
             requires(Karaka.ADHIKARANA)   // one-based position

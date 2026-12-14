@@ -28,7 +28,19 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "अजादि प्रत्यय परे श्नु, धातु और भ्रू के इवर्ण-उवर्ण को इयङ्-उवङ् आदेश होते हैं।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640077,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, dev.panini.ashtadhyayi.vakya.VakyaSutra {
+    /**
+     * अङ्गस्य (6.4.1) श्नुधातुभ्रुवां य्वोः इयङुवङौ अचि. भ्रू is a nominal stem the engine does not derive here, so the
+     * sentence names श्नु and the dhātu.
+     */
+    override val vakya = dev.panini.ashtadhyayi.vakya.Vakya(
+        sthani = dev.panini.ashtadhyayi.vakya.Sthani(dev.panini.ashtadhyayi.vakya.Sthana.ANTYA,
+            antya = setOf(Svara.I, Svara.II, Svara.U, Svara.UU), alsoAffixes = setOf("श्नु")),
+        para = dev.panini.ashtadhyayi.vakya.ParaNimitta(adi = dev.panini.pratyahara.Pratyahara.AC),
+        karya = dev.panini.ashtadhyayi.vakya.Karya.ADESHA,
+        anuvrtti = "अङ्गस्य (6.4.1) अचि श्नुधातुभ्रुवां य्वोः इयङुवङौ",
+    )
+
     private val iVarna = setOf(Svara.I, Svara.II)
     private val uVarna = setOf(Svara.U, Svara.UU)
 

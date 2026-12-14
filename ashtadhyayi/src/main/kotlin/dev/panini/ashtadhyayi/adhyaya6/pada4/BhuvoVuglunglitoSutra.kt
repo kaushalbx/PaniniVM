@@ -25,13 +25,19 @@ object BhuvoVuglunglitoSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara in setOf(Lakara.LUNG, Lakara.LIT) &&
             context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.matchesUpadesha("भू") }.let { index ->
-                index >= 0 && context.terms.getOrNull(index + 1)?.varnas?.firstOrNull() is Svara
+                index >= 0 && context.terms.getOrNull(index + 1)?.varnas?.firstOrNull() is Svara &&
+                    // In लुङ् the vowel must be the ending's (अभूवन्, after 2.4.77): the इट् of सिच् is not (अभविषाताम्).
+                    !(context.effectiveContext.rupa.lakara == Lakara.LUNG && context.terms[index + 1].id == "it-agama")
             } &&
             context.terms.none { it.id == "vuk" } &&
+            // In लुङ् the root first meets च्लि or its substitute (3.1.43 ff.), not the ending: अभविषाताम्, not अभूविषाताम्.
+            (context.effectiveContext.rupa.lakara != Lakara.LUNG || (context.terms + context.droppedTerms).any { it.upadesha in chliFamily }) &&
             // Before ṇit चिण् the vṛddhi of 7.2.115 is read: अभावि.
             context.terms.none { it.upadesha == "चिण्" } &&
             // भुवः is the root itself: a ṇyanta भावि meets णि, not the लुङ् affix (अबीभवत्).
             context.terms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) } && context.droppedTerms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }
+
+    private val chliFamily = setOf("च्लि", "सिँच्", "सिच्", "क्स", "चङ्", "अङ्", "चिण्")
 
     override fun apply(context: DerivationState): DerivationChange {
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.matchesUpadesha("भू") }

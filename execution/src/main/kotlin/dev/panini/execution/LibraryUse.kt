@@ -40,5 +40,6 @@ internal object LibraryUse {
     private val GOVERNING = Regex("""अधिकार|अधि\s*\+\s*(डु)?कृ""")
     private val PLUS = Regex("""\s*\+\s*""")
     private val SPACE = Regex("""\s+""")
-    private val SEPARATOR = Regex("""[\s+।॥]+""")
+    // A compound names each of its members: वृद्धि-द्विगुण uses वृद्धि and द्विगुण.
+    private val SEPARATOR = Regex("""[\s+।॥-]+""")
 }

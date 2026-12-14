@@ -23,7 +23,6 @@ object RadorApsutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == null &&
         (context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA ||
             context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.Affix.AP }) &&
         // ॠत्: long ॠ only; उ: the u-varṇa, so ऊ as well by 1.1.69 (कॄ → कर, भू → भव, यु → यव).

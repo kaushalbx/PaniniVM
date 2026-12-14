@@ -84,6 +84,12 @@ data class Invocation(
     val implicitValue: String? = null,
     /** Parsed source nominal retained so renderers need not reconstruct it from text. */
     val implicitValuePada: Pada? = null,
+    /** Written with a kṛtya (तव्यत्, अनीयर्): runs when a later sentence first names the place it fills (3.4.70). */
+    val deferred: Boolean = false,
+    /** Written in लृङ् (3.3.139 क्रियातिपत्ति): run on a copy of the state; only its result, फल, is kept. */
+    val trial: Boolean = false,
+    /** With यङ् on कृ (3.1.22 क्रियासमभिहारे): after this call, [repeatUntilUnchanged] runs on फल until फल stops changing. */
+    val repeatUntilUnchanged: Invocation? = null,
 ) : ProgramNode {
     override val sourceText: String = vakya.sourceText
 }
@@ -96,6 +102,8 @@ data class Sequence(
     val independentActions: Boolean = false,
     /** अथ … इति: whole sentences grouped as one. */
     val isBlock: Boolean = false,
+    /** A deferred procedure call (कर्तव्य): the place its result fills; see Deferral. */
+    val deferredPlace: String? = null,
 ) : ProgramNode {
     val connectorKinds: List<SequenceConnector> = connectors.map(SequenceConnector::fromSurface)
     /** Typed statement boundaries; consumers must not reinterpret connector text themselves. */
@@ -158,6 +166,8 @@ data class Conditional(
     val relation: ConditionalRelation = ConditionalRelation.HYPOTHETICAL,
     /** Further clauses joined to [condition] by च after its finite verb; all must hold, read left to right. */
     val conjuncts: List<Invocation> = emptyList(),
+    /** For [ConditionalRelation.FALLBACK]: the cause, in the ablative, that the alternate alone handles (2.3.25). */
+    val cause: String? = null,
 ) : ProgramNode
 
 enum class ConditionalRelation {
@@ -304,9 +314,14 @@ data class RelativeSelection(
     val main: ProgramNode,
     /** यः यः … तं तम् (8.1.4 नित्यवीप्सयोः): [main] is done for each member that fits, in turn. It holds each तद् once. */
     val distributive: Boolean = false,
+    /** यस्य मूल्यं …: for each test, the key under which a member's value is tested, or null to test the member itself. */
+    val keys: List<String?> = emptyList(),
+    /** जिज्ञासा (सन्, 3.1.7): the first member that fits, not the only one. */
+    val first: Boolean = false,
 ) : ProgramNode {
     val member: SubantaPada get() = predicates.first().vakya.padas.first() as SubantaPada
-    val number: dev.panini.core.Vacana get() = relative.sup.affixCandidates.first { it.vibhakti == dev.panini.core.Vibhakti.PRATHAMA }.vacana
+    val number: dev.panini.core.Vacana get() = (relative.sup.affixCandidates.firstOrNull { it.vibhakti == dev.panini.core.Vibhakti.PRATHAMA }
+        ?: relative.sup.affixCandidates.first { it.vibhakti == dev.panini.core.Vibhakti.SASTHI }).vacana
 
     /** [main] with each तद् naming what यद् selected (यत्तदोर्नित्यसम्बन्धः). */
     fun boundMain(): ProgramNode = withPadas(main) { padas ->
@@ -427,6 +442,8 @@ data class Sambodhana(
     override val sourceText: String,
     val suchaka: String?,
     val subanta: SubantaPada,
+    /** हे गणित विपरीत च: the others addressed with it, in written order. */
+    val others: List<SubantaPada> = emptyList(),
 ) : VyakaranamNode
 
 sealed interface Vakya : VyakaranamNode {
@@ -476,6 +493,8 @@ data class TingantaPada(
     val priorAction: AvyayaKridantaDerivation? = null,
     /** Constraint retained by internal collection-declaration lowering. */
     val listMemberType: dev.panini.execution.ListMemberType? = null,
+    /** कर्मणि without यक्: लिट् and लुङ् are ārdhadhātuka (3.4.115), so a passive there is only its ātmanepada ending (1.3.13). */
+    val karmani: Boolean = false,
 ) : Pada, SourceLocatedNode {
     override var sourceSpan: DocumentSourceSpan? = null
         private set
@@ -484,6 +503,9 @@ data class TingantaPada(
     fun inheritLocation(source: TingantaPada): TingantaPada = locatedAt(source.sourceSpan)
 
     val upasargaIdentities: List<Upasarga?> get() = upasargas.map(Upasarga::fromUpadesha)
+
+    /** Passive (3.4.69 लः कर्मणि): written with यक्, or marked [karmani] where यक् is not taught. */
+    val isKarmani: Boolean get() = vikarana == Vikarana.YAK || karmani
 }
 
 /** Smallest source interval covering the written semantic relation. */

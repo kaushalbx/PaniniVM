@@ -21,4 +21,12 @@ class DerivationCertificateTest {
         val sutras = words.single { it.source == "त्रि+शस्" }.derivations.flatMap { it.applications }.map { it.sutra }
         assertTrue(sutras.isNotEmpty())
     }
+
+    @Test fun `a word with an optional form names it`() {
+        // 7.2.38 वॄतो वा: the इट् after वृ is optionally long, so वरीता and वरिता both stand; the sentence keeps the first.
+        val word = PvmUktiSadhaka().certify("वृञ् + लुट् + तिप् ।").single()
+        assertEquals("वरीता", word.surface)
+        assertEquals(listOf("वरिता"), word.alternatives)
+        assertEquals(emptyList(), PvmUktiSadhaka().certify("डुकृञ् + लुट् + तिप् ।").single().alternatives)
+    }
 }

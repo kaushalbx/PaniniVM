@@ -51,12 +51,31 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
     scope = SutraScope.DHATU,
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     dependencies = setOf("6.4.1")
-), DerivationSutra {
+), DerivationSutra, dev.panini.ashtadhyayi.vakya.VakyaSutra {
+    /**
+     * The Kāśikā: सार्वधातुके आर्धधातुके च परतः इगन्तस्याङ्गस्य गुणो भवति. गुणः comes from 7.3.82 मिदेर्गुणः; the
+     * paribhāṣā 1.1.3 इको गुणवृद्धी makes the guṇa fall on an इक्, the last sound by 1.1.52.
+     * The aṅga is read by 1.4.13, so the इक् may close a णिच् or the उ vikaraṇa (चोरयति, सुनोति).
+     * Every affix after a dhātu is sārvadhātuka or ārdhadhātuka (3.4.113–114), so the nimitta is any following affix
+     * that is not kit or ṅit (1.1.5 क्ङिति च).
+     */
+    override val vakya = dev.panini.ashtadhyayi.vakya.Vakya(
+        sthani = dev.panini.ashtadhyayi.vakya.Sthani(dev.panini.ashtadhyayi.vakya.Sthana.ANTYA,
+            antya = setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L, Svara.LL),
+            anga = dev.panini.ashtadhyayi.vakya.AngaScope.PURVA),
+        para = dev.panini.ashtadhyayi.vakya.ParaNimitta(notKngit = true),
+        karya = dev.panini.ashtadhyayi.vakya.Karya.GUNA,
+        anuvrtti = "अङ्गस्य (6.4.1) इकः (1.1.3) गुणः (7.3.82) सार्वधातुकार्धधातुकयोः",
+    )
+
     override fun matches(context: DerivationState): Boolean {
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
 
+        // 6.4.62 decides first whether the affix is treated as चिण्, which gives vṛddhi instead (कारिष्यते).
+        if (dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.pending(context) != null) return false
+        if (context.terms.any { dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in it.establishedBySutras }) return false
         // 1.1.5: यक् is kit, and 6.4.51 drops a णि before it.
         if (context.terms.any { it.upadesha == "यक्" }) return false
 
@@ -72,6 +91,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         val stem = context.terms[stemIndex]
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG) &&
             context.allEffectiveTerms.none { it.upadesha == "स्य" }) return false
+        // In लुट् the aṅga meets तास् (3.1.33), not the lakāra: only then can 6.4.62 make it चिण्वत् (कारिता).
+        if (context.effectiveContext.rupa.lakara == Lakara.LUT && context.allEffectiveTerms.none { it.upadesha == "तासि" }) return false
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == "6.1.78" }) return false
         if (stem.gana == DhatuGana.JUHOTYADI && !isFutureArdhadhatuka(context) && context.droppedTerms.none { it.upadesha == "शप्" }) return false
         // Before a tiṅ ending of a sārvadhātuka lakāra the aṅga is fixed only once the vikaraṇa is placed (3.1.68 ff.):
@@ -144,7 +165,11 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (context.effectiveContext.rupa.lakara == Lakara.LIT &&
             (affix.itProcessingPending || affix.itDesignations.isNotEmpty() || affix.deferredItDesignations.isNotEmpty())) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && stem.itStatus == ItStatus.SET) return false
-        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && stem.matchesUpadesha("भू")) return false
+        // 7.3.88 भूसुवोस्तिङि: भू meets the tiṅ itself once सिच् is gone (अभूत्); before इट्-सिच् it takes guṇa (अभविषाताम्).
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && stem.matchesUpadesha("भू") &&
+            // In the parasmaipada 2.4.77 takes the सिच् away, so 7.3.88 governs even while it still stands.
+            (context.terms.none { it.upadesha == "सिँच्" && it.varnas.isNotEmpty() } ||
+                context.terms.lastOrNull()?.sourceTingAffix?.pada == dev.panini.core.PadaType.PARASMAIPADA)) return false
         // In लुङ् the root first meets च्लि or its substitute (3.1.43 ff.), not the tiṅ ending; before parasmaipada
         // सिच् the vṛddhi of 7.2.1 then supersedes guṇa: अनैषीत्, not अनेषीत्.
         if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.sourceTingAffix != null &&

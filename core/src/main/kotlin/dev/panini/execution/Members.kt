@@ -31,3 +31,7 @@ fun correspondingPart(value: SanskritValue?, part: Int, count: Int): SanskritVal
  */
 fun testedMember(source: SanskritValue?, member: SanskritValue): SanskritValue =
     (source as? SanskritValue.Rupa)?.let { Kosha.of(it) }?.let { Kosha.lookup(it, member) } ?: member
+
+/** यस्य मूल्यं …: the value [member] holds under [key]; a member without it is the error of a missing key. */
+fun valueUnderKey(member: SanskritValue, key: String): SanskritValue =
+    Kosha.lookup(Kosha.of(member) ?: SanskritValue.Rupa(Kosha.NAME, emptyMap()), SanskritValue.Shabda(key))

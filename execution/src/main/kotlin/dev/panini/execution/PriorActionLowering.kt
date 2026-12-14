@@ -62,7 +62,7 @@ object PriorActionLowering {
             val invocation = statement as Invocation
             val clause = invocation.vakya as AkhyataVakya
             val head = clause.tinganta
-            val passive = head.vikarana == Vikarana.YAK
+            val passive = head.isKarmani
             // In a passive clause the nominative is the patient, so it is the object a completion would supply.
             val subjects = if (passive) emptyList() else PriorActionStructure.nominatives(clause.padas)
             val writtenPatient = passive && PriorActionStructure.nominatives(clause.padas).isNotEmpty()

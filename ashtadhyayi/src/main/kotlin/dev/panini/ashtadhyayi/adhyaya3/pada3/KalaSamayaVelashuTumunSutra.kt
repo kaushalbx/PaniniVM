@@ -23,7 +23,6 @@ object KalaSamayaVelashuTumunSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == null &&
         context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVISYAT &&
         context.allEffectiveTerms.none { it.upadesha == "तुमुँन्" }
 

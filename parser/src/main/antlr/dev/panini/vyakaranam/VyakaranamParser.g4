@@ -463,7 +463,7 @@ vakyaSambandha
 sambodhana
     : sambodhanaSuchaka
       subantaPada
-      COMMA?
+      (subantaPada+ CHA COMMA | COMMA?)
     ;
 
 sambodhanaSuchaka

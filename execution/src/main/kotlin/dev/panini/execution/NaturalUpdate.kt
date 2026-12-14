@@ -41,7 +41,7 @@ object NaturalUpdate {
 
     private fun being(verb: TingantaPada, nominals: List<SupBearingPada>): List<Pada>? {
         if (verb.lakara != Lakara.LOT || verb.ting.affix?.purusha != Purusha.PRATHAMA || verb.upasargas.isNotEmpty() ||
-            verb.dhatu.sanadiPratyayas.isNotEmpty() || verb.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK ||
+            verb.dhatu.sanadiPratyayas.isNotEmpty() || verb.isKarmani ||
             verb.canonicalDhatuIdentity() !in setOf(CanonicalDhatuIdentity.BHU, CanonicalDhatuIdentity.AS)) return null
         if (nominals.any { !it.sup.supports(Vibhakti.PRATHAMA) || stem(it) in comparisons }) return null
         // उद्देश्य before विधेय: the first is what is named. A numeral is never a name, so beside one the order is free.
@@ -51,7 +51,7 @@ object NaturalUpdate {
     }
 
     private fun changing(verb: TingantaPada, nominals: List<SupBearingPada>): List<Pada>? {
-        if (!verb.lakara.commands || verb.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK) return null
+        if (!verb.lakara.commands || verb.isKarmani) return null
         val root = verb.dhatu.mulaDhatu
         val grows = root in setOf("वृध्", "वृधुँ") && verb.dhatu.sanadiAffixes == listOf(SanadiAffix.NIC) && verb.upasargas.isEmpty()
         val takes = root in setOf("नी", "णीञ्") && verb.dhatu.sanadiAffixes.isEmpty() && verb.upasargaIdentities == listOf(Upasarga.APA)

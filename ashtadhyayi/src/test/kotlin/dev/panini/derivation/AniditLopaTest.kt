@@ -43,3 +43,12 @@ class JantaKtvaTest {
         assertTrue(forms("स्कन्द्").all { "न्" in it || "ं" in it }, forms("स्कन्द्").toString())
     }
 }
+
+/** 6.4.25 दंशसञ्जस्वञ्जां शपि: the upadhā nasal falls before शप्, which is not kit or ṅit. */
+class DamshaShapiTest {
+    @Test fun `damsh drops its nasal before shap`() {
+        val form = TingantaEngine().derive(TingantaDerivationRequest("दंश्", dev.panini.core.Vacana.EKAVACANA,
+            dev.panini.core.Purusha.PRATHAMA, dev.panini.core.Lakara.LAT, pada = dev.panini.core.PadaType.PARASMAIPADA)).final.surface
+        assertEquals("दशति", form)
+    }
+}

@@ -16,6 +16,7 @@ data class ScriptStopDiagnostic(
     override val message: String,
     override val span: DocumentSourceSpan?,
     override val offendingText: String,
+    override val corrections: List<dev.panini.vyakaranam.ast.SourceCorrection> = emptyList(),
 ) : SemanticDiagnostic<String>
 
 /** वि + रमुँ + लोट् + सिप् (विरम), or भावे विरम्यताम्: finish the current script. */

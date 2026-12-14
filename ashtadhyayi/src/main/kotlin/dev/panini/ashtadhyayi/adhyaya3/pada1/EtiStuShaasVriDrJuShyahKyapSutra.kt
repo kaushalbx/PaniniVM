@@ -23,7 +23,6 @@ object EtiStuShaasVriDrJuShyahKyapSutra : Sutra<DerivationState, DerivationChang
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == null &&
         context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA &&
         context.allEffectiveTerms.none { it.upadesha == "क्यप्" }
 

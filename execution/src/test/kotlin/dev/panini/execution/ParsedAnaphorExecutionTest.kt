@@ -8,7 +8,7 @@ class ParsedAnaphorExecutionTest {
     @Test fun `explicit AST scope stops after failure suspension or control signal`() {
         val parser = PaniniParser()
         for (first in listOf("तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।",
-            "वार्ता + अम् प्रेष् + णिच् + लोट् + सिप् ।", "वि + स्था + लोट् + सिप् ।")) {
+            "वार्ता + अम् प्रेष् + णिच् + लोट् + सिप् ।", "वि + रमुँ + लोट् + सिप् ।")) {
             val declaration = (parser.parse("मान + सुँ ।").body as Invocation).vakya.padas.single() as SubantaPada
             val locals = ProcedureLocalBindings.member(null, "मान", SanskritValue.Sankhya(9L, "नवन्"), declaration)
             val vm = PaniniVM()

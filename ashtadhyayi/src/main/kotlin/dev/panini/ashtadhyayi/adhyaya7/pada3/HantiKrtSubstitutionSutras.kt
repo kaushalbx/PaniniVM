@@ -55,7 +55,9 @@ object HoHanterNnitSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.hanti() ?: return false
         if (dhatu.varnas.firstOrNull() != Vyanjana.HA) return false
-        return dhatu.varnas.getOrNull(1) == Vyanjana.NA || context.nnitAfterHanti(dhatu) != null
+        return dhatu.varnas.getOrNull(1) == Vyanjana.NA || context.nnitAfterHanti(dhatu) != null ||
+            // 6.4.62: an affix treated as चिण् is ṇit for this rule (घानिष्यते); 7.3.32 excludes चिण्, so its न् stays.
+            context.terms.any { dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in it.establishedBySutras }
     }
 
     override fun apply(context: DerivationState): DerivationChange {

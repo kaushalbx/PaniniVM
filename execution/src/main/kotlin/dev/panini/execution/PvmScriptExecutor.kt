@@ -53,9 +53,18 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         parsedStatements: List<PvmScriptStatement>? = null,
     ): List<ExecutionResult> {
         val results = mutableListOf<ExecutionResult>()
+        // A program run on its own has no other file to bring a procedure from.
+        if (prakriyaRegistry == null) Imports.all(scriptContent).firstOrNull()?.let { import ->
+            return listOf(HostDiagnostics.failure(Imports.failure(import, "No other file is part of this program.")))
+                .also { failures -> failures.forEach { onResult?.invoke(it) } }
+        }
         val effectiveSessionKey = sessionKey ?: "script-${System.identityHashCode(scriptContent)}"
         val parsed = try {
-            parsedStatements ?: PvmScript.parse(scriptContent)
+            parsedStatements ?: PvmScript.parse(scriptContent).let { statements ->
+                // A compound may name procedures of the project's other files.
+                prakriyaRegistry?.all()?.mapTo(mutableSetOf()) { it.nameStem.substringBefore("+").trim() }?.takeIf { it.isNotEmpty() }
+                    ?.let { Composition.lower(statements, it) } ?: statements
+            }
         } catch (error: RuntimeException) {
             val diagnostic = sourceDiagnostic(error, scriptContent) ?: throw error
             return listOf(HostDiagnostics.failure(diagnostic)).also { failures -> failures.forEach { onResult?.invoke(it) } }
@@ -215,13 +224,21 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     controlSignal = ExecutionControlSignal.HALT_SCRIPT,
                 )).also(context::publish)
             }
+            NaturalLoopStop.retiredDiagnostic(node)?.let { diagnostic ->
+                return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE, diagnostic.message,
+                    diagnostic = ExecutionDiagnostic.from(diagnostic))).also(context::publish)
+            }
             if (context.loopDepth > 0 && NaturalLoopStop.matches(node)) {
                 return listOf(ExecutionResult.Success(
-                    value = "स्थितम्",
+                    // The same value the compiled runtime gives a break (CompiledProgramRuntime.requestBreak).
+                    value = "विजयः",
                     operation = "pvm.natural-loop-stop",
+                    typedValue = SanskritValue.Shabda("विजयः"),
                     controlSignal = ExecutionControlSignal.BREAK_LOOP,
                 )).also(context::publish)
             }
+            node.repeatUntilUnchanged?.let { if (!context.conditionEvaluation) return executeUntilUnchanged(node, it, context) }
+            if (node.trial && !context.conditionEvaluation) return executeTrial(node, context)
             if (!context.conditionEvaluation) ShouldStatement.condition(node)?.let { return executeShould(node, it, context) }
             if (!context.conditionEvaluation && context.scope.procedureBindings?.hasProcedureOwner == true) {
                 val bound = when (val analysis = LocalAnaphorBinding.analyze(node, context.scope)) {
@@ -467,6 +484,30 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
     }
 
     /** Tests what the sentence says should hold, as a यदि would, and fails where it does not. */
+    /** यङ्: the call, then the same call on फल until फल stops changing; a run that never settles fails. */
+    private fun executeUntilUnchanged(node: Invocation, again: Invocation, context: ExecutionContext): List<ExecutionResult> {
+        var results = executeProgramNode(node.copy(repeatUntilUnchanged = null), context)
+        repeat(UntilUnchanged.BOUND) {
+            if (results.completion != Completion.NORMAL) return results
+            val previous = (results.lastOrNull() as? ExecutionResult.Success)?.typedValue ?: return results
+            results = executeProgramNode(again, context)
+            val now = (results.lastOrNull() as? ExecutionResult.Success)?.typedValue
+            if (results.completion == Completion.NORMAL && now != null && now.semanticallyEquals(previous)) return results
+        }
+        return listOf(CollectionDiagnostics.failure(UntilUnchanged.unsettled())).also(context::publish)
+    }
+
+    /** लृङ्: what would happen. The action runs, then the state is put back; only its result stays as फल. */
+    private fun executeTrial(node: Invocation, context: ExecutionContext): List<ExecutionResult> {
+        val checkpoint = vm.checkpointSession(context.sessionKey)
+        val results = executeProgramNode(node.copy(trial = false), context.copy(onResult = null))
+        vm.restoreSession(context.sessionKey, checkpoint)
+        (results.lastOrNull() as? ExecutionResult.Success)?.typedValue?.let {
+            vm.retainStructuredResult(context.sessionKey, it, context.speaker, context.listener, context.persistSession)
+        }
+        return results.also(context::publish)
+    }
+
     private fun executeShould(node: Invocation, condition: Invocation, context: ExecutionContext): List<ExecutionResult> {
         fun outcome() = Invocation(dev.panini.vyakaranam.ast.NamaVakya(node.sourceText, node.vakya.padas))
         val holds = outcome()
@@ -537,6 +578,10 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         val attempt = executeProgramNode(node.consequent, context.copy(onResult = null))
         val failure = attempt.firstOrNull { it.completion == Completion.FAILED }
             ?: return attempt.also(context::publish)
+        // अन्यथा रिक्तत्वात्: only a failure with that cause is handled; any other goes on unhandled.
+        val cause = node.cause
+        if (cause != null && !FailureCause.matches(cause, (failure as? ExecutionResult.Failure)?.diagnostic?.code))
+            return attempt.also(context::publish)
         val alternate = requireNotNull(node.alternate) { "अन्यथा needs an alternate action." }
         val done = attempt.takeWhile { it.completion != Completion.FAILED }.also(context::publish)
         val scope = context.scope.copy(environment = context.scope.environment.with(FAULT_NAME,
@@ -827,9 +872,16 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             if (budget != null && index.toLong() >= budget)
                 return done + failed(ExecutionError.ACTION_FAILED, "A यद् clause exhausted its host execution budget.")
             var fits = true
-            for (predicate in node.predicates) {
+            for ((test, predicate) in node.predicates.withIndex()) {
+            val tested = testedMember(sourceValue, item).let { value ->
+                val key = node.keys.getOrNull(test) ?: return@let value
+                try { valueUnderKey(value, key) } catch (error: PersistentListOperationException) {
+                    return done + listOf(error.diagnostic?.let(CollectionDiagnostics::failure)
+                        ?: ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())).also(context::publish)
+                }
+            }
             val result = vm.withRestoredBinding(context.sessionKey, name, context.persistSession) {
-                evaluateTest(predicate, scoped(testedMember(sourceValue, item)), context)
+                evaluateTest(predicate, scoped(tested), context)
             }
             if (result is ExecutionResult.Failure) return done + listOf(result.copy(
                 message = "यद्वाक्यं न सिद्धम्। (The यद् clause failed for member ${index + 1}: ${result.message})")).also(context::publish)
@@ -839,7 +891,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             if (!holds) { fits = false; break }
             }
             if (!fits) continue
-            if (!node.distributive) { selected += item; continue }
+            if (!node.distributive) { selected += item; if (node.first) break; continue }
             // यः यः … तं तम्: the main clause is done for this member before the next is tested.
             val produced = vm.withRestoredBinding(context.sessionKey, name, context.persistSession) {
                 executeProgramNode(node.boundMain(), context.copy(scope = scoped(item), loopDepth = context.loopDepth + 1,

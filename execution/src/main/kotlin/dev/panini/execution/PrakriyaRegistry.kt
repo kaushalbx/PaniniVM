@@ -100,6 +100,11 @@ class PrakriyaRegistry {
 
     fun all(): List<Prakriya> = registry.values.flatten().distinct()
 
+    /** An import: the procedures named [stem] are those of [sourceFile] alone. */
+    fun keepOnly(stem: String, sourceFile: String) {
+        registry.values.forEach { definitions -> definitions.removeAll { it.nameStem == stem && it.sourceFile != sourceFile } }
+    }
+
     fun isEmpty(): Boolean = registry.isEmpty()
 
     val size: Int get() = registry.size

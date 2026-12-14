@@ -177,9 +177,11 @@ internal object CompilerFrontend {
             val signature = procedure.signature
             val exitLabel = "procedure_contract_exit_${procedure.methodName}"
             lowering.setProcedureReferents(signature.parameters, definition.body)
-            val instructions = definition.body.filterNot { sentence ->
+            val executable = definition.body.filterNot { sentence ->
                 sentence.isNishedha || PrakriyaSignatureDeclarationParser.isDeclaration(sentence)
-            }.flatMap { sentence ->
+            }
+            val instructions = executable.flatMapIndexed { index, sentence ->
+                lowering.contractCode = dev.panini.execution.ShouldStatement.contractCode(executable.map { it.program }, index)
                 sentence.program?.let {
                     lowering.lowerProcedureSentence(it, sentence.text, signature.parameters) +
                         listOf(CompilerInstruction.IsProcedureExitRequested,
@@ -191,6 +193,7 @@ internal object CompilerFrontend {
                         "No schema named '$schema' is declared for procedure '${procedure.symbol}'."
                     }))
             }.orEmpty() + CompilerInstruction.Return
+            lowering.contractCode = null
             CompilerProcedure(
                 methodName = procedure.methodName,
                 instructions = instructions,
@@ -229,6 +232,8 @@ internal object CompilerFrontend {
         private var resultRoleShadowed = false
         private var loopDepth = 0
         /** Lowering a procedure body, where a तिष्ठ outside any loop of its own leaves the caller's loop, if any. */
+        /** PRECONDITION or POSTCONDITION while lowering a procedure's contract test. */
+        var contractCode: String? = null
         var inProcedureBody = false
 
         private inline fun <T> withinLoop(block: () -> T): T {
@@ -329,6 +334,10 @@ internal object CompilerFrontend {
                     )
                 }
                 listOf(CompilerInstruction.HaltScript)
+            } else if (dev.panini.execution.NaturalLoopStop.retiredDiagnostic(node) != null) {
+                val diagnostic = requireNotNull(dev.panini.execution.NaturalLoopStop.retiredDiagnostic(node))
+                throw CompilerUnsupportedException(CompilerUnsupportedKind.INVALID_SOURCE, render(node),
+                    "${diagnostic.code}: ${diagnostic.message}", dev.panini.execution.ExecutionDiagnostic.from(diagnostic))
             } else if (loopDepth > 0 && dev.panini.execution.NaturalLoopStop.matches(node)) {
                 listOf(CompilerInstruction.RequestBreak)
             } else lowerInvocation(node, exactSource, allowDirectStore = allowDirectStore)
@@ -472,6 +481,23 @@ internal object CompilerFrontend {
             allowDirectStore: Boolean = false,
             stopChecked: Boolean = false,
         ): List<CompilerInstruction> {
+            node.repeatUntilUnchanged?.let { again ->
+                val loop = "until_unchanged_${nextLabel++}"
+                return lowerInvocation(node.copy(repeatUntilUnchanged = null), exactSource, piped, allowDirectStore, stopChecked) +
+                    listOf(CompilerInstruction.BeginUntilUnchanged, CompilerInstruction.Label(loop)) +
+                    lowerInvocation(again, null) +
+                    listOf(CompilerInstruction.IsUnchanged, CompilerInstruction.Branch(loop, whenTrue = false), CompilerInstruction.EndUntilUnchanged)
+            }
+            if (node.trial) {
+                val prefix = "trial_${nextLabel++}"
+                return listOf(CompilerInstruction.BeginTrial,
+                    CompilerInstruction.TryFault("${prefix}_start", "${prefix}_end", "${prefix}_handler"),
+                    CompilerInstruction.Label("${prefix}_start")) +
+                    lowerInvocation(node.copy(trial = false), exactSource, piped, allowDirectStore, stopChecked) +
+                    listOf(CompilerInstruction.Label("${prefix}_end"), CompilerInstruction.EndTrial,
+                        CompilerInstruction.Jump("${prefix}_done"), CompilerInstruction.Label("${prefix}_handler"),
+                        CompilerInstruction.AbortTrial, CompilerInstruction.Label("${prefix}_done"))
+            }
             dev.panini.execution.Question.selection(node)?.let { return lower(it) }
             procedureInput(node, exactSource, piped, allowDirectStore)?.let { return it }
             dev.panini.execution.ShouldStatement.condition(node)?.let { test ->
@@ -481,7 +507,7 @@ internal object CompilerFrontend {
                     ?: lowerNegatableCondition(test) ?: (lower(test) + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize)
                 val done = "should_${nextLabel++}"
                 return truth + listOf(CompilerInstruction.Branch(done, whenTrue = true),
-                    CompilerInstruction.FailAction(dev.panini.execution.ShouldStatement.message(node), should = true),
+                    CompilerInstruction.FailAction(contractCode?.let { dev.panini.execution.ShouldStatement.contractMessage(it, node) } ?: dev.panini.execution.ShouldStatement.message(node), should = true, code = contractCode),
                     CompilerInstruction.Label(done))
             }
             // As in the interpreter, a call made inside a loop is inside it: a तिष्ठ in the procedure leaves that loop,
@@ -1298,6 +1324,7 @@ internal object CompilerFrontend {
                 CompilerInstruction.Label("${prefix}_start")) + guarded(node.consequent) +
                 listOf(CompilerInstruction.Label("${prefix}_end"), CompilerInstruction.Jump("${prefix}_done"),
                     CompilerInstruction.Label("${prefix}_handler"), CompilerInstruction.CatchFault) +
+                node.cause?.let { listOf(CompilerInstruction.RequireFaultCause(it)) }.orEmpty() +
                 branch(requireNotNull(node.alternate)) +
                 listOf(CompilerInstruction.ClearFault, CompilerInstruction.Label("${prefix}_done"))
         }
@@ -1884,12 +1911,16 @@ internal object CompilerFrontend {
                 add(CompilerInstruction.Branch("${prefix}_taken"))
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
                 add(CompilerInstruction.CheckCollectionIteration)
-                for (predicate in predicates) {
+                for ((test, predicate) in predicates.withIndex()) {
                 add(CompilerInstruction.LoadLocal("${prefix}_source"))
                 add(CompilerInstruction.LoadLocal("${prefix}_collection"))
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))
                 add(CompilerInstruction.Collection(CollectionOperator.INDEX))
                 add(CompilerInstruction.Collection(CollectionOperator.MEMBER_VALUE))
+                node.keys.getOrNull(test)?.let { key ->
+                    add(CompilerInstruction.Constant(SanskritValue.Shabda(key)))
+                    add(CompilerInstruction.Collection(CollectionOperator.VALUE_UNDER_KEY))
+                }
                 add(CompilerInstruction.EnterFrame(listOf(name), scopedBinding = true))
                 addAll(predicate)
                 add(CompilerInstruction.ExitFrame)
@@ -1914,6 +1945,7 @@ internal object CompilerFrontend {
                 add(CompilerInstruction.Collection(CollectionOperator.INDEX))
                 add(CompilerInstruction.Collection(CollectionOperator.APPEND))
                 add(CompilerInstruction.StoreLocal("${prefix}_selected"))
+                if (node.first) add(CompilerInstruction.Jump("${prefix}_taken"))
                 }
                 add(CompilerInstruction.Label("${prefix}_next"))
                 add(CompilerInstruction.LoadLocal("${prefix}_index"))

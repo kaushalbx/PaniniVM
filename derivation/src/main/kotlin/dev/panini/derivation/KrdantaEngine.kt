@@ -6,7 +6,6 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.core.KrtAffix
 import dev.panini.core.SanadiAffix
 import dev.panini.shiksha.Samjna
-import dev.panini.sutra.SutraStage
 import dev.panini.derivation.matchesAffix
 import dev.panini.shiksha.Varnamala
 import dev.panini.shiksha.toVarnas
@@ -37,14 +36,13 @@ sealed interface KrdantaSourceStem {
     }
 }
 
+/**
+ * Kṛdanta derivation runs every executable sūtra in one engine, as tiṅanta and subanta do: which rule applies is
+ * decided by the rules themselves and by vipratiṣedha, not by a fixed sequence of phases. The affix the request
+ * names is the one the speaker means (requestedKrt); no other affix of the third book is introduced.
+ */
 class KrdantaEngine(
-    private val pipeline: DerivationPipeline = DerivationPipeline(
-        stages = listOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI,
-            SutraStage.FINAL_CONSONANT_SANDHI, SutraStage.SIBILANT_SANDHI, SutraStage.THUK_PHONOLOGY, SutraStage.SANDHI),
-        finalizeState = { it.copy(stage = DerivationStage.FINAL) },
-        sutrasForStage = Ashtadhyayi::krdantaSutrasAt,
-        interleaveItProcessingAt = setOf(SutraStage.SANDHI),
-    ),
+    private val engine: DerivationEngine = DerivationEngine(Ashtadhyayi.executableSutras),
 ) {
     fun deriveSourceStem(
         dhatu: String,
@@ -131,11 +129,11 @@ class KrdantaEngine(
      * क्रन्त्वा; मूढ, मुग्ध.
      */
     fun deriveAll(request: KrdantaDerivationRequest): List<DerivationResult> =
-        derive(request, setOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.FINAL_CONSONANT_SANDHI))
+        derive(request, branching = true)
 
-    fun derive(request: KrdantaDerivationRequest): DerivationResult = derive(request, emptySet()).single()
+    fun derive(request: KrdantaDerivationRequest): DerivationResult = derive(request, branching = false).single()
 
-    private fun derive(request: KrdantaDerivationRequest, branching: Set<SutraStage>): List<DerivationResult> {
+    private fun derive(request: KrdantaDerivationRequest, branching: Boolean): List<DerivationResult> {
         require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) {
             "Unsupported sanādi pratyaya in kṛdanta derivation: ${request.sanadiPratyayas.joinToString()}"
         }
@@ -163,8 +161,38 @@ class KrdantaEngine(
                 add(canonicalSutra("6.1.71"))
             }
         }
-        return pipeline.deriveAll(initial, branching, bootstrap)
+        return run(initial, bootstrap, branching)
     }
+
+    /**
+     * The requested affix is introduced by its own sūtra (with 1.1.26, 7.1.37 where they belong); the engine then runs
+     * to a fixed point. Optional rules branch only when every form is asked for; the doubling and nasal options of
+     * 8.4.46, 8.4.47 and 8.4.57 are spelling variants and are left out.
+     */
+    private fun run(initial: DerivationState, bootstrap: List<DerivationSutra>, branching: Boolean): List<DerivationResult> {
+        var state = initial
+        val applications = mutableListOf<DerivationApplication>()
+        bootstrap.forEach { sutra ->
+            if (!sutra.matches(state)) return@forEach
+            val change = sutra.apply(state)
+            require(change.applied && change.state != state) { "Bootstrap sūtra ${sutra.sutra} did not perform an operation." }
+            applications += DerivationApplication(sutra.sutra, sutra.role, sutra.action, sutra.scope, sutra.renderTrace(),
+                state, change.state, change.explanation)
+            state = change.state.recordAppliedSutra(sutra.sutra, sutra.advancesTripadiFrontier && change.advancesTripadiFrontier)
+        }
+        val meant = applications.flatMap { it.delta.addedTerms }.filter { it.kind == TermKind.PRATYAYA }.map { it.upadesha }.toSet()
+        state = state.copy(context = state.context.copy(requestedKrt = meant))
+        val config = DerivationConfig(validateFinalItProcessing = false)
+        val results = if (branching) engine.deriveAll(state, config).filter { result ->
+            result.applications.none { it.sutra in phoneticOptions }
+        } else listOf(engine.derive(state, config))
+        return results.map { result ->
+            val final = result.final.copy(stage = DerivationStage.FINAL).requireCompleteItProcessing()
+            DerivationResult(initial, final, applications + result.applications, result.events, svaraResult = result.svaraResult)
+        }.distinctBy { it.final.surface to it.applications.map(DerivationApplication::sutra) }
+    }
+
+    private val phoneticOptions = setOf("8.4.46", "8.4.47", "8.4.57")
 
     private fun canonicalSelectionSutra(request: KrdantaDerivationRequest): DerivationSutra = canonicalSutra(when (request.samjna) {
         Samjna.KTVA -> "3.4.21"

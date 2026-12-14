@@ -92,8 +92,8 @@ class TingantaEngine(
 
     /** 1.3.13 भावकर्मणोः: ātmanepada whatever the root's own pada, and यक् whatever its gaṇa. */
     private fun preparePassive(request: TingantaDerivationRequest): Prepared {
-        require(!request.ashis) { "No passive plan exists for the benedictive." }
-        val sarvadhatuka = request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) || request.lakara == Lakara.LING
+        // 3.4.116 लिङाशिषि: the benedictive is ārdhadhātuka, so it takes no यक् (दासीष्ट).
+        val sarvadhatuka = request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) || request.lakara == Lakara.LING && !request.ashis
         require(request.sanadiPratyayas.all { it == "णिच्" }) { "No passive plan exists for ${request.sanadiPratyayas}." }
         val affix = requireNotNull(TingAffix.select(request.purusha, request.vacana, PadaType.ATMANEPADA))
         val plan = if (sarvadhatuka) TingantaFormPlan(affix, request.lakara, setOf("3.4.78", "3.1.67"),
@@ -101,7 +101,7 @@ class TingantaEngine(
             else requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, PadaType.ATMANEPADA, request.lakara,
                 DhatuGana.BHVADI, request.ashis)) { "No passive plan exists for ${request.lakara}." }
         val dhatu = findDhatu(request.dhatu, gana = request.gana)
-        // 3.1.66 gives a ṇyanta its चिण् form (अकारि); its other लुङ् forms need the चिण्वद्भाव of 6.4.62, not yet taught.
+        // 3.1.66 gives a ṇyanta its चिण् form (अकारि); its other लुङ् forms need the चिण्वद्भाव of 6.4.62, which is taught only for plain vowel-final roots.
         require(request.lakara != Lakara.LUNG || affix == TingAffix.TA || request.sanadiPratyayas.isEmpty() && dhatu.gana != DhatuGana.CURADI) {
             "No passive plan exists for the लुङ् of a ṇyanta root outside the third person singular."
         }
@@ -119,8 +119,11 @@ class TingantaEngine(
     private fun periphrasticPerfect(amanta: DerivationResult, request: TingantaDerivationRequest, pada: PadaType,
         auxiliary: String = "कृ"): DerivationResult {
         // 1.3.63 carries the pada over to कृ only; भू and अस् stay parasmaipada (एधाम्बभूव, एधामास).
-        val auxiliaryPada = if (auxiliary == "कृ") pada else PadaType.PARASMAIPADA
-        val anuprayoga = derive(TingantaDerivationRequest(auxiliary, request.vacana, request.purusha, Lakara.LIT, pada = auxiliaryPada))
+        // In the passive the लिट् is itself कर्मणि, so every auxiliary takes ātmanepada (1.3.13): कारयाम्बभूवे, कारयामासे.
+        val karmani = request.prayoga != dev.panini.core.Prayoga.KARTARI
+        val auxiliaryPada = if (auxiliary == "कृ" || karmani) pada else PadaType.PARASMAIPADA
+        val anuprayoga = derive(TingantaDerivationRequest(auxiliary, request.vacana, request.purusha, Lakara.LIT,
+            pada = auxiliaryPada, prayoga = request.prayoga))
         val sandhi = SandhiEngine(engine)
         return sandhi.join(sandhi.padaFromDerivation(amanta, "amanta"), sandhi.padaFromDerivation(anuprayoga, "anuprayoga"),
             // Each word already has its own accent; the joined phrase is not one word for svara.

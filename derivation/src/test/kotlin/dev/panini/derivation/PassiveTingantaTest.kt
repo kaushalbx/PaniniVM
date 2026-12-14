@@ -49,9 +49,10 @@ class PassiveTingantaTest {
         assertEquals(listOf("क्रियेत", "क्रियेयाताम्", "क्रियेरन्"), Vacana.entries.map { passive("डुकृञ्", Lakara.LING, it).final.surface })
     }
 
-    @Test fun `the passive benedictive is refused`() {
-        assertFails { engine.derive(TingantaDerivationRequest("डुकृञ्", Vacana.EKAVACANA, Purusha.PRATHAMA, Lakara.LING,
-            prayoga = Prayoga.KARMANI, ashis = true)) }
+    /** 3.4.116 लिङाशिषि: the benedictive is ārdhadhātuka, so the passive takes no यक्. */
+    @Test fun `the passive benedictive takes no yak`() {
+        assertEquals("कृषीष्ट", engine.derive(TingantaDerivationRequest("डुकृञ्", Vacana.EKAVACANA, Purusha.PRATHAMA, Lakara.LING,
+            prayoga = Prayoga.KARMANI, ashis = true)).final.surface)
     }
 
     private fun three(dhatu: String, lakara: Lakara) = Vacana.entries.map { passive(dhatu, lakara, it).final.surface }
@@ -71,7 +72,7 @@ class PassiveTingantaTest {
     @Test fun `lung has cin before ta, and sic elsewhere`() {
         for ((dhatu, forms) in mapOf(
             "लभ्" to listOf("अलाभि", "अलप्साताम्", "अलप्सत"), "डुकृञ्" to listOf("अकारि", "अकृषाताम्", "अकृषत"),
-            "भू" to listOf("अभावि", "अभूविषाताम्", "अभूविषत"),
+            "भू" to listOf("अभावि", "अभविषाताम्", "अभविषत"),
             "स्था" to listOf("अस्थायि", "अस्थिषाताम्", "अस्थिषत"), "डुदाञ्" to listOf("अदायि", "अदिषाताम्", "अदिषत"),
             "ग्रह्" to listOf("अग्राहि", "अग्रहीषाताम्", "अग्रहीषत"), "दृश्" to listOf("अदर्शि", "अदृक्षाताम्", "अदृक्षत")))
             assertEquals(forms, three(dhatu, Lakara.LUNG), dhatu)

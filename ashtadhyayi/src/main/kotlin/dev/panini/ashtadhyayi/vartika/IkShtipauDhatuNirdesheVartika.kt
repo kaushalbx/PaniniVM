@@ -35,6 +35,12 @@ object IkShtipauDhatuNirdesheVartika : Sutra<DerivationState, DerivationChange>(
             context.terms.any { it.kind == TermKind.DHATU } &&
             context.terms.none { it.kind == TermKind.PRATYAYA && !SanadiAffixes.contains(it.upadesha) }
 
+    /**
+     * The इक् of a dhātu's name is not followed by the upadhā deletions of 6.4.24 and 6.4.98: Pāṇini himself names
+     * the roots वञ्चेः (7.3.63 वञ्चेर्गतौ), गमेः (7.2.58 गमेरिट् परस्मैपदेषु) and जनि (7.3.35 जनिवध्योश्च), not वचेः, ग्मेः, ज्ञि.
+     */
+    fun isNameIk(term: DerivationTerm): Boolean = term.createdBySutra == number
+
     override fun apply(context: DerivationState): DerivationChange {
         val ik = DerivationTerm("ik", "इक्", TermKind.PRATYAYA, upadesha = "इक्", createdBySutra = number,
             itProcessingPhase = ItProcessingPhase.RAW_UPADESHA)

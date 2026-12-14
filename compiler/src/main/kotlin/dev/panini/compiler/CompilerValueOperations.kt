@@ -156,6 +156,10 @@ internal object CompilerValueOperations {
     @JvmStatic
     fun memberValue(source: SanskritValue, member: SanskritValue): SanskritValue = dev.panini.execution.testedMember(source, member)
 
+    @JvmStatic
+    fun valueUnderKey(member: SanskritValue, key: SanskritValue): SanskritValue =
+        dev.panini.execution.valueUnderKey(member, key.toDisplayText())
+
     /** सूच्याः घातः: the product of a list's numbers. */
     @JvmStatic
     fun listProduct(value: SanskritValue): SanskritValue {

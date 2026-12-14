@@ -221,7 +221,7 @@ class PadaAnalyzer(
             "Unknown sanādi affix: ${pada.dhatu.sanadiPratyayas.joinToString()}."
         }
 
-        val passive = pada.vikarana == dev.panini.vyakaranam.ast.Vikarana.YAK
+        val passive = pada.isKarmani
         require(!validatePadaCompatibility || !passive || tingAffix.pada == PadaType.ATMANEPADA) {
             "भावकर्मणोः आत्मनेपदम् अपेक्षितम्: ${pada.ting.text}।"
         }

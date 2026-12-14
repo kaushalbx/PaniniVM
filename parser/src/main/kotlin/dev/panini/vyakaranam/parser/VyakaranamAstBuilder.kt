@@ -1,6 +1,7 @@
 package dev.panini.vyakaranam.parser
 
 import dev.panini.core.Lakara
+import dev.panini.core.Vacana
 import dev.panini.core.SupAffix
 import dev.panini.core.TingAffix
 import dev.panini.core.Vibhakti
@@ -11,20 +12,33 @@ import org.antlr.v4.kotlinruntime.ParserRuleContext
 
 class VyakaranamAstBuilder {
 
+    /**
+     * [required]: the one sup ending the construction allows. The pada is then rewritten with it, its stem and any
+     * taddhita kept, as the editor's fix.
+     */
     private fun semanticError(
         context: ParserRuleContext,
         code: PaniniSemanticDiagnosticCode,
         message: String,
+        required: SupAffix? = null,
+        fixes: List<dev.panini.vyakaranam.ast.SourceCorrection> = emptyList(),
     ): Nothing {
         val start = requireNotNull(context.start)
         val stop = requireNotNull(context.stop)
+        val span = DocumentSourceSpan(start.startIndex, stop.stopIndex + 1)
+        val parts = context.text.split("+").map(String::trim)
+        val corrections = if (required != null && parts.size >= 2 && SupAffix.entries.any { it.upadesha == parts.last() })
+            listOf(dev.panini.vyakaranam.ast.SourceCorrection(span, (parts.dropLast(1) + required.upadesha).joinToString(" + "),
+                "${required.upadesha} इति प्रत्ययं योजय (use ${required.upadesha})"))
+        else fixes
         throw PaniniSemanticException(PaniniSemanticDiagnostic(
             code = code,
             message = message,
-            span = DocumentSourceSpan(start.startIndex, stop.stopIndex + 1),
+            span = span,
             line = start.line,
             column = start.charPositionInLine,
             offendingText = context.text,
+            corrections = corrections,
         ))
     }
 
@@ -33,8 +47,9 @@ class VyakaranamAstBuilder {
         context: ParserRuleContext,
         code: PaniniSemanticDiagnosticCode,
         message: String,
+        required: SupAffix? = null,
     ) {
-        if (!condition) semanticError(context, code, message)
+        if (!condition) semanticError(context, code, message, required)
     }
 
     fun buildDocument(context: PaniniyaVyakaranamParser.DocumentContext): ProgramDocument {
@@ -109,7 +124,10 @@ class VyakaranamAstBuilder {
      * A sentence with no written kriyā, located in [source] at or after [searchFrom] by its whitespace-free
      * text, so the error names the line and span of that sentence.
      */
-    private fun verblessSentence(sentence: String, source: String, searchFrom: Int): Nothing {
+    private fun verblessSentence(sentence: String, source: String, searchFrom: Int,
+        code: PaniniSemanticDiagnosticCode = PaniniSemanticDiagnosticCode.VERBLESS_SENTENCE,
+        message: String = "वाक्ये क्रिया लेखनीया: '$sentence'. " +
+            "(Write the sentence's verb; a nominal statement writes its copula, असँ + लट् + तिप्.)"): Nothing {
         val compactSentence = sentence.filterNot(Char::isWhitespace)
         val offsets = source.indices.filter { it >= searchFrom && !source[it].isWhitespace() }
         val compact = offsets.joinToString("") { source[it].toString() }
@@ -118,9 +136,8 @@ class VyakaranamAstBuilder {
             else DocumentSourceSpan(searchFrom.coerceAtMost(source.length), source.length)
         val before = source.substring(0, span.start)
         throw PaniniSemanticException(PaniniSemanticDiagnostic(
-            code = PaniniSemanticDiagnosticCode.VERBLESS_SENTENCE,
-            message = "वाक्ये क्रिया लेखनीया: '$sentence'. " +
-                "(Write the sentence's verb; a nominal statement writes its copula, असँ + लट् + तिप्.)",
+            code = code,
+            message = message,
             span = span,
             line = before.count { it == '\n' } + 1,
             column = span.start - (before.lastIndexOf('\n') + 1),
@@ -129,11 +146,18 @@ class VyakaranamAstBuilder {
     }
 
     /** Every sentence writes its kriyā. Words quoted before इति belong to the sentence that reports them. */
+    private val FUTURE = setOf(dev.panini.core.Lakara.LUT, dev.panini.core.Lakara.LRT)
+
     internal fun requireWrittenVerbs(item: VyakaranamNode, source: String = "", searchFrom: Int = 0) {
         fun check(node: ProgramNode?) {
             when (node) {
                 is Invocation -> if (node.vakya is NamaVakya && node.vakya.padas.none { it is TingantaPada }) {
                     verblessSentence(node.sourceText, source, searchFrom)
+                } else (node.vakya as? AkhyataVakya)?.tinganta?.takeIf { it.lakara in FUTURE && it.dhatu.mulaDhatu != "असँ" }?.let {
+                    // Only लोट् and लिङ् command (3.3.161–162), and a past lakāra recalls; a future names no action to run.
+                    verblessSentence(node.sourceText, source, searchFrom, PaniniSemanticDiagnosticCode.FUTURE_STATEMENT,
+                        "भविष्यत्काले वाक्यं न प्रवर्तते: '${node.sourceText}'. (A sentence in लुट् or लृट् states what " +
+                            "will be, so there is nothing to run; command with लोट् or लिङ्, or try with लृङ्.)")
                 }
                 is Quotation -> check(node.reporting)
                 is Sequence -> node.statements.forEach(::check)
@@ -265,7 +289,7 @@ class VyakaranamAstBuilder {
         } else {
             semanticRequire(result.sup.affixCandidates == listOf(SupAffix.AM),
                 requireNotNull(declarationContext.result), PaniniSemanticDiagnosticCode.PRAKRIYA_RESULT_AGREEMENT,
-                "A procedure's declared product requires the accusative singular.")
+                "A procedure's declared product requires the accusative singular.", SupAffix.AM)
             semanticRequire(marker.sup.affixCandidates == listOf(SupAffix.SU), declarationContext,
                 PaniniSemanticDiagnosticCode.PRAKRIYA_MISSING_MARKER,
                 "A result-producing procedure must be singular.")
@@ -333,14 +357,14 @@ class VyakaranamAstBuilder {
         ?: context.utterance()?.let(::build) ?: context.guardedAction()?.let { guarded ->
         locatedConstraints(guarded) {
             Ukti(sourceText = guarded.text, body = fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
-                ?: Invocation(buildVakya(requireNotNull(guarded.attempt))), requireNotNull(guarded.alternate)))
+                ?: written(Invocation(buildVakya(requireNotNull(guarded.attempt))), guarded), requireNotNull(guarded.alternate)))
         }
     } ?: requireNotNull(context.fallbackClause()).let { clause ->
         locatedConstraints(clause) {
             // अन्यथा without यदि: run the attempt; only if it fails, the alternate. The attempt stands as condition and
             // consequent alike, so tree walks see one clause; the executors run it once.
             Ukti(sourceText = clause.text, body = fallback(clause.text, clause.attemptSequence?.let(::buildActionSequence)
-                ?: Invocation(buildVakya(requireNotNull(clause.attempt))), requireNotNull(clause.alternate)))
+                ?: written(Invocation(buildVakya(requireNotNull(clause.attempt))), clause), requireNotNull(clause.alternate)))
         }
     }
 
@@ -469,14 +493,193 @@ class VyakaranamAstBuilder {
                         padas = carried + following.padas))
                 }
             }
+            statements.replaceAll { written(it, context) }
+            // A guard in a stage after ततः: the stage's command still takes what the stage before made, as फल.
+            statements.forEachIndexed { index, statement ->
+                val guard = statement as? Conditional ?: return@forEachIndexed
+                val flows = index > 0 && runCatching { SequenceConnector.fromSurface(connectors[index - 1]) }.getOrNull()
+                    ?.resultFlow == SequenceResultFlow.PREVIOUS_RESULT
+                val command = guard.consequent as? Invocation ?: return@forEachIndexed
+                if (!flows || guard.alternate != null) return@forEachIndexed
+                val piped = PaniniParser(this).parse("फल + अम् " + command.vakya.padas.joinToString(" ") { it.sourceText }).body
+                statements[index] = guard.copy(consequent = piped)
+            }
             if (statements.size == 1) statements.single()
             else Sequence(context.text, statements, connectors)
         }
 
+        val sambodhana = context.sambodhana()?.let(::buildSambodhana)
         return Ukti(
             sourceText = context.text,
-            sambodhana = context.sambodhana()?.let(::buildSambodhana),
-            body = body,
+            sambodhana = sambodhana,
+            body = addressed(body, sambodhana),
+        )
+    }
+
+    /**
+     * सन् marks what the agent wishes to do (3.1.7 धातोः कर्मणः समानकर्तृकादिच्छायां वा); ज्ञा + सन् is the wish to know,
+     * ātmanepada by 1.3.57 (जिज्ञासस्व). `सूची + ङि पञ्चन् + भ्यस् अधिक + अम् ज्ञा + सन् + लोट् + थास्` (सूच्यां पञ्चभ्यः
+     * अधिकं जिज्ञासस्व) seeks the first member that fits: the singular यद् … तद् selection, stopping at the first fit,
+     * whose तद् is kept as अन्विष्ट ("the one sought") and is फल. None fitting is a failure अन्यथा अभावात् can catch.
+     */
+    private fun sought(node: ProgramNode): ProgramNode {
+        val invocation = node as? Invocation ?: return node
+        val vakya = invocation.vakya as? AkhyataVakya ?: return node
+        val verb = vakya.tinganta
+        if (verb.dhatu.mulaDhatu != "ज्ञा" || verb.dhatu.sanadiPratyayas != listOf("सन्") || verb.lakara != Lakara.LOT) return node
+        fun case(pada: Pada, vibhakti: Vibhakti) = (pada as? SubantaPada)?.sup?.affixCandidates?.any { it.vibhakti == vibhakti } == true
+        val collections = vakya.padas.filter { case(it, Vibhakti.SAPTAMI) }.ifEmpty { return node }
+        val quality = vakya.padas.firstOrNull { pada -> case(pada, Vibhakti.DVITIYA) &&
+            ((pada as SubantaPada).pratipadika as? MulaPratipadika)?.text in GUARD_COMPARISONS } ?: return node
+        // Several collections, coordinated with च, are searched in the order written: they are joined first (§7.7).
+        val joined = collections.size > 1
+        val clause = vakya.padas.filter { it !== verb && it !in collections && !(joined && it.sourceText.trim() == "च") }
+            .joinToString(" ") { pada ->
+                if (pada === quality) pada.sourceText.substringBeforeLast("+").trim() + " + सुँ" else pada.sourceText
+            }
+        val where = if (joined) "संयुक्त + ङि" else collections.single().sourceText
+        val source = "$where यद् + सुँ $clause असँ + लट् + तिप् तद् + अम् अन्विष्ट + ङि स्था + णिच् + लोट् + सिप्"
+        val selection = (PaniniParser(this).parse(source).body as? RelativeSelection ?: return node).copy(first = true)
+        if (!joined) return selection
+        val join = collections.joinToString(" ") { it.sourceText.substringBeforeLast("+").trim() + " + अम्" } +
+            " च सम् + युज् + णिच् + लोट् + सिप्"
+        val parts = listOf(join, "फल + अम् संयुक्त + ङि स्था + णिच् + लोट् + सिप्").map { PaniniParser(this).parse(it).body }
+        return Sequence(invocation.sourceText, parts + selection,
+            List(2) { SequenceConnector.VAKYANTARA.surface })
+    }
+
+    /**
+     * यङ् marks an action done again and again (3.1.22 धातोरेकाचो हलादेः क्रियासमभिहारे यङ्). On कृ, a procedure call
+     * (`पञ्चन् + शस् ह्रास + टा डुकृञ् + यङ् + लोट् + थास्`, चेक्रीयस्व) applies the procedure, then applies it again to
+     * its own result until the result stops changing. 3.1.22 allows यङ् only on a one-syllable root that begins with a
+     * consonant, which कृ is; the यङन्त takes ātmanepada (1.3.12), here थास्.
+     */
+    private fun repeated(node: ProgramNode): ProgramNode {
+        val invocation = node as? Invocation ?: return node
+        val vakya = invocation.vakya as? AkhyataVakya ?: return node
+        val verb = vakya.tinganta
+        if (verb.dhatu.sanadiPratyayas != listOf("यङ्") || verb.dhatu.mulaDhatu !in setOf("डुकृञ्", "कृ", "कृञ्")) return node
+        fun call(first: String?) = vakya.padas.mapIndexed { index, pada -> when {
+            pada === verb -> verb.sourceText.split("+").map(String::trim).let { parts ->
+                (parts.take(parts.indexOf("यङ्")) + "उ" + "लोट्" + "सिप्").joinToString(" + ") }
+            first != null && index == vakya.padas.indexOfFirst { (it as? SubantaPada)?.sup?.supports(Vibhakti.DVITIYA) == true } -> first
+            else -> pada.sourceText
+        } }.joinToString(" ")
+        val once = PaniniParser(this).parse(call(null)).body as? Invocation ?: return node
+        val again = PaniniParser(this).parse(call("फल + अम्")).body as? Invocation ?: return node
+        return once.copy(repeatUntilUnchanged = again)
+    }
+
+    /**
+     * लृङ् is kriyātipatti (3.3.139 लिङ्निमित्ते लृङ् क्रियातिपत्तौ): what would have happened. `… युज् + णिच् + लृङ् + तिप्`
+     * runs the same command on a copy of the state and keeps only its result as फल. Printing cannot be taken back, so
+     * a trial does not print.
+     */
+    private fun trial(node: ProgramNode, context: ParserRuleContext): ProgramNode {
+        val invocation = node as? Invocation ?: return node
+        val vakya = invocation.vakya as? AkhyataVakya ?: return node
+        val verb = vakya.tinganta
+        if (verb.lakara != Lakara.LRNG || verb.dhatu.mulaDhatu == "असँ") return node
+        if (verb.dhatu.mulaDhatu in setOf("मुद्र्", "मुद्")) semanticError(context, PaniniSemanticDiagnosticCode.TRIAL_OUTPUT,
+            "लृङि मुद्रणं न भवति। (A trial in लृङ् keeps nothing, and a print cannot be taken back; print its फल afterwards.)")
+        val command = vakya.padas.joinToString(" ") { pada ->
+            if (pada !== verb) pada.sourceText else pada.sourceText.split("+").map(String::trim).let { parts ->
+                (parts.take(parts.indexOf("लृङ्")) + "लोट्" + "सिप्").joinToString(" + ")
+            }
+        }
+        val parsed = PaniniParser(this).parse(command).body as? Invocation ?: return node
+        return parsed.copy(trial = true)
+    }
+
+    /**
+     * A kṛtya names what is to be done (3.1.96 तव्यत्तव्यानीयरः, in the sense of 3.4.70): `… फल + सुँ मूल्य + ङि स्था + णिच् +
+     * तव्यत् + सुँ` (फलं मूल्ये स्थापयितव्यम्). It is read as the same command in लोट्, its object back in the accusative, and
+     * marked deferred: the script runs it just before the first later sentence that names the place it fills.
+     */
+    private fun deferredCommand(node: ProgramNode, context: ParserRuleContext): ProgramNode {
+        val invocation = node as? Invocation ?: return node
+        val vakya = invocation.vakya as? NamaVakya ?: return node
+        val krtya = vakya.padas.lastOrNull() as? SubantaPada ?: return node
+        val stem = krtya.pratipadika as? KridantaPratipadika ?: return node
+        if (stem.krtPratyaya !in setOf("तव्यत्", "अनीयर्") || !krtya.sup.supports(Vibhakti.PRATHAMA)) return node
+        val accusative = mapOf("सुँ" to "अम्", "औ" to "औट्", "जस्" to "शस्")
+        deferredCall(vakya, krtya, accusative)?.let { return it }
+        val command = vakya.padas.joinToString(" ") { pada ->
+            val parts = pada.sourceText.split("+").map(String::trim)
+            when {
+                pada === krtya -> (parts.dropLast(2) + "लोट्" + "सिप्").joinToString(" + ")
+                pada is SubantaPada && parts.last() in accusative -> (parts.dropLast(1) + accusative.getValue(parts.last())).joinToString(" + ")
+                else -> pada.sourceText
+            }
+        }
+        val parsed = PaniniParser(this).parse(command).body as? Invocation ?: return node
+        if (parsed.vakya.padas.none { (it as? SubantaPada)?.sup?.supports(Vibhakti.SAPTAMI) == true && it.pratipadika is MulaPratipadika })
+            semanticError(context, PaniniSemanticDiagnosticCode.DEFERRED_WITHOUT_PLACE,
+                "करणीयं कुत्र स्थाप्यम् इति न उक्तम्। (A deferred value names the place it fills, in the locative.)")
+        return parsed.copy(deferred = true)
+    }
+
+    /**
+     * A deferred procedure call: `द्वि + औ त्रि + जस् च योग + टा मूल्य + ङि डुकृञ् + तव्यत् + सुँ` (द्वौ त्रयश्च योगेन
+     * मूल्ये कर्तव्यम्). The call with कृ (§11.1) runs later, like any kṛtya sentence, and its result fills the place.
+     */
+    private fun deferredCall(vakya: NamaVakya, krtya: SubantaPada, accusative: Map<String, String>): ProgramNode? {
+        val root = krtya.sourceText.split("+").map(String::trim).first()
+        if (root !in setOf("डुकृञ्", "कृ", "कृञ्")) return null
+        fun case(pada: Pada, vibhakti: Vibhakti) = (pada as? SubantaPada)?.sup?.affixCandidates?.any { it.vibhakti == vibhakti } == true
+        if (vakya.padas.none { case(it, Vibhakti.TRTIYA) }) return null
+        val place = vakya.padas.firstOrNull { it !== krtya && case(it, Vibhakti.SAPTAMI) && (it as SubantaPada).pratipadika is MulaPratipadika }
+            ?: return null
+        val call = vakya.padas.filter { it !== place }.joinToString(" ") { pada ->
+            val parts = pada.sourceText.split("+").map(String::trim)
+            when {
+                pada === krtya -> "$root + उ + लोट् + सिप्"
+                pada is SubantaPada && parts.last() in accusative -> (parts.dropLast(1) + accusative.getValue(parts.last())).joinToString(" + ")
+                else -> pada.sourceText
+            }
+        }
+        val name = ((place as SubantaPada).pratipadika as MulaPratipadika).text
+        val parts = listOf(call, "फल + अम् $name + ङि स्था + णिच् + लोट् + सिप्").map { PaniniParser(this).parse(it).body }
+        return Sequence(vakya.sourceText, parts, listOf(SequenceConnector.VAKYANTARA.surface), deferredPlace = name)
+    }
+
+    /**
+     * A locative absolute (2.3.37 यस्य च भावेन भावलक्षणम्) guards the sentence it stands in: `अङ्क + ङि पञ्चन् + भ्यस्
+     * अधिक + ङि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप्` (अङ्के पञ्चभ्यः अधिके अङ्कं मुद्रय) prints only when the number is
+     * above five. The subject and the comparison agree in the locative; read in the nominative with असँ they are
+     * the condition `यदि` would read, so both backends run it as a [Conditional] without an alternate.
+     */
+    private fun guarded(node: ProgramNode): ProgramNode {
+        val invocation = node as? Invocation ?: return node
+        val vakya = invocation.vakya as? AkhyataVakya ?: return node
+        if (vakya.tinganta.lakara != Lakara.LOT && vakya.tinganta.lakara != Lakara.LING) return node
+        fun locative(pada: Pada) = (pada as? SubantaPada)?.sup?.affixCandidates?.firstOrNull { it.vibhakti == Vibhakti.SAPTAMI }
+        val padas = vakya.padas
+        val adjectiveAt = padas.indexOfFirst { pada ->
+            locative(pada) != null && ((pada as SubantaPada).pratipadika as? MulaPratipadika)?.let {
+                it.text in GUARD_COMPARISONS && it.vikaras.isEmpty()
+            } == true
+        }
+        if (adjectiveAt < 1) return node
+        val number = locative(padas[adjectiveAt])!!.vacana
+        val subjectAt = (adjectiveAt - 1 downTo 0).firstOrNull { locative(padas[it]) != null } ?: return node
+        if (locative(padas[subjectAt])!!.vacana != number) return node
+        val span = padas.subList(subjectAt, adjectiveAt + 1)
+        if (span.any { it is TingantaPada || it is AvyayaPada }) return node
+        val (nominative, ending) = when (number) {
+            Vacana.EKAVACANA -> "सुँ" to "तिप्"
+            Vacana.DVIVACANA -> "औ" to "तस्"
+            Vacana.BAHUVACANA -> "जस्" to "झि"
+        }
+        val condition = span.joinToString(" ") { pada ->
+            if (locative(pada) != null) pada.sourceText.substringBeforeLast("+").trim() + " + " + nominative else pada.sourceText
+        } + " असँ + लट् + $ending"
+        val rest = padas.take(subjectAt) + padas.drop(adjectiveAt + 1)
+        val consequent = invocation.copy(vakya = vakya.copy(sourceText = rest.joinToString(" ") { it.sourceText }, padas = rest))
+        return Conditional(
+            sourceText = invocation.sourceText,
+            condition = PaniniParser(this).parse(condition).body,
+            consequent = consequent,
         )
     }
 
@@ -613,8 +816,11 @@ class VyakaranamAstBuilder {
         val stem = MulaPratipadika(RelativeSelection.RELATIVE, RelativeSelection.RELATIVE)
         val relative = SubantaPada(pronoun.text, attachVikaras(stem, derived), SupPratyaya(supText, supText)).locatedAt(span)
         val nominatives = relative.sup.affixCandidates.filter { it.vibhakti == Vibhakti.PRATHAMA }
-        demand(nominatives.size == 1, "यद् is the subject of its clause, in the nominative.")
-        val number = nominatives.single().vacana
+        // यस्य मूल्यं पञ्च अस्ति: a genitive यद् selects by a field of each member, the clause's own subject.
+        val genitive = nominatives.isEmpty() && relative.sup.affixCandidates.any { it.vibhakti == Vibhakti.SASTHI }
+        demand(nominatives.size == 1 || genitive, "यद् is the subject of its clause, in the nominative, or the genitive owner of its subject.")
+        val number = if (genitive) relative.sup.affixCandidates.first { it.vibhakti == Vibhakti.SASTHI }.vacana
+            else nominatives.single().vacana
         val many = number != dev.panini.core.Vacana.EKAVACANA
         val ending = when (number) {
             dev.panini.core.Vacana.EKAVACANA -> TingAffix.TIP
@@ -622,16 +828,24 @@ class VyakaranamAstBuilder {
             dev.panini.core.Vacana.BAHUVACANA -> TingAffix.JHI
         }
         // What is said of the selected many is said of each, so the test is put in the singular.
-        fun ofOne(pada: Pada): Pada = if (many && pada is SubantaPada && pada.sup.affixCandidates.any { it in nominatives })
+        fun ofOne(pada: Pada): Pada = if (many && !genitive && pada is SubantaPada && pada.sup.affixCandidates.any { it in nominatives })
             pada(pada.pratipadika, SupAffix.SU.upadesha).inheritLocation(pada) else pada
         val member = pada(stem, SupAffix.SU.upadesha).locatedAt(span)
         val tests = clause.tests.map { test -> test.vakyaPada().flatMap(::buildVakyaPada) + buildTinganta(requireNotNull(test.tingantaPada())) }
+        val keys = mutableListOf<String?>()
         val predicates = tests.map { test ->
             val copula = test.last() as TingantaPada
-            demand(copula.ting.affix == ending,
+            demand(genitive || copula.ting.affix == ending,
                 "The verb of the यद् clause agrees with यद् in number (${ending.upadesha}).")
-            val head = if (many) copula.copy(ting = TingPratyaya("तिप्", "तिप्")).inheritLocation(copula) else copula
-            val padas = listOf<Pada>(member) + test.dropLast(1).map(::ofOne) + head
+            // यस्य मूल्यं …: the subject is the member's value under that key, which then stands in its place.
+            val keyed = if (!genitive) null else test.indexOfFirst { it is SubantaPada &&
+                it.sup.affixCandidates.any { s -> s.vibhakti == Vibhakti.PRATHAMA } }
+            demand(keyed == null || keyed >= 0 && ((test[keyed] as SubantaPada).pratipadika as? MulaPratipadika)?.vikaras?.isEmpty() == true,
+                "A genitive यद् owns the subject of its clause, a plain key word (यस्य मूल्यं पञ्च अस्ति).")
+            keys += keyed?.let { ((test[it] as SubantaPada).pratipadika as MulaPratipadika).text }
+            val said = if (keyed == null) test.dropLast(1) else test.dropLast(1).filterIndexed { index, _ -> index != keyed }
+            val head = if (many && copula.ting.affix != TingAffix.TIP) copula.copy(ting = TingPratyaya("तिप्", "तिप्")).inheritLocation(copula) else copula
+            val padas = listOf<Pada>(member) + said.map(::ofOne) + head
             Invocation(AkhyataVakya(padas.joinToString(" ") { it.sourceText }, padas, head))
         }
         val written = clause.mainSequence?.let(::buildActionSequence) ?: Invocation(buildVakya(requireNotNull(clause.main)))
@@ -659,6 +873,7 @@ class VyakaranamAstBuilder {
             predicates = predicates,
             main = main,
             distributive = distributive,
+            keys = keys,
         )
     }
 
@@ -680,6 +895,20 @@ class VyakaranamAstBuilder {
     private fun buildDistributiveClause(clause: PaniniyaVyakaranamParser.DistributiveClauseContext): ForEach {
         val collection = buildSubanta(requireNotNull(clause.collection))
         val member = buildSubanta(requireNotNull(clause.member))
+        // सूच्याः सदस्यं क्रमं प्रति is retired: the position is taken with the member (एकैकं सदस्यं तस्य क्रमं च गृहीत्वा).
+        clause.index?.let { written ->
+            fun original(pada: ParserRuleContext) = requireNotNull(requireNotNull(pada.start).inputStream).getText(
+                org.antlr.v4.kotlinruntime.misc.Interval(requireNotNull(pada.start).startIndex, requireNotNull(pada.stop).stopIndex))
+            fun stem(pada: ParserRuleContext) = original(pada).substringBeforeLast("+").trim()
+            val from = requireNotNull(requireNotNull(clause.collection).start).startIndex
+            val to = requireNotNull(clause.PRATI()).symbol.stopIndex + 1
+            val replacement = "${stem(requireNotNull(clause.collection))} + ङस् एकैक + अम् ${stem(requireNotNull(clause.member))} + अम् " +
+                "तद् + ङस् ${stem(written)} + अम् च ग्रह् + क्त्वा"
+            semanticError(clause, PaniniSemanticDiagnosticCode.RETIRED_INDEXED_PRATI,
+                "सदस्यं क्रमं प्रति इति रूपं निवृत्तम्। (A member with its position is no longer written with प्रति; take both: " +
+                    "$replacement.)", fixes = listOf(dev.panini.vyakaranam.ast.SourceCorrection(DocumentSourceSpan(from, to), replacement,
+                    "एकैकं सदस्यं तस्य क्रमं च गृहीत्वा इति लिख (take the member and its position)")))
+        }
         val index = clause.index?.let(::buildSubanta)
         require(collection.sup.affixCandidates == listOf(SupAffix.NGAS)) { "Distributive iteration requires a genitive singular collection." }
         require(member.sup.affixCandidates == listOf(SupAffix.AM)) { "Distributive प्रति requires a singular accusative member." }
@@ -839,14 +1068,14 @@ class VyakaranamAstBuilder {
         val action = buildTinganta(requireNotNull(clause.action))
         semanticRequire(collection.sup.affixCandidates == listOf(SupAffix.NGAS), requireNotNull(clause.collection),
             PaniniSemanticDiagnosticCode.COLLECTION_SOURCE_CASE,
-            "A direct relative action requires a genitive singular collection.")
+            "A direct relative action requires a genitive singular collection.", SupAffix.NGAS)
         semanticRequire(quantifier.pratipadika.semanticKey() in distributiveQuantifiers &&
             quantifier.sup.affixCandidates == listOf(SupAffix.AM), requireNotNull(clause.quantifier),
             PaniniSemanticDiagnosticCode.DISTRIBUTIVE_AGREEMENT,
             "A direct relative action requires an accusative प्रत्येक qualifier.")
         semanticRequire(member.sup.affixCandidates == listOf(SupAffix.AM), requireNotNull(clause.member),
             PaniniSemanticDiagnosticCode.CURRENT_MEMBER_CASE,
-            "A direct relative action requires an accusative current member.")
+            "A direct relative action requires an accusative current member.", SupAffix.AM)
         semanticRequire(relativeType.sup.affixCandidates == listOf(relativeAffix),
             clause.relativeType ?: requireNotNull(clause.relative),
             PaniniSemanticDiagnosticCode.RELATIVE_INSTRUMENTAL,
@@ -942,9 +1171,54 @@ class VyakaranamAstBuilder {
     }
 
     /** A … अन्यथा (or न चेत्) B: the attempt is condition and consequent alike; the executors run it once. */
-    private fun fallback(text: String, attempt: ProgramNode, alternate: PaniniyaVyakaranamParser.ConditionalArmContext) =
-        Conditional(sourceText = text, condition = attempt, consequent = attempt,
-            alternate = buildConditionalArm(alternate), relation = ConditionalRelation.FALLBACK)
+    /**
+     * सम्बोधन (2.3.47 सम्बोधने च): `हे गणित + सुँ , द्वि + औट् त्रि + शस् च योजन + टा डुकृञ् + उ + लोट् + सिप्` (हे गणित, द्वौ
+     * त्रीणि च योजनेन कुरु) addresses the domain गणित, so the call is that domain's procedure, as the genitive domain of
+     * guide §11.5 (गणितस्य योजनेन) would name it. A call that names its own domain keeps it.
+     */
+    private fun addressed(body: ProgramNode, sambodhana: Sambodhana?): ProgramNode {
+        val addressee = (sambodhana?.subanta?.pratipadika as? MulaPratipadika)?.text ?: return body
+        val invocation = body as? Invocation ?: return body
+        val vakya = invocation.vakya as? AkhyataVakya ?: return body
+        if (vakya.tinganta.dhatu.mulaDhatu !in setOf("डुकृञ्", "कृ", "कृञ्")) return body
+        fun case(pada: Pada, affix: SupAffix) = (pada as? SubantaPada)?.sup?.affixCandidates?.contains(affix) == true
+        val procedure = vakya.padas.lastOrNull { case(it, SupAffix.TA) } ?: return body
+        if (vakya.padas.any { case(it, SupAffix.NGAS) }) return body
+        fun call(domain: String) =
+            vakya.padas.joinToString(" ") { if (it === procedure) "$domain + ङस् ${it.sourceText}" else it.sourceText }
+        val others = sambodhana.others.map { (it.pratipadika as? MulaPratipadika)?.text ?: return body }
+        if (others.isEmpty()) return PaniniParser(this).parse(call(addressee)).body
+        // Several parts addressed together each do the same work on the same inputs, apart from one another; the
+        // result is the list of their results, in the order addressed, and each part's is kept as {part}-फल.
+        val domains = listOf(addressee) + others
+        val sentences = domains.flatMap { listOf(call(it), "फल + अम् $it-फल + ङि स्था + णिच् + लोट् + सिप्") } +
+            (domains.joinToString(" ") { "$it-फल + अम्" } + " च सम् + ग्रहँ + श्ना + लोट् + सिप्")
+        val statements = sentences.map { PaniniParser(this).parse(it).body }
+        return Sequence(body.sourceText, statements, List(statements.size - 1) { SequenceConnector.VAKYANTARA.surface },
+            independentActions = false)
+    }
+
+    /** The readings a written sentence may carry beyond its plain command: search, repetition, trial, deferral, guard. */
+    private fun written(node: ProgramNode, context: ParserRuleContext): ProgramNode =
+        guarded(deferredCommand(trial(repeated(sought(node)), context), context))
+
+    private fun fallback(text: String, attempt: ProgramNode, alternate: PaniniyaVyakaranamParser.ConditionalArmContext): Conditional {
+        val built = buildConditionalArm(alternate)
+        // अन्यथा रिक्तत्वात् …: a cause in the ablative first in the alternate limits it to failures with that cause.
+        val invocation = built as? Invocation
+        val first = invocation?.vakya?.padas?.firstOrNull() as? SubantaPada
+        val cause = (first?.pratipadika as? MulaPratipadika)?.text?.takeIf {
+            it in dev.panini.execution.FailureCause.causes && first.sup.affixCandidates.any { s -> s == SupAffix.NGASI }
+        }
+        val rest = if (cause == null) built else invocation!!.vakya.padas.drop(1).let { padas ->
+            invocation.copy(vakya = when (val vakya = invocation.vakya) {
+                is AkhyataVakya -> vakya.copy(sourceText = padas.joinToString(" ") { it.sourceText }, padas = padas)
+                is NamaVakya -> vakya.copy(sourceText = padas.joinToString(" ") { it.sourceText }, padas = padas)
+            })
+        }
+        return Conditional(sourceText = text, condition = attempt, consequent = attempt,
+            alternate = rest, relation = ConditionalRelation.FALLBACK, cause = cause)
+    }
 
     private fun buildConditionalArm(
         context: PaniniyaVyakaranamParser.ConditionalArmContext,
@@ -959,7 +1233,7 @@ class VyakaranamAstBuilder {
         ?: context.conditionalActionSequence()?.let(::buildActionSequence)
         ?: context.guardedAction()?.let { guarded ->
             fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
-                ?: Invocation(buildVakya(requireNotNull(guarded.attempt))), requireNotNull(guarded.alternate))
+                ?: written(Invocation(buildVakya(requireNotNull(guarded.attempt))), guarded), requireNotNull(guarded.alternate))
         }
         ?: context.vakya()?.let {
         val vakya = buildVakya(it)
@@ -1119,10 +1393,18 @@ class VyakaranamAstBuilder {
         val purvaPadas = context.purvaVakyaPada()
             .flatMap { buildVakyaPada(it.vakyaPada()!!) }
 
-        val tinganta = buildTinganta(context.tingantaPada()!!)
+        val written = buildTinganta(context.tingantaPada()!!)
 
         val uttaraPadas = context.uttaraVakyaPada()
             .flatMap { buildVakyaPada(it.vakyaPada()!!) }
+
+        // लः कर्मणि (3.4.69): in लिट् and लुङ्, where यक् is not taught (3.1.67 applies to sārvadhātuka only), the passive is
+        // an ātmanepada ending (1.3.13) whose nominative is the patient, so no accusative stands beside it.
+        val around = purvaPadas + uttaraPadas
+        fun cases(vibhakti: Vibhakti) = around.any { it is SupBearingPada && it.sup.affixCandidates.any { s -> s.vibhakti == vibhakti } }
+        val tinganta = if (written.vikarana == null && written.lakara in setOf(dev.panini.core.Lakara.LIT, dev.panini.core.Lakara.LUNG) &&
+            written.ting.affix?.pada == dev.panini.core.PadaType.ATMANEPADA && written.dhatu.sanadiAffixes.any() &&
+            cases(Vibhakti.PRATHAMA) && !cases(Vibhakti.DVITIYA)) written.copy(karmani = true).inheritLocation(written) else written
 
         return AkhyataVakya(
             sourceText = context.text,
@@ -1143,7 +1425,23 @@ class VyakaranamAstBuilder {
         )
     }
 
-    private fun buildVakyaPada(
+    /**
+     * एव restricts (avadhāraṇa): a PVM sentence already says exactly one thing, so it changes nothing and is
+     * dropped. इव likens one thing to another; equality "within a tolerance" would need a tolerance the sentence does
+     * not give, so it is refused rather than guessed.
+     */
+    private fun buildVakyaPada(context: PaniniyaVyakaranamParser.VakyaPadaContext): List<Pada> {
+        val padas = buildVakyaPadaWritten(context)
+        val particle = (padas.singleOrNull() as? AvyayaPada)?.form?.trim()
+        return when (particle) {
+            "एव" -> emptyList()
+            "इव" -> semanticError(context, PaniniSemanticDiagnosticCode.PARTICLE_WITHOUT_OPERATION,
+                "इव इत्यस्य क्रिया नास्ति। (इव likens; a likeness needs a tolerance the sentence does not give, so no operation reads it.)")
+            else -> padas
+        }
+    }
+
+    private fun buildVakyaPadaWritten(
         context: PaniniyaVyakaranamParser.VakyaPadaContext,
     ): List<Pada> =
         when {
@@ -1399,7 +1697,8 @@ class VyakaranamAstBuilder {
         Sambodhana(
             sourceText = context.text,
             suchaka = context.sambodhanaSuchaka()?.text,
-            subanta = buildSubanta(context.subantaPada()!!),
+            subanta = buildSubanta(context.subantaPada(0)!!),
+            others = context.subantaPada().drop(1).map(::buildSubanta),
         )
 
     private fun buildSubanta(
@@ -1712,3 +2011,6 @@ class VyakaranamAstBuilder {
 
 /** एकैक and प्रत्येक both distribute over the members (प्रत्येकं सदस्यं, एकैकं सदस्यम्). */
 private val distributiveQuantifiers = setOf("एकैक", "प्रत्येक")
+
+/** The comparisons a locative absolute may state as a guard (2.3.37). */
+private val GUARD_COMPARISONS = setOf("सम", "न्यून", "अधिक")

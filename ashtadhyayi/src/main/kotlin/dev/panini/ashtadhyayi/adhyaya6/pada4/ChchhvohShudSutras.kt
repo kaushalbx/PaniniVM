@@ -7,6 +7,8 @@ import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.*
+import dev.panini.ashtadhyayi.vakya.*
+import dev.panini.pratyahara.Pratyahara
 
 private val notJhal = setOf<Varna>(Vyanjana.NA, Vyanjana.NNA, Vyanjana.NYA, Vyanjana.NGA, Vyanjana.MA,
     Vyanjana.YA, Vyanjana.VA, Vyanjana.RA, Vyanjana.LA)
@@ -28,7 +30,14 @@ object ChchhvohShudSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "झलादि कित्-ङित् परे च्छ् को श् और व् को ऊठ् होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640019,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
+    /** The Kāśikā: च्छ्वोः स्थाने यथासङ्ख्यं शूठ् ऊठ् इत्येतावादेशौ भवतः अनुनासिके क्वौ झलादौ च क्ङिति. Only the झलादि क्ङित् case is modelled. */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.ANTYA, antya = chhVa),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true),
+        karya = Karya.ADESHA,
+        anuvrtti = "अङ्गस्य (6.4.1) च्छ्वोः शूठ् ऊठ् क्विझलोः क्ङिति (6.4.15)",
+    )
     private val yan = mapOf<Varna, Vyanjana>(Svara.I to Vyanjana.YA, Svara.R to Vyanjana.RA)
     private val aVowels = setOf<Varna>(Svara.A, Svara.AA)
     private fun root(context: DerivationState) = context.rootBeforeJhaladiKngit()?.takeIf {
@@ -80,13 +89,20 @@ object RalLopahSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "र् से परे छ् और व् का लोप होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640021,
     role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
+    /** The Kāśikā: रेफादुत्तरयोश्छ्वोर्लोपो भवति क्वौ झलादौ च क्ङिति. */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.ANTYA, antya = chhVa, upadha = setOf(Vyanjana.RA)),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true),
+        karya = Karya.LOPA,
+        anuvrtti = "अङ्गस्य (6.4.1) रात् च्छ्वोः (6.4.19) लोपः क्विझलोः क्ङिति (6.4.15)",
+    )
     private fun root(context: DerivationState) = context.rootBeforeJhaladiKngit()?.takeIf {
         it.varnas.last() in chhVa && it.varnas.getOrNull(it.varnas.lastIndex - 1) == Vyanjana.RA }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
-        return DerivationChange(context.replaceTermVarnaRange(root.id, root.varnas.lastIndex, 1, emptyList(), emptyMap(), sutra),
+        return DerivationChange(context.replaceTermVarnaRange(root.id, VakyaReader.sthanaIndex(vakya, root), 1, VakyaReader.result(vakya, root), emptyMap(), sutra),
             "6.4.21 drops the छ्/व् after र्.")
     }
 }

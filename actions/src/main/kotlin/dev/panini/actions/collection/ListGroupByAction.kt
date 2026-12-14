@@ -10,7 +10,10 @@ import dev.panini.execution.ExecutionResult
 import dev.panini.execution.SanskritValue
 import dev.panini.execution.semanticallyEquals
 
-/** Groups collection members by the typed result of a unary key operation. */
+/**
+ * Groups collection members by a key: the typed result of a unary key operation, or (when no operation has that
+ * name) the value each member, a kośa or record, holds under it (वस्तूनि वर्णेन विभज, §7.3).
+ */
 object ListGroupByAction : DhatuAction("सूचीवर्गीकरणम्", "कुञ्जीफलानुसारं सूचीसदस्यानां वर्गीकरणम्") {
     override fun execute(context: ExecutionContext, operation: DhatuOperation): ExecutionResult {
         val collectionExpression = context.bindings[Karaka.KARMAN]
@@ -24,22 +27,28 @@ object ListGroupByAction : DhatuAction("सूचीवर्गीकरणम�
         }
 
         val keyExpression = context.bindings[Karaka.KARANA]
-            ?: return failure("Group-by requires a unary key operation in KARANA.")
+            ?: return failure("Group-by requires a unary key operation, or a key the members hold, in KARANA.")
         val keyName = context.resolve(keyExpression).singleOrNull()?.trim()
             ?: return failure("The group-by key operation must resolve to exactly one name.")
         val keyOperation = context.operationCatalog.resolve(
             keyName,
             setOf(Karaka.KARMAN),
             dev.panini.execution.ExpressionShape.LITERAL,
-        ) ?: return ExecutionResult.Failure(
-            ExecutionError.ACTION_FAILED,
-            "Group-by key operation '$keyName' is not registered as a unary operation.",
         )
+        if (keyOperation == null) {
+            return when (val reading = MemberKey.read(members, keyName, "Grouping")) {
+                is MemberKey.Reading.Values -> grouped(members.zip(reading.values), collection, operation,
+                    mutableListOf("Grouping ${members.size} member(s) by their values under '$keyName'."))
+                is MemberKey.Reading.Lacking -> reading.failure
+                null -> ExecutionResult.Failure(
+                    ExecutionError.ACTION_FAILED,
+                    "Group-by key operation '$keyName' is not registered as a unary operation.",
+                )
+            }
+        }
 
-        data class Bucket(val key: SanskritValue, val members: MutableList<SanskritValue>)
-        val buckets = mutableListOf<Bucket>()
         val trace = mutableListOf("Grouping ${members.size} member(s) by '$keyName'.")
-        members.forEachIndexed { index, member ->
+        val keyed = members.mapIndexed { index, member ->
             val innerContext = ExecutionContext(
                 bindings = mapOf(Karaka.KARMAN to ExecutionExpression.Reference("group_member")),
                 selectedOperation = keyOperation.name,
@@ -66,12 +75,26 @@ object ListGroupByAction : DhatuAction("सूचीवर्गीकरणम�
                     trace + result.trace,
                 )
             }
+            member to key
+        }
+        return grouped(keyed, collection, operation, trace)
+    }
+
+    /** Classes in first-seen key order, members in source order, as `वर्ग` records. */
+    private fun grouped(
+        keyed: List<Pair<SanskritValue, SanskritValue>>,
+        collection: SanskritValue,
+        operation: DhatuOperation,
+        trace: MutableList<String>,
+    ): ExecutionResult {
+        data class Bucket(val key: SanskritValue, val members: MutableList<SanskritValue>)
+        val buckets = mutableListOf<Bucket>()
+        keyed.forEachIndexed { index, (member, key) ->
             val bucket = buckets.firstOrNull { it.key.semanticallyEquals(key) }
                 ?: Bucket(key, mutableListOf()).also(buckets::add)
             bucket.members += member
             trace += "Member ${index + 1} joined key '${key.toDisplayText()}'."
         }
-
         val grouped = SanskritValue.Suchi(buckets.map { bucket ->
             SanskritValue.Rupa(
                 schema = "वर्ग",

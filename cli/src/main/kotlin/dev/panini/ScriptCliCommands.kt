@@ -23,6 +23,7 @@ internal object ScriptCliCommands {
         return dev.panini.execution.PvmUktiSadhaka().certify(dev.panini.execution.HostDiagnostics.readProgram(file)).flatMap { word ->
             buildList {
                 add("${word.source} → ${word.surface}")
+                if (word.alternatives.isNotEmpty()) add("  विकल्पः (also allowed): ${word.alternatives.joinToString(", ")}")
                 word.derivations.forEach { DerivationTraceRenderer.appendTo(this, it) }
                 add("")
             }

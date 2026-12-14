@@ -27,13 +27,26 @@ internal class PvmProjectLoader(private val metrics: ExecutionMetrics? = null,
         val libraries = projectSources(projectDir)
             .filter { it.canonicalPath != entryFile.canonicalPath }
             .sortedBy { it.relativeTo(projectDir).invariantSeparatorsPath }.toList()
-        (if (entrySource == null) libraries else LibraryUse.called(libraries, entrySource) { HostDiagnostics.readProgram(it, readSource) })
-            .forEach { library ->
+        val used = if (entrySource == null) libraries else LibraryUse.called(libraries, entrySource) { HostDiagnostics.readProgram(it, readSource) }
+        // A file the program imports from is loaded last, so its procedures are the ones its names call.
+        val imports = entrySource?.let(Imports::all).orEmpty().map { import ->
+            import to (libraries.firstOrNull { Imports.names(import.file, it.nameWithoutExtension) }
+                ?: throw HostException(Imports.failure(import, "No file ${import.file} is in the project.")))
+        }
+        val imported = imports.map { it.second }.distinct()
+        (used.filter { it !in imported } + imported).forEach { library ->
                 val path = library.relativeTo(projectDir).invariantSeparatorsPath
                 inLibrary(path) {
                     registerDeclarations(registry, parsedLibrary(library), sourceFile = path, includeExecutionModifiers = false)
                 }
             }
+        imports.forEach { (import, file) ->
+            val path = file.relativeTo(projectDir).invariantSeparatorsPath
+            import.procedures.firstOrNull { registry.resolve(it)?.sourceFile != path }?.let { missing ->
+                throw HostException(Imports.failure(import, "${file.name} has no procedure $missing."))
+            }
+            import.procedures.forEach { registry.keepOnly(it, path) }
+        }
         return registry
     }
 
