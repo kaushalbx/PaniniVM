@@ -8,7 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * The documentation is held to the language: reference examples parse, tutorial and how-to programs run, every error
+ * The documentation is held to the language: reference examples parse, and those that show their output print it;
+ * tutorial and how-to programs run and print what they show; every error
  * code is explained, and every link and section reference leads somewhere.
  */
 class DocumentationTest {
@@ -53,13 +54,26 @@ class DocumentationTest {
         return lines.subList(next + 1, close)
     }
 
+    /** Whether [text] runs and prints [shown]; null if so, otherwise why not. */
+    private fun mismatch(text: String, shown: List<String>?): String? {
+        val results = runCatching { PaniniVM().evalScript(text) }.getOrElse { return it.message }
+        results.firstOrNull { it !is ExecutionResult.Success }?.let { return it.toString() }
+        val printed = results.filterIsInstance<ExecutionResult.Success>()
+            .filter { it.value.isNotBlank() && it.outputKind != dev.panini.execution.OutputKind.INTERNAL }.map { it.value }
+        return shown?.takeIf { it != printed }?.let { "shows $it, prints $printed" }
+    }
+
+    @Test fun `every reference example that shows its output prints it`() {
+        val failures = pages("reference").flatMap { page -> blocks(page).mapNotNull { (line, text) ->
+            val shown = shownOutput(page, line) ?: return@mapNotNull null
+            mismatch(text, shown)?.let { "${page.name}:$line: $it" }
+        } }
+        assertTrue(failures.isEmpty(), "Reference examples that do not print what they show:\n" + failures.joinToString("\n"))
+    }
+
     @Test fun `every tutorial and how-to program runs and prints what the page shows`() {
         val failures = (pages("learn") + pages("how-to")).flatMap { page -> blocks(page).mapNotNull { (line, text) ->
-            val results = runCatching { PaniniVM().evalScript(text) }.getOrElse { return@mapNotNull "${page.name}:$line: ${it.message}" }
-            results.firstOrNull { it !is ExecutionResult.Success }?.let { return@mapNotNull "${page.name}:$line: $it" }
-            val printed = results.filterIsInstance<ExecutionResult.Success>()
-                .filter { it.value.isNotBlank() && it.outputKind != dev.panini.execution.OutputKind.INTERNAL }.map { it.value }
-            shownOutput(page, line)?.takeIf { it != printed }?.let { "${page.name}:$line: shows $it, prints $printed" }
+            mismatch(text, shownOutput(page, line))?.let { "${page.name}:$line: $it" }
         } }
         assertTrue(failures.isEmpty(), "Programs that do not run:\n" + failures.joinToString("\n"))
     }

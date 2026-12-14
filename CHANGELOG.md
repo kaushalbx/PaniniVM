@@ -9,7 +9,8 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
   the [language reference](docs/reference/language/README.md) split into pages by section, the
   [error codes](docs/reference/error-codes.md), [explanation](docs/explanation/README.md) and
   [internals](docs/internals/README.md). `DocumentationTest` runs every tutorial and how-to program and checks its
-  shown output, parses every reference example, and checks links, section references and error codes.
+  shown output, parses every reference example and runs the 21 that show their output, and checks links, section references and error codes.
+- A measure conversion (§19.11) or a pairs sentence (§19.15) may go on with `ततः`; before, each had to stand alone.
 - `cli --explain CODE` prints an error code's meaning and section; error messages name it.
 
 ## 2026-12-14

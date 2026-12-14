@@ -57,6 +57,10 @@ value:
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+द्वि
+```
+
 - **Scope.** A return leaves branches and loops, skips the rest of the body, and
   still meets the declared result type.
 - **Not a return.** The future tense and an assignment to a name `परिणाम` are not
@@ -87,6 +91,11 @@ Ordinals agreeing with type nouns infer the inputs:
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+द्वि
+राम
+```
+
 - **Counting.** Ordinals count within each type, so a word and a number may come
   in either order, while two numbers keep their order. Referring to the second
   number reserves two numeric slots.
@@ -101,6 +110,10 @@ Ordinals agreeing with type nouns infer the inputs:
 प्रथम + टाप् + अम् सङ्ख्या + अम् च द्वितीय + टाप् + अम् सङ्ख्या + अम् च युज् + णिच् + लोट् + सिप् ॥
 द्वि + औट् त्रि + शस् च योग + टा डुकृञ् + उ + लोट् + सिप् ।
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+पञ्च
 ```
 
 - **Ordinal forms.** Productive ordinals keep their written derivation

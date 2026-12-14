@@ -12,6 +12,10 @@ Causative `स्था` with a locative stores a value. Later sentences read it
 रहस्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+पञ्च
+```
+
 Name a value only when several sentences need it; otherwise use `फल`, `ततः` or a
 prior action.
 

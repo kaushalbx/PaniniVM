@@ -12,6 +12,12 @@ Distributive `प्रति` runs the body once per member:
 सूची + ङस् सदस्य + अम् प्रति सदस्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+एक
+द्वि
+त्रि
+```
+
 The genitive names the list, and the accusative before `प्रति` names the member.
 The body is the rest of the sentence; it may contain clauses or chains, and the
 next danda ends it.
@@ -119,6 +125,12 @@ own ending gives its role in the clause:
 ```pvm
 एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
 सूची + ङस् मान + अम् प्रति तद् + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+एक
+द्वि
+त्रि
 ```
 
 At top level, `तद्` refers to a participant of the preceding sentence. When nothing

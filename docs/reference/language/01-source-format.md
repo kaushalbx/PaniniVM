@@ -37,6 +37,10 @@ sharpens editor diagnostics):
 मुद्र् + णिच् + लोट् + सिप्
 ```
 
+```text
+दशन्
+```
+
 Write the root or its upadeśa before verbal suffixes, never an inflected verb or
 a derived noun: `स्था + णिच् + लोट् + सिप्`, not `तिष्ठति + लोट् + सिप्` or
 `स्थानम् + लोट् + सिप्`. Write required upasargas, sanādi affixes and vikaraṇas
@@ -54,6 +58,10 @@ are listed in [`sandhi-modeling-gaps.md`](../../internals/sandhi-modeling-gaps.m
 
 दर्शन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
 सन्देश + अम् मुद्र् + णिच् + लोट् + सिप् ॥
+```
+
+```text
+दशन्
 ```
 
 No danda goes before `यदि`, `ततः`, `तर्हि` or `अन्यथा` when they continue the
@@ -94,6 +102,11 @@ Both of these print the sum, one as a pipeline and one through discourse history
 
 द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+पञ्च
+पञ्च
 ```
 
 Each section shows the preferred form first. Older forms that remain accepted

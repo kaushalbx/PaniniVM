@@ -23,3 +23,5 @@ Every program in *Learn PVM* and the how-to pages runs as shown, and every examp
   beside them in parentheses (`द्वौ`).
 - **§7.6.1** is a section of the language reference; the number is the same everywhere it is cited.
 - Each form names the sūtra that gives it its meaning (`2.3.29`), so its reading can be checked.
+- A `text` block right after a program shows what it prints. Every such block is checked by `DocumentationTest`, so
+  the output shown is the output you get.

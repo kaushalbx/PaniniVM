@@ -20,6 +20,10 @@ An imperative uses `लोट् + सिप्`, with `णिच्` for causat
 त्रि + शस् द्वि + औट् च विद् + लोट् + थास् ।
 ```
 
+```text
+पञ्चन्
+```
+
 Bare `विद्` over coordinated numbers is greater-than and returns typed `सत्य`;
 other comparisons are in §9.
 
@@ -30,6 +34,10 @@ Unqualified `फल` is the latest action result:
 ```pvm
 द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+पञ्च
 ```
 
 Results stay typed: a sum is still a number for the next action. Display is the
@@ -43,6 +51,10 @@ are selected with the history forms in §6.4.
 
 ```pvm
 सङ्ख्या + अम् ऊहँ + लोट् + थास् इति मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+सङ्ख्याम् ऊहस्व
 ```
 
 ## 6. Lists and result flow
@@ -118,6 +130,10 @@ word can name a value. Cardinals and truth words always keep their literal value
 ततः मुद्र् + लोट् + सिप् ।
 ```
 
+```text
+द्वादश
+```
+
 A stage that writes `फल` or any other object takes no second, implicit copy;
 this includes a display verb with its own object, and an absolutive clause with
 its own object (`ततः पङ्क्तिं प्रतिवर्त्य विलोमे स्थापय`). An open coordination
@@ -150,6 +166,10 @@ An earlier action with the same agent can precede the main command:
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+त्रीणि
+```
+
 (`एकं द्वे च योजयित्वा फलं मुद्रय`.) Each action owns the operands before its
 verb, and prior actions run in written order. A prior action fills an omitted
 participant of the next action only in these two cases:
@@ -174,6 +194,10 @@ command; its prior actions run first and supply no implicit argument.
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+एकम्
+```
+
 Before ल्यप् a causative keeps its णि as अय् after a light syllable (6.4.56
 ल्यपि लघुपूर्वात्) and otherwise loses it (6.4.51 णेरनिटि):
 
@@ -194,6 +218,10 @@ nominative is then the patient, and an omitted patient is the prior result:
 ```pvm
 एक + अम् द्वि + औट् च युज् + णिच् + क्त्वा मुद्र् + यक् + लोट् + त ।
 चतुर् + शस् त्रि + शस् च युज् + णिच् + क्त्वा राशि + ङि स्था + णिच् + यक् + लोट् + त ।
+```
+
+```text
+त्रीणि
 ```
 
 (`एकं द्वे च योजयित्वा मुद्र्यताम्`; `… योजयित्वा राशौ स्थाप्यताम्`.) A written
@@ -266,12 +294,20 @@ ordinal on `फल` is still a history selector, not a parameter.
 सूची + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+[एक, एक]
+```
+
 This stores the two inputs. Remembered objects combine with written ones in
 written order (here `1 + 2 + 9 = 12`):
 
 ```pvm
 एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।
 युज् + ल्युट् + ङस् कर्मन् + अम् नवन् + शस् च युज् + णिच् + लोट् + सिप् ततः मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+द्वादश
 ```
 
 A missing action or participant relation is an error, and numeric actions

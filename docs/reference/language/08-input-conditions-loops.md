@@ -71,6 +71,20 @@ needs no counter:
 सीमा + ङस् एकैक + अम् सङ्ख्या + अम् ग्रह् + क्त्वा सङ्ख्या + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+पञ्चपञ्चाशत्
+एकम्
+द्वे
+त्रीणि
+चत्वारि
+पञ्च
+षट्
+सप्त
+अष्ट
+नव
+दश
+```
+
 (`सीमायाः योगं मुद्रय` prints पञ्चपञ्चाशत्.) A range of more than a million numbers is not taken apart.
 
 ### 8.2 Documents: लेख
@@ -238,6 +252,11 @@ A `तिष्ठ` or a return leaves the rest of the block. See [block.pvm](..
 यदा एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप्
 तदा एक + अम् मुद्र् + णिच् + लोट् + सिप् ।
 तदा द्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+एक
+द्वि
 ```
 
 After a result, `ततः यदा … तदा …` means "from that result, when this holds, do

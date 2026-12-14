@@ -79,6 +79,10 @@ program's state; afterwards every name is as it was, and only its result stays a
 फल + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+पञ्च
+```
+
 The first leaves `अङ्क` unchanged; the third prints पञ्च. A print cannot be taken back, so printing in लृङ् is
 `TRIAL_OUTPUT`. A trial that fails leaves the state as it was before it, in both backends, and its failure goes on to
 any `अन्यथा`. लुट् and लृट् remain `FUTURE_STATEMENT`.
@@ -199,8 +203,8 @@ A ratio between two measures is stated as the kośas state them, the larger meas
 
 The second sentence (`दीर्घम् अङ्गुले परिणय`, "lead the length into aṅgulas") converts: into the smaller measure the
 number is multiplied, into the larger divided, and between measures with no ratio of their own it goes through the
-measures between. A measure no ratio reaches is `UNIT_CONVERSION`. A conversion is a sentence of its own: read its result with `फल` in
-the next sentence, not with `ततः` in the same one.
+measures between. A measure no ratio reaches is `UNIT_CONVERSION`. The converted quantity is `फल`, read in the next sentence or by a
+part after `ततः` in the same one (`… परि + णीञ् + लोट् + सिप् ततः मुद्र् + णिच् + लोट् + सिप्`).
 
 **Time.** The measures of time are the Amarakośa's (1.4.11–14) and need no declaration: 18 `निमेष` are a `काष्ठा`,
 30 `काष्ठा` a `कला`, 30 `कला` a `क्षण`, 12 `क्षण` a `मुहूर्त`, 30 `मुहूर्त` an `अहोरात्र`, 15 `अहोरात्र` a `पक्ष`,
@@ -267,6 +271,6 @@ procedure, it runs the procedure on every pair of members, each with every later
 ```
 
 (`राशिं मेलनेन व्यतिकुरुष्व`.) For `[1, 2, 3]` and a `मेलन` that adds, the result is `[3, 4, 5]`: 1+2, 1+3, 2+3. It is
-kept as `युग्म-फल`; like a conversion, the sentence stands on its own, and the next reads it with `फल`. The
+kept as `युग्म-फल`; the next sentence reads it with `फल`, and a part after `ततः` takes it. The
 results may be of any kind: a procedure that gathers its two inputs gives the list of all pairs,
 `[[1, 2], [1, 3], [2, 3]]`.

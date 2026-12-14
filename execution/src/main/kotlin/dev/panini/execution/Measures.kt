@@ -136,7 +136,7 @@ object Measures {
      */
     private fun converted(sentence: PvmScriptStatement.Sentence, measures: Set<String>,
                           ratios: List<Triple<String, String, String>>, held: MutableMap<String, String>): List<String>? {
-        val words = words(sentence)
+        val (words, tail) = headAndTail(sentence.text)
         if (words.size != 3 || words[2] != "परि+णीञ्+लोट्+सिप्" || !words[1].endsWith("+ङि")) return null
         val target = words[1].substringBefore("+").takeIf { it in measures } ?: return null
         val name = words[0].substringBefore("+")
@@ -162,8 +162,8 @@ object Measures {
             offendingText = sentence.text.trim()))
         held["फल"] = target
         val value = words[0].replace("+", " + ")
-        if (operations.isEmpty()) return listOf("$value एक + अम् च गुण + णिच् + लोट् + सिप्")
-        return operations.mapIndexed { index, operation -> "${if (index == 0) value else "फल + अम्"} $operation + लोट् + सिप्" }
+        if (operations.isEmpty()) return withTail(listOf("$value एक + अम् च गुण + णिच् + लोट् + सिप्"), tail)
+        return withTail(operations.mapIndexed { index, operation -> "${if (index == 0) value else "फल + अम्"} $operation + लोट् + सिप्" }, tail)
     }
 
     /** A branch or loop: its measures are stripped and each action in it is checked as a plain sentence is. */

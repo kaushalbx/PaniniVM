@@ -11,6 +11,20 @@ internal fun writtenWords(text: String): List<String> {
     return words
 }
 
+/**
+ * The words of [text] before its first `ततः`, and those after it (null when it has none). A form lowered to steps of
+ * its own runs those steps, and the part after `ततः` then takes what the last of them made.
+ */
+internal fun headAndTail(text: String): Pair<List<String>, List<String>?> {
+    val words = writtenWords(text)
+    val at = words.indexOf("ततः").takeIf { it > 0 } ?: return words to null
+    return words.subList(0, at) to words.subList(at + 1, words.size)
+}
+
+/** [steps] with [tail] run after the last of them, joined to it with `ततः`. */
+internal fun withTail(steps: List<String>, tail: List<String>?): List<String> =
+    if (tail.isNullOrEmpty()) steps else steps.dropLast(1) + "${steps.last()} ततः ${spoken(tail)}"
+
 internal fun spoken(words: List<String>): String = words.joinToString(" ") { it.replace("+", " + ") }
 
 private val formsParser = PaniniParser()

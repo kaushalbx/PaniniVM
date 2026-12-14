@@ -61,16 +61,18 @@ object Composition {
      * the kind of the list's own.
      */
     private fun reciprocal(sentence: PvmScriptStatement.Sentence, names: Set<String>): PvmScriptStatement.Sentence? {
-        val words = writtenWords(sentence.text)
+        val (words, tail) = headAndTail(sentence.text)
         if (words.size != 3 || words[2].removePrefix("वि+अति+").substringBefore("+") !in kr || !words[2].startsWith("वि+अति+") ||
             !words[2].endsWith("+लोट्+थास्")) return null
         val list = words[0].takeIf { it.endsWith("+अम्") }?.removeSuffix("+अम्") ?: return null
         val procedure = words[1].takeIf { it.endsWith("+टा") }?.removeSuffix("+टा")?.takeIf { it in names } ?: return null
+        // A part after ततः takes the list of results: it runs after the loop, on युग्म-फल.
+        val after = tail?.takeIf { it.isNotEmpty() }?.let { listOf("युग्म-फल + अम् युग्म-फल + ङि स्था + णिच् + लोट् + सिप् ततः ${spoken(it)}") }.orEmpty()
         return rewritten(sentence, listOf(
             "$list + ङि यद् + जस् $list + ङि न असँ + लट् + झि तद् + शस् युग्म-फल + ङि स्था + णिच् + लोट् + सिप्",
             "$list + ङस् प्रत्येक + अम् युग्मक + अम् तद् + ङस् उत्तर + शस् च ग्रह् + क्त्वा उत्तर + ङस् प्रतियुग्मक + अम् प्रति " +
                 "युग्मक + अम् प्रतियुग्मक + अम् च $procedure + टा डुकृञ् + उ + लोट् + सिप् ततः फल + अम् युग्म-फल + ङि नि + क्षिप् + " +
-                "क्त्वा युग्म-फल + ङि स्था + णिच् + लोट् + सिप्"))
+                "क्त्वा युग्म-फल + ङि स्था + णिच् + लोट् + सिप्") + after)
     }
 
     private fun composed(call: Invocation, names: Set<String>, aliases: Map<String, List<String>>): Sequence? {
