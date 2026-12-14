@@ -40,6 +40,9 @@ Unqualified `फल` is the latest action result:
 पञ्च
 ```
 
+A number written in the program prints as written, by its stem (`पञ्चन् + शस्` prints `पञ्चन्`, and a list
+of written numbers `[द्वि, पञ्चन्]`); a number an action computes prints as its number word (`पञ्च`, `त्रीणि`).
+
 Results stay typed: a sum is still a number for the next action. Display is the
 exception: its result is the rendered `शब्द`. A condition is judged, not
 performed, so inside its branch `फल` is still the result of the action before it. Earlier or action-specific results

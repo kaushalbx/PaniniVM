@@ -25,3 +25,5 @@ Every program in *Learn PVM* and the how-to pages runs as shown, and every examp
 - Each form names the sūtra that gives it its meaning (`2.3.29`), so its reading can be checked.
 - A `text` block right after a program shows what it prints. Every such block is checked by `DocumentationTest`, so
   the output shown is the output you get.
+- A `pvm setup` block at the top of a reference page declares the names its examples use without declaring them
+  (an unnamed list, `सूची`, comes last, since `सूची` names the most recent one). The examples are run after it.

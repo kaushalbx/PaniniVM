@@ -1,6 +1,15 @@
 <!-- Part of the PVM language reference; sections keep the numbers they have everywhere (§19). -->
 # Further forms
 
+Examples on this page that use a name without declaring it assume these, and their shown output is checked with them:
+
+```pvm setup
+सप्तन् + शस् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।
+एक + सुँ द्वि + औ त्रि + जस् चतुर् + जस् इति राशि + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+त्रि + जस् चतुर् + जस् इति वर्जित + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+त्रि + जस् अष्टन् + जस् एक + सुँ षष् + जस् इति सूची + सुँ असँ + लट् + तिप् ।
+```
+
 [Language reference](README.md) · [Error codes](../error-codes.md)
 
 ## 19. Further forms
@@ -14,6 +23,10 @@ A comparison in the locative absolute (2.3.37 यस्य च भावेन �
 
 ```pvm
 अङ्क + ङि पञ्चन् + भ्यस् अधिक + ङि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+सप्तन्
 ```
 
 (`अङ्के पञ्चभ्यः अधिके अङ्कं मुद्रय`, "the number being above five, print it".) The subject and `सम`, `न्यून` or `अधिक`
@@ -234,6 +247,11 @@ The ablative with `ऋते`, `अन्य` or `इतर` (2.3.29 अन्�
 ```pvm
 राशि + अम् वर्जित + ङसिँ ऋते मुद्र् + णिच् + लोट् + सिप् ।
 राशि + ङि यद् + जस् वर्जित + ङसिँ अन्य + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+[एक, द्वि]
+[एक, द्वि]
 ```
 
 (`वर्जितात् ऋते राशिं मुद्रय`; `राशौ ये वर्जितात् अन्ये सन्ति तान् मुद्रय`.) Both print the members of `राशि` that are not

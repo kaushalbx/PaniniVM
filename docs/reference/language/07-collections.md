@@ -1,6 +1,17 @@
 <!-- Part of the PVM language reference; sections keep the numbers they have everywhere (§7). -->
 # Assignment and collection operations
 
+Examples on this page that use a name without declaring it assume these, and their shown output is checked with them:
+
+```pvm setup
+द्वि + औ पञ्चन् + जस् इति दत्तसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+एक + सुँ द्वि + औ इति पूर्वसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+त्रि + जस् चतुर् + जस् इति उत्तरसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+चतुर् + जस् सप्तन् + जस् द्वि + औ इति क्रम + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+अष्टन् + शस् लक्ष्य + ङि स्था + णिच् + लोट् + सिप् ।
+त्रि + जस् अष्टन् + जस् एक + सुँ षष् + जस् इति सूची + सुँ असँ + लट् + तिप् ।
+```
+
 [Language reference](README.md) · [Error codes](../error-codes.md)
 
 ## 7. Assignment and collection operations
@@ -196,6 +207,10 @@ clause takes them up:
 सूची + ङि यद् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+[अष्टन्, षष्]
+```
+
 (`सूच्यां ये पञ्चभ्यः अधिकाः सन्ति तान् मुद्रय`.)
 
 - **The list** stands in the locative or genitive singular, before or after `यद्`
@@ -308,10 +323,11 @@ exactly two positions; equal positions return a copy. Store the new list under a
 name to keep it.
 
 `निस् + हृ` with an accusative list removes the last member. It returns a
-`सूचीनिष्कासपरिणाम` record with `शेषसूची` and `निष्कासितमूल्य`:
+`सूचीनिष्कासपरिणाम` record with `शेषसूची` and `निष्कासितमूल्य`; keep it under a name to read them:
 
 ```pvm
-क्रम + अम् निस् + हृ + लोट् + सिप् ।
+क्रम + अम् निस् + हृ + लोट् + सिप्
+    ततः फल + अम् निष्कासन + ङि स्था + णिच् + लोट् + सिप् ।
 निष्कासन + मतुप् + ङस् शेषसूची + अम् ग्रहँ + श्ना + लोट् + सिप् ।
 निष्कासन + मतुप् + ङस् निष्कासितमूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
 ```

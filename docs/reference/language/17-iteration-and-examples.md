@@ -1,6 +1,14 @@
 <!-- Part of the PVM language reference; sections keep the numbers they have everywhere (§17–18). -->
 # Collection iteration and worked examples
 
+Examples on this page that use a name without declaring it assume these, and their shown output is checked with them:
+
+```pvm setup
+एक + सुँ द्वि + औ इति वामसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+त्रि + जस् चतुर् + जस् इति दक्षिणसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+त्रि + जस् अष्टन् + जस् एक + सुँ षष् + जस् इति सूची + सुँ असँ + लट् + तिप् ।
+```
+
 [Language reference](README.md) · [Error codes](../error-codes.md)
 
 ## 17. Collection iteration
@@ -40,6 +48,13 @@ a prior action:
     क्रम + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+एकम्
+द्वे
+त्रीणि
+चत्वारि
+```
+
 (`सूच्याः प्रत्येकं सदस्यं तस्य क्रमं च गृहीत्वा …`.) `तस्य` ties the position to
 the member. The names are distinct and exist only in the body. `पूर्व` and
 `उत्तर` add neighbours, and `क्रम` is optional:
@@ -53,6 +68,11 @@ the member. The names are distinct and exist only in the body. `पूर्व`
 पूर्व + अम् उत्तर + अम् च मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+त्रि एक
+अष्टन् षष्
+```
+
 - **Singular neighbours.** `पूर्व + अम्` and `उत्तर + अम्` are the adjacent member,
   so members without one are skipped (with both requested, only interior members
   run).
@@ -63,6 +83,13 @@ the member. The names are distinct and exist only in the body. `पूर्व`
 सूची + ङस् प्रत्येक + अम् सदस्य + अम्
 तद् + ङस् क्रम + अम् तद् + ङस् उत्तर + शस् च ग्रह् + क्त्वा
 उत्तर + शस् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+[अष्टन्, एक, षष्]
+[एक, षष्]
+[षष्]
+[]
 ```
 
 - **Feminine members.** State the agreement in full; rendering keeps it
@@ -98,6 +125,11 @@ sentence of §7.13 is shorter. Use `गृहीत्वा` when later sentenc
 ```pvm
 वामसूची + ङस् दक्षिणसूची + ङस् च वाम + अम् दक्षिण + अम् च यथासङ्ख्यम् प्रति
     वाम + ङस् दक्षिण + ङस् च घात + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+त्रीणि
+अष्ट
 ```
 
 (`वामसूच्याः दक्षिणसूच्याः च वामं दक्षिणं च यथासङ्ख्यं प्रति …`.) Unequal lengths fail with `UNEQUAL_CORRESPONDENCE` before the

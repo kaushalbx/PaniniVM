@@ -63,12 +63,43 @@ class DocumentationTest {
         return shown?.takeIf { it != printed }?.let { "shows $it, prints $printed" }
     }
 
+    /** The page's `pvm setup` block: declarations its examples assume, run before each of them. */
+    private fun setup(page: File): String? {
+        val lines = page.readLines()
+        val start = lines.indexOfFirst { it.trim() == "```pvm setup" }.takeIf { it >= 0 } ?: return null
+        return lines.drop(start + 1).takeWhile { it.trim() != "```" }.joinToString("\n") + "\n"
+    }
+
     @Test fun `every reference example that shows its output prints it`() {
         val failures = pages("reference").flatMap { page -> blocks(page).mapNotNull { (line, text) ->
             val shown = shownOutput(page, line) ?: return@mapNotNull null
-            mismatch(text, shown)?.let { "${page.name}:$line: $it" }
+            mismatch(setup(page).orEmpty() + text, shown)?.let { "${page.name}:$line: $it" }
         } }
         assertTrue(failures.isEmpty(), "Reference examples that do not print what they show:\n" + failures.joinToString("\n"))
+    }
+
+    /** Examples on pages with a setup that need more than it declares, by their first words, with what they need. */
+    private val needsMore = mapOf(
+        "पङ्क्ति + अम् सम् + डुधाञ्" to "a list of varṇas",
+        "पञ्चन् + शस् ह्रास + टा" to "the procedure ह्रास",
+        "हे गणित + सुँ" to "the library file गणित and the procedure योजन",
+        "त्रि + शस् वृद्धि-द्विगुण + टा" to "the procedures वृद्धि and द्विगुण",
+        "उन्नति + सुँ वृद्धि-द्विगुण" to "the procedures वृद्धि and द्विगुण",
+        "पञ्चन् + शस् हस्त + शस्" to "the measure declarations above it",
+        "हस्त + सुँ षष् + जस् अङ्गुल" to "the measure declarations above it",
+        "अङ्क-भाग + ओस्" to "the pair अङ्क-भाग",
+        "राशि + अम् मेलन + टा" to "the procedure मेलन",
+    )
+
+    @Test fun `every example on a page with a setup runs with it`() {
+        val failures = pages("reference").flatMap { page ->
+            val setup = setup(page) ?: return@flatMap emptyList()
+            blocks(page).mapNotNull { (line, text) ->
+                if (needsMore.keys.any { text.trimStart().startsWith(it) }) return@mapNotNull null
+                mismatch(setup + text, null)?.let { "${page.name}:$line: $it" }
+            }
+        }
+        assertTrue(failures.isEmpty(), "Examples that do not run with their page's setup:\n" + failures.joinToString("\n"))
     }
 
     @Test fun `every tutorial and how-to program runs and prints what the page shows`() {
