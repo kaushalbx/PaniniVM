@@ -50,6 +50,8 @@ object ShouldStatement {
     fun contractCode(body: List<dev.panini.vyakaranam.ast.ProgramNode?>, index: Int): String? {
         fun test(node: dev.panini.vyakaranam.ast.ProgramNode?) = (node as? Invocation)?.let(::condition) != null
         if (!test(body.getOrNull(index))) return null
+        // A prohibition's check is not part of the procedure's contract.
+        if (Prohibitions.isCheck((body[index] as Invocation).sourceText)) return null
         val actions = body.indices.filterNot { test(body[it]) }
         return when {
             actions.isEmpty() || index < actions.first() -> PRECONDITION

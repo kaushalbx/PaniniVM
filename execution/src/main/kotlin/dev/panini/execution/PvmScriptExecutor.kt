@@ -54,7 +54,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
     ): List<ExecutionResult> {
         val results = mutableListOf<ExecutionResult>()
         // A program run on its own has no other file to bring a procedure from.
-        if (prakriyaRegistry == null) Imports.all(scriptContent).firstOrNull()?.let { import ->
+        if (prakriyaRegistry == null) Imports.all(scriptContent).firstOrNull { StandardLibrary.file(it.file) == null }?.let { import ->
             return listOf(HostDiagnostics.failure(Imports.failure(import, "No other file is part of this program.")))
                 .also { failures -> failures.forEach { onResult?.invoke(it) } }
         }
@@ -72,7 +72,18 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         if (sourceFile != null) vm.executionMetrics.recordParsedFile()
         vm.executionMetrics.recordParsedSentences(parsed.sentenceCount())
 
-        val registry = prakriyaRegistry ?: PrakriyaRegistry()
+        val registry = prakriyaRegistry ?: PrakriyaRegistry().also { fresh ->
+            // A program run on its own may still bring procedures from the standard library.
+            Imports.all(scriptContent).mapNotNull { StandardLibrary.source(it.file)?.let { source -> it to source } }
+                .distinctBy { it.first.file }.forEach { (import, source) ->
+                    val path = StandardLibrary.PREFIX + import.file
+                    projectLoader.registerDeclarations(fresh, PvmScript.parse(source), path, includeExecutionModifiers = false)
+                    import.procedures.firstOrNull { fresh.resolve(it)?.sourceFile != path }?.let { missing ->
+                        return listOf(HostDiagnostics.failure(Imports.failure(import, "The library file has no procedure $missing.")))
+                            .also { failures -> failures.forEach { onResult?.invoke(it) } }
+                    }
+                }
+        }
         try {
             projectLoader.registerDeclarations(registry, parsed, sourceFile)
         } catch (error: PvmSemanticException) {
@@ -516,8 +527,10 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         val results = conditionalExecutor.execute(PvmConditionalExecutor.Request(
             conditional = Conditional(node.sourceText, condition, holds, fails),
             executeNode = { child, _ -> when {
-                child === holds -> listOf(ExecutionResult.Success("सिद्धम्", "pvm.should"))
-                child === fails -> listOf(CollectionDiagnostics.failure(ShouldStatement.failure(node)))
+                child === holds -> if (Prohibitions.isCheck(node.sourceText)) emptyList()
+                    else listOf(ExecutionResult.Success("सिद्धम्", "pvm.should"))
+                child === fails -> listOf(CollectionDiagnostics.failure(if (Prohibitions.isCheck(node.sourceText))
+                    ExecutionDiagnostic(Prohibitions.CODE, Prohibitions.message(node.sourceText)) else ShouldStatement.failure(node)))
                 else -> executeProgramNode(child, quiet)
             } },
             sessionKey = context.sessionKey,
@@ -529,6 +542,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             resolveValue = { vm.runtimeValue(context.sessionKey, it) },
             onResult = null,
         ))
+        // A prohibition that holds leaves the last result as it was.
+        if (results.isEmpty() || (Prohibitions.isCheck(node.sourceText) && results.last() is ExecutionResult.Success &&
+                (results.last() as ExecutionResult.Success).operation != "pvm.should")) return emptyList()
         return listOf(results.last()).also(context::publish)
     }
 
@@ -913,6 +929,21 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
 
     /** The test of one member: its fields and value phrases are worked out for that member. */
     private fun evaluateTest(test: Invocation, scope: ExecutionScope, context: ExecutionContext): ExecutionResult {
+        // न over the clause's predicate denies its truth, as in a यदि condition (PvmConditionalExecutor).
+        val isNishedha = { pada: dev.panini.vyakaranam.ast.Pada ->
+            pada is dev.panini.vyakaranam.ast.AvyayaPada && pada.function == dev.panini.vyakaranam.ast.AvyayaFunction.NISHEDHA }
+        if (test.vakya.padas.any(isNishedha)) {
+            val padas = test.vakya.padas.filterNot(isNishedha)
+            val affirmative = test.copy(vakya = when (val original = test.vakya) {
+                is dev.panini.vyakaranam.ast.AkhyataVakya -> original.copy(padas = padas)
+                is dev.panini.vyakaranam.ast.NamaVakya -> original.copy(padas = padas)
+            })
+            val result = evaluateTest(affirmative, scope, context)
+            val success = result as? ExecutionResult.Success ?: return result
+            val truth = success.conditionValue ?: (success.typedValue as? SanskritValue.Satya)?.boolean ?: return result
+            return success.copy(value = if (truth) "असत्यम्" else "सत्यम्", typedValue = SanskritValue.Satya(!truth),
+                conditionValue = !truth)
+        }
         val resolved = try { structuredValueExecutor.resolveInvocation(test, context.structStore,
             context.registry.all().mapTo(mutableSetOf()) { it.nameStem }) { name ->
             scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name)

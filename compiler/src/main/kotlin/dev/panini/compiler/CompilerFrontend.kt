@@ -507,7 +507,9 @@ internal object CompilerFrontend {
                     ?: lowerNegatableCondition(test) ?: (lower(test) + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize)
                 val done = "should_${nextLabel++}"
                 return truth + listOf(CompilerInstruction.Branch(done, whenTrue = true),
-                    CompilerInstruction.FailAction(contractCode?.let { dev.panini.execution.ShouldStatement.contractMessage(it, node) } ?: dev.panini.execution.ShouldStatement.message(node), should = true, code = contractCode),
+                    if (dev.panini.execution.Prohibitions.isCheck(node.sourceText)) CompilerInstruction.FailAction(
+                        dev.panini.execution.Prohibitions.message(node.sourceText), should = true, code = dev.panini.execution.Prohibitions.CODE)
+                    else CompilerInstruction.FailAction(contractCode?.let { dev.panini.execution.ShouldStatement.contractMessage(it, node) } ?: dev.panini.execution.ShouldStatement.message(node), should = true, code = contractCode),
                     CompilerInstruction.Label(done))
             }
             // As in the interpreter, a call made inside a loop is inside it: a तिष्ठ in the procedure leaves that loop,
@@ -1884,7 +1886,7 @@ internal object CompilerFrontend {
                 name, dev.panini.execution.ReferentAgreement.fromDeclaration(node.member))
             val (predicates, main) = try {
                 node.predicates.map { test ->
-                    lowerResolvedCondition(test) ?: throw CompilerUnsupportedException(
+                    lowerNegatableCondition(test) ?: throw CompilerUnsupportedException(
                         CompilerUnsupportedKind.CONDITIONAL, render(test),
                     "A यद् clause must state something true or false.")
                 } to (if (node.distributive) withinLoop { lower(node.boundMain()) } else lower(node.boundMain()))

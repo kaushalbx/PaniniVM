@@ -232,8 +232,14 @@ internal data class AnalyzedPaniniModule(
 )
 
 internal object PaniniModuleAnalyzer {
-    fun analyze(descriptor: PaniniModuleDescriptor,
+    fun analyze(module: PaniniModuleDescriptor,
         parseSource: (String) -> List<PvmScriptStatement> = PvmScript::parse): AnalyzedPaniniModule {
+        // An import the module has no file for may come from the standard library, compiled in as a library file.
+        val library = module.sources.flatMap { dev.panini.execution.Imports.all(it.content) }.map { it.file }.distinct()
+            .filter { stem -> module.sources.none { dev.panini.execution.Imports.names(stem, it.name.substringAfterLast('/').removeSuffix(".pvm")) } }
+            .mapNotNull { stem -> dev.panini.execution.StandardLibrary.file(stem)?.let { file ->
+                PaniniModuleSource(dev.panini.execution.StandardLibrary.PREFIX + file.name, file.readText(), isEntryPoint = false) } }
+        val descriptor = if (library.isEmpty()) module else module.copy(sources = module.sources + library)
         val parsed = descriptor.sources.associateWith { parseSource(it.content) }
         // An import names another file of the module and procedures it declares.
         descriptor.sources.forEach { source ->

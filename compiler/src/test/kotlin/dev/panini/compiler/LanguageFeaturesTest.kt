@@ -238,4 +238,79 @@ class LanguageFeaturesTest {
         assertEquals("UNIT_CONVERSION", failure(measures + seven +
             "द्वि + औट् हस्त + औट् दीर्घ + ङि स्था + णिच् + लोट् + सिप् ।\nदीर्घ + अम् अङ्गुल + ङि परि + णीञ् + लोट् + सिप् ।").diagnostic?.code)
     }
+
+    private val sets = "एक + सुँ द्वि + औ त्रि + जस् चतुर् + जस् इति राशि + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n" +
+        "द्वि + औ चतुर् + जस् इति वर्जित + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n"
+
+    @Test fun `ऋते and अन्य take the members not in another list`() {
+        both(sets + "राशि + अम् वर्जित + ङसिँ ऋते मुद्र् + णिच् + लोट् + सिप् ।", "SetExcept", "[एक, त्रि]")
+        both(sets + "राशि + ङि यद् + जस् वर्जित + ङसिँ अन्य + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।", "SetOther", "[एक, त्रि]")
+        both(sets + "राशि + ङि यद् + जस् वर्जित + ङि न असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।", "SetNotIn", "[एक, त्रि]")
+        both(sets + "राशि + ङि यद् + जस् वर्जित + ङि असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।", "SetBoth", "[द्वि, चतुर्]")
+    }
+
+    private val two = seven + "त्रि + शस् भाग + ङि स्था + णिच् + लोट् + सिप् ।\n"
+
+    @Test fun `तरप् chooses between two`() {
+        both(two + "अङ्क-भाग + ओस् अधिक + तरप् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "Greater", "सप्तन्")
+        both(two + "अङ्क-भाग + ओस् न्यून + तरप् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "Lesser", "त्रि")
+        val more = runCatching { PaniniVM().evalScript(two + "अङ्क-भाग-अङ्क + सुप् अधिक + तरप् + अम् मुद्र् + णिच् + लोट् + सिप् ।") }
+        assertEquals("COMPARATIVE_OF_TWO", ((more.exceptionOrNull() as? dev.panini.execution.PvmSemanticException)?.diagnostic?.code
+            ?: failure(two + "अङ्क-भाग-अङ्क + सुप् अधिक + तरप् + अम् मुद्र् + णिच् + लोट् + सिप् ।").diagnostic?.code))
+    }
+
+    @Test fun `मा with लुङ् is checked after each sentence that names it`() {
+        val rule = seven + "मा अङ्क + सुँ शून्य + ङसिँ न्यून + सुँ भू + लुङ् + तिप् ।\n"
+        both(rule + "अङ्क + ङसिँ द्वि + औट् अप + णीञ् + लोट् + सिप् ।\nफल + अम् मुद्र् + णिच् + लोट् + सिप् ।", "Allowed", "पञ्च")
+        assertEquals("PROHIBITED", failure(rule + "अङ्क + ङसिँ दशन् + शस् अप + णीञ् + लोट् + सिप् ।").diagnostic?.code)
+    }
+
+    @Test fun `वि + अति runs a procedure on every pair`() {
+        val pairs = "मेलन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "प्रथम + टाप् + अम् सङ्ख्या + अम् च द्वितीय + टाप् + अम् सङ्ख्या + अम् च युज् + णिच् + लोट् + सिप् ॥\n" +
+            "एक + सुँ द्वि + औ त्रि + जस् इति राशि + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "राशि + अम् मेलन + टा वि + अति + डुकृञ् + लोट् + थास् ।"
+        both(pairs, "Pairs", "[त्रीणि, चत्वारि, पञ्च]")
+    }
+
+    @Test fun `the standard library is imported like a project file`() {
+        val program = "गणित + ङसिँ मध्यमान + अम् आङ् + णीञ् + लोट् + सिप् ।\n" +
+            "चतुर् + शस् अष्टन् + शस् च मध्यमान + टा डुकृञ् + उ + लोट् + सिप् ।\n"
+        assertEquals("षट्", interpreted(program))
+        val bytes = BytecodeCompiler.compileModule(PaniniModuleDescriptor("Library", listOf(PaniniModuleSource("mukhya.pvm", program))), "Library").bytecode
+        @Suppress("UNCHECKED_CAST")
+        val values = BytecodeCompiler.PaniniClassLoader(javaClass.classLoader).loadFromBytes("Library", bytes)
+            .getMethod("execute").invoke(null) as Map<String, SanskritValue>
+        assertEquals("षट्", values.getValue("LastResult").toDisplayText())
+        assertEquals("IMPORT_NOT_FOUND", failure("गणित + ङसिँ ह्रास + अम् आङ् + णीञ् + लोट् + सिप् ।\n").diagnostic?.code)
+    }
+
+    @Test fun `ईयसुन् chooses between two as तरप् does`() {
+        both(two + "अङ्क-भाग + ओस् बहु + ईयसुन् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "Bhuyas", "सप्तन्")
+        both(two + "अङ्क-भाग + ओस् अल्प + ईयसुन् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "Kaniyas", "त्रि")
+    }
+
+    @Test fun `a prohibition is checked inside a procedure and has its own code`() {
+        val program = seven + "मा अङ्क + सुँ शून्य + ङसिँ न्यून + सुँ भू + लुङ् + तिप् ।\n" +
+            "ह्रास + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "अङ्क + ङसिँ दशन् + शस् अप + णीञ् + लोट् + सिप् ॥\n" +
+            "ह्रास + टा डुकृञ् + उ + लोट् + सिप् ।\n"
+        assertEquals("PROHIBITED", failure(program).diagnostic?.code)
+        val compiledFailure = runCatching { compiled(program, "ProhibitedInProcedure") }
+        assertEquals("PROHIBITED", (compiledFailure.exceptionOrNull()?.cause as? CompiledPaniniExecutionException)?.diagnostic?.code,
+            compiledFailure.exceptionOrNull()?.cause.toString())
+    }
+
+    @Test fun `pairs may give results of another kind`() {
+        val pairs = "युगल + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
+            "प्रथम + टाप् + अम् सङ्ख्या + अम् च द्वितीय + टाप् + अम् सङ्ख्या + अम् च सम् + ग्रहँ + श्ना + लोट् + सिप् ॥\n" +
+            "एक + सुँ द्वि + औ त्रि + जस् इति राशि + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "राशि + अम् युगल + टा वि + अति + डुकृञ् + लोट् + थास् ।"
+        both(pairs, "PairLists", "[[एक, द्वि], [एक, त्रि], [द्वि, त्रि]]")
+    }
+
+    @Test fun `the library sums two squares`() {
+        assertEquals("पञ्चविंशतिः", interpreted("गणित + ङसिँ वर्गयोग + अम् आङ् + णीञ् + लोट् + सिप् ।\n" +
+            "त्रि + शस् चतुर् + शस् च वर्गयोग + टा डुकृञ् + उ + लोट् + सिप् ।\n"))
+    }
 }

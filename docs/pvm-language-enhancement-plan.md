@@ -55,6 +55,35 @@ guide §19.
 | 11 | Compounds | 2.2.8, 2.2.29, 2.2.24 | Done (§19.10): tatpuruṣa chains, dvandva, bahuvrīhi names; members from other files | – |
 | 12 | Addressing a part | सम्बोधन, 2.3.47 | Done (§19.9), one part or several together on the same inputs | – |
 
+## Second round (2026-12-14)
+
+Already in the language before this round: superlatives (5.3.55 with 2.3.41), doing an action once for each member
+(8.1.4), a procedure named as the means (1.4.42) and a fixed number of repetitions (कृत्वसुच्). Checked by
+`LanguageFeaturesTest` in both backends.
+
+| # | Feature | Grammar | Status | Left |
+|---|---|---|---|---|
+| 13 | Sets | 2.3.29 (ऋते, अन्य, इतर with the ablative) | Done (guide §19.13): difference with ऋते or अन्य; a यद् clause may be denied with न; intersection and union were already there | – |
+| 14 | Prohibitions | 3.3.175 माङि लुङ्, 6.4.74 | Done (§19.14): checked after each later sentence naming the subject, in procedures too; a breach is `PROHIBITED` | A value broken and mended within one sentence is not seen |
+| 15 | Pairs | 1.3.14 कर्तरि कर्मव्यतिहारे | Done (§19.15): `वि + अति + डुकृञ् + लोट् + थास्` with a two-parameter procedure, results of any kind | – |
+| 16 | Choosing between two | 5.3.57 | Done (§19.12): `अधिक/न्यून + तरप्` and `बहु/अल्प + ईयसुन्` after a dual compound; `COMPARATIVE_OF_TWO` | – |
+| 17 | "While" observers | 3.2.124 with 2.3.37 | Not built: see the note below | A design that keeps one meaning per form |
+
+| # | Tool | Status |
+|---|---|---|
+| T1 | Trace mode | Done: `cli --trace file.pvm` (guide §14) |
+| T2 | Errors with fixes | Done: a coded error is followed by its guide section (`ErrorGuide`); mechanical fixes were already in the messages |
+| T3 | Standard library | Done: `गणित` (with `वर्गयोग`) and `सूची` ship with PVM and are imported like project files, in both backends (§13) |
+| T4 | Other editors | Done: `cli --lsp`, diagnostics and completion over the Language Server Protocol (§15.1) |
+| T5 | Addressed parts in parallel | Decided against: the parts run on one session's state, which is not built for threads, and running them together would change no result. Kept sequential |
+| T6 | Speed | Measured: 1 s to start, 2.4–4 s for the sorting examples. Most of the time is parsing and kāraka analysis; running the warnings check beside the program gave nothing, so it was left as it was. No change made |
+
+**Note on 17.** A present participle in the locative absolute (`अङ्के वर्धमाने`, "while अङ्क grows") is a time or a
+condition of the main action (2.3.37 यस्य च भावेन भावलक्षणम्). The guard of §19.1 already reads the locative absolute as a
+condition that holds when the sentence runs. Reading a शतृ form as "after each step of a loop" would give the same
+construction a second meaning, against the rule that grammar decides the meaning. It waits for a reading that
+separates the two by form.
+
 ## Left from earlier work
 
 - Engine: 6.4.62 for a ṇyanta (its णि is not settled); 7.4.69 दीर्घ इणः किति (ईयतुः);

@@ -14,7 +14,7 @@ multi-file projects. Everything here is implemented; planned work is in
 - §§11–13: reusable kriyās, structured values, projects
 - §§14–16: command line, editor support, errors, compatibility forms
 - §§17–18: collection iteration, worked algorithms, the complete example
-- §19: guards, contracts, deferred values, particles, failure causes, trials, repetition, search, addressing, compounds and measures
+- §19: guards, contracts, deferred values, particles, failure causes, trials, repetition, search, addressing, compounds, measures, choosing between two, sets, prohibitions and pairs
 
 ## 1. What a `.pvm` file contains
 
@@ -1812,6 +1812,22 @@ imports the same way. An entry-file `अपवाद` can override a library def
 [adhikāra domain](../projects/adhikara_domain/),
 [taddhita inheritance](../projects/taddhita_inheritance/).
 
+**The standard library.** An import whose file the project does not have is looked for among the files that ship
+with PVM, so a program run on its own can use them too. A project file of the same name comes first.
+
+| File | Procedures |
+|---|---|
+| `गणित` (`ganita.pvm`) | `द्विगुण` (a number taken twice), `मध्यमान` (the mean of two), `अन्तर` (the first less the second), `वर्गयोग` (the sum of their squares) |
+| `सूची` (`suci.pvm`) | `समसदस्य` (the even members), `द्विगुणित` (every member taken twice), `विविक्त` (each member once) |
+
+```pvm
+गणित + ङसिँ मध्यमान + अम् आङ् + णीञ् + लोट् + सिप् ।
+चतुर् + शस् अष्टन् + शस् च मध्यमान + टा डुकृञ् + उ + लोट् + सिप् ।
+```
+
+(The mean of four and eight, षट्.) The files are ordinary PVM, under
+`execution/src/main/resources/pvm-stdlib/`; the compiler compiles them into a module that imports them.
+
 ## 14. Running programs
 
 ```sh
@@ -1833,6 +1849,14 @@ but does not refresh the installed launcher.
 `installDist` also trains the launcher's ahead-of-time cache (`lib/pvm.aot`) on one example program, so later runs
 start with the classes and methods that run needed, about a fifth faster. `--test file.pvm|directory` runs the
 `भवेत्` checks of programs (§9.5).
+
+**Tracing.** `--trace file.pvm` runs the program and shows each step as it happens: the operation the sentence
+chose, its value, and the engine's account of it, including the kāraka sūtras that assigned each role (1.4.49 कर्तुरीप्सिततमं
+कर्म, 2.3.2 कर्मणि द्वितीया, …). Use it to see why a sentence did what it did.
+
+**Errors point to this guide.** A coded error that this guide explains is followed by a line naming its section, such
+as `(SHOULD_HOLD: docs/pvm-language-guide.md §9.5)`. Where the fix is mechanical, the message itself gives the form to
+write (`Write दशन् + शस्.`).
 
 Running or compiling a program prints its coded warnings, such as
 `UNREACHABLE_STATEMENT` (§15), on the error stream with file, line and column. A
@@ -1896,6 +1920,14 @@ It also offers quick fixes:
 - a `क्रिया + ल्युट् + ङस् फल + अम्` lookup right after `ततः` becomes direct
   assignment (§6.2).
 
+### 15.1 Other editors
+
+`cli --lsp` is a language server over standard input and output. An editor that speaks the Language Server Protocol
+(VS Code, Neovim, Helix, Emacs, Zed) gets the plugin's checks as diagnostics, each with its code and guide section, and
+completion of roots, upasargas and the file's procedures. After typed prefixes the roots taught with them come first,
+as in the plugin. Point the editor's generic LSP client at the installed launcher with the argument `--lsp` for
+`*.pvm` files.
+
 ## 16. Common errors
 
 | Symptom | Fix |
@@ -1924,6 +1956,8 @@ It also offers quick fixes:
 | `UNSETTLED` | A यङ् call still changed its result after 1000 applications (§19.6). |
 | `UNIT_MISMATCH` | Quantities of two measures are joined or taken apart (§19.11). |
 | `UNIT_CONVERSION` | A quantity is led into a measure no declared ratio reaches, or the name has no measure (§19.11). |
+| `COMPARATIVE_OF_TWO` | `तरप्` or `ईयसुन्` is said of more than two; use `तमप्` (§19.12). |
+| `PROHIBITED` | A sentence made true what `मा` forbids (§19.14). |
 | `IMPORT_NOT_FOUND` | An import names a file the project does not have, or a procedure that file does not declare; a program run on its own has nothing to import from (§13). |
 | `… इत्यस्य एतादृशः प्रयोगः न उपदिष्टः` | The root has no operation with these prefixes or sanādi affixes; the message lists the forms it has (`अनु + क्रमुँ + णिच्`, …). |
 | Output appears after an input prompt | Use the installed launcher; Gradle buffers stdin. |
@@ -2338,3 +2372,65 @@ measures between. A measure no ratio reaches is `UNIT_CONVERSION`.
 2 `पक्ष` a `मास`, 2 `मास` an `ऋतु`, 3 `ऋतु` an `अयन`, and 2 `अयन` a `वत्सर`. `एक + अम् अहोरात्र + अम्` led into
 `क्षण` is 360. The program reads no clock: a time is a quantity the program is given, so a run gives the same result
 every time.
+
+### 19.12 Choosing between two: तरप्
+
+`तरप्` is the comparative of two (5.3.57 द्विवचनविभज्योपपदे तरबीयसुनौ). With a dual compound of two names before it, the
+action takes the greater (`अधिक + तरप्`) or the lesser (`न्यून + तरप्`) of the two:
+
+```pvm
+अङ्क-भाग + ओस् अधिक + तरप् + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`अङ्कभागयोः अधिकतरं मुद्रय`, "print the greater of अङ्क and भाग".) Where the two are equal it is the first. More than
+two members is `COMPARATIVE_OF_TWO`; the greatest of a group is `तमप्` (§9).
+
+`ईयसुन्`, taught in the same sūtra, does the same: `बहु + ईयसुन्` (भूयस्, 6.4.158) is the greater and `अल्प + ईयसुन्`
+(कनीयस्, 5.3.64) the lesser: `अङ्क-भाग + ओस् बहु + ईयसुन् + अम् मुद्र् + णिच् + लोट् + सिप्`.
+
+### 19.13 Sets
+
+The ablative with `ऋते`, `अन्य` or `इतर` (2.3.29 अन्यारादितरर्तेदिक्शब्दाञ्चूत्तरपदाजाहियुक्ते) says "other than" and "without":
+
+```pvm
+राशि + अम् वर्जित + ङसिँ ऋते मुद्र् + णिच् + लोट् + सिप् ।
+राशि + ङि यद् + जस् वर्जित + ङसिँ अन्य + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`वर्जितात् ऋते राशिं मुद्रय`; `राशौ ये वर्जितात् अन्ये सन्ति तान् मुद्रय`.) Both print the members of `राशि` that are not
+in `वर्जित`; the first keeps the difference as `राशि-शेष`. The other set operations use forms the language had:
+
+| Set | Write |
+|---|---|
+| Intersection | `राशि + ङि यद् + जस् वर्जित + ङि असँ + लट् + झि तद् + शस् …` (those in राशि that are in वर्जित, §7.6.1) |
+| Difference | as above, or `… वर्जित + ङि न असँ + लट् + झि …`: a यद् clause may now be denied with `न` |
+| Union | `सम् + युज्` (§7.7), then `वि + शिषॢँ` (§7.4) |
+
+### 19.14 Prohibitions: मा with लुङ्
+
+`मा` with लुङ् forbids (3.3.175 माङि लुङ्; the augment is not added, 6.4.74). A comparison so forbidden is checked after
+every later sentence that names its subject, at the top level and in every procedure's body:
+
+```pvm
+मा अङ्क + सुँ शून्य + ङसिँ न्यून + सुँ भू + लुङ् + तिप् ।
+```
+
+(`अङ्कः शून्यात् न्यूनः मा भूत्`, "let अङ्क never become less than zero".) A sentence after which it is broken fails
+with `PROHIBITED`, so the program stops there; `अन्यथा` does not catch it. Where it holds nothing happens, and `फल`
+keeps the sentence's result. A procedure's body is checked against every prohibition of its file, since it may be
+called after any of them, and these checks are not part of its contract (§19.2). Printing sentences are not checked,
+since they change nothing. A check stands after a whole sentence, so a value broken and mended within one sentence is
+not seen.
+
+### 19.15 Pairs: action on each other
+
+The ātmanepada of `वि + अति` is action on each other (1.3.14 कर्तरि कर्मव्यतिहारे). With a list and a two-parameter
+procedure, it runs the procedure on every pair of members, each with every later one:
+
+```pvm
+राशि + अम् मेलन + टा वि + अति + डुकृञ् + लोट् + थास् ।
+```
+
+(`राशिं मेलनेन व्यतिकुरुष्व`.) For `[1, 2, 3]` and a `मेलन` that adds, the result is `[3, 4, 5]`: 1+2, 1+3, 2+3. It is
+kept as `युग्म-फल`. The results may be of any kind: a procedure that gathers its two inputs gives the list of all pairs,
+`[[1, 2], [1, 3], [2, 3]]`.

@@ -147,7 +147,7 @@ object PvmScript {
     fun parseWritten(source: String): List<PvmScriptStatement> = fromDocument(parser.parseDocument(source))
 
     fun parse(source: String): List<PvmScriptStatement> {
-        return Deferral.reorder(Composition.lower(Measures.lower(Imports.strip(fromDocument(parser.parseDocument(source))))))
+        return Deferral.reorder(Prohibitions.lower(Composition.lower(Comparative.lower(SetForms.lower(Measures.lower(Imports.strip(fromDocument(parser.parseDocument(source)))))))))
     }
 
     private fun nativeSentence(original: dev.panini.vyakaranam.ast.Ukti): PvmScriptStatement.Sentence {

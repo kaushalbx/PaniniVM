@@ -43,14 +43,34 @@ object Composition {
     fun lower(statements: List<PvmScriptStatement>, known: Set<String> = emptySet()): List<PvmScriptStatement> {
         val names = statements.filterIsInstance<PvmScriptStatement.PrakriyaDefinition>()
             .mapTo(mutableSetOf()) { it.prakriya.nameIdentity.substringBefore("+").trim() } + known
-        if (names.size < 2) return statements
+        if (names.isEmpty()) return statements
         val aliases = statements.mapNotNull { alias(it, names) }.toMap().filterKeys { it !in names }
         return statements.filter { alias(it, names) == null }.map { statement ->
             val sentence = statement as? PvmScriptStatement.Sentence ?: return@map statement
             val ukti = sentence.ukti ?: return@map statement
+            reciprocal(sentence, names)?.let { return@map it }
             val composed = composed(ukti.body as? Invocation ?: return@map statement, names, aliases) ?: return@map statement
             sentence.copy(ukti = ukti.copy(body = composed))
         }
+    }
+
+    /**
+     * Action on each other (1.3.14 कर्तरि कर्मव्यतिहारे, the ātmanepada of वि + अति): `राशि + अम् अन्तर + टा वि + अति + डुकृञ् +
+     * लोट् + थास्` (राशिम् अन्तरेण व्यतिकुरुष्व) runs the two-parameter procedure अन्तर on every pair of members, each
+     * with every later one. The result is the list of their results, in order, kept as `युग्म-फल`; its members are of
+     * the kind of the list's own.
+     */
+    private fun reciprocal(sentence: PvmScriptStatement.Sentence, names: Set<String>): PvmScriptStatement.Sentence? {
+        val words = writtenWords(sentence.text)
+        if (words.size != 3 || words[2].removePrefix("वि+अति+").substringBefore("+") !in kr || !words[2].startsWith("वि+अति+") ||
+            !words[2].endsWith("+लोट्+थास्")) return null
+        val list = words[0].takeIf { it.endsWith("+अम्") }?.removeSuffix("+अम्") ?: return null
+        val procedure = words[1].takeIf { it.endsWith("+टा") }?.removeSuffix("+टा")?.takeIf { it in names } ?: return null
+        return rewritten(sentence, listOf(
+            "$list + ङि यद् + जस् $list + ङि न असँ + लट् + झि तद् + शस् युग्म-फल + ङि स्था + णिच् + लोट् + सिप्",
+            "$list + ङस् प्रत्येक + अम् युग्मक + अम् तद् + ङस् उत्तर + शस् च ग्रह् + क्त्वा उत्तर + ङस् प्रतियुग्मक + अम् प्रति " +
+                "युग्मक + अम् प्रतियुग्मक + अम् च $procedure + टा डुकृञ् + उ + लोट् + सिप् ततः फल + अम् युग्म-फल + ङि नि + क्षिप् + " +
+                "क्त्वा युग्म-फल + ङि स्था + णिच् + लोट् + सिप्"))
     }
 
     private fun composed(call: Invocation, names: Set<String>, aliases: Map<String, List<String>>): Sequence? {

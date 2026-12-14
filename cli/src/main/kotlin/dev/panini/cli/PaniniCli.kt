@@ -109,6 +109,7 @@ class PaniniCli(
                 }
                 is ExecutionResult.Failure -> {
                     outputStream.println("Line ${i + 1} Error: ${res.message}")
+                    dev.panini.execution.ErrorGuide.hint(res.diagnostic?.code)?.let { outputStream.println("    $it") }
                 }
                 is ExecutionResult.Ambiguous -> {
                     outputStream.println("Line ${i + 1} Ambiguous: ${res.matchingOperations.joinToString()}")
