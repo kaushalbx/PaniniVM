@@ -101,5 +101,6 @@ object Adhyaya5Pada4 {
         SankhyayahKriyaAbhyavrttiKrtvasucSutra,
         DvitrichaturbhyahSucSutra,
         EkasyaSakrcCaSutra,
+        SankhyaikavacanaccaVipsayamShasSutra,
     )
 }

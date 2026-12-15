@@ -506,6 +506,7 @@ sankhyaAbhyasaPada
     : (sankhyaStem PLUS)+ KRITVAS
     | (sankhyaStem PLUS)+ SUC
     | (sankhyaStem PLUS)+ DHAA
+    | (sankhyaStem PLUS)+ SUP_SHAS PLUS SUP_SU
     ;
 
 katapayadiPada

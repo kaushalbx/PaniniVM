@@ -6,7 +6,7 @@ New PVM features, in the order they should be built. Finished features are in
 the [language reference](../reference/language/README.md), sūtra coverage in
 [`rule-roadmap.md`](rule-roadmap.md) and [`sandhi-roadmap.md`](sandhi-roadmap.md),
 design in [architecture](../explanation/architecture.md).
-Remove an item from this file when it is done.
+Move an item to "Done" when it is finished.
 
 ## Rules
 
@@ -24,65 +24,66 @@ Remove an item from this file when it is done.
 
 ## Where the language stands
 
-Done and in the guide: relative clauses (यद् … तद्, also by a key), pronouns across
-sentences, free word order, genitive calls (2.3.65), coded errors with Sanskrit
-messages, checks before running (including `UNCHANGING_LOOP`), optional inputs,
-imports by use, the passive and bhāve (past passives recall; a future sentence is
-`FUTURE_STATEMENT`), one control-flow model, one collection model, blocks,
-self-tests, values inside a sentence, questions and fractions.
+Done and in the reference: relative clauses, pronouns across sentences, free word
+order, genitive calls (2.3.65), coded errors with Sanskrit messages, checks before
+running, optional inputs, imports, the passive and bhāve, blocks, self-tests,
+questions, fractions, recursion, superlatives (5.3.55), an action once for each
+member (8.1.4), a procedure as the means (1.4.42), fixed repetition (कृत्वसुच्),
+and the two rounds of §19 listed under "Done" below.
 
-The weakness the plan now targets: programs still read like assembly. 317 of about
-830 example commands only stored a value (2026-12-11). Most new features below
-either remove such sentences or add power the language does not have at all.
+The third round (2026-12-14) compared the reference with the grammar and with general-purpose languages. It added
+dividing a list (धा and शस्), lists of lists, a prompt and a formatter, and found that two of its six items were
+already in the language.
 
-## At a glance
+## Next to build
 
-Status checked on 2026-12-14 by `LanguageFeaturesTest` (both backends) and the full suite. Each done form is in
-guide §19.
+Nothing from the third round is left. One part of item 23 stays unbuilt on purpose:
 
-| # | Feature | Grammar | Status | Left |
-|---|---|---|---|---|
-| 1 | Guards inside a sentence | locative absolute, 2.3.37 | Done (§19.1), also in a `ततः` stage | – |
-| 2 | Contracts | लिङ्, 3.3.161 | Done (§19.2): `PRECONDITION` at the call, `POSTCONDITION` | – |
-| 3 | Deferred values | तव्यत्/अनीयर्, 3.1.96, 3.4.70 | Done (§19.3), including a procedure call with कर्तव्य; `UNREAD_DEFERRED` warns | – |
-| 4 | Upasarga modifiers | 1.4.59 | Per root in the Dhātupāṭha bindings; a wrong prefix lists the root's forms; completion offers the roots taught with the typed prefixes (§15) | – |
-| 5 | Particles | nipāta, 1.4.57 | एव accepted (restriction, no change); इव refused; अपि keeps its existing uses | – (an "inclusive" अपि is not one of its meanings, so it is not built) |
-| 6 | Reasons for failure | हेतु, 2.3.25 | Done (§19.8): रिक्तत्वात्, अभावात्, असिद्धत्वात् | More causes as codes need them |
-| 7 | Trial runs | लृङ्, 3.3.139 | Done (§19.5); printing refused; a failed trial restores the state in both backends | – |
-| 8 | Repeat until unchanged | यङ्, 3.1.22 | Done (§19.6) for procedure calls with कृ | – |
-| 9 | Search | सन्, 3.1.7 | Done (§19.7): first member with a quality, in one or several collections | – |
-| 10 | Units | प्रमाण, 5.2.37 | Done (§19.11), in branches and loops too; conversion by declared ratios (`परि + णीञ्`); the Amarakośa's time measures | – |
-| 11 | Compounds | 2.2.8, 2.2.29, 2.2.24 | Done (§19.10): tatpuruṣa chains, dvandva, bahuvrīhi names; members from other files | – |
-| 12 | Addressing a part | सम्बोधन, 2.3.47 | Done (§19.9), one part or several together on the same inputs | – |
+- **Words joined with a chosen separator** (a comma, a space). No attested form says "join with X between", and giving
+  one a new meaning is against the rules above. Joining by sandhi is built (23 below); printing a list already
+  shows its members separated.
 
-## Second round (2026-12-14)
+## Third round: what happened
 
-Already in the language before this round: superlatives (5.3.55 with 2.3.41), doing an action once for each member
-(8.1.4), a procedure named as the means (1.4.42) and a fixed number of repetitions (कृत्वसुच्). Checked by
-`LanguageFeaturesTest` in both backends.
-
-| # | Feature | Grammar | Status | Left |
-|---|---|---|---|---|
-| 13 | Sets | 2.3.29 (ऋते, अन्य, इतर with the ablative) | Done (guide §19.13): difference with ऋते or अन्य; a यद् clause may be denied with न; intersection and union were already there | – |
-| 14 | Prohibitions | 3.3.175 माङि लुङ्, 6.4.74 | Done (§19.14): checked after each later sentence naming the subject, in procedures too; a breach is `PROHIBITED` | A value broken and mended within one sentence is not seen |
-| 15 | Pairs | 1.3.14 कर्तरि कर्मव्यतिहारे | Done (§19.15): `वि + अति + डुकृञ् + लोट् + थास्` with a two-parameter procedure, results of any kind | – |
-| 16 | Choosing between two | 5.3.57 | Done (§19.12): `अधिक/न्यून + तरप्` and `बहु/अल्प + ईयसुन्` after a dual compound; `COMPARATIVE_OF_TWO` | – |
-| 17 | "While" observers | 3.2.124 with 2.3.37 | Not built: see the note below | A design that keeps one meaning per form |
-
-| # | Tool | Status |
+| # | Feature | Result |
 |---|---|---|
-| T1 | Trace mode | Done: `cli --trace file.pvm` (guide §14) |
-| T2 | Errors with fixes | Done: a coded error is followed by its guide section (`ErrorGuide`); mechanical fixes were already in the messages |
-| T3 | Standard library | Done: `गणित` (with `वर्गयोग`) and `सूची` ship with PVM and are imported like project files, in both backends (§13) |
-| T4 | Other editors | Done: `cli --lsp`, diagnostics and completion over the Language Server Protocol (§15.1) |
-| T5 | Addressed parts in parallel | Decided against: the parts run on one session's state, which is not built for threads, and running them together would change no result. Kept sequential |
-| T6 | Speed | Measured: 1 s to start, 2.4–4 s for the sorting examples. Most of the time is parsing and kāraka analysis; running the warnings check beside the program gave nothing, so it was left as it was. No change made |
+| 18 | Groups of a size | Done (§7.18): `द्वि + शस् + सुँ` (5.4.43), with the sūtra in the engine so it renders द्विशः, त्रिशः, पञ्चशः |
+| 19 | A number of parts | Done (§7.18): `त्रि + धा` (5.3.42). It had been read as a repetition count, so `सूचीं त्रिधा विभज` ran three times; धा now divides and only कृत्वसुच् and सुच् count |
+| 20 | Two lists side by side | Already there: यथासङ्ख्यम् (1.3.10) visits two lists member by member (§17) and places them in order (§7); unequal lengths are an error |
+| 21 | Lists of lists | Done with 18 and 19: a divided list is counted, indexed and visited like any list, in both backends |
+| T7 | Interactive prompt | Done (§14): `cli` or `cli --repl`. The old prompt took one line and failed on a procedure; the new one waits for `॥` or `इति` and keeps earlier entries |
+| T8 | Formatter | Done (§14): `cli --format`, with `--check` for CI. Of 113 example files, 4 differ, by trailing spaces only |
+| 22 | A range used as a list | Done (§8.1): the list operations read a declared range as its numbers, in both backends; printing and storing keep the range. The forms that visit members already did (`membersOf`) |
+| 23 | Joining text | Done in part (§7): `पदानि सन्धेहि`, a list of words joined by sandhi as coordinated words already were (1.4.109). A chosen separator is not built: see above |
+| T9 | Documentation website | Configured: `mkdocs.yml` and `.github/workflows/docs.yml`. Every menu page exists and all 170 links between pages resolve; the site itself was not built here (Python is not installed). Publishing needs Pages turned on |
 
-**Note on 17.** A present participle in the locative absolute (`अङ्के वर्धमाने`, "while अङ्क grows") is a time or a
-condition of the main action (2.3.37 यस्य च भावेन भावलक्षणम्). The guard of §19.1 already reads the locative absolute as a
-condition that holds when the sentence runs. Reading a शतृ form as "after each step of a loop" would give the same
-construction a second meaning, against the rule that grammar decides the meaning. It waits for a reading that
+## Parked
+
+**14, prohibitions within one sentence.** A value broken and mended within one
+sentence is not seen. Reviewed 2026-12-14 and left: the grammar is clear (मा … भूत्,
+never to come about), but catching it needs a check at every placement inside a
+`ततः` chain. The interpreter reads a name from its record of actions, so that means
+a hook where each action is recorded that runs a condition mid-sentence, and the
+same in the compiled runtime; too large and risky for a chain that breaks and
+mends one value.
+
+**17, "while" observers.** A present participle in the locative absolute
+(`अङ्के वर्धमाने`, "while अङ्क grows") is a time or a condition of the main action
+(2.3.37 यस्य च भावेन भावलक्षणम्). The guard of §19.1 already reads the locative
+absolute as a condition that holds when the sentence runs. Reading a शतृ form as
+"after each step of a loop" would give the same construction a second meaning,
+against the rule that grammar decides the meaning. It waits for a reading that
 separates the two by form.
+
+## Decided against
+
+| Item | Reason |
+|---|---|
+| T5, addressed parts in parallel | The parts run on one session's state, which is not built for threads, and running them together would change no result |
+| T6, speed work | Measured: 1 s to start, 2.4–4 s for the sorting examples, mostly parsing and kāraka analysis; running the warnings check beside the program gave nothing |
+| A clock | Runs stay repeatable; time is the Amarakośa's measures (§19.11) |
+| An "inclusive" अपि | Not one of its meanings |
+| 20, a separate zip | यथासङ्ख्यम् (1.3.10) already does it |
 
 ## Left from earlier work
 
@@ -92,14 +93,42 @@ separates the two by form.
 - The other older forms of guide §16.1, one migration and coded error each.
 - Editor: codes whose fix is not mechanical (a mismatched type, an ambiguous
   overload) need a choice from the writer.
+- Reasons for failure (§19.8): more causes as codes need them.
 
-## Decided on 2026-12-14
+## Done
 
-| Feature | Decision |
-|---|---|
-| `Program*Construction` readings | Four are ordinary kāraka readings, one is a stated convention, one is 2.3.15; see [naturalness review](../explanation/naturalness.md) |
-| Imports | `गणित + ङसिँ योजन + अम् आङ् + णीञ् + लोट् + सिप्`: the file in the ablative (1.4.24), done (guide §13) |
-| Time | The Amarakośa's time measures with their ratios (guide §19.11); no clock, so runs stay repeatable |
+Checked on 2026-12-14 by `LanguageFeaturesTest` (both backends) and the full suite.
+
+| # | Feature | Grammar | Where |
+|---|---|---|---|
+| 1 | Guards inside a sentence | locative absolute, 2.3.37 | §19.1 |
+| 2 | Contracts | लिङ्, 3.3.161 | §19.2 |
+| 3 | Deferred values | तव्यत्/अनीयर्, 3.1.96, 3.4.70 | §19.3 |
+| 4 | Upasarga modifiers | 1.4.59 | §15 |
+| 5 | Particles | nipāta, 1.4.57 | §19.4 |
+| 6 | Reasons for failure | हेतु, 2.3.25 | §19.8 |
+| 7 | Trial runs | लृङ्, 3.3.139 | §19.5 |
+| 8 | Repeat until unchanged | यङ्, 3.1.22 | §19.6 |
+| 9 | Search | सन्, 3.1.7 | §19.7 |
+| 10 | Measures | प्रमाण, 5.2.37 | §19.11 |
+| 11 | Compounds | 2.2.8, 2.2.29, 2.2.24 | §19.10 |
+| 12 | Addressing a part | सम्बोधन, 2.3.47 | §19.9 |
+| 13 | Sets | 2.3.29 | §19.13 |
+| 14 | Prohibitions | 3.3.175, 6.4.74 | §19.14 (one gap parked) |
+| 15 | Pairs | 1.3.14 | §19.15 |
+| 16 | Choosing between two | 5.3.57 | §19.12 |
+| 18 | Groups of a size | शस्, 5.4.43 | §7.18 |
+| 19 | A number of parts | धा, 5.3.42 | §7.18 |
+| 21 | Lists of lists | – | §7.18 |
+| 22 | A range used as a list | – | §8.1 |
+| 23 | Words joined by sandhi | 1.4.109 | §7 |
+| T1 | Trace mode | – | §14 |
+| T2 | Errors with fixes | – | `ErrorGuide` |
+| T3 | Standard library | – | §13 |
+| T4 | Other editors | – | §15.1 |
+| T7 | Interactive prompt | – | §14 |
+| T8 | Formatter | – | §14 |
+| – | Imports | 1.4.24 | §13 |
 
 ## Before an item counts as done
 

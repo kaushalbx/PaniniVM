@@ -304,7 +304,7 @@ object VyakaranamExecutionAdapter {
                 if (numericCount == null && punah.isEmpty()) return node
                 val count = numericCount
                 val padas = node.vakya.padas.filterNot {
-                    it is SankhyaAbhyasaPada ||
+                    it is SankhyaAbhyasaPada && !FrequencyExtractor.isPortion(it) ||
                         it is AvyayaPada && it.function == AvyayaFunction.REPETITION
                 }
                 val sourceText = padas.joinToString(" ") { it.sourceText }

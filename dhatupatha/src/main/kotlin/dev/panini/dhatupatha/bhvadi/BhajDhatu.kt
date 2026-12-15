@@ -55,6 +55,19 @@ class BhajDhatu : Dhatu(
             requires(Karaka.KARANA) // unary typed truth operation
             returns(Samjna.SHABDA)
         },
+        // सूचीं त्रिधा विभज, सूचीं द्विशः विभज: a list divided into parts (5.3.42) or groups (5.4.43).
+        dev.panini.actions.collection.ListPortionAction.Parts.op {
+            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.VI), forbiddenUpasargaIdentities = setOf(Upasarga.PRATI))
+            requires(Karaka.KARMAN, maximum = 1)
+            requiresNominal(dev.panini.execution.NominalOperandRole.PARTS)
+            returns(Samjna.GANA)
+        },
+        dev.panini.actions.collection.ListPortionAction.Groups.op {
+            triggeredBy(requiredUpasargaIdentities = setOf(Upasarga.VI), forbiddenUpasargaIdentities = setOf(Upasarga.PRATI))
+            requires(Karaka.KARMAN, maximum = 1)
+            requiresNominal(dev.panini.execution.NominalOperandRole.GROUP_SIZE)
+            returns(Samjna.GANA)
+        },
         // रामायणं य्-वर्णे विभज: a word divided at a varṇa named in the locative.
         dev.panini.actions.linguistic.WordSplitAction.op {
             triggeredBy(

@@ -111,11 +111,15 @@ class SmallAlgorithmExamplesTest {
     @Test fun `joined varṇas are the word again`() = check(
         "सीता + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ततः फल + अम् सम् + डुधाञ् + लोट् + सिप् ।", "VarnaRoundTrip", "सीता")
 
-    @Test fun `only single varṇas are joined`() {
-        val source = "राम + सुँ सीता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+    @Test fun `a list of words is joined by sandhi, and only words are joined`() = check(
+        "राम + सुँ सीता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "जन + अम् सम् + डुधाञ् + लोट् + सिप् ।", "JoinWords", "रामसीता")
+
+    @Test fun `a list with a number in it is not joined`() {
+        val source = "राम + सुँ पञ्चन् + जस् इति जन + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n" +
             "जन + अम् सम् + डुधाञ् + लोट् + सिप् ।"
         assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
-        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "JoinWords") }
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "JoinNumber") }
     }
 
     @Test fun `varṇas are taken only from a word`() {

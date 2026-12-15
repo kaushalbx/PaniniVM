@@ -335,6 +335,17 @@ internal object KarakaExtractor {
                 is SankhyaAbhyasaPada -> {
                     // अभ्यास-सङ्ख्या qualifies the action with a repetition count; it is
                     // metadata for execution, not one of the action's numeric arguments.
+                    // धा and शस् instead say how a whole is divided (त्रिधा, द्विशः).
+                    if (FrequencyExtractor.isPortion(pada)) {
+                        val role = if (pada.stems.last() == "धा") dev.panini.execution.NominalOperandRole.PARTS
+                            else dev.panini.execution.NominalOperandRole.GROUP_SIZE
+                        dev.panini.execution.requirePada(role !in nominalBindings, pada,
+                            dev.panini.execution.PadaConstraintCode.DIVISION_STATED_TWICE) {
+                            "The division is stated more than once."
+                        }
+                        val count = FrequencyExtractor.portionCount(pada)
+                        nominalBindings[role] = ExecutionExpression.sankhya(count, pada.stems.dropLast(1).joinToString(""))
+                    }
                 }
                 is SankhyaPuranaPada -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))
                 is KatapayadiPada    -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))

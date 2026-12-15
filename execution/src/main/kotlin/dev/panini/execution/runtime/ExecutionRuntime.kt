@@ -106,7 +106,7 @@ object ExecutionRuntime {
             unsetStoredName(refreshedContext, scope)?.let { name ->
                 return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE, StoredNames.unset(name)), trace)
             }
-            when (val result = plan.resolved.operation.action.execute(refreshedContext, plan.resolved.operation)) {
+            when (val result = plan.resolved.operation.action.execute(refreshedContext.withRangeAsMembers(plan.resolved.operation), plan.resolved.operation)) {
                 is ExecutionResult.Success -> {
                     if (result.controlSignal != plan.resolved.operation.controlSignal) {
                         val failure = ExecutionResult.Failure(ExecutionError.ACTION_FAILED,

@@ -46,7 +46,7 @@ object SankhyayascavidhartheDhaSutra : Sutra<DerivationState, DerivationChange>(
         return !isAlreadyApplied && SankhyaResolver.isSankhya(lastTerm.upadesha, context.samjnas.map { it.samjna }.toSet())
     }
 
-    private val specializedSankhyaTaddhitas = setOf(Samjna.KRTVASUC, Samjna.SUC, Samjna.DHA)
+    private val specializedSankhyaTaddhitas = setOf(Samjna.KRTVASUC, Samjna.SUC, Samjna.DHA, Samjna.SHAS)
 
 
     override fun apply(context: DerivationState): DerivationChange {

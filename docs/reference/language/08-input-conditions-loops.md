@@ -1,6 +1,26 @@
 <!-- Part of the PVM language reference; sections keep the numbers they have everywhere (§8–10). -->
 # Input, conditions and loops
 
+Examples on this page that use a name without declaring it assume these, and their shown output is checked with them. The last sentence makes `फल` five:
+
+```pvm setup
+एक + अम् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।
+सप्तन् + शस् रहस्य + ङि स्था + णिच् + लोट् + सिप् ।
+पञ्चन् + शस् लक्ष्य + ङि स्था + णिच् + लोट् + सिप् ।
+एक + अम् प्रथमक्रम + ङि स्था + णिच् + लोट् + सिप् ।
+द्वि + औट् द्वितीयक्रम + ङि स्था + णिच् + लोट् + सिप् ।
+द्वि + औट् प्रथममूल्य + ङि स्था + णिच् + लोट् + सिप् ।
+त्रि + शस् द्वितीयमूल्य + ङि स्था + णिच् + लोट् + सिप् ।
+त्रि + शस् स्थान + ङि स्था + णिच् + लोट् + सिप् ।
+चतुर् + शस् पूर्वाङ्क + ङि स्था + णिच् + लोट् + सिप् ।
+राम + सुँ लता + सुँ इति जन + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + लोट् + सिप्
+    ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा मूल्य-कोश + ङि स्था + णिच् + लोट् + सिप् ।
+प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+यदि एक + सुँ द्वि + भ्याम् सम + सुँ असँ + लट् + तिप् तर्हि विजय + सुँ असँ + लट् + तिप् अन्यथा पराजय + सुँ असँ + लट् + तिप् ॥
+द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।
+```
+
 [Language reference](README.md) · [Error codes](../error-codes.md)
 
 ## 8. Input and validation
@@ -41,6 +61,10 @@ Declare one inclusive range:
 
 Declared inside a procedure body, the range holds for that call only, from that
 sentence on; the caller's range is unchanged.
+
+**A range is also a list of its numbers** for the list operations (§7): counted, summed, sorted, divided (§7.18), or
+a member taken from it, and visited member by member. `सीमा + अम् गण् + णिच् + लोट् + सिप्` gives दश for the range
+above. Printing or storing it keeps the range itself, `एकतः दशपर्यन्तम्`.
 
 Random choice and numeric input then use it without separate bound variables:
 
@@ -128,6 +152,10 @@ locative, where the writing goes), and `अनु + लिख्` adds after its
 अन्यथा पराजय + अम् मुद्र् + लोट् + सिप् ।
 ```
 
+```text
+पराजय
+```
+
 A branch may be a chain of actions; `अन्यथा` closes the `तर्हि` branch. A `ततः`
 after the whole conditional continues with its result. Without `अन्यथा`, a
 condition that fails runs no branch and the result is `असत्यम्`, the condition's
@@ -150,6 +178,10 @@ Alternatives nest, and the chosen branch's result goes on to `ततः`:
 ततः मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
+```text
+सप्त
+```
+
 A branch may end in another conditional that reads the branch's result through
 `फल`. Only the selected branch runs.
 
@@ -160,6 +192,10 @@ A branch may end in another conditional that reads the branch's result through
     तर्हि प्रथमक्रम + अम् द्वितीयक्रम + अम् च मुद्र् + णिच् + लोट् + सिप्
     अन्यथा असत्य + सुँ असँ + लट् + तिप्
 अन्यथा असत्य + सुँ असँ + लट् + तिप् ।
+```
+
+```text
+एक द्वि
 ```
 
 **Branch values.** A branch may be a value stated with its copula (`तर्हि द्वि + औ असँ + लट् + तस्`), as every
@@ -208,6 +244,10 @@ the verb joins nominal operands:
 अन्यथा असत्य + सुँ असँ + लट् + तिप् ।
 ```
 
+```text
+एक द्वि
+```
+
 The first `च` joins two actions; the second joins the two operands of printing.
 `मुद्रयित्वा … तिष्ठ` prints before stopping. Once a control action runs, the
 coordinated actions after it are skipped.
@@ -220,6 +260,10 @@ each further one with `तदा`. Any `अन्यथा` comes after the last
 तर्हि सत्य + अम् प्राप्त + ङि स्था + णिच् + लोट् + सिप् ।
 तदा विजय + अम् मुद्र् + णिच् + लोट् + सिप् ।
 अन्यथा पराजय + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+विजय
 ```
 
 `तदा` attaches to the nearest preceding `यदि`, whatever the line breaks, and
@@ -236,6 +280,13 @@ it ends with `।`, and blocks may stand inside blocks:
     अङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।
     अङ्क + अम् एक + अम् च युज् + णिच् + क्त्वा अङ्क + ङि स्था + णिच् + लोट् + सिप् ।
 इति ।
+```
+
+```text
+एक
+द्वे
+त्रीणि
+चत्वारि
 ```
 
 The words are those that open and close a section of a work: `अथ` is glossed as opening a topic (अथेत्ययमधिकारार्थः), and
@@ -279,6 +330,10 @@ a later clause may rely on an earlier one:
 यदि एक + सुँ स्थान + ङसिँ न्यून + सुँ असँ + लट् + तिप् च
     अङ्क + सुँ पूर्वाङ्क + ङसिँ न्यून + सुँ असँ + लट् + तिप्
 तर्हि स्थान + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+त्रि
 ```
 
 ### 9.4 When an action fails: अन्यथा
@@ -403,6 +458,10 @@ it, and `अन्यथा` runs only if every attempt is used up:
 यावत् विजय + सुँ न भू + लट् + तिप्
 तावत् प्रयत्न + टा डुकृञ् + उ + लोट् + सिप्
 अन्यथा प्रयत्न + आम् समाप्ति + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+समाप्ति
 ```
 
 The loop publishes a `परिणाम` record (§12.3) with `अवस्था` (`विजय` or `समाप्ति`)

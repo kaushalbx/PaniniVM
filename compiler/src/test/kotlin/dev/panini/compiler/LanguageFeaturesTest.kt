@@ -283,6 +283,43 @@ class LanguageFeaturesTest {
         both(pairs, "PairsThen", "त्रीणि")
     }
 
+    private val five = "एक + सुँ द्वि + औ त्रि + जस् चतुर् + जस् पञ्चन् + जस् इति सूची + सुँ असँ + लट् + तिप् ।\n"
+
+    @Test fun `धा divides a list into parts and शस् into groups`() {
+        both(five + "सूची + अम् त्रि + धा वि + भज् + लोट् + सिप् ।", "Tridha", "[[एक, द्वि], [त्रि, चतुर्], [पञ्चन्]]")
+        both(five + "सूची + अम् द्वि + धा वि + भज् + लोट् + सिप् ।", "Dvidha", "[[एक, द्वि, त्रि], [चतुर्, पञ्चन्]]")
+        both(five + "सूची + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप् ।", "Dvishah", "[[एक, द्वि], [त्रि, चतुर्], [पञ्चन्]]")
+        both(five + "सूची + अम् त्रि + शस् + सुँ वि + भज् + लोट् + सिप् ।", "Trishah", "[[एक, द्वि, त्रि], [चतुर्, पञ्चन्]]")
+        // The result is a list of lists: counted, and a member taken out, like any list.
+        both(five + "सूची + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप् ततः गण् + णिच् + लोट् + सिप् ।", "GroupsCounted", "त्रीणि")
+        both(five + "सूची + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप् ।\nफल + अम् वर्ग + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "वर्ग + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "GroupTaken", "[त्रि, चतुर्]")
+        // धा is a division, not a count of repetitions: the action runs once.
+        assertEquals("[[एक], [द्वि], [त्रि], [चतुर्], [पञ्चन्]]", interpreted(five + "सूची + अम् पञ्चन् + धा वि + भज् + लोट् + सिप् ।"))
+        assertTrue(failure(five + "सूची + अम् षष् + धा वि + भज् + लोट् + सिप् ।").message.contains("cannot make 6 parts"))
+        assertEquals("DIVISION_STATED_TWICE", failure(five + "सूची + अम् द्वि + धा त्रि + धा वि + भज् + लोट् + सिप् ।").diagnostic?.code)
+    }
+
+    private val range = "एक + ङसिँ पञ्चन् + शस् परि + अन्त + अम् इति सीमा + सुँ असँ + लट् + तिप् ।\n"
+
+    @Test fun `a declared range is read as its numbers by list operations`() {
+        both(range + "सीमा + अम् गण् + णिच् + लोट् + सिप् ।", "RangeCounted", "पञ्च")
+        both(range + "सीमा + ङस् सङ्ख्या + शस् युज् + णिच् + लोट् + सिप् ।", "RangeSummed", "पञ्चदश")
+        both(range + "सीमा + अम् प्रति + क्रमुँ + णिच् + लोट् + सिप् ।", "RangeSorted", "[पञ्च, चत्वारि, त्रीणि, द्वे, एकम्]")
+        both(range + "सीमा + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप् ।", "RangeDivided", "[[एकम्, द्वे], [त्रीणि, चत्वारि], [पञ्च]]")
+        both(range + "सीमा + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।", "RangeMember", "द्वे")
+        // Anything else keeps the range itself.
+        both(range + "सीमा + अम् मुद्र् + णिच् + लोट् + सिप् ।", "RangePrinted", "एकतः पञ्चपर्यन्तम्")
+    }
+
+    @Test fun `a list of words is joined by sandhi as coordinated words are`() {
+        val words = "राम + सुँ अवतार + सुँ इति पद + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n"
+        both(words + "पद + अम् सम् + डुधाञ् + लोट् + सिप् ।", "WordsJoined", "रामावतार")
+        both("राम + अम् अवतार + अम् च सम् + डुधाञ् + लोट् + सिप् ।", "CoordinatedJoined", "रामावतार")
+        // Varṇas alone are still joined without sandhi (1.4.109).
+        both("र् + सुँ आ + सुँ म् + सुँ अ + सुँ इति वर्ण + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\nवर्ण + अम् सम् + डुधाञ् + लोट् + सिप् ।", "VarnasJoined", "राम")
+    }
+
     @Test fun `the standard library is imported like a project file`() {
         val program = "गणित + ङसिँ मध्यमान + अम् आङ् + णीञ् + लोट् + सिप् ।\n" +
             "चतुर् + शस् अष्टन् + शस् च मध्यमान + टा डुकृञ् + उ + लोट् + सिप् ।\n"

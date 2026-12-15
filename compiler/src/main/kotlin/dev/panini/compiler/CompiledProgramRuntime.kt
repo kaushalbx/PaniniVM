@@ -352,7 +352,7 @@ class CompiledProgramRuntime private constructor(
             ExecutionError.INVALID_VALUE, "Unsupported dynamic participant-group operation: ${resolved.operation.name}")
         val capturedParticipants = resolved.context.historyParticipantValues()
             .mapValues { (_, values) -> values.map(::historySnapshot) }
-        val result = resolved.operation.action.execute(resolved.context, resolved.operation)
+        val result = resolved.operation.action.execute(dev.panini.execution.withRangeAsMembersOf(resolved.context, resolved.operation), resolved.operation)
         if (result !is dev.panini.execution.ExecutionResult.Success) {
             throw CompiledPaniniExecutionException.from(result, resolved.operation.name)
         }

@@ -341,8 +341,10 @@ internal object CompilerValueOperations {
     @JvmStatic
     fun listReverse(value: SanskritValue): SanskritValue = typedList(collectionItems(value).reversed(), value)
 
+    private val wordSandhi by lazy { dev.panini.derivation.LinguisticActionsInitializer.services().joinSandhi }
+
     @JvmStatic
-    fun varnaSamhita(value: SanskritValue): SanskritValue = try { dev.panini.execution.WordVarnas.join(value) } catch (error: IllegalArgumentException) {
+    fun varnaSamhita(value: SanskritValue): SanskritValue = try { dev.panini.execution.WordVarnas.join(value, wordSandhi) } catch (error: IllegalArgumentException) {
         throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, error.message.orEmpty())
     }
 
@@ -537,6 +539,8 @@ internal object CompilerValueOperations {
     private fun collectionItems(value: SanskritValue): List<SanskritValue> = when (value) {
         is SanskritValue.Suchi -> value.items
         is SanskritValue.Gana -> value.elements
+        // A declared range is read as its numbers, as the interpreter reads it (withRangeAsMembers).
+        is SanskritValue.Range -> dev.panini.execution.membersOf(value)?.items ?: emptyList()
         else -> throw CompiledPaniniExecutionException(
             ExecutionError.INVALID_VALUE,
             "Compiler collection operation requires a collection value, but received ${value::class.simpleName}.",

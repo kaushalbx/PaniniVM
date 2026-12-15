@@ -284,7 +284,7 @@ object PaniniRuntime {
             operationCatalog = operationCatalog,
             linguisticServices = linguisticServices,
         )
-        return when (val result = action.execute(context, operation)) {
+        return when (val result = action.execute(dev.panini.execution.withRangeAsMembersOf(context, operation), operation)) {
             is ExecutionResult.Success -> {
                 if (result.outputKind == dev.panini.execution.OutputKind.CONSOLE) emitConsole(result.value)
                 val value = result.typedValue ?: SanskritValue.of(result.value, operation.resultSamjnas)

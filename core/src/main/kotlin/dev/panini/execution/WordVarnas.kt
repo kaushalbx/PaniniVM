@@ -25,11 +25,18 @@ object WordVarnas {
     /**
      * 1.4.109 परः सन्निकर्षः संहिता: the varṇas in their closest contiguity are the word. They are already
      * the word's sounds, so no sandhi rule acts between them: [र्, आ, म्, अ] is राम.
+     *
+     * A list of words, when some member is more than one varṇa, is joined as coordinated words are (रामम् अवतारं च
+     * सन्धेहि): each word with the next by sandhi, through [joinWords]. Every member must then be a word.
      */
-    fun join(value: SanskritValue): SanskritValue.Shabda {
+    fun join(value: SanskritValue, joinWords: ((String, String) -> String)? = null): SanskritValue.Shabda {
         val members = (value as? SanskritValue.Suchi)?.items
             ?: throw IllegalArgumentException("संहितायै वर्णानां सूची अपेक्षिता; '${value.toDisplayText()}' सूची न।")
         require(members.isNotEmpty()) { "संहितायै न्यूनातिन्यूनम् एकः वर्णः अपेक्षितः।" }
+        val words = members.map { (it as? SanskritValue.Shabda)?.text }
+        if (joinWords != null && words.all { it != null } && words.any { varnasOf(it!!).size > 1 }) {
+            return SanskritValue.Shabda(words.map { it!! }.reduce(joinWords))
+        }
         val varnas = members.flatMap { member ->
             val text = (member as? SanskritValue.Shabda)?.text
             val sounds = text?.let(::varnasOf)

@@ -415,7 +415,8 @@ error. See [`palindrome.pvm`](../../../examples/algorithms/palindrome.pvm).
 (`पङ्क्तिं सन्धेहि`.) Saṃhitā is the varṇas' closest contiguity (1.4.109 परः
 सन्निकर्षः संहिता), so no sandhi acts between them: `[आ, त्, ई, स्]` is आतीस्.
 Every member must be one varṇa. With coordinated words (`रामम् अवतारं च
-सन्धेहि`), the same verb joins whole words with sandhi. See
+सन्धेहि`), the same verb joins whole words with sandhi, and so does a list whose members are words (`पदानि सन्धेहि`): each word is joined to the next by sandhi,
+so `[राम, अवतार]` is रामावतार. A list of single varṇas is still joined without sandhi. See
 [`word_reverse.pvm`](../../../examples/algorithms/word_reverse.pvm).
 
 `वि + भज्` divides a word at the varṇas named in the locative, the place of the
@@ -642,3 +643,40 @@ number हर.
 - **Names.** Only an ordinal makes भाग or अंश a part, so `पूर्व-भाग` and a bare `अंश` remain names; `अर्ध` and `पाद` are always
   ½ and ¼.
 - **Gender.** भाग, अंश and पाद are masculine by the same Amarakośa verse (पादस्तुरीयो भागः स्यादंशभागौ तु वण्टके).
+
+### 7.18 Dividing a list: धा and शस्
+
+Two taddhitas after a number say how a whole is divided, and `वि + भज्` divides a list by them. The result is a list of
+lists, with the members in their order.
+
+**Into so many parts: धा** (5.3.42 संख्याया विधार्थे धा). `त्रि + धा` (त्रिधा, "in three") makes three parts as equal as
+they can be, the longer ones first:
+
+```pvm
+सूची + अम् त्रि + धा वि + भज् + लोट् + सिप् ततः मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+[[त्रि, अष्टन्], [एक], [षष्]]
+```
+
+(`सूचीं त्रिधा विभज ततः मुद्रय`.) More parts than members is an error, never an empty part.
+
+**So many at a time: शस्** (5.4.43 संख्यैकवचनाच्च वीप्सायाम्). `द्वि + शस् + सुँ` (द्विशः, "two at a time") makes groups of
+two; the last group holds what is left:
+
+```pvm
+सूची + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप् ततः मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+[[त्रि, अष्टन्], [एक, षष्]]
+```
+
+(`सूचीं द्विशः विभज ततः मुद्रय`.) This शस् is a taddhita, not the accusative plural of the same name, so it is written
+with the सुँ it takes as an avyaya (1.1.38; 2.4.82 then drops it): `द्वि + शस्` alone is still द्वीन्. `धा` has no such
+twin and is written alone, as `कृत्वसुच्` is.
+
+- **Not a count of times.** `त्रि + धा` divides; it does not run the action three times. That is `त्रि + कृत्वसुच्` (§10.1).
+- **A list of lists** is used like any list: counted (§7.8), a member taken out (§7.10), or visited member by member.
+- Saying the division twice in one sentence is `DIVISION_STATED_TWICE`.

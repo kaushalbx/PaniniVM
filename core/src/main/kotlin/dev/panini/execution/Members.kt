@@ -35,3 +35,24 @@ fun testedMember(source: SanskritValue?, member: SanskritValue): SanskritValue =
 /** यस्य मूल्यं …: the value [member] holds under [key]; a member without it is the error of a missing key. */
 fun valueUnderKey(member: SanskritValue, key: String): SanskritValue =
     Kosha.lookup(Kosha.of(member) ?: SanskritValue.Rupa(Kosha.NAME, emptyMap()), SanskritValue.Shabda(key))
+
+/**
+ * एकस्मात् दशपर्यन्तम्: a range in any role of a list operation (its object, or the source a member is taken from) (counting, sorting, dividing, taking a member, …) is
+ * read as the numbers it holds, as the forms that visit members already read it ([membersOf]). Other actions keep
+ * the range itself, so printing or storing it still says एकतः दशपर्यन्तम्, and input and random choice still use it as
+ * their bounds.
+ */
+fun ExecutionContext.withRangeAsMembers(operation: DhatuOperation): ExecutionContext {
+    if (!operation.action.javaClass.name.startsWith("dev.panini.actions.collection.")) return this
+    var changed = false
+    val read = bindings.mapValues { (_, expression) ->
+        val range = resolveValues(expression).singleOrNull() as? SanskritValue.Range ?: return@mapValues expression
+        val members = membersOf(range) ?: return@mapValues expression
+        changed = true
+        ExecutionExpression.Pada(range.toDisplayText(), members.samjnas, members)
+    }
+    return if (changed) copy(bindings = read) else this
+}
+
+/** [withRangeAsMembers] for callers outside this package. */
+fun withRangeAsMembersOf(context: ExecutionContext, operation: DhatuOperation): ExecutionContext = context.withRangeAsMembers(operation)

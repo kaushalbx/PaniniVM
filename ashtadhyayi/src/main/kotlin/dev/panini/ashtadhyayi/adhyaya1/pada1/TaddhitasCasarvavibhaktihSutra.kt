@@ -28,7 +28,9 @@ object TaddhitasCasarvavibhaktihSutra : Sutra<DerivationState, DerivationChange>
         val affix = context.terms.last()
         return stem.kind == TermKind.PRATIPADIKA &&
             (affix.sourceTaddhitaAffix in asarvavibhaktiAffixes ||
-                affix.kind == TermKind.PRATYAYA && affix.upadesha in numeralAsarvavibhaktiAffixes) &&
+                affix.kind == TermKind.PRATYAYA && affix.upadesha in numeralAsarvavibhaktiAffixes &&
+                    // शस् is also the accusative plural sup; only the taddhita of 5.4.43 is meant.
+                    (affix.upadesha != "शस्" || affix.id == "taddhita_shas")) &&
             SamjnaAssignment(stem.id, Samjna.AVYAYA) !in context.samjnas
     }
 
@@ -44,7 +46,8 @@ object TaddhitasCasarvavibhaktihSutra : Sutra<DerivationState, DerivationChange>
 
     /**
      * Kāśikā on 1.1.38 lists the asarvavibhakti taddhitas: तसिलादयः प्राक् पाशपः (5.3.7–47, which includes
-     * धा of 5.3.42) and कृत्वोऽर्थाः (कृत्वसुच्, सुच् of 5.4.17–19). Identified by affix upadeśa.
+     * धा of 5.3.42), कृत्वोऽर्थाः (कृत्वसुच्, सुच् of 5.4.17–19) and शस्प्रभृतयः प्राक् समासान्तेभ्यः (शस् of 5.4.43).
+     * Identified by affix upadeśa.
      */
-    private val numeralAsarvavibhaktiAffixes = setOf("कृत्वसुच्", "सुच्", "धा")
+    private val numeralAsarvavibhaktiAffixes = setOf("कृत्वसुच्", "सुच्", "धा", "शस्")
 }

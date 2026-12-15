@@ -8,7 +8,7 @@ import java.io.PrintStream
 /** Selects the CLI execution mode without owning JVM process lifecycle concerns. */
 internal class CliApplication(
     private val output: PrintStream = System.out,
-    private val replRunner: () -> Unit = { PaniniCli(outputStream = output).startRepl() },
+    private val replRunner: () -> Unit = { Repl.run(out = output) },
     private val scriptRunner: (File) -> List<ExecutionResult> = {
         PaniniCli(outputStream = output).executeScriptFile(it)
     },
@@ -22,6 +22,8 @@ internal class CliApplication(
         args.first() in scriptCommands -> executeScript(args)
         args.first() == "--trace" -> trace(args)
         args.first() == "--lsp" -> { PvmLanguageServer.run(); SUCCESS }
+        args.first() == "--repl" -> { replRunner(); SUCCESS }
+        args.first() == "--format" -> Formatter.run(args.drop(1)).let { (lines, clean) -> lines.forEach(output::println); if (clean) SUCCESS else FAILURE }
         args.first() == "--explain" -> args.getOrNull(1)?.uppercase()?.let(dev.panini.execution.ErrorGuide::explain)
             ?.let { output.println(it); SUCCESS }
             ?: run { output.println("Usage: --explain CODE, with a code from docs/reference/error-codes.md"); FAILURE }

@@ -1,0 +1,78 @@
+# The PVM documentation as a website: `pip install mkdocs-material`, then `mkdocs serve` to preview at
+# http://127.0.0.1:8000, or `mkdocs build` for the static site in `site/`. The workflow in
+# .github/workflows/docs.yml publishes it to GitHub Pages; Pages must be turned on in the repository's settings.
+site_name: PVM — PaniniVM
+site_description: The segmented Sanskrit programming language and its Pāṇinian engine
+repo_url: https://github.com/kaushalbx/PaniniVM
+edit_uri: edit/master/docs/
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.footer
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: { icon: material/brightness-7, name: Dark mode }
+    - scheme: slate
+      toggle: { icon: material/brightness-4, name: Light mode }
+
+nav:
+  - Home: README.md
+  - Learn:
+      - learn/README.md
+      - learn/01-first-program.md
+      - learn/02-names-and-numbers.md
+      - learn/03-lists.md
+      - learn/04-conditions-and-loops.md
+      - learn/05-procedures.md
+      - learn/06-projects-and-checks.md
+  - How-to:
+      - how-to/README.md
+      - how-to/sort-a-list.md
+      - how-to/work-with-sets.md
+      - how-to/act-on-every-pair.md
+      - how-to/convert-measures.md
+      - how-to/forbid-a-state.md
+      - how-to/handle-a-failure.md
+      - how-to/test-trace-explain.md
+      - how-to/use-another-editor.md
+  - Reference:
+      - reference/language/README.md
+      - reference/language/01-source-format.md
+      - reference/language/03-roles-and-values.md
+      - reference/language/05-actions-and-flow.md
+      - reference/language/07-collections.md
+      - reference/language/08-input-conditions-loops.md
+      - reference/language/11-procedures-and-records.md
+      - reference/language/13-projects-and-tools.md
+      - reference/language/17-iteration-and-examples.md
+      - reference/language/19-further-forms.md
+      - reference/error-codes.md
+      - reference/standard-library.md
+  - Explanation:
+      - explanation/README.md
+      - explanation/architecture.md
+      - explanation/naturalness.md
+
+# Internals (plans, audits) and the old single-page guide are built but not in the menu.
+not_in_nav: |
+  /internals/
+  /pvm-language-guide.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+validation:
+  links:
+    # Pages link to example programs outside docs/; on the site those stay plain text links.
+    not_found: info

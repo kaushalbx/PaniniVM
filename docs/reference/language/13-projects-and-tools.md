@@ -108,7 +108,17 @@ Sūtra-grantha output has its own workflow:
 reference to an earlier result keeps that operation's symbolic type rather than
 a placeholder value.
 
-The REPL takes one utterance at a time; put definitions and loops in a file.
+**One sentence at a time.** `cli` with no arguments, or `cli --repl`, reads one entry at a time. A sentence ends with
+`।`; a procedure, or a block opened with `अथ`, waits for its `॥` or `इति`. Each entry runs after those accepted before
+it, so names and procedures stay. What an entry prints is shown, and if it prints nothing its result follows `=`. An entry
+that fails is reported and forgotten. `:show` lists what is kept, `:reset` forgets it, and `:quit` ends; `:dhatu`,
+`:num`, `:encode`, `:compile` and `:help` work as before. A program that reads input or writes a file does so again at each entry,
+because the earlier entries run again, so keep such programs in a file.
+
+**Formatting.** `cli --format file.pvm|directory` puts spacing in its canonical form (§2.1): one space on each side of
+`+`, one between words, one before `।` and `॥`, none at a line's end, and at most one blank line in a row. Comments,
+line breaks and indentation stay as written. A file is rewritten only if it reads as the same statements afterwards.
+`--check` writes nothing, lists the files it would change, and exits with 1 if there are any, for use in CI.
 
 ## 15. IDEA plugin
 

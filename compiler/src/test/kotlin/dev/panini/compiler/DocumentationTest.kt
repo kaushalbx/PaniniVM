@@ -81,14 +81,12 @@ class DocumentationTest {
     /** Examples on pages with a setup that need more than it declares, by their first words, with what they need. */
     private val needsMore = mapOf(
         "पङ्क्ति + अम् सम् + डुधाञ्" to "a list of varṇas",
-        "पञ्चन् + शस् ह्रास + टा" to "the procedure ह्रास",
-        "हे गणित + सुँ" to "the library file गणित and the procedure योजन",
-        "त्रि + शस् वृद्धि-द्विगुण + टा" to "the procedures वृद्धि and द्विगुण",
-        "उन्नति + सुँ वृद्धि-द्विगुण" to "the procedures वृद्धि and द्विगुण",
-        "पञ्चन् + शस् हस्त + शस्" to "the measure declarations above it",
-        "हस्त + सुँ षष् + जस् अङ्गुल" to "the measure declarations above it",
-        "अङ्क-भाग + ओस्" to "the pair अङ्क-भाग",
-        "राशि + अम् मेलन + टा" to "the procedure मेलन",
+        "नाम + अम् ग्रह् + णिच्" to "input typed at the terminal",
+        "सङ्ख्या + अम् चिञ् + श्नु" to "input typed at the terminal",
+        "जन + अम् दत्त-लेख" to "a file it would write into the working folder",
+        "यदि उत्तर + सुप्" to "the members after the current one in a loop",
+        "वस्तु + ङि मूल्य" to "a list of kośas",
+        "यावत् परिमाण + सुँ" to "the procedure वृत्",
     )
 
     @Test fun `every example on a page with a setup runs with it`() {
