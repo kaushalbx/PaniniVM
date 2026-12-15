@@ -13,7 +13,7 @@ sealed interface Samjna {
     /** Affix & Suffix Classifications (प्रत्यय भेद - Aṣṭādhyāyī 3.1.93, 3.3.1, 4.1.76) */
     enum class Affix : Samjna {
         KRT, UNADI, TADDHITA, SARVADHATUKA, ARDHADHATUKA,
-        GHAN, NVUL, TRC, KTA, SHATRU, SHANAC, GHINUN, KRTVASUC, SUC, DHA,
+        GHAN, NVUL, TRC, KTA, SHATRU, SHANAC, GHINUN, KRTVASUC, SUC, DHA, SHAS,
         AN, IN, CHHA, MATUP, MAYAT, TAL, KTVA, LYAP, LYUT, TUMUN, TAVYA,
         ANIYAR, NYAT, YAT, KTAVATU, NISHTHA, NIC, SAN, YAN, KYAC,
         YAN_LUK, CAN, TAP, NIP, NIS, NIN, TI_PRATYAYA, TVA, TARAP,
@@ -23,7 +23,11 @@ sealed interface Samjna {
 
     /** Phonological & Vowel Grade Classifications (स्वर/गुण/वृद्धि - Aṣṭādhyāyī 1.1.1, 1.1.2, 1.1.7) */
     enum class Phono : Samjna {
-        VRDDHI, GUNA, IK, AC, HAL, SAMYOGA, ANUNASIKA, SAVARNA, IT, CONSONANT_STEM, UPADHA
+        VRDDHI, GUNA, IK, AC, HAL, SAMYOGA, ANUNASIKA, SAVARNA, IT, CONSONANT_STEM, UPADHA,
+
+        /** 1.2.27 ऊकालोऽज्झ्रस्वदीर्घप्लुतः: the pada's final vowel is pluta (three mātrās). Pluti rests on meaning
+         *  (8.2.82 ff.), so the caller supplies it; it is written ३ after the vowel. */
+        PLUTA
     }
 
     /** Nominal & Gender Stem Attributes (अङ्ग विशेषण - Aṣṭādhyāyī 1.4.3, 1.4.7, 1.4.18) */
@@ -43,7 +47,13 @@ sealed interface Samjna {
 
     /** VM-specific classifications and auxiliary categories used in execution */
     enum class Execution : Samjna {
-        SHABDA, SANGRAHA, GANA, SATYA, NAMAPADA, REFERENCE, KRIDANTA, STRI_PRATYAYA
+        SHABDA, SANGRAHA, GANA, SATYA, NAMAPADA, REFERENCE, KRIDANTA, STRI_PRATYAYA,
+
+        /**
+         * अव्यक्तानुकरण (6.1.98): the pada imitates an inarticulate sound (पटत्). Like the nipāta saṃjñā it rests
+         * on meaning, so the caller supplies it; it is never read from spelling.
+         */
+        AVYAKTANUKARANA
     }
 
     /** Technical operations defined by interpretive saṃjñā sūtras. */
@@ -86,6 +96,7 @@ sealed interface Samjna {
         val KRTVASUC: Samjna = Affix.KRTVASUC
         val SUC: Samjna = Affix.SUC
         val DHA: Samjna = Affix.DHA
+        val SHAS: Samjna = Affix.SHAS
         val AN: Samjna = Affix.AN
         val IN: Samjna = Affix.IN
         val CHHA: Samjna = Affix.CHHA
@@ -173,6 +184,7 @@ sealed interface Samjna {
         val REFERENCE: Samjna = Execution.REFERENCE
         val KRIDANTA: Samjna = Execution.KRIDANTA
         val STRI_PRATYAYA: Samjna = Execution.STRI_PRATYAYA
+        val AVYAKTANUKARANA: Samjna = Execution.AVYAKTANUKARANA
         val LOPA: Samjna = Operation.LOPA
         val LUK: Samjna = Operation.LUK
         val SHLU: Samjna = Operation.SHLU

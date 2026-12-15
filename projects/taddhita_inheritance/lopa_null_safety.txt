@@ -5,7 +5,7 @@
 
 # Step 2: Query absent attribute 'ज्ञाता' on struct 'सङ्ख्या'
 # Sūtra 1.1.60 (अदर्शनं लोपः) evaluates non-perception (अदर्शनम्) to Lopa ('लोपः')
-सङ्ख्यावतः ज्ञाइतं गृहाण ।
+सङ्ख्यावतः ज्ञातां गृहाण ।
 
 # Step 3: Print result
 मुद्रय फलम् ।

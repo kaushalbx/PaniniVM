@@ -40,7 +40,10 @@ object PlutaPragrhyahSutra : Sutra<DerivationState, DerivationChange>(
 
         // 1. Check if left term is designated as Pragṛhya
         val isPragrhya = context.samjnas.any { it.targetId == left.id && it.samjna == Samjna.PRAGRHYA }
-        if (!isPragrhya) return false
+        val isPluta = context.samjnas.any { it.targetId == left.id && it.samjna == Samjna.Phono.PLUTA }
+        if (!isPragrhya && !isPluta) return false
+        // 6.1.129: a pluta that is not pragṛhya, before the upasthita इति, is as if not pluta; ई३ is left to 6.1.130.
+        if (!isPragrhya && right.surface == "इति" && left.varnas.lastOrNull() != Svara.II) return false
 
         // 2. Check if right term starts with a vowel (Ac)
         return right.varnas.firstOrNull() is Svara

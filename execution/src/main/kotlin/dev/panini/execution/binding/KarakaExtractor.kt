@@ -159,6 +159,14 @@ internal object KarakaExtractor {
                 "A superlative names the one group it is chosen from in the locative (2.3.41 यतश्च निर्धारणम्)."
             }
         }
+        // मूल्येन अधिकतमः: an instrumental of a plain word right before the superlative names what it exceeds in, a key
+        // every member holds: the instrumental of respect, as in प्रकृत्या चारुः (vārttika प्रकृत्यादिभ्य उपसङ्ख्यानम् on 2.3.18).
+        val superlativeKey = superlative?.let { chosen ->
+            padas.getOrNull(padas.indexOf(chosen) - 1)?.let { it as? SubantaPada }?.takeIf { before ->
+                before.sup.affixCandidates.any { a -> a.vibhakti == Vibhakti.TRTIYA } && before.pratipadika is MulaPratipadika &&
+                    (before.pratipadika as MulaPratipadika).vikaras.isEmpty()
+            }
+        }
         // That locative is a kāraka only when the action also takes it, as अन्विच्छ takes the place searched.
         val groupIsOnlyNirdharana = superlativeGroup != null &&
             (ctx.relationFor(superlativeGroup)?.resolution as? FrameKarakaResolution.Resolved)?.karaka != Karaka.ADHIKARANA
@@ -246,9 +254,11 @@ internal object KarakaExtractor {
                 }
                 is SubantaPada -> {
                     if (pada === superlativeGroup && groupIsOnlyNirdharana) return@forEachIndexed
+                    if (pada === superlativeKey) return@forEachIndexed
                     if (pada === superlative) {
                         val group = ExpressionBuilder.build(requireNotNull(superlativeGroup), ctx)
-                        addBinding(ExecutionExpression.Superlative(group, requireNotNull(superlativeOrder(pada))),
+                        addBinding(ExecutionExpression.Superlative(group, requireNotNull(superlativeOrder(pada)),
+                            superlativeKey?.let { (it.pratipadika as MulaPratipadika).text }),
                             inferKarakas(pada), pada.sup, pada)
                         trace += "5.3.55 अतिशायने तमबिष्ठनौ: " + pada.sourceText + " is the extreme member of " + superlativeGroup.sourceText + "."
                         return@forEachIndexed
@@ -325,6 +335,17 @@ internal object KarakaExtractor {
                 is SankhyaAbhyasaPada -> {
                     // अभ्यास-सङ्ख्या qualifies the action with a repetition count; it is
                     // metadata for execution, not one of the action's numeric arguments.
+                    // धा and शस् instead say how a whole is divided (त्रिधा, द्विशः).
+                    if (FrequencyExtractor.isPortion(pada)) {
+                        val role = if (pada.stems.last() == "धा") dev.panini.execution.NominalOperandRole.PARTS
+                            else dev.panini.execution.NominalOperandRole.GROUP_SIZE
+                        dev.panini.execution.requirePada(role !in nominalBindings, pada,
+                            dev.panini.execution.PadaConstraintCode.DIVISION_STATED_TWICE) {
+                            "The division is stated more than once."
+                        }
+                        val count = FrequencyExtractor.portionCount(pada)
+                        nominalBindings[role] = ExecutionExpression.sankhya(count, pada.stems.dropLast(1).joinToString(""))
+                    }
                 }
                 is SankhyaPuranaPada -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))
                 is KatapayadiPada    -> NumeralPadaBinder.bind(pada, ::inferKarakas, numericBinding(pada))

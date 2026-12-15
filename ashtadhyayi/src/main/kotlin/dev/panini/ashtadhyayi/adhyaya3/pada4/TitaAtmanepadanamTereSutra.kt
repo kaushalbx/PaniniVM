@@ -87,7 +87,7 @@ object TitaAtmanepadanamTereSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun replacement(upadesha: String?, lakara: Lakara?, isNonAStem: Boolean, atoNgitahCompleted: Boolean): List<Varna>? {
         val dualInitial: List<Varna> = when {
-            lakara in setOf(Lakara.LOT, Lakara.LRT) && !isNonAStem -> listOf(Svara.E)
+            lakara == Lakara.LRT || lakara == Lakara.LOT && !isNonAStem -> listOf(Svara.E) // स्य ends in अ whatever the gaṇa
             lakara == Lakara.LAT && atoNgitahCompleted -> emptyList()
             else -> listOf(Svara.AA)
         }

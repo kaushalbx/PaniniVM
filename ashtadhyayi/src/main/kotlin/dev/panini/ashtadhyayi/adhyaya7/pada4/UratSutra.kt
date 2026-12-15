@@ -19,6 +19,7 @@ object UratSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (ArtipipartyoshCaSutra.target(context) != null) return false // 7.4.77 is its apavāda: पिपर्ति
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.any { it in setOf(Svara.R, Svara.RR) }

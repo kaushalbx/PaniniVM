@@ -1,0 +1,223 @@
+<!-- Part of the PVM language reference; sections keep the numbers they have everywhere (§13–16). -->
+# Projects, running, editors and errors
+
+[Language reference](README.md) · [Error codes](../error-codes.md)
+
+## 13. Multi-file projects
+
+Evaluating an entry file registers the definitions of every `.pvm` file beneath
+its directory first. Top-level sentences in those other files do not run.
+
+```text
+my-project/
+├── upakarana.pvm    # public and अन्तरङ्ग definitions
+└── mukhya.pvm       # entry point
+```
+
+Public definitions are shared; `अन्तरङ्गा` ones serve only calls from their own
+file. A file is used without being named, when the entry file names one of its
+procedures. To say where a procedure comes from, bring it from its file, the
+file in the ablative (1.4.24 ध्रुवमपायेऽपादानम्) and the procedures in the
+accusative:
+
+```pvm
+उपकरण + ङसिँ योजन + अम् आङ् + णीञ् + लोट् + सिप् ।
+```
+
+(`उपकरणात् योजनम् आनय`.) `उपकरण` names `उपकरण.pvm`, or in Latin letters
+`upakarana.pvm` or `upakarana_lib.pvm`. The import runs nothing. It decides which
+file's procedure a name calls when two files have one of that name (without
+it the call is ambiguous), and a file or procedure that is not there is
+`IMPORT_NOT_FOUND` before anything runs. The compiler checks a module's
+imports the same way. An entry-file `अपवाद` can override a library default. Examples:
+[multifile](../../../projects/multifile/), [private scope](../../../projects/private_scope/),
+[adhikāra domain](../../../projects/adhikara_domain/),
+[taddhita inheritance](../../../projects/taddhita_inheritance/).
+
+**The standard library.** An import whose file the project does not have is looked for among the files that ship
+with PVM, so a program run on its own can use them too. A project file of the same name comes first.
+
+| File | Procedures |
+|---|---|
+| `गणित` (`ganita.pvm`) | `द्विगुण` (a number taken twice), `मध्यमान` (the mean of two), `अन्तर` (the first less the second), `वर्गयोग` (the sum of their squares) |
+| `सूची` (`suci.pvm`) | `समसदस्य` (the even members), `द्विगुणित` (every member taken twice), `विविक्त` (each member once) |
+
+```pvm
+गणित + ङसिँ मध्यमान + अम् आङ् + णीञ् + लोट् + सिप् ।
+चतुर् + शस् अष्टन् + शस् च मध्यमान + टा डुकृञ् + उ + लोट् + सिप् ।
+```
+
+(The mean of four and eight, षट्.) The files are ordinary PVM, under
+`execution/src/main/resources/pvm-stdlib/`; the compiler compiles them into a module that imports them.
+
+## 14. Running programs
+
+```sh
+./gradlew :cli:installDist
+./cli/build/install/cli/bin/cli --eval path/to/mukhya.pvm
+./cli/build/install/cli/bin/cli --compile path/to/mukhya.pvm ProgramName
+./cli/build/install/cli/bin/cli --render-readable path/to/mukhya.pvm
+```
+
+On Windows:
+
+```powershell
+.\gradlew.bat :cli:installDist
+.\cli\build\install\cli\bin\cli.bat --eval projects\number-guessing-game\number_guessing_game.pvm
+```
+
+Rerun `:cli:installDist` after source changes; `:cli:run` uses the current build
+but does not refresh the installed launcher.
+`installDist` also trains the launcher's ahead-of-time cache (`lib/pvm.aot`) on one example program, so later runs
+start with the classes and methods that run needed, about a fifth faster. `--test file.pvm|directory` runs the
+`भवेत्` checks of programs (§9.5).
+
+**Tracing.** `--trace file.pvm` runs the program and shows each step as it happens: the operation the sentence
+chose, its value, and the engine's account of it, including the kāraka sūtras that assigned each role (1.4.49 कर्तुरीप्सिततमं
+कर्म, 2.3.2 कर्मणि द्वितीया, …). Use it to see why a sentence did what it did.
+
+**Errors point to their explanation.** A coded error is followed by a line naming it and its section, such as
+`(SHOULD_HOLD: cli --explain SHOULD_HOLD; §9.5 in docs/reference/language/08-input-conditions-loops.md)`. `cli --explain
+CODE` prints the code's entry from the [error reference](../error-codes.md). Where the fix is mechanical, the message itself
+gives the form to write (`Write दशन् + शस्.`).
+
+Running or compiling a program prints its coded warnings, such as
+`UNREACHABLE_STATEMENT` (§15), on the error stream with file, line and column. A
+warning never stops a program or changes its output.
+
+`--render-readable` writes the `.txt` beside each source and warns about any noun
+whose gender has no source: no lexicon entry, no Liṅgānuśāsana sūtra (reached
+through a stated or derived formation, such as योग from युज् + घञ् by 3.3.18), no
+gaṇa whose sūtra states a gender (कोश in अर्धर्चादि, 2.4.31), and no Uṇādi
+citation. Such a noun is declined as masculine by default, so its rendering may
+be wrong; the warning names the lexicon entry that is missing. An undeclared
+ā-final stem is left as written instead. An adjective used as a name (a क्त
+participle such as दत्त, or a मतुप् derivative) takes the gender of what it
+qualifies, which the program does not state, so it is reported too. Write a compound
+name with a hyphen (`भुज-वर्ग`) to take its final member's gender (2.4.26).
+
+Sūtra-grantha output has its own workflow:
+
+```sh
+./cli/build/install/cli/bin/cli --emit-grantha path/to/mukhya.pvm path/to/mukhya.sutra
+./cli/build/install/cli/bin/cli --check-grantha path/to/mukhya.sutra
+./cli/build/install/cli/bin/cli --grantha path/to/mukhya.sutra
+```
+
+`--emit-grantha` compiles every line without running it. A later line's
+reference to an earlier result keeps that operation's symbolic type rather than
+a placeholder value.
+
+**One sentence at a time.** `cli` with no arguments, or `cli --repl`, reads one entry at a time. A sentence ends with
+`।`; a procedure, or a block opened with `अथ`, waits for its `॥` or `इति`. Each entry runs after those accepted before
+it, so names and procedures stay. What an entry prints is shown, and if it prints nothing its result follows `=`. An entry
+that fails is reported and forgotten. `:show` lists what is kept, `:reset` forgets it, and `:quit` ends; `:dhatu`,
+`:num`, `:encode`, `:compile` and `:help` work as before. A program that reads input or writes a file does so again at each entry,
+because the earlier entries run again, so keep such programs in a file.
+
+**Formatting.** `cli --format file.pvm|directory` puts spacing in its canonical form (§2.1): one space on each side of
+`+`, one between words, one before `।` and `॥`, none at a line's end, and at most one blank line in a row. Comments,
+line breaks and indentation stay as written. A file is rewritten only if it reads as the same statements afterwards.
+`--check` writes nothing, lists the files it would change, and exits with 1 if there are any, for use in CI.
+
+## 15. IDEA plugin
+
+The plugin provides highlighting, run actions and live diagnostics, including:
+
+- duplicate parameter or result declarations;
+- unknown, missing or duplicate named arguments;
+- arity and type mismatches;
+- incompatible pipeline stages;
+- missing result schemas;
+- an action that can never run (warning `UNREACHABLE_STATEMENT`): one that follows a
+  procedure result, `तिष्ठ` in a loop or a top-level `विरम`, or a condition both of
+  whose branches leave. It is not reported where leaving depends on the caller or
+  on a loop running;
+- a procedure that declares a result but ends in a `यदि` without `अन्यथा` (warning
+  `RESULT_MAY_BE_MISSING`);
+- an `अन्यथा यदि` that repeats a test already made above it (warning
+  `REPEATED_CONDITION`);
+- a name read before the sentence that sets it (warning `READ_BEFORE_SET`); until
+  then the word stands for itself (1.1.68 स्वं रूपं शब्दस्य);
+- a `ततः` action that cannot take a result before it, in any branch (warning
+  `PIPELINE_TYPE_MISMATCH`);
+- a procedure that returns a literal of another type than it declares (warning
+  `RESULT_TYPE_MISMATCH`).
+
+After prefixes and `+` (`अनु + `), completion offers first the roots taught with
+exactly those prefixes, each with the form it is written in (`अनु + क्रमुँ + णिच्`).
+
+It also offers quick fixes:
+
+- a finished numeral before `+` becomes its stem (`पञ्च + शस्` → `पञ्चन् + शस्`);
+- a `क्रिया + ल्युट् + ङस् फल + अम्` lookup right after `ततः` becomes direct
+  assignment (§6.2).
+
+### 15.1 Other editors
+
+`cli --lsp` is a language server over standard input and output. An editor that speaks the Language Server Protocol
+(VS Code, Neovim, Helix, Emacs, Zed) gets the plugin's checks as diagnostics, each with its code and guide section, and
+completion of roots, upasargas and the file's procedures. After typed prefixes the roots taught with them come first,
+as in the plugin. Point the editor's generic LSP client at the installed launcher with the argument `--lsp` for
+`*.pvm` files.
+
+## 16. Common errors
+
+This section lists the errors met most often. Every code, with its meaning and section, is in the
+[error reference](../error-codes.md).
+
+| Symptom | Fix |
+|---|---|
+| `no viable alternative at input '।यदि'` | Remove the danda before a `यदि` that continues the sentence. |
+| A danda between pipeline stages | Keep `ततः` stages in one sentence; put the danda after the last. |
+| A kriyā body runs as top-level code | End the body's last sentence with `॥`. |
+| Wrong number or type of arguments | Compare the call with the `… नाम मान …` declarations; in a named call each locative slot is followed by its value. |
+| A structured result is rejected | Declare the schema first (`…स्य क्षेत्राणि सन्ति`) and return exactly its fields. |
+| An ambiguous role | More than one complete assignment fits, or the analysis budget ran out. Choose an unambiguous ending or name. |
+| `UNUSED_LOCATIVE` | Printing was given a place it cannot use (`दत्ते रिक्ते … मुद्रय`); state a condition with `यदि`. |
+| `STATEMENT_ONLY` | A sentence only states something (`अङ्कः षड्भिः समः अस्ति`); test it with `यदि`. |
+| `TADA_WITHOUT_YADI` | A `तदा` follows no `यदि`. After a loop it is outside the loop. |
+| `SANADI_VIKARANA` | A gaṇa vikaraṇa stands after a sanādi affix (`युज् + णिच् + श्ना`). Such a stem takes only शप्, or यक् in the passive (3.1.32); drop it. |
+| `UNCHANGING_LOOP` | A warning: a `यावत् … तावत्` loop whose body names nothing its condition reads and has no bound or exit never stops by itself. Change a word the condition reads, or add a bound or `तिष्ठ`. |
+| `FUTURE_STATEMENT` | A sentence in लुट् or लृट् states what will be and runs nothing (§6.3). Command with लोट् or लिङ्, recall with a past lakāra, or try with लृङ् (§19.5). |
+| `RESERVED_NUMERAL_NAME` | A cardinal was used as a name; choose another (§7). |
+| `धातोः पदविरोधः` | The ending contradicts the root's pada: an ātmanepada root such as `विदँ` (compare) takes `थास्`, not `सिप्`. An upasarga can fix the pada (1.3.17–1.3.85): `वि + रमुँ` takes `सिप्` by 1.3.83 (व्याङ्परिभ्यो रमः), and `नि + विशँ` takes ātmanepada by 1.3.17 (नेर्विशः). Where the sūtra turns on the verb having an object, the clause decides: `उप + रमुँ` with an object takes parasmaipada (1.3.84 उपाच्च) and either pada without one (1.3.85); `सम् + गमॢँ` is ātmanepada without an object (1.3.29); `आङ् + यमँ`, `उद्`/`वि + तपँ` and `उप + ष्ठा` are ātmanepada without one (1.3.25–1.3.28) and take either with one, since a limb as object or praise by mantra is a meaning. Where the sūtra depends on meaning alone (1.3.20 आङो दोऽनास्यविहरणे, 1.3.24), both padas are accepted. |
+| `… needs approval for …` in a compiled program | The action's effects are not granted. A host that approves them widens `PaniniRuntime.grantedEffects`, as the interpreter's scope does. |
+| `PROGRAM_NOT_FOUND`, `PROGRAM_UNREADABLE`, `PROJECT_TOO_LARGE` | The `.pvm` file or its folder cannot be read. An error in another file of the folder starts with that file's name. |
+| `SHOULD_HOLD` | A `भवेत्` statement does not hold (§9.5). |
+| `PRECONDITION`, `POSTCONDITION` | A procedure's first or last `भवेत्` does not hold: the call did not give what it needs, or the result is not what was promised (§19.2). |
+| `DEFERRED_WITHOUT_PLACE`, `UNREAD_DEFERRED` | A kṛtya sentence names no locative place, or (a warning) nothing later reads its place, so it never runs (§19.3). |
+| `PARTICLE_WITHOUT_OPERATION` | `इव` reads as no operation (§19.4). |
+| `TRIAL_OUTPUT` | A लृङ् trial prints; print its फल afterwards (§19.5). |
+| `UNSETTLED` | A यङ् call still changed its result after 1000 applications (§19.6). |
+| `UNIT_MISMATCH` | Quantities of two measures are joined or taken apart (§19.11). |
+| `UNIT_CONVERSION` | A quantity is led into a measure no declared ratio reaches, or the name has no measure (§19.11). |
+| `COMPARATIVE_OF_TWO` | `तरप्` or `ईयसुन्` is said of more than two; use `तमप्` (§19.12). |
+| `PROHIBITED` | A sentence made true what `मा` forbids (§19.14). |
+| `IMPORT_NOT_FOUND` | An import names a file the project does not have, or a procedure that file does not declare; a program run on its own has nothing to import from (§13). |
+| `… इत्यस्य एतादृशः प्रयोगः न उपदिष्टः` | The root has no operation with these prefixes or sanādi affixes; the message lists the forms it has (`अनु + क्रमुँ + णिच्`, …). |
+| Output appears after an input prompt | Use the installed launcher; Gradle buffers stdin. |
+
+### 16.1 Compatibility forms
+
+These older forms are still accepted; new source should use the right-hand column.
+
+| Goal | Older form | Preferred form |
+|---|---|---|
+| Order reusable actions | `पूर्वस्य परस्य एका कुरु` | Instrumental action nouns with `ततः` (§6.2) |
+| Keep a result | `… ततः फल + अम् X + ङि स्था + णिच् …` | Prior action, then `X + ङि स्था + णिच् …` (§6.3) |
+| Membership | Accusative collection, instrumental member | Locative collection, nominative member (§7.1) |
+| Join collections | `सृज्` with a dative second collection | `सम् + युज्` with coordinated accusatives (§7.7) |
+| Slice | `भज्` with instrumental start and dative end | Genitive whole, ablative start, `पर्यन्तम्` end (§7.9) |
+| Last member | Accusative collection frame | Genitive whole with `अन्तिमम्` (§7.11) |
+| Declare a procedure | Bare `… + ल्युट् + सुँ ।` (migration tools only) | `नाम प्रक्रिया … अस्ति` (§11.1) |
+| Name an argument | Ṣaṣṭhī label | Locative slot with accusative value (§11.3) |
+
+### 16.2 Retired forms
+
+These forms are no longer accepted. Each is a coded error, and the editor offers the fix.
+
+| Goal | Retired form | Write instead | Error |
+|---|---|---|---|
+| Exit the nearest loop | `वि + स्था + लोट् + सिप्` | `स्था + लोट् + सिप्` (§17) | `RETIRED_LOOP_EXIT` |
+| Member with position | `सूची + ङस् सदस्य + अम् क्रम + अम् प्रति` | `सूची + ङस् एकैक + अम् सदस्य + अम् तद् + ङस् क्रम + अम् च ग्रह् + क्त्वा` (§17) | `RETIRED_INDEXED_PRATI` |

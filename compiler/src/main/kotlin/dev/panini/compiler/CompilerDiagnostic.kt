@@ -18,6 +18,8 @@ internal class CompilerUnsupportedException(
     val source: String,
     detail: String,
     val diagnostic: dev.panini.execution.ExecutionDiagnostic? = null,
+    /** No operation of the dhātu fits the sentence: a failure the interpreter meets only when it runs the sentence. */
+    val unresolvedAction: Boolean = false,
 ) : IllegalArgumentException("[$kind] $detail Source: ${source.trim()}")
 
 internal object CompilerFailureClassifier {

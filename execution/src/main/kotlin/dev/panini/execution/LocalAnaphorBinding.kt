@@ -17,6 +17,14 @@ internal object LocalAnaphorBinding {
             override val offendingText: String get() = detail.offendingText
         }
 
+        /** A typed diagnostic raised by an analysis phase inside binding, kept with its own code. */
+        data class Semantic(val detail: ExecutionDiagnostic) : Diagnostic {
+            override val code: String get() = detail.code
+            override val message: String get() = detail.message
+            override val span: DocumentSourceSpan? get() = detail.span
+            override val offendingText: String get() = detail.offendingText
+        }
+
         data class InvalidBinding(
             override val message: String,
             override val span: DocumentSourceSpan? = null,
@@ -45,7 +53,7 @@ internal object LocalAnaphorBinding {
     } catch (failure: IllegalArgumentException) {
         val invocations = node.grammaticalInvocations()
         val spans = invocations.mapNotNull(Invocation::relationSpan)
-        Analysis.Invalid(Diagnostic.InvalidBinding(
+        Analysis.Invalid(failure.semanticDiagnostic?.let(Diagnostic::Semantic) ?: Diagnostic.InvalidBinding(
             failure.message ?: "Invalid local binding.",
             spans.takeIf { it.isNotEmpty() }?.let { DocumentSourceSpan(
                 it.minOf(DocumentSourceSpan::start), it.maxOf(DocumentSourceSpan::endExclusive)) },
@@ -128,7 +136,7 @@ internal object LocalAnaphorBinding {
         operations: Set<String> = emptySet()): Analysis<Bound> = try {
         analyzeUnchecked(node, scope, operations)
     } catch (failure: IllegalArgumentException) {
-        Analysis.Invalid(Diagnostic.InvalidBinding(
+        Analysis.Invalid(failure.semanticDiagnostic?.let(Diagnostic::Semantic) ?: Diagnostic.InvalidBinding(
             failure.message ?: "Invalid local binding.", node.relationSpan(), node.sourceText))
     }
 

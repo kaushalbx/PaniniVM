@@ -22,7 +22,7 @@ class RepetitionBoundaryTest {
     @Test fun `one repetition is a loop boundary inside foreach`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ॥
+            स्था + लोट् + सिप् ॥
             एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति एक + कृत्वसुच् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()

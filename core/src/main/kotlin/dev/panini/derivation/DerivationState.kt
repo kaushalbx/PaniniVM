@@ -1310,6 +1310,11 @@ data class DerivationTerm(
     val sourceDhatuId: String? = null,
     /** Source sequence within its gaṇa; used only with [gana] to identify attested subgroups. */
     val sourceDhatuKrama: Int? = null,
+    /** For a completed word given as a compound member: its stem (prātipadika with any नुम्) as it stands in the
+     * word, before the sup ending. Lets 8.4.11–8.4.13 tell a stem-final, नुम् or ending न् from one inside the stem. */
+    val completedStem: List<dev.panini.shiksha.Varna>? = null,
+    /** First member of a supplied compound stem as uttered before sandhi (प्रति in प्रत्यच्); never guessed. */
+    val purvapadaUpadesha: String? = null,
 ) {
     init {
         require(feminineTargetId == null || (kind == TermKind.PRATYAYA && feminineTargetId.isNotBlank() && feminineTargetId != id)) {

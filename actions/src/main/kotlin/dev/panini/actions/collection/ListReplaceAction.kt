@@ -34,7 +34,7 @@ object ListReplaceAction : DhatuAction("सूचीप्रतिस्था�
         val result = try {
             replaceListMember(collection, index, replacement)
         } catch (error: PersistentListOperationException) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            return error.failure()
         }
         return ExecutionResult.Success(result.toDisplayText(), operation.name,
             listOf("Returned a persistent list with one member replaced."), result)

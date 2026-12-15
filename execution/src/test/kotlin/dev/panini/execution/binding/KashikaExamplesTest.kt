@@ -198,8 +198,8 @@ class KashikaExamplesTest {
     }
 
     @Test fun `a future participle governs its object and is said of its bearer`() {
-        for (source in listOf("बालक + सुँ पाठ + अम् पठँ + लृट् + शतृ + सुँ गम् + लट् + तिप्",
-                "बालक + सुँ ओदन + अम् डुपचँष् + लृट् + शानच् + सुँ गम् + लट् + तिप्")) {
+        for (source in listOf("बालक + सुँ पाठ + अम् पठँ + लृट् + शतृ + सुँ गम् + लट् + तिप् विद्यालय + अम्",
+                "बालक + सुँ ओदन + अम् डुपचँष् + लृट् + शानच् + सुँ गम् + लट् + तिप् ग्राम + अम्")) {
             val future = frame(source)
             val link = future.nominalKarakas.single()
             assertEquals(1 to 2, link.dependent to link.governor, source)
@@ -266,7 +266,41 @@ class KashikaExamplesTest {
     @Test fun `free word order keeps these links`() {
         assertEquals(listOf("शास्त्र+अम्"), frame("पठँ + तुमुँन् शास्त्र + अम् विद्यालय + अम् गम् + लट् + तिप्").purposeKarakas.map { it.relation.participant.pada.sourceText })
         assertEquals(listOf("2.3.19"), frame("राम + टा सीता + सुँ सह गम् + लट् + तिप्").relations.single { it.participant.pada.sourceText == "राम+टा" }.evidence.map { it.sutra })
-        assertEquals(listOf("वन+अम्"), frame("वन + अम् राम + ङि गम् + शतृ + ङि सीता + सुँ अनु + सृ + शप् + लट् + तिप्").nominalKarakas.map { it.relation.participant.pada.sourceText })
+        assertEquals(listOf("वन+अम्"), frame("वन + अम् राम + ङि गम् + शतृ + ङि सीता + सुँ अनु + सृ + शप् + लट् + तिप् मार्ग + अम्").nominalKarakas.map { it.relation.participant.pada.sourceText })
+    }
+
+    @Test fun `one accusative between two sakarmaka actions is ambiguous`() {
+        // ग्रामं पश्यन् गच्छति: 1.4.49 fits both दृश् and गम्, and word order is free.
+        for (source in listOf("ग्राम + अम् दृश् + शतृ + सुँ बालक + सुँ गम् + लट् + तिप्",
+                "बालक + सुँ गम् + लट् + तिप् ग्राम + अम् दृश् + शतृ + सुँ")) {
+            val error = kotlin.test.assertFailsWith<dev.panini.execution.PvmSemanticException> { frame(source) }
+            assertEquals(CaseFormConstruction.AMBIGUOUS_ATTACHMENT, error.diagnostic.code, source)
+        }
+        // Giving गम् its own karma settles it.
+        assertEquals(listOf("ग्राम+अम्"), frame("ग्राम + अम् दृश् + शतृ + सुँ बालक + सुँ गम् + लट् + तिप् नगर + अम्")
+            .nominalKarakas.map { it.relation.participant.pada.sourceText })
+    }
+
+    @Test fun `karmatva decides which action owns the accusative`() {
+        // शीङ् is akarmaka: ग्राम + अम् beside शयान cannot be its karma, so it is गम्'s.
+        assertTrue(frame("ग्राम + अम् शीङ् + शानच् + सुँ बालक + सुँ गम् + लट् + तिप्").nominalKarakas.isEmpty())
+        // शीङ् as the finite verb has no karma, so the far accusative is the participle's.
+        assertEquals(listOf("पाठ+अम्"), frame("बालक + सुँ पठँ + लृट् + शतृ + सुँ शीङ् + लट् + त पाठ + अम्")
+            .nominalKarakas.map { it.relation.participant.pada.sourceText })
+    }
+
+    @Test fun `an upapada takes the one word in its case wherever it stands`() {
+        // सह stands far from राम + टा and next to वन + अम्; distance decides nothing.
+        assertEquals(listOf("2.3.19"), frame("राम + टा सीता + सुँ वन + अम् सह गम् + लट् + तिप्")
+            .relations.single { it.participant.pada.sourceText == "राम+टा" }.evidence.map { it.sutra })
+    }
+
+    @Test fun `two words in the governed case are an ambiguity, not a nearest choice`() {
+        val source = "राम + टा दण्ड + टा सह सीता + सुँ गम् + लट् + तिप्"
+        val error = kotlin.test.assertFailsWith<dev.panini.execution.PvmSemanticException> { frame(source) }
+        assertEquals(CaseFormConstruction.AMBIGUOUS_ATTACHMENT, error.diagnostic.code)
+        assertTrue("राम+टा" in error.diagnostic.message && "दण्ड+टा" in error.diagnostic.message, error.diagnostic.message)
+        assertEquals("सह", error.diagnostic.offendingText)
     }
 
     @Test fun `a non binding reading stays out of remembered operands`() {

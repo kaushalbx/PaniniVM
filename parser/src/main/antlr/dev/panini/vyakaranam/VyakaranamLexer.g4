@@ -64,6 +64,7 @@ ITI         : 'इति';
 NAAMA       : 'नाम';
 API         : 'अपि';
 EKAIKA      : 'एकैक';
+YAD         : 'यद्';
 EVA         : 'एव';
 TU_AVYAYA   : 'तु';
 HI          : 'हि';

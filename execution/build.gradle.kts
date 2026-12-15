@@ -38,3 +38,11 @@ tasks.register<JavaExec>("executionBenchmark") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("dev.panini.execution.ExecutionBenchmark")
 }
+
+// The error reference and the map of section numbers to pages ship with the runtime, so messages and `cli --explain`
+// read the same text the documentation shows.
+tasks.named<ProcessResources>("processResources") {
+    from(rootProject.files("docs/reference/error-codes.md", "docs/reference/language/sections.json")) {
+        into("pvm-docs")
+    }
+}

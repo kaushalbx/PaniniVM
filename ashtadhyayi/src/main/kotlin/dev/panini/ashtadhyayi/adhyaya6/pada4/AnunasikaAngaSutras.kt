@@ -23,6 +23,13 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraStage
 import dev.panini.sutra.SutraType
+import dev.panini.ashtadhyayi.vakya.Karya
+import dev.panini.ashtadhyayi.vakya.ParaNimitta
+import dev.panini.ashtadhyayi.vakya.Sthana
+import dev.panini.ashtadhyayi.vakya.Sthani
+import dev.panini.ashtadhyayi.vakya.Vakya
+import dev.panini.ashtadhyayi.vakya.VakyaReader
+import dev.panini.ashtadhyayi.vakya.VakyaSutra
 
 private fun DerivationState.verbalRoot(): DerivationTerm? =
     terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
@@ -65,9 +72,12 @@ internal fun DerivationState.followingAffix(root: DerivationTerm): FollowingAffi
 internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     // 1.2.18 न क्त्वा सेट्: क्त्वा with इट् is not kit (खनित्वा, जनित्वा), save for the roots 1.2.7–8 make kit again
     // (रुदित्वा, गृहीत्वा, उदित्वा).
+    // The इट् counts even once sandhi has merged it with the root (श्वे + इ → श्वयि): it was the affix's āgama.
     if (affix.matchesAffix(dev.panini.core.KrtAffix.KTVA) &&
-        terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
-        verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots } != true) return false
+        allEffectiveTerms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
+        verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots ||
+            // After samprasāraṇa the root is still the one 1.2.7–8 name (वद् → उद्, ग्रह् → गृह्).
+            root.sourceDhatuId?.let { id -> dev.panini.dhatupatha.DhatuPatha.find(id)?.sourceSurface } in ktvaKitRoots } != true) return false
     if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)) return true
     if ("1.2.5" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
@@ -103,7 +113,7 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
     hindiExplanation = "अनुदात्तोपदेश, वन् तथा तनादि धातुओं के अनुनासिक का झलादि कित्-ङित् प्रत्यय परे लोप होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640037,
     role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
     private val roots = setOf(
         "यमँ", "रमँ", "रमुँ", "णमँ", "गमॢँ", "हनँ", "मनँ",          // anudāttopadeśa, nasal-final
         "वनँ",                                                       // वनति
@@ -111,6 +121,14 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
     )
     // A kṛdanta request names the root without its anubandhas; every homonym of these is in the list above.
     private val plainRoots = setOf("यम्", "रम्", "नम्", "गम्", "हन्", "मन्", "वन्", "तन्", "क्षण्", "क्षिण्", "ऋण्", "तृण्", "घृण्")
+
+    /** The Kāśikā: अनुदात्तोपदेशानां वनतेस्तनोत्यादीनां च अनुनासिकलोपो भवति झलादौ किति ङिति प्रत्यये (अङ्गस्य 6.4.1; 1.1.52 places it on the final sound). */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.ANTYA, dhatuUpadeshas = roots + plainRoots, antya = setOf(Vyanjana.NA, Vyanjana.MA, Vyanjana.NNA)),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true),
+        karya = Karya.LOPA,
+        anuvrtti = "अङ्गस्य (6.4.1) अनुदात्तोपदेशवनतितनोत्यादीनाम् अनुनासिकस्य लोपः झलि क्ङिति",
+    )
 
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false
@@ -124,7 +142,7 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(context.verbalRoot())
-        return DerivationChange(context.deleteTermVarnas(root.id, root.varnas.lastIndex, 1, sutra),
+        return DerivationChange(context.deleteTermVarnas(root.id, VakyaReader.sthanaIndex(vakya, root), 1, sutra),
             "6.4.37 drops the root's final nasal before a झलादि kit/ṅit affix.")
     }
 }
@@ -133,13 +151,54 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
  * 6.4.98 गमहनजनखनघसां लोपः क्ङित्यनङि: the upadhā अ of गम्, हन्, जन्, खन् and घस् is lost before an अजादि (अचि
  * continues) kit/ṅit affix other than अङ्: जग्मतुः, घ्नन्ति, जज्ञे, चख्नतुः.
  */
+object DamshaSanjaSvanjamShapiSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.25", text = "दंशसञ्जस्वञ्जां शपि",
+    hindiExplanation = "दंश्, सञ्ज्, स्वञ्ज् की उपधा के नकार का शप् परे लोप होता है।",
+    type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640025,
+    role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra, VakyaSutra {
+    private val roots = setOf("दन्शँ", "षञ्जँ", "ष्वञ्जँ", "दंश्", "सञ्ज्", "स्वञ्ज्")
+    private val nasals: Set<Varna> = setOf(Vyanjana.NA, Vyanjana.NYA, dev.panini.shiksha.Ayogavaha.ANUSVARA)
+
+    /** The Kāśikā: दंश सञ्ज स्वञ्ज इत्येतेषाम् अङ्गानाम् उपधाया नकारस्य लोपो भवति शपि परतः (न and लोपः from 6.4.23–24). */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.UPADHA, dhatuUpadeshas = roots, upadha = nasals),
+        para = ParaNimitta(orAffixes = setOf("शप्")),
+        karya = Karya.LOPA,
+        anuvrtti = "अङ्गस्य (6.4.1) न (6.4.23) उपधायाः लोपः (6.4.24) दंशसञ्जस्वञ्जां शपि",
+    )
+
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (root.varnas.size < 3 || root.varnas[root.varnas.lastIndex - 1] !in nasals) return false
+        val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
+        if (upadesha !in roots && root.upadesha !in roots) return false
+        val next = context.terms.getOrNull(context.terms.indexOf(root) + 1) ?: return false
+        return next.matchesUpadesha("शप्") && next.varnas.isNotEmpty()
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.deleteTermVarnas(root.id, VakyaReader.sthanaIndex(vakya, root), 1, sutra),
+            "6.4.25 drops the upadhā nasal of दंश्, सञ्ज्, स्वञ्ज् before शप्.")
+    }
+}
+
 object GamaHanaJanaKhanaGhasamLopaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.98", text = "गमहनजनखनघसां लोपः क्ङित्यनङि",
     hindiExplanation = "गम्, हन्, जन्, खन्, घस् की उपधा का अङ् से भिन्न अजादि कित्-ङित् प्रत्यय परे लोप होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640098,
     role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
     private val roots = setOf("गमॢँ", "हनँ", "जनँ", "जनीँ", "खनुँ", "घसॢँ", "गम्", "हन्", "जन्", "खन्", "घस्")
+
+    /** The Kāśikā: गमादीनाम् उपधाया लोपो भवति अजादौ क्ङिति प्रत्यये अनङि (अचि from 6.4.77, उपधायाः from 6.4.7). */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.UPADHA, dhatuUpadeshas = roots, upadha = setOf(Svara.A)),
+        para = ParaNimitta(adi = Pratyahara.AC, kngit = true, notAffixes = setOf("अङ्")),
+        karya = Karya.LOPA,
+        anuvrtti = "अङ्गस्य (6.4.1) गमहनजनखनघसाम् उपधायाः (6.4.7) लोपः अचि (6.4.77) क्ङिति अनङि",
+    )
 
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false
@@ -148,12 +207,13 @@ object GamaHanaJanaKhanaGhasamLopaSutra : Sutra<DerivationState, DerivationChang
         // 1.1.57: णि deleted by 6.4.51 still stands between the root and चङ्: अजीगमत्, not अजग्मत्.
         if ("6.4.51" in context.appliedSutras) return false
         val following = context.followingAffix(root) ?: return false
+        if (dev.panini.ashtadhyayi.vartika.IkShtipauDhatuNirdesheVartika.isNameIk(following.affix)) return false
         return following.firstVarna is Svara && !following.affix.matchesUpadesha("अङ्") && context.isKngit(following.affix)
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(context.verbalRoot())
-        return DerivationChange(context.deleteTermVarnas(root.id, 1, 1, sutra),
+        return DerivationChange(context.deleteTermVarnas(root.id, VakyaReader.sthanaIndex(vakya, root), 1, sutra),
             "6.4.98 drops the upadhā अ before an अजादि kit/ṅit affix other than अङ्.")
     }
 }
@@ -235,23 +295,32 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "अनुनासिकान्त अङ्ग की उपधा को क्वि अथवा झलादि कित्-ङित् प्रत्यय परे दीर्घ होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640015,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
     private val nasals = setOf(Vyanjana.NA, Vyanjana.MA, Vyanjana.NNA, Vyanjana.NGA, Vyanjana.NYA)
     private val lengthened = mapOf(Svara.A to Svara.AA, Svara.I to Svara.II, Svara.U to Svara.UU)
+
+    /** The Kāśikā: अनुनासिकान्तस्याङ्गस्योपधाया दीर्घो भवति क्वौ झलादौ च क्ङिति (उपधायाः 6.4.7, दीर्घः 6.3.111). */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.UPADHA, antya = nasals, upadha = lengthened.keys),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true),
+        karya = Karya.DIRGHA,
+        anuvrtti = "अङ्गस्य (6.4.1) अनुनासिकान्तस्य उपधायाः (6.4.7) दीर्घः (6.3.111) क्विझलोः क्ङिति",
+    )
 
     override fun matches(context: DerivationState): Boolean {
         if (sutra in context.appliedSutras) return false
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() !in nasals || root.varnas.getOrNull(root.varnas.lastIndex - 1) !in lengthened.keys) return false
         if (AnudattopadeshaAnunasikaLopaSutra.matches(context) || JanaSanaKhanamSanjhaloSutra.matches(context)) return false
+        // 6.4.18 क्रमश्च क्त्वि makes this optional for क्रम् before a झलादि क्त्वा (that sūtra gives both).
+        if (isKramKtva(context)) return false
         val following = context.followingAffix(root) ?: return false
         return isJhal(following.firstVarna) && context.isKngit(following.affix)
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(context.verbalRoot())
-        val index = root.varnas.lastIndex - 1
-        return DerivationChange(context.replaceTermVarna(root.id, index, listOf(lengthened.getValue(root.varnas[index] as Svara)), sutra),
+        return DerivationChange(context.replaceTermVarna(root.id, VakyaReader.sthanaIndex(vakya, root), VakyaReader.result(vakya, root), sutra),
             "6.4.15 lengthens the upadhā of the nasal-final root before a झलादि kit/ṅit affix.")
     }
 }
@@ -266,8 +335,16 @@ object JanaSanaKhanamSanjhaloSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "जन्, सन्, खन् धातुओं के अन्त्य को सन् अथवा झलादि कित्-ङित् प्रत्यय परे आकार आदेश होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640042,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
-), DerivationSutra {
+), DerivationSutra, VakyaSutra {
     private val roots = setOf("जनँ", "जनीँ", "षणँ", "षणुँ", "खनुँ", "जन्", "सन्", "खन्")
+
+    /** The Kāśikā: जनसनखनाम् अङ्गानाम् आकारादेशो भवति सनि झलादौ च क्ङिति (आत् from 6.4.41, 1.1.52 the final sound). */
+    override val vakya = Vakya(
+        sthani = Sthani(Sthana.ANTYA, dhatuUpadeshas = roots, antya = setOf(Vyanjana.NA), upadha = setOf(Svara.A)),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true, orAffixes = setOf("सन्")),
+        karya = Karya.ADESHA,
+        anuvrtti = "अङ्गस्य (6.4.1) जनसनखनाम् आत् (6.4.41) सनि झलि क्ङिति (6.4.15)",
+    )
 
     override fun matches(context: DerivationState): Boolean {
         if (sutra in context.appliedSutras) return false
@@ -285,5 +362,32 @@ object JanaSanaKhanamSanjhaloSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             context.replaceTermVarnaRange(root.id, 1, 2, listOf(Svara.AA), emptyMap(), sutra),
             "6.4.42 substitutes आ for the final न of जन्, सन्, खन् before सन् or a झलादि kit/ṅit affix; the preceding अ merges with it (6.1.101).")
+    }
+}
+
+private fun isKramKtva(context: DerivationState): Boolean {
+    val root = context.verbalRoot() ?: return false
+    val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
+    val following = context.followingAffix(root) ?: return false
+    return upadesha == "क्रमुँ" && following.affix.matchesAffix(dev.panini.core.KrtAffix.KTVA) && isJhal(following.firstVarna)
+}
+
+/**
+ * 6.4.18 क्रमश्च क्त्वि: the upadhā of क्रम् is optionally lengthened before a झलादि क्त्वा (Kāśikā: क्रन्त्वा,
+ * क्रान्त्वा; with इट्, क्रमित्वा). Not before ल्यप् (प्रक्रम्य).
+ */
+object KramashCaKtviSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.4.18", text = "क्रमश्च क्त्वि",
+    hindiExplanation = "क्रम् की उपधा को झलादि क्त्वा परे विकल्प से दीर्घ होता है।",
+    type = SutraType.VIBHASHA, chapter = 6, pada = 4, optional = true, kramaValue = 640018,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU, stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    override fun matches(context: DerivationState): Boolean = sutra !in context.appliedSutras && isKramKtva(context) &&
+        context.verbalRoot()!!.varnas.let { it.getOrNull(it.lastIndex - 1) == Svara.A }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex - 1, listOf(Svara.AA), sutra),
+            "6.4.18 lengthens the upadhā of क्रम् before झलादि क्त्वा.")
     }
 }

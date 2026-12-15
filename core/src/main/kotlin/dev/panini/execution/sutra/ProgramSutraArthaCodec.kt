@@ -115,7 +115,7 @@ object ProgramSutraArthaCodec {
                 "expressionType" to SutraArthaValue.Symbol("superlative"),
                 "group" to encodeExpression(expression.group),
                 "predicate" to SutraArthaValue.Symbol(expression.predicate.name),
-            ),
+            ) + expression.key?.let { mapOf("key" to SutraArthaValue.Text(it)) }.orEmpty(),
         )
     }
 
@@ -142,6 +142,7 @@ object ProgramSutraArthaCodec {
             "superlative" -> ExecutionExpression.Superlative(
                 group = decodeExpression(fields.getValue("group")),
                 predicate = dev.panini.execution.CopularPredicate.valueOf(fields.symbol("predicate")),
+                key = (fields["key"] as? SutraArthaValue.Text)?.value,
             )
             else -> throw IllegalArgumentException("Unknown execution expression type.")
         }

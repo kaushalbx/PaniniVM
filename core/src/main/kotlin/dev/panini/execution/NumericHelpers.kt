@@ -59,6 +59,7 @@ fun ExecutionContext.resolveSankhyaValues(expression: ExecutionExpression): List
 /** Numeric members retain declared collection type and are not recursively flattened. */
 fun numericCollectionMembers(value: SanskritValue): List<Long>? {
     val items = when (value) {
+        is SanskritValue.Range -> return (value.minimum.value..value.maximum.value).toList()
         is SanskritValue.Suchi -> {
             if (value.memberType == ListMemberType.TEXT) return null
             value.items
@@ -73,6 +74,7 @@ fun numericCollectionMembers(value: SanskritValue): List<Long>? {
 /** Sums immediate numeric members exactly; never flattens nested collections. */
 fun sumNumericCollection(value: SanskritValue, render: (Long) -> String?): SanskritValue? {
     val items = when (value) {
+        is SanskritValue.Range -> membersOf(value)?.items ?: return null
         is SanskritValue.Suchi -> if (value.memberType == ListMemberType.TEXT) return null else value.items
         is SanskritValue.Gana -> value.elements
         else -> return null
@@ -102,7 +104,7 @@ fun sumNumericCollection(value: SanskritValue, render: (Long) -> String?): Sansk
         val n = numerator.longValueExact()
         val d = denominator.longValueExact()
         if (d == 1L) render(n)?.let { SanskritValue.Sankhya(n, it) }
-        else SanskritValue.Rational(n, d, "$n/$d")
+        else Fractions.of(n, d)
     }.getOrNull()
 }
 

@@ -9,6 +9,7 @@ class SamasantaCanonicalIdentityTest {
     @Test
     fun `registered samasanta rules have canonical identities and executable implementations`() {
         val expected = linkedMapOf(
+            "5.4.57" to "अव्यक्तानुकरणाद् द्व्यजवरार्धादनितौ डाच्",
             "5.4.69" to "न पूजनात्", "5.4.70" to "किमः क्षेपे", "5.4.71" to "नञस्तत्पुरुषात्",
             "5.4.72" to "पथो विभाषा", "5.4.73" to "बहुव्रीहौ संख्येये डजबहुगणात्",
             "5.4.74" to "ऋक्पूरप्धूःपथामानक्षे", "5.4.75" to "अच् प्रत्यन्ववपूर्वात् सामलोम्नः",
@@ -57,6 +58,7 @@ class SamasantaCanonicalIdentityTest {
             "5.4.17" to "संख्यायाः क्रियाअभ्यावृत्तिगणने कृत्वसुच्",
             "5.4.18" to "द्वित्रिचतुर्भ्यः सुच्",
             "5.4.19" to "एकस्य सकृच्च",
+            "5.4.43" to "संख्यैकवचनाच्च वीप्सायाम्",
         )
         val actual = Adhyaya5Pada4.sutras.filter { it.number.startsWith("5.4.") }.associate { it.number to it.text }
         assertEquals(expected, actual)

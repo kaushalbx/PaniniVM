@@ -26,6 +26,8 @@ object Adhyaya5Pada4 {
         NaPujanatSutra,
         KimanhKsepeSutra,
         AhnoHnaEtebhyahSutra,
+        AvyaktanukaranadDacSutra,
+        DaciDveSutra,
         NaSamkhyaderAhnahSutra,
         UttamaEkabhyamChaSutra,
         RajahahSakhibhyasTacSutra,
@@ -99,5 +101,6 @@ object Adhyaya5Pada4 {
         SankhyayahKriyaAbhyavrttiKrtvasucSutra,
         DvitrichaturbhyahSucSutra,
         EkasyaSakrcCaSutra,
+        SankhyaikavacanaccaVipsayamShasSutra,
     )
 }

@@ -5,7 +5,7 @@ program. PaniniVM chooses a number from 1 through 10 and gives the player five
 numeric guesses.
 
 For a step-by-step introduction to the syntax used here, see the
-[`PVM language guide`](../../docs/pvm-language-guide.md).
+[`PVM language guide`](../../docs/reference/language/README.md).
 
 The example demonstrates:
 

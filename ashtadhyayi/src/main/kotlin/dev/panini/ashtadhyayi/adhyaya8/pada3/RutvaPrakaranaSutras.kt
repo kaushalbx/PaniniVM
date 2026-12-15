@@ -41,9 +41,31 @@ internal fun kanRutvaTarget(state: DerivationState) = state.padaFinalBefore(kan)
     right.varnas == kan
 }
 
-/** The sources of रु in 8.3.6–8.3.12 that 8.3.2 and 8.3.4 also see. */
+/**
+ * 8.3.5 समः सुटि — सम् takes रु before the augment सुट् (6.1.137–6.1.139): सम् + स्करोति → संस्स्करोति, सँस्स्करोति.
+ */
+internal fun samRutvaTarget(state: DerivationState) = state.padaFinalBefore("सम्".toVarnas()) { _, right ->
+    state.appliedSutras.any { it in dev.panini.ashtadhyayi.adhyaya6.pada1.sutAgamaSutras } && right.varnas.take(2) == listOf(Vyanjana.SA, Vyanjana.KA)
+}
+
+object SamahSutiSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.3.5", text = "समः सुटि",
+    hindiExplanation = "सुट् परे होने पर सम् को रु होता है।",
+    type = SutraType.NITYA, chapter = 8, pada = 3, optional = false, kramaValue = 830005,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.PADA_BOUNDARY,
+    stage = SutraStage.SANDHI,
+), DerivationSutra {
+    override fun matches(context: DerivationState) = samRutvaTarget(context) != null
+    override fun apply(context: DerivationState): DerivationChange {
+        val term = requireNotNull(samRutvaTarget(context))
+        return DerivationChange(context.substituteFinalVarnaWithRutva(term.id, sutra),
+            "8.3.5 substitutes रुँ for the म् of सम् before सुट्.")
+    }
+}
+
+/** The sources of रु in 8.3.5–8.3.12 that 8.3.2 and 8.3.4 also see. */
 internal fun otherRutvaTarget(state: DerivationState): DerivationTerm? =
-    pumRutvaTarget(state) ?: nrnRutvaTarget(state) ?: kanRutvaTarget(state)
+    samRutvaTarget(state) ?: pumRutvaTarget(state) ?: nrnRutvaTarget(state) ?: kanRutvaTarget(state)
 
 object PumahKhayyamPareSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.3.6", text = "पुमः खय्यम्परे",
@@ -113,5 +135,29 @@ object SampumkanamSoVaktavyahSutra : Sutra<DerivationState, DerivationChange>(
         val term = requireNotNull(target(context))
         return DerivationChange(context.replaceTermVarna(term.id, term.varnas.lastIndex, listOf(Vyanjana.SA), sutra),
             "संपुंकानां सो वक्तव्यः replaces the visarga of ${term.surface} with स्.")
+    }
+}
+
+/**
+ * Mahābhāṣya on 8.3.5, समो वा लोपमेके: in some teachers' view the स् that सम्'s रु became before सुट् is optionally
+ * dropped, so beside संस्स्करोति and सँस्स्करोति stand संस्करोति and सँस्करोति.
+ */
+object SamoVaLopamekeSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.3.5-bh1", text = "समो वा लोपमेके",
+    hindiExplanation = "कुछ आचार्यों के मत में सुट् परे सम् के रु से बने सकार का विकल्प से लोप होता है (भाष्य)।",
+    type = SutraType.VIBHASHA, chapter = 8, pada = 3, optional = true, kramaValue = 830034,
+    role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.VARNA,
+    stage = SutraStage.SIBILANT_SANDHI,
+), DerivationSutra {
+    private fun target(state: DerivationState) = state.terms.dropLast(1).firstOrNull { term ->
+        term.varnas.lastOrNull() == Vyanjana.SA &&
+            state.substitutions.any { it.targetId == term.id && it.sutra == "8.3.5" } &&
+            state.substitutions.any { it.targetId == term.id && it.sutra == "8.3.5-v1" }
+    }
+    override fun matches(context: DerivationState) = target(context) != null
+    override fun apply(context: DerivationState): DerivationChange {
+        val term = requireNotNull(target(context))
+        return DerivationChange(context.deleteTermVarnas(term.id, term.varnas.lastIndex, 1, sutra),
+            "समो वा लोपमेके drops the स् of ${term.surface} before सुट्.")
     }
 }

@@ -14,6 +14,8 @@ data class TingantaFormPlan(
     val requiredSutras: Set<String>,
     val finalStage: DerivationStage = DerivationStage.FINAL,
     val supportedGanas: Set<DhatuGana>? = null,
+    /** Āśīrliṅ (3.3.173) rather than vidhiliṅ; only meaningful for लिङ्. */
+    val ashis: Boolean = false,
 )
 
 /** Declared coverage for the complete 18-slot tiṅ inventory across multiple lakāras. */
@@ -129,6 +131,11 @@ object TingantaFormPlans {
                 add(TingantaFormPlan(affix, Lakara.LING, required, DerivationStage.FINAL, setOf(gana)))
             }
         }
+        // Āśīrliṅ plans: ārdhadhātuka (3.4.116), so no vikaraṇa, for every gaṇa.
+        TingAffix.entries.forEach { affix ->
+            val augment = if (affix.pada == PadaType.PARASMAIPADA) "3.4.103" else "3.4.102"
+            add(TingantaFormPlan(affix, Lakara.LING, setOf("3.3.173", "3.4.78", "3.4.116", augment), DerivationStage.FINAL, ashis = true))
+        }
         // LRNG (conditional) plans
         TingAffix.entries.filter { it.pada == PadaType.PARASMAIPADA }.forEach { affix ->
             add(TingantaFormPlan(affix, Lakara.LRNG, setOf("3.4.78"), DerivationStage.FINAL))
@@ -199,10 +206,10 @@ object TingantaFormPlans {
         }
     }
 
-    fun find(purusha: Purusha, vacana: Vacana, pada: PadaType, lakara: Lakara, gana: DhatuGana): TingantaFormPlan? =
+    fun find(purusha: Purusha, vacana: Vacana, pada: PadaType, lakara: Lakara, gana: DhatuGana, ashis: Boolean = false): TingantaFormPlan? =
         supported.singleOrNull {
             it.affix.purusha == purusha && it.affix.vacana == vacana && it.affix.pada == pada &&
-                it.lakara == lakara && (it.supportedGanas == null || gana in it.supportedGanas)
+                it.lakara == lakara && it.ashis == ashis && (it.supportedGanas == null || gana in it.supportedGanas)
         }
 
     fun all(): List<TingantaFormPlan> = supported

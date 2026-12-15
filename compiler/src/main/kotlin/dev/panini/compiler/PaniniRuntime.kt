@@ -123,8 +123,8 @@ object PaniniRuntime {
     }
 
     @JvmStatic
-    fun createSuperlativeExpression(group: ExecutionExpression, predicate: String): ExecutionExpression.Superlative =
-        ExecutionExpression.Superlative(group, dev.panini.execution.CopularPredicate.valueOf(predicate))
+    fun createSuperlativeExpression(group: ExecutionExpression, predicate: String, key: String?): ExecutionExpression.Superlative =
+        ExecutionExpression.Superlative(group, dev.panini.execution.CopularPredicate.valueOf(predicate), key)
 
     @JvmStatic
     fun createTypedOperandExpression(
@@ -185,6 +185,21 @@ object PaniniRuntime {
         }
     }
 
+    /** A sentence no operation fits fails where it stands, so an enclosing अन्यथा takes over, as in the interpreter. */
+    @JvmStatic
+    fun failAction(message: String): Unit = throw CompiledPaniniExecutionException(
+        dev.panini.execution.ExecutionError.ACTION_FAILED, message)
+
+    @JvmStatic
+    fun failShould(message: String): Unit = throw CompiledPaniniExecutionException.from(
+        dev.panini.execution.CollectionDiagnostics.failure(
+            dev.panini.execution.ExecutionDiagnostic(dev.panini.execution.ShouldStatement.CODE, message)), "Test")
+
+    /** A procedure's precondition or postcondition that does not hold. */
+    @JvmStatic
+    fun failContract(code: String, message: String): Unit = throw CompiledPaniniExecutionException.from(
+        dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.ExecutionDiagnostic(code, message)), "Contract")
+
     /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
     @JvmStatic
     fun callStackExhausted(): RuntimeException = CompiledPaniniExecutionException(
@@ -193,8 +208,44 @@ object PaniniRuntime {
     /** The same sandhi, subanta and summary services the interpreter gives its actions. */
     private val linguisticServices by lazy { dev.panini.derivation.LinguisticActionsInitializer.services() }
 
+    /** Answers a host supplies for ग्रह् input on this thread, in order, instead of standard input. */
+    private val suppliedInput = ThreadLocal<ArrayDeque<String>?>()
+    private val standardInput by lazy { System.`in`.bufferedReader(Charsets.UTF_8) }
+
+    /** Runs [block] with [answers] as the program's input, one per ग्रह्, as a user would type them. */
+    @JvmStatic
+    fun <T> supplyInput(answers: List<String>, block: () -> T): T {
+        val previous = suppliedInput.get()
+        suppliedInput.set(ArrayDeque(answers))
+        try { return block() } finally { suppliedInput.set(previous) }
+    }
+
+    /** ग्रह्: one line of input, from the supplied answers or else from standard input after a prompt. */
+    private fun readInput(payload: String): String {
+        val request = dev.panini.execution.InputRequest.decode(payload)
+            ?: dev.panini.execution.InputRequest(payload, dev.panini.execution.InputValueType.TEXT)
+        val supplied = suppliedInput.get()
+        if (supplied != null) return supplied.removeFirstOrNull()
+            ?: throw inputEnded(request.variableName)
+        val hint = when (request.type) {
+            dev.panini.execution.InputValueType.TEXT -> ""
+            dev.panini.execution.InputValueType.NUMBER -> listOfNotNull(request.minimum, request.maximum)
+                .takeIf { it.size == 2 }?.let { " (${it[0]}–${it[1]})" } ?: " (सङ्ख्या)"
+            dev.panini.execution.InputValueType.BOOLEAN -> " (सत्यम्/असत्यम्)"
+            dev.panini.execution.InputValueType.CHOICE -> " (${request.choices.joinToString("/")})"
+        }
+        print("${request.variableName}$hint: ")
+        System.out.flush()
+        return standardInput.readLine()
+            ?: throw inputEnded(request.variableName)
+    }
+
+    private fun inputEnded(name: String) = CompiledPaniniExecutionException.from(dev.panini.execution.HostDiagnostics.run {
+        failure(inputEnded(name), dev.panini.execution.ExecutionError.ACTION_FAILED) }, "Input")
+
     @JvmStatic
     val defaultDispatcher = dev.panini.execution.external.ExternalCapabilityDispatcher().apply {
+        register(dev.panini.execution.ExecutionEffect.READ_RESOURCE) { payload, _ -> readInput(payload) }
         register(dev.panini.execution.ExecutionEffect.NETWORK) { payload, _ ->
             "Simulated dispatch for effect NETWORK with payload '$payload'"
         }
@@ -233,7 +284,7 @@ object PaniniRuntime {
             operationCatalog = operationCatalog,
             linguisticServices = linguisticServices,
         )
-        return when (val result = action.execute(context, operation)) {
+        return when (val result = action.execute(dev.panini.execution.withRangeAsMembersOf(context, operation), operation)) {
             is ExecutionResult.Success -> {
                 if (result.outputKind == dev.panini.execution.OutputKind.CONSOLE) emitConsole(result.value)
                 val value = result.typedValue ?: SanskritValue.of(result.value, operation.resultSamjnas)

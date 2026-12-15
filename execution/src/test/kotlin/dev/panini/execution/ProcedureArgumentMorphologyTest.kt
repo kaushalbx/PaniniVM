@@ -16,6 +16,20 @@ class ProcedureArgumentMorphologyTest {
         }
     }
 
+    @Test fun `leftover named slots take a lone value and report two as ambiguous`() {
+        val signature = PrakriyaSignature(parameters = listOf(
+            PrakriyaParameter("वाम", PrakriyaValueType.SANKHYA),
+            PrakriyaParameter("दक्षिण", PrakriyaValueType.SANKHYA),
+        ))
+        fun padas(source: String) = PaniniParser().parse("$source ।").grammaticalVakyas().single().padas.filterIsInstance<SubantaPada>()
+        val paired = assertIs<PrakriyaArgumentResolution.Success>(NamedPrakriyaArgumentResolver.resolve(
+            padas("त्रि + शस् वाम + ङि द्वि + औट् दक्षिण + ङि"), signature))
+        assertEquals(listOf("द्वि", "त्रि"), paired.terms)
+        val failure = assertIs<PrakriyaArgumentResolution.Failure>(NamedPrakriyaArgumentResolver.resolve(
+            padas("द्वि + औट् त्रि + शस् वाम + ङि दक्षिण + ङि"), signature))
+        assertEquals("AMBIGUOUS_ATTACHMENT", failure.diagnostic.code)
+    }
+
     @Test fun `unsupported case cannot disappear from positional procedure operands`() {
         for (ending in listOf("सुँ", "टा", "ङे", "ङसिँ", "भ्याम्", "भ्यस्")) {
             val source = "राम + $ending एक + अम् ।"

@@ -1,5 +1,6 @@
 package dev.panini.execution
 
+import dev.panini.execution.bindingName
 import dev.panini.core.Karaka
 
 object OperationResolver {
@@ -35,7 +36,15 @@ object OperationResolver {
         if (named.isEmpty()) {
             val message = invocation.selectedOperation?.let {
                 "Dhātu ${dhatu.upadesha} has no operation '$it'."
-            } ?: "No operation of dhātu ${dhatu.upadesha} matches the parsed grammatical features."
+            } ?: run {
+                // A prefix changes what a root does only where it is taught for it: name the forms this root has.
+                val forms = operations.map { operation ->
+                    (operation.trigger.requiredUpasargas.toList() + dhatu.upadesha + operation.trigger.requiredSanadi.toList())
+                        .joinToString(" + ")
+                }.distinct()
+                "${dhatu.upadesha} इत्यस्य एतादृशः प्रयोगः न उपदिष्टः; उपदिष्टाः: ${forms.joinToString(", ")}। " +
+                    "(No operation of dhātu ${dhatu.upadesha} matches the parsed grammatical features; it has: ${forms.joinToString(", ")}.)"
+            }
             return OperationResolution.Invalid(
                 ExecutionError.OPERATION_NOT_FOUND,
                 message,
@@ -55,7 +64,7 @@ object OperationResolver {
             if (rejectedAmbiguous != null) {
                 evaluations += Triple(operation, invocation.executionContext(variables),
                     SignatureEvaluation.Incompatible(
-                        "Explicit participant ${rejectedAmbiguous.expression} has no grammatical role " +
+                        "Explicit participant '${rejectedAmbiguous.expression.shown()}' has no grammatical role " +
                             "accepted by operation ${operation.name}: it licenses " +
                             "${rejectedAmbiguous.candidates.joinToString { it.sanskritName }}, but operation " +
                             "accepts ${accepted.joinToString { it.sanskritName }} " +
@@ -301,6 +310,14 @@ object OperationResolver {
 
         fun accepts(expected: OperationValueType): Boolean = value?.let(expected::accepts)
             ?: constraint?.valueType?.let(expected::admits) ?: true
+    }
+
+    /** The operand as a reader names it, never its internal form. */
+    private fun ExecutionExpression.shown(): String = bindingName() ?: when (this) {
+        is ExecutionExpression.TypedOperand -> value.toDisplayText()
+        is ExecutionExpression.Coordination -> members.joinToString(", ") { it.shown() }
+        is ExecutionExpression.Superlative -> group.shown()
+        else -> toString()
     }
 
     private fun ExecutionExpression.valueFacts(

@@ -2,8 +2,11 @@ package dev.panini.derivation
 
 import dev.panini.analysis.KarakaResolution
 import dev.panini.analysis.SamasaResolution
+import dev.panini.core.Lakara
 import dev.panini.core.SupAffix
 import dev.panini.core.TingAffix
+import dev.panini.ashtadhyayi.vakya.VakyaRelations
+import dev.panini.ashtadhyayi.vakya.VakyaSutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraPriority
 import dev.panini.sutra.SutraRole
@@ -99,6 +102,7 @@ internal object RuleConflictResolver {
 
     private fun competes(a: RuleCandidate, b: RuleCandidate): Boolean =
         explicitlyBlocks(b, a) || explicitlyBlocks(a, b) ||
+            statedApavada(a, b) || statedApavada(b, a) ||
             // Composition may transfer the same already-established boundary
             // in several possible sound changes. That bookkeeping does not
             // make the transformations grammatical alternatives of each other.
@@ -125,6 +129,8 @@ internal object RuleConflictResolver {
     private fun preferred(a: RuleCandidate, b: RuleCandidate): RuleCandidate = when {
         explicitlyBlocks(a, b) -> a
         explicitlyBlocks(b, a) -> b
+        statedApavada(a, b) -> a
+        statedApavada(b, a) -> b
         isApavadaOf(a, b) -> a
         isApavadaOf(b, a) -> b
         isNishedha(a) && !isNishedha(b) -> a
@@ -137,11 +143,19 @@ internal object RuleConflictResolver {
         (candidate.sutra.priority == SutraPriority.APAVADA || candidate.sutra.type == SutraType.APAVADA || candidate.sutra.role == SutraRole.Apavada) &&
             (other.sutra.sutra in candidate.sutra.blocks || other.sutra.priority != SutraPriority.APAVADA)
 
+    /** येन नाप्राप्ते यो विधिरारभ्यते स तस्य बाधकः, worked out from the two sūtras' sentences. */
+    private fun statedApavada(q: RuleCandidate, p: RuleCandidate): Boolean {
+        val qv = (q.sutra as? VakyaSutra)?.vakya ?: return false
+        val pv = (p.sutra as? VakyaSutra)?.vakya ?: return false
+        return VakyaRelations.isApavada(qv, pv)
+    }
+
     private fun isNishedha(candidate: RuleCandidate): Boolean =
         candidate.sutra.role == SutraRole.Nishedha || candidate.sutra.type == SutraType.NISHEDHA
 
     private fun reason(winner: RuleCandidate, loser: RuleCandidate): String = when {
         explicitlyBlocks(winner, loser) -> "Explicit niṣedha/apavāda relation"
+        statedApavada(winner, loser) -> "Apavāda by its sentence (येन नाप्राप्ते यो विधिरारभ्यते स तस्य बाधकः)"
         isApavadaOf(winner, loser) -> "Apavāda overrides its wider alternative"
         isNishedha(winner) -> "Niṣedha prevents the competing operation"
         winner.sutra.isTripadi() && loser.sutra.isTripadi() -> "Tripādī textual order (pūrvatrāsiddham regime)"
@@ -297,6 +311,8 @@ data class DerivationConfig(
 class DerivationEngine(
     private val sutras: List<DerivationSutra>,
     private val deferTripadiUntilPada: Boolean = false,
+    /** Skip a sūtra whose stated sentence does not hold (on by default; see isDerivationEligible). */
+    private val prefilterBySentence: Boolean = true,
 ) {
     private val sutraMap = sutras.associateBy { it.sutra }
     private val adhikaraSutras = sutras.filter { it.role is SutraRole.Adhikara }
@@ -318,7 +334,10 @@ class DerivationEngine(
         derive(initial, DerivationConfig(), maxSteps)
 
     fun derive(initial: DerivationState, config: DerivationConfig, maxSteps: Int = 100): DerivationResult =
-        deriveInternal(initial, emptySet(), config, maxSteps)
+        deriveInternal(initial, emptySet(), config, maxSteps).also { result ->
+            // The svara pass runs as its own engine with validation off; it is part of the word's result already.
+            if (config.validateFinalItProcessing) DerivationRecorder.record(result)
+        }
 
     /** Enumerates prescribed outcomes, including optional application/decline. */
     fun deriveAll(initial: DerivationState, maxSteps: Int = 100): List<DerivationResult> =
@@ -542,9 +561,12 @@ class DerivationEngine(
 
     // Restoring a spelling after advancing through Tripādī is not a cycle:
     // the earlier rules are now invisible. Do not retain the whole application
-    // history, which would conceal genuine cycles within the same frontier.
+    // history, which would conceal genuine cycles within the same frontier. Which sūtras have applied is kept as a set:
+    // a form restored by a new sūtra is progress (7.1.60 adds नुम् to मस्ज्, 6.4.24 drops it again: मग्न), while
+    // rules undoing each other repeat the same set and are still caught.
     private fun cycleKey(state: DerivationState) =
-        state.copy(substitutions = emptyList(), appliedSutras = emptyList(), nonAdvancingTripadiApplications = emptySet()) to tripadiFrontier(state)
+        Triple(state.copy(substitutions = emptyList(), appliedSutras = emptyList(), nonAdvancingTripadiApplications = emptySet()),
+            tripadiFrontier(state), state.appliedSutras.toSet())
 
     private fun select(state: DerivationState, suppressed: Set<String>): RuleSelection {
         val maxTripadiKrama = tripadiFrontier(state)
@@ -582,8 +604,8 @@ class DerivationEngine(
                         (it.sutra == "1.1.12" && state.substitutions.any { change ->
                             change.sutra in setOf("8.2.80", "8.2.81")
                         }) ||
-                        (it.sutra in setOf("6.1.113", "6.1.114") && "8.2.66" in state.appliedSutras) ||
-                        (it.sutra == "6.3.111" && state.substitutions.any { deletion ->
+                        (it.sutra in setOf("6.1.113", "6.1.114") && state.appliedSutras.any { applied -> applied in setOf("8.2.66", "8.2.68") }) ||
+                        (it.sutra in setOf("6.3.111", "6.3.112") && state.substitutions.any { deletion ->
                             deletion.sutra in setOf("8.3.13", "8.3.14") && deletion.replacement.isEmpty()
                         }) ||
                         (it.sutra == "6.1.87" && state.substitutions.lastOrNull()?.sutra in setOf("6.1.113", "6.1.114")) ||
@@ -624,7 +646,9 @@ class DerivationEngine(
         }
         // An owned feminine suffix must finish it-processing and compose with
         // its owner before case operations can treat it as an independent stem.
-        val permitted = evaluated.filter { candidate ->
+        // Affixes of the third book are introduced for what the speaker means. When a kṛt affix is asked for, no
+        // other affix is meant: a sūtra whose conditions merely hold (3.3.18 भावे, 3.2.178 क्विप्) does not apply.
+        val permitted = evaluated.filterNot { unmeantAffix(it, state) }.filter { candidate ->
             if (pendingAdeshas.isNotEmpty()) candidate.sutra.stage == SutraStage.IT_PROCESSING ||
                 pendingAdeshas.any { carrier ->
                     candidate.change.state.terms.none { it.id == carrier.id } &&
@@ -647,28 +671,150 @@ class DerivationEngine(
         val candidates = permitted.filter { it.change.state != state }
         val conflicts = RuleConflictResolver.resolve(candidates)
         val losers = conflicts.mapTo(mutableSetOf()) { it.loser }
-        val selected = candidates.filterNot { it in losers }.minWithOrNull(candidateOrder(state)) ?: permitted.firstOrNull()
-        return RuleSelection(candidates, conflicts, selected)
+        val ordered = candidates.filterNot { it in losers }.sortedWith(candidateOrder(state))
+        val paraChoice = ordered.firstOrNull()
+        // परनित्यान्तरङ्गापवादानामुत्तरोत्तरं बलीयः: apavāda is settled above; antaraṅga outranks nitya, nitya outranks para.
+        val antarangaChoice = paraChoice?.let { para -> antarangaOver(para, ordered.drop(1)) }
+        val nityaChoice = if (antarangaChoice == null) paraChoice?.let { para -> nityaOver(para, ordered.drop(1), state) } else null
+        val override = antarangaChoice ?: nityaChoice
+        val selected = override ?: paraChoice ?: permitted.firstOrNull()
+        val allConflicts = if (override != null && paraChoice != null) {
+            conflicts + RuleConflict(paraChoice, override, if (antarangaChoice != null) ANTARANGA_REASON else NITYA_REASON)
+        } else conflicts
+        return RuleSelection(candidates, allConflicts, selected)
+    }
+
+    /**
+     * अल्पापेक्षमन्तरङ्गम्: of two rules at one site, the one whose nimittas lie nearer (inside the aṅga rather
+     * than in the following affix) is antaraṅga and applies first. Only sūtras that state their sentence say
+     * where their nimittas lie.
+     */
+    private fun antarangaOver(para: RuleCandidate, rivals: List<RuleCandidate>): RuleCandidate? {
+        val paraReach = (para.sutra as? VakyaSutra)?.vakya?.reach ?: return null
+        return rivals.firstOrNull { rival ->
+            val reach = (rival.sutra as? VakyaSutra)?.vakya?.reach
+            reach != null && reach < paraReach && rival.changedTargetIds.intersect(para.changedTargetIds).isNotEmpty()
+        }
+    }
+
+    /**
+     * परनित्यान्तरङ्गापवादानामुत्तरोत्तरं बलीयः: a nitya rule overrides para.
+     * कृताकृतप्रसङ्गी नित्यः — a rival is nitya when it still applies after the
+     * para rule has applied, while the para rule no longer applies once the
+     * rival has (it is then anitya). If both stay applicable, para stands.
+     */
+    private fun nityaOver(para: RuleCandidate, rivals: List<RuleCandidate>, state: DerivationState): RuleCandidate? {
+        if (!takesPartInNitya(para)) return null
+        val domain = agendaDomain(para.sutra)
+        return rivals.firstOrNull { rival ->
+            // Vipratiṣedha needs two rules at one site: unrelated operations are not rivals.
+            takesPartInNitya(rival) && agendaDomain(rival.sutra) == domain &&
+                // वार्णादाङ्गं बलीयः: an aṅga operation outranks one conditioned by sounds alone, nitya or not.
+                !(para.sutra.isAngaKarya() && !rival.sutra.isAngaKarya()) &&
+                rival.changedTargetIds.intersect(para.changedTargetIds).isNotEmpty() &&
+                appliesAlike(rival, state, para.change.state) &&
+                !stillApplies(para.sutra, rival.change.state)
+        }
+    }
+
+    /**
+     * शब्दान्तरस्य प्राप्नुवन् विधिरनित्यः: a rule that would apply after the other only to a changed form is not
+     * nitya. It must make the same change to the same terms it makes now.
+     */
+    private fun appliesAlike(rival: RuleCandidate, now: DerivationState, after: DerivationState): Boolean {
+        if (!stillApplies(rival.sutra, after)) return false
+        val change = runCatching { rival.sutra.apply(after) }.getOrNull() ?: return false
+        val delta = DerivationDelta.between(after, change.state)
+        val targets = buildSet {
+            addAll(delta.changedTerms.map { it.after.id }); addAll(delta.removedTerms.map { it.id }); addAll(delta.addedTerms.map { it.id })
+        }
+        // The same operation: the same sounds replaced by the same sounds in the same terms. The term as a whole
+        // differs, since the other rule has changed it meanwhile.
+        fun operation(before: DerivationState, after: DerivationState) =
+            after.substitutions.drop(before.substitutions.size).map { Triple(it.targetId, it.source, it.replacement) }
+        return targets == rival.changedTargetIds && operation(after, change.state) == operation(now, rival.change.state)
+    }
+
+    /**
+     * Books 1–5 introduce affixes and their substitutes for what the speaker means, in the order of the prakriyā;
+     * the strength of rival operations is a question for the operations of books 6–7. Only a sūtra that states its
+     * sentence ([VakyaSutra], checked against its code by VakyaParityTest) can be asked whether it would still apply:
+     * hand-written conditions often refuse states the grammar allows (7.2.117 after 6.4.148's lopa), which would make
+     * a rule look anitya when it is not.
+     */
+    private fun takesPartInNitya(candidate: RuleCandidate): Boolean =
+        candidate.sutra is VakyaSutra && candidate.sutra.krama >= 610000 && !candidate.sutra.isTripadi() && !candidate.sutra.optional && !candidate.sutra.hasAlternatives &&
+            candidate.sutra.stage != SutraStage.IT_PROCESSING && agendaDomain(candidate.sutra) == 3
+
+    private fun stillApplies(sutra: DerivationSutra, state: DerivationState): Boolean = runCatching {
+        val visible = RuleVisibility.view(sutra, state, sutraMap)
+        RuleVisibility.permits(sutra, state) && isDerivationEligible(sutra, visible) && sutra.matches(visible) &&
+            sutra.apply(state).let { it.applied && it.state != state }
+    }.getOrDefault(false)
+
+    /**
+     * Affixes of the third book are introduced for what the speaker means (vivakṣā). When a kṛt affix is asked
+     * for, no other affix is meant. When a finite verb is asked for, no kṛt affix is meant: 3.1.93 कृदतिङ् makes
+     * every affix taught under 3.1.91 धातोः kṛt except a tiṅ, and the lakāra itself is what was asked for.
+     */
+    private fun unmeantAffix(candidate: RuleCandidate, state: DerivationState): Boolean {
+        val context = state.effectiveContext
+        val meant = context.requestedKrt
+        if (candidate.sutra.krama !in 310001..349999) return false
+        if (meant.isNotEmpty()) return candidate.delta.addedTerms.any { term ->
+            term.kind == TermKind.PRATYAYA && term.upadesha !in meant && term.upadesha !in context.requestedSanadi
+        }
+        if (context.rupa.lakara == null || candidate.sutra.krama < 310091) return false
+        return candidate.delta.addedTerms.any { term ->
+            term.kind == TermKind.PRATYAYA && term.sourceTingAffix == null && term.upadesha !in LADESHA_KRT &&
+                Lakara.entries.none { it.upadesha == term.upadesha } && term.upadesha !in context.requestedSanadi
+        }
     }
 
     private fun isDerivationEligible(sutra: DerivationSutra, state: DerivationState): Boolean {
         if (deferTripadiUntilPada && sutra.isTripadi() && state.stage < DerivationStage.PADA_FORMED) return false
-        val isPadaBoundaryDerivation = state.samjnas.count { it.samjna == Samjna.PADA } >= 2 &&
-            state.allEffectiveTerms.none { it.kind == TermKind.DHATU || it.kind == TermKind.PRATYAYA } &&
-            state.terms.none { it.kind == TermKind.ADESHA }
+        // Facts about the state alone are read once per state, not once per sūtra (selection asks ~800 sūtras).
+        val facts = stateFacts.get().let { cached ->
+            if (cached.state === state) cached else StateFacts(state).also { stateFacts.set(it) }
+        }
+        val isPadaBoundaryDerivation = facts.isPadaBoundaryDerivation
         if (isPadaBoundaryDerivation && sutra.stage !in SutraStage.sandhiPhases &&
-            sutra.sutra !in setOf("1.1.11", "1.1.12") && // Licensed pragṛhya prerequisites of external sandhi.
-            !(sutra.stage == SutraStage.IT_PROCESSING && state.terms.any { it.itProcessingPending })
+            sutra.sutra !in PRAGRHYA_PREREQUISITES && // Licensed pragṛhya prerequisites of external sandhi.
+            !(sutra.stage == SutraStage.IT_PROCESSING && facts.hasPendingItProcessing)
         ) return false
         if (!isPadaBoundaryDerivation && sutra.scope == SutraScope.PADA_BOUNDARY) return false
 
         val activeDomains = sutraActiveAdhikaras[sutra.sutra] ?: emptyList()
-        return activeDomains.all { domain ->
-            domain.sutra in state.activeAdhikaras || domain.matches(state)
-        }
+        if (!activeDomains.all { domain ->
+                domain.sutra in state.activeAdhikaras ||
+                    facts.domainMatches.getOrPut(domain.sutra) { domain.matches(state) }
+            }) return false
+        // A sūtra that states its sentence is asked only where the sentence holds: its sthānī is present and its
+        // nimitta follows. VakyaParityTest keeps each sentence at least as wide as the sūtra's own matches().
+        return !prefilterBySentence || sutra !is dev.panini.ashtadhyayi.vakya.VakyaSutra ||
+            dev.panini.ashtadhyayi.vakya.VakyaReader.admits(sutra.vakya, state)
     }
 
+    private class StateFacts(val state: DerivationState?) {
+        val isPadaBoundaryDerivation: Boolean = state != null &&
+            state.samjnas.count { it.samjna == Samjna.PADA } >= 2 &&
+            state.allEffectiveTerms.none { it.kind == TermKind.DHATU || it.kind == TermKind.PRATYAYA } &&
+            state.terms.none { it.kind == TermKind.ADESHA }
+        val hasPendingItProcessing: Boolean = state?.terms?.any { it.itProcessingPending } == true
+        val domainMatches = HashMap<String, Boolean>()
+    }
+
+    private val stateFacts: ThreadLocal<StateFacts> = ThreadLocal.withInitial { StateFacts(null) }
+
     private companion object {
+        /**
+         * Kṛt affixes taught in place of a lakāra (3.2.106–107 कानच्, क्वसुँ; 3.2.124 ff. and 3.3.14 शतृ, शानच्). They are
+         * the asked-for lakāra itself, standing as its substitute (1.1.56 स्थानिवदादेशः), so the gate lets them through.
+         */
+        val LADESHA_KRT = setOf("शतृँ", "शतृ", "शानच्", "कानच्", "क्वसुँ", "क्वसु")
+        val PRAGRHYA_PREREQUISITES = setOf("1.1.11", "1.1.12", "1.1.14", "1.1.15", "1.1.16", "1.1.17", "1.1.18", "1.1.19")
+        const val NITYA_REASON = "Nitya overrides para (कृताकृतप्रसङ्गी नित्यः)"
+        const val ANTARANGA_REASON = "Antaraṅga overrides nitya and para (अल्पापेक्षमन्तरङ्गम्)"
         private val activeAdhikarasCache = java.util.concurrent.ConcurrentHashMap<List<DerivationSutra>, Map<String, List<DerivationSutra>>>()
 
         /**
@@ -711,6 +857,8 @@ class DerivationEngine(
 
 internal fun DerivationSutra.isTripadi(): Boolean = krama >= 820000
 internal fun DerivationSutra.isAbhiya(): Boolean = krama in 640022..640129
+/** 6.4.1 अङ्गस्य governs to the end of the seventh book. */
+internal fun DerivationSutra.isAngaKarya(): Boolean = krama in 640001..740097
 
 private data class RuleSelection(
     val candidates: List<RuleCandidate>,
@@ -748,3 +896,4 @@ fun DerivationResult.verifyDerivation(
         "Incomplete derivation for $expectedAffixUpadesha; expected at least $expectedStage, reached ${final.stage}. Recent rules: $recentApplications."
     }
 }
+

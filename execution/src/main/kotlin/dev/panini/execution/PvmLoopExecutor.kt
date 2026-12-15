@@ -67,7 +67,7 @@ internal class PvmLoopExecutor {
             if (schema != null && schema.fields.toSet() != attributes.keys) {
                 return results + ExecutionResult.Failure(
                     ExecutionError.INVALID_VALUE,
-                    "The परिणाम schema requires ${schema.fields}, but the loop produced ${attributes.keys}.",
+                    "परिणामस्य सर्वाणि अङ्गानि न लब्धानि। (The परिणाम schema requires ${schema.fields}, but the loop produced ${attributes.keys})",
                 )
             }
             val fields = mapOf(
@@ -126,13 +126,13 @@ internal class PvmLoopExecutor {
 
             val iterationResults = request.executeNode(loop.body, request.scope, usesLatestResult)
             results += iterationResults.map(ExecutionResult::consumeLoopBreak)
-            if (iterationResults.any { it !is ExecutionResult.Success }) return results
-            if (iterationResults.any { it is ExecutionResult.Success &&
-                    it.controlSignal == ExecutionControlSignal.RETURN_PROCEDURE }) return results
-            iterationCount++
-            if (iterationResults.any { it is ExecutionResult.Success &&
-                    it.controlSignal == ExecutionControlSignal.BREAK_LOOP }) {
-                return complete(ExecutionResult.LoopOutcome.VIJAYA)
+            when (iterationResults.completion) {
+                Completion.NORMAL -> iterationCount++
+                Completion.LEFT_LOOP -> {
+                    iterationCount++
+                    return complete(ExecutionResult.LoopOutcome.VIJAYA)
+                }
+                else -> return results
             }
             if (usesLatestResult) {
                 latestConditionValue = iterationResults.asSequence()
@@ -148,8 +148,7 @@ internal class PvmLoopExecutor {
         loop.exhausted?.let {
             val exhaustedResults = request.executeNode(it, request.scope, false)
             results += exhaustedResults
-            if (exhaustedResults.any { result -> result !is ExecutionResult.Success ||
-                    result.controlSignal != null }) return results
+            if (exhaustedResults.endsEarly) return results
         }
         return complete(ExecutionResult.LoopOutcome.SAMAPTI)
     }
@@ -198,7 +197,7 @@ internal class PvmLoopExecutor {
             request.scope.copy(environment = request.scope.environment.mergedWith(resolved.environment)),
         )
         val success = conditionResult as? ExecutionResult.Success ?: return ClauseTruth.Stop(conditionResult)
-        if (success.controlSignal == ExecutionControlSignal.RETURN_PROCEDURE) return ClauseTruth.Stop(success)
+        if (success.completion != Completion.NORMAL) return ClauseTruth.Stop(success)
         val truth = success.conditionValue ?: (success.typedValue as? SanskritValue.Satya)?.boolean
             ?: return ClauseTruth.Stop(ExecutionResult.Failure(
                 ExecutionError.INVALID_VALUE,

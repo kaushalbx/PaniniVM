@@ -24,6 +24,9 @@ class SankhyaEvaluator {
             return SankhyaExpression.Distribution(parts = parts)
         }
 
+        // शस् (5.4.43), so many at a time: the count is the numeral itself.
+        if (stems.size > 1 && stems.last() == "शस्") return evaluateStems(stems.dropLast(1))
+
         // Check for ordinal suffix (तम, म, तीय, थ, ठ)
         val puranaSuffixes = setOf("तम", "म", "तीय", "थ", "ठ")
         if (stems.size > 1 && stems.last() in puranaSuffixes) {

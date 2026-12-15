@@ -243,7 +243,9 @@ internal object VoiceRoleConstruction {
         // 1.4.52 शाययति: an akarmaka base makes its sole accusative the causee. पाचयति: a causee stays instrumental.
         // One च-coordinated group of instrumentals (मूल्येन भारेण च) is one participant, read as a single one is.
         // Written as adjacent instrumentals closed by one च, and no other instrumental in the clause.
-        val causativeInstrumentals = inCase(Vibhakti.TRTIYA).takeIf { frame.prayoga == Prayoga.CAUSATIVE }?.let { found ->
+        val causativeInstrumentals = inCase(Vibhakti.TRTIYA).takeIf { frame.prayoga == Prayoga.CAUSATIVE &&
+            // पदगणनम् एकेन वर्धय: an akarmaka base has its causee in the accusative by 1.4.52, so an instrumental beside it is no causee.
+            !(dhatu.karmatva == Karmatva.AKARMAKA && accusative != null) }?.let { found ->
             found.singleOrNull()?.let(::listOf) ?: found.takeIf {
                 val positions = found.map { index -> sentence.padas.indexOfFirst { it === nominals[index].pada } }
                 found.size > 1 && positions.none { it < 0 } && positions.zipWithNext().all { (a, b) -> b == a + 1 } &&
@@ -259,6 +261,9 @@ internal object VoiceRoleConstruction {
                 causativeInstrumentals.forEach { put(it, SemanticRelation.INDEPENDENT_AGENT to Karaka.KARTR) }
                 causativeInstrumental?.let {
                     if (sakarmaka) accusative?.let { obj -> put(obj, SemanticRelation.DESIRED_OBJECT to Karaka.KARMAN) } }
+                // 1.4.42 with 2.3.18: the kartā is expressed by the verb, so that instrumental is the means.
+                if (dhatu.karmatva == Karmatva.AKARMAKA && accusative != null) inCase(Vibhakti.TRTIYA)
+                    .forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
             }
             // 1.4.42 दात्रेण लुनाति: active voice expresses the kartā, so a plain instrumental is the means.
             // गणनेन कुरु: an action or result noun with करोति is the means of doing.
@@ -288,6 +293,9 @@ internal object VoiceRoleConstruction {
                 Prayoga.CAUSATIVE -> nominatives.forEach { put(it, SemanticRelation.PROMPTER_CAUSE to Karaka.KARTR) }
                 Prayoga.KARMANI -> if (!causative && sakarmaka)
                     nominatives.forEach { put(it, SemanticRelation.DESIRED_OBJECT to Karaka.KARMAN) }
+                    // द्वे त्रीणि च योज्यन्ताम्: coordinated patients share the role one patient has in [passiveObjects].
+                    else if (causative && accusative == null && nominatives.size > 1) nominatives.forEach { put(it,
+                        (if (dhatu.karmatva == Karmatva.AKARMAKA) SemanticRelation.CAUSEE_AGENT else SemanticRelation.DESIRED_OBJECT) to Karaka.KARMAN) }
                 else -> Unit
             }
         }

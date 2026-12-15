@@ -143,9 +143,9 @@ class Batch10SarvadhatukamAndKrtSutrasTest {
         val state = DerivationState(
             terms = listOf(
                 DerivationTerm("root", "भू", TermKind.DHATU, upadesha = "भू"),
-                DerivationTerm("yasu", "यास्", TermKind.PRATYAYA, upadesha = "यासुट्")
+                DerivationTerm("yasu", "ति", TermKind.PRATYAYA, upadesha = "तिप्")
             ),
-            context = DerivationalContext(rupa = Rupa(lakara = Lakara.LING))
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.ASHIS, rupa = Rupa(lakara = Lakara.LING))
         )
         val result = DerivationEngine(listOf(LinAshisiSutra)).derive(state)
         assertTrue(result.applications.any { it.sutra == "3.4.116" })

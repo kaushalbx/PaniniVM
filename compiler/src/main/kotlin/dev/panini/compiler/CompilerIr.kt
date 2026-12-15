@@ -18,6 +18,8 @@ internal data class CompilerProgram(
     val procedures: List<CompilerProcedure> = emptyList(),
     val dependencies: List<CompilerDependencyProcedure> = emptyList(),
     val initialValueKinds: Map<String, CompilerValueKind> = emptyMap(),
+    /** Names the program stores into (StoredNames): reading one before it holds a value fails. */
+    val storedNames: Set<String> = emptySet(),
 )
 
 internal data class CompilerDependencyProcedure(
@@ -181,6 +183,7 @@ internal object CompilerProgramVerifier {
             val target = when (instruction) {
                 is CompilerInstruction.Branch -> instruction.target
                 is CompilerInstruction.Jump -> instruction.target
+                is CompilerInstruction.TryFault -> instruction.handler
                 else -> null
             }
             if (target != null && target in labels) require(frameScopes[index] == frameScopes[labels.getValue(target)]) {
@@ -203,6 +206,15 @@ internal sealed interface CompilerInstruction {
     data class RecordActionResult(val dhatuUpadesha: String,
         val actionIdentity: dev.panini.core.ActionIdentity? = null) : CompilerInstruction {
         init { require(dhatuUpadesha.isNotBlank()) }
+    }
+
+    /**
+     * लिट्, लङ्, लुङ्: consumes the stated participant values and pushes the result of the latest earlier action with
+     * the same identity whose participants agree with every stated role. Nothing is computed or recorded.
+     */
+    data class RecallAction(val dhatuUpadesha: String, val participantRoles: List<dev.panini.core.Karaka>,
+        val actionIdentity: dev.panini.core.ActionIdentity? = null) : CompilerInstruction {
+        init { require(dhatuUpadesha.isNotBlank() && dev.panini.core.Karaka.ANIRDHARITA !in participantRoles) }
     }
 
     /** Consumes ordered participant values followed by the successful result. */
@@ -321,6 +333,8 @@ internal sealed interface CompilerInstruction {
         val scopedBinding: Boolean = false,
         val typedParticipants: Boolean = false,
         val argumentDiagnostics: List<ExecutionDiagnostic?> = emptyList(),
+        /** A procedure call made inside a loop: a तिष्ठ in it leaves that loop. */
+        val calledInLoop: Boolean = false,
     ) : CompilerInstruction
 
     data class ResolveArgument(val name: String, val fallback: SanskritValue?) : CompilerInstruction
@@ -360,6 +374,30 @@ internal sealed interface CompilerInstruction {
 
     data class Label(val name: String) : CompilerInstruction
 
+    /** `A … अन्यथा B`: a failure of the language between [start] and [end] goes to [handler]. */
+    data class TryFault(val start: String, val end: String, val handler: String) : CompilerInstruction
+
+    /** Entered at a [TryFault] handler: binds the failure's message to दोष for the alternate. */
+    data object CatchFault : CompilerInstruction
+
+    /** After the alternate: दोष is no longer bound. */
+    data object ClearFault : CompilerInstruction
+    /** लृङ्: keep the state before a trial, and put it back after, all but फल. */
+    /** यङ्: keep फल as the value to compare with, and drop it after the loop. */
+    data object BeginUntilUnchanged : CompilerInstruction
+    data object EndUntilUnchanged : CompilerInstruction
+    /** Pushes whether फल equals the kept value; otherwise keeps फल and counts, failing past the bound. */
+    data object IsUnchanged : CompilerInstruction
+    data object BeginTrial : CompilerInstruction
+    data object EndTrial : CompilerInstruction
+    /** At a trial's handler: the state before the trial is put back and the failure goes on. */
+    data object AbortTrial : CompilerInstruction
+    /** अन्यथा with a cause: a caught failure of another cause is thrown on. */
+    data class RequireFaultCause(val cause: String) : CompilerInstruction
+
+    /** A sentence no operation fits, under अन्यथा: it fails when reached, as in the interpreter, so the alternate runs. */
+    data class FailAction(val message: String, /** विधिलिङ्: what should hold does not. */ val should: Boolean = false, /** A procedure contract's code. */ val code: String? = null) : CompilerInstruction
+
     data object ConsumeBreak : CompilerInstruction
     /** Inspect control state without consuming the enclosing loop's break. */
     data object IsBreakRequested : CompilerInstruction
@@ -381,6 +419,9 @@ internal sealed interface CompilerInstruction {
     data class CaptureReportedCondition(val name: String) : CompilerInstruction
 
     data object RequestBreak : CompilerInstruction
+
+    /** Whether the running procedure was called, directly or through others, from inside a loop. */
+    data object IsCalledInLoop : CompilerInstruction
 
     data object Return : CompilerInstruction
 
@@ -408,6 +449,7 @@ internal enum class ArithmeticOperator {
     MINIMUM,
     POWER,
     HYPOTENUSE,
+    FRACTION,
 }
 
 internal enum class NumericUnaryOperator {
@@ -417,9 +459,15 @@ internal enum class NumericUnaryOperator {
 
 internal enum class CollectionOperator {
     SNAPSHOT,
-    QUANTIFIER_SNAPSHOT,
+    /** A list of the same member type with no members. */
+    EMPTIED,
+    /** The one member of a list that a singular यद् selected. */
+    ONLY_MEMBER,
+    /** The two members that a dual यद् selected. */
+    ONLY_PAIR,
     SUM,
     SUM_NUMBER_MEMBERS,
+    PRODUCT,
     LENGTH,
     REVERSE,
     /** शब्दात् वर्णान् गृहाण: a word to the list of its varṇas. */
@@ -427,6 +475,10 @@ internal enum class CollectionOperator {
     /** वर्णान् सन्धेहि: a list of varṇas to the word they form (1.4.109). */
     SAMHITA,
     CONCAT,
+    /** The value a यद् clause tests for a member: a kośa key's value, else the member (testedMember). */
+    MEMBER_VALUE,
+    /** यस्य मूल्यं …: the value a member holds under a key word. */
+    VALUE_UNDER_KEY,
     INDEX,
     INDEX_OF,
     CONTAINS,
@@ -438,6 +490,10 @@ internal enum class CollectionOperator {
     POP,
     POP_PAIR,
     SLICE,
+    /** One of the parts a value is taken apart into (1.3.10). */
+    PART,
+    /** The second list, when it has as many members as the first. */
+    CORRESPONDING,
     FLATTEN,
     LEAST,
     GREATEST,
@@ -730,13 +786,16 @@ internal object CompilerIrLowering {
             else -> null
         }
 
+    /** A condition is judged, not performed: a loop may ask what it reported, but फल is not touched. */
     private fun lowerGenericCondition(plan: ExecutionPlan): List<CompilerInstruction> =
         lowerPrimitiveLeafValues(plan)?.let { primitive ->
-            primitive + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize
+            if (primitive.last() == CompilerInstruction.Store("LastResult")) primitive.dropLast(1) +
+                CompilerInstruction.Duplicate + CompilerInstruction.Store(CONDITION_RESULT) + CompilerInstruction.Booleanize
+            else primitive + CompilerInstruction.LoadLastResult + CompilerInstruction.Booleanize
         } ?: listOf(
             lowerLeaf(plan),
             CompilerInstruction.Duplicate,
-            CompilerInstruction.Store("LastResult"),
+            CompilerInstruction.Store(CONDITION_RESULT),
             CompilerInstruction.Booleanize,
         )
 
@@ -874,7 +933,7 @@ internal object CompilerIrLowering {
                 val naturalFrame = naturalOperation as? NaturalOperation.CollectionPosition
                     ?: return null
                 val list = lowerSingleCollectionValue(naturalFrame.collection) ?: return null
-                val item = lowerOperand(naturalFrame.item) ?: return null
+                val item = lowerMember(naturalFrame.item) ?: return null
                 list + item + CompilerInstruction.Collection(CollectionOperator.INDEX_OF)
             }
             collection == CollectionOperator.CONTAINS -> {
@@ -882,6 +941,8 @@ internal object CompilerIrLowering {
                 val list = (naturalFrame?.collection
                     ?: plan.resolved.context.bindings[Karaka.KARMAN])
                     ?.let(::lowerSingleCollectionValue)
+                    // यण् रामायणे अस्ति: a locative name that holds nothing is the word itself, searched by varṇas.
+                    ?.map { if (it is CompilerInstruction.Load && it.name != dev.panini.execution.Kosha.NAME) it.copy(orWord = true) else it }
                     ?: return null
                 val query = (naturalFrame?.item
                     ?: plan.resolved.context.bindings[Karaka.KARANA]
@@ -910,7 +971,7 @@ internal object CompilerIrLowering {
                 val frame = naturalOperation as? NaturalOperation.IndexedReplacement ?: return null
                 val list = lowerSingleCollectionValue(frame.collection) ?: return null
                 val index = lowerPositionOrKey(frame.index) ?: return null
-                val replacement = lowerOperand(frame.replacement) ?: return null
+                val replacement = lowerMember(frame.replacement) ?: return null
                 list + index + replacement + CompilerInstruction.Collection(CollectionOperator.REPLACE)
             }
             collection == CollectionOperator.EXCHANGE -> {
@@ -924,7 +985,7 @@ internal object CompilerIrLowering {
                 val frame = naturalOperation as? NaturalOperation.IndexedInsertion ?: return null
                 val list = lowerSingleCollectionValue(frame.collection) ?: return null
                 val index = lowerNumericOperand(frame.index, allowOrdinal = true) ?: return null
-                val inserted = lowerOperand(frame.inserted) ?: return null
+                val inserted = lowerMember(frame.inserted) ?: return null
                 list + index + inserted + CompilerInstruction.Collection(CollectionOperator.INSERT_AT)
             }
             collection == CollectionOperator.REMOVE_AT -> {
@@ -1009,7 +1070,8 @@ internal object CompilerIrLowering {
 
     /** उत्तरेषु न्यूनतमः: load the group, then choose its extreme member. */
     private fun lowerSuperlative(expression: ExecutionExpression.Superlative): List<CompilerInstruction>? =
-        lowerSingleCollectionValue(expression.group)?.plus(CompilerInstruction.Collection(
+        // A keyed superlative is left to the runtime expression, which compares the members' values under the key.
+        if (expression.key != null) null else lowerSingleCollectionValue(expression.group)?.plus(CompilerInstruction.Collection(
             if (expression.predicate == dev.panini.execution.CopularPredicate.LESS_THAN) CollectionOperator.LEAST
             else CollectionOperator.GREATEST))
 
@@ -1105,6 +1167,11 @@ internal object CompilerIrLowering {
         // A superlative names one member, not a collection.
         is ExecutionExpression.Superlative -> null
     }
+
+    /** One member of a list: a word with no stored value is itself the member (1.1.68), as in the interpreter. */
+    private fun lowerMember(expression: ExecutionExpression): List<CompilerInstruction>? =
+        if (expression is ExecutionExpression.Coordination) null
+        else lowerAssignmentOperand(expression) ?: lowerOperand(expression)
 
     private fun lowerAssignmentOperand(expression: ExecutionExpression): List<CompilerInstruction>? = when (expression) {
         is ExecutionExpression.Reference -> if (expression.name == "LastResult" || expression.name.startsWith("__")) lowerOperand(expression)
@@ -1221,11 +1288,14 @@ internal object CompilerIrVerifier {
             }
             val successors = when (instruction) {
                 is CompilerInstruction.Jump -> listOf(requireNotNull(labelIndices[instruction.target]))
+                // Any instruction of the guarded region may fail into the handler, which starts with an empty stack.
+                is CompilerInstruction.TryFault -> listOfNotNull((index + 1).takeIf { it < instructions.size },
+                    requireNotNull(labelIndices[instruction.handler]))
                 is CompilerInstruction.Branch -> listOfNotNull(
                     requireNotNull(labelIndices[instruction.target]),
                     (index + 1).takeIf { it < instructions.size },
                 )
-                CompilerInstruction.Return -> emptyList()
+                CompilerInstruction.Return, CompilerInstruction.AbortTrial -> emptyList()
                 else -> listOfNotNull((index + 1).takeIf { it < instructions.size })
             }
             successors.forEach { successor ->
@@ -1385,22 +1455,29 @@ internal object CompilerIrVerifier {
             is CompilerInstruction.Collection -> {
                 val arity = when (instruction.operator) {
                     CollectionOperator.CONCAT,
+                    CollectionOperator.MEMBER_VALUE,
+                    CollectionOperator.VALUE_UNDER_KEY,
                     CollectionOperator.INDEX,
                     CollectionOperator.INDEX_OF,
                     CollectionOperator.CONTAINS,
                     CollectionOperator.APPEND,
+                    CollectionOperator.CORRESPONDING,
                     CollectionOperator.REMOVE_AT,
                     -> 2
                     CollectionOperator.SLICE,
+                    CollectionOperator.PART,
                     CollectionOperator.REPLACE,
                     CollectionOperator.EXCHANGE,
                     CollectionOperator.INSERT_AT,
                     -> 3
                     CollectionOperator.LENGTH,
                     CollectionOperator.SNAPSHOT,
-                    CollectionOperator.QUANTIFIER_SNAPSHOT,
+                    CollectionOperator.EMPTIED,
+                    CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.ONLY_PAIR,
                     CollectionOperator.SUM,
                     CollectionOperator.SUM_NUMBER_MEMBERS,
+                    CollectionOperator.PRODUCT,
                     CollectionOperator.REVERSE,
                     CollectionOperator.VARNAS,
                     CollectionOperator.SAMHITA,
@@ -1417,16 +1494,18 @@ internal object CompilerIrVerifier {
                 val operands = before.takeLast(arity)
                 fun requireKind(position: Int, expected: ValueKind) {
                     val actual = operands[position]
-                    require(actual == expected || actual == ValueKind.UNKNOWN) {
+                    require(actual == expected || actual == ValueKind.UNKNOWN ||
+                        expected == ValueKind.LIST && actual == ValueKind.RANGE) {
                         "IR collection operation requires $expected but found $actual at instruction $index: $instruction"
                     }
                 }
                 // A kośa or record answers lookup, replacement, counting, membership and iteration by key (§7.10.2).
                 val keyed = instruction.operator in setOf(CollectionOperator.INDEX, CollectionOperator.REPLACE,
-                    CollectionOperator.LENGTH, CollectionOperator.CONTAINS, CollectionOperator.SNAPSHOT)
+                    CollectionOperator.LENGTH, CollectionOperator.CONTAINS, CollectionOperator.SNAPSHOT, CollectionOperator.PART)
                 val isRecord = keyed && operands[0] == ValueKind.RECORD
                 when {
                     instruction.operator == CollectionOperator.VARNAS -> requireKind(0, ValueKind.TEXT)
+                    instruction.operator == CollectionOperator.MEMBER_VALUE || instruction.operator == CollectionOperator.VALUE_UNDER_KEY -> Unit
                     !isRecord -> requireKind(0, ValueKind.LIST)
                 }
                 // A key is a word; a list position is a number.
@@ -1446,7 +1525,7 @@ internal object CompilerIrVerifier {
                         require(operands[1] in setOf(ValueKind.NUMBER, ValueKind.ORDINAL, ValueKind.UNKNOWN)) {
                             "IR collection transformation requires a cardinal or ordinal position at instruction $index"
                         }
-                    CollectionOperator.SLICE -> {
+                    CollectionOperator.SLICE, CollectionOperator.PART -> {
                         requireKind(1, ValueKind.NUMBER)
                         requireKind(2, ValueKind.NUMBER)
                     }
@@ -1454,14 +1533,14 @@ internal object CompilerIrVerifier {
                 }
                 val remaining = before.dropLast(arity)
                 remaining + when (instruction.operator) {
-                    CollectionOperator.LENGTH, CollectionOperator.SUM, CollectionOperator.SUM_NUMBER_MEMBERS,
+                    CollectionOperator.LENGTH, CollectionOperator.SUM, CollectionOperator.SUM_NUMBER_MEMBERS, CollectionOperator.PRODUCT,
                     CollectionOperator.INDEX_OF -> ValueKind.NUMBER
                     CollectionOperator.CONTAINS -> ValueKind.BOOLEAN
                     // Member type is determined by the collection's runtime
                     // payload, not an opaque scalar type or an integer guess.
                     // A superlative chooses one member, so it is typed like an indexed read.
-                    CollectionOperator.INDEX, CollectionOperator.POP,
-                    CollectionOperator.LEAST, CollectionOperator.GREATEST -> ValueKind.UNKNOWN
+                    CollectionOperator.MEMBER_VALUE, CollectionOperator.VALUE_UNDER_KEY, CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.LEAST, CollectionOperator.GREATEST, CollectionOperator.PART -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
                     CollectionOperator.SAMHITA -> ValueKind.TEXT
                     // Placing under a key returns a new kośa.
@@ -1472,6 +1551,11 @@ internal object CompilerIrVerifier {
             CompilerInstruction.SnapshotHistoryValue -> { pop(); before }
             is CompilerInstruction.Store, is CompilerInstruction.StoreLocal,
             is CompilerInstruction.RecordActionResult -> pop().first
+            is CompilerInstruction.RecallAction -> {
+                val count = instruction.participantRoles.size
+                require(before.size >= count) { "IR value stack underflow at instruction $index: $instruction" }
+                before.dropLast(count) + ValueKind.UNKNOWN
+            }
             is CompilerInstruction.RecordActionFrame -> {
                 val count = instruction.participantRoles.size + 1
                 require(before.size >= count) { "IR value stack underflow at instruction $index: $instruction" }
@@ -1535,6 +1619,8 @@ internal object CompilerIrVerifier {
             CompilerInstruction.RequestProcedureReturn -> pop().first
             CompilerInstruction.ConsumeBreak,
             CompilerInstruction.IsBreakRequested,
+            CompilerInstruction.IsCalledInLoop,
+            CompilerInstruction.IsUnchanged,
             CompilerInstruction.IsProcedureReturnRequested,
             CompilerInstruction.IsProcedureExitRequested,
             is CompilerInstruction.TestLoopCondition,

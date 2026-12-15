@@ -29,5 +29,7 @@ internal fun Phala.toExecutionResult(operation: String): ExecutionResult = when 
         )
     } ?: ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Acceptance continuation is unavailable.")
     is Phala.Nirasta -> ExecutionResult.Failure(ExecutionError.ACTION_FAILED, reason)
-    else -> ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Execution resulted in $this")
+    is Phala.Avagata -> ExecutionDiagnostic("STATEMENT_ONLY",
+        "कथनमात्रम् एतत्, न क्रिया। (This only states something, so there is nothing to do; test it with यदि … तर्हि.)")
+        .let { ExecutionResult.Failure(ExecutionError.INVALID_VALUE, it.message, diagnostic = it) }
 }

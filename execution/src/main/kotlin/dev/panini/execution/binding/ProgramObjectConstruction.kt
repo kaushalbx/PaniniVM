@@ -15,7 +15,7 @@ import dev.panini.vyakaranam.ast.Vikarana
 internal object ProgramObjectConstruction {
     fun infer(sentence: AkhyataVakya, dhatu: Dhatu?, frame: KriyaFrame): Map<Int, Set<SemanticRelation>> {
         val head = sentence.tinganta
-        if (dhatu == null || head.lakara !in setOf(Lakara.LOT, Lakara.LAT) || head.vikarana == Vikarana.YAK ||
+        if (dhatu == null || head.lakara !in setOf(Lakara.LOT, Lakara.LING, Lakara.LAT) + dev.panini.execution.DispositionResolver.PAST_LAKARAS || head.isKarmani ||
             head.upasargaIdentities.any { it == null } || head.dhatu.sanadiAffixes.any { it == null }) return emptyMap()
         val features = GrammaticalFeatures(head.upasargas.toSet(), head.dhatu.sanadiPratyayas.toSet(), lakara = head.lakara)
         if (dhatu.operations.none { operation -> operation.trigger.matches(features) &&

@@ -72,30 +72,39 @@ internal class PrakriyaExecutor {
         repeat(repetitionCount) {
             // A सीमा declared in the body is this call's active range from that sentence on.
             var localScope = callFrame.localScope
-            boundBodies.forEach { boundProgram ->
+            boundBodies.forEachIndexed { index, boundProgram ->
                 RangeDeclarationReading.range(boundProgram)?.let { range ->
                     localScope = localScope.copy(environment = localScope.environment.with(ACTIVE_RANGE_NAME, range))
-                    return@forEach
+                    return@forEachIndexed
                 }
                 val sourceFile = invocation.kriya.sourceFile ?: request.callerSourceFile
                 val produced = request.executeBody(boundProgram, localScope, sourceFile)
-                results += produced
-                // Failure and suspension are not completed procedure results.
-                if (produced.any { it !is ExecutionResult.Success }) return results
-                if (produced.any { it is ExecutionResult.Success &&
-                        it.controlSignal == ExecutionControlSignal.RETURN_PROCEDURE }) {
-                    validateResult(invocation, request.registry, results)?.let { results += it }
-                    return results.map { result ->
-                        if (result is ExecutionResult.Success &&
-                            result.controlSignal == ExecutionControlSignal.RETURN_PROCEDURE)
-                            result.copy(controlSignal = null) else result
-                    }
+                val contract = ShouldStatement.contractCode(boundBodies, index)
+                if (contract != null && produced.completion == Completion.FAILED) {
+                    // A precondition blames the call; a postcondition, the procedure's own sentence.
+                    val message = ShouldStatement.contractMessage(contract, boundProgram as dev.panini.vyakaranam.ast.Invocation)
+                    val diagnostic = if (contract == ShouldStatement.PRECONDITION)
+                        ExecutionDiagnostic.from(PrakriyaCallDiagnostics.atInvocation(invocation, contract, message))
+                    else ExecutionDiagnostic(contract, message)
+                    return results + CollectionDiagnostics.failure(diagnostic)
                 }
-                if (produced.any { it is ExecutionResult.Success &&
-                        it.controlSignal == ExecutionControlSignal.BREAK_LOOP }) {
-                    // Legacy break propagation must not bypass the result contract.
-                    validateResult(invocation, request.registry, results)?.let { results += it }
-                    return results
+                // A postcondition that holds leaves the procedure's result as it was.
+                if (contract == ShouldStatement.POSTCONDITION) return@forEachIndexed
+                results += produced
+                when (produced.completion) {
+                    Completion.NORMAL -> Unit
+                    // Neither a failure nor a suspension is a completed result.
+                    Completion.FAILED, Completion.SUSPENDED, Completion.HALTED -> return results
+                    Completion.RETURNED -> {
+                        validateResult(invocation, request.registry, results)?.let { results += it }
+                        return results.map { if (it.completion == Completion.RETURNED)
+                            (it as ExecutionResult.Success).copy(controlSignal = null) else it }
+                    }
+                    // तिष्ठ leaves the caller's loop; it must not bypass the result contract.
+                    Completion.LEFT_LOOP -> {
+                        validateResult(invocation, request.registry, results)?.let { results += it }
+                        return results
+                    }
                 }
             }
         }

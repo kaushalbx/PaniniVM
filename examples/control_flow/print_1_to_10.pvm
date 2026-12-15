@@ -1,7 +1,7 @@
 # Loop 10 times in PaniniVM to build sequence 1..10 and output the list
 
 # Step 1: Place one in the current-number state.
-एक + अम् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।
+सङ्ख्या + सुँ एक + सुँ भू + लोट् + तिप् ।
 
 # Step 2: Gather the first number into क्रम and place the result there.
 सङ्ख्या + अम् सम् + ग्रहँ + श्ना + लोट् + सिप्

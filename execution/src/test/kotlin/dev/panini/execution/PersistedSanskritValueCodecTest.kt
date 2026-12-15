@@ -15,7 +15,7 @@ class PersistedSanskritValueCodecTest {
             SanskritValue.Rational(1, 2, "अर्ध"), SanskritValue.Sankhya(1, "एक")))) { "number-$it" }!!
         val restored = decode(encode(value))
         assertEquals(value, restored)
-        assertEquals("3/2", restored.toDisplayText())
+        assertEquals("एकम् अर्धम् च", restored.toDisplayText())
     }
 
     @Test fun `negative collection counts cannot restore as empty values`() {

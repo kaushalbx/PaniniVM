@@ -31,6 +31,8 @@ tasks.register<JavaExec>("compilerBenchmark") {
 tasks.withType<Test> {
     useJUnitPlatform()
     workingDir = rootDir
+    // DocumentationTest reads the documentation, so a change to it reruns the tests.
+    inputs.files(rootProject.fileTree("docs"), rootProject.files("README.md", "ARCHITECTURE.md", "CONTRIBUTING.md", "cli/README.md"))
 }
 
 tasks.register<JavaExec>("benchmarkCompiler") {

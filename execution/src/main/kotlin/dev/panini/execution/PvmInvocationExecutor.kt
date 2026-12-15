@@ -70,12 +70,12 @@ internal class PvmInvocationExecutor(private val vm: PaniniVM) {
                 if (argument.actionResult == null && pada != null &&
                     NaturalSemanticNormalizer.isPriorResult(pada) && argument.value == null) {
                     return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
-                        "No preceding result is available for this फल procedure argument."))
+                        "पूर्वं फलं नास्ति। (No preceding result is available for this फल procedure argument)"))
                 }
                 val reference = argument.actionResult ?: return@map argument
                 val result = reference.select(memory)
                 val value = result?.phala ?: return listOf(ExecutionResult.Failure(
-                    ExecutionError.INVALID_VALUE, "No completed named action result is available for this procedure argument.",
+                    ExecutionError.INVALID_VALUE, "तस्याः क्रियायाः फलं नास्ति। (No completed named action result is available for this procedure argument)",
                 ))
                 argument.copy(value = value)
             }

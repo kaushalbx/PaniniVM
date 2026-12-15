@@ -69,7 +69,7 @@ class AshtadhyayiTest {
 
         assertTrue(Ashtadhyayi.sankhyaSutras.any { it.sutra == "6.3.47" })
         assertTrue(Ashtadhyayi.puranaSankhyaSutras.any { it.sutra == "5.2.48" })
-        assertTrue(Ashtadhyayi.krdantaSutras.any { it.sutra == "7.2.35" })
+        assertTrue(Ashtadhyayi.executableSutras.any { it.sutra == "7.2.35" })
         assertTrue(
             Ashtadhyayi.striPratyayaSutras.map { it.sutra }
                 .containsAll(listOf("4.1.4", "4.1.5", "4.1.41", "4.1.73", "4.1.74")),

@@ -36,7 +36,9 @@ object DidhivevitamSutra : Sutra<DerivationState, DerivationChange>(
         term.kind == TermKind.DHATU && listedRoots.any { root ->
             root in (term.upadesha ?: term.surface)
         }
-    } && context.blockedSutras["1.1.3"] != sutra
+    } &&
+        // Once 1.1.3 is barred (by this sūtra or by 1.1.5 before a kit/ṅit affix) the prohibition already holds.
+        context.blockedSutras["1.1.3"] == null
 
     override fun apply(context: DerivationState): DerivationChange =
         BlockSutra(

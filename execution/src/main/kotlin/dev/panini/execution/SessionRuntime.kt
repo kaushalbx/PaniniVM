@@ -49,11 +49,17 @@ internal class SessionRuntime(
         persistSession: Boolean = true,
     ): ExecutionResult {
         if (utterance.isBlank()) return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
-            "The Sanskrit utterance is empty.")
+            "वाक्यं रिक्तम् अस्ति। (The Sanskrit utterance is empty)")
         val parsed = try { parser.parse(utterance).also { parser.requireWrittenVerbs(it, utterance) } }
         catch (failure: dev.panini.vyakaranam.parser.PaniniParseException) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
-                failure.message ?: "Invalid annotated Sanskrit morphology.")
+            val message = failure.message ?: "वाक्यं न अवगतम्। (The sentence could not be read)"
+            val span = failure.errors.firstOrNull()?.span
+            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, message, diagnostic = ExecutionDiagnostic(
+                code = SYNTAX_ERROR,
+                message = message,
+                span = span,
+                offendingText = span?.let { utterance.substring(it.start, it.endExclusive) }.orEmpty(),
+            ))
         }
         return eval(parsed.copy(sourceText = utterance), sessionKey, scope, speaker, listener, evaluateCondition,
             persistSession = persistSession)
@@ -128,16 +134,41 @@ internal class SessionRuntime(
         )
         val phala = turn.response.phala
         if (phala is Phala.Siddha) {
-            val publishedContext = publishBindings(turn.context, activeContext, phala, effectiveScope)
+            val publishedContext = publishBindings(turn.context, activeContext, phala, effectiveScope, evaluateCondition)
             if (sessionKey != null) recordSuccessfulTurn(sessionKey, publishedContext, persistSession)
-            analyzedBinding.analysis?.let {
+            // A recalled past action is already in memory; recalling it is not a new action.
+            analyzedBinding.analysis?.takeIf { phala.metadata[RECALL_METADATA] == null }?.let {
                 if (sessionKey != null) rememberKriyas(sessionKey, turn.context.turnNumber, it.frames, phala, persistSession)
             }
         }
-        return retainSuspendedLocals(phala.toExecutionResult("panini.eval"), effectiveScope, sessionKey)
+        val result = retainSuspendedLocals(phala.toExecutionResult("panini.eval"), effectiveScope, sessionKey)
+        return settle(result, sessionKey, scope, evaluateCondition, persistSession, analyzedBinding.analysis?.frames)
     }
 
-    fun resume(continuation: Any, sessionKey: String?, scope: ExecutionScope): ExecutionResult {
+    /** Asks the host about a suspended action until it completes or is refused ([ExecutionScope.requestAuthority]). */
+    private fun settle(suspended: ExecutionResult, sessionKey: String?, scope: ExecutionScope, evaluateCondition: Boolean,
+        persistSession: Boolean, frames: List<KriyaFrame>?): ExecutionResult {
+        val ask = scope.requestAuthority ?: return suspended
+        var result = suspended
+        var granted = scope
+        while (result.completion == Completion.SUSPENDED) {
+            val (id, continuation) = when (val current = result) {
+                is ExecutionResult.NeedsApproval -> current.invocationId to current.continuation
+                is ExecutionResult.NeedsAcceptance -> current.invocationId to current.continuation
+                else -> return current
+            }
+            val answer = ask(result) ?: return ExecutionResult.Failure(ExecutionError.ACTION_FAILED,
+                "अनुमतिः न दत्ता। (Execution denied by user for $id.)", result.trace)
+            granted = granted.copy(capabilities = granted.capabilities + answer.capabilities,
+                acceptedInvocations = granted.acceptedInvocations + answer.acceptedInvocations,
+                authorizedSpeakers = granted.authorizedSpeakers + answer.authorizedSpeakers)
+            result = resume(continuation, sessionKey, granted, evaluateCondition, persistSession, frames)
+        }
+        return result
+    }
+
+    fun resume(continuation: Any, sessionKey: String?, scope: ExecutionScope, evaluateCondition: Boolean = false,
+        persistSession: Boolean = true, frames: List<KriyaFrame>? = null): ExecutionResult {
         val typedContinuation = continuation as? SutraPipelineContinuation
             ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Invalid continuation object provided.")
         val owner = suspendedLocals[typedContinuation]
@@ -154,11 +185,11 @@ internal class SessionRuntime(
         val turn = SutraExecutionPipeline.resumeTurn(typedContinuation, resumedScope)
         val phala = turn.response.phala
         if (phala is Phala.Siddha) {
-            val publishedContext = publishBindings(turn.context, typedContinuation.conversation, phala, resumedScope)
+            val publishedContext = publishBindings(turn.context, typedContinuation.conversation, phala, resumedScope, evaluateCondition)
             if (sessionKey != null) {
-                recordSuccessfulTurn(sessionKey, publishedContext, persistSession = true)
-                VyakaranamExecutionAdapter.analyzeForMemory(typedContinuation.input.text)?.let { analysis ->
-                    rememberKriyas(sessionKey, turn.context.turnNumber, analysis.frames, phala)
+                recordSuccessfulTurn(sessionKey, publishedContext, persistSession)
+                (frames ?: VyakaranamExecutionAdapter.analyzeForMemory(typedContinuation.input.text)?.frames)?.let { kriyas ->
+                    rememberKriyas(sessionKey, turn.context.turnNumber, kriyas, phala, persistSession)
                 }
             }
         }
@@ -177,8 +208,9 @@ internal class SessionRuntime(
     }
 
     private fun publishBindings(current: SambhashanaContext, previous: SambhashanaContext,
-        phala: Phala.Siddha, scope: ExecutionScope): SambhashanaContext {
-        val latest = phala.values.entries.lastOrNull()?.let { (id, display) ->
+        phala: Phala.Siddha, scope: ExecutionScope, isCondition: Boolean = false): SambhashanaContext {
+        // A condition is judged, not performed: फल stays the result of the action before it.
+        val latest = phala.takeUnless { isCondition }?.values?.entries?.lastOrNull()?.let { (id, display) ->
             phala.typedValues[id] ?: SanskritValue.Shabda(display)
         }
         val key = dev.panini.execution.binding.PhalaReference.RUNTIME_KEY

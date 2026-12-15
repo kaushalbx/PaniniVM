@@ -99,7 +99,7 @@ class VoiceRoleConstructionTest {
 
     @Test fun `absolute locative has its own subject and object`() {
         for ((affix, time) in listOf("शतृ" to dev.panini.analysis.ParticipialTime.SIMULTANEOUS, "क्त" to dev.panini.analysis.ParticipialTime.PRIOR)) {
-            val frame = analysis("राम + ङि वन + अम् गम् + $affix + ङि सीता + सुँ अनु + सृ + शप् + लट् + तिप्").frames.single()
+            val frame = analysis("राम + ङि वन + अम् गम् + $affix + ङि सीता + सुँ अनु + सृ + शप् + लट् + तिप् मार्ग + अम्").frames.single()
             val relation = frame.participialRelations.single()
             assertEquals(time, relation.time)
             assertTrue(relation.absolute)

@@ -14,8 +14,10 @@ class PaniniParser(
 
     fun parseDocument(source: String): dev.panini.vyakaranam.ast.ProgramDocument {
         if (source.isBlank()) return dev.panini.vyakaranam.ast.ProgramDocument(source, emptyList())
-        val context = parseNative(source) { it.document() }
-        return astBuilder.buildDocument(context).copy(sourceText = source)
+        synchronized(documents) { documents[source] }?.let { return it }
+        val document = astBuilder.buildDocument(parseNative(source) { it.document() }).copy(sourceText = source)
+        synchronized(documents) { documents[source] = document }
+        return document
     }
 
     /** Parses one complete explicit block, independently of physical lines. */
@@ -56,32 +58,7 @@ class PaniniParser(
         require(source.isNotBlank()) {
             "उक्तिः रिक्ता न भवितुमर्हति।"
         }
-
-        val normalizedSource = normalize(source)
-        val errorListener = PaniniSyntaxErrorListener()
-
-        val lexer = VyakaranamLexer(
-            CharStreams.fromString(normalizedSource),
-        ).apply {
-            removeErrorListeners()
-            addErrorListener(errorListener)
-        }
-
-        val tokenStream = CommonTokenStream(lexer)
-
-        val parser = VyakaranamParser(tokenStream).apply {
-            removeErrorListeners()
-            addErrorListener(errorListener)
-
-            interpreter.predictionMode = PredictionMode.LL
-        }
-
-        val context = parser.ukti()
-
-        errorListener.throwIfAny()
-        ensureCompletelyParsed(context, parser)
-
-        return astBuilder.build(context)
+        return astBuilder.build(parseNative(source) { it.ukti() })
     }
 
     /** What a user runs as a program must write its verb; internal uses of parse handle single words too. */
@@ -132,4 +109,13 @@ class PaniniParser(
             )
         }
     }
+
+    private companion object {
+        const val KEPT = 64
+        /** The last documents read: one run reads its source several times, to warn, to validate and to execute it. */
+        val documents = object : LinkedHashMap<String, dev.panini.vyakaranam.ast.ProgramDocument>(KEPT, 0.75f, true) {
+            override fun removeEldestEntry(eldest: Map.Entry<String, dev.panini.vyakaranam.ast.ProgramDocument>) = size > KEPT
+        }
+    }
 }
+

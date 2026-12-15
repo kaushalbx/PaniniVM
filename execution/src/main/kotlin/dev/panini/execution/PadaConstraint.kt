@@ -35,6 +35,7 @@ internal object PadaConstraintCode {
     const val AMBIGUOUS_COPULAR_PREDICATE = "AMBIGUOUS_COPULAR_PREDICATE"
     const val DERIVED_COMPARISON_PREDICATE = "DERIVED_COMPARISON_PREDICATE"
     const val UNKNOWN_RANGE_BOUNDARY = "UNKNOWN_RANGE_BOUNDARY"
+    const val DIVISION_STATED_TWICE = "DIVISION_STATED_TWICE"
 }
 
 internal inline fun requirePada(condition: Boolean, pada: Pada, code: String, message: () -> String) {

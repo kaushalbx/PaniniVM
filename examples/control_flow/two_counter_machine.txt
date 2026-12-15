@@ -4,33 +4,26 @@
 # operations below are machine instructions. Conditional dispatch selects the
 # next instruction, while the unbounded यावत् loop supplies repeated execution.
 
-# INC(C2); goto instruction 2.
-वर्धनं नाम प्रक्रिया अस्ति ।
-योगम् एकं च योजय ततः फलं योगे स्थापय ।
-द्वे अवस्थायां स्थापय ॥
-
-# DEC(C1); goto instruction 1.
-हरणं नाम प्रक्रिया अस्ति ।
-सङ्ख्याम् एकं च वियोजय ततः फलं सङ्ख्यायां स्थापय ।
-एकम् अवस्थायां स्थापय ॥
-
-# HALT: program counter := 0.
-स्थानं नाम प्रक्रिया अस्ति ।
-शून्यम् अवस्थायां स्थापय ॥
-
-# Instruction 2: if C1 > 0 then DEC(C1), otherwise HALT.
-चरणं नाम प्रक्रिया अस्ति ।
-यदि शून्यं सङ्ख्यायाः न्यूनम् अस्ति तर्हि हरणेन कुरु अन्यथा स्थानेन कुरु ॥
-
-# Dispatcher: PC > 1 selects instruction 2; otherwise instruction 1.
-देशनं नाम प्रक्रिया अस्ति ।
-यदि एकम् अवस्थायाः न्यूनम् अस्ति तर्हि चरणेन कुरु अन्यथा वर्धनेन कुरु ॥
-
 # Initial machine configuration: PC=2, C1=3, C2=0.
-द्वे अवस्थायां स्थापय ।
-त्रीणि सङ्ख्यायां स्थापय ।
-शून्यं योगे स्थापय ।
+अवस्था द्वे भवतु ।
+सङ्ख्या त्रीणि भवतु ।
+योगः शून्यः भवतु ।
 
 # Execute until HALT, then observe C2 = 3.
-यावत् शून्यम् अवस्थायाः न्यूनम् अस्ति तावद् देशनेन कुरु ।
+यावत् शून्यम् अवस्थायाः न्यूनम् अस्ति तावत् अथ
+    # Dispatcher: PC > 1 selects instruction 2; otherwise instruction 1.
+    यदि एकम् अवस्थायाः न्यूनम् अस्ति तर्हि अथ
+        # Instruction 2: if C1 > 0 then DEC(C1), otherwise HALT.
+        यदि शून्यं सङ्ख्यायाः न्यूनम् अस्ति तर्हि अथ
+            # DEC(C1); goto instruction 1.
+            सङ्ख्याम् एकं च वियोजय ततः फलं सङ्ख्यायां स्थापय ।
+            अवस्था एका भवतु ।
+        इति अन्यथा अवस्था शून्य+सुँ भवतु ।
+    इति अन्यथा अथ
+        # INC(C2); goto instruction 2.
+        योगम् एकं च योजय ततः फलं योगे स्थापय ।
+        अवस्था द्वे भवतु ।
+    इति ।
+इति ।
+योगः त्रिभिः समः भवेत् ।
 मुद्रय योगम् ।

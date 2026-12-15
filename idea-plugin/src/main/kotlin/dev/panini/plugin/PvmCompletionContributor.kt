@@ -294,6 +294,16 @@ class PvmCompletionContributor : CompletionContributor() {
                 }
             }
 
+            // After its prefixes, a root taught with them comes first, with the form it is written in.
+            if (afterUpasarga) {
+                val prefixes = beforeCurrentToken.trimEnd().removeSuffix("+").trimEnd().split(Regex("\\s*\\+\\s*|\\s+"))
+                    .takeLastWhile { it in upasargaSurfaces }
+                DhatuPathaRegistration.operationCatalog.prefixedForms(prefixes).forEach { (root, form) ->
+                    result.addElement(com.intellij.codeInsight.completion.PrioritizedLookupElement.withPriority(
+                        buildLookup(root, "उपसर्गयुक्तः धातुः", form, bold = true), 100.0))
+                }
+            }
+
             dhatus.forEach { (word, type, doc) ->
                 if (!afterSegmentSeparator || parserAccepts(word)) {
                     result.addElement(buildLookup(word, type, doc))
@@ -311,6 +321,11 @@ class PvmCompletionContributor : CompletionContributor() {
 
             val currentFile = parameters.originalFile as? PvmFile ?: return
             if (afterSegmentSeparator) return
+            val local = dev.panini.execution.LocalNames.at(parameters.editor.document.text, parameters.offset)
+            local.parameters.forEach { parameter ->
+                result.addElement(buildLookup(parameter.nameStem, "मानम्", parameter.type.name.lowercase(), bold = true))
+            }
+            local.fields.forEach { field -> result.addElement(buildLookup(field.name, "क्षेत्रम्", field.schema, bold = true)) }
             val seenPrakriyas = mutableSetOf<Pair<String, String?>>()
             PvmProjectFileIndex.declarationDocuments(currentFile).forEach { (sourceFile, document) ->
                 var activeDomain: String? = null

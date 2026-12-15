@@ -13,11 +13,11 @@ package dev.panini.parser;
 // ============================================================================
 
 ukti
-    : utterance (DANDA | DOUBLE_DANDA)? EOF
+    : sentence (DANDA | DOUBLE_DANDA)? EOF
     ;
 
 document
-    : documentItem* (trailingHeader=prakriyaHeader | trailing=utterance)? EOF
+    : documentItem* (trailingHeader=prakriyaHeader | trailing=sentence)? EOF
     ;
 
 // IDE completion entry points deliberately require EOF. This keeps error recovery
@@ -31,7 +31,7 @@ completionSankhyaAbhyasaEntry : sankhyaAbhyasaPada EOF ;
 documentItem
     : prakriyaBlock
     | prakriyaHeader DANDA
-    | utterance (DANDA | DOUBLE_DANDA)
+    | sentence (DANDA | DOUBLE_DANDA)
     ;
 
 prakriyaEntry
@@ -58,7 +58,7 @@ scopeDeclaration
 // validated from the parsed morphology by the AST builder.
 prakriyaBlock
     : prakriyaHeader DANDA
-      (body+=utterance DANDA)* body+=utterance DOUBLE_DANDA
+      (body+=sentence DANDA)*? body+=sentence DOUBLE_DANDA
     ;
 
 prakriyaHeader
@@ -71,12 +71,30 @@ prakriyaDeclaration
       result=subantaPada? copula=tingantaPada
     ;
 
+// A whole sentence. The अन्यथा fallback stands only here: inside a clause body (प्रति …, a branch) अन्यथा
+// belongs to the enclosing यदि.
+sentence
+    // न चेत् first: after a finite action it is the fallback, not a postposed चेत् condition (whose न precedes its verb).
+    : block
+    | guardedAction
+    | utterance
+    | fallbackClause
+    ;
+
+// अथ … । … । इति: several whole sentences standing as one, the body of a loop or a branch. अथ opens a topic
+// (अथेत्ययमधिकारार्थः) and इति closes it, as it closes a chapter (इति … अध्यायः).
+block
+    : ATHA ({ tokenStream.LA(1) != Tokens.ITI }? statements+=sentence DANDA)+ ITI
+    ;
+
 // Reusable clause content: document/block entry rules own their delimiters and EOF.
 utterance
     : reductionClause
+    | relativeClause
     | quantifiedCollectionClause
     | naturalRelativeActionClause
     | naturalIndexedDistributiveClause
+    | correspondingClause
     | distributiveClause
     | quotationClause
     | whileClause
@@ -119,15 +137,37 @@ quantifiedCollectionClause
       member=subantaPada predicate=akhyataVakya
     ;
 
+// सूच्यां ये पञ्चभ्यः अधिकाः सन्ति तान् मुद्रय: the यद् clause selects members of the whole named in the
+// locative or genitive (2.3.41 यतश्च निर्धारणम्), and तद् in the main clause takes them up.
+relativeClause
+    : (collection=subantaPada relative=relativePada repeated=relativePada? | relative=relativePada repeated=relativePada? collection=subantaPada)
+      (tests+=relativeTest CHA)* tests+=relativeTest
+      (mainSequence=conditionalActionSequence | main=vakya)
+    ;
+
+relativeTest
+    : vakyaPada+ tingantaPada
+    ;
+
+relativePada
+    : YAD pratipadikaVikara* PLUS supPratyaya
+    ;
+
+// वामसूच्याः दक्षिणसूच्याः च वामं दक्षिणं च यथासङ्ख्यं प्रति: lists of equal length, member by member (1.3.10).
+correspondingClause
+    : collections+=subantaPada collections+=subantaPada+ CHA
+      members+=subantaPada members+=subantaPada+ CHA order=IDENTIFIER PRATI body=sentence
+    ;
+
 // Accusative distributive प्रति: “for each member of the genitive whole”.
 distributiveClause
-    : collection=subantaPada member=subantaPada index=subantaPada? PRATI body=utterance
+    : collection=subantaPada member=subantaPada index=subantaPada? PRATI body=sentence
     ;
 
 // Natural left reduction: “from this initial value, for each accumulated value and member …”.
 reductionClause
     : collection=subantaPada initial=subantaPada connector=IDENTIFIER
-      accumulator=subantaPada member=subantaPada (PRATI | acquisition=avyayaKridanta) body=utterance
+      accumulator=subantaPada member=subantaPada (PRATI | acquisition=avyayaKridanta) body=sentence
     ;
 
 // Natural indexed iteration: “having taken each member of the collection and its index ...”.
@@ -139,12 +179,12 @@ naturalIndexedDistributiveClause
       (relations+=subantaPada selections+=subantaPada)+
       CHA acquisition=avyayaKridanta
       sequential=KRAMASHAH?
-      body=utterance
+      body=sentence
     // दत्तसूच्याः प्रत्येकं सदस्यं गृहीत्वा: प्रत्येक marks a loop where no other word could.
     | collection=subantaPada each=eachQuantifier member=subantaPada
       acquisition=avyayaKridanta
       sequential=KRAMASHAH?
-      body=utterance
+      body=sentence
     ;
 
 eachQuantifier
@@ -166,9 +206,9 @@ attributePipelineClause
     ;
 
 whileClause
-    : (limit=sankhyaAbhyasaPada YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT body=vakya
-      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT boundary=ordinalAttemptBoundary body=vakya
-      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT body=vakya)
+    : (limit=sankhyaAbhyasaPada YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT (block | body=vakya)
+      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT boundary=ordinalAttemptBoundary (block | body=vakya)
+      | YAVAT (conjoined=conjoinedCondition | condition=vakya) TAVAT (block | body=vakya))
       (ANYATHA exhausted=whileExhausted)? (TATAH target=vakya)?
     ;
 
@@ -202,6 +242,18 @@ purvaparaDirective
 
 pipelineResult
     : subantaPada
+    ;
+
+// गृहाण, अन्यथा शून्यं मुद्रय: an action, and what to do instead if it fails. Without यदि, अन्यथा after a finite
+// action is "otherwise", i.e. if that action does not succeed. The failure is read in the alternate as दोष.
+fallbackClause
+    // The attempt may be several actions joined by च or अथ: a failure in any of them is the failure.
+    : (attemptSequence=conditionalActionSequence | attempt=vakya) ANYATHA alternate=conditionalArm
+    ;
+
+// न चेत् ("if not, then"): the same fallback, but never the else of a यदि, so it may stand inside a branch too.
+guardedAction
+    : (attemptSequence=conditionalActionSequence | attempt=vakya) NA CHET alternate=conditionalArm
     ;
 
 conditionalClause
@@ -242,8 +294,13 @@ conjoinedCondition
     ;
 
 conditionalArm
-    : reductionClause
+    // First, so that न चेत् after an action is always its fallback, never a postposed चेत् condition.
+    : block
+    | guardedAction
+    | relativeClause
+    | reductionClause
     | naturalIndexedDistributiveClause
+    | correspondingClause
     | distributiveClause
     | conditionalPipelineClause
     | conditionalActionSequence
@@ -406,7 +463,7 @@ vakyaSambandha
 sambodhana
     : sambodhanaSuchaka
       subantaPada
-      COMMA?
+      (subantaPada+ CHA COMMA | COMMA?)
     ;
 
 sambodhanaSuchaka
@@ -449,6 +506,7 @@ sankhyaAbhyasaPada
     : (sankhyaStem PLUS)+ KRITVAS
     | (sankhyaStem PLUS)+ SUC
     | (sankhyaStem PLUS)+ DHAA
+    | (sankhyaStem PLUS)+ SUP_SHAS PLUS SUP_SU
     ;
 
 katapayadiPada
@@ -504,6 +562,7 @@ pratipadikaVikara
 
 mulaPratipadika
     : IDENTIFIER
+    | YAD
     | AC | AT | AN | UK   // pratyāhāra names, homophonous with kṛt affixes (1.1.71)
     | SUP_AM              // अम् (अ … म्), homophonous with the accusative ending
     | EKAIKA
@@ -993,7 +1052,6 @@ mulaAvyaya
     | HI
     | KHALU
     | NANU
-    | ATHA
     // TATAH is reserved as the structural sequence boundary. Allowing it here
     // lets an akhyāta greedily absorb the next stage's pre-verbal operands.
     | ANANTARAM

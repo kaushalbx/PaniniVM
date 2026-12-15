@@ -11,7 +11,7 @@ class ShrDhatu : Dhatu(
     id = "09.0021",
     krama = 21,
     upadesha = "शॄ",
-    sourceSurface = "शृ",
+    sourceSurface = "शॄ",
     artha = "हिंसायाम्",
     arthaHindi = "हिंसा करना, मार डालना",
     arthaEnglish = "to kill, to destroy",

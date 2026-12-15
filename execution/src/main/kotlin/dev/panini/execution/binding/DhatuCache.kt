@@ -5,7 +5,7 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.vyakaranam.ast.DhatuPrakriti
 import dev.panini.vyakaranam.ast.TingantaPada
 import dev.panini.vyakaranam.ast.lexicalGanaConstraint
-import dev.panini.vyakaranam.ast.hasContradictoryActiveCausativeVikarana
+import dev.panini.vyakaranam.ast.hasContradictorySanadiVikarana
 
 /** Stable lexical identities for dhātus that carry language-level syntax. */
 internal enum class CanonicalDhatuIdentity(val dhatupathaId: String) {
@@ -131,7 +131,7 @@ internal object DhatuCache {
      */
     internal fun resolve(tinganta: TingantaPada): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
-        if (tinganta.hasContradictoryActiveCausativeVikarana()) return null
+        if (tinganta.hasContradictorySanadiVikarana()) return null
         val text = tinganta.dhatu.mulaDhatu
         val requiredGana = tinganta.lexicalGanaConstraint()
         if (requiredGana != null) {
@@ -157,7 +157,7 @@ internal object DhatuCache {
      */
     private fun defaultVikaranaRoot(tinganta: TingantaPada, text: String): Dhatu? {
         val pada = tinganta.ting.affix?.pada
-        val active = tinganta.vikarana != dev.panini.vyakaranam.ast.Vikarana.YAK && tinganta.dhatu.sanadiAffixes.isEmpty()
+        val active = !tinganta.isKarmani && tinganta.dhatu.sanadiAffixes.isEmpty()
         val candidates = DhatuPatha.all.filter { it.upadesha == text || it.sourceSurface == text || it.derivationalSurface == text }
             // A curādi root requires ṇic (3.1.25), so a form without it cannot be curādi.
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || tinganta.dhatu.sanadiAffixes.isNotEmpty() }

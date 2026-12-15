@@ -46,7 +46,8 @@ object SantamahatahSamyogasyaSutra : Sutra<DerivationState, DerivationChange>(
         // 6.4.10 continues असम्बुद्धौ from 6.4.8.
         if (context.samjnas.any { it.targetId == affix.id && it.samjna == dev.panini.shiksha.Samjna.SAMBUDDHI }) return false
 
-        if (numSantaVowel(context, stem) != null) return affix.hasSarvanamasthanaSupIdentity()
+        // 1.1.42 शि सर्वनामस्थानम्: the neuter शि of 7.1.20 qualifies too (मनांसि for जस् and शस्).
+        if (numSantaVowel(context, stem) != null) return affix.hasSarvanamasthanaSupIdentity() || affix.upadesha == "शि"
         val isEligibleStem = stem.upadesha in setOf("महत्", "विद्वस्") ||
             stem.compoundHeadUpadesha in setOf("महत्", "विद्वस्") ||
             eligibleCurrentForms.any { stem.varnas.takeLast(it.size) == it }
@@ -94,7 +95,7 @@ object SantamahatahSamyogasyaSutra : Sutra<DerivationState, DerivationChange>(
         if (n < 3 || stem.varnas[n - 1] != Vyanjana.SA || stem.varnas[n - 2] != Vyanjana.NA) return null
         val vowel = stem.varnas[n - 3] as? Svara ?: return null
         if (vowel.toDirgha() == vowel) return null
-        val isNum = context.substitutions.any { it.targetId == stem.id && it.sutra == "7.1.70" && it.sourceVarnaIndex == null }
+        val isNum = context.substitutions.any { it.targetId == stem.id && it.sutra in setOf("7.1.70", "7.1.72") && it.sourceVarnaIndex == null }
         return if (isNum) n - 3 else null
     }
 

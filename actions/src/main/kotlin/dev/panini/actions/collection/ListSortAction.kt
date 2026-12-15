@@ -26,9 +26,11 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
             is SanskritValue.Gana -> source.elements
             else -> return failure("Sort cannot use a scalar collection operand.")
         }
-        val kind = members.firstOrNull()?.javaClass
-        if (members.any { it.javaClass != kind } || members.any { orderKey(it) == null }) {
-            return failure("Sort requires members of one comparable typed kind (number, ordinal, rational, text, or truth).")
+        // Whole numbers and fractions (भिन्न) are one kind: both are numbers.
+        fun kindOf(value: SanskritValue): Any = if (value is SanskritValue.Rational) SanskritValue.Sankhya::class.java else value.javaClass
+        val kind = members.firstOrNull()?.let(::kindOf)
+        if (members.any { kindOf(it) != kind } || members.any { orderKey(it) == null }) {
+            return dev.panini.execution.CollectionDiagnostics.run { failure(mixedMembers()) }
         }
         val comparator = Comparator<SanskritValue> { left, right -> compareTyped(left, right) }
         val ordered = if (descending) members.sortedWith(comparator.reversed()) else members.sortedWith(comparator)
@@ -49,7 +51,17 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
         else -> null
     }
 
-    internal fun compareTyped(left: SanskritValue, right: SanskritValue): Int = when (left) {
+    internal fun compareTyped(left: SanskritValue, right: SanskritValue): Int = numeric(left, right) ?: typed(left, right)
+
+    /** Two numbers, whole or fractional, compared exactly. */
+    private fun numeric(left: SanskritValue, right: SanskritValue): Int? {
+        if (left !is SanskritValue.Rational && right !is SanskritValue.Rational) return null
+        val (a, b) = dev.panini.execution.Fractions.parts(left) ?: return null
+        val (c, d) = dev.panini.execution.Fractions.parts(right) ?: return null
+        return (a * d).compareTo(c * b)
+    }
+
+    private fun typed(left: SanskritValue, right: SanskritValue): Int = when (left) {
         is SanskritValue.Sankhya -> left.value.compareTo((right as SanskritValue.Sankhya).value)
         is SanskritValue.Purana -> left.value.compareTo((right as SanskritValue.Purana).value)
         is SanskritValue.Rational -> {

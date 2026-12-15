@@ -37,7 +37,8 @@ data class ExecutionLimits(
  * and capability-based security.
  */
 class PaniniVM(
-    storageDir: File = File(System.getProperty("java.io.tmpdir"), "paninivm_sessions_" + java.util.UUID.randomUUID()),
+    /** Where sessions are kept. Left out, sessions are kept in memory and end with the VM. */
+    storageDir: File? = null,
     val executionLimits: ExecutionLimits = ExecutionLimits(),
     val defaultScope: ExecutionScope = ExecutionScope(
         capabilities = setOf(
@@ -75,7 +76,10 @@ class PaniniVM(
         listener: String = "यन्त्रम्",
         isExecutingScript: Boolean = false,
     ): ExecutionResult {
-        if (!isExecutingScript && PvmScript.classify(utterance) == PvmSourceKind.SCRIPT) {
+        val kind = if (isExecutingScript) null else try { PvmScript.classify(utterance) }
+            // The session reports what the grammar could not read, as a failure with its place.
+            catch (_: dev.panini.vyakaranam.parser.PaniniParseException) { null }
+        if (kind == PvmSourceKind.SCRIPT) {
             val scriptResults = evalScript(utterance, sessionKey, scope, speaker, listener)
             return scriptResults.lastOrNull()
                 ?: ExecutionResult.Success(operation = "panini.evalScript", value = "संसिद्धम्")
@@ -108,7 +112,8 @@ class PaniniVM(
         fun structured(node: dev.panini.vyakaranam.ast.ProgramNode): Boolean = when (node) {
             is dev.panini.vyakaranam.ast.Conditional, is dev.panini.vyakaranam.ast.WhileLoop,
             is dev.panini.vyakaranam.ast.ForEach,
-            is dev.panini.vyakaranam.ast.CollectionRelativeAction -> true
+            is dev.panini.vyakaranam.ast.CollectionRelativeAction,
+            is dev.panini.vyakaranam.ast.RelativeSelection -> true
             is dev.panini.vyakaranam.ast.Scope -> true
             is dev.panini.vyakaranam.ast.Sequence -> node.statements.any(::structured)
             else -> false
@@ -211,9 +216,10 @@ class PaniniVM(
         listener: String = "यन्त्रम्",
         onResult: ((ExecutionResult) -> Unit)? = null,
         persistSession: Boolean = sessionKey != null,
-    ): List<ExecutionResult> = scriptExecutor.evalFile(
-        file, sessionKey, scope, speaker, listener, onResult, persistSession,
-    )
+    ): List<ExecutionResult> = Documents.within(file.absoluteFile.parentFile) {
+        // लेख: a program reads and writes documents beside itself.
+        scriptExecutor.evalFile(file, sessionKey, scope, speaker, listener, onResult, persistSession)
+    }
 
     fun loadSession(sessionKey: String): SambhashanaContext? = sessionRuntime.load(sessionKey)
 

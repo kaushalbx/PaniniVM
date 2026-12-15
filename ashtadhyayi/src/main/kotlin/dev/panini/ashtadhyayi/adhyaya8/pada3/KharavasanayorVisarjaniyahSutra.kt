@@ -50,6 +50,8 @@ object KharavasanayorVisarjaniyahSutra : Sutra<DerivationState, DerivationChange
     }
 
     private fun targetTerm(context: DerivationState): DerivationTerm? = context.terms.firstOrNull { term ->
+        // An it letter awaiting its lopa (1.3.9) is not a sound of the pada: अनीयर्'s र्.
+        if (term.itDesignations.isNotEmpty() || term.deferredItDesignations.isNotEmpty()) return@firstOrNull false
         val isRutva = term.varnas.lastOrNull() == Vyanjana.RA && context.substitutions.any { substitution ->
             substitution.targetId == term.id && substitution.sutra in setOf("8.2.66", "8.3.6", "8.3.7", "8.3.10", "8.3.12") &&
                 (substitution.sourceVarnaIndex == null || substitution.sourceVarnaIndex == term.varnas.lastIndex)

@@ -76,9 +76,9 @@ object JuhotyadiDhatus {
                 "",
                 "to take care, to nurture, to nourish, o provide, to fill",
                 PadaType.PARASMAIPADA,
-                ItStatus.SET,
+                ItStatus.ANIT,
                 Karmatva.SAKARMAKA,
-                Accent.UDATTA,
+                Accent.ANUDATTA,
             )
             dhatu(
                 "03.0006", 6, "डुभृञ्", "भृ",

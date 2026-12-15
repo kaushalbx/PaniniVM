@@ -34,10 +34,12 @@ data class InputRequest(
         InputValueType.NUMBER -> validateNumber(rawValue)
         InputValueType.BOOLEAN -> rawValue.toInputBooleanOrNull()?.let {
             InputValidation.Valid(it.toString())
-        } ?: InputValidation.Invalid("Invalid boolean '$rawValue'. Enter yes/no, true/false, आम्/न, or हाँ/नहीं.")
+        } ?: InputValidation.Invalid(
+            "'$rawValue' इति न सत्यं नासत्यम्। (Invalid boolean '$rawValue'. Enter yes/no, true/false, आम्/न, or हाँ/नहीं.)")
         InputValueType.CHOICE -> choices.firstOrNull { it.equals(rawValue.trim(), ignoreCase = true) }?.let {
             InputValidation.Valid(it)
-        } ?: InputValidation.Invalid("Invalid choice '$rawValue'. Choose one of: ${choices.joinToString()}.")
+        } ?: InputValidation.Invalid(
+            "'$rawValue' इति विकल्पेषु नास्ति। (Invalid choice '$rawValue'. Choose one of: ${choices.joinToString()}.)")
     }
 
     companion object {
@@ -63,14 +65,14 @@ data class InputRequest(
 
     private fun validateNumber(rawValue: String): InputValidation {
         val number = rawValue.toInputLongOrNull()
-            ?: return InputValidation.Invalid("Invalid number '$rawValue'. Enter ASCII or Devanagari digits.")
+            ?: return InputValidation.Invalid("'$rawValue' इति सङ्ख्या न। (Invalid number '$rawValue'. Enter ASCII or Devanagari digits.)")
         if (minimum != null && number < minimum || maximum != null && number > maximum) {
             val expected = when {
                 minimum != null && maximum != null -> "$minimum through $maximum"
                 minimum != null -> "$minimum or greater"
                 else -> "$maximum or less"
             }
-            return InputValidation.Invalid("Number '$rawValue' is outside the allowed range. Enter $expected.")
+            return InputValidation.Invalid("'$rawValue' इति सङ्ख्या सीमायाः बहिः। (Number '$rawValue' is outside the allowed range. Enter $expected.)")
         }
         return InputValidation.Valid(rawValue)
     }

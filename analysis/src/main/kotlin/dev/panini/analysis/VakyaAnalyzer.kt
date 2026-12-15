@@ -284,7 +284,7 @@ class VakyaAnalyzer(
         if (!padaAnalyzer.validatePadaCompatibility) return
         val pada = tinganta.pada
         val dhatu = tinganta.lexicalEntry ?: return
-        if (pada.priorAction != null || pada.vikarana == Vikarana.YAK || pada.dhatu.sanadiPratyayas.isNotEmpty()) return
+        if (pada.priorAction != null || pada.isKarmani || pada.dhatu.sanadiPratyayas.isNotEmpty()) return
         val niyama = UpasargaPadaNiyamas.find(pada.upasargaIdentities, dhatu.upadesha)?.takeIf { it.dependsOnKarman } ?: return
         // An object is a कर्म resolved by 1.4.49, or an accusative whose only morphological reading is कर्म where the
         // verb has no semantic profile to resolve it (2.3.2 कर्मणि द्वितीया). A reading that might be another kāraka
@@ -359,7 +359,7 @@ class VakyaAnalyzer(
         val isCausative = tinganta.pada.dhatu.sanadiPratyayas.any {
             SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC
         }
-        val isKarmaniOrBhave = tinganta.pada.vikarana == Vikarana.YAK
+        val isKarmaniOrBhave = tinganta.pada.isKarmani
         if (isKarmaniOrBhave) {
             // A causative introduces an object even when its base root is
             // intransitive. Sanadi morphology remains on the verb AST; it must
@@ -553,7 +553,7 @@ class VakyaAnalyzer(
             )
         }
         val links = NominalCaseLinkAnalyzer.analyze(subantas, allParticipants,
-            copularComparison = tinganta.pada.dhatu.mulaDhatu in setOf("अस्", "असँ") &&
+            copularComparison = tinganta.pada.dhatu.mulaDhatu in setOf("अस्", "असँ", "भू", "भूँ") &&
                 tinganta.pada.upasargas.isEmpty() && tinganta.pada.dhatu.sanadiAffixes.isEmpty())
         val linkedParticipants = allParticipants.mapIndexed { index, participant ->
             val link = links.established.singleOrNull { it.dependent == index }

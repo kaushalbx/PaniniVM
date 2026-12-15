@@ -43,16 +43,13 @@ object ListPopAction : DhatuAction("सूच्युद्धरणम्", "�
         }
 
         if (items.isEmpty()) {
-            return ExecutionResult.Failure(
-                ExecutionError.INVALID_VALUE,
-                "Cannot pop from an empty list."
-            )
+            return dev.panini.execution.CollectionDiagnostics.run { failure(empty()) }
         }
 
         val position = if (member?.memberSelection == dev.panini.execution.CollectionMemberSelection.ORDINAL)
             (member.value as? SanskritValue.Purana)?.value else items.size.toLong()
         if (position == null || position !in 1L..items.size.toLong()) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Collection member position is outside the one-based list bounds.")
+            return dev.panini.execution.CollectionDiagnostics.run { failure(position(position ?: 0L, items.size)) }
         }
         val popped = items[(position - 1).toInt()]
         return ExecutionResult.Success(

@@ -17,14 +17,15 @@ class TasmanNudDvihalahSutraTest {
             listOf(
                 DerivationTerm("abhyasa", "आ", TermKind.DHATU, upadesha = "अ"),
                 DerivationTerm("dhatu", "अङ्ग्", TermKind.DHATU, upadesha = "अङ्ग्"),
+                DerivationTerm("lit", "लिट्", TermKind.PRATYAYA, upadesha = "लिट्"),
             ),
             context = DerivationalContext(rupa = Rupa(lakara = Lakara.LIT)),
         )
 
         assertTrue(TasmanNudDvihalahSutra.matches(state))
         val result = TasmanNudDvihalahSutra.apply(state).state
-        assertEquals(listOf("आ", "नुट्", "अङ्ग्"), result.terms.map { it.surface })
-        assertEquals("नुट्", result.terms[1].upadesha)
+        assertEquals(listOf("आ", "नुँट्", "अङ्ग्"), result.terms.map { it.surface }.dropLast(1))
+        assertEquals("नुँट्", result.terms[1].upadesha)
         assertEquals("7.4.71", result.terms[1].createdBySutra)
         assertEquals("dhatu", result.terms[1].augmentTargetId)
     }

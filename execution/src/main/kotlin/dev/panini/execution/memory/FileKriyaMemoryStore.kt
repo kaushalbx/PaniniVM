@@ -10,11 +10,13 @@ import java.io.DataOutputStream
 import java.io.File
 import java.util.Base64
 
-/** Binary V3 memory retains participant snapshots; V2 remains readable. */
-internal class FileKriyaMemoryStore(private val storageDir: File) {
+/** Binary V3 memory retains participant snapshots; V2 remains readable. With no folder the memory objects themselves are kept. */
+internal class FileKriyaMemoryStore(private val storageDir: File?) {
+    private val inMemory = java.util.concurrent.ConcurrentHashMap<String, KriyaMemory>()
     private val analysisCache = java.util.concurrent.ConcurrentHashMap<String, List<KriyaFrame>>()
 
     fun save(key: String, memory: KriyaMemory) {
+        if (storageDir == null) { inMemory[key] = memory; return }
         val bytesStream = ByteArrayOutputStream()
         DataOutputStream(bytesStream).use { out ->
             out.writeUTF(HEADER_V3)
@@ -36,13 +38,13 @@ internal class FileKriyaMemoryStore(private val storageDir: File) {
                 }
             }
         }
-        fileFor(key).writeBytes(bytesStream.toByteArray())
+        require(storageDir.isDirectory || storageDir.mkdirs()) { "Cannot create memory directory: $storageDir" }
+        fileFor(storageDir, key).writeBytes(bytesStream.toByteArray())
     }
 
     fun load(key: String, analyze: (String) -> List<KriyaFrame>): KriyaMemory? {
-        val file = fileFor(key)
-        if (!file.exists()) return null
-        val bytes = file.readBytes()
+        if (storageDir == null) return inMemory[key]
+        val bytes = fileFor(storageDir, key).takeIf { it.exists() }?.readBytes() ?: return null
         if (bytes.isEmpty()) return null
 
         val dis = DataInputStream(ByteArrayInputStream(bytes))
@@ -85,9 +87,10 @@ internal class FileKriyaMemoryStore(private val storageDir: File) {
         return KriyaMemory(entries)
     }
 
-    fun delete(key: String): Boolean = fileFor(key).let { !it.exists() || it.delete() }
+    fun delete(key: String): Boolean =
+        if (storageDir == null) { inMemory.remove(key); true } else fileFor(storageDir, key).let { !it.exists() || it.delete() }
 
-    private fun fileFor(key: String): File = File(storageDir, encode(key) + EXTENSION)
+    private fun fileFor(directory: File, key: String): File = File(directory, encode(key) + EXTENSION)
 
     private fun encode(value: String): String =
         if (value.isEmpty()) "" else base64Encoder.encodeToString(value.toByteArray(Charsets.UTF_8))

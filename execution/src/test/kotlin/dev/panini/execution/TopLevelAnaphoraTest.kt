@@ -4,7 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Top-level तद् takes up a participant of the immediately preceding top-level sentence. */
+/** Top-level तद् takes up a participant of the preceding sentence, or failing that of the earlier ones. */
 class TopLevelAnaphoraTest {
     private fun values(source: String): List<String> = PaniniVM().evalScript(source).map {
         assertIs<ExecutionResult.Success>(it).value
@@ -42,13 +42,13 @@ class TopLevelAnaphoraTest {
         assertTrue("ताम् एकं च योजय ततः फलं तस्यां स्थापय ।" in spoken, spoken)
     }
 
-    @Test fun `only the immediately preceding sentence supplies antecedents`() {
+    @Test fun `an antecedent in the preceding sentence comes first`() {
         val source = """
             पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।
             राम + अम् मुद्र् + णिच् + लोट् + सिप् ।
             तद् + अम् मुद्र् + णिच् + लोट् + सिप् ।
         """.trimIndent()
-        // राम (masculine, lexical) is the only participant of the sentence before; सङ्ख्या is not reachable.
+        // राम (masculine, lexical) is the only participant of the sentence before, so no earlier sentence is asked.
         assertEquals("राम", values(source).last())
     }
 
@@ -70,5 +70,25 @@ class TopLevelAnaphoraTest {
         val failure = PaniniVM().evalScript(
             "पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।\nतद् + शस् मुद्र् + णिच् + लोट् + सिप् ।").last()
         assertTrue(failure is ExecutionResult.Failure, failure.toString())
+    }
+
+    private val store = "पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।\n"
+    private val show = "तद् + अम् मुद्र् + णिच् + लोट् + सिप् ।"
+
+    @Test fun `when the preceding sentence has no antecedent the earlier ones supply it`() {
+        val between = "एक + अम् मुद्र् + णिच् + लोट् + सिप् ।\n"
+        assertEquals(values("$store$show").last(), values("$store$between$between$show").last())
+        assertTrue(PvmUktiSadhaka().sadhayaScript("$store$between$show").trimEnd().endsWith("तां मुद्रय ।"))
+    }
+
+    @Test fun `several earlier antecedents are ambiguous however recent`() {
+        val between = "एक + अम् मुद्र् + णिच् + लोट् + सिप् ।\n"
+        assertDiagnostic("AMBIGUOUS_ANTECEDENT",
+            PaniniVM().evalScript("${store}राम + अम् मुद्र् + णिच् + लोट् + सिप् ।\n$between$show").last())
+    }
+
+    @Test fun `a procedure definition still ends the reach of a pronoun`() {
+        val definition = "योग + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\nएक + अम् मुद्र् + णिच् + लोट् + सिप् ॥\n"
+        assertTrue(PaniniVM().evalScript("$store$definition$show").last() is ExecutionResult.Failure)
     }
 }

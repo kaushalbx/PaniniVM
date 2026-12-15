@@ -46,7 +46,7 @@ object EdhaccaSutra : Sutra<DerivationState, DerivationChange>(
         return !isAlreadyApplied && (lastTerm.upadesha == "एक" || lastTerm.varnas == DivisionAffixVarnas.eka)
     }
 
-    private val specializedSankhyaTaddhitas = setOf(Samjna.KRTVASUC, Samjna.SUC, Samjna.DHA)
+    private val specializedSankhyaTaddhitas = setOf(Samjna.KRTVASUC, Samjna.SUC, Samjna.DHA, Samjna.SHAS)
 
 
     override fun apply(context: DerivationState): DerivationChange {

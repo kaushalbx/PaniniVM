@@ -32,6 +32,8 @@ object TiptasjhiSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val lastTerm = context.terms.lastOrNull() ?: return false
         val upadeshaOrSurface = lastTerm.upadesha ?: lastTerm.surface
+        // 3.1.35 adds आम् to a pratyayānta root while लिट् still stands (कासप्रत्ययादाममन्त्रे लिटि): योजयाञ्चकार.
+        if (dev.panini.ashtadhyayi.adhyaya3.pada1.KasPratyayadAmAmantreLitSutra.matches(context)) return false
         return lastTerm.kind == TermKind.PRATYAYA &&
             upadeshaOrSurface in Lakara.entries.map { it.upadesha } &&
             context.effectiveContext.rupa.let { it.purusha != null && it.vacana != null }

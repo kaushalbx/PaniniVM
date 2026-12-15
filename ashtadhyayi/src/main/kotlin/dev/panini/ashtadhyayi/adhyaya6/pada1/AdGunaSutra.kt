@@ -55,6 +55,9 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val leftTerm = context.terms[index]
             val rightTerm = context.terms[index + 1]
             if (rightTerm.upadesha == "इट्" && rightTerm.varnas.lastOrNull() == Vyanjana.TTA) return@any false
+            if (abhyasaWaits(context, leftTerm)) return@any false
+            // आम् joins its root only after 2.4.81 has deleted the लिट् after it: बुभूषा + आम् is then 6.1.101.
+            if (rightTerm.upadesha == "आम्" && index + 1 != context.terms.lastIndex) return@any false
             // A prakṛtibhāva (6.1.125, 6.1.128) keeps both vowels at this boundary.
             if (context.isBlockedAtBoundary(sutra, leftTerm.id, rightTerm.id)) return@any false
             val isTaddhita = "4.1.76" in context.activeAdhikaras ||
@@ -75,6 +78,20 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
         }
     }
 
+    /**
+     * The vowel of a लिट् abhyāsa meets the root only once the root has its final form: ऋ + णल् first takes vṛddhi
+     * (7.2.115) or guṇa (7.4.11), and 3.4.82 has not yet replaced तिप् by णल् while the parasmaipada ending is unsubstituted.
+     */
+    private fun abhyasaWaits(context: DerivationState, left: dev.panini.derivation.DerivationTerm): Boolean {
+        if (left.id != "abhyasa" || context.effectiveContext.rupa.lakara != Lakara.LIT) return false
+        if (dev.panini.ashtadhyayi.adhyaya7.pada4.RcchatyrtamSutra.target(context) != null) return true
+        val ending = context.terms.lastOrNull() ?: return true
+        return ending.id == "lit" || ending.kind != TermKind.PRATYAYA ||
+            (ending.upadesha in parasmaipadaTin && "3.4.82" !in context.appliedSutras)
+    }
+
+    private val parasmaipadaTin = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "वस्", "मस्")
+
     /** Rules that leave an उ right after अ inside one term: रुँ → उ (6.1.113, 6.1.114) and षष् → षउ (6.3.109-v1). */
     private val utvaSources = setOf("6.1.113", "6.1.114", "6.3.109-v1")
 
@@ -93,6 +110,8 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
         val index = terms.indices.first { position ->
             position < terms.lastIndex &&
                 terms[position].varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
+                !abhyasaWaits(context, terms[position]) &&
+                !(terms[position + 1].upadesha == "आम्" && position + 1 != terms.lastIndex) &&
                 !(terms[position].id == "shap" && terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) &&
                 !(terms[position + 1].upadesha == "इट्" && terms[position + 1].varnas.lastOrNull() == Vyanjana.TTA) &&
                 !("4.1.76" in context.activeAdhikaras ||

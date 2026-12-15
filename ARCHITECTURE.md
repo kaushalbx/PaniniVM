@@ -31,8 +31,15 @@ PaniniVM Root
 ## Language execution pipeline
 
 ```text
-segmented input → vyākaraṇa AST → binding → operation resolution → planning → runtime
+segmented input → vyākaraṇa AST → source rewrites → binding → operation resolution → planning → runtime
 ```
+
+**Source rewrites.** Some constructions are read by rewriting their sentences into forms the language already
+runs, after parsing and before binding, so both the interpreter and the compiler see the same program
+(`PvmScript.parse`, in order): imports are taken out (`Imports`), measures are checked and conversions spelled out
+(`Measures`), set forms with ऋते and अन्य (`SetForms`), comparatives of two (`Comparative`), compounds of procedures
+and reciprocal pairs (`Composition`), prohibitions with मा (`Prohibitions`), and deferred kṛtya sentences
+(`Deferral`). Each rewrite is licensed by the sūtra its file names and produces only ordinary segmented PVM.
 
 ### Non-negotiable grammatical-validity invariant
 
@@ -90,14 +97,15 @@ capability approvals.
 - Reusable saṃjñā-kriyā definitions support typed signatures, structured
   results, local scopes, overload selection, visibility, and memoization.
 - The compiler emits native JVM `.class` bytecode from `.pvm` source.
-- The CLI supports execution, readable rendering, compilation, canonical
-  grantha files, derivation inspection, and an interactive REPL.
+- The CLI supports execution, tracing (`--trace`), self-tests (`--test`), readable rendering, compilation,
+  canonical grantha files, derivation inspection, a language server (`--lsp`), and an interactive REPL.
+- A standard library of PVM files (`execution/src/main/resources/pvm-stdlib/`) is imported like project files.
 - The IDEA plugin provides file recognition, highlighting, completion,
   diagnostics, documentation, structure view, and gutter execution.
 
 ## Implementation coverage
 
-- 893 registered executable Aṣṭādhyāyī sūtras out of the 3,959-sūtra catalog,
+- 1,124 registered executable Aṣṭādhyāyī sūtras out of the 3,959-sūtra catalog (`cli --coverage`),
   across derivation,
   Sandhi, Samāsa, Kāraka, and Vibhakti scopes.
 - 33 declaratively registered Uṇādipāṭha sūtras.

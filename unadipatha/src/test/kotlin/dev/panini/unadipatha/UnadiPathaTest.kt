@@ -158,7 +158,7 @@ class UnadiPathaTest {
     fun `sutra 1 10 resolves all cited root surfaces and the avayava bidi extension`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.10" }
         assertEquals(
-            setOf("शृ", "स्वृ", "स्निह्", "त्रप्", "अस्", "वस्", "हन्", "क्लिद्", "बन्ध्", "मन्", "बिन्द्"),
+            setOf("शॄ", "स्वृ", "स्निह्", "त्रप्", "अस्", "वस्", "हन्", "क्लिद्", "बन्ध्", "मन्", "बिन्द्"),
             sutra.roots.map { it.sourceSurface }.toSet(),
         )
         val bidi = sutra.roots.single { it.upadesha == "बिदिँ" }
@@ -167,7 +167,7 @@ class UnadiPathaTest {
         val outputsBySurface = sutra.roots.associate { root ->
             root.sourceSurface to sutra.matchFor(root).derivedStemVarnas?.toDevanagari()
         }
-        assertEquals("शरु", outputsBySurface["शृ"])
+        assertEquals("शरु", outputsBySurface["शॄ"])
         assertEquals("स्वरु", outputsBySurface["स्वृ"])
         assertEquals("बिन्दु", outputsBySurface["बिन्द्"])
         assertTrue(sutra.rootReferences.isEmpty())

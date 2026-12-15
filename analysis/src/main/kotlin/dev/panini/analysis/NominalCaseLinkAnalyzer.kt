@@ -172,11 +172,9 @@ object NominalCaseLinkAnalyzer {
         val comparisonModifiers = if (comparisonHead == null) emptySet() else nominals.indices.filterTo(mutableSetOf()) { modifier ->
             modifier != comparisonHead && isModifier(modifier) && nominals.indices.filter { head ->
                 head != modifier && head != comparisonHead && !isModifier(head) &&
-                    nominals[modifier].supCandidates.any { m -> nominals[head].supCandidates.any { h ->
-                        m.vibhakti == h.vibhakti && m.vacana == h.vacana
-                    } } && (nominals[modifier].linga.isEmpty() || nominals[head].linga.isEmpty() ||
-                    headStem(modifier)?.let(::isOrdinalWord) == true ||
-                    nominals[modifier].linga.intersect(nominals[head].linga).isNotEmpty())
+                    NominalAgreementRule.sharedSup(nominals[modifier].supCandidates, nominals[head].supCandidates).isNotEmpty() &&
+                    (headStem(modifier)?.let(::isOrdinalWord) == true ||
+                        NominalAgreementRule.lingaCompatible(nominals[modifier].linga, nominals[head].linga))
             }.size == 1
         }
         val comparisonSubject = comparisonHead?.let { head -> participants.indices.filter {
@@ -192,6 +190,8 @@ object NominalCaseLinkAnalyzer {
         }.singleOrNull()
         val standardCandidates = if (comparisonSubject == null) emptyList() else participants.indices.filter {
             it != comparisonHead && it != comparisonSubject && it != resultAction && it !in comparisonModifiers &&
+            // सीमायाः योगः पञ्चाशता समः: a genitive right before the subject qualifies it (2.3.50 षष्ठी शेषे), and is no standard.
+            !(it + 1 == comparisonSubject && participants[it].possibleVibhaktis == setOf(Vibhakti.SASTHI)) &&
                 participants[it].possibleVibhaktis.any(standardCases::contains) &&
                 listOf(SemanticRelation.INDEPENDENT_AGENT, SemanticRelation.DESIRED_OBJECT,
                     SemanticRelation.INSTRUMENT, SemanticRelation.SOURCE, SemanticRelation.RECIPIENT,
@@ -199,6 +199,10 @@ object NominalCaseLinkAnalyzer {
         }
         // A comparison has one standard: two qualifying words are ambiguous, not a standard.
         val comparisonStandard = standardCandidates.singleOrNull()
+        // प्रथमात् सदस्यात् न्यूनम्: an ordinal right before the standard stands in the standard's own case.
+        val comparisonStandards = setOfNotNull(comparisonStandard, comparisonStandard?.minus(1)?.takeIf {
+            it in comparisonModifiers && headStem(it)?.let(::isOrdinalWord) == true && NominalAgreementRule.sharedSup(
+                nominals[it].supCandidates, nominals[comparisonStandard].supCandidates).isNotEmpty() })
         return NominalCaseLinkAnalysis(buildList {
             participants.forEachIndexed { dependent, participant ->
                 if (SemanticRelation.DIRECT_ADDRESS in participant.semanticRelations || participant.governingAvyaya != null || participant.purposeGovernor != null) return@forEachIndexed
@@ -211,7 +215,7 @@ object NominalCaseLinkAnalyzer {
                         if (construction.rule === PancamiVibhakteSutra &&
                             (!copularComparison || headStem(governor) !in orderHeads)) continue
                         if (!construction.eligible(participant)) continue
-                        val derived = construction.derived + if (dependent == comparisonStandard &&
+                        val derived = construction.derived + if (dependent in comparisonStandards &&
                             governor == comparisonHead && construction.rule.number == comparisonRule)
                             construction.premises else emptySet()
                         val proposed = participant.copy(governingNominal = governorPada,

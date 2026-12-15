@@ -32,6 +32,8 @@ object DhralopePurvasyaDirghonahSutra : Sutra<DerivationState, DerivationChange>
 ), DerivationSutra {
 
     override fun matches(context: DerivationState): Boolean {
+        // 6.3.112 is the apavāda for the अ of सह् and वह्.
+        if (SahivahorodavarnasyaSutra.target(context) != null) return false
         return target(context) != null
     }
 

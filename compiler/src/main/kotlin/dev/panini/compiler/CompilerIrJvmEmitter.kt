@@ -9,6 +9,7 @@ import org.objectweb.asm.Opcodes.*
 internal class CompilerIrJvmEmitter(
     private val className: String,
     private val mv: MethodVisitor,
+    private val storedNames: Set<String> = emptySet(),
     private val allocateLocal: (width: Int) -> Int,
 ) {
     fun emit(instructions: List<CompilerInstruction>) {
@@ -30,6 +31,12 @@ internal class CompilerIrJvmEmitter(
                 else -> null
             }
         }.distinct().associateWith { allocateLocal(1) }
+        // The JVM tries handlers in the order they are registered; an inner region comes later in the
+        // instructions, so registering in reverse lets the innermost handler catch first.
+        instructions.filterIsInstance<CompilerInstruction.TryFault>().asReversed().forEach { instruction ->
+            mv.visitTryCatchBlock(requireNotNull(labels[instruction.start]), requireNotNull(labels[instruction.end]),
+                requireNotNull(labels[instruction.handler]), "dev/panini/compiler/CompiledPaniniExecutionException")
+        }
 
         instructions.forEach { instruction ->
             when (instruction) {
@@ -40,6 +47,7 @@ internal class CompilerIrJvmEmitter(
                     emitStore(instruction.dhatuUpadesha, "recordActionResult")
                     emitActionIdentityIndex(instruction.dhatuUpadesha, instruction.actionIdentity)
                 }
+                is CompilerInstruction.RecallAction -> emitRecallAction(instruction)
                 is CompilerInstruction.RecordActionFrame -> {
                     emitRecordActionFrame(instruction)
                     emitActionIdentityIndex(instruction.dhatuUpadesha, instruction.actionIdentity)
@@ -222,7 +230,10 @@ internal class CompilerIrJvmEmitter(
                     false,
                 )
                 is CompilerInstruction.Call -> emitCall(instruction)
-                is CompilerInstruction.EnterFrame -> emitEnterFrame(instruction)
+                is CompilerInstruction.EnterFrame -> {
+                    emitEnterFrame(instruction)
+                    if (instruction.calledInLoop) emitRuntimeVoid("markCallInLoop")
+                }
                 is CompilerInstruction.InvokeProcedure -> {
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitMethodInsn(
@@ -255,8 +266,56 @@ internal class CompilerIrJvmEmitter(
                     requireNotNull(labels[instruction.target]),
                 )
                 is CompilerInstruction.Label -> mv.visitLabel(requireNotNull(labels[instruction.name]))
+                is CompilerInstruction.TryFault -> Unit
+                CompilerInstruction.CatchFault -> {
+                    // The handler starts with the exception alone on the stack.
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitInsn(SWAP)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "bindFault", "(Ljava/lang/Throwable;)V", false)
+                }
+                is CompilerInstruction.RequireFaultCause -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitLdcInsn(instruction.cause)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "requireFaultCause", "(Ljava/lang/String;)V", false)
+                }
+                CompilerInstruction.BeginUntilUnchanged -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "beginUntilUnchanged", "()V", false)
+                }
+                CompilerInstruction.EndUntilUnchanged -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "endUntilUnchanged", "()V", false)
+                }
+                CompilerInstruction.IsUnchanged -> emitRuntimeBoolean("isUnchanged")
+                CompilerInstruction.BeginTrial -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "beginTrial", "()V", false)
+                }
+                CompilerInstruction.AbortTrial -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitInsn(SWAP)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "abortTrial", "(Ljava/lang/Throwable;)Ljava/lang/Throwable;", false)
+                    mv.visitInsn(ATHROW)
+                }
+                CompilerInstruction.EndTrial -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "endTrial", "()V", false)
+                }
+                CompilerInstruction.ClearFault -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "clearFault", "()V", false)
+                }
+                is CompilerInstruction.FailAction -> if (instruction.code != null) {
+                    mv.visitLdcInsn(instruction.code)
+                    mv.visitLdcInsn(instruction.message)
+                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "failContract", "(Ljava/lang/String;Ljava/lang/String;)V", false)
+                } else {
+                    mv.visitLdcInsn(instruction.message)
+                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", if (instruction.should) "failShould" else "failAction", "(Ljava/lang/String;)V", false)
+                }
                 CompilerInstruction.ConsumeBreak -> emitRuntimeBoolean("consumeBreak")
                 CompilerInstruction.IsBreakRequested -> emitRuntimeBoolean("isBreakRequested")
+                CompilerInstruction.IsCalledInLoop -> emitRuntimeBoolean("isCalledInLoop")
                 CompilerInstruction.IsProcedureReturnRequested -> emitRuntimeBoolean("isProcedureReturnRequested")
                 CompilerInstruction.IsProcedureExitRequested -> emitRuntimeBoolean("isProcedureExitRequested")
                 CompilerInstruction.RequestProcedureReturn -> {
@@ -414,15 +473,20 @@ internal class CompilerIrJvmEmitter(
     private fun emitCollection(operator: CollectionOperator) {
         val method = when (operator) {
             CollectionOperator.SNAPSHOT -> "listSnapshot"
-            CollectionOperator.QUANTIFIER_SNAPSHOT -> "quantifierSnapshot"
+            CollectionOperator.EMPTIED -> "listEmptied"
+            CollectionOperator.ONLY_MEMBER -> "listOnlyMember"
+            CollectionOperator.ONLY_PAIR -> "listOnlyPair"
             CollectionOperator.SUM -> "listSum"
             CollectionOperator.SUM_NUMBER_MEMBERS -> "listNumberMemberSum"
+            CollectionOperator.PRODUCT -> "listProduct"
             CollectionOperator.LENGTH -> "listLength"
             CollectionOperator.REVERSE -> "listReverse"
             CollectionOperator.VARNAS -> "wordVarnas"
             CollectionOperator.SAMHITA -> "varnaSamhita"
             CollectionOperator.CONCAT -> "listConcat"
             CollectionOperator.INDEX -> "listIndex"
+            CollectionOperator.MEMBER_VALUE -> "memberValue"
+            CollectionOperator.VALUE_UNDER_KEY -> "valueUnderKey"
             CollectionOperator.INDEX_OF -> "listIndexOf"
             CollectionOperator.CONTAINS -> "listContains"
             CollectionOperator.APPEND -> "listAppend"
@@ -433,6 +497,8 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.POP -> "listPop"
             CollectionOperator.POP_PAIR -> "listPopPair"
             CollectionOperator.SLICE -> "listSlice"
+            CollectionOperator.PART -> "correspondingPart"
+            CollectionOperator.CORRESPONDING -> "corresponding"
             CollectionOperator.FLATTEN -> "listFlatten"
             CollectionOperator.LEAST -> "listLeast"
             CollectionOperator.GREATEST -> "listGreatest"
@@ -440,22 +506,29 @@ internal class CompilerIrJvmEmitter(
         val value = "Ldev/panini/execution/SanskritValue;"
         val descriptor = when (operator) {
             CollectionOperator.CONCAT,
+            CollectionOperator.MEMBER_VALUE,
+            CollectionOperator.VALUE_UNDER_KEY,
             CollectionOperator.INDEX,
             CollectionOperator.INDEX_OF,
             CollectionOperator.CONTAINS,
             CollectionOperator.APPEND,
+            CollectionOperator.CORRESPONDING,
             CollectionOperator.REMOVE_AT,
             -> "($value$value)$value"
             CollectionOperator.SLICE,
+            CollectionOperator.PART,
             CollectionOperator.REPLACE,
             CollectionOperator.EXCHANGE,
             CollectionOperator.INSERT_AT,
             -> "($value$value$value)$value"
             CollectionOperator.LENGTH,
             CollectionOperator.SNAPSHOT,
-            CollectionOperator.QUANTIFIER_SNAPSHOT,
+            CollectionOperator.EMPTIED,
+            CollectionOperator.ONLY_MEMBER,
+            CollectionOperator.ONLY_PAIR,
             CollectionOperator.SUM,
             CollectionOperator.SUM_NUMBER_MEMBERS,
+            CollectionOperator.PRODUCT,
             CollectionOperator.REVERSE,
             CollectionOperator.VARNAS,
             CollectionOperator.SAMHITA,
@@ -518,6 +591,7 @@ internal class CompilerIrJvmEmitter(
             ArithmeticOperator.MINIMUM -> "minimum"
             ArithmeticOperator.POWER -> "power"
             ArithmeticOperator.HYPOTENUSE -> "hypotenuse"
+            ArithmeticOperator.FRACTION -> "divideExactly"
         }
         mv.visitMethodInsn(
             INVOKESTATIC,
@@ -640,6 +714,31 @@ internal class CompilerIrJvmEmitter(
             "(Ljava/lang/String;Ljava/lang/String;)V", false)
     }
 
+    private fun emitRecallAction(instruction: CompilerInstruction.RecallAction) {
+        val values = List(instruction.participantRoles.size) { allocateLocal(1) }
+        values.asReversed().forEach { mv.visitVarInsn(ASTORE, it) }
+        mv.visitVarInsn(ALOAD, 0)
+        mv.visitLdcInsn(instruction.actionIdentity?.compiledHistoryKey() ?: instruction.dhatuUpadesha)
+        mv.visitLdcInsn(values.size)
+        mv.visitTypeInsn(ANEWARRAY, "dev/panini/core/Karaka")
+        instruction.participantRoles.forEachIndexed { index, role ->
+            mv.visitInsn(DUP)
+            mv.visitLdcInsn(index)
+            mv.visitFieldInsn(GETSTATIC, "dev/panini/core/Karaka", role.name, "Ldev/panini/core/Karaka;")
+            mv.visitInsn(AASTORE)
+        }
+        mv.visitLdcInsn(values.size)
+        mv.visitTypeInsn(ANEWARRAY, "dev/panini/execution/SanskritValue")
+        values.forEachIndexed { index, local ->
+            mv.visitInsn(DUP)
+            mv.visitLdcInsn(index)
+            mv.visitVarInsn(ALOAD, local)
+            mv.visitInsn(AASTORE)
+        }
+        mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "recallActionValues",
+            "(Ljava/lang/String;[Ldev/panini/core/Karaka;[Ldev/panini/execution/SanskritValue;)Ldev/panini/execution/SanskritValue;", false)
+    }
+
     private fun emitRecordActionFrame(instruction: CompilerInstruction.RecordActionFrame) {
         val result = allocateLocal(1)
         mv.visitVarInsn(ASTORE, result)
@@ -725,6 +824,13 @@ internal class CompilerIrJvmEmitter(
     private fun emitResolveArgument(argument: CompilerInstruction.ResolveArgument) {
         mv.visitVarInsn(ALOAD, 0)
         mv.visitLdcInsn(argument.name)
+        // A name the program stores into has no fallback text: read before it holds a value, it fails (StoredNames).
+        if (argument.name in storedNames && (argument.fallback == null ||
+                (argument.fallback as? dev.panini.execution.SanskritValue.Shabda)?.text == argument.name)) {
+            mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "resolveStoredArgument",
+                "(Ljava/lang/String;)Ldev/panini/execution/SanskritValue;", false)
+            return
+        }
         argument.fallback?.let { StructuredValueBytecodeEmitter.emit(mv, it) } ?: mv.visitInsn(ACONST_NULL)
         mv.visitMethodInsn(
             INVOKEVIRTUAL,
@@ -801,11 +907,12 @@ internal class CompilerIrJvmEmitter(
             is ExecutionExpression.Superlative -> {
                 emitExpression(expression.group)
                 mv.visitLdcInsn(expression.predicate.name)
+                expression.key?.let(mv::visitLdcInsn) ?: mv.visitInsn(ACONST_NULL)
                 mv.visitMethodInsn(
                     INVOKESTATIC,
                     "dev/panini/compiler/PaniniRuntime",
                     "createSuperlativeExpression",
-                    "(Ldev/panini/execution/ExecutionExpression;Ljava/lang/String;)Ldev/panini/execution/ExecutionExpression\$Superlative;",
+                    "(Ldev/panini/execution/ExecutionExpression;Ljava/lang/String;Ljava/lang/String;)Ldev/panini/execution/ExecutionExpression\$Superlative;",
                     false,
                 )
             }

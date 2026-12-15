@@ -7,6 +7,6 @@
 
 # प्रक्रिया: जटिलगणितम् (Public prakriyā accessible to all .pvm files)
 # Invokes internal helper गणनम् locally
-जटिलगणितः नाम प्रक्रिया अस्ति ।
+जटिलगणितं नाम प्रक्रिया अस्ति ।
 प्रथमं गणनेन कुरु ।
 फलं द्वितीयं च योजय ॥

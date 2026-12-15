@@ -34,7 +34,8 @@ object KngitiCaSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.lastOrNull() ?: return false
         val isKngit = affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)
 
-        return isKngit && context.blockedSutras["1.1.3"] != sutra
+        // Applied once: 1.1.6 may bar 1.1.3 as well, so this sūtra checks its own guṇa prohibition.
+        return isKngit && context.blockedSutras["7.3.84"] != sutra
     }
 
     override fun apply(context: DerivationState): DerivationChange {

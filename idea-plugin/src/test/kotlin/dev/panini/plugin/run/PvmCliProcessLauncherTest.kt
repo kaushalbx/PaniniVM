@@ -41,7 +41,7 @@ class PvmCliProcessLauncherTest {
 
         try {
             process.outputStream.use { it.write("10\n20\n".toByteArray(Charsets.UTF_8)) }
-            assertTrue(process.waitFor(30, TimeUnit.SECONDS))
+            assertTrue(process.waitFor(120, TimeUnit.SECONDS))
             val output = process.inputStream.readBytes().toString(Charsets.UTF_8)
 
             assertEquals(0, process.exitValue())

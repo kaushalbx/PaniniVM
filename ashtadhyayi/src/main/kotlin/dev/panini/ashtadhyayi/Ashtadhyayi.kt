@@ -73,13 +73,6 @@ object Ashtadhyayi {
         SutraStage.PADA_FORMATION,
         SutraStage.THUK_PHONOLOGY,
     )
-    val krdantaSutras: List<DerivationSutra> = executableSutrasFor(
-        SutraStage.PRATYAYA_SELECTION,
-        SutraStage.ANGAKARYA,
-        SutraStage.IT_PROCESSING,
-        SutraStage.VOWEL_SANDHI,
-        SutraStage.SANDHI,
-    )
     val striPratyayaSutras: List<DerivationSutra> =
         executableSutrasUnder("4.1.3")
     val samasaSutras: List<DerivationSutra> =
@@ -94,8 +87,10 @@ object Ashtadhyayi {
 
     /** Canonical compatibility view; owned extensions remain in executableSutras. */
     val kriyavatSutras: List<Sutra<*, *>> = cataloguedSutras.filter { it is DerivationSutra }
-    val catalogIssues: List<SutraCatalogIssue> =
+    /** Worked out on first use: only tests and reports read it, and validating the whole catalogue slowed every start. */
+    val catalogIssues: List<SutraCatalogIssue> by lazy {
         SutraCatalogValidator.validate(registry) + AshtadhyayiSutraValidator.validate(cataloguedSutras)
+    }
     val patha = SutraPatha(cataloguedSutras)
     val pathitaCount: Int get() = patha.pathitaCount
     val kriyavatCount: Int get() = patha.kriyavatCount
@@ -141,7 +136,6 @@ object Ashtadhyayi {
         } else {
             puranaSankhyaSutras.at(stage)
         }
-    fun krdantaSutrasAt(stage: SutraStage): List<DerivationSutra> = krdantaSutras.at(stage)
     fun striPratyayaSutrasAt(stage: SutraStage): List<DerivationSutra> =
         when (stage) {
             SutraStage.PRATYAYA_SELECTION -> striPratyayaSutras.at(stage)

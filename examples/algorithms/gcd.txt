@@ -1,10 +1,9 @@
 # Euclid's greatest common divisor: replace the pair by the divisor and the remainder
-# until the remainder is zero. The divisor of 48 and 18 is 6.
-अष्टाचत्वारिंशतं भाज्ये स्थापय ।
-अष्टादश भाजके स्थापय ।
-पर्यायः नाम प्रक्रिया अस्ति ।
-भाज्यं भाजकं च शेषयित्वा शेषे स्थापय ।
-भाजकं भाज्ये स्थापय ।
-शेषं भाजके स्थापय ॥
-यावद् भाजकः शून्येन समः न अस्ति तावत् पर्यायेण कुरु ।
+# until the remainder is zero. The divisor of 48 and 18 is 6. The remainder is worked
+# out before the pair is placed, so both places take the old pair's values.
+अष्टाचत्वारिंशतम् अष्टादश च भाज्ये भाजके च यथासङ्ख्यं स्थापय ।
+
+यावद् भाजकः शून्येन समः न अस्ति तावद् भाजकं भाज्यस्य भाजकस्य च शेषं च भाज्ये भाजके च यथासङ्ख्यं स्थापय ।
+
+भाज्यः षड्भिः समः भवेत् ।
 भाज्यं मुद्रय ।

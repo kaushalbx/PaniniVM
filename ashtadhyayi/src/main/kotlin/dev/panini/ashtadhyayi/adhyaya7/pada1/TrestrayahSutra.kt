@@ -41,9 +41,9 @@ object TrestrayahSutra : Sutra<DerivationState, DerivationChange>(
         val isTri = stem.varnas == tri
         val nam = listOf(Vyanjana.NA, Svara.AA, Vyanjana.MA)
         val nnam = listOf(Vyanjana.NNA, Svara.AA, Vyanjana.MA)
-        val isNami = affix.id == "sup-am_6" || affix.upadesha == "आम्" ||
+        val isNami = affix.id == "sup-am-6" || affix.upadesha == "आम्" ||
             affix.varnas.take(nam.size) == nam || affix.varnas.take(nnam.size) == nnam ||
-            context.droppedTerms.any { it.id == "sup-am_6" }
+            context.droppedTerms.any { it.id == "sup-am-6" }
 
         return isTri && isNami
     }

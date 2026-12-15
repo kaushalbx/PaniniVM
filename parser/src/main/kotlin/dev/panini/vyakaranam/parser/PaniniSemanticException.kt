@@ -25,6 +25,13 @@ enum class PaniniSemanticDiagnosticCode {
     VERBLESS_SENTENCE,
     /** A construction-specific grammatical requirement (case, number, referent) is not met. */
     GRAMMAR_CONSTRAINT,
+    /** A form no longer accepted; the correction writes its replacement. */
+    RETIRED_INDEXED_PRATI,
+    /** A sentence in लुट्, लृट् or लृङ्: it states what will be, and runs nothing. */
+    FUTURE_STATEMENT,
+    DEFERRED_WITHOUT_PLACE,
+    PARTICLE_WITHOUT_OPERATION,
+    TRIAL_OUTPUT,
 }
 
 data class PaniniSemanticDiagnostic(
@@ -35,6 +42,7 @@ data class PaniniSemanticDiagnostic(
     val line: Int,
     val column: Int,
     override val offendingText: String,
+    override val corrections: List<dev.panini.vyakaranam.ast.SourceCorrection> = emptyList(),
 ) : dev.panini.vyakaranam.ast.SemanticDiagnostic<PaniniSemanticDiagnosticCode>
 
 class PaniniSemanticException(

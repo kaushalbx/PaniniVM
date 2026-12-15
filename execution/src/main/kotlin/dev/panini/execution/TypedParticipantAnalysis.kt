@@ -84,7 +84,7 @@ object TypedParticipantAnalysis {
             }
             override fun visitForEach(node: ForEach): ProgramNode {
                 val names = (listOfNotNull(node.member, node.index) +
-                    node.relativeSelections.map { it.binding })
+                    node.relativeSelections.map { it.binding } + node.companions.map { it.member })
                     .map { it.pratipadika.referenceKey() }
                 val added = names.filter(localNames::add)
                 return try { super.visitForEach(node) }

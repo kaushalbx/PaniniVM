@@ -25,8 +25,13 @@ object DerivedCompoundCardinal {
         }
     }
 
+    /** How a compound below a hundred ends: दशन्, विंशति and the other tens, less the first sound, which sandhi may change (षोडशन्, षण्णवति). */
+    private val tens: List<String> by lazy { PrimitiveSankhya.entries.filter { it.value in 10L..90L }.map { it.inflectionPratipadika.drop(1) } }
+
     /** The value a derived one-word compound stem denotes, or null for any other spelling. */
-    fun valueOf(stem: String): Long? = byStem[stem]
+    fun valueOf(stem: String): Long? =
+        // Deriving every compound takes a second, so a word that ends in no ten is not looked up at all.
+        if (tens.none { stem.length > it.length && stem.endsWith(it) }) null else byStem[stem]
 
     /**
      * The segmented spelling of a derived one-word compound: units before their ten, as the compound itself is

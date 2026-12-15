@@ -20,7 +20,8 @@ object LopahShakalyasyaSutra : Sutra<DerivationState, DerivationChange>(
             context.samjnas.any { it.targetId == left.id && it.samjna == Samjna.PADA } &&
             left.varnas.lastOrNull() in setOf(Vyanjana.YA, Vyanjana.VA) &&
             left.varnas.dropLast(1).lastOrNull() in setOf(Svara.A, Svara.AA) &&
-            right.varnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.ASH, it) } == true
+            right.varnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.ASH, it) } == true &&
+            !UniCaPadeSutra.isUn(context, right) // 8.3.21 deletes it there without option
     }
 
     override fun matches(context: DerivationState) = boundary(context) != null

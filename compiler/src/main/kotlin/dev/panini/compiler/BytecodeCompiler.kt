@@ -8,18 +8,17 @@ object BytecodeCompiler {
     data class CompiledModuleArtifact(val bytecode: ByteArray, val metadata: PaniniModuleMetadata)
 
     fun compileFile(file: File, className: String): ByteArray {
-        require(file.exists()) { "PaniniVM script file not found: ${file.absolutePath}" }
-        val scriptContent = file.readText()
-        return compile(scriptContent, className)
+        val scriptContent = dev.panini.execution.HostDiagnostics.readProgram(file)
+        return compile(scriptContent, className, file.absoluteFile.parent)
     }
 
     /**
      * Compiles a PaniniVM script content into JVM bytecode.
      */
-    fun compile(scriptContent: String, className: String): ByteArray {
+    fun compile(scriptContent: String, className: String, documentFolder: String? = null): ByteArray {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
         return GeneratedBytecodeVerifier.verify(
-            CompilerFrontend.compile(scriptContent, className),
+            CompilerFrontend.compile(scriptContent, className, documentFolder),
         )
     }
 
@@ -105,8 +104,7 @@ object BytecodeCompiler {
      * Compiles a .pvm file and writes the generated .class file to the specified output folder.
      */
     fun compileFile(file: File, className: String, outputDir: File) {
-        require(file.exists()) { "Script file not found: ${file.absolutePath}" }
-        val bytecode = compile(file.readText(), className)
+        val bytecode = compile(dev.panini.execution.HostDiagnostics.readProgram(file), className, file.absoluteFile.parent)
         if (!outputDir.exists()) {
             outputDir.mkdirs()
         }

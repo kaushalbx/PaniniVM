@@ -8,8 +8,10 @@ import dev.panini.unadipatha.UnadiPatha
 import dev.panini.unadipatha.analysis.UnadiAnalyzer
 internal fun runCli(args: Array<String>): List<String> = when (args.firstOrNull()) {
     "--render-readable" -> ScriptCliCommands.renderReadable(args.drop(1))
+    "--certify" -> ScriptCliCommands.certify(args.drop(1))
     "--compile" -> ScriptCliCommands.compile(args.drop(1))
     "--eval", "--pvm", "--exec" -> ScriptCliCommands.evaluate(args.drop(1))
+    "--test" -> ProgramTests.run(args.drop(1))
     "--grantha" -> GranthaCliCommands.execute(args.drop(1))
     "--check-grantha" -> GranthaCliCommands.check(args.drop(1))
     "--emit-grantha" -> GranthaCliCommands.emit(args.drop(1))
@@ -120,7 +122,7 @@ internal fun runCli(args: Array<String>): List<String> = when (args.firstOrNull(
         "loaded=${Ashtadhyayi.pathitaCount}; executable=${Ashtadhyayi.kriyavatCount}; total=${Ashtadhyayi.expectedSutraCount}; remaining=${Ashtadhyayi.remainingCount}",
         "roles=" + Ashtadhyayi.registry.sutras.groupingBy { it.role::class.simpleName }.eachCount().entries.joinToString { "${it.key}=${it.value}" },
     )
-    else -> listOf("Usage: --render-readable file.pvm|directory | --eval file.pvm | --emit-grantha file.pvm [output.sutra] | --check-grantha file.sutra | --grantha file.sutra | --compile file.pvm | --paradigm राम | --derive राम SASTHI BAHUVACANA | --derive-unadi कृ उण् | --verb भू | --unadi [lookup|pair|list] | --sankhya 23 | --sutra 7.1.54 | --coverage")
+    else -> listOf("Usage: --render-readable file.pvm|directory | --eval file.pvm | --test file.pvm|directory | --emit-grantha file.pvm [output.sutra] | --check-grantha file.sutra | --grantha file.sutra | --compile file.pvm | --paradigm राम | --derive राम SASTHI BAHUVACANA | --derive-unadi कृ उण् | --verb भू | --unadi [lookup|pair|list] | --sankhya 23 | --sutra 7.1.54 | --explain CODE | --trace file.pvm | --lsp | --coverage")
 }
 
 private enum class SankhyaKind { CARDINAL, ORDINAL }

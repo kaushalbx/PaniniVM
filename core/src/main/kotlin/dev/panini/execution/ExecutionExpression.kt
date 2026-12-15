@@ -44,10 +44,12 @@ sealed interface ExecutionExpression {
     /**
      * उत्तरेषु न्यूनतमः (5.3.55 अतिशायने तमबिष्ठनौ, 2.3.41 यतश्च निर्धारणम्): the one member of [group]
      * that exceeds all others in [predicate]'s order. An empty group has no such member.
+     * With [key] the members are kośas compared by their value under it: मूल्येन अधिकतमः, greatest in price.
      */
     data class Superlative(
         val group: ExecutionExpression,
         val predicate: CopularPredicate,
+        val key: String? = null,
     ) : ExecutionExpression {
         init {
             require(predicate != CopularPredicate.EQUAL) { "A superlative selects by न्यून or अधिक order." }

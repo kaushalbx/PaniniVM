@@ -72,7 +72,9 @@ class ProcedureRegistryIdentityTest {
             अन्य + सुँ प्रयत्न + सुँ च अवस्था + ङस् क्षेत्र + जस् असँ + लट् + झि ।
         """.trimIndent()
         assertTrue(PrakriyaScriptValidator.validate(source).any { it.message.contains("Conflicting Panini schema") })
-        assertFailsWith<IllegalArgumentException> { PaniniVM().evalScript(source) }
+        // A wrong program is a coded failure, not an exception thrown at the host.
+        val failure = assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last())
+        assertEquals("CONFLICTING_SCHEMA", failure.diagnostic?.code)
     }
 
 

@@ -61,8 +61,8 @@ class PrakriyaRegistry {
 
     fun registerSchema(schema: TaddhitaStructSchema) {
         val existing = schemas[schema.nameStem]
-        require(existing == null || existing == schema) {
-            "Conflicting Panini schema '${schema.nameStem}': ${existing?.fields} and ${schema.fields}."
+        requireLanguage(existing == null || existing == schema, "CONFLICTING_SCHEMA") {
+            "'${schema.nameStem}' इत्यस्य रूपे विरुद्धे। (Conflicting Panini schema '${schema.nameStem}': ${existing?.fields} and ${schema.fields}.)"
         }
         schemas[schema.nameStem] = schema
     }
@@ -71,13 +71,13 @@ class PrakriyaRegistry {
 
     fun registerInheritance(relation: InheritanceRelation) {
         val existing = inheritanceMap[relation.childStem]
-        require(existing == null || existing == relation.parentStem) {
-            "Conflicting parent domains for '${relation.childStem}': '$existing' and '${relation.parentStem}'."
+        requireLanguage(existing == null || existing == relation.parentStem, "CONFLICTING_PARENT_DOMAIN") {
+            "'${relation.childStem}' इत्यस्य द्वे मूले विरुद्धे। (Conflicting parent domains for '${relation.childStem}': '$existing' and '${relation.parentStem}'.)"
         }
         val visited = mutableSetOf(relation.childStem)
         var ancestor: String? = relation.parentStem
         while (ancestor != null) {
-            require(visited.add(ancestor)) { "Cyclic domain inheritance involving '${relation.childStem}'." }
+            requireLanguage(visited.add(ancestor), "CYCLIC_DOMAIN") { "'${relation.childStem}' इत्यत्र चक्रम् आपतति। (Cyclic domain inheritance involving '${relation.childStem}'.)" }
             ancestor = inheritanceMap[ancestor]
         }
         inheritanceMap[relation.childStem] = relation.parentStem
@@ -99,6 +99,11 @@ class PrakriyaRegistry {
     }
 
     fun all(): List<Prakriya> = registry.values.flatten().distinct()
+
+    /** An import: the procedures named [stem] are those of [sourceFile] alone. */
+    fun keepOnly(stem: String, sourceFile: String) {
+        registry.values.forEach { definitions -> definitions.removeAll { it.nameStem == stem && it.sourceFile != sourceFile } }
+    }
 
     fun isEmpty(): Boolean = registry.isEmpty()
 
@@ -165,7 +170,8 @@ class PrakriyaRegistry {
 
         val allKriyas = all()
         val knownStems = allKriyas.mapTo(mutableSetOf()) { it.nameStem }
-        val shape = PrakriyaInvocationMatcher.match(ukti, knownStems) ?: return null
+        val knownDomains = allKriyas.mapNotNullTo(mutableSetOf()) { it.domainStem } + inheritanceMap.keys
+        val shape = PrakriyaInvocationMatcher.match(ukti, knownStems, knownDomains) ?: return null
         val injectedText = injectedKarman?.reference?.let { "$it + अम्" }.orEmpty()
         val karmaText = listOf(injectedText, shape.karmaText)
             .filter(String::isNotBlank)

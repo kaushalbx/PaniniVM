@@ -50,8 +50,7 @@ internal object MemoryOrderQualifierResolver {
             return targetSup != null && !targetSup.supports(dev.panini.core.Vibhakti.CHATURTHI) &&
                 slots.isNotEmpty() && slots.all { it.vibhakti == dev.panini.core.Vibhakti.CHATURTHI }
         }
-        val preceding = before(target, padas)
-        val adjacent = if (separateDestination(preceding.pada)) MemoryOrderQualifier() else preceding
+        val adjacent = inPhrase(target, padas, ::separateDestination)
         val candidates = padas.filter {
             it !== target && it !== action && it !is dev.panini.vyakaranam.ast.TingantaPada
         }.filterNot(::separateDestination).map(::from)
@@ -60,6 +59,46 @@ internal object MemoryOrderQualifierResolver {
         return if (singleHead && candidates.isNotEmpty() && candidates.all { it.isExplicit }) {
             candidates.singleOrNull() ?: MemoryOrderQualifier(unresolvedOrdinal = true)
         } else adjacent
+    }
+
+    /**
+     * प्रथमं कर्म: the ordering word of a head is the one in its own phrase, i.e. agreeing with it. An ordering word directly
+     * before the head that fails to agree is still returned, so the disagreement is reported rather than ignored.
+     */
+    fun inPhrase(target: Pada, padas: List<Pada>, excluded: (Pada?) -> Boolean = { false }): MemoryOrderQualifier {
+        val phrased = HistoryPhrase.before(target, padas).modifiers.map(::from).filter { it.isExplicit }
+        val preceding = before(target, padas)
+        return when {
+            phrased.size > 1 -> MemoryOrderQualifier(unresolvedOrdinal = true)
+            phrased.size == 1 -> phrased.single()
+            preceding.isExplicit && !excluded(preceding.pada) -> preceding
+            else -> agreeingElsewhere(target, padas, excluded)
+        }
+    }
+
+    /**
+     * फलं प्रथमं मुद्रय: samānādhikaraṇya, not position, joins an adjective to its noun, so one ordering word that agrees
+     * with the head qualifies it wherever it stands. Two such words, or one agreeing with another फल too, stay unclaimed.
+     */
+    private fun agreeingElsewhere(target: Pada, padas: List<Pada>, excluded: (Pada?) -> Boolean): MemoryOrderQualifier {
+        val heads = padas.filter { it is SubantaPada && PhalaReference.isReference(it) }
+        if (heads.size != 1 || heads.single() !== target) return MemoryOrderQualifier()
+        return padas.filter { it !== target && it !is dev.panini.vyakaranam.ast.TingantaPada && !excluded(it) }
+            .map(::from).filter { it.isExplicit && HistoryPhrase.agrees(it.pada!!, target) }
+            .singleOrNull() ?: MemoryOrderQualifier()
+    }
+
+    /** With several history heads, an ordering word in no head's phrase could qualify any of them. */
+    fun requireClaimed(heads: List<Pada>, padas: List<Pada>) {
+        if (heads.size < 2) return
+        val claimed = heads.flatMap { HistoryPhrase.before(it, padas).modifiers }
+        val stray = padas.filter { pada ->
+            pada !is dev.panini.vyakaranam.ast.TingantaPada && heads.none { it === pada } && claimed.none { it === pada } &&
+                from(pada).isExplicit && heads.any { HistoryPhrase.agrees(pada, it) }
+        }
+        if (stray.isNotEmpty()) HistoryPhrase.ambiguous(
+            "Ambiguous ordering qualifier: ${stray.joinToString { it.sourceText }} stands in no history phrase and " +
+                "could qualify any of ${heads.joinToString { it.sourceText }}; write it directly before its head.", stray)
     }
 
     fun before(target: Pada, padas: List<Pada>): MemoryOrderQualifier {

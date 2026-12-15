@@ -7,7 +7,7 @@ import dev.panini.shiksha.Samjna
 import dev.panini.unadipatha.UnadiSutra
 
 private val sutra110OutputsBySurface = linkedMapOf(
-    "शृ" to "शरु",
+    "शॄ" to "शरु",
     "स्वृ" to "स्वरु",
     "स्निह्" to "स्नेहु",
     "त्रप्" to "त्रपु",

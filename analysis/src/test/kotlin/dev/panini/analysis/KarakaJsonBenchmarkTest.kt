@@ -104,7 +104,8 @@ class KarakaJsonBenchmarkTest {
         val verb = TingantaPada("benchmark verb", input.strings("upasargas"), DhatuPrakriti(root, root,
             if (causative) listOf("णिच्") else emptyList()),
             Lakara.valueOf(input.text("lakara") ?: "LAT"),
-            (input.text("ting") ?: if (passive) "त" else "तिप्").let { TingPratyaya(it, it) },
+            // परा + जि is ātmanepada even in kartari, 1.3.19 विपराभ्यां जेः.
+            (input.text("ting") ?: if (passive || input.text("root") == "जि" && !causative && input.strings("upasargas").lastOrNull() in setOf("वि", "परा")) "त" else "तिप्").let { TingPratyaya(it, it) },
             vikarana = if (passive) Vikarana.YAK else null)
         val entries = words.map {
             val stem = requireNotNull(it.text("stem"))

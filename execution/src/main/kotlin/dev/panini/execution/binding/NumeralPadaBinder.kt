@@ -83,7 +83,9 @@ internal object NumeralPadaBinder {
     internal fun extractNumeralValue(pada: Pada): Long? {
         if (dev.panini.execution.PuranaPratyayaResolver.ordinalValue(pada) != null) return null
         return when (pada) {
-        is SankhyaPada -> pada.value ?: sharedSankhyaEvaluator.evaluateStems(pada.stems).value
+        // A fraction word (त्रि + तीय + अंश) has no whole-number value.
+        is SankhyaPada -> pada.value ?: runCatching { sharedSankhyaEvaluator.evaluateStems(pada.stems) }.getOrNull()
+            ?.takeUnless { it is dev.panini.sankhya.SankhyaExpression.RationalFraction && it.denominator > 1L }?.value
         is SubantaPada -> if (NumeralAstNormalizer.hasNonGenderDerivation(pada.pratipadika)) null
             else NumeralAstNormalizer.resolve(pada.pratipadika)?.semanticValue?.value
                 ?: PrimitiveSankhya.fromAnnotatedPratipadika(pada.pratipadika.sourceText)?.value

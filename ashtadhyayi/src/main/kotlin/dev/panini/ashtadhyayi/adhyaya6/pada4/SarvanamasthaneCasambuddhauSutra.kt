@@ -60,6 +60,13 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
             context.appliedSutras.any { it in setOf("7.1.70", "7.1.71", "7.1.72", "7.1.73") } ||
             context.terms.any { it.upadesha == "नुट्" || it.upadesha == "नुम्" }
         if (!isNStemOrNum) return false
+        // नोपधायाः (6.4.7): the न् must be the aṅga's penultimate; after नुम् a final consonant other than न्
+        // (गोमन्त्) leaves no न्-upadhā here (गोमन्तौ, not *गोमान्तौ).
+        stem.varnas.lastOrNull()?.let { if (it is Vyanjana && it != Vyanjana.NA) return false }
+
+        // 6.4.12 इन्हन्पूषार्यम्णां शौ, 6.4.13 सौ च (niyamas): for an इन्-, हन्-, पूषन्- or अर्यमन्-final stem the
+        // lengthening comes only before शि or सु (दण्डीनि, दण्डी, वृत्रहा; but दण्डिनौ, वृत्रहणौ).
+        if (isInHanPushanAryaman(stem) && affix.upadesha != "शि" && affix.sourceSupAffix != dev.panini.core.SupAffix.SU) return false
 
         // 2. Affix must be Sarvanāmasthāna
         val isSarvanamasthana = (affix.kind == TermKind.PRATYAYA && affix.upadesha == "शि") ||
@@ -83,4 +90,12 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
             explanation = "6.4.8: Lengthened the penultimate vowel of the 'n'-ending stem before Sarvanāmasthāna."
         )
     }
+}
+
+/** The stems 6.4.12 names: इन्-final, and हन्, पूषन्, अर्यमन् (also at the end of a compound: बहुवृत्रहन्). */
+internal fun isInHanPushanAryaman(stem: dev.panini.derivation.DerivationTerm): Boolean {
+    val v = stem.varnas
+    if (v.size >= 2 && v.last() == Vyanjana.NA && v[v.size - 2] == Svara.I) return true
+    val text = stem.upadesha
+    return listOf("हन्", "पूषन्", "अर्यमन्").any { text.endsWith(it) }
 }

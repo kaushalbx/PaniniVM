@@ -25,6 +25,28 @@ class ProjectSourceIdentityTest {
         assertTrue(after.body.single().text.contains("त्रि + शस्"))
     }
 
+    @Test fun `a script in a folder too large to be a project runs on its own`() {
+        // A temp or home folder: other scripts, and far more files than a project holds. Walking it all used to hang --eval.
+        val root = directory.toFile()
+        val entry = root.resolve("main.pvm").apply { writeText("एक + अम् मुद्र् + णिच् + लोट् + सिप् ।") }
+        root.resolve("other.pvm").writeText("द्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।")
+        // The bound is lowered so the folder is "too large" with a few files; 5,001 real files timed out under load.
+        PvmProjectLoader.maxEntries = 50
+        val results = try {
+            repeat(51) { root.resolve("junk-$it.txt").writeText("") }
+            assertFalse(PvmProjectLoader().hasSiblingSource(entry))
+            PaniniVM().evalFile(entry)
+        } finally {
+            PvmProjectLoader.maxEntries = PvmProjectLoader.MAX_ENTRIES
+        }
+        assertTrue(results.isNotEmpty() && results.all { it is ExecutionResult.Success }, "$results")
+        // A hidden folder is no part of a project.
+        val small = root.resolve("small").apply { mkdirs() }
+        val main = small.resolve("main.pvm").apply { writeText("एक + अम् मुद्र् + णिच् + लोट् + सिप् ।") }
+        small.resolve(".git").mkdirs(); small.resolve(".git/hook.pvm").writeText("x")
+        assertFalse(PvmProjectLoader().hasSiblingSource(main))
+    }
+
     @Test fun `unreadable libraries fail project loading rather than disappearing`() {
         val root = directory.toFile()
         val entry = root.resolve("main.pvm").apply { writeText("एक + अम् मुद्र् + णिच् + लोट् + सिप् ।") }

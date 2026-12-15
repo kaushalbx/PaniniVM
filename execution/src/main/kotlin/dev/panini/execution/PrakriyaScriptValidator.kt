@@ -110,11 +110,12 @@ object PrakriyaScriptValidator {
         }.distinctBy { it.offset }
     }
 
-    fun validate(source: String): List<PrakriyaDiagnostic> = validateWith(source, PvmScript::parse)
+    fun validate(source: String): List<PrakriyaDiagnostic> = validateWith(source, PvmScript::parse) +
+        runCatching { SanadiVikaranaCheck.analyze(source, dev.panini.vyakaranam.parser.PaniniParser().parseDocument(source)) }.getOrDefault(emptyList())
 
     /** Validate an already parsed canonical document without reparsing editor text. */
     fun validate(source: String, document: ProgramDocument): List<PrakriyaDiagnostic> =
-        validateWith(source) { PvmScript.fromDocument(document) }
+        validateWith(source) { PvmScript.fromDocument(document) } + SanadiVikaranaCheck.analyze(source, document)
 
     private fun validateWith(source: String, parseSource: (String) -> List<PvmScriptStatement>): List<PrakriyaDiagnostic> {
         val diagnostics = CanonicalNumeralStem.suggestions(source).mapTo(mutableListOf()) { suggestion ->
@@ -148,10 +149,24 @@ object PrakriyaScriptValidator {
                 message = "Source contains invalid Sanskrit: ${error.message.orEmpty()}",
                 code = semantic?.code?.name ?: executionSemantic?.code ?: "INVALID_SOURCE",
                 offendingText = semantic?.offendingText ?: executionSemantic?.offendingText.orEmpty(),
-                corrections = executionSemantic?.corrections.orEmpty(),
+                corrections = semantic?.corrections?.takeIf { it.isNotEmpty() } ?: executionSemantic?.corrections.orEmpty(),
             )
             return diagnostics
         }
+        diagnostics += UnreachableStatements.analyze(source, statements)
+        diagnostics += MissingResults.analyze(source, statements)
+        diagnostics += RepeatedConditions.analyze(source, statements)
+        diagnostics += EarlyReads.analyze(source, statements)
+        diagnostics += StrayTada.analyze(source, statements)
+        diagnostics += RetiredLoopExits.analyze(statements)
+        diagnostics += UnchangingLoops.analyze(source, statements)
+        diagnostics += runCatching { Deferral.unread(PvmScript.parseWritten(source)) }.getOrDefault(emptyList()).map { unread ->
+            val offset = source.indexOf(unread.text.trim()).coerceAtLeast(0)
+            PrakriyaDiagnostic(offset, unread.text.trim().length.coerceAtMost(source.length - offset),
+                "करणीयम् इदं कदापि न पठ्यते। (No later sentence names the place this deferred value fills, so it never runs.)",
+                severity = PrakriyaDiagnosticSeverity.WARNING, code = Deferral.UNREAD, offendingText = unread.text.trim())
+        }
+        diagnostics += ResultTypes.analyze(source, statements)
         val registry = PrakriyaRegistry()
 
         legacySamjnaMarkers(source, statements).forEach { legacy ->
@@ -181,7 +196,8 @@ object PrakriyaScriptValidator {
             try {
                 TaddhitaStructEngine.detectResultSchema(sentence.text, sentence.ukti)?.let(registry::registerSchema)
             } catch (failure: IllegalArgumentException) {
-                diagnostics += diagnostic(source, sentence.text, failure.message ?: "Invalid schema declaration.")
+                diagnostics += failure.semanticDiagnostic?.let { diagnostic(source, sentence.text, it.message).copy(code = it.code, offendingText = it.offendingText) }
+                    ?: diagnostic(source, sentence.text, failure.message ?: "Invalid schema declaration.")
             }
         }
 
@@ -205,8 +221,7 @@ object PrakriyaScriptValidator {
             }
             val signature = runCatching { PrakriyaSignatureCompiler.compile(definition.body,
                 definition.prakriya.declaredResult, definition.prakriya.resultPredicate) }.getOrElse { error ->
-                diagnostics += diagnostic(source, definition.nameSegmented,
-                    error.message ?: "Invalid procedure signature.")
+                diagnostics += (error as? IllegalArgumentException)?.semanticDiagnostic?.let { diagnostic(source, definition.nameSegmented, it.message).copy(code = it.code, offendingText = it.offendingText) } ?: diagnostic(source, definition.nameSegmented, error.message ?: "Invalid procedure signature.")
                 return@forEach
             }
             val kriya = Prakriya(
@@ -293,7 +308,7 @@ object PrakriyaScriptValidator {
                             PipelineSemanticDiagnostics.atPipeline(
                                 pipeline,
                                 "PROCEDURE_PARTICIPANT_TYPE_MISMATCH",
-                                "Procedure typed participant mismatch.",
+                                "मानानां प्रकाराः न सङ्गच्छन्ते। (Procedure typed participant mismatch)",
                             ))
                     }
                     signature.parameters.zip(argumentTypes).takeUnless { signature.hasTypedParticipants }
@@ -378,7 +393,7 @@ object PrakriyaScriptValidator {
                 diagnostics += diagnostic(source, callName, PrakriyaCallDiagnostics.atInvocation(
                     invocation,
                     "PROCEDURE_PARTICIPANT_TYPE_MISMATCH",
-                    "Procedure typed participant mismatch.",
+                    "मानानां प्रकाराः न सङ्गच्छन्ते। (Procedure typed participant mismatch)",
                 ))
             return
         }

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -33,6 +34,7 @@ object AtoYeyahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.lakara != Lakara.LING) return false
+        if (context.effectiveContext.isAshirling) return false // 7.2.77 सार्वधातुके continues here.
 
         val yasutIndex = context.terms.indexOfFirst { it.id == "yasut" }
         if (yasutIndex <= 0) return false

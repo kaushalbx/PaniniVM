@@ -69,7 +69,7 @@ the operation identity, and `योग + ङे` is the result destination.
   condition-controlled loops, collections, ranges, and validated input.
 - Reusable Sanskrit kriyā definitions with typed and named parameters,
   structured results, overloads, visibility, and multi-file composition.
-- 893 executable Aṣṭādhyāyī sūtras from the 3,959-sūtra catalog, spanning
+- 1,124 executable Aṣṭādhyāyī sūtras from the 3,959-sūtra catalog, spanning
   derivation, Sandhi, Samāsa, Kāraka, Vibhakti, Subanta, and Tiṅanta, alongside
   Uṇādi and Liṅgānuśāsanam subsystems.
 - A direct CLI, JVM bytecode compiler, and IntelliJ IDEA/Android Studio plugin.
@@ -181,9 +181,11 @@ message after the fifth attempt and then reveals the secret.
 ## Reusable Typed Sanskrit Kriyās
 
 For a complete language tutorial, see
-[`docs/pvm-language-guide.md`](docs/pvm-language-guide.md).
+[the documentation](docs/README.md) ([changes](CHANGELOG.md)): a tutorial, how-to pages, the
+[language reference](docs/reference/language/README.md) and the [error codes](docs/reference/error-codes.md)
+(`cli --explain CODE` prints one).
 For prioritized semantic, syntax, and tooling work, see
-[`PaniniVM next plans`](docs/pvm-language-enhancement-plan.md).
+[`PaniniVM next plans`](docs/internals/enhancement-plan.md).
 
 A `.pvm` program can declare a reusable operation using a nominal
 `prakriyā` header. Signature declarations are grammatical sentences inside
@@ -270,12 +272,21 @@ Canonical sūtra programs can be emitted, checked, and executed independently:
 ./cli/build/install/cli/bin/cli --grantha addition.sutra
 ```
 
+To see why a program did what it did, `--trace` shows every step with the sūtras
+that assigned its roles; `--test` runs a program's own `भवेत्` checks.
+
+```sh
+./cli/build/install/cli/bin/cli --trace examples/arithmetic/addition.pvm
+```
+
 See the complete [CLI command reference](cli/README.md) for Windows launcher
 commands, typed interactive input, derivation tools, and every supported flag.
 
 For `.pvm` editing, diagnostics, navigation, and gutter execution in IntelliJ
 IDEA or Android Studio, see the detailed
 [IDEA plugin installation guide](idea-plugin/README.md#install-the-plugin-from-disk).
+Other editors (VS Code, Neovim, Helix, Emacs) can use `cli --lsp` as a language
+server; see [Use another editor](docs/how-to/use-another-editor.md).
 
 ---
 

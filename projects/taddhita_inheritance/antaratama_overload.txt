@@ -5,7 +5,7 @@
 
 # Step 2: Define Overload 1 (Numeric constraint): Adds numbers (5 + 5 = 10 -> दश)
 गणितस्य योजनं नाम प्रक्रिया अस्ति ।
-प्रथमः सङ्ख्या न भवेत् ।
+प्रथमा सङ्ख्या न भवेत् ।
 प्रथमं द्वितीयं च योजय ॥
 
 # Step 3: Define Overload 2 (Text constraint): Concatenates text ("राम" + "कृष्ण" -> "रामकृष्ण")

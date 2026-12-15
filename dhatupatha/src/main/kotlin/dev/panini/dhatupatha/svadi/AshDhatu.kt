@@ -17,7 +17,7 @@ class AshDhatu : Dhatu(
     arthaEnglish = "to pervade,to heap,to pile up",
     gana = DhatuGana.SVADI,
     pada = PadaType.PARASMAIPADA,
-    itStatus = ItStatus.ANIT,
+    itStatus = ItStatus.VET, // ऊदित्: 7.2.44 स्वरतिसूतिसूयतिधूञूदितो वा
     karmatva = Karmatva.SAKARMAKA,
-    svara = Accent.ANUDATTA
+    svara = Accent.UDATTA
 )

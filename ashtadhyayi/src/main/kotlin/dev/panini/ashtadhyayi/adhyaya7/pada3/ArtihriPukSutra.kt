@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.derivation.isAshirling
 import dev.panini.shiksha.toVarnas
 import dev.panini.core.SanadiAffix
 import dev.panini.derivation.*
@@ -91,12 +92,14 @@ object AdecaUpadeshaNicSutra : Sutra<DerivationState, DerivationChange>(
         if (next.matchesAffix(SanadiAffix.NIC)) return true
         // मयते: in a sārvadhātuka lakāra the śit vikaraṇa will stand between root and ending, so wait for it.
         if (context.effectiveContext.rupa.lakara in setOf(dev.panini.core.Lakara.LAT, dev.panini.core.Lakara.LOT,
-                dev.panini.core.Lakara.LANG, dev.panini.core.Lakara.LING) &&
+                dev.panini.core.Lakara.LANG, dev.panini.core.Lakara.LING) && !context.effectiveContext.isAshirling &&
             (next.upadesha in setOf("लट्", "लोट्", "लङ्", "लिङ्") || dev.panini.core.TingAffix.entries.any(next::hasCurrentAffix))) return false
         return !next.itProcessingPending && !next.hasEffectiveMarker(dev.panini.core.ItMarker.SH)
     }
 
     override fun matches(context: DerivationState): Boolean =
+        // The ए of 6.4.67–68 (गेयात्) is not the upadeśa एच्.
+        context.appliedSutras.none { it == "6.4.67" || it == "6.4.68" } &&
         context.terms.any { eligible(it) && followedByAshit(context, it) }
 
     override fun apply(context: DerivationState): DerivationChange {

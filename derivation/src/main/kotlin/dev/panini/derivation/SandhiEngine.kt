@@ -11,6 +11,7 @@ import dev.panini.ashtadhyayi.adhyaya8.pada4.VaPadantasyaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.KhariCaSutra
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Samjna
+import dev.panini.shiksha.toDevanagari
 import dev.panini.shiksha.AbhyantaraPrayatna
 import dev.panini.shiksha.Vyanjana
 
@@ -57,7 +58,10 @@ class SandhiEngine(
         // they must not classify the whole completed word as a fresh root or prefix.
         val samjnas = state.samjnas.filter { it.samjna in setOf(Samjna.PADA, Samjna.PRAGRHYA) }
             .map { it.samjna }.toSet()
-        return Pada(carrier.copy(id = id, kind = TermKind.PRATIPADIKA, formedPadaRupa = rupa),
+        // A nominal word says where its stem ends (before the sup), for 8.4.11–8.4.13 when it is a later compound member.
+        val supIndex = if (rootIndex >= 0) -1 else terms.indexOfLast { it.sourceSupAffix != null }
+        val stem = if (supIndex > 0) terms.take(supIndex).flatMap { it.varnas } else null
+        return Pada(carrier.copy(id = id, kind = TermKind.PRATIPADIKA, formedPadaRupa = rupa, completedStem = stem),
             rupa, samjnas, sourceDerivation = result)
     }
 
@@ -68,6 +72,11 @@ class SandhiEngine(
 
     fun joinAll(left: Pada, right: Pada, finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION): List<DerivationResult> =
         engine.deriveAll(padaBoundaryState(left, right, finalBoundary))
+
+    /** Joins a sentence of two or more padas in one derivation, so a rule may look past the next word (8.3.33). */
+    fun joinAll(padas: List<Pada>, finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION,
+        environments: Set<DerivationalEnvironment> = emptySet()): List<DerivationResult> =
+        engine.deriveAll(padaBoundaryState(padas, finalBoundary, environments))
 
     /** Completed padas with unspecified morphology still license external boundary rules. */
     fun joinAll(left: String, right: String, finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION): List<DerivationResult> =
@@ -82,18 +91,55 @@ class SandhiEngine(
     fun render(result: DerivationResult): String = render(result.final)
 
     /** The same orthographic rendering applies to a completed step and the final result. */
-    fun render(state: DerivationState): String =
-        if (state.boundaryRuleBlocks.values.any { it in setOf("6.1.125", "6.1.127", "6.1.128", "8.3.19", "8.3.20") })
-            state.terms.filter { it.surface.isNotEmpty() }.joinToString(" ") { it.surface }
-        else state.surface
+    fun render(state: DerivationState): String {
+        val apartBlocks = setOf("6.1.125", "6.1.127", "6.1.128", "8.3.19", "8.3.20", "8.3.21")
+        // A boundary stays apart (written with a space) when one of these sūtras blocked its sandhi.
+        val apart = state.boundaryRuleBlocks.filterValues { it in apartBlocks }.keys.map { it.leftId to it.rightId }.toSet()
+        // A pluta still standing is written with ३ after its vowel (सुश्लोक३).
+        // A target `id@k` marks the vowel at k (दे३वदत्त, 8.2.86); a bare id marks the ṭi.
+        val plutaTargets = state.samjnas.filter { it.samjna == Samjna.Phono.PLUTA }.map { it.targetId }
+        val pluta = plutaTargets.map { it.substringBefore('@') }.toSet()
+        if (apart.isEmpty() && pluta.isEmpty()) return state.surface
+        val words = state.terms.filter { it.surface.isNotEmpty() }
+        // ३ follows the pluta vowel: the last vowel, or the आ of a pluta एच् split by 8.2.107 (अग्ना३यिन्द्रम्).
+        fun plutaIndex(term: DerivationTerm): Int {
+            plutaTargets.firstOrNull { it.startsWith(term.id + "@") }?.substringAfter('@')?.toIntOrNull()
+                ?.let { if (it < 0) term.varnas.size + it else it }?.takeIf { it in term.varnas.indices }?.let { return it }
+            val split = state.substitutions.any { it.targetId == term.id && it.sutra == "8.2.107" }
+            return if (split) term.varnas.lastIndexOf(dev.panini.shiksha.Svara.AA)
+            else term.varnas.indexOfLast { it is dev.panini.shiksha.Svara }
+        }
+        // Runs of terms are spelt from their sounds, so conjuncts form across terms; a space or ३ ends a run.
+        val runs = mutableListOf(mutableListOf<DerivationTerm>())
+        val seps = mutableListOf<String>()
+        fun cut(sep: String) { seps += sep; runs += mutableListOf<DerivationTerm>() }
+        words.forEachIndexed { index, term ->
+            if (index > 0) {
+                val prev = words[index - 1]
+                // Only two vowels left side by side are a hiatus to write apart.
+                if (prev.id to term.id in apart && prev.varnas.lastOrNull() is dev.panini.shiksha.Svara) cut(" ")
+            }
+            val at = if (term.id in pluta) plutaIndex(term) else -1
+            if (at < 0) { runs.last() += term; return@forEachIndexed }
+            runs.last() += term.copy(id = term.id + "#pluta", surface = term.varnas.take(at + 1).toDevanagari())
+            cut("३")
+            if (at < term.varnas.lastIndex) runs.last() += term.copy(id = term.id + "#rest", surface = term.varnas.drop(at + 1).toDevanagari())
+        }
+        return runs.mapIndexed { i, run -> (if (run.isEmpty()) "" else state.copy(terms = run).surface) + (seps.getOrNull(i) ?: "") }.joinToString("")
+    }
 
     private fun padaBoundaryState(
         left: Pada, right: Pada, finalBoundary: SpeechBoundary,
         environments: Set<DerivationalEnvironment> = emptySet(),
+    ): DerivationState = padaBoundaryState(listOf(left, right), finalBoundary, environments)
+
+    private fun padaBoundaryState(
+        padas: List<Pada>, finalBoundary: SpeechBoundary,
+        environments: Set<DerivationalEnvironment> = emptySet(),
     ): DerivationState {
-        require(left.term.id != right.term.id) { "External padas must have distinct term identities." }
-        require(left.term.surface.isNotBlank() && right.term.surface.isNotBlank())
-        val padas = listOf(left, right)
+        require(padas.size >= 2) { "Two words are required for sandhi." }
+        require(padas.map { it.term.id }.toSet().size == padas.size) { "External padas must have distinct term identities." }
+        require(padas.all { it.term.surface.isNotBlank() })
         val state = DerivationState(
             terms = padas.map { it.term.copy(formedPadaRupa = it.rupa,
                 completedPadaOrigins = it.term.completedPadaOrigins.ifEmpty { List(it.term.varnas.size) { _ -> setOf(it.term.id) } }) },
@@ -105,7 +151,7 @@ class SandhiEngine(
         )
         // The left environment is known. Decode the right word only at an
         // explicit pause; continuation supplies no following sound for it.
-        val active = if (finalBoundary == SpeechBoundary.AVASANA) padas else listOf(left)
+        val active = if (finalBoundary == SpeechBoundary.AVASANA) padas else padas.dropLast(1)
         return active.fold(state) { prepared, pada ->
             val source = pada.visargaSource ?: VisargaSource.ESTABLISHED_RU.takeIf {
                 pada.term.varnas.lastOrNull() is dev.panini.shiksha.Ayogavaha &&

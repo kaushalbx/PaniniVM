@@ -84,6 +84,12 @@ data class Invocation(
     val implicitValue: String? = null,
     /** Parsed source nominal retained so renderers need not reconstruct it from text. */
     val implicitValuePada: Pada? = null,
+    /** Written with a kṛtya (तव्यत्, अनीयर्): runs when a later sentence first names the place it fills (3.4.70). */
+    val deferred: Boolean = false,
+    /** Written in लृङ् (3.3.139 क्रियातिपत्ति): run on a copy of the state; only its result, फल, is kept. */
+    val trial: Boolean = false,
+    /** With यङ् on कृ (3.1.22 क्रियासमभिहारे): after this call, [repeatUntilUnchanged] runs on फल until फल stops changing. */
+    val repeatUntilUnchanged: Invocation? = null,
 ) : ProgramNode {
     override val sourceText: String = vakya.sourceText
 }
@@ -94,6 +100,10 @@ data class Sequence(
     val connectors: List<String> = emptyList(),
     /** Execute coordinated clauses independently without piping or reparsing them as one sentence. */
     val independentActions: Boolean = false,
+    /** अथ … इति: whole sentences grouped as one. */
+    val isBlock: Boolean = false,
+    /** A deferred procedure call (कर्तव्य): the place its result fills; see Deferral. */
+    val deferredPlace: String? = null,
 ) : ProgramNode {
     val connectorKinds: List<SequenceConnector> = connectors.map(SequenceConnector::fromSurface)
     /** Typed statement boundaries; consumers must not reinterpret connector text themselves. */
@@ -156,6 +166,8 @@ data class Conditional(
     val relation: ConditionalRelation = ConditionalRelation.HYPOTHETICAL,
     /** Further clauses joined to [condition] by च after its finite verb; all must hold, read left to right. */
     val conjuncts: List<Invocation> = emptyList(),
+    /** For [ConditionalRelation.FALLBACK]: the cause, in the ablative, that the alternate alone handles (2.3.25). */
+    val cause: String? = null,
 ) : ProgramNode
 
 enum class ConditionalRelation {
@@ -163,6 +175,8 @@ enum class ConditionalRelation {
     HYPOTHETICAL,
     /** यदा … तदा — an action selected when an event/state obtains now. */
     TEMPORAL,
+    /** A … अन्यथा B: the action A, and B in its place only if A fails. The failure is read in B as दोष. */
+    FALLBACK,
 }
 
 /** A command mentioned with इति and supplied as data to a reporting command. */
@@ -219,7 +233,11 @@ data class ForEach(
     val sequential: Boolean = false,
     /** आरभ्य reduction threads each body result into this scoped accumulator. */
     val reduction: CollectionReduction? = null,
+    /** Further lists visited with this one, यथासङ्ख्यम्: each with the name of its own member. */
+    val companions: List<CollectionCompanion> = emptyList(),
 ) : ProgramNode
+
+data class CollectionCompanion(val collection: SubantaPada, val member: SubantaPada)
 
 data class CollectionReduction(
     val initial: SubantaPada,
@@ -278,6 +296,87 @@ data class QuantifiedCollectionPredicate(
     val member: SubantaPada,
     val predicate: Invocation,
 ) : ProgramNode
+
+/**
+ * यद् … तद्: the members of [collection] for which [predicates] hold, taken up by तद् in [main].
+ *
+ * [tests] keeps the written words of the यद् clause; [predicates] states them of one member, whose name
+ * is यद् itself. A plural यद् selects a list, a dual the two members and a singular the one member that fit.
+ */
+data class RelativeSelection(
+    override val sourceText: String,
+    val collection: SubantaPada,
+    val relative: SubantaPada,
+    /** The written words of each test, its copula last. */
+    val tests: List<List<Pada>>,
+    /** Each test said of one member; all must hold, read left to right. */
+    val predicates: List<Invocation>,
+    val main: ProgramNode,
+    /** यः यः … तं तम् (8.1.4 नित्यवीप्सयोः): [main] is done for each member that fits, in turn. It holds each तद् once. */
+    val distributive: Boolean = false,
+    /** यस्य मूल्यं …: for each test, the key under which a member's value is tested, or null to test the member itself. */
+    val keys: List<String?> = emptyList(),
+    /** जिज्ञासा (सन्, 3.1.7): the first member that fits, not the only one. */
+    val first: Boolean = false,
+) : ProgramNode {
+    val member: SubantaPada get() = predicates.first().vakya.padas.first() as SubantaPada
+    val number: dev.panini.core.Vacana get() = (relative.sup.affixCandidates.firstOrNull { it.vibhakti == dev.panini.core.Vibhakti.PRATHAMA }
+        ?: relative.sup.affixCandidates.first { it.vibhakti == dev.panini.core.Vibhakti.SASTHI }).vacana
+
+    /** [main] with each तद् naming what यद् selected (यत्तदोर्नित्यसम्बन्धः). */
+    fun boundMain(): ProgramNode = withPadas(main) { padas ->
+        fun bind(pada: Pada): Pada = when {
+            pada is SubantaPada && pada.isCorrelative() -> pada.copy(sourceText = "$RELATIVE + ${pada.sup.text}",
+                pratipadika = MulaPratipadika(RELATIVE, RELATIVE)).inheritLocation(pada)
+            pada is SamuccitaSubanta -> pada.copy(members = pada.members.map { bind(it) as SupBearingPada })
+            else -> pada
+        }
+        padas.map(::bind)
+    }
+
+    /** [main] as it is written: a distributive तद् twice. */
+    fun writtenMain(): ProgramNode = if (!distributive) main else withPadas(main) { padas ->
+        fun twice(pada: Pada): List<Pada> = when {
+            pada is SubantaPada && pada.isCorrelative() -> listOf(pada, pada)
+            pada is SamuccitaSubanta -> listOf(pada.copy(members = pada.members.flatMap { twice(it) }.map { it as SupBearingPada }))
+            else -> listOf(pada)
+        }
+        padas.flatMap(::twice)
+    }
+
+    companion object {
+        const val RELATIVE: String = "यद्"
+
+        private fun withPadas(main: ProgramNode, change: (List<Pada>) -> List<Pada>): ProgramNode =
+            object : ProgramNodeTransformer() {
+                override fun visitInvocation(node: Invocation): ProgramNode {
+                    val padas = change(node.vakya.padas)
+                    return node.copy(vakya = when (val vakya = node.vakya) {
+                        is AkhyataVakya -> vakya.copy(padas = padas)
+                        is NamaVakya -> vakya.copy(padas = padas)
+                    })
+                }
+            }.transform(main)
+
+        /** [main] with each doubled तद् (तं तम्) written once, and how many were doubled. */
+        fun undoubled(main: ProgramNode): Pair<ProgramNode, Int> {
+            var doubled = 0
+            fun <T : Pada> once(padas: List<T>): List<T> = padas.filterIndexed { index, pada ->
+                val before = padas.getOrNull(index - 1)
+                val repeats = pada is SubantaPada && pada.isCorrelative() && before is SubantaPada && before.isCorrelative() &&
+                    pada.sup == before.sup && pada.pratipadika == before.pratipadika
+                if (repeats) doubled++
+                !repeats
+            }
+            val result = withPadas(main) { padas ->
+                once(padas.map { if (it is SamuccitaSubanta) it.copy(members = once(it.members)) else it })
+            }
+            return result to doubled
+        }
+
+        fun SubantaPada.isCorrelative(): Boolean = (pratipadika as? MulaPratipadika)?.text == "तद्"
+    }
+}
 
 data class PipelineStage(
     override val sourceText: String,
@@ -343,6 +442,8 @@ data class Sambodhana(
     override val sourceText: String,
     val suchaka: String?,
     val subanta: SubantaPada,
+    /** हे गणित विपरीत च: the others addressed with it, in written order. */
+    val others: List<SubantaPada> = emptyList(),
 ) : VyakaranamNode
 
 sealed interface Vakya : VyakaranamNode {
@@ -392,6 +493,8 @@ data class TingantaPada(
     val priorAction: AvyayaKridantaDerivation? = null,
     /** Constraint retained by internal collection-declaration lowering. */
     val listMemberType: dev.panini.execution.ListMemberType? = null,
+    /** कर्मणि without यक्: लिट् and लुङ् are ārdhadhātuka (3.4.115), so a passive there is only its ātmanepada ending (1.3.13). */
+    val karmani: Boolean = false,
 ) : Pada, SourceLocatedNode {
     override var sourceSpan: DocumentSourceSpan? = null
         private set
@@ -400,6 +503,9 @@ data class TingantaPada(
     fun inheritLocation(source: TingantaPada): TingantaPada = locatedAt(source.sourceSpan)
 
     val upasargaIdentities: List<Upasarga?> get() = upasargas.map(Upasarga::fromUpadesha)
+
+    /** Passive (3.4.69 लः कर्मणि): written with यक्, or marked [karmani] where यक् is not taught. */
+    val isKarmani: Boolean get() = vikarana == Vikarana.YAK || karmani
 }
 
 /** Smallest source interval covering the written semantic relation. */

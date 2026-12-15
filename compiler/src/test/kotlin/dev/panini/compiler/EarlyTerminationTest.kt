@@ -4,10 +4,16 @@ import dev.panini.execution.*
 import kotlin.test.*
 
 class EarlyTerminationTest {
+    @Test fun `the retired loop exit is refused by the compiler too`() {
+        val source = "एक + सुँ द्वि + औ इति सूची + सुँ असँ + लट् + तिप् ।\nसूची + ङस् सदस्य + अम् प्रति वि + स्था + लोट् + सिप् ।"
+        val error = assertFails { BytecodeCompiler.compile(source, "RetiredExit") }
+        assertTrue(error.message.orEmpty().contains(NaturalLoopStop.RETIRED_CODE), error.toString())
+    }
+
     @Test fun `reported-condition loop can break without first producing truth`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ॥
+            स्था + लोट् + सिप् ॥
             त्रि + कृत्वसुच् यावत् फल + सुँ न तावत् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
@@ -22,7 +28,7 @@ class EarlyTerminationTest {
     @Test fun `inner while break does not stop enclosing foreach`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ॥
+            स्था + लोट् + सिप् ॥
             एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति यावत् एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप् तावत् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
@@ -35,7 +41,7 @@ class EarlyTerminationTest {
     @Test fun `inner repetition consumes break before enclosing foreach and callbacks`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ॥
+            स्था + लोट् + सिप् ॥
             एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति द्वि + कृत्वसुच् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
@@ -49,7 +55,7 @@ class EarlyTerminationTest {
     @Test fun `procedure break skips later sentences and exits foreach once`() {
         val source = """
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ।
+            स्था + लोट् + सिप् ।
             नव + शस् मुद्र् + णिच् + लोट् + सिप् ॥
             एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
             सूची + ङस् सदस्य + अम् प्रति परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।

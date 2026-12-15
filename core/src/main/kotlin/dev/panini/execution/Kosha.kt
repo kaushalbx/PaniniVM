@@ -22,9 +22,7 @@ object Kosha {
     private fun key(key: SanskritValue): String = key.toDisplayText()
 
     fun lookup(kosha: SanskritValue.Rupa, key: SanskritValue): SanskritValue =
-        kosha.fields[key(key)] ?: throw PersistentListOperationException(
-            "${kosha.schema} has no key ${key(key)}" +
-                (if (kosha.fields.isEmpty()) "; it is empty." else "; its keys are ${kosha.fields.keys.joinToString()}."))
+        kosha.fields[key(key)] ?: throw PersistentListOperationException(CollectionDiagnostics.keyNotFound(kosha, key(key)))
 
     fun place(kosha: SanskritValue.Rupa, key: SanskritValue, value: SanskritValue): SanskritValue.Rupa =
         kosha.copy(fields = kosha.fields + (key(key) to value))

@@ -10,7 +10,9 @@ import kotlin.test.assertTrue
 
 /** prime_check, list_reverse, stack and count_matching print the same in both backends. */
 class SmallAlgorithmExamplesTest {
-    private fun example(name: String) = File("examples/algorithms/$name.pvm").readText(Charsets.UTF_8)
+    /** The program without the भवेत् test of its own answer, since these tests change its input. */
+    private fun example(name: String) = File("examples/algorithms/$name.pvm").readLines(Charsets.UTF_8)
+        .filterNot { "भू + लिङ् + तिप्" in it }.joinToString("\n")
 
     private fun interpreted(source: String): List<String> {
         val results = PaniniVM().evalScript(source)
@@ -46,7 +48,7 @@ class SmallAlgorithmExamplesTest {
     @Test fun `thirteen is prime`() = check(example("prime_check"), "PrimeThirteen", "सत्यम्")
 
     @Test fun `fifteen is not prime`() = check(
-        example("prime_check").replace("त्रि + दशन् + शस् लक्ष्य", "पञ्चन् + दशन् + शस् लक्ष्य"), "PrimeFifteen", "असत्यम्")
+        example("prime_check").replace("लक्ष्य + सुँ त्रि + दशन् + जस्", "लक्ष्य + सुँ पञ्चन् + दशन् + जस्"), "PrimeFifteen", "असत्यम्")
 
     @Test fun `both reversals agree`() {
         val printed = interpreted(example("list_reverse")).filter { it.startsWith("[") }
@@ -109,17 +111,31 @@ class SmallAlgorithmExamplesTest {
     @Test fun `joined varṇas are the word again`() = check(
         "सीता + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ततः फल + अम् सम् + डुधाञ् + लोट् + सिप् ।", "VarnaRoundTrip", "सीता")
 
-    @Test fun `only single varṇas are joined`() {
-        val source = "राम + सुँ सीता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+    @Test fun `a list of words is joined by sandhi, and only words are joined`() = check(
+        "राम + सुँ सीता + सुँ इति जन + सुँ नाम शब्द + आम् सूची + सुँ असँ + लट् + तिप् ।\n" +
+            "जन + अम् सम् + डुधाञ् + लोट् + सिप् ।", "JoinWords", "रामसीता")
+
+    @Test fun `a list with a number in it is not joined`() {
+        val source = "राम + सुँ पञ्चन् + जस् इति जन + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n" +
             "जन + अम् सम् + डुधाञ् + लोट् + सिप् ।"
         assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
-        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "JoinWords") }
+        kotlin.test.assertFailsWith<Exception> { compiledLast(source, "JoinNumber") }
     }
 
     @Test fun `varṇas are taken only from a word`() {
         val source = "पञ्चन् + शस् सङ्ख्या + ङि स्था + णिच् + लोट् + सिप् ।\nसङ्ख्या + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।"
         assertTrue(PaniniVM().evalScript(source).last() is ExecutionResult.Failure)
         kotlin.test.assertFailsWith<Exception> { compiledLast(source, "VarnasOfNumber") }
+    }
+
+    @Test fun `a value name that holds no word has no varṇas and fails plainly`() {
+        // प्रथम-शब्द was never given a word: its letters are no Sanskrit word, so this fails instead of crashing.
+        val source = "प्रथम-शब्द + ङसिँ वर्ण + शस् ग्रहँ + श्ना + लोट् + सिप् ।"
+        val failure = PaniniVM().evalScript(source).last()
+        assertTrue(failure is ExecutionResult.Failure && failure.error == dev.panini.execution.ExecutionError.INVALID_VALUE, "$failure")
+        val compiled = kotlin.test.assertFailsWith<Exception> { compiledLast(source, "VarnasOfUnboundName") }
+        val chain = generateSequence<Throwable>(compiled) { it.cause }.toList()
+        assertTrue(chain.none { it.message.orEmpty().contains("Unsupported Devan") }, chain.joinToString { "${it::class.simpleName}: ${it.message}" })
     }
 
     @Test fun `euclid finds six for forty-eight and eighteen`() = check(example("gcd"), "Gcd", "षट्")
@@ -153,12 +169,12 @@ class SmallAlgorithmExamplesTest {
     @Test fun `modular exponentiation squares and halves`() {
         check(example("modulo_exponentiation"), "ModExp", "पञ्च")
         // (3 ^ 6) mod 7 = 729 mod 7 = 1.
-        check(example("modulo_exponentiation").replace("पञ्चन् + शस् घात", "षष् + शस् घात"), "ModExpOther", "एकम्")
+        check(example("modulo_exponentiation").replace("घात + सुँ पञ्चन् + जस्", "घात + सुँ षष् + जस्"), "ModExpOther", "एकम्")
     }
 
     @Test fun `fibonacci runs to the stated term`() {
         check(example("fibonacci"), "Fibonacci", "एकविंशतिः")
-        check(example("fibonacci").replace("अष्टन् + शस् लक्ष्यपद", "दशन् + शस् लक्ष्यपद"), "FibonacciTen", "पञ्चपञ्चाशत्")
+        check(example("fibonacci").replace("लक्ष्यपद + सुँ अष्टन् + जस्", "लक्ष्यपद + सुँ दशन् + जस्"), "FibonacciTen", "पञ्चपञ्चाशत्")
     }
 
     @Test fun `a loop keeps a value named परिणाम apart from its own record`() = check(
@@ -268,6 +284,44 @@ class SmallAlgorithmExamplesTest {
         // Two entries; लता is a key; the keys in placing order; the dearest, heaviest thing first.
         assertEquals(listOf("द्वे", "सत्यम्", "राम", "लता", "कोश(मूल्य: पञ्चन्, भार: नवन्)"), printed)
         check(source, "KoshaCollection", "कोश(मूल्य: पञ्चन्, भार: नवन्)")
+    }
+
+    @Test fun `kośas are grouped by the value under a key, as they are ordered`() {
+        val things = file("collections/kosha_collection").lines().filter { it.startsWith("कोश + ङस् मूल्य") || it.startsWith("रत्न + सुँ") }
+            .joinToString("\n", postfix = "\n")
+        // Prices 5, 3, 5: two classes, the first holding रत्न and फलक in their written order.
+        check(things + "वस्तु + अम् मूल्य + टा वि + भजँ + लोट् + सिप् ।", "GroupByKey",
+            "[वर्ग(कुञ्जी: पञ्चन्, सदस्यसूची: [कोश(मूल्य: पञ्चन्, भार: नवन्), कोश(मूल्य: पञ्चन्, भार: चतुर्)]), " +
+                "वर्ग(कुञ्जी: त्रि, सदस्यसूची: [कोश(मूल्य: त्रि, भार: द्वि)])]")
+        // मूल्येन अधिकतमम्: the superlative by a key; the first of equal members wins.
+        check(things + "वस्तु + ङि मूल्य + टा अधिक + तमप् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "GreatestByKey",
+            "कोश(मूल्य: पञ्चन्, भार: नवन्)")
+        check(things + "वस्तु + ङि मूल्य + टा न्यून + तमप् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "LeastByKey",
+            "कोश(मूल्य: त्रि, भार: द्वि)")
+        // यस्य मूल्यं त्रिभिः समम् अस्ति: the member found by the value under a key.
+        check(things + "वस्तु + ङि यद् + ङस् मूल्य + सुँ त्रि + भिस् सम + सुँ असँ + लट् + तिप् तद् + अम् मुद्र् + णिच् + लोट् + सिप् ।", "FindByKey",
+            "कोश(मूल्य: त्रि, भार: द्वि)")
+        // Partition reads a truth value the members hold.
+        val marked = "कोश + ङस् मूल्य + ङि पञ्चन् + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् विक्रीत + ङि सत्य + अम् स्था + णिच् + क्त्वा रत्न + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "कोश + ङस् मूल्य + ङि त्रि + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् विक्रीत + ङि असत्य + अम् स्था + णिच् + क्त्वा पुष्प + ङि स्था + णिच् + लोट् + सिप् ।\n" +
+            "रत्न + सुँ पुष्प + सुँ च इति वस्तु + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।\n"
+        check(marked + "वस्तु + अम् विक्रीत + टा प्रति + वि + भजँ + लोट् + सिप् ।", "PartitionByKey",
+            "द्विविभाग(सत्यसूची: [कोश(मूल्य: पञ्चन्, विक्रीत: सत्यम्)], असत्यसूची: [कोश(मूल्य: त्रि, विक्रीत: असत्यम्)])")
+        // A key some member lacks is an error, as in ordering.
+        val lacking = things.replace("फल + ङस् भार + ङि द्वि + औट् स्था + णिच् + क्त्वा पुष्प", "फल + ङस् रङ्ग + ङि द्वि + औट् स्था + णिच् + क्त्वा पुष्प")
+        val failure = PaniniVM().evalScript(lacking + "वस्तु + अम् भार + टा वि + भजँ + लोट् + सिप् ।").filterIsInstance<ExecutionResult.Failure>()
+        assertTrue(failure.any { "member 2" in it.message }, failure.joinToString { it.message })
+    }
+
+    /** A kośa may be the collection a यद् clause selects from: its keys whose values fit. With none, the clause has no domain. */
+    @Test fun `a यद् clause selects keys of a kośa, and needs a collection`() {
+        val kosha = "कोश + ङस् राम + ङि दशन् + शस् स्था + णिच् + लोट् + सिप् ततः फल + ङस् लता + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा " +
+            "मूल्य-कोश + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        check(kosha + "मूल्य-कोश + ङि यद् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।",
+            "RelativeKosha", "[राम]")
+        val failure = PaniniVM().evalScript("यद् + जस् पञ्चन् + भ्यस् अधिक + जस् असँ + लट् + झि तद् + शस् मुद्र् + णिच् + लोट् + सिप् ।")
+            .filterIsInstance<ExecutionResult.Failure>().single()
+        assertTrue("2.3.41" in failure.message, failure.message)
     }
 
     @Test fun `a मतुप् record is read as a kośa of its fields`() {

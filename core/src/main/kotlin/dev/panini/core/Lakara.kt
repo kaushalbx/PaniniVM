@@ -13,6 +13,9 @@ enum class Lakara(val upadesha: String) {
     LUNG("लुङ्"),
     LRNG("लृङ्");
 
+    /** 3.3.161 विधिनिमन्त्रणामन्त्रणाधीष्टसम्प्रश्नप्रार्थनेषु लिङ्, 3.3.162 लोट् च: both command an action. */
+    val commands: Boolean get() = this == LOT || this == LING
+
     companion object {
         private val upadeshaMap = entries.associateBy { it.upadesha }
         fun fromUpadesha(value: String) = upadeshaMap[value] ?: error("अज्ञातः लकारः: $value")

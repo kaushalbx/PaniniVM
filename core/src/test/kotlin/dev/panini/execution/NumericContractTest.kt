@@ -13,7 +13,7 @@ class NumericContractTest {
         fun sum(vararg values: SanskritValue) = sumNumericCollection(SanskritValue.Suchi(values.toList())) { "number-$it" }
         val large = SanskritValue.Rational(Long.MAX_VALUE, 2, "large")
         assertEquals(Long.MAX_VALUE, assertIs<SanskritValue.Sankhya>(sum(large, large)).value)
-        assertEquals(SanskritValue.Rational(-1, 2, "-1/2"), sum(SanskritValue.Rational(1, -2, "negative")))
+        assertEquals(Fractions.of(-1, 2), sum(SanskritValue.Rational(1, -2, "negative")))
         assertNull(sum(large, large, large))
         assertNull(sum(SanskritValue.Rational(1, 0, "undefined")))
         assertNull(sum(SanskritValue.Suchi(emptyList())))

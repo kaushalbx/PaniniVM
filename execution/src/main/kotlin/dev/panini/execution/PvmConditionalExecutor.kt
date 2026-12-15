@@ -76,8 +76,7 @@ internal class PvmConditionalExecutor(
         } ?: request.executeNode(node.condition, true)
         // Do not select a branch using an earlier successful truth result after
         // a later action has failed, suspended, or requested a control effect.
-        if (conditionResults.any { it !is ExecutionResult.Success ||
-                it.controlSignal != null }) return conditionResults
+        if (conditionResults.endsEarly) return conditionResults
         val success = conditionResults.filterIsInstance<ExecutionResult.Success>().lastOrNull()
         val condition = success?.conditionValue ?: (success?.typedValue as? SanskritValue.Satya)?.boolean
         if (condition == null) {
@@ -90,6 +89,9 @@ internal class PvmConditionalExecutor(
         if (condition && node.conjuncts.isNotEmpty()) return conditionResults + execute(request.copy(conditional =
             node.copy(condition = node.conjuncts.first(), conjuncts = node.conjuncts.drop(1))))
         val branch = if (condition) node.consequent else node.alternate
+        // With no branch to run the conditional has the condition's own value, असत्य, as its result.
+        if (branch == null) vm.retainStructuredResult(request.sessionKey, SanskritValue.Satya(false),
+            request.speaker, request.listener, request.persistSession)
         val branchResults = branch?.let { request.executeNode(it, false) }.orEmpty()
         // Preserve the grammatical condition's satya-phala for an enclosing
         // फल-controlled loop even when the selected branch prints feedback.

@@ -90,6 +90,12 @@ object PrakriyaAstArgumentBinder {
         val protected = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Pada, Boolean>())
         val referencePadas = padas.flatMap { if (it is SamuccitaSubanta) it.members else listOf(it) }
         protected.addAll(CollectionMemberMorphology.protectedPadas(referencePadas))
+        // वामस्य प्रथमः सदस्यः is the list's first member, not the procedure's first input.
+        referencePadas.windowed(3).forEach { (list, selector, head) ->
+            val member = ((head as? SubantaPada)?.pratipadika as? dev.panini.vyakaranam.ast.MulaPratipadika)?.text == "सदस्य"
+            if (member && (list as? dev.panini.vyakaranam.ast.SupBearingPada)?.sup?.supports(dev.panini.core.Vibhakti.SASTHI) == true &&
+                PuranaPratyayaResolver.ordinalValue(selector) != null) protected += listOf(selector, head)
+        }
         protected.addAll(dev.panini.execution.binding.KarakaReferenceResolver.protectedPadas(referencePadas))
         dev.panini.execution.binding.NamedActionResultReferenceResolver.resolve(referencePadas).forEach { reference ->
             protected.add(reference.result)
@@ -110,7 +116,7 @@ object PrakriyaAstArgumentBinder {
             PrakriyaInvocationMatcher.match(ukti, knownOperationStems)?.let { call ->
                 padas.filterTo(protected) { pada ->
                     val members = (pada as? SamuccitaSubanta)?.members ?: listOf(pada)
-                    members.none { member -> call.argumentPadas.any { it === member } }
+                    members.none { member -> call.writtenArgumentPadas.any { it === member } }
                 }
             }
         }
@@ -212,9 +218,10 @@ object PrakriyaAstArgumentBinder {
         return object : ProgramNodeTransformer() {
             override fun visitForEach(node: dev.panini.vyakaranam.ast.ForEach): ProgramNode {
                 val collection = bindPada(node.collection) as SubantaPada
-                val names = listOfNotNull(node.member, node.index).map { it.pratipadika.referenceKey() }
+                val companions = node.companions.map { it.copy(collection = bindPada(it.collection) as SubantaPada) }
+                val names = (listOfNotNull(node.member, node.index) + node.companions.map { it.member }).map { it.pratipadika.referenceKey() }
                 val added = names.filter(localNames::add)
-                return try { node.copy(collection = collection, body = transform(node.body)) }
+                return try { node.copy(collection = collection, companions = companions, body = transform(node.body)) }
                 finally { added.forEach(localNames::remove) }
             }
             override fun visitCollectionRelativeAction(
@@ -235,6 +242,9 @@ object PrakriyaAstArgumentBinder {
                     if (added) localNames.remove(name)
                 }
             }
+            override fun visitRelativeSelection(node: dev.panini.vyakaranam.ast.RelativeSelection): ProgramNode =
+                node.copy(collection = bindPada(node.collection) as SubantaPada,
+                    predicates = node.predicates.map { transform(it) as Invocation }, main = transform(node.main))
             override fun visitInvocation(node: Invocation): ProgramNode = bindInvocation(node)
 
             override fun visitQuotation(node: Quotation): ProgramNode = node.copy(

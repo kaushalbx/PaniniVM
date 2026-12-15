@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.SanadiAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -46,7 +47,8 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
         // णिच् is ārdhadhātuka by 3.4.114; any affix of an ārdhadhātuka derivation is too.
         // सिच् is ārdhadhātuka by 3.4.114: अवधीत् (वध + इट् + सिच्).
         if (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty()) return true
-        return affix.matchesAffix(SanadiAffix.NIC) ||
+        // An āśīrliṅ ending is ārdhadhātuka by 3.4.116: वध्यात्.
+        return affix.matchesAffix(SanadiAffix.NIC) || context.effectiveContext.isAshirling ||
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context)
     }
 

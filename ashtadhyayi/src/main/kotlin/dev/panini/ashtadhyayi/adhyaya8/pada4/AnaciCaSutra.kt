@@ -4,6 +4,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.*
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Varnamala
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.*
 
 /**
@@ -29,13 +30,16 @@ object AnaciCaSutra : Sutra<DerivationState, DerivationChange>(
         val engine = Ashtadhyayi.pratyaharaEngine
         val sounds = state.terms.flatMap { term -> term.varnas.mapIndexed { index, varna -> LocatedVarna(term.id, index, varna) } }
         val atJoin = state.isJoinOfCompletedPadas()
+        val putra = putraBeforeAdini(state, sounds.map { it.varna })
         return (1..sounds.lastIndex).filter { i ->
+            i !in putra &&
+            run {
             val target = sounds[i].varna
             val next = sounds.getOrNull(i + 1)?.varna
             (!atJoin || state.isJoinSite(listOfNotNull(sounds[i - 1], sounds[i], sounds.getOrNull(i + 1)).map { it.termId to it.index })) &&
                 engine.contains(Pratyahara.AC, sounds[i - 1].varna) &&
                 engine.contains(Pratyahara.YAR, target) && target != dev.panini.shiksha.Vyanjana.RA &&
-                next != null && !engine.contains(Pratyahara.AC, next) && !Varnamala.areSavarna(target, next)
+                next != null && !engine.contains(Pratyahara.AC, next) && !Varnamala.areSavarna(target, next) }
         }.map { sounds[it] }
     }
     override val appliesByDefault = false
@@ -50,4 +54,14 @@ object AnaciCaSutra : Sutra<DerivationState, DerivationChange>(
         return listOf(DerivationChange(doubled, "8.4.47 doubles each yar after a vowel and not before a vowel."),
             DerivationChange(state, "8.4.47 declined.", applied = false))
     }
+}
+
+/**
+ * 8.4.48 नादिन्याक्रोशे पुत्रस्य: in abuse, the त् of पुत्र before आदिनी is not doubled: पुत्रादिनी त्वमसि पापे.
+ * Returns the sound positions of such a त्.
+ */
+private fun putraBeforeAdini(state: DerivationState, varnas: List<dev.panini.shiksha.Varna>): Set<Int> {
+    if (DerivationalEnvironment.AKROSHA !in state.context.environments) return emptySet()
+    val word = "पुत्रादिन्".toVarnas()
+    return varnas.indices.filter { i -> varnas.subList(i, minOf(varnas.size, i + word.size)) == word }.map { it + 2 }.toSet()
 }

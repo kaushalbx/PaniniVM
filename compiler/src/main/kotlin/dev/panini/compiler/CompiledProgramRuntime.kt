@@ -6,11 +6,16 @@ import dev.panini.execution.ExecutionExpression
 import dev.panini.execution.ExecutionError
 import dev.panini.execution.bindingName
 import dev.panini.execution.SanskritValue
+import dev.panini.execution.semanticallyEquals
 import dev.panini.core.Karaka
 import java.util.LinkedHashMap
 
 internal val participantGroupOperations = setOf("सङ्ख्यायोजनम्", "सङ्ख्यावियोगः", "सङ्ख्यागुणनम्",
     "सङ्ख्याहरणम्", "सङ्ख्याशेषः", "सङ्ख्यागणनम्", "सूच्याकारः", "सूचीसंयोगः")
+/** History key holding every completed action in order: प्रथमं फलम् with no action named. */
+const val ANY_ACTION_RESULT = "@phala"
+/** Where a condition leaves its truth value, for an enclosing loop. */
+internal const val CONDITION_RESULT = "__pvm_condition_result"
 
 /** Mutable execution context shared by all methods in one generated program invocation. */
 class CompiledProgramRuntime private constructor(
@@ -39,6 +44,10 @@ class CompiledProgramRuntime private constructor(
     private var reportedCondition: Boolean? = null
 
     fun isBreakRequested(): Boolean = breakRequested
+
+    fun markCallInLoop() { parameterFrames.lastOrNull()?.calledInLoop = true }
+
+    fun isCalledInLoop(): Boolean = parameterFrames.any { it.calledInLoop }
 
     fun isProcedureReturnRequested(): Boolean =
         parameterFrames.lastOrNull { it.savedBindings == null }?.returnRequested == true
@@ -161,6 +170,34 @@ class CompiledProgramRuntime private constructor(
                     "not '${result.schema}' with fields ${result.fields.keys}.")
         }
     }
+
+    private val faultStack = ArrayDeque<SanskritValue?>()
+
+    /** `A … अन्यथा B`: A failed with [failure]; its message is दोष while B runs. */
+    fun bindFault(failure: Throwable) {
+        caught = failure
+        faultStack.addLast(values[dev.panini.execution.FAULT_NAME])
+        values[dev.panini.execution.FAULT_NAME] = SanskritValue.Shabda(failure.message.orEmpty())
+    }
+
+    private var caught: Throwable? = null
+
+    /** अन्यथा रिक्तत्वात्: a failure of another cause is not this handler's; it is thrown on, with दोष restored. */
+    fun requireFaultCause(cause: String) {
+        val failure = caught ?: return
+        val code = generateSequence(failure) { it.cause }.filterIsInstance<CompiledPaniniExecutionException>().firstOrNull()?.diagnostic?.code
+        if (!dev.panini.execution.FailureCause.matches(cause, code)) { clearFault(); throw failure }
+    }
+
+    /** B has run: दोष is what it was before. */
+    fun clearFault() {
+        val previous = faultStack.removeLast()
+        if (previous == null) values.remove(dev.panini.execution.FAULT_NAME) else values[dev.panini.execution.FAULT_NAME] = previous
+    }
+
+    /** A name the program stores into: its value, or a failure when nothing has been put in it yet. */
+    fun resolveStoredArgument(name: String): SanskritValue = runtimeValue(name)
+        ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, dev.panini.execution.StoredNames.unset(name))
 
     fun resolveArgument(name: String, fallback: SanskritValue?): SanskritValue = runtimeValue(name)
         ?: fallback
@@ -315,7 +352,7 @@ class CompiledProgramRuntime private constructor(
             ExecutionError.INVALID_VALUE, "Unsupported dynamic participant-group operation: ${resolved.operation.name}")
         val capturedParticipants = resolved.context.historyParticipantValues()
             .mapValues { (_, values) -> values.map(::historySnapshot) }
-        val result = resolved.operation.action.execute(resolved.context, resolved.operation)
+        val result = resolved.operation.action.execute(dev.panini.execution.withRangeAsMembersOf(resolved.context, resolved.operation), resolved.operation)
         if (result !is dev.panini.execution.ExecutionResult.Success) {
             throw CompiledPaniniExecutionException.from(result, resolved.operation.name)
         }
@@ -326,6 +363,42 @@ class CompiledProgramRuntime private constructor(
     }
 
     fun snapshot(): Map<String, SanskritValue> = LinkedHashMap(values)
+
+    private val trials = ArrayDeque<Map<String, SanskritValue>>()
+
+    private val settling = ArrayDeque<Pair<SanskritValue?, Int>>()
+
+    fun beginUntilUnchanged() { settling.addLast(values["LastResult"] to 0) }
+
+    fun endUntilUnchanged() { settling.removeLast() }
+
+    fun isUnchanged(): Boolean {
+        val (previous, count) = settling.removeLast()
+        val now = values["LastResult"]
+        if (now != null && previous != null && now.semanticallyEquals(previous)) { settling.addLast(previous to count); return true }
+        if (count + 1 >= dev.panini.execution.UntilUnchanged.BOUND) throw CompiledPaniniExecutionException.from(
+            dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.UntilUnchanged.unsettled()), "UntilUnchanged")
+        settling.addLast(now to count + 1)
+        return false
+    }
+
+    fun beginTrial() { trials.addLast(LinkedHashMap(values)) }
+
+    /** लृङ्: the state is what it was before the trial; only the trial's result stays. */
+    fun endTrial() {
+        val result = values["LastResult"]
+        values.clear()
+        values.putAll(trials.removeLast())
+        if (result != null) values["LastResult"] = result
+    }
+
+    /** A trial that fails leaves the state as it was before it, as in the interpreter. */
+    fun abortTrial(failure: Throwable): Throwable {
+        val before = trials.removeLast()
+        values.clear()
+        values.putAll(before)
+        return failure
+    }
 
     internal fun resolveValue(name: String): SanskritValue? = runtimeValue(name)
 
@@ -352,6 +425,19 @@ class CompiledProgramRuntime private constructor(
         val snapshot = participants.mapValues { (_, members) -> members.map(::historySnapshot) }
         val completed = CompletedAction(historySnapshot(value), snapshot)
         actionResults.getOrPut(dhatuUpadesha, ::mutableListOf).add(completed)
+        actionResults.getOrPut(ANY_ACTION_RESULT, ::mutableListOf).add(completed)
+    }
+
+    /**
+     * A past-tense statement: the latest action under [key] (its exact identity, or its root) whose participants agree
+     * with every stated role. Nothing is recorded; a recall is not a new action.
+     */
+    fun recallActionValues(key: String, roles: Array<Karaka>, participants: Array<SanskritValue>): SanskritValue {
+        require(roles.size == participants.size) { "Participant values and roles must align." }
+        val stated = roles.indices.groupBy { roles[it] }.mapValues { (_, indices) -> indices.map { historySnapshot(participants[it]) } }
+        return actionResults[key]?.lastOrNull { action -> stated.all { (role, values) -> action.participants[role] == values } }?.result
+            ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
+                "एषा क्रिया पूर्वं न कृता। (No completed action with these participants is remembered; a past-tense statement only recalls (use लोट् to perform it))")
     }
 
     /** JVM entry point for atomically recording ordered typed participants. */
@@ -464,6 +550,10 @@ class CompiledProgramRuntime private constructor(
     fun loadValueOrWord(name: String): SanskritValue = runtimeValue(name) ?: SanskritValue.Shabda(name)
 
     fun storeValue(name: String, value: SanskritValue) {
+        if (name == CONDITION_RESULT) {
+            reportedCondition = (value as? SanskritValue.Satya)?.boolean
+            return
+        }
         if (name != "LastResult") {
             parameterFrames.reversed().firstOrNull { name in it.parameterValues }?.let { frame ->
                 frame.aliases.getValue(name).forEach { frame.parameterValues[it] = value }
@@ -485,6 +575,8 @@ class CompiledProgramRuntime private constructor(
         var returnRequested: Boolean = false,
         /** For a procedure call: what its caller could see, restored when the call returns. */
         val callerState: CallerState? = null,
+        /** Made from inside a loop: a तिष्ठ in the call leaves that loop. */
+        var calledInLoop: Boolean = false,
     )
 
     private class CallerState(

@@ -20,7 +20,7 @@ object NominalModifierAttachment {
             ?: return NominalAttachmentAnalysis(emptyList(), NominalAttachmentDiagnostic.MISSING_SUP)
         val candidates = heads.mapIndexedNotNull { index, head ->
             val headSup = (head as? SupBearingPada)?.sup ?: return@mapIndexedNotNull null
-            val common = modifierSup.affixCandidates.toSet().intersect(headSup.affixCandidates.toSet())
+            val common = dev.panini.analysis.NominalAgreementRule.sharedSup(modifierSup.affixCandidates, headSup.affixCandidates)
             if (common.isEmpty() || !NominalGenderAgreement.compatible(modifier, head)) return@mapIndexedNotNull null
             NominalAttachmentCandidate(index, common, NominalGenderAgreement.knownGenders(modifier).isNotEmpty() &&
                 NominalGenderAgreement.knownGenders(head).isNotEmpty())

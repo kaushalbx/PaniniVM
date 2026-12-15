@@ -21,7 +21,15 @@ internal class StructuredValueExecutor {
         val resolved = replaceAttributeReferences(
             invocation, structStore, operands, knownOperationStems, resolveRuntimeValue,
         ) ?: return null
-        return ResolvedInvocation(resolved, ValueEnvironment(operands))
+        val phrases = ValuePhrases.project(resolved, "__pvm_value_", knownOperationStems)
+        phrases.operands.forEach { operand ->
+            when (val value = ValuePhrases.evaluate(operand.phrase) { name -> operands[name] ?: resolveRuntimeValue(name) }) {
+                is ExecutionResult.Success -> operands[operand.name] = requireNotNull(value.typedValue)
+                is ExecutionResult.Failure -> throw ValuePhraseException(value)
+                else -> return null
+            }
+        }
+        return ResolvedInvocation(phrases.invocation, ValueEnvironment(operands))
     }
 
     fun resolve(

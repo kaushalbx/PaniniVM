@@ -92,6 +92,7 @@ object PvmScript {
                 it is dev.panini.vyakaranam.ast.ForEach ||
                     it is dev.panini.vyakaranam.ast.CollectionRelativeAction ||
                     it is dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate ||
+                    it is dev.panini.vyakaranam.ast.RelativeSelection ||
                     it is dev.panini.vyakaranam.ast.Repeat ||
                     it is dev.panini.vyakaranam.ast.Recurrence ||
                     (it is dev.panini.vyakaranam.ast.Invocation && it.implicitValuePada != null)
@@ -142,12 +143,15 @@ object PvmScript {
             }
         }
 
+    /** The statements in written order, before deferred sentences move to their readers. */
+    fun parseWritten(source: String): List<PvmScriptStatement> = fromDocument(parser.parseDocument(source))
+
     fun parse(source: String): List<PvmScriptStatement> {
-        return fromDocument(parser.parseDocument(source))
+        return Deferral.reorder(Prohibitions.lower(Composition.lower(Comparative.lower(SetForms.lower(Measures.lower(Imports.strip(fromDocument(parser.parseDocument(source)))))))))
     }
 
     private fun nativeSentence(original: dev.panini.vyakaranam.ast.Ukti): PvmScriptStatement.Sentence {
-        val ukti = VyakaranamExecutionAdapter.normalizeFrequencyAst(original)
+        val ukti = VyakaranamExecutionAdapter.normalizeFrequencyAst(original).let { it.copy(body = Divisibility.lower(it.body)) }
         val isNishedha = isProhibitionSentence(ukti)
         val sentence = PvmScriptStatement.Sentence(original.sourceText, ukti, isNishedha)
         return sentence.copy(semantics = PvmSentenceClassifier.classify(sentence))

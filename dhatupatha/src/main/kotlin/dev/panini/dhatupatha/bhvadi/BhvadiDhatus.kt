@@ -253,7 +253,7 @@ object BhvadiDhatus {
                 "01.0020",
                 20,
                 "उर्दँ",
-                "ऊर्द्",
+                "उर्द्",
                 "माने क्रीडायां आस्वादने च",
                 "नापना, गिनना, क्रीडा करना, खेलना",
                 "to measure,to leap, to jump, to taste,to grant,to be cheerful",
@@ -266,7 +266,7 @@ object BhvadiDhatus {
                 "01.0021",
                 21,
                 "कुर्दँ",
-                "कूर्द्",
+                "कुर्द्",
                 "क्रीडायाम् एव",
                 "खेलना",
                 "to leap, to jump",
@@ -279,7 +279,7 @@ object BhvadiDhatus {
                 "01.0022",
                 22,
                 "खुर्दँ",
-                "खूर्द्",
+                "खुर्द्",
                 "क्रीडायाम् एव",
                 "खेलना",
                 "to leap, to jump",
@@ -292,7 +292,7 @@ object BhvadiDhatus {
                 "01.0023",
                 23,
                 "गुर्दँ",
-                "गूर्द्",
+                "गुर्द्",
                 "क्रीडायाम् एव",
                 "खेलना",
                 "to leap, to jump",
@@ -2970,7 +2970,7 @@ object BhvadiDhatus {
                 "01.0229",
                 229,
                 "षस्जँ",
-                "सज्ज्",
+                "सस्ज्",
                 "गतौ",
                 "जाना",
                 "to go",
@@ -3100,7 +3100,7 @@ object BhvadiDhatus {
                 "01.0239",
                 239,
                 "हुर्छाँ",
-                "हूर्छ्",
+                "हुर्छ्",
                 "कौटिल्ये",
                 "गिरना, दूर हटना",
                 "to fall off, to move away, to retract",
@@ -3113,7 +3113,7 @@ object BhvadiDhatus {
                 "01.0240",
                 240,
                 "मुर्छाँ",
-                "मूर्छ्",
+                "मुर्छ्",
                 "मोहसमुच्छ्राययोः",
                 "मूर्च्छित होना, मुरझाना",
                 "to faint,to be unconscious, to be shy",
@@ -3126,7 +3126,7 @@ object BhvadiDhatus {
                 "01.0241",
                 241,
                 "स्फुर्छाँ",
-                "स्फूर्छ्",
+                "स्फुर्छ्",
                 "विस्तृतौ",
                 "विस्तार करना",
                 "to expand, to spread",
@@ -4006,11 +4006,7 @@ object BhvadiDhatus {
                 "विशरणे", "", "to burst,to break open,to split open, to destroy, to shatter, explode",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
-            dhatu(
-                "01.0381", 381, "पठँ", "पठ्",
-                "व्यक्तायां वाचि", "पढ़ना, सीखना", "to learn, to read, to study, to recite",
-                PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
-            )
+            dhatu(PathDhatu())
             dhatu(
                 "01.0382", 382, "वठँ", "वठ्",
                 "स्थौल्ये", "मोटा होना, शक्तिवान होना, स्थूल होना", "to become fat, to gain weight",
@@ -4736,7 +4732,7 @@ object BhvadiDhatus {
                 PadaType.ATMANEPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0506", 506, "घुर्णँ", "घूर्ण्",
+                "01.0506", 506, "घुर्णँ", "घुर्ण्",
                 "भ्रमणे", "घूमना, भ्रमण करना", "to roam round",
                 PadaType.ATMANEPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
@@ -5544,42 +5540,42 @@ object BhvadiDhatus {
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0650", 650, "उर्वीँ", "ऊर्व्",
+                "01.0650", 650, "उर्वीँ", "उर्व्",
                 "हिंसायाम्", "मारना", "to kill, to destroy, to hurt",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0651", 651, "तुर्वीँ", "तूर्व्",
+                "01.0651", 651, "तुर्वीँ", "तुर्व्",
                 "हिंसायाम्", "मारना", "to kill, to destroy, to hurt",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0652", 652, "थुर्वीँ", "थूर्व्",
+                "01.0652", 652, "थुर्वीँ", "थुर्व्",
                 "हिंसायाम्", "मारना", "to kill, to destroy, to hurt",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0653", 653, "दुर्वीँ", "दूर्व्",
+                "01.0653", 653, "दुर्वीँ", "दुर्व्",
                 "हिंसायाम्", "मारना", "to kill, to destroy, to hurt",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0654", 654, "धुर्वीँ", "धूर्व्",
+                "01.0654", 654, "धुर्वीँ", "धुर्व्",
                 "हिंसायाम्", "मारना", "to kill, to destroy, to hurt",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0655", 655, "गुर्वीँ", "गूर्व्",
+                "01.0655", 655, "गुर्वीँ", "गुर्व्",
                 "उद्यमने", "उद्यम करना", "to endeavour",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0656", 656, "मुर्वीँ", "मूर्व्",
+                "01.0656", 656, "मुर्वीँ", "मुर्व्",
                 "बन्धने", "बांधना, रोकना", "to bind, to hinder",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
-                "01.0657", 657, "पुर्वँ", "पूर्व्",
+                "01.0657", 657, "पुर्वँ", "पुर्व्",
                 "पूरणे", "पूर्ण करना", "to fill, to complete",
                 PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
@@ -6378,7 +6374,7 @@ object BhvadiDhatus {
             dhatu(
                 "01.0794", 794, "विषुँ", "विष्",
                 "सेचने", "प्रोक्षण करना, सींचना", "to sprinkle",
-                PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.UDATTA,
+                PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
             )
             dhatu(
                 "01.0795", 795, "मिषुँ", "मिष्",
@@ -7202,9 +7198,9 @@ object BhvadiDhatus {
                 "मारना,चोट पोहोचाना, तृप्त होना, अनुभव करना, समझना",
                 "to kill, to hurt, to please, to satisfy, to perceive, to understand",
                 PadaType.PARASMAIPADA,
-                ItStatus.SET,
+                ItStatus.ANIT,
                 Karmatva.SAKARMAKA,
-                Accent.UDATTA,
+                Accent.ANUDATTA,
             )
             dhatu(
                 "01.0924", 924, "चलँ", "चल्",

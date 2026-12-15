@@ -12,7 +12,7 @@ object TypedParticipantBinding {
     fun orderValues(expected: List<PrakriyaValueType>, values: List<SanskritValue>): List<SanskritValue> {
         val actual = values.map(PrakriyaValueClassifier::classifyValue)
         require(acceptsTypes(expected, actual)) {
-            "Procedure typed participant mismatch: expected $expected, received $actual."
+            "मानानां प्रकाराः न सङ्गच्छन्ते। (Procedure typed participant mismatch: expected $expected, received $actual)"
         }
         val groups = values.groupBy(PrakriyaValueClassifier::classifyValue)
             .mapValues { (_, values) -> values.iterator() }

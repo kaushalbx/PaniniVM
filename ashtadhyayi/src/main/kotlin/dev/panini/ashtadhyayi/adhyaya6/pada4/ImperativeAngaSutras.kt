@@ -78,7 +78,9 @@ object NityamKarotehSutra : Sutra<DerivationState, DerivationChange>(
         val suffix = u(context) ?: return false
         val next = context.terms.drop(context.terms.indexOf(suffix) + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return false
         return (root.varnas == listOf(Vyanjana.KA, Svara.U, Vyanjana.RA) || root.varnas == listOf(Vyanjana.KA, Svara.A, Vyanjana.RA)) &&
-            next.varnas.first() in setOf(Vyanjana.MA, Vyanjana.VA) && isKngitSarvadhatuka(context, suffix)
+            // 6.4.109 ये च: and before the य् of यासुट्: कुर्यात्.
+            ((next.id == "yasut" && next.varnas.first() == Vyanjana.YA && !next.itProcessingPending) ||
+                next.varnas.first() in setOf(Vyanjana.MA, Vyanjana.VA) && isKngitSarvadhatuka(context, suffix))
     }
     override fun apply(context: DerivationState): DerivationChange {
         val suffix = requireNotNull(u(context))

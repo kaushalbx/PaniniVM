@@ -1,6 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
 import dev.panini.core.Prayoga
+import dev.panini.core.TingAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -22,9 +23,13 @@ object SarvadhatukeYakSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "भाव और कर्म में सार्वधातुक प्रत्यय परे रहते धातु से 'यक्' विकरण होता है।",
     type = SutraType.NITYA, chapter = 3, pada = 1, optional = false, kramaValue = 310067,
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    // Like शप् (3.1.68), it comes between the root and the ending before their sounds can join.
+    blocks = setOf("6.1.68", "6.1.77", "6.1.78", "6.1.87", "6.1.88", "6.1.97", "6.1.101"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.prayoga in setOf(Prayoga.KARMANI, Prayoga.BHAVE) &&
+        !context.hasArdhadhatukaTing() &&
+        context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
         context.allEffectiveTerms.none { it.upadesha == "यक्" }
 
     override fun apply(context: DerivationState): DerivationChange {
@@ -33,7 +38,7 @@ object SarvadhatukeYakSutra : Sutra<DerivationState, DerivationChange>(
             createdBySutra = sutra, itProcessingPhase = ItProcessingPhase.RAW_UPADESHA,
         )
         return DerivationChange(
-            state = context.addTerm(yak),
+            state = context.insertBeforeTingOrLingAugment(yak),
             explanation = "3.1.67 prescribes यक् in karmaṇi/bhāve Sārvadhātuka.",
         )
     }

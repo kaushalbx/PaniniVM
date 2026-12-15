@@ -55,21 +55,20 @@ object PrathamayohPurvaSavarnahSutra : Sutra<DerivationState, DerivationChange>(
         // Dual and jas behavior is kept separate from that śas domain.
         val ikSas = suffix.sourceSupAffix == SupAffix.SAS && suffix.hasCurrentAffix(SupAffix.SAS) &&
             leftPhoneme in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L, Svara.LL)
-        val shortIkDual = leftPhoneme in setOf(Svara.I, Svara.U) &&
+        // Before au/auṭ any ik; before jas a long one too. 6.1.105 दीर्घाज्जसि च then forbids the long ones.
+        val ikDual = leftPhoneme in setOf(Svara.I, Svara.II, Svara.U, Svara.UU) &&
             listOf(SupAffix.AU, SupAffix.AUT).any(suffix::hasCurrentAffix)
-        if (leftPhoneme !in setOf(Svara.A, Svara.AA) && !shortIkDual && !ikSas) return false
+        val longJas = leftPhoneme in setOf(Svara.II, Svara.UU) && suffix.hasCurrentAffix(SupAffix.JAS)
+        if (leftPhoneme !in setOf(Svara.A, Svara.AA) && !ikDual && !longJas && !ikSas) return false
+        if (context.isBlockedAtBoundary(sutra, stem.id, suffix.id)) return false
+        // The sup must be its own sound first (औट् is औ only after 1.3.3, 1.3.9), as 6.1.104 sees it.
+        if (suffix.itProcessingPending || suffix.itDesignations.isNotEmpty() || suffix.deferredItDesignations.isNotEmpty()) return false
 
         val engine = Ashtadhyayi.pratyaharaEngine
         if (!engine.contains(Pratyahara.AK, leftPhoneme)) return false
 
         val rightChar = suffix.varnas.firstOrNull() ?: return false
         if (!engine.contains(Pratyahara.AC, rightChar)) return false
-
-        // Ami Purvah (6.1.107) has precedence for sup-am.
-        // Nadici (6.1.104) block:
-        if (leftPhoneme in setOf(Svara.A, Svara.AA) && engine.contains(Pratyahara.IC, rightChar)) {
-            return false
-        }
 
         return true
     }

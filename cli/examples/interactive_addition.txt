@@ -2,13 +2,13 @@
 # Enter either ASCII digits (for example 10) or Devanagari digits (for example १०).
 
 # Read the first number and bind it to प्रथमम्.
-प्रथमम् सङ्ख्यायै ग्रह्णीहि ।
+प्रथमं सङ्ख्यायै ग्राहय ।
 
 # Read the second number and bind it to द्वितीयम्.
-द्वितीयम् सङ्ख्यायै ग्रह्णीहि ।
+द्वितीयं सङ्ख्यायै ग्राहय ।
 
 # Add the two captured values.
-प्रथमम् द्वितीयम् च युज्यस्व ।
+प्रथमं द्वितीयं च योजय ।
 
 # Print the result.
-योगस्य फलम् मोद्रय ।
+योगस्य फलं मुद्रय ।

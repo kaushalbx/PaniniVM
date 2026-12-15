@@ -16,7 +16,7 @@ object ListInsertAtAction : DhatuAction("सूचीस्थाननिक्
             ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Indexed insertion requires one value.")
         val result = try { insertListMember(collection, index, inserted) }
         catch (error: PersistentListOperationException) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            return error.failure()
         }
         return ExecutionResult.Success(result.toDisplayText(), operation.name,
             listOf("Returned a persistent list with one member inserted."), result)

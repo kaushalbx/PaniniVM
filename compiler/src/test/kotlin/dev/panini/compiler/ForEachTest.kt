@@ -59,15 +59,20 @@ class ForEachTest {
         }
     }
 
-    @Test fun `legacy indexed prati iteration remains compatible`() {
-        val source = """
+    @Test fun `indexed prati is retired and its fix takes the member with its position`() {
+        val retired = """
             $declaration
             सूची + ङस् सदस्य + अम् क्रम + अम् प्रति
                 क्रम + अम् मुद्र् + णिच् + लोट् + सिप् ।
         """.trimIndent()
-        val interpreted = PaniniVM().evalScript(source)
+        val found = PrakriyaScriptValidator.validate(retired).single { it.code == "RETIRED_INDEXED_PRATI" }
+        val fix = found.corrections.single()
+        assertTrue(PaniniVM().evalScript(retired).any { it is ExecutionResult.Failure })
+        val fixed = retired.replaceRange(fix.span.start, fix.span.endExclusive, fix.replacement)
+        assertTrue("सूची + ङस् एकैक + अम् सदस्य + अम् तद् + ङस् क्रम + अम् च ग्रह् + क्त्वा" in fixed, fixed)
+        val interpreted = PaniniVM().evalScript(fixed)
         assertTrue(interpreted.all { it is ExecutionResult.Success }, interpreted.toString())
-        assertEquals("त्रीणि", compiled(source, "LegacyIndexedForEach").getValue("LastResult").toDisplayText())
+        assertEquals("त्रीणि", compiled(fixed, "IndexedForEach").getValue("LastResult").toDisplayText())
     }
 
     @Test fun `genitive pronoun names a local list as the distributive whole`() {
@@ -138,12 +143,11 @@ class ForEachTest {
         assertTrue(PaniniVM().evalScript(unselected).all { it is ExecutionResult.Success })
         assertEquals("नव", compiled(unselected, "UnselectedForEach").getValue("LastResult").toDisplayText())
     }
-    @Test fun `snapshot preserves typed empty lists and rejects participant groups`() {
+    @Test fun `snapshot preserves typed empty lists and reads a group by its members`() {
         val empty = SanskritValue.Suchi(emptyList(), ListMemberType.NUMBER)
         assertEquals(empty, CompilerValueOperations.listSnapshot(empty))
-        assertFailsWith<CompiledPaniniExecutionException> {
-            CompilerValueOperations.listSnapshot(SanskritValue.Gana(emptyList()))
-        }
+        assertEquals(SanskritValue.Suchi(emptyList()), CompilerValueOperations.listSnapshot(SanskritValue.Gana(emptyList())))
+        assertFailsWith<CompiledPaniniExecutionException> { CompilerValueOperations.listSnapshot(SanskritValue.Shabda("राम")) }
     }
 
     @Test fun `scoped runtime binding restores assignment target`() {
@@ -282,7 +286,7 @@ class ForEachTest {
     }
 
     @Test fun `break is consumed by nearest loop`() {
-        val source = "$declaration\nसूची + ङस् सदस्य + अम् प्रति वि + स्था + लोट् + सिप् ।\nद्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।"
+        val source = "$declaration\nसूची + ङस् सदस्य + अम् प्रति स्था + लोट् + सिप् ।\nद्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।"
         val results = PaniniVM().evalScript(source)
         assertTrue(results.all { it is ExecutionResult.Success }, results.toString())
         assertEquals(3, results.size)

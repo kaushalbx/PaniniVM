@@ -69,7 +69,7 @@ class PrakriyaMultiFileTest {
     fun `vi stha terminates the nearest samjna repetition`() {
         val script = """
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ॥
+            स्था + लोट् + सिप् ॥
 
             पञ्च + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()

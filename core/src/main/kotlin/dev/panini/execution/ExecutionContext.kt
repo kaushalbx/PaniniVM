@@ -39,7 +39,7 @@ data class ExecutionContext(
 
     /** The extreme member of the group; लोप when the group is empty and so has none. */
     fun superlative(expression: ExecutionExpression.Superlative): SanskritValue =
-        superlativeOf(resolveValues(expression.group).singleOrNull(), expression.predicate)
+        superlativeOf(resolveValues(expression.group).singleOrNull(), expression.predicate, expression.key)
 
     fun resolve(expression: ExecutionExpression): List<String> =
         resolveValues(expression).map { it.toDisplayText() }
@@ -81,16 +81,24 @@ data class ExecutionContext(
 }
 
 /** One rule for both backends: the first of equal extremes is chosen, so the choice is stable. */
-fun superlativeOf(group: SanskritValue?, predicate: CopularPredicate): SanskritValue {
+fun superlativeOf(group: SanskritValue?, predicate: CopularPredicate, key: String? = null): SanskritValue {
     val members = when (group) {
         is SanskritValue.Suchi -> group.items
         is SanskritValue.Gana -> group.elements
         else -> throw IllegalArgumentException("A superlative chooses from one list.")
     }
     val sign = if (predicate == CopularPredicate.LESS_THAN) -1 else 1
+    // By a key: each member must hold it, and its value there is what is compared.
+    fun measure(member: SanskritValue): SanskritValue = if (key == null) member else {
+        val keyValue = SanskritValue.Shabda(key)
+        require(member is SanskritValue.Rupa && Kosha.hasKey(member, keyValue)) {
+            "A superlative by '$key' needs every member to hold that key; ${member.toDisplayText()} does not."
+        }
+        Kosha.lookup(member, keyValue)
+    }
     return members.fold(SanskritValue.Lopa as SanskritValue) { best, member ->
         if (best == SanskritValue.Lopa) member else {
-            val order = requireNotNull(compareNumericValues(member, best)) { "A superlative compares numbers." }
+            val order = requireNotNull(compareNumericValues(measure(member), measure(best))) { "A superlative compares numbers." }
             if (order * sign > 0) member else best
         }
     }

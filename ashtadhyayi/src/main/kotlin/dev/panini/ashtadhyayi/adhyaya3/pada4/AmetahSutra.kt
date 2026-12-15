@@ -25,7 +25,7 @@ object AmetahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val affix = context.terms.lastOrNull() ?: return false
-        val presentStemEstablished = context.terms.any { it.id in setOf("shap", "shyan", "shnu", "sha", "tanadi-u", "shna", "nic") } ||
+        val presentStemEstablished = context.terms.any { it.id in setOf("shap", "shyan", "shnu", "sha", "tanadi-u", "shna", "nic", "yak") } ||
             context.droppedTerms.any { it.id == "shap" || it.upadesha in setOf("श्नम्", "श्लु") }
         if (context.effectiveContext.rupa.lakara != Lakara.LOT || !presentStemEstablished) return false
         val activeJhi = affix.upadesha == "झि" && affix.varnas !in completedJhiEndings

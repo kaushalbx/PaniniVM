@@ -28,7 +28,7 @@ class SubantaEngine(
         val plan = requireNotNull(SubantaFormPlans.find(request.vibhakti, request.vacana)) {
             "No complete downstream plan exists for ${SupAffix.select(request.vibhakti, request.vacana).upadesha}."
         }
-        return engine.derive(request.initialState()).apply {
+        return engine.derive(AncuStems.identify(request).initialState()).apply {
             verifyDerivation("4.1.2", plan.affix.upadesha, plan.requiredSutras, plan.finalStage)
         }
     }
@@ -38,7 +38,7 @@ class SubantaEngine(
         val plan = requireNotNull(SubantaFormPlans.find(request.vibhakti, request.vacana)) {
             "No complete downstream plan exists for ${SupAffix.select(request.vibhakti, request.vacana).upadesha}."
         }
-        return engine.deriveAll(request.initialState()).onEach {
+        return engine.deriveAll(AncuStems.identify(request).initialState()).onEach {
             it.verifyDerivation("4.1.2", plan.affix.upadesha, plan.requiredSutras, plan.finalStage)
         }
     }

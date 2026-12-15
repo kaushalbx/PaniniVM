@@ -129,7 +129,10 @@ object VadavrajaHalantasyacahSutra : Sutra<DerivationState, DerivationChange>(
         return v.indexOfLast { it in vowels }.takeIf { it >= 0 && vrddhiOf(v[it]) != null }
     }
 
-    override fun matches(context: DerivationState) = vowelIndex(context) != null
+    override fun matches(context: DerivationState) = 
+        // 6.1.58 gives सृज् and दृश् their अम् first: अद्राक्षीत्.
+        context.terms.none { it.kind == dev.panini.derivation.TermKind.DHATU &&
+            dev.panini.ashtadhyayi.adhyaya6.pada1.SrjidrsorJhalyAmAkitiSutra.governs(it) } && vowelIndex(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val dhatu = requireNotNull(sicLocus(context)).dhatu

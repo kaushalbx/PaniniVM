@@ -24,7 +24,7 @@ class BinarySearchTest {
     private fun program(list: List<Int>, sought: Int): String = example.lines().map { line ->
         when {
             line.endsWith(" इति") -> list.joinToString(" ") { nominative(it) } + " इति"
-            line.endsWith("लक्ष्य + ङि स्था + णिच् + लोट् + सिप् ।") -> "${accusative(sought)} लक्ष्य + ङि स्था + णिच् + लोट् + सिप् ।"
+            line.startsWith("लक्ष्य + सुँ ") -> "लक्ष्य + सुँ ${nominative(sought)} भू + लोट् + तिप् ।"
             else -> line
         }
     }.joinToString("\n")
@@ -85,7 +85,7 @@ class BinarySearchTest {
 
     @Test fun `the readable text renders the halving step`() {
         val spoken = dev.panini.execution.PvmUktiSadhaka().sadhayaScript(example)
-        assertTrue("आदिम् अन्तं च योजय ततः योजनस्य फलं द्वे च विभाज्य मध्ये स्थापय ।" in spoken, spoken)
-        assertTrue("यावद् आदिः अन्ताद् न्यूनः अस्ति तावद् भेदनेन कुरु ।" in spoken, spoken)
+        assertTrue("आदेः अन्तस्य च योगं द्वे च विभाज्य मध्ये स्थापय ।" in spoken, spoken)
+        assertTrue("यावद् आदिः अन्ताद् न्यूनः अस्ति तावत् अथ" in spoken, spoken)
     }
 }

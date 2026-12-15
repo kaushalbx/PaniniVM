@@ -10,7 +10,7 @@ class ProcedureResultSchemaTest {
             अवस्था + सुँ मान + सुँ च फलरूप + ङस् क्षेत्र + जस् असँ + लट् + झि ।
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             परिणाम + सुँ फलरूप + सुँ असँ + लट् + तिप् ।
-            वि + स्था + लोट् + सिप् ॥
+            स्था + लोट् + सिप् ॥
             परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last())

@@ -26,9 +26,10 @@ class SmrDhatu : Dhatu(
     arthaEnglish = "to remember, to keep in mind, to retain context",
     gana = DhatuGana.BHVADI,
     pada = PadaType.PARASMAIPADA,
-    itStatus = ItStatus.SET,
+    // anit, as 01.0919 स्मृ आध्याने: a one-syllable ऋ-final root (anit-kārikā; only वृङ्, वृञ् take इट्).
+    itStatus = ItStatus.ANIT,
     karmatva = Karmatva.SAKARMAKA,
-    svara = Accent.UDATTA,
+    svara = Accent.ANUDATTA,
     operations = listOf(
        SmritiSaveAction.op {
             requires(Karaka.KARMAN)

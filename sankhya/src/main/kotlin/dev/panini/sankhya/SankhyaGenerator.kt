@@ -94,6 +94,9 @@ class SankhyaGenerator(
 
     fun distribution(value: Long): DerivationResult = deriveTaddhita(value, Samjna.DHA)
 
+    /** 5.4.43: so many at a time (द्विशः). */
+    fun groups(value: Long): DerivationResult = deriveTaddhita(value, Samjna.SHAS)
+
     private fun deriveTaddhita(value: Long, samjna: Samjna): DerivationResult {
         require(value >= 0L) { "Negative numbers are not supported: $value" }
         val initial = derivationFactory.createTaddhitaBase(expressionBuilder.build(value))

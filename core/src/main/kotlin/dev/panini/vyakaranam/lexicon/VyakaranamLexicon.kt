@@ -81,6 +81,14 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
         listOf("राम", "देव").forEach { text ->
             put(text, PratipadikaEntry(text, setOf(Linga.PUMS)))
         }
+        // Amarakośa (GRETIL 2.8.1352, vaiśyavarga): पादस्तुरीयो भागः स्यादंशभागौ तु वण्टके. पादः, भागः and the dual अंशभागौ are
+        // masculine forms, which is how the kośa states gender; 1.3.206 (कला तु षोडशो भागो) has भाग masculine too. The
+        // fraction words of §7.17 decline from these.
+        listOf("भाग", "अंश", "पाद").forEach { text ->
+            put(text, PratipadikaEntry(text, setOf(Linga.PUMS)))
+        }
+        // लब्धि, the quotient: लभ् + क्तिन् (3.3.94 स्त्रियां क्तिन्), so Liṅgānuśāsana 9 क्तिन्नन्तः makes it feminine.
+        put("लब्धि", PratipadikaEntry("लब्धि", emptySet(), lingaPratyaya = "क्तिन्"))
         // Masculine nominal stems explicitly attested by Amarakośa:
         // ghaṭa 2.9.32, putra 2.6.27, doṣa 3.3.226, guru 1.3.24/2.7.7,
         // hetu 1.4.28, and prabhu 3.1.23. Admit stems, never corpus surface forms; gender is

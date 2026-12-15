@@ -20,13 +20,9 @@ object TudadiDhatus {
             "प्रेरणे", "प्रेरणा करना", "to inspire",
             PadaType.UBHAYAPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
         )
+        dhatu(DishDhatu())
         dhatu(
-            "06.0003", 3, "दिशँ", "दिश्",
-            "अतिसर्जने", "दान देना", "to give, to donate, to grant, to leave",
-            PadaType.UBHAYAPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
-        )
-        dhatu(
-            "06.0004", 4, "भ्रस्जँ", "भ्रज्ज्",
+            "06.0004", 4, "भ्रस्जँ", "भ्रस्ज्",
             "पाके", "पकाना, भुजना", "to fry,to roast,to parch",
             PadaType.UBHAYAPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
         )
@@ -57,12 +53,12 @@ object TudadiDhatus {
             PadaType.ATMANEPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
         )
         dhatu(
-            "06.0011", 11, "ओँलस्जीँ", "लज्ज्",
+            "06.0011", 11, "ओँलस्जीँ", "लस्ज्",
             "व्रीडायाम्", "लज्जित होना", "to be ashamed,to be shy",
             PadaType.ATMANEPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
         )
         dhatu(
-            "06.0012", 12, "ओँव्रस्चूँ", "व्रश्च्",
+            "06.0012", 12, "ओँव्रस्चूँ", "व्रस्च्",
             "छेदने", "छेद करना, कतरना", "to cut,to make a hole, to tear",
             PadaType.PARASMAIPADA, ItStatus.VET, Karmatva.SAKARMAKA, Accent.UDATTA,
         )
@@ -457,11 +453,7 @@ object TudadiDhatus {
             "श्लेषणे", "मिलना, संयुक्त होना, जुड़ना", "to join, to unite, to meet",
             PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
         )
-        dhatu(
-            "06.0092", 92, "लिखँ", "लिख्",
-            "अक्षरविन्यासे", "लिखना", "to write,to scratch,to draw, to scribble",
-            PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.UDATTA,
-        )
+        dhatu(LikhDhatu())
         dhatu(
             "06.0093", 93, "कुटँ", "कुट्",
             "कौटिल्ये", "टेढ़ा होना, उगाना, फसाना", "to be crooked,to bend, to grow, to cheat",
@@ -749,7 +741,7 @@ object TudadiDhatus {
             PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
         )
         dhatu(
-            "06.0151", 151, "टुमस्जोँ", "मज्ज्",
+            "06.0151", 151, "टुमस्जोँ", "मस्ज्",
             "शुद्धौ", "स्नान करना, नहाना", "to bathe, to submerge",
             PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.AKARMAKA, Accent.ANUDATTA,
         )

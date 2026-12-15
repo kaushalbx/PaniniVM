@@ -6,7 +6,6 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.core.KrtAffix
 import dev.panini.core.SanadiAffix
 import dev.panini.shiksha.Samjna
-import dev.panini.sutra.SutraStage
 import dev.panini.derivation.matchesAffix
 import dev.panini.shiksha.Varnamala
 import dev.panini.shiksha.toVarnas
@@ -16,6 +15,8 @@ data class KrdantaDerivationRequest(
     val samjna: Samjna,
     val upasarga: String? = null,
     val sanadiPratyayas: List<String> = emptyList(),
+    /** A requested meaning that rules read (6.1.81 śakyārtha, 6.1.82 tadartha); never inferred. */
+    val meaning: DerivationalMeaning? = null,
 )
 
 sealed interface KrdantaSourceStem {
@@ -35,13 +36,13 @@ sealed interface KrdantaSourceStem {
     }
 }
 
+/**
+ * Kṛdanta derivation runs every executable sūtra in one engine, as tiṅanta and subanta do: which rule applies is
+ * decided by the rules themselves and by vipratiṣedha, not by a fixed sequence of phases. The affix the request
+ * names is the one the speaker means (requestedKrt); no other affix of the third book is introduced.
+ */
 class KrdantaEngine(
-    private val pipeline: DerivationPipeline = DerivationPipeline(
-        stages = listOf(SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI, SutraStage.SANDHI),
-        finalizeState = { it.copy(stage = DerivationStage.FINAL) },
-        sutrasForStage = Ashtadhyayi::krdantaSutrasAt,
-        interleaveItProcessingAt = setOf(SutraStage.SANDHI),
-    ),
+    private val engine: DerivationEngine = DerivationEngine(Ashtadhyayi.executableSutras),
 ) {
     fun deriveSourceStem(
         dhatu: String,
@@ -55,7 +56,7 @@ class KrdantaEngine(
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INVALID_AFFIX_CONTEXT)
         }
         val samjna = sourceAffixSamjna(pratyaya)
-        val hasDhatu = DhatuPatha.all.any { it.matchesSurface(dhatu) }
+        val hasDhatu = DhatuPatha.find(dhatu) != null || DhatuPatha.all.any { it.matchesSurface(dhatu) }
         if (samjna == null) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_KRT_AFFIX)
         if (!hasDhatu) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_DHATU)
 
@@ -112,6 +113,7 @@ class KrdantaEngine(
         KrtAffix.TAVYAT -> Samjna.TAVYA
         KrtAffix.ANIYAR -> Samjna.ANIYAR
         KrtAffix.NYAT -> Samjna.NYAT
+        KrtAffix.YAT -> Samjna.YAT
         KrtAffix.NVUL -> Samjna.NVUL
         KrtAffix.TRC -> Samjna.TRC
         KrtAffix.GHAN -> Samjna.GHAN
@@ -122,7 +124,16 @@ class KrdantaEngine(
         else -> null
     }
 
-    fun derive(request: KrdantaDerivationRequest): DerivationResult {
+    /**
+     * Every optional branch of the iṭ, aṅga and final-consonant stages (7.2.56, 6.4.18, 8.2.33): क्रमित्वा, क्रान्त्वा,
+     * क्रन्त्वा; मूढ, मुग्ध.
+     */
+    fun deriveAll(request: KrdantaDerivationRequest): List<DerivationResult> =
+        derive(request, branching = true)
+
+    fun derive(request: KrdantaDerivationRequest): DerivationResult = derive(request, branching = false).single()
+
+    private fun derive(request: KrdantaDerivationRequest, branching: Boolean): List<DerivationResult> {
         require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) {
             "Unsupported sanādi pratyaya in kṛdanta derivation: ${request.sanadiPratyayas.joinToString()}"
         }
@@ -150,14 +161,45 @@ class KrdantaEngine(
                 add(canonicalSutra("6.1.71"))
             }
         }
-        return pipeline.derive(initial, bootstrap)
+        return run(initial, bootstrap, branching)
     }
+
+    /**
+     * The requested affix is introduced by its own sūtra (with 1.1.26, 7.1.37 where they belong); the engine then runs
+     * to a fixed point. Optional rules branch only when every form is asked for; the doubling and nasal options of
+     * 8.4.46, 8.4.47 and 8.4.57 are spelling variants and are left out.
+     */
+    private fun run(initial: DerivationState, bootstrap: List<DerivationSutra>, branching: Boolean): List<DerivationResult> {
+        var state = initial
+        val applications = mutableListOf<DerivationApplication>()
+        bootstrap.forEach { sutra ->
+            if (!sutra.matches(state)) return@forEach
+            val change = sutra.apply(state)
+            require(change.applied && change.state != state) { "Bootstrap sūtra ${sutra.sutra} did not perform an operation." }
+            applications += DerivationApplication(sutra.sutra, sutra.role, sutra.action, sutra.scope, sutra.renderTrace(),
+                state, change.state, change.explanation)
+            state = change.state.recordAppliedSutra(sutra.sutra, sutra.advancesTripadiFrontier && change.advancesTripadiFrontier)
+        }
+        val meant = applications.flatMap { it.delta.addedTerms }.filter { it.kind == TermKind.PRATYAYA }.map { it.upadesha }.toSet()
+        state = state.copy(context = state.context.copy(requestedKrt = meant))
+        val config = DerivationConfig(validateFinalItProcessing = false)
+        val results = if (branching) engine.deriveAll(state, config).filter { result ->
+            result.applications.none { it.sutra in phoneticOptions }
+        } else listOf(engine.derive(state, config))
+        return results.map { result ->
+            val final = result.final.copy(stage = DerivationStage.FINAL).requireCompleteItProcessing()
+            DerivationResult(initial, final, applications + result.applications, result.events, svaraResult = result.svaraResult)
+        }.distinctBy { it.final.surface to it.applications.map(DerivationApplication::sutra) }
+    }
+
+    private val phoneticOptions = setOf("8.4.46", "8.4.47", "8.4.57")
 
     private fun canonicalSelectionSutra(request: KrdantaDerivationRequest): DerivationSutra = canonicalSutra(when (request.samjna) {
         Samjna.KTVA -> "3.4.21"
         Samjna.TUMUN -> "3.3.158"
         Samjna.TAVYA, Samjna.ANIYAR -> "3.1.96"
         Samjna.NYAT -> "3.1.124"
+        Samjna.YAT -> "3.1.97"
         Samjna.KTA, Samjna.KTAVATU -> "3.2.102"
         Samjna.NVUL, Samjna.TRC -> "3.1.133"
         Samjna.GHAN -> "3.3.18"
@@ -173,7 +215,9 @@ class KrdantaEngine(
 
     private fun canonicalSutra(number: String) = Ashtadhyayi.requireExecutable(number)
 
+    /** A Dhātupāṭha id such as 04.0067 names one root exactly; a surface may name several. */
     private fun findDhatu(dhatu: String): Dhatu {
+        DhatuPatha.find(dhatu)?.let { return it }
         val candidates = DhatuPatha.preferRoots(DhatuPatha.all.filter { it.matchesSurface(dhatu) })
         return candidates.firstOrNull { it.preferredForSourceDerivation }
             ?: candidates.firstOrNull { it.derivationalSurface.removeSuffix("्") == dhatu.removeSuffix("्") }
@@ -203,7 +247,7 @@ class KrdantaEngine(
         val adanta = entry.gana == dev.panini.core.DhatuGana.CURADI &&
             entry.upadesha.toVarnas().lastOrNull() == dev.panini.shiksha.Svara.A
         val surface = if (!adanta && lexicalSurface.lastOrNull()?.let(Varnamala::isConsonant) == true) "$lexicalSurface्" else lexicalSurface
-        val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus, blocksNicGuna = entry.blocksNicGuna,
+        val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus, gana = entry.gana, blocksNicGuna = entry.blocksNicGuna,
             sourceDhatuId = entry.id, sourceDhatuKrama = entry.krama)
         terms += dhatu
         samjnas += SamjnaAssignment(dhatu.id, Samjna.DHATU)
@@ -216,7 +260,7 @@ class KrdantaEngine(
             samjnas = samjnas,
             activeAdhikaras = setOf("3.1.91", "6.4.1"),
             stage = DerivationStage.INITIAL,
-            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA)),
+            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA), requestedMeaning = request.meaning),
         )
     }
 }

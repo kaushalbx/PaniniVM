@@ -33,7 +33,8 @@ object VantoYiPratyayeSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi,
     action = SutraAction.ADESHA,
     scope = SutraScope.VARNA,
-    nimittaScope = NimittaScope.EXTERNAL
+    nimittaScope = NimittaScope.EXTERNAL,
+    stage = dev.panini.sutra.SutraStage.VOWEL_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.size < 2) return false
@@ -42,11 +43,22 @@ object VantoYiPratyayeSutra : Sutra<DerivationState, DerivationChange>(
 
         // 1. Affix must be a Pratyaya and start with 'y'
         val isYPratyaya = affix.varnas.firstOrNull() == Vyanjana.YA &&
-                        context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.PRATYAYA }
+                        (affix.kind == dev.panini.derivation.TermKind.PRATYAYA ||
+                            context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.PRATYAYA })
         if (!isYPratyaya) return false
 
         // 2. Stem must end in 'o' or 'au'
-        return stem.varnas.lastOrNull() in setOf(Svara.O, Svara.AU)
+        if (stem.varnas.lastOrNull() !in setOf(Svara.O, Svara.AU)) return false
+
+        // 3. 6.1.80 धातोस्तन्निमित्तस्यैव: a dhātu's ओ/औ takes the substitute only when that y-affix caused it, i.e.
+        // when it is the guṇa (7.3.84) or vṛddhi (7.2.115) made before this very affix: लव्यम्, पव्यम्, अवश्यलाव्यम्;
+        // not ओयते or औयत, whose ओ/औ come from elsewhere (Kāśikā).
+        if (stem.kind == dev.panini.derivation.TermKind.DHATU) return tannimitta(context, stem.id, stem.varnas.lastIndex)
+        return true
+    }
+
+    private fun tannimitta(context: DerivationState, stemId: String, index: Int) = context.substitutions.any {
+        it.targetId == stemId && it.sourceVarnaIndex == index && it.sutra in setOf("7.3.84", "7.2.115")
     }
 
     override fun apply(context: DerivationState): DerivationChange {

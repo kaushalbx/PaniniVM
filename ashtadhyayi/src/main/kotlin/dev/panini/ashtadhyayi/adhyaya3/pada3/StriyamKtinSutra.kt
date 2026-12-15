@@ -23,7 +23,6 @@ object StriyamKtinSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == null &&
         (context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA ||
             context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.Affix.KTIN }) &&
         context.allEffectiveTerms.none { it.upadesha == "क्तिन्" }

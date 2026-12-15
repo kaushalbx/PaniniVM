@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -24,7 +25,9 @@ object KasPratyayadAmAmantreLitSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LIT &&
-        context.allEffectiveTerms.any { it.upadesha == "कास्" || it.surface == "कास्" } &&
+        (context.allEffectiveTerms.any { it.upadesha == "कास्" || it.surface == "कास्" } ||
+            // प्रत्ययात्: a root ending in a sanādi pratyaya (3.1.32), such as णिच्: योजयाञ्चकार.
+            context.allEffectiveTerms.any { term -> dev.panini.core.SanadiAffix.entries.any { term.matchesAffix(it) } }) &&
         context.allEffectiveTerms.none { it.upadesha == "आम्" }
 
     override fun apply(context: DerivationState): DerivationChange {

@@ -23,6 +23,16 @@ data class ExecutionScope(
     val acceptedInvocations: Set<String> = emptySet(),
     val prakriyaRegistry: PrakriyaRegistry? = null,
     val procedureBindings: ProcedureLocalBindings? = null,
+    /** Completed actions of this session, read by a past-tense statement (RECALL). */
+    val memory: dev.panini.execution.memory.KriyaMemory = dev.panini.execution.memory.KriyaMemory(),
+    /** The names the program stores into ([StoredNames]): reading one before it holds a value fails. */
+    val storedNames: Set<String> = emptySet(),
+    /**
+     * Asks the host to permit a suspended action where it stands: the scope to go on with, or null to refuse. The
+     * action then completes in its own sentence, so the loop or procedure around it goes on too. Without it, the
+     * suspension is returned as a result.
+     */
+    val requestAuthority: ((ExecutionResult) -> ExecutionScope?)? = null,
 )
 
 sealed interface AuthorityDecision {

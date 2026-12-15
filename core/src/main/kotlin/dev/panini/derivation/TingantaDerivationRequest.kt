@@ -20,6 +20,10 @@ data class TingantaDerivationRequest(
     val pada: PadaType? = null,
     val sanadiPratyayas: List<String> = emptyList(),
     val gana: dev.panini.core.DhatuGana? = null,
+    /** For लिङ्: the benedictive āśīrliṅ (3.3.173) instead of vidhiliṅ (3.3.161). */
+    val ashis: Boolean = false,
+    /** कर्मणि or भावे: यक् (3.1.67) and ātmanepada (1.3.13) in the sārvadhātuka lakāras. */
+    val prayoga: Prayoga = Prayoga.KARTARI,
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)
@@ -43,17 +47,22 @@ data class TingantaDerivationRequest(
         }
         // A ṇic stem conjugates with śap whatever the root's own gaṇa. Curādi keeps its gaṇa because its ṇic is svārthika.
         val stemTerm = if (dev.panini.core.SanadiAffix.NIC in affixes && dhatuTerm.gana != null &&
-            dhatuTerm.gana != dev.panini.core.DhatuGana.CURADI) dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI) else dhatuTerm
+            dhatuTerm.gana != dev.panini.core.DhatuGana.CURADI) dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI)
+            // यक् makes an अ-final stem whatever the gaṇa, so the endings are those after शप्: क्रीयन्ते, अद्यन्ते.
+            else if (prayoga in setOf(Prayoga.KARMANI, Prayoga.BHAVE) && dhatuTerm.gana != null && dhatuTerm.gana != dev.panini.core.DhatuGana.CURADI)
+                dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI)
+            else dhatuTerm
         return DerivationState(
         listOf(stemTerm),
         context = DerivationalContext(
+            requestedMeaning = if (ashis) { require(lakara == Lakara.LING) { "Āśīḥ is a sense of लिङ् only." }; DerivationalMeaning.ASHIS } else null,
             requestedSanadi = affixes.map { requireNotNull(it).upadesha }.toSet(),
             kala = when (lakara) {
                 Lakara.LRT, Lakara.LRNG, Lakara.LUT -> Kala.BHAVISYAT
                 Lakara.LANG, Lakara.LIT, Lakara.LUNG -> Kala.BHUTA
                 else -> Kala.VARTAMANA
             },
-            rupa = Rupa(purusha = purusha, prayoga = Prayoga.KARTARI, vacana = vacana, lakara = lakara, pada = pada),
+            rupa = Rupa(purusha = purusha, prayoga = prayoga, vacana = vacana, lakara = lakara, pada = pada),
             letAugment = letAugment,
             letFormation = letFormation,
             letEOption = letEOption,

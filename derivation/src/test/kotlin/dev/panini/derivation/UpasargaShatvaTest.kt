@@ -31,9 +31,23 @@ class UpasargaShatvaTest {
         assertEquals("अभिसेवते", engine.joinPrefix("अभि", "सेवते", root("01.0574")))
     }
 
+    @Test fun `8_3_63 the s across the at augment`() {
+        // With speech continuing the pada-final त् is द् (8.2.39); only the stem is asserted.
+        assertTrue(engine.joinPrefix("नि", "असिञ्चत्", root("06.0170")).startsWith("न्यषिञ्च"))
+        assertTrue(engine.joinPrefix("अभि", "असुनोत्", root("05.0001")).startsWith("अभ्यषुणो"))
+        assertTrue(engine.joinPrefix("नि", "असीदत्", root("01.0990")).startsWith("न्यषीद"))
+        assertTrue(engine.joinPrefix("प्रति", "असीदत्", root("01.0990")).startsWith("प्रत्यसीद"))
+        assertEquals("पर्यषेवत", engine.joinPrefix("परि", "असेवत", root("01.0574")))
+    }
+
+    @Test fun `8_3_71 sivadi across at take the first option by default`() {
+        assertEquals("व्यषहत", engine.joinPrefix("वि", "असहत", root("01.0988")))
+        // अभि is not परि/नि/वि: neither 8.3.70 nor 8.3.71.
+        assertEquals("अभ्यसहत", engine.joinPrefix("अभि", "असहत", root("01.0988")))
+    }
+
     @Test fun `8_3_77 skabh after vi`() {
-        // 8.3.77 gives ष्. The Kāśikā form is विष्कभ्नाति; what keeps 8.4.2 from the श्ना's न is not
-        // modelled yet (the engine gives विष्कभ्णाति), so only the ष् is asserted.
-        assertTrue(engine.joinPrefix("वि", "स्कभ्नाति", root("01.0452")).startsWith("विष्कभ्"))
+        // 8.3.77 gives ष्; the श्ना's न stays by 8.4.39 (क्षुभ्नादि is an ākṛtigaṇa; the Kāśikā cites विष्कभ्नाति).
+        assertEquals("विष्कभ्नाति", engine.joinPrefix("वि", "स्कभ्नाति", root("09.0009")))
     }
 }

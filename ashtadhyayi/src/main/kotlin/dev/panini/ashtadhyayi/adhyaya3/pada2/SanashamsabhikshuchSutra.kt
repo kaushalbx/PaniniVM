@@ -22,7 +22,6 @@ object SanashamsabhikshuchSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == null &&
         context.allEffectiveTerms.none { it.upadesha == "उच्" }
 
     override fun apply(context: DerivationState): DerivationChange {

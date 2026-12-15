@@ -15,7 +15,10 @@ class TypedControlEffectTest {
 
     @Test
     fun `break lowering uses declared effect rather than operation name`() {
-        val plan = assertNotNull(ResolvedLeafPlanner.planAny("वि + स्था + लोट् + सिप् ।"))
+        // No root declares a loop break now that वि + स्था is retired (तिष्ठ is recognised by form), so the effect is declared here.
+        val ordinary = assertNotNull(ResolvedLeafPlanner.planAny("एक + अम् मुद्र् + णिच् + लोट् + सिप् ।"))
+        val plan = ordinary.copy(resolved = ordinary.resolved.copy(operation = ordinary.resolved.operation.copy(
+            action = dev.panini.actions.control.LoopBreakAction, controlSignal = ExecutionControlSignal.BREAK_LOOP)))
         assertEquals(ExecutionControlSignal.BREAK_LOOP, plan.resolved.operation.controlSignal)
         val executed = assertIs<ExecutionResult.Success>(plan.resolved.operation.action.execute(
             plan.resolved.context, plan.resolved.operation))

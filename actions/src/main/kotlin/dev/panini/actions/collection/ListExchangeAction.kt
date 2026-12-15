@@ -30,7 +30,7 @@ object ListExchangeAction : DhatuAction("सूचीस्थानविनि
         val result = try {
             exchangeListMembers(collection, first, second)
         } catch (error: PersistentListOperationException) {
-            return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, error.message.orEmpty())
+            return error.failure()
         }
         return ExecutionResult.Success(
             result.toDisplayText(), operation.name,

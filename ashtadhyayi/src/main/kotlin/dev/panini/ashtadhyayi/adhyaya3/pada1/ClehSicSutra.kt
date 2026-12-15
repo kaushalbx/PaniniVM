@@ -30,7 +30,7 @@ object ClehSicSutra : Sutra<DerivationState, DerivationChange>(
         if (ShalIgupadhadAnitahKsahSutra.matches(context)) return false
         if (NiShriDruSruBhyahKartariChangSutra.matches(context)) return false
         if (PusAdiDyutAdyLrditahParasmaipadesuSutra.matches(context)) return false
-        if (ChinKarmaniChaSutra.matches(context)) return false
+        if (CinBhavakarmanohSutra.matches(context)) return false
         return true
     }
 
