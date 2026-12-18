@@ -1,0 +1,74 @@
+package dev.panini.ashtadhyayi.adhyaya7.pada3
+
+import dev.panini.core.ItMarker
+import dev.panini.core.Lakara
+import dev.panini.core.SanadiAffix
+import dev.panini.core.TingAffix
+import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationState
+import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.ItProcessingPhase
+import dev.panini.derivation.TermKind
+import dev.panini.derivation.hasCurrentAffix
+import dev.panini.derivation.isAshirling
+import dev.panini.derivation.matchesAffix
+import dev.panini.derivation.term
+import dev.panini.shiksha.Svara
+import dev.panini.sutra.Sutra
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+import dev.panini.sutra.SutraStage
+import dev.panini.sutra.SutraType
+
+/** 6.1.45: आदेच उपदेशेऽशिति, limited here to ṇic, so गै becomes गा and then takes पुक्. */
+object AdecaUpadeshaNicSutra : Sutra<DerivationState, DerivationChange>(
+    number = "6.1.45",
+    text = "आदेच उपदेशेऽशिति",
+    hindiExplanation = "उपदेश में एच्-अन्त धातु को अशित् प्रत्यय परे आ होता है।",
+    type = SutraType.NITYA,
+    chapter = 6,
+    pada = 1,
+    optional = false,
+    kramaValue = 610045,
+    role = SutraRole.Vidhi,
+    action = SutraAction.ADESHA,
+    scope = SutraScope.DERIVATION,
+    stage = SutraStage.ANGAKARYA,
+), DerivationSutra {
+    private val ecFinals = setOf(Svara.E, Svara.AI, Svara.O)
+    /** "In upadeśa": the root as listed must end in एच्, not a form reached by vṛddhi or guṇa. */
+    private fun eligible(term: DerivationTerm) = term.kind == TermKind.DHATU && term.varnas.lastOrNull() in ecFinals &&
+        listedRootEndsIn(term, ecFinals)
+    /** अशिति: the next affix has had its it-letters found, and श् is not among them. */
+    private fun followedByAshit(context: DerivationState, root: DerivationTerm): Boolean {
+        val next = context.terms.dropWhile { it !== root }.drop(1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        if (next.matchesAffix(SanadiAffix.NIC)) return true
+        // मयते: in a sārvadhātuka lakāra the śit vikaraṇa will stand between root and ending, so wait for it.
+        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT,
+                Lakara.LANG, Lakara.LING) && !context.effectiveContext.isAshirling &&
+            (next.upadesha in setOf("लट्", "लोट्", "लङ्", "लिङ्") || TingAffix.entries.any(next::hasCurrentAffix))) return false
+        return !next.itProcessingPending && !next.hasEffectiveMarker(ItMarker.SH)
+    }
+
+    override fun matches(context: DerivationState): Boolean =
+        // The ए of 6.4.67–68 (गेयात्) is not the upadeśa एच्.
+        context.appliedSutras.none { it == "6.4.67" || it == "6.4.68" } &&
+        context.terms.any { eligible(it) && followedByAshit(context, it) }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = context.terms.first { eligible(it) && followedByAshit(context, it) }
+        val replaced = context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.AA), sutra)
+        // विनिमाय, ध्यातः: before any other aśit affix only the vowel changes.
+        if (context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return DerivationChange(replaced,
+            "6.1.45 replaces the final एच् of ${root.surface} with आ before an aśit affix.")
+        val needsYuk = root.upadesha in setOf("ह्वेञ्", "ह्वे", "व्येञ्", "व्ये", "वेञ्", "वे", "शो", "छो", "षो", "सो")
+        if (needsYuk) return DerivationChange(replaced, "6.1.45 replaces the final एच् of ${root.surface} with आ before ṇic.")
+        // Replacing the vowel also rewrites the term's upadeśa, so पुक् (7.3.36) is attached here for this root.
+        val puk = DerivationTerm(id = "${root.id}-puk", surface = "पुँक्", upadesha = "पुँक्",
+            kind = TermKind.AGAMA, createdBySutra = ArtihriPukSutra.sutra,
+            itProcessingPhase = ItProcessingPhase.RAW_UPADESHA, augmentTargetId = root.id)
+        return DerivationChange(replaced.addTerm(puk), "6.1.45 replaces the final एच् of ${root.surface} with आ before ṇic, and पुक् follows.")
+    }
+}

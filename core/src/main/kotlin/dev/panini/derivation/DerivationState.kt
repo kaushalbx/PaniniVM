@@ -389,7 +389,7 @@ class DerivationState(
                 nasalized = nasalizedReplacement || (annotationSource.nasalized && position == nasalTarget))
         }
         val result = tokens.take(index) + inserted + tokens.drop(index + 1)
-        val signs = (original.orthographicSigns + original.phonologicalText.sourceOrthographicSigns).distinct().mapNotNull { placement ->
+        val signs = original.sourceAndCurrentSigns().mapNotNull { placement ->
             if (placement.sign == dev.panini.shiksha.OrthographicSign.CHANDRABINDU &&
                 placement.afterVarnaCount == index + 1 && (nasalTarget < 0 || annotationDonor != null)) null
             else placement.copy(afterVarnaCount = when {
@@ -416,7 +416,7 @@ class DerivationState(
         val changed = tokens.mapIndexed { index, token ->
             replacements[index]?.let { token.copy(varna = it) } ?: token
         }
-        val signs = (original.orthographicSigns + original.phonologicalText.sourceOrthographicSigns).distinct()
+        val signs = original.sourceAndCurrentSigns()
         val first = replacements.keys.min()
         val rendered = SanskritText(changed).renderWithOrthographicSigns(signs)
         val substituted = substituteTermSurface(id, rendered, tokens[first].varna, listOf(replacements.getValue(first)), sutra,
@@ -448,7 +448,7 @@ class DerivationState(
             )
         }
         val end = fromIndex + count
-        val signs = (original.orthographicSigns + original.phonologicalText.sourceOrthographicSigns).distinct().mapNotNull { sign ->
+        val signs = original.sourceAndCurrentSigns().mapNotNull { sign ->
             val mapped = annotationSources.entries.singleOrNull { it.value == sign.afterVarnaCount - fromIndex - 1 }?.key
             if (sign.sign == dev.panini.shiksha.OrthographicSign.CHANDRABINDU &&
                 sign.afterVarnaCount in (fromIndex + 1)..end && mapped == null) null
@@ -475,7 +475,7 @@ class DerivationState(
         val original = terms.single { it.id == id }
         val tokens = original.phonologicalText.effectiveVarnas
         require(indices.isNotEmpty() && indices.all { it in tokens.indices })
-        val signs = (original.orthographicSigns + original.phonologicalText.sourceOrthographicSigns).distinct().mapNotNull { sign ->
+        val signs = original.sourceAndCurrentSigns().mapNotNull { sign ->
             if (sign.sign == dev.panini.shiksha.OrthographicSign.CHANDRABINDU && sign.afterVarnaCount - 1 in indices) null
             else sign.copy(afterVarnaCount = sign.afterVarnaCount - indices.count { it < sign.afterVarnaCount })
         }
@@ -493,7 +493,7 @@ class DerivationState(
     fun addTermOrthographicSign(id: String, placement: OrthographicSignPlacement): DerivationState {
         val original = terms.single { it.id == id }
         require(placement.afterVarnaCount in 0..original.varnas.size)
-        val signs = (original.orthographicSigns + original.phonologicalText.sourceOrthographicSigns + placement).distinct()
+        val signs = original.sourceAndCurrentSigns().let { if (placement in it) it else it + placement }
         val changed = original.copy(
             surface = original.phonologicalText.renderWithOrthographicSigns(signs),
             orthographicSigns = signs,
@@ -530,7 +530,7 @@ class DerivationState(
                 originalRutvaOccurrences = original.rutvaOccurrences,
             ))
         }
-        val signs = (original.orthographicSigns + original.phonologicalText.sourceOrthographicSigns).distinct().mapNotNull {
+        val signs = original.sourceAndCurrentSigns().mapNotNull {
             if (it.sign == dev.panini.shiksha.OrthographicSign.CHANDRABINDU && it.afterVarnaCount in (fromIndex + 1)..end) null
             else it.copy(afterVarnaCount = when {
                 it.afterVarnaCount >= end -> it.afterVarnaCount - count
@@ -563,7 +563,7 @@ class DerivationState(
         }
         val result = tokens.take(beforeVarnaIndex) + inserted + tokens.drop(beforeVarnaIndex)
         // A sign exactly at the boundary belongs to the preceding material.
-        val signs = (term.orthographicSigns + term.phonologicalText.sourceOrthographicSigns).distinct().map {
+        val signs = term.sourceAndCurrentSigns().map {
             if (it.afterVarnaCount > beforeVarnaIndex) it.copy(afterVarnaCount = it.afterVarnaCount + insertion.size)
             else it
         }
@@ -591,11 +591,11 @@ class DerivationState(
         val leftTokens = left.phonologicalText.effectiveVarnas
         val rightTokens = right.phonologicalText.effectiveVarnas
         require(count in 1..rightTokens.size)
-        val rightSigns = (right.orthographicSigns + right.phonologicalText.sourceOrthographicSigns).distinct()
-        val leftSigns = ((left.orthographicSigns + left.phonologicalText.sourceOrthographicSigns).distinct() +
+        val rightSigns = right.sourceAndCurrentSigns()
+        val leftSigns = (left.sourceAndCurrentSigns() +
             rightSigns.filter { it.afterVarnaCount <= count }.map {
                 it.copy(afterVarnaCount = leftTokens.size + it.afterVarnaCount)
-            }).distinct()
+            })
         val remainingSigns = rightSigns.filter { it.afterVarnaCount > count }.map {
             it.copy(afterVarnaCount = it.afterVarnaCount - count)
         }
@@ -656,7 +656,7 @@ class DerivationState(
             else replaceTermVarna(targetId, 0, replacement, sutra)
         val deleted = changed.deleteTermVarnas(augmentId, 0, 1, sutra)
         val current = deleted.terms.single { it.id == targetId }
-        val sourceSigns = (augment.orthographicSigns + augment.phonologicalText.sourceOrthographicSigns).distinct()
+        val sourceSigns = augment.sourceAndCurrentSigns()
         val augmentSigns = sourceSigns.filterNot { it.sign == OrthographicSign.CHANDRABINDU }
             .map { it.copy(afterVarnaCount = if (it.afterVarnaCount == 0) 0 else replacement.size) }
         val signs = current.orthographicSigns + augmentSigns
@@ -785,7 +785,7 @@ class DerivationState(
         val survivor = terms[index]
         val consumed = terms[index + 1]
         require(consumed.kind == TermKind.PRATYAYA) { "$sutra requires a following affix." }
-        val consumedSigns = (consumed.orthographicSigns + consumed.phonologicalText.sourceOrthographicSigns).distinct()
+        val consumedSigns = consumed.sourceAndCurrentSigns()
         require(consumedSignProjection.keys == consumedSigns.toSet()) {
             "$sutra must explicitly project or consume each written sign of $consumedId."
         }
@@ -1398,7 +1398,7 @@ data class DerivationTerm(
             sourceForTarget[index]?.let { originalTokens[it].copy(varna = varna) }
                 ?: dev.panini.shiksha.VarnaToken(dev.panini.shiksha.VarnaTokenId("replacement:$id:$sutra:$index"), varna)
         }
-        val signs = (orthographicSigns + phonologicalText.sourceOrthographicSigns).distinct().mapNotNull { placement ->
+        val signs = sourceAndCurrentSigns().mapNotNull { placement ->
             val oldBoundary = placement.afterVarnaCount
             val boundary = when {
                 placement.sign == OrthographicSign.CHANDRABINDU ->
@@ -1455,12 +1455,12 @@ data class DerivationTerm(
         val insertedTokens = insertion.phonologicalText.effectiveVarnas
         require(beforeVarnaIndex in 0..targetTokens.size)
         val combined = targetTokens.take(beforeVarnaIndex) + insertedTokens + targetTokens.drop(beforeVarnaIndex)
-        val signs = ((orthographicSigns + phonologicalText.sourceOrthographicSigns).distinct().map {
+        val signs = (sourceAndCurrentSigns().map {
             it.copy(afterVarnaCount = if (it.afterVarnaCount > beforeVarnaIndex)
                 it.afterVarnaCount + insertedTokens.size else it.afterVarnaCount)
-        } + (insertion.orthographicSigns + insertion.phonologicalText.sourceOrthographicSigns).distinct().map {
+        } + insertion.sourceAndCurrentSigns().map {
             it.copy(afterVarnaCount = it.afterVarnaCount + beforeVarnaIndex)
-        }).distinct()
+        })
         val rendered = if (preserveMemberBoundary) {
             require(beforeVarnaIndex == 0 || beforeVarnaIndex == targetTokens.size)
             if (beforeVarnaIndex == 0) insertion.surface + surface else surface + insertion.surface
@@ -1509,7 +1509,7 @@ data class DerivationTerm(
         val deleted = designations.flatMapTo(mutableSetOf()) { it.varnaIndices }
         require(deleted.all { it in tokens.indices }) { "1.3.9 has an out-of-range varṇa designation on $id." }
         val surviving = tokens.filterIndexed { index, _ -> index !in deleted }
-        val signs = (orthographicSigns + phonologicalText.sourceOrthographicSigns).distinct().mapNotNull { placement ->
+        val signs = sourceAndCurrentSigns().mapNotNull { placement ->
             if (placement.sign == dev.panini.shiksha.OrthographicSign.CHANDRABINDU &&
                 placement.afterVarnaCount - 1 in deleted) null
             else placement.copy(afterVarnaCount = placement.afterVarnaCount - deleted.count { it < placement.afterVarnaCount })
@@ -1781,3 +1781,14 @@ enum class TermKind { DHATU, PRATIPADIKA, PRATYAYA, AGAMA, AUGMENT, ADESHA }
 enum class DerivationStage { INITIAL, PRATYAYA_SELECTED, IT_PROCESSED, ANGAKARYA, PADA_FORMED, FINAL }
 
 data class SamjnaAssignment(val targetId: String, val samjna: Samjna)
+
+/**
+ * The term's written signs together with those of its source text, each kept as often as either list has it. Two
+ * avagrahas at one place (भिक्षाऽऽदिभ्यः) are two signs, not one written twice; a plain distinct() would drop one.
+ */
+internal fun DerivationTerm.sourceAndCurrentSigns(): List<OrthographicSignPlacement> {
+    val result = orthographicSigns.toMutableList()
+    val unmatched = orthographicSigns.toMutableList()
+    for (sign in phonologicalText.sourceOrthographicSigns) if (!unmatched.remove(sign)) result += sign
+    return result
+}

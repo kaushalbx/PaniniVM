@@ -20,7 +20,7 @@ import dev.panini.sutra.SamasaSutra
 object UrahPrabhrtibhyahKapSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.151",
     text = "उरःप्रभृतिभ्यः कप्",
-    hindiExplanation = "उरःप्रभृतिभ्यः उत्तरपदभ्यो बहुव्रीहौ कप् प्रत्ययो भवति।",
+    hindiExplanation = "उरस् आदि शब्द उत्तरपद हों, तो बहुव्रीहि से कप् समासान्त होता है, जैसे व्यूढोरस्कः।",
     type = SutraType.NITYA,
     chapter = 5,
     pada = 4,

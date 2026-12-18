@@ -42,6 +42,7 @@ class Samasanta69To112EvidenceTest {
             AtehSunahSutra to c("अति", "श्वन्"),
             UpamanadApranisuSutra to c("पाषाण", "श्वन्", semantics = setOf(SamasaSemanticRelation.NON_ANIMATE_REFERENT)),
             UttaramrgapurvacCaSakthnahSutra to c("उत्तर", "सक्थि"),
+            UttaramrgapurvacCaSakthnahSutra to c("पूर्व", "सक्थि"),
             NavoDvigohSutra to c("द्वि", "नौ", SamasaType.DVIGU),
             ArdhacChaSutra to c("अर्ध", "नौ"),
             KharyahPracamSutra to c("अर्ध", "खारी"),

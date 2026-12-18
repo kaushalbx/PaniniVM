@@ -23,7 +23,7 @@ object SandhiKoshEvaluationRunner {
         // visarga has a proven source; the rest are counted, not silently used or dropped.
         val started = System.nanoTime()
         fun seconds() = (System.nanoTime() - started) / 1_000_000_000
-        val names = if (lexicalPolicy == "declared") (DhatuPratyayaNamePratipadikas.entries() + GanaPratipadikas.entries() + GhanPratipadikas.entries()).distinctBy { it.text } else emptyList()
+        val names = if (lexicalPolicy == "declared") (DhatuPratyayaNamePratipadikas.entries() + GanaPratipadikas.entries() + GhanPratipadikas.entries() + KrdantaBhavaPratipadikas.entries()).distinctBy { it.text } else emptyList()
         val fixed = if (lexicalPolicy == "declared") (dev.panini.derivation.lexicon.PaninianPratipadikaLexicon.declaredPratipadikas() +
             PratyaharaNamePratipadikas.entries()).distinctBy { it.text } else emptyList()
         println("SANDHIKOSH TIMING names listed at ${seconds()}s")

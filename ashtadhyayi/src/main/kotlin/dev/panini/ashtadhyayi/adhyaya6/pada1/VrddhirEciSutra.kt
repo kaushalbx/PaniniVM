@@ -2,24 +2,16 @@ package dev.panini.ashtadhyayi.adhyaya6.pada1
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.DhatuGana
-import dev.panini.core.Linga
-import dev.panini.core.Vacana
-import dev.panini.core.Vibhakti
+import dev.panini.core.SanadiAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
-import dev.panini.core.SanadiAffix
-import dev.panini.derivation.matchesAffix
-import dev.panini.derivation.hasCurrentAffix
-import dev.panini.derivation.findInternalVowelJunction
-import dev.panini.core.SupAffix
-import dev.panini.derivation.HasMorphosyntax
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.findInternalVowelJunction
+import dev.panini.derivation.matchesAffix
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Svara
-import dev.panini.shiksha.Vyanjana
-import dev.panini.shiksha.replaceVarna
 import dev.panini.shiksha.Varnamala
 import dev.panini.shiksha.toDevanagari
 import dev.panini.sutra.Sutra
@@ -125,82 +117,5 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
                 "1.1.46" in left.establishedBySutras && right.kind == TermKind.DHATU &&
                 right.varnas.firstOrNull()?.let { engine.contains(Pratyahara.EC, it) } == true
         }
-    }
-}
-
-object TasmacChasoNahPumsiSutra : Sutra<DerivationState, DerivationChange>(
-    number = "6.1.103",
-    text = "तस्माच्छसो नः पुंसि",
-    hindiExplanation = "पुंसि शस् के सकार के स्थान पर नकार होता है।",
-    type = SutraType.NITYA,
-    chapter = 6,
-    pada = 1,
-    optional = false,
-    kramaValue = 610103,
-    role = SutraRole.Apavada,
-    action = SutraAction.ADESHA,
-    scope = SutraScope.DERIVATION,
-    stage = SutraStage.SANDHI,
-    priority = SutraPriority.APAVADA,
-    blocks = setOf("8.2.66"),
-), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean =
-        context.stage == DerivationStage.PADA_FORMED &&
-                HasMorphosyntax(
-                    linga = Linga.PUMS,
-                    vibhakti = Vibhakti.DVITIYA,
-                    vacana = Vacana.BAHUVACANA,
-                ).matches(context) &&
-                context.droppedTerms.any { suffix ->
-                    suffix.sourceSupAffix == SupAffix.SAS && suffix.droppedBySutra == "6.1.102" &&
-                        suffix.mergedIntoTermId == context.terms.lastOrNull()?.id
-                } && context.terms.lastOrNull()?.varnas?.let { varnas ->
-                    varnas.lastOrNull() == Vyanjana.SA &&
-                        varnas.getOrNull(varnas.lastIndex - 1) in setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.LL)
-                } == true
-
-    override fun apply(context: DerivationState): DerivationChange {
-        val term = context.terms.last()
-        return DerivationChange(
-            state = context.replaceTermVarna(term.id, term.varnas.lastIndex, listOf(Vyanjana.NA), sutra)
-                .copy(stage = DerivationStage.FINAL),
-            explanation = "6.1.103 replaces final स् with न् after the lengthened stem in masculine accusative plural.",
-        )
-    }
-}
-
-object AmiPurvahSutra : Sutra<DerivationState, DerivationChange>(
-    number = "6.1.107",
-    text = "अमि पूर्वः",
-    hindiExplanation = "अम् प्रत्यय के अच् के स्थान पर पूर्ववर्ण रहता है।",
-    type = SutraType.NITYA,
-    chapter = 6,
-    pada = 1,
-    optional = false,
-    kramaValue = 610107,
-    role = SutraRole.Vidhi,
-    action = SutraAction.ADESHA,
-    scope = SutraScope.DERIVATION,
-    stage = SutraStage.SANDHI,
-    blocks = setOf("6.1.77", "6.1.87", "6.1.101", "6.1.102"),
-), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean =
-        context.stage in setOf(DerivationStage.PRATYAYA_SELECTED, DerivationStage.IT_PROCESSED,
-            DerivationStage.ANGAKARYA, DerivationStage.PADA_FORMED) &&
-            context.terms.getOrNull(context.terms.size - 2)?.varnas?.lastOrNull() is Svara &&
-            context.terms.lastOrNull()?.let {
-                it.hasCurrentAffix(SupAffix.AM) && it.itProcessingPhase == dev.panini.derivation.ItProcessingPhase.PROCESSED &&
-                    it.varnas == listOf(Svara.A, Vyanjana.MA)
-            } == true
-
-    override fun apply(context: DerivationState): DerivationChange {
-        val stem = context.terms[context.terms.size - 2]
-        val affix = context.terms.last()
-        val composed = context.deleteTermVarnas(affix.id, 0, 1, sutra)
-            .concatenateAfterInitialVowelCoalescence(stem.id, affix, sutra)
-        return DerivationChange(
-            composed.copy(stage = DerivationStage.FINAL),
-            "6.1.107 retains the preceding vowel before अम्."
-        )
     }
 }

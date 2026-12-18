@@ -1,0 +1,50 @@
+package dev.panini.ashtadhyayi.adhyaya7.pada3
+
+import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationState
+import dev.panini.derivation.DerivationSutra
+import dev.panini.shiksha.Svara
+import dev.panini.shiksha.Varna
+import dev.panini.shiksha.Vyanjana
+import dev.panini.sutra.Sutra
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+import dev.panini.sutra.SutraType
+
+/**
+ * 8.2.37 एकाचो बशो भष् झषन्तस्य स्ध्वोः: a monosyllabic root beginning with बश् (ब ग ड द) and ending in झष् takes the
+ * corresponding भष् (भ घ ढ ध) initially before स् or ध्व, and at the end of the pada (च): धोक्षि, धुग्ध्वे, अधोक्, भोत्स्यति.
+ * A final ह counts, being झष् by 8.2.31/8.2.32 in these very contexts.
+ */
+object EkacoBashoBhashSutra : Sutra<DerivationState, DerivationChange>(
+    number = "8.2.37",
+    text = "एकाचो बशो भष् झषन्तस्य स्ध्वोः",
+    hindiExplanation = "झषन्त एकाच् धातु के बश् को सकार, ध्व परे अथवा पदान्त में भष् होता है।",
+    type = SutraType.NITYA,
+    chapter = 8,
+    pada = 2,
+    optional = false,
+    kramaValue = 820037,
+    role = SutraRole.Vidhi,
+    action = SutraAction.ADESHA,
+    scope = SutraScope.DHATU,
+), DerivationSutra {
+    private val bhash: Map<Varna, Varna> = mapOf(Vyanjana.BA to Vyanjana.BHA, Vyanjana.GA to Vyanjana.GHA,
+        Vyanjana.DDA to Vyanjana.DDHA, Vyanjana.DA to Vyanjana.DHA)
+    private val jhashFinal: Set<Varna> = setOf(Vyanjana.JHA, Vyanjana.BHA, Vyanjana.GHA, Vyanjana.DDHA, Vyanjana.DHA, Vyanjana.HA)
+
+    override fun matches(context: DerivationState): Boolean {
+        val root = context.verbalRoot() ?: return false
+        if (root.varnas.count { it is Svara } != 1 || root.varnas.firstOrNull() !in bhash.keys ||
+            root.varnas.lastOrNull() !in jhashFinal) return false
+        val rest = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }
+        return rest.isEmpty() || rest.first() == Vyanjana.SA || (rest.first() == Vyanjana.DHA && rest.getOrNull(1) == Vyanjana.VA)
+    }
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.verbalRoot())
+        return DerivationChange(context.replaceTermVarna(root.id, 0, listOf(bhash.getValue(root.varnas.first())), sutra),
+            "8.2.37 replaces the initial बश् of the झषन्त monosyllabic root with भष्.")
+    }
+}

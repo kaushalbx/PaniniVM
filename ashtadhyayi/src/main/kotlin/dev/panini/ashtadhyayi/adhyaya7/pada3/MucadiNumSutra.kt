@@ -1,0 +1,37 @@
+package dev.panini.ashtadhyayi.adhyaya7.pada3
+
+import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationState
+import dev.panini.derivation.DerivationSutra
+import dev.panini.shiksha.toVarnas
+import dev.panini.sutra.Sutra
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+import dev.panini.sutra.SutraType
+
+/** 7.1.59: शे मुचादीनाम्. मुञ्चति, लुम्पति, सिञ्चति, विन्दति, लिम्पति, कृन्तति, खिन्दति, पिंशति. */
+object MucadiNumSutra : Sutra<DerivationState, DerivationChange>(
+    number = "7.1.59",
+    text = "शे मुचादीनाम्",
+    hindiExplanation = "मुच् आदि धातुओं को श परे नुम् होता है।",
+    type = SutraType.NITYA,
+    chapter = 7,
+    pada = 1,
+    optional = false,
+    kramaValue = 710059,
+    role = SutraRole.Vidhi,
+    action = SutraAction.AGAMA,
+    scope = SutraScope.DHATU,
+), DerivationSutra {
+    private val stems = mapOf("मुच्" to "मुञ्च्", "लुप्" to "लुम्प्", "विद्" to "विन्द्", "लिप्" to "लिम्प्",
+        "सिच्" to "सिञ्च्", "कृत्" to "कृन्त्", "खिद्" to "खिन्द्", "पिश्" to "पिंश्")
+        .map { (root, stem) -> root.toVarnas() to stem.toVarnas() }.toMap()
+    override fun matches(context: DerivationState) =
+        context.rootBefore(stems.keys, setOf("श"))?.let { context.notYetApplied(it, sutra) } == true
+    override fun apply(context: DerivationState): DerivationChange {
+        val root = requireNotNull(context.rootBefore(stems.keys, setOf("श")))
+        return DerivationChange(context.replaceTermVarnaRange(root.id, 0, root.varnas.size, stems.getValue(root.varnas), emptyMap(), sutra),
+            "7.1.59 adds the nasal before the root's final consonant before श.")
+    }
+}

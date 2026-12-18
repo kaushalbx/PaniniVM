@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.shiksha.toVarnas
+
 import dev.panini.derivation.isAshirling
 import dev.panini.core.Lakara
 import dev.panini.core.KrtAffix
@@ -43,6 +45,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         // सिच् stands between the root and the tiṅ ending, so it is the valādi ārdhadhātuka affix here (अपठिषुः).
         if (sicTakesIt(context)) return true
         if (siyutTakesIt(context)) return true
+        if (sanTakesIt(context)) return true
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val isLabhPerfectMiddle = context.effectiveContext.rupa.lakara == Lakara.LIT &&
             dhatu?.upadesha == "डुलभँष्" && ending.upadesha in setOf("थास्", "ध्वम्", "वहि", "महिङ्")
@@ -67,6 +70,9 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
                 PhonologicalIdentity.JI, PhonologicalIdentity.CI, PhonologicalIdentity.NI,
             ) == true || dhatu?.upadesha in setOf("भू", "कृ", "हृ", "जि", "चि", "नी", "भूँ", "डुकृञ्", "हृञ्", "चिञ्", "जिञ्", "नीञ्") || ending.matchesAffix(KrtAffix.LYAP) || ending.id == "lyap_pratyaya")
         if (isAniKtvaKtaLyap) return false
+        // The apṛkta व् of क्विप् is deleted by 6.1.67 before 7.2.35 can see a valādi affix: वेरपृक्तलोप wins over
+        // the इट् of वलादि by pūrvavipratiṣedha (Mahābhāṣya on 1.4.2). गिः, पूः, not गिरिः.
+        if (ending.matchesAffix(KrtAffix.KVIP)) return false
         // 7.2.9 तितुत्रतथसिसुसरकसेषु च: no इट् before the kṛt affix क्तिन् (ति): वृत्तिः, not वृतितिः. The vārttika
         // तितुत्रेष्वग्रहादीनाम् keeps इट् for the ग्रहादि roots (निगृहीतिः), which this guard leaves to the general rule.
         if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
@@ -110,7 +116,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) }
         val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
-        val targetIndex = if (sicTakesIt(context)) sicIndex else if (siyutTakesIt(context)) context.terms.indexOfFirst { it.id == "siyut" } else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
+        val targetIndex = if (sicTakesIt(context)) sicIndex else if (siyutTakesIt(context)) context.terms.indexOfFirst { it.id == "siyut" } else if (sanTakesIt(context)) sanIndex(context) else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
         val target = context.terms[targetIndex]
         val itAgama = DerivationTerm(
             "it-agama", "इट्", TermKind.AGAMA,
@@ -179,6 +185,26 @@ private fun siyutTakesIt(context: DerivationState): Boolean {
     if (index <= 0 || context.terms[index].varnas.firstOrNull() != dev.panini.shiksha.Vyanjana.SA) return false
     val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU } ?: return false
     return dhatu.itStatus == ItStatus.SET
+}
+
+private fun sanIndex(context: DerivationState) =
+    context.terms.indexOfFirst { it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA && !it.itProcessingPending }
+
+/**
+ * सन् is a valādi ārdhadhātuka affix (3.4.114) after the root, so a seṭ root takes इट् before it: सिसेविषते,
+ * पिपठिषति. 7.2.12 सनि ग्रहगुहोश्च: not after ग्रह्, गुह् or a root ending in उक् (उ, ऊ, ऋ, ॠ, ऌ) as taught,
+ * बुभूषति, चिकीर्षति.
+ */
+private fun sanTakesIt(context: DerivationState): Boolean {
+    val index = sanIndex(context)
+    if (index <= 0 || context.allEffectiveTerms.any { it.id == "it-agama" }) return false
+    if (context.terms[index].varnas.firstOrNull() != dev.panini.shiksha.Vyanjana.SA) return false
+    val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+    if (dhatu.itStatus != ItStatus.SET) return false
+    val entry = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
+    val taught = entry?.derivationalSurface?.toVarnas() ?: dhatu.varnas
+    if (taught.lastOrNull() in setOf(Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L)) return false
+    return entry?.upadesha !in setOf("ग्रहँ", "गुहूँ")
 }
 
 /** An उदित् root as listed in the Dhātupāṭha (क्रमुँ, शमुँ): 7.2.56 उदितो वा. */

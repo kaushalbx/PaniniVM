@@ -16,7 +16,8 @@ import dev.panini.sutra.SutraType
 
 /**
  * 8.2.9: मादुपधायाश्च मतोर्वोऽयवादिभ्यः.
- * Replaces 'म' of 'मतुप्' with 'व' (vatup -> वत्) after stems ending in 'm' or 'a' or having 'a'/'m' in penult.
+ * मतुप् becomes वत् after a stem that ends in म् or अ/आ, or has one of them as its penultimate sound, unless the
+ * stem is one of यवादि.
  */
 object MatorVahSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.9",
@@ -32,12 +33,12 @@ object MatorVahSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        val matupTerm = context.terms.firstOrNull { it.upadesha == "मतुँप्" } ?: return false
-        val stemTerm = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
-        return matupTerm.varnas == matVarnas && stemTerm.varnas.lastOrNull() in setOf(Svara.A, Svara.AA, Vyanjana.MA)
+        val stem = context.matupSite()?.stem ?: return false
+        if (stem.isYavadi()) return false
+        val ma = setOf(Svara.A, Svara.AA, Vyanjana.MA)
+        return stem.varnas.lastOrNull() in ma || stem.varnas.getOrNull(stem.varnas.size - 2) in ma
     }
 
-    private val matVarnas = listOf(Vyanjana.MA, Svara.A, Vyanjana.TA)
 
     override fun apply(context: DerivationState): DerivationChange {
         val matupTerm = context.terms.first { it.upadesha == "मतुँप्" }

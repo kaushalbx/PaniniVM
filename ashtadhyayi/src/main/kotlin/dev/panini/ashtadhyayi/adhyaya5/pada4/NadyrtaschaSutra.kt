@@ -21,7 +21,7 @@ import dev.panini.sutra.SamasaSutra
 object NadyrtaschaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.153",
     text = "नद्यृतश्च",
-    hindiExplanation = "नद्यन्तादृदन्ताच्च बहुव्रीहेः कप् प्रत्ययो भवति।",
+    hindiExplanation = "नदी-संज्ञक शब्द या ऋकार पर समाप्त होने वाले बहुव्रीहि से कप् समासान्त होता है, जैसे बहुकुमारीकः, बहुकर्तृकः।",
     type = SutraType.NITYA,
     chapter = 5,
     pada = 4,

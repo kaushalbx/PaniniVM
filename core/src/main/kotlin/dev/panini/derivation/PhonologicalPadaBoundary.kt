@@ -3,6 +3,12 @@ package dev.panini.derivation
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Varna
 
+/**
+ * The origin mark of the abhyāsa sounds at the start of a completed verbal form (तस्थौ), set where the form's own
+ * derivation says so; 8.3.64 reads it when an upasarga joins the form.
+ */
+const val ABHYASA_ORIGIN = "abhyasa"
+
 /** A term boundary is a pada boundary only when grammar has designated it so. */
 fun DerivationState.isPadaFinalVarna(term: DerivationTerm, index: Int): Boolean =
     index in term.varnas.indices && index == term.varnas.lastIndex && samjnas.any {

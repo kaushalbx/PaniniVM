@@ -164,15 +164,22 @@ class SandhiEngine(
      * Joins an upasarga to the completed verbal form it is joined to (क्रियायोग); the form is
      * not derived again. Dissimilar vowels go through the sūtras with the prefix as उपसर्ग, so
      * 6.1.94 and 6.1.91 apply. 6.1.89 needs the root: pass [dhatu] (the dhātu the form was
-     * derived from), otherwise उप + एति stays उपेति. "आ" is taken as the upasarga आङ्.
+     * derived from), otherwise उप + एति stays उपेति. "आ" is taken as the upasarga आङ्. [meanings] are senses the
+     * speaker states (8.3.68 आलम्बन, 8.3.102 आसेवन); none is read from the form. [abhyasaLength] is the number of
+     * sounds the form's abhyāsa takes at its start, from the form's own derivation (8.3.64: अभितष्ठौ).
      */
-    fun joinPrefix(left: String, right: String, dhatu: dev.panini.dhatupatha.Dhatu? = null): String {
+    fun joinPrefix(
+        left: String, right: String, dhatu: dev.panini.dhatupatha.Dhatu? = null,
+        meanings: Set<DerivationalEnvironment> = emptySet(),
+        abhyasaLength: Int = 0,
+    ): String {
         // निस् and दुस् take र् before a voiced sound (8.2.66, 8.3.15 does not apply): निर्हर, दुर्गम.
         // निस्, दुस्: the upasarga's final स् goes through the sūtras as any pada-final स् does
         // (8.2.66 रु; then र्, visarga, स्, or ष् by 8.3.41), so निर्गच्छ, निष्क्राम, नीरस, दुराचार.
         if (left.endsWith("स्") && Upasarga.fromUpadesha(left) != null) return join(
             Pada(DerivationTerm("sandhi_left", left, TermKind.PRATIPADIKA, upadesha = left), samjnas = setOf(Samjna.UPASARGA)),
-            unspecifiedPada("sandhi_right", right)).final.surface
+            // The root goes along: 8.3.102 needs तप् (निष्टपति).
+            Pada(DerivationTerm("sandhi_right", right.trim(), TermKind.PRATIPADIKA, upadesha = right.trim(), sourceDhatuId = dhatu?.id)), environments = meanings).final.surface
         var state = padaBoundaryState(left, right)
         val initialRight = state.terms.last().varnas.firstOrNull()
         val finalLeft = state.terms.first().varnas.lastOrNull()
@@ -187,10 +194,13 @@ class SandhiEngine(
             val upadesha = if (left == "आ") "आङ्" else left
             val prefix = Pada(DerivationTerm("sandhi_left", left, TermKind.PRATIPADIKA, upadesha = upadesha),
                 samjnas = if (Upasarga.fromUpadesha(upadesha) != null) setOf(Samjna.UPASARGA) else emptySet())
-            val verb = Pada(DerivationTerm("sandhi_right", right.trim(), TermKind.PRATIPADIKA,
-                upadesha = right.trim(), sourceDhatuId = dhatu?.id))
+            val verbTerm = DerivationTerm("sandhi_right", right.trim(), TermKind.PRATIPADIKA,
+                upadesha = right.trim(), sourceDhatuId = dhatu?.id)
+            // The abhyāsa's sounds carry its mark among their origins, so 8.3.64 can find where the root begins.
+            val verb = Pada(if (abhyasaLength == 0) verbTerm else verbTerm.copy(completedPadaOrigins =
+                List(verbTerm.varnas.size) { i -> if (i < abhyasaLength) setOf("sandhi_right", ABHYASA_ORIGIN) else setOf("sandhi_right") }))
             return engine.derive(padaBoundaryState(prefix, verb, SpeechBoundary.CONTINUATION,
-                setOf(DerivationalEnvironment.KRIYAYOGA)), DerivationConfig()).final.surface
+                setOf(DerivationalEnvironment.KRIYAYOGA) + meanings), DerivationConfig()).final.surface
         }
         if (SavarnaDirghaSutra.matches(state)) {
             state = SavarnaDirghaSutra.apply(state).state

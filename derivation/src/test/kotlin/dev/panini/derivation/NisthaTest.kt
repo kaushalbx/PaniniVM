@@ -35,7 +35,10 @@ class NisthaTest {
     }
 
     @Test fun `chh and v before jhaladi kngit (6_4_19 to 6_4_21)`() {
-        check("प्रछँ" to "पृष्ट", "दिवुँ" to "द्यूत", "षिवुँ" to "स्यूत", "स्रिवुँ" to "स्रूत", "तुर्वीँ" to "तूर्ण", "मुर्छाँ" to "मूर्त")
+        check("प्रछँ" to "पृष्ट", "षिवुँ" to "स्यूत", "स्रिवुँ" to "स्रूत", "तुर्वीँ" to "तूर्ण", "मुर्छाँ" to "मूर्त")
+        // 8.2.49: द्यूत only when the wish to win is meant; otherwise द्यून.
+        assertEquals(setOf("द्यूत"), KrdantaEngine().deriveAll(KrdantaDerivationRequest("दिवुँ", Samjna.KTA,
+            environments = setOf(DerivationalEnvironment.VIJIGISHA))).map { it.final.surface }.toSet())
         assertEquals(setOf("देवित्वा", "द्यूत्वा"), krt("दिवुँ", Samjna.KTVA))
         assertEquals(setOf("प्रष्टृ"), krt("प्रछँ", Samjna.TRC))
     }

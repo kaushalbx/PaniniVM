@@ -130,8 +130,13 @@ class TingantaEngine(
             config.copy(computeSvara = false))
     }
 
+    /**
+     * A caller who names the sanādi affix may try it on any root: णिच् on भू, कृ, पच्, and सन् or यङ् on any root. The
+     * result is still verified like any derivation; only automatic routing keeps to [supportsSanadi].
+     */
     private fun hasExplicitSanadiPlan(request: TingantaDerivationRequest): Boolean =
-        request.sanadiPratyayas == listOf("णिच्") && request.dhatu in setOf("भू", "कृ", "पच्")
+        (request.sanadiPratyayas == listOf("णिच्") && request.dhatu in setOf("भू", "कृ", "पच्")) ||
+            request.sanadiPratyayas == listOf("सन्") || request.sanadiPratyayas == listOf("यङ्")
 
     fun deriveSupportedParadigm(
         dhatu: String,

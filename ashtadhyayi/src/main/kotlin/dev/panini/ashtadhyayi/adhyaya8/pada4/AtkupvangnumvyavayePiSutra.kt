@@ -48,7 +48,7 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("8.4.1")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        eligible(context) && krtVibhasha(context) == null && !isRootNasalAfterUpasarga(context)
+        eligible(context) && !krtAfterUpasarga(context) && !isRootNasalAfterUpasarga(context)
 
     /**
      * An upasarga is a pada of its own: its र्/ष् reaches a root's own न only by 8.4.14 (णोपदेश roots),
@@ -67,7 +67,10 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
      * A kṛt न after an upasarga's र्/ष् that 8.4.30 (after णि) or 8.4.31 (a consonant-initial root with
      * an इच् penultimate) makes optional; those sūtras then offer the ṇatva.
      */
-    internal fun krtVibhasha(context: DerivationState): String? {
+    internal fun krtVibhasha(context: DerivationState): String? = krtSutra(context)?.takeIf { it == "8.4.30" || it == "8.4.31" }
+
+    /** The root's sounds as the Dhātupāṭha gives them, when the target न is a kṛt affix's after an upasarga's र्/ष्. */
+    private fun krtRoot(context: DerivationState): List<Varna>? {
         val target = findTarget(context) ?: return null
         val trigger = phonologicalPositions(context)[target.triggerPosition].term
         if (context.samjnas.none { it.targetId == trigger.id && it.samjna == dev.panini.shiksha.Samjna.UPASARGA }) return null
@@ -76,14 +79,33 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         val rootVarnas = root.derivationalSurface.toVarnas()
         val inAffix = target.term.kind == TermKind.PRATYAYA ||
             (target.term.id == dhatu.id && target.varnaIndex >= rootVarnas.size)
-        if (!inAffix) return null
+        return rootVarnas.takeIf { inAffix }
+    }
+
+    /** The न is a kṛt affix's after an upasarga's र्/ष्: 8.4.29–8.4.32 decide it, not 8.4.2. */
+    internal fun krtAfterUpasarga(context: DerivationState): Boolean = krtRoot(context) != null
+
+    /**
+     * Which of 8.4.29–8.4.32 gives ṇatva to a kṛt न after an upasarga: 8.4.30 after णि, 8.4.31 after a
+     * consonant-initial root with an इच् penultimate (both optional), 8.4.32 after an इजादि root with नुम् ending in
+     * a consonant, and 8.4.29 कृत्यचः when the न follows a vowel. None when the न follows another consonant.
+     */
+    internal fun krtSutra(context: DerivationState): String? {
+        val rootVarnas = krtRoot(context) ?: return null
+        val dhatu = context.allEffectiveTerms.first { it.kind == TermKind.DHATU }
         if (context.samjnas.any { it.targetId == dhatu.id && it.samjna == dev.panini.shiksha.Samjna.NIC } ||
             context.allEffectiveTerms.any { it.upadesha == "णिच्" }) return "8.4.30"
         val engine = Ashtadhyayi.pratyaharaEngine
         if (rootVarnas.size >= 3 && rootVarnas.first() is Vyanjana && rootVarnas.last() is Vyanjana &&
             engine.contains(Pratyahara.IC, rootVarnas[rootVarnas.lastIndex - 1])) return "8.4.31"
-        return null
+        if (rootVarnas.size >= 3 && engine.contains(Pratyahara.IC, rootVarnas.first()) && rootVarnas.last() is Vyanjana &&
+            rootVarnas[rootVarnas.lastIndex - 1].let { it == Ayogavaha.ANUSVARA || it in nasalStops }) return "8.4.32"
+        val target = requireNotNull(findTarget(context))
+        val before = phonologicalPositions(context).getOrNull(target.targetPosition - 1)?.varna
+        return if (before != null && engine.contains(Pratyahara.AC, before)) "8.4.29" else null
     }
+
+    private val nasalStops = setOf(Vyanjana.NGA, Vyanjana.NYA, Vyanjana.NNA, Vyanjana.NA, Vyanjana.MA)
 
     internal fun retroflex(context: DerivationState, by: String): DerivationChange {
         val target = requireNotNull(findTarget(context))
@@ -95,18 +117,36 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         val target = findTarget(context) ?: return false
         val positions = phonologicalPositions(context)
 
+        if (forbiddenBy(context) != null) return false
+        return positions.subList(target.triggerPosition + 1, target.targetPosition).all { isAllowed(it.varna) }
+    }
+
+    /** Only अट्, कु, पु, आङ् and नुम् stand between the र्/ष् and the target न (8.4.2). */
+    internal fun reachable(context: DerivationState): Boolean {
+        val target = findTarget(context) ?: return false
+        return phonologicalPositions(context).subList(target.triggerPosition + 1, target.targetPosition).all { isAllowed(it.varna) }
+    }
+
+    /**
+     * The sūtra that forbids ṇatva of the target न, if one does: 8.4.34, 8.4.35, 8.4.37, 8.4.39 (each records it
+     * through its own object), or "tin" for a tiṅ ending's न, which no trigger reaches.
+     */
+    internal fun forbiddenBy(context: DerivationState): String? {
+        val target = findTarget(context) ?: return null
+        val positions = phonologicalPositions(context)
+
         // 8.4.37: padāntasya blocks retroflexion at the end of a word (ending in 'न्')
         if (target.targetPosition == positions.lastIndex ||
-            (target.term.formedPadaRupa != null && context.isPadaFinalVarna(target.term, target.varnaIndex))) return false
+            (target.term.formedPadaRupa != null && context.isPadaFinalVarna(target.term, target.varnaIndex))) return "8.4.37"
 
         // 8.4.39: kṣubhnādiṣu ca blocks ṇatva for kṣubhnādi gaṇa words (e.g. bhuvana, kṣubdha)
         val allVarnas = positions.map { it.varna }
-        if (allVarnas.containsSubsequence(bhuvana) || allVarnas.containsSubsequence(kshubdha)) return false
+        if (allVarnas.containsSubsequence(bhuvana) || allVarnas.containsSubsequence(kshubdha)) return "8.4.39"
         // क्षुभ्नाति is the gaṇa's head, and the gaṇa is an ākṛtigaṇa (Kāśikā); under 8.3.77 the Kāśikā cites
         // विष्कभ्नाति with the श्ना's न kept. So the न right after the भ् of क्षुभ्/स्कभ् stays.
         if (allVarnas.getOrNull(target.targetPosition - 1) == Vyanjana.BHA &&
             context.allEffectiveTerms.any { term -> (term.sourceDhatuId?.let { id ->
-                dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return false
+                dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return "8.4.39"
 
         // 8.4.34 न भाभूपूकमिगमिप्यायीवेपाम्: after an upasarga, the न of a kṛt affix of these roots stays
         // (प्रभानम्, प्रभवनम्, प्रपवनम्, प्रकमनम्, प्रगमनम्, प्रप्यायनम्, प्रवेपनम्).
@@ -114,9 +154,9 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { term ->
                 context.samjnas.any { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.UPASARGA } } &&
             context.allEffectiveTerms.any { it.kind == TermKind.DHATU && (it.upadesha in naBhaBhuRoots ||
-                it.sourceDhatuId?.let { id -> dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } in naBhaBhuRoots) }) return false
+                it.sourceDhatuId?.let { id -> dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } in naBhaBhuRoots) }) return "8.4.34"
 
-        // 8.4.35: No retroflexion if 'n' is followed by a dental consonant (t-varga: t, th, d, dh, n)
+        // A न before a dental became anusvāra by 8.3.24 नश्चापदान्तस्य झलि before 8.4.2 could reach it.
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.gana == DhatuGana.RUDHADI }
         val isStrongRudhadiShnam = target.term.id == dhatu?.id &&
             target.term.varnas.getOrNull(target.varnaIndex + 1) is Svara &&
@@ -131,15 +171,19 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         // so we specifically exclude only the tiṅ-affix family by upadeśa membership.
         if (!isStrongRudhadiShnam && !isKryadiShnaNasal) {
             val tingUpadeshas = TingAffix.entries.mapTo(mutableSetOf()) { it.upadesha }
-            if (target.term.kind == TermKind.PRATYAYA && target.term.upadesha in tingUpadeshas) return false
+            if (target.term.kind == TermKind.PRATYAYA && target.term.upadesha in tingUpadeshas) return "tin"
         }
 
         positions.getOrNull(target.targetPosition + 1)?.varna?.let { next ->
-            if (!isStrongRudhadiShnam && !isKryadiShnaNasal && next in dentalVarga) return false
+            if (!isStrongRudhadiShnam && !isKryadiShnaNasal && next in dentalVarga) return "8.3.24"
         }
 
-        return positions.subList(target.triggerPosition + 1, target.targetPosition).all { isAllowed(it.varna) }
+        return null
     }
+
+    /** The न 8.4.2 ff. would reach: its term and index. */
+    internal fun targetNasal(context: DerivationState): Pair<dev.panini.derivation.DerivationTerm, Int>? =
+        findTarget(context)?.let { it.term to it.varnaIndex }
 
     override fun apply(context: DerivationState): DerivationChange {
         val target = findTarget(context) ?: return DerivationChange(context, "8.4.2: Target 'n' not found in terms.")

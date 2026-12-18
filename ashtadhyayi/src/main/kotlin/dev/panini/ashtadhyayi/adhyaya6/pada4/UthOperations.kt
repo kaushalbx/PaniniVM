@@ -1,0 +1,33 @@
+package dev.panini.ashtadhyayi.adhyaya6.pada4
+
+import dev.panini.core.KrtAffix
+import dev.panini.derivation.DerivationState
+import dev.panini.derivation.ItProcessingPhase
+import dev.panini.derivation.hasCurrentAffix
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.TermKind
+import dev.panini.dhatupatha.DhatuPatha
+import dev.panini.shiksha.Varna
+import dev.panini.shiksha.Vyanjana
+
+internal val notJhal = setOf<Varna>(Vyanjana.NA, Vyanjana.NNA, Vyanjana.NYA, Vyanjana.NGA, Vyanjana.MA,
+    Vyanjana.YA, Vyanjana.VA, Vyanjana.RA, Vyanjana.LA)
+
+/**
+ * The root before a झलादि kit or ṅit affix, or before क्वि (6.4.15 क्विझलोः क्ङिति, read on into 6.4.19–21):
+ * धुर्व् + क्विप् → धुर् (6.4.21). The nasal-initial case of 6.4.19 is not modelled.
+ */
+internal fun DerivationState.rootBeforeJhaladiKngit(): DerivationTerm? {
+    val root = terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
+    val kvi = terms.getOrNull(terms.indexOf(root) + 1)
+    if (kvi != null && kvi.hasCurrentAffix(KrtAffix.KVIP) && kvi.varnas.size <= 1 &&
+        kvi.itProcessingPhase == ItProcessingPhase.PROCESSED) return root
+    val next = followingAffix(root) ?: return null
+    return root.takeIf { next.firstVarna is Vyanjana && next.firstVarna !in notJhal && isKngit(next.affix) }
+}
+
+internal val jvaradi = setOf("ज्वरँ", "ञित्वराँ", "स्रिवुँ", "अवँ", "मवँ")
+
+internal fun DerivationTerm.isJvaradi() = sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } in jvaradi
+
+internal val chhVa = setOf<Varna>(Vyanjana.CHA, Vyanjana.VA)

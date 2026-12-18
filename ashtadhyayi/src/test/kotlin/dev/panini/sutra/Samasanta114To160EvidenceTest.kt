@@ -48,8 +48,8 @@ class Samasanta114To160EvidenceTest {
             AgrantasuddhasubhravrsavarahebhyasCaSutra to c("शुभ्र", "दन्त"),
             KakudasyavasthayamLopahSutra to c("नत", "ककुद", semantics = setOf(SamasaSemanticRelation.ANIMAL_CONDITION)),
             TrikakutParvateSutra to c("त्रि", "ककुद", semantics = setOf(SamasaSemanticRelation.PROPER_NAME)),
-            UdvibhyamKakudasyaSutra to c("उत्", "ककुद"),
-            PurnadVibhasaSutra to c("पूर्ण", "ककुद"),
+            UdvibhyamKakudasyaSutra to c("उत्", "काकुद"),
+            PurnadVibhasaSutra to c("पूर्ण", "काकुद"),
             SuhrdDurhrdauMitramitrayohSutra to c("सु", "हृदय"),
             UrahPrabhrtibhyahKapSutra to c("व्यूढ", "उरस्"),
             InahStriyamSutra to c("बहु", "स्वामिन्", outputLinga = Linga.STRI),
@@ -87,6 +87,8 @@ class Samasanta114To160EvidenceTest {
         assertFalse(DvidandyadibhyasCaSutra.matches(c("द्वि", "दण्ड")))
         assertFalse(VayasiDantasyaDatruSutra.matches(c("द्वि", "दन्त", firstSamjnas = setOf(Samjna.SANKHYA))))
         assertFalse(KakudasyavasthayamLopahSutra.matches(c("नत", "ककुद")))
+        assertFalse(UdvibhyamKakudasyaSutra.matches(c("उत्", "ककुद")))
+        assertFalse(PurnadVibhasaSutra.matches(c("पूर्ण", "ककुद")))
         assertFalse(SesadVibhasaCanonicalSutra.matches(c("बहु", "बल")))
     }
 

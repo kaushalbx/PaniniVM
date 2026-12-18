@@ -29,10 +29,88 @@ enum class DerivationalEnvironment {
     KALAVRTTI, CHATURARTHIKA, UNADI_LICENSED, DHATU_LOPA,
     /** The left word of a pada boundary is a non-final compound member, not itself an uttarapada. */
     SAMASA_PURVAPADA,
+    /** 6.1.140 लवने: कॄ means cutting; stated by the speaker. */
+    LAVANA,
+    /** 6.1.141 हिंसायाम्: the action hurts; stated by the speaker. */
+    HIMSA,
+    /** 6.1.142: a four-footed animal or a bird scrapes the ground; stated by the speaker. */
+    CATUSHPAD_SHAKUNI_ALEKHANA,
+    /** 6.1.143 जातिः: the word names a kind (a species); stated by the speaker. */
+    JATI,
+    /** 6.1.144 क्रियासातत्ये: an action goes on without a break; stated by the speaker. */
+    KRIYA_SATATYA,
+    /** 6.1.145: a place cows frequent, one they never reach, or a hoofprint as a measure; stated by the speaker. */
+    SEVITA_ASEVITA_PRAMANA,
+    /** 6.1.146 प्रतिष्ठायाम्: a footing, a standing place; stated by the speaker. */
+    PRATISHTHA,
+    /** 6.1.147 अनित्ये: something out of the ordinary; stated by the speaker. */
+    ANITYA,
+    /** 6.1.148 वर्चस्के: dung, refuse; stated by the speaker. */
+    VARCASKA,
+    /** 6.1.149 रथाङ्गम्: a part of a chariot; stated by the speaker. */
+    RATHANGA,
+    /** 6.1.150 शकुनिः: a bird; stated by the speaker. */
+    SHAKUNI,
+    /** 6.1.151 मन्त्रे: the word is used in a mantra; stated by the speaker. */
+    MANTRA,
+    /** 6.1.153 ऋषी: the word names a ṛṣi; stated by the speaker. */
+    RSHI,
+    /** 6.1.154 वेणु: a bamboo; stated by the speaker. */
+    VENU,
+    /** 6.1.154 परिव्राजक: a wandering ascetic; stated by the speaker. */
+    PARIVRAJAKA,
+    /** 6.1.155 नगरे: the word names a town; stated by the speaker. */
+    NAGARA,
+    /** 6.1.156 वृक्षः: the word names a tree; stated by the speaker. */
+    VRKSHA,
+    /** 8.2.13 उदधौ: the ocean is meant; stated by the speaker. */
+    UDADHI,
+    /** 8.2.14 सौराज्ये: a land with a good king is meant; stated by the speaker. */
+    SAURAJYA,
+    /** 8.2.49 विजिगीषायाम्: दिव् means the wish to win (gambling, द्यूत); stated by the speaker. */
+    VIJIGISHA,
+    /** 8.2.50 वाते: the wind is the one that blows out; stated by the speaker. */
+    VATA,
+    /** 8.2.58 भोगप्रत्यययोः: what is enjoyed (wealth) or what is known (renowned); stated by the speaker. */
+    BHOGA_PRATYAYA,
+    /** 8.2.59 शकलम्: a piece, a fragment; stated by the speaker. */
+    SHAKALA,
+    /** 8.2.60 आधमर्ण्ये: a debt; stated by the speaker. */
+    ADHAMARNYA,
+    /** 6.1.24 द्रवमूर्ति: a liquid set solid (शीनं घृतम्); stated by the speaker. */
+    DRAVAMURTI,
+    /** 6.1.24, 8.2.47 स्पर्श: touch, the feel of cold (शीतं जलम्); stated by the speaker. */
+    SPARSHA,
     /** Vedic usage (छन्दसि): licenses rules restricted to the Veda. */
     CHANDAS,
     /** 6.1.137 भूषणे: कृ in the sense of adorning. */
     BHUSHANA,
+    /** 8.3.102 आसेवने: the action is done again and again (निस्तपति); stated by the speaker, never read from the form. */
+    ASEVANA,
+    /** 8.3.68: support (आलम्बन) or nearness (आविदूर्य) is meant with अव + स्तम्भ्; stated by the speaker. */
+    ALAMBANA_AVIDURYA,
+    /** 8.3.69 वेश्च स्वनो भोजने: स्वन् means eating; stated by the speaker. */
+    BHOJANA,
+    /** 8.3.72: the one who oozes (स्यन्द्) is not a living being; stated by the speaker. */
+    APRANI,
+    /** 8.3.75 परिस्कन्दः प्राच्यभरतेषु: the word is used among the eastern Bharatas. */
+    PRACYA_BHARATA,
+    /** 8.3.86: the compound names a sound (शब्दसंज्ञा). */
+    SHABDA_SAMJNA,
+    /** 8.3.89: स्ना means skill (कौशल). */
+    KAUSHALA,
+    /** 8.3.90 सूत्रं प्रतिष्णातम्: प्रतिस्नात means a thread (सूत्र). */
+    SUTRA_ARTHA,
+    /** 8.3.91 कपिष्ठलो गोत्रे: the word names a gotra. */
+    GOTRA,
+    /** 8.3.92 प्रष्ठोऽग्रगामिनि: the word means one who goes in front. */
+    AGRAGAMI,
+    /** 8.3.93 वृक्षासनयोर्विष्टरः: the word means a tree or a seat. */
+    VRKSHA_ASANA,
+    /** 8.3.94 छन्दोनाम्नि च: the word names a metre. */
+    CHANDONAMA,
+    /** 8.3.104 यजुष्येकेषाम्: the text is a Yajus. */
+    YAJUSH,
     /** 6.1.138 समवाये: कृ in the sense of a gathering. */
     SAMAVAYA,
     /** 6.1.139: उप + कृ for effort, alteration or supplying an ellipsis (प्रतियत्नवैकृतवाक्याध्याहार). */

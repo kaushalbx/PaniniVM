@@ -6,6 +6,12 @@ import dev.panini.ashtadhyayi.adhyaya5.pada2.TadasyastyasminnitiMatupSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada3.TamabisthanauSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada3.TarabiyasunauSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.MatorVahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada2.vatvaSutras
+import dev.panini.ashtadhyayi.adhyaya8.pada2.NaloPratipadikantasyaSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada2.RvorUpadhayaDirghaIkahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.RasabhyamNoNahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.AtkupvangnumvyavayePiSutra
+import dev.panini.ashtadhyayi.adhyaya1.pada4.SvadisvAsarvanamasthaneSutra
 import dev.panini.core.Linga
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
@@ -67,12 +73,18 @@ class TaddhitaEngine(
         )
     }
 
-    fun derive(pratipadika: String, samjna: Samjna): DerivationResult {
+    /**
+     * [environments]: senses the speaker states, which the vatva sūtras 8.2.11–8.2.16 read. [sourceDhatuId] and
+     * [sourceSuffixes]: where the stem comes from, when it is a kṛdanta (गिर् from गॄ + क्विप्); 8.2.76 reads them.
+     */
+    fun derive(pratipadika: String, samjna: Samjna, environments: Set<DerivationalEnvironment> = emptySet(),
+        sourceDhatuId: String? = null, sourceSuffixes: Set<String> = emptySet()): DerivationResult {
         if (samjna in setOf(Samjna.AN_PRATYAYA, Samjna.IN_PRATYAYA, Samjna.YAN_PRATYAYA, Samjna.APATYA)) {
             return derivePatronymic(pratipadika, samjna)
         }
 
-        val stemTerm = DerivationTerm("pratipadika", pratipadika, TermKind.PRATIPADIKA)
+        val stemTerm = DerivationTerm("pratipadika", pratipadika, TermKind.PRATIPADIKA,
+            sourceDhatuId = sourceDhatuId, sourceSuffixUpadeshas = sourceSuffixes)
         val state = DerivationState(
             terms = listOf(stemTerm),
             samjnas = setOf(
@@ -81,17 +93,30 @@ class TaddhitaEngine(
             ),
             activeAdhikaras = setOf("4.1.76"),
             stage = DerivationStage.INITIAL,
+            context = DerivationalContext(environments = environments),
         )
 
         return when (samjna) {
             Samjna.MATUP -> {
                 val change1 = TadasyastyasminnitiMatupSutra.apply(state)
                 val processed = processIt(change1.state)
-                if (MatorVahSutra.matches(processed.final)) {
-                    val change2 = MatorVahSutra.apply(processed.final)
-                    buildResult(state, change2.state, listOf(
+                val vatva = vatvaSutras.firstOrNull { it.matches(processed.final) }
+                if (vatva != null) {
+                    val change2 = vatva.apply(processed.final)
+                    // A stem before मतुप् is a pada (1.4.17): its final न् drops (8.2.7) and a dhātu's र्/व् lengthens the इक् before it (8.2.76), except where 8.2.12–8.2.14
+                    // state the stem as it stands (राजन्वत्).
+                    var current = change2.state
+                    val later = (if (vatva.sutra in statedStems) emptyList()
+                        else listOf(SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, RvorUpadhayaDirghaIkahSutra,
+                        // नुट् begins the affix (परादि), so its न is not pada-final and takes ṇatva (Padamañjarī): अक्षण्वत्.
+                        RasabhyamNoNahSutra, AtkupvangnumvyavayePiSutra)).mapNotNull { rule ->
+                        if (!rule.matches(current)) null else rule.apply(current).let { change ->
+                            app(rule, current, change.state, change.explanation).also { current = change.state }
+                        }
+                    }
+                    buildResult(state, current, listOf(
                         app(TadasyastyasminnitiMatupSutra, state, change1.state, change1.explanation)
-                    ) + processed.applications + app(MatorVahSutra, processed.final, change2.state, change2.explanation))
+                    ) + processed.applications + app(vatva, processed.final, change2.state, change2.explanation) + later)
                 } else {
                     buildResult(state, processed.final, listOf(
                         app(TadasyastyasminnitiMatupSutra, state, change1.state, change1.explanation)
@@ -115,6 +140,8 @@ class TaddhitaEngine(
             else -> derivationEngine.derive(state)
         }
     }
+
+    private val statedStems = setOf("8.2.12", "8.2.13", "8.2.14")
 
     private fun buildResult(initial: DerivationState, final: DerivationState, apps: List<DerivationApplication>): DerivationResult {
         val cleanFinal = final.copy(

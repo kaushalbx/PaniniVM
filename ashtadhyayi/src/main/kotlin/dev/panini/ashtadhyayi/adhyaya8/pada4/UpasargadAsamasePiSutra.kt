@@ -52,6 +52,13 @@ object UpasargadAsamasePiSutra : Sutra<DerivationState, DerivationChange>(
         return target.takeIf { (between + verb.varnas.take(target)).all(::intervenes) }
     }
 
+    /** 8.4.36 नशेः षान्तस्य: नश् where its श् has become ष् (प्रनष्टः) keeps its न. */
+    internal fun isNashShanta(verb: DerivationTerm): Boolean {
+        if (verb.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "णशँ") return false
+        val nasal = rootNasal(verb) ?: return false
+        return verb.varnas.getOrNull(nasal + 2) == Vyanjana.SSA
+    }
+
     internal fun intervenes(varna: Varna): Boolean =
         Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AT, varna) || varna in ku || varna in pu ||
             varna == dev.panini.shiksha.Ayogavaha.ANUSVARA
@@ -59,7 +66,7 @@ object UpasargadAsamasePiSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(state: DerivationState): Target? = (0 until state.terms.lastIndex).firstNotNullOfOrNull { i ->
         val prefix = state.terms[i]
         val verb = state.terms[i + 1]
-        if (!isNopadesha(verb) || isNinsaNiksaNinda(verb)) return@firstNotNullOfOrNull null
+        if (!isNopadesha(verb) || isNinsaNiksaNinda(verb) || isNashShanta(verb)) return@firstNotNullOfOrNull null
         nasalAfterUpasarga(state, prefix, verb, rootNasal(verb))?.let { Target(verb.id, it) }
     }
 

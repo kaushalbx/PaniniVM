@@ -102,7 +102,7 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
             val root = context.terms[i]
             val abhyasa = context.terms[i - 1]
             if (root.kind != TermKind.DHATU || root.id == "abhyasa" || abhyasa.id != "abhyasa") continue
-            if (root.varnas.firstOrNull() != Vyanjana.SA || !isShopadesha(root)) continue
+            if (root.varnas.firstOrNull() != Vyanjana.SA || !isShopadesha(root) || context.shatvaForbidden(root, 0)) continue
             val preceding = abhyasa.varnas.lastOrNull() ?: continue
             if (engine.contains(Pratyahara.IN, preceding) || preceding in ku) return RetroflexTarget(root, 0)
         }
@@ -126,7 +126,7 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
             if (term.itProcessingPhase != ItProcessingPhase.PROCESSED) continue
             if (term.itDesignations.isNotEmpty() || term.deferredItDesignations.isNotEmpty()) continue
             val sIndex = term.varnas.indexOf(Vyanjana.SA)
-            if (sIndex == -1) continue
+            if (sIndex == -1 || context.shatvaForbidden(term, sIndex)) continue
 
             // 8.3.55: apādāntasya - target must not be at the end of the word
             val isAtEnd = term.varnas.drop(sIndex + 1).isEmpty() &&

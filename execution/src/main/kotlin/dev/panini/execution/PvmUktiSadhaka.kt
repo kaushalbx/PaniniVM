@@ -953,6 +953,10 @@ class PvmUktiSadhaka(
                 supAffix.vacana,
                 linga,
                 stemFormation,
+                // A क्विबन्त stem is the dhātu itself (गिर् from गॄ); 8.2.76 reads its dhātu from here.
+                sourceDhatuId = (sourceStem as? dev.panini.derivation.KrdantaSourceStem.Productive)
+                    ?.takeIf { kridanta?.krtPratyaya == "क्विप्" }
+                    ?.derivation?.final?.terms?.firstOrNull { it.kind == dev.panini.derivation.TermKind.DHATU }?.sourceDhatuId,
                 sourceSuffixUpadeshas = buildSet {
                     kridanta?.krtPratyaya?.let(::add)
                     (mula?.vikaras ?: kridanta?.vikaras)?.forEach { vikara ->
@@ -995,6 +999,11 @@ class PvmUktiSadhaka(
                 ?: matchingDhatus.singleOrNull()
             )
         val derivationDhatu = derivationEntry?.upadesha ?: rawDhatu
+        // The upasarga joins read only the root's upadeśa as the Dhātupāṭha teaches it (6.1.89, 8.2.19, 8.3.64–8.3.102):
+        // the Dhātupāṭha entry, not an executable one (स्थाञँ beside ष्ठा), and certain when the entries share it
+        // (तपँ of 1.1140, 4.54 and 10.350).
+        val joinEntry = matchingDhatus.filter { it.operations.isEmpty() }.takeIf { it.distinctBy { d -> d.upadesha }.size == 1 }
+            ?.first() ?: derivationEntry
         val tingAffix = TingAffix.fromUpadesha(tinganta.ting.text) ?: return tinganta.sourceText
         val dhatuIdentity = tinganta.canonicalDhatuIdentity()
         val specialSurface = when {
@@ -1016,7 +1025,7 @@ class PvmUktiSadhaka(
             else -> null
         }
         if (specialSurface != null) {
-            return joinUpasargas(tinganta.upasargas, specialSurface, derivationEntry)
+            return joinUpasargas(tinganta.upasargas, specialSurface, joinEntry)
         }
         return try {
             val req = TingantaDerivationRequest(
@@ -1031,14 +1040,17 @@ class PvmUktiSadhaka(
                 prayoga = if (tinganta.isKarmani) dev.panini.core.Prayoga.KARMANI
                     else dev.panini.core.Prayoga.KARTARI,
             )
-            val engineSurface = tingantaEngine.derive(req).final.surface
+            val engineFinal = tingantaEngine.derive(req).final
+            val engineSurface = engineFinal.surface
+            // The abhyāsa at the start of the form (तस्थौ), for 8.3.64 when an upasarga joins it.
+            val abhyasaLength = engineFinal.terms.firstOrNull()?.takeIf { it.id == "abhyasa" }?.varnas?.size ?: 0
             // An optional rule (vibhāṣā) may allow more than one form; the sentence keeps the first, the ordinary one,
             // and the certificate names the rest.
             if (certificates != null) {
-                lastAlternatives = tingantaEngine.deriveAll(req).map { joinUpasargas(tinganta.upasargas, it.final.surface, derivationEntry) }
-                    .distinct().filter { it != joinUpasargas(tinganta.upasargas, engineSurface, derivationEntry) }
+                lastAlternatives = tingantaEngine.deriveAll(req).map { joinUpasargas(tinganta.upasargas, it.final.surface, joinEntry) }
+                    .distinct().filter { it != joinUpasargas(tinganta.upasargas, engineSurface, joinEntry) }
             }
-            joinUpasargas(tinganta.upasargas, engineSurface, derivationEntry)
+            joinUpasargas(tinganta.upasargas, engineSurface, joinEntry, abhyasaLength)
         } catch (e: Exception) {
             tinganta.sourceText
         }
@@ -1050,11 +1062,12 @@ class PvmUktiSadhaka(
      * (Aṣṭādhyāyī 8.3.23 and 8.4.58). Thus सम् + योजय becomes संयोजय and
      * सम् + गणय becomes सङ्गणय rather than mechanical concatenations.
      */
-    private fun joinUpasargas(upasargas: List<String>, verbalSurface: String, dhatu: Dhatu? = null): String {
+    private fun joinUpasargas(upasargas: List<String>, verbalSurface: String, dhatu: Dhatu? = null, abhyasaLength: Int = 0): String {
         if (upasargas.isEmpty()) return verbalSurface
         // Only the innermost upasarga stands directly before the dhātu's form (6.1.89 needs the root).
         return upasargas.foldRightIndexed(verbalSurface) { index, prefix, following ->
-            sandhiEngine.joinPrefix(prefix, following, dhatu.takeIf { index == upasargas.lastIndex })
+            val inner = index == upasargas.lastIndex
+            sandhiEngine.joinPrefix(prefix, following, dhatu.takeIf { inner }, abhyasaLength = if (inner) abhyasaLength else 0)
         }
     }
 

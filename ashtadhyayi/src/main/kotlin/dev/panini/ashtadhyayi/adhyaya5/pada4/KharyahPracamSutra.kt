@@ -18,7 +18,7 @@ import dev.panini.sutra.SutraType
 object KharyahPracamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.101",
     text = "खार्याः प्राचाम्",
-    hindiExplanation = "प्राचाम् आचार्याणां मते खारी उत्तरपद से समासान्त प्रत्यय होता है (उदा. अर्धखारम्)।",
+    hindiExplanation = "पूर्व देश के आचार्यों के मत में खारी उत्तरपद होने पर समासान्त प्रत्यय होता है (उदा. अर्धखारम्)।",
     type = SutraType.NITYA,
     chapter = 5,
     pada = 4,

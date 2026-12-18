@@ -32,6 +32,8 @@ object JhasasTathorDhoAdhahSutra : Sutra<DerivationState, DerivationChange>(
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (dhatuIndex < 0) return false
         val dhatu = context.terms[dhatuIndex]
+        // अधः: not after धा (दध्), which 8.2.38 serves instead: धत्तः, not दद्धः.
+        if (dhatu.isDhaRoot()) return false
         val affix = context.terms.getOrNull(dhatuIndex + 1) ?: return false
         return dhatu.varnas.lastOrNull() in jhash && affix.varnas.firstOrNull() in setOf(Vyanjana.TA, Vyanjana.THA)
     }

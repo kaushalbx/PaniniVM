@@ -17,6 +17,8 @@ data class KrdantaDerivationRequest(
     val sanadiPratyayas: List<String> = emptyList(),
     /** A requested meaning that rules read (6.1.81 śakyārtha, 6.1.82 tadartha); never inferred. */
     val meaning: DerivationalMeaning? = null,
+    /** Senses the speaker states (8.2.49 विजिगीषा, 8.2.58 भोग, and the like); never inferred. */
+    val environments: Set<DerivationalEnvironment> = emptySet(),
 )
 
 sealed interface KrdantaSourceStem {
@@ -121,6 +123,7 @@ class KrdantaEngine(
         KrtAffix.KTIN -> Samjna.KTIN
         KrtAffix.LYUT -> Samjna.LYUT
         KrtAffix.IK -> Samjna.IK_PRATYAYA
+        KrtAffix.KVIP -> Samjna.KVIP
         else -> null
     }
 
@@ -210,6 +213,7 @@ class KrdantaEngine(
         Samjna.KA -> "3.1.135"
         Samjna.NAMUL -> "3.4.22"
         Samjna.IK_PRATYAYA -> "vartika:3.3.108:ik-shtipau"
+        Samjna.KVIP -> "3.2.178"
         else -> error("Unsupported Kṛdanta request: ${request.samjna}")
     })
 
@@ -260,7 +264,7 @@ class KrdantaEngine(
             samjnas = samjnas,
             activeAdhikaras = setOf("3.1.91", "6.4.1"),
             stage = DerivationStage.INITIAL,
-            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA), requestedMeaning = request.meaning),
+            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA) + request.environments, requestedMeaning = request.meaning),
         )
     }
 }

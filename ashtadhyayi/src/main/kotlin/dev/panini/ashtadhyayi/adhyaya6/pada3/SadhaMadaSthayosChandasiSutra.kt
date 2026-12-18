@@ -1,0 +1,35 @@
+package dev.panini.ashtadhyayi.adhyaya6.pada3
+
+import dev.panini.analysis.SamasaRuleContext
+import dev.panini.analysis.SamasaRuleResult
+import dev.panini.analysis.SamasaSemanticRelation
+import dev.panini.sutra.SamasaSutra
+import dev.panini.sutra.Sutra
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+import dev.panini.sutra.SutraType
+import dev.panini.sutra.UniversalSamasaTransformation
+
+/** 6.3.96: सध मादस्थयोश्छन्दसि. */
+object SadhaMadaSthayosChandasiSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
+    number = "6.3.96",
+    text = "सध मादस्थयोश्छन्दसि",
+    hindiExplanation = "छन्दस् में माद और स्थ से पहले सह के स्थान पर सध होता है।",
+    type = SutraType.NITYA,
+    chapter = 6,
+    pada = 3,
+    optional = false,
+    kramaValue = 630096,
+    role = SutraRole.Vidhi,
+    action = SutraAction.ADESHA,
+    scope = SutraScope.DERIVATION,
+    samasaPriority = 60,
+), SamasaSutra, UniversalSamasaTransformation {
+    override fun matches(context: SamasaRuleContext) =
+        atLeastTwo(context) &&
+        context.purvaPada.upadesha == "सह" &&
+        context.uttaraPada.upadesha in setOf("माद", "स्थ") &&
+        SamasaSemanticRelation.VEDIC_REGISTER in context.semanticRelations
+    override fun apply(context: SamasaRuleContext) = substitution(context, "सध", "6.3.96")
+}

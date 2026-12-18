@@ -39,6 +39,8 @@ object AbhyaseCarCaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         val initial = abhyasa.varnas.firstOrNull() as? Vyanjana ?: return false
+        // The भष् that 8.2.38 gives the abhyāsa of दध् stays: धत्तः, not दत्तः.
+        if ("8.2.38" in abhyasa.establishedBySutras) return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             initial in carOrJash && carOrJash.getValue(initial) != initial
     }

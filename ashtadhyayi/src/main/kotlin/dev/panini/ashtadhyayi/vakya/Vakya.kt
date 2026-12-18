@@ -6,6 +6,7 @@ import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.hasCurrentAffix
 import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Svara
@@ -59,6 +60,8 @@ data class ParaNimitta(
     val notKngit: Boolean = false,
     /** ञ्णिति (7.2.115): an affix with the it ञ् or ण्, or one 6.4.62 treats as चिण्. */
     val nnit: Boolean = false,
+    /** क्वि also suffices (6.4.15 क्विझलोः, read on into 6.4.19–21): the zero affix क्विप् right after the aṅga. */
+    val kvi: Boolean = false,
 )
 
 enum class Karya { LOPA, DIRGHA, GUNA, VRDDHI, ADESHA }
@@ -147,6 +150,7 @@ object VakyaReader {
                     term.upadesha == "चिण्" || dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in term.establishedBySutras
             }) return false
         if (para.nnit && para.adi == null && para.orAffixes.isEmpty()) return true
+        if (para.kvi && state.terms.getOrNull(state.terms.indexOf(root) + 1)?.hasCurrentAffix(dev.panini.core.KrtAffix.KVIP) == true) return true
         val following = state.followingAffix(root) ?: return false
         if (following.affix.upadesha in para.notAffixes) return false
         val named = para.orAffixes.isNotEmpty() && para.orAffixes.any(following.affix::matchesUpadesha)

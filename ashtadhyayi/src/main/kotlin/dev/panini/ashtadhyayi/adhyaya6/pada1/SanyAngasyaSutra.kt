@@ -48,13 +48,13 @@ object SanyAngasyaSutra : Sutra<DerivationState, DerivationChange>(
         if (rootIndex < 0) return DerivationChange(context, "No root found for reduplication.")
         val root = context.terms[rootIndex]
 
-        val abhyasaVarnas = computeAbhyasa(root.varnas)
-        val abhyasaSurface = abhyasaVarnas.toDevanagari()
+        // As in लिट् (6.1.8): the whole root is copied, and 7.4.59 ff. shape the abhyāsa.
+        val abhyasaSurface = root.surface
         val abhyasaTerm = DerivationTerm(
             id = "abhyasa",
             surface = abhyasaSurface,
             kind = TermKind.DHATU,
-            upadesha = abhyasaSurface,
+            upadesha = root.upadesha,
             createdBySutra = sutra,
         )
 
@@ -66,19 +66,5 @@ object SanyAngasyaSutra : Sutra<DerivationState, DerivationChange>(
             ),
             explanation = "6.1.9 performs reduplication of ${root.surface} into abhyāsa $abhyasaSurface."
         )
-    }
-
-    private fun computeAbhyasa(root: List<Varna>): List<Varna> = when (root) {
-        listOf<Varna>(Vyanjana.BHA, Svara.UU) -> listOf(Vyanjana.BA, Svara.U)
-        listOf<Varna>(Vyanjana.KA, Svara.R) -> listOf(Vyanjana.CA, Svara.I)
-        listOf<Varna>(Vyanjana.PA, Svara.A, Vyanjana.THA) -> listOf(Vyanjana.PA, Svara.A)
-        listOf<Varna>(Vyanjana.JA, Svara.I) -> root
-        listOf<Varna>(Vyanjana.CA, Svara.I) -> root
-        listOf<Varna>(Vyanjana.NA, Svara.II) -> listOf(Vyanjana.NA, Svara.I)
-        else -> when (val initial = root.firstOrNull()) {
-            null -> emptyList()
-            is Vyanjana -> listOf(initial, Svara.A)
-            else -> listOf(initial)
-        }
     }
 }
