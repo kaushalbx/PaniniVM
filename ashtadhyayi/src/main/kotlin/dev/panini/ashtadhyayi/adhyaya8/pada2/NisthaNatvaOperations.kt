@@ -32,9 +32,26 @@ internal fun DerivationState.nisthaSite(): NisthaSite? =
  * turned to न, and that sūtra then records that it kept it.
  */
 internal fun DerivationState.keepsNisthaTa(site: NisthaSite): Boolean =
-    site.isNaDhyadi() ||
+    site.isNaDhyadi() || nasattadi(site) ||
         (site.id == "06.0168" && DerivationalEnvironment.BHOGA_PRATYAYA in context.environments) ||
         (site.upadesha == "भिदिँर्" && DerivationalEnvironment.SHAKALA in context.environments)
+
+/**
+ * 8.2.61 नसत्तनिषत्तानुत्तप्रतूर्तसूर्तगूर्तानि छन्दसि: in the Veda the niṣṭhā त stays in नसत्त and निषत्त (सद् after नञ् or
+ * नि), अनुत्त (उन्द् after नञ्), प्रतूर्त (तुर्वी or त्वर् after प्र) and गूर्त (गुरी); सूर्त is सृ with ऊर् (Kāśikā).
+ */
+internal fun DerivationState.nasattadi(site: NisthaSite): Boolean {
+    if (DerivationalEnvironment.CHANDAS !in context.environments) return false
+    val nan = DerivationalEnvironment.NAN_PURVA in context.environments
+    val upasarga = nisthaUpasarga()?.surface
+    return when (site.upadesha) {
+        "षदॢँ" -> nan || upasarga == "नि"
+        "उन्दीँ" -> nan
+        "गुरीँ", "गूरीँ" -> true
+        "तुर्वीँ", "ञित्वराँ" -> upasarga == "प्र"
+        else -> false
+    }
+}
 
 /** 8.2.57's roots: ध्यात, ख्यात, पूर्त, मूर्त, मत्त. */
 internal fun NisthaSite.isNaDhyadi() = upadesha in setOf("ध्यै", "ख्या", "पॄ", "मुर्छाँ", "मदीँ")

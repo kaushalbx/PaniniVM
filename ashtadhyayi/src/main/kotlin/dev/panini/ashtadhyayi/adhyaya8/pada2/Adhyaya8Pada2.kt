@@ -4,16 +4,21 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya8Pada2 {
     val sutras: List<Sutra<*, *>> = listOf(
+        PurvatrasiddhamSutra, NalopahSupsvaraSutra, NaMuNeSutra, VakyasyaTehPlutaUdattahSutra,
         NaloPratipadikantasyaSutra, NaNgiSambuddhyohSutra,
         MatorVahSutra, JhayahSutra, SamjnayamSutra, AsandivadAdiSutra, UdanvanUdadhauCaSutra, RajanvanSaurajyeSutra,
-        ChandasIrahSutra, AnoNutSutra,
-        SasajusoRuhSutra,
+        ChandasIrahSutra, AnoNutSutra, NadGhasyaSutra,
+        MoNoDhatohSutra, MvoshCaSutra, TipyanastehSutra, SipiDhatoRurVaSutra, DashcaSutra,
+        SasajusoRuhSutra, AvayahShvetavahSutra,
         AhanSutra,
+        AhasthahSutra,
         RoAsupiSutra,
         DhiCaSutra,
         CohKuhSutra,
         VrashcaBhrasjaShahSutra,
+        GroYangiSutra, AciVibhashaSutra, PareshcaGhankayohSutra,
         NaDhyakhyaSutra, VittoBhogaPratyayayohSutra, BhittamShakalamSutra,
+        NasattaNishattaSutra,
         RadabhyamNisthatoNahSutra, SamyogaderAtoDhatohSutra, LvadibhyahSutra,
         KshiyoDirghatSutra, ShyoAsparsheSutra, AncoAnapadaneSutra, DivoAvijigishayamSutra, NirvanoAvateSutra,
         ShushahKahSutra, PacoVahSutra, KshayoMahSutra, PrastyoAnyatarasyamSutra, AnupasargatPhullaSutra,
@@ -31,7 +36,7 @@ object Adhyaya8Pada2 {
         SkohSamyogadyorAnteCaSutra,
         HrasvadAngatSutra,
         ItaItiSutra,
-        KrpoRoLahSutra, UpasargasyaAyatauSutra, RvorUpadhayaDirghaIkahSutra, HaliCaSutra, UpadhayamCaSutra,
+        KrpoRoLahSutra, UpasargasyaAyatauSutra, RvorUpadhayaDirghaIkahSutra, HaliCaSutra, NaBhakurchuramSutra, UpadhayamCaSutra,
         AdoAserAsiDoMahSutra,
         EtaIdBahuvacaneSutra,
         VasransudhvasvanaduhamDahSutra,
@@ -60,5 +65,8 @@ object Adhyaya8Pada2 {
         AnantyasyapiSutra,
         EcoApragrhyasyaSutra,
         TayorYvavAciSutra,
+        UdattasvaritayorYanahSutra,
+        EkadeshaUdattenodattahSutra,
+        SvaritoVanudattePadadauSutra,
     )
 }

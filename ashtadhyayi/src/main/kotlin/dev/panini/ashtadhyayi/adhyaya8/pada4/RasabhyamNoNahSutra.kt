@@ -43,6 +43,7 @@ object RasabhyamNoNahSutra : Sutra<DerivationState, DerivationChange>(
         // 3.4.105 substitutes रन् for the liṅ Ātmanepada झ ending. The
         // attested potential ending remains dental, e.g. लभेरन्.
         if (context.terms.any { it.varnas == listOf(Vyanjana.RA, Svara.A, Vyanjana.NA) }) return false
+        if (AtkupvangnumvyavayePiSutra.nrtiYangi(context)) return false // 8.4.39
         return findTarget(context) != null
     }
 

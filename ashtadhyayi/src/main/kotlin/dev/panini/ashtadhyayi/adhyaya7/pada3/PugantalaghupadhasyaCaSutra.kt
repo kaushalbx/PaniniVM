@@ -58,14 +58,18 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
+        if (NabhyastasyaciSutra.forbids(context)) return false // 7.3.87: वरीवृतीति, नेनिजानि
         // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         if (context.effectiveContext.rupa.lakara == Lakara.LING &&
             context.terms.none { it.id == "yasut" || it.id == "siyut" }) return false
-        if (beforeShap(context, dhatu) || optionalKtva(context, dhatu)) return lightUpadhaIndex(dhatu.varnas) != null
+        if (beforeShap(context, dhatu) || optionalKtva(context, dhatu) || setSan(context, dhatu))
+            return lightUpadhaIndex(dhatu.varnas) != null
         val hasNic = context.terms.any { it.matchesAffix(SanadiAffix.NIC) }
         val ending = TingAffix.entries.firstOrNull { context.terms.lastOrNull()?.hasCurrentAffix(it) == true }
-        val isAdadiStrong = ending != null && dhatu.gana == DhatuGana.ADADI && when (context.effectiveContext.rupa.lakara) {
+        // A सन् or यङ् stem is no longer the अदादि root: रुरुदिषति, not *रुरोदिषति.
+        val sanadiStem = context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" }
+        val isAdadiStrong = ending != null && dhatu.gana == DhatuGana.ADADI && !sanadiStem && when (context.effectiveContext.rupa.lakara) {
             Lakara.LAT -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             Lakara.LOT -> ending.purusha == Purusha.UTTAMA || ending == TingAffix.TIP
             Lakara.LANG -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
@@ -77,6 +81,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
                 it.kind == TermKind.PRATYAYA &&
                     // The लिट् itself waits for its tiṅ substitute, whose kit-ness 1.2.5 decides.
                     it.id != "lit" && "1.2.5" !in it.establishedBySutras &&
+                    // 1.2.8 and 1.2.9 make सन् kit (रुरुदिषति, चिकीर्षति).
+                    "1.2.8" !in it.establishedBySutras && "1.2.9" !in it.establishedBySutras &&
                     // 1.1.5 क्ङिति च: no guṇa before a kit or ṅit affix.
                     !it.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && !it.hasEffectiveMarker(dev.panini.core.ItMarker.NGIT) &&
                     !dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(it) &&
@@ -110,7 +116,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if (!optionalKtva(state, dhatu)) return listOf(guna)
         val index = requireNotNull(lightUpadhaIndex(dhatu.varnas))
         return listOf(DerivationChange(state.retainTermVarna(dhatu.id, index, dhatu.varnas[index], "1.2.26"),
-            "1.2.26: the seṭ क्त्वा counts as kit, so there is no guṇa (one option)."), guna)
+            "1.2.26: the seṭ क्त्वा or सन् counts as kit, so there is no guṇa (one option)."), guna)
     }
 
     /** A root whose own following affix is शप् (not one that 2.4.72 or 2.4.75 elides): बोधति, वर्तते, रोचते. */
@@ -122,7 +128,22 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         return next.upadesha == "शप्" && next.varnas.isNotEmpty()
     }
 
+    /**
+     * A seṭ सन् is ārdhadhātuka and, with its इट्, not kit (1.2.9 needs a झलादि सन्), so the light upadhā takes guṇa:
+     * मुमोदिषते, unless 1.2.8 रुदविदमुषग्रहिस्वपिप्रच्छः संश्च makes it kit (रुरुदिषति).
+     */
+    private fun setSan(context: DerivationState, dhatu: DerivationTerm): Boolean {
+        if ("1.2.26" in dhatu.establishedBySutras) return false
+        val san = context.terms.dropWhile { it.id != dhatu.id }.drop(1).firstOrNull { it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA }
+            ?: return false
+        if (context.terms.none { it.id == "it-agama" && it.augmentTargetId == san.id }) return false
+        val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
+        return upadesha !in setOf("रुदिँर्", "विदँ", "मुषँ", "ग्रहँ", "ञिष्वपँ", "प्रच्छँ")
+    }
+
     private fun optionalKtva(context: DerivationState, dhatu: DerivationTerm): Boolean {
+        // 1.2.26 रलो व्युपधाद्धलादेः संश्च: the seṭ सन् likewise (मुमुदिषते / मुमोदिषते).
+        if (setSan(context, dhatu) && isVyupadhaRalanta(dhatu)) return true
         if ("1.2.26" in dhatu.establishedBySutras) return false
         val affix = context.terms.lastOrNull { it.matchesAffix(KrtAffix.KTVA) } ?: return false
         return context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } && !context.isKngit(affix) && isVyupadhaRalanta(dhatu)

@@ -11,5 +11,5 @@ import dev.panini.shiksha.Vyanjana
 internal object ChandasIrahSutra : VatvaSutra("8.2.15", "छन्दसीरः",
     "वेद में इवर्ण और र् पर समाप्त होने वाले शब्द से परे मतुप् के म को व होता है।", 820015,
     senses = setOf(DerivationalEnvironment.CHANDAS)) {
-    override fun fits(stem: DerivationTerm) = stem.varnas.lastOrNull() in setOf(Svara.I, Svara.II, Vyanjana.RA)
+    override fun fits(stem: DerivationTerm) = !stem.isYavadi("8.2.15") && stem.varnas.lastOrNull() in setOf(Svara.I, Svara.II, Vyanjana.RA)
 }

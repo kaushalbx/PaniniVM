@@ -11,5 +11,5 @@ import dev.panini.shiksha.Vyanjana
 internal object SamjnayamSutra : VatvaSutra("8.2.11", "संज्ञायाम्",
     "किसी नाम के रूप में बने शब्द में मतुप् के म को व होता है।", 820011,
     senses = setOf(DerivationalEnvironment.SAMJNA)) {
-    override fun fits(stem: DerivationTerm) = true
+    override fun fits(stem: DerivationTerm) = !stem.isYavadi("8.2.11")
 }

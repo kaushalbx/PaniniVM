@@ -26,16 +26,19 @@ object SvaradiNipatamAvyayamSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.SAMJNA,
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
+    /** उक्थशस् is उक्थ + शंस् with डस् (3.2.71), not a word in the taddhita शस् that the gaṇa's तसिलादि lists. */
+    private val notTaddhitaShas = setOf("उक्थशस्")
+
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { term ->
-            term.kind == dev.panini.derivation.TermKind.PRATIPADIKA &&
+            term.kind == dev.panini.derivation.TermKind.PRATIPADIKA && term.upadesha !in notTaddhitaShas &&
                 GanaPatha.isEligibleMember(2, term.upadesha, term.lexicalUses, term.sourceSuffixUpadeshas) &&
                 SamjnaAssignment(term.id, Samjna.AVYAYA) !in context.samjnas
         }
 
     override fun apply(context: DerivationState): DerivationChange {
         val assignments = context.terms
-            .filter { it.kind == dev.panini.derivation.TermKind.PRATIPADIKA &&
+            .filter { it.kind == dev.panini.derivation.TermKind.PRATIPADIKA && it.upadesha !in notTaddhitaShas &&
                 GanaPatha.isEligibleMember(2, it.upadesha, it.lexicalUses, it.sourceSuffixUpadeshas) }
             .map { SamjnaAssignment(it.id, Samjna.AVYAYA) }
             .toSet() - context.samjnas

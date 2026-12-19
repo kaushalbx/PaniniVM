@@ -34,8 +34,10 @@ object KartariShapSutra : Sutra<DerivationState, DerivationChange>(
         context.effectiveContext.rupa.lakara !in setOf(Lakara.LIT, Lakara.LUNG) &&
                 !context.effectiveContext.isAshirling && // 3.4.116: no vikaraṇa before an ārdhadhātuka ending
                 !(context.effectiveContext.rupa.lakara == Lakara.LET && context.effectiveContext.letFormation == LetFormation.SIP_AORIST) &&
-                !context.isBhavaKarman() && context.terms.lastOrNull()?.upadesha in
-                    (TingAffix.entries.map { it.upadesha } + setOf("शतृँ", "शानच्")) &&
+                !context.isBhavaKarman() && context.terms.lastOrNull()?.let { last -> last.upadesha in
+                    (TingAffix.entries.map { it.upadesha } + setOf("शतृँ", "शानच्")) ||
+                    // 1.1.56: a तिङ् replaced by 3.4.84 (ब्रू's णल् etc.) is still a तिङ्.
+                    (last.sourceTingAffix != null && "3.4.84" in context.appliedSutras) } == true &&
                 context.allEffectiveTerms.none { it.upadesha in setOf("शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना", "उ", "स्य", "तासि") }
 
     override fun apply(context: DerivationState): DerivationChange {

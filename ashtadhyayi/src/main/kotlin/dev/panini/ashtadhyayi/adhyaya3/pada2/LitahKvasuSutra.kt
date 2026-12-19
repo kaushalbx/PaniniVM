@@ -15,18 +15,18 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
 /**
- * 3.2.106: लिटः क्वसुश्च.
+ * 3.2.107: क्वसुश्च.
  * Prescribes 'क्वसु' (kvasu -> वस्) perfect participle affix after a verbal root in Liṭ.
  */
 object LitahKvasuSutra : Sutra<DerivationState, DerivationChange>(
-    number = "3.2.106",
-    text = "लिटः क्वसुश्च",
+    number = "3.2.107",
+    text = "क्वसुश्च",
     hindiExplanation = "छन्दस् (तथा भाषा में भी) धातु से लिट् के विषय में 'क्वसु' प्रत्यय होता है।",
     type = SutraType.UTSARGA,
     chapter = 3,
     pada = 2,
     optional = false,
-    kramaValue = 320106,
+    kramaValue = 320107,
     role = SutraRole.Vidhi,
     action = SutraAction.PRATYAYA_SELECTION,
     scope = SutraScope.DERIVATION,
@@ -53,7 +53,7 @@ object LitahKvasuSutra : Sutra<DerivationState, DerivationChange>(
                 terms = context.terms + kvasuTerm,
                 stage = DerivationStage.PRATYAYA_SELECTED,
             ),
-            explanation = "3.2.106 introduces perfect participle affix क्वसु (वस्)."
+            explanation = "3.2.107 introduces perfect participle affix क्वसु (वस्)."
         )
     }
 }

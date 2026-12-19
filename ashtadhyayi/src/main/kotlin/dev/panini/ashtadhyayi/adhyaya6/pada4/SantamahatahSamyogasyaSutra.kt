@@ -48,6 +48,11 @@ object SantamahatahSamyogasyaSutra : Sutra<DerivationState, DerivationChange>(
 
         // 1.1.42 शि सर्वनामस्थानम्: the neuter शि of 7.1.20 qualifies too (मनांसि for जस् and शस्).
         if (numSantaVowel(context, stem) != null) return affix.hasSarvanamasthanaSupIdentity() || affix.upadesha == "शि"
+        // A क्वसु stem (विविद्वस्) goes through 7.1.70 and the rule above, not the whole-word forms below.
+        if ("क्वसुँ" in stem.sourceSuffixUpadeshas) return false
+        // Already lengthened (महान्त्, विद्वान्स्): nothing is left to do except drop सु.
+        if (listOf(mahant, vidvans).any { stem.varnas.takeLast(it.size) == it } &&
+            affix.sourceSupAffix != SupAffix.SU && !affix.matchesAffix(SupAffix.SU)) return false
         val isEligibleStem = stem.upadesha in setOf("महत्", "विद्वस्") ||
             stem.compoundHeadUpadesha in setOf("महत्", "विद्वस्") ||
             eligibleCurrentForms.any { stem.varnas.takeLast(it.size) == it }

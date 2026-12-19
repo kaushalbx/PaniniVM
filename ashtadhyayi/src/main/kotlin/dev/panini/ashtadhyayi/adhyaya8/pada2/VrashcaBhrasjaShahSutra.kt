@@ -22,6 +22,7 @@ import dev.panini.sutra.SutraType
  *
  * भ्रस्ज् and व्रश्च् lose their स् by 8.2.29 (भ्रष्टा, व्रष्टा), and the तुक् of a छ-final root goes with its छ् (प्रष्टा). The niṣṭhā
  * न of 8.2.45 counts as already there for this rule (vārttika on 8.2.3), so व्रश्च् takes 8.2.30 instead: वृक्ण.
+ * A क्विबन्त stem counts as the root. For नश् at the pada's end, 8.2.63 नशेर्वा gives a कवर्ग sound as the other option.
  */
 object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.36", text = "व्रश्चभ्रस्जसृजमृजयजराजभ्राजच्छशां षः",
@@ -34,7 +35,7 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
 
     /** The root (not an abhyāsa) whose final 8.2.36 replaces, if one stands before झल् or at the pada's end. */
     fun target(context: DerivationState): DerivationTerm? {
-        val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        val index = context.terms.indexOfFirst { (it.kind == TermKind.DHATU && it.id != "abhyasa") || it.isKvibantaDhatu() }
         if (index < 0) return null
         val root = context.terms[index]
         if (!isEligible(root)) return null
@@ -43,6 +44,28 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
         return root.takeIf {
             next == null || (next is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, next))
         }
+    }
+
+    /** A क्विबन्त prātipadika is the dhātu itself (विश् + क्विप् → विट्, जीवनश् → जीवनट्), as in 8.2.64. */
+    private fun DerivationTerm.isKvibantaDhatu() = kind == TermKind.PRATIPADIKA && sourceDhatuId != null &&
+        dev.panini.core.KrtAffix.KVIP.upadesha in sourceSuffixUpadeshas
+
+    /** 8.2.63 नशेर्वा: at the pada's end नश् may take a कवर्ग sound instead of ष् (Kāśikā: जीवनक्, जीवनट्). */
+    private fun isNashPadanta(context: DerivationState, root: DerivationTerm): Boolean {
+        val index = context.terms.indexOf(root)
+        return (root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha) == "णशँ" &&
+            context.terms.drop(index + 1).all { it.varnas.isEmpty() }
+    }
+
+    override val hasAlternatives = true
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val shatva = apply(state)
+        val root = requireNotNull(target(state))
+        if (!isNashPadanta(state, root)) return listOf(shatva)
+        // श् is aghoṣa and mahāprāṇa, so the कवर्ग sound nearest to it is ख्; 8.2.39 and 8.4.56 then give ग्/क्.
+        return listOf(shatva, DerivationChange(state.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.KHA), "8.2.63"),
+            "8.2.63 नशेर्वा: the pada-final श् of नश् takes a कवर्ग sound (the other option)."))
     }
 
     fun isEligible(root: DerivationTerm): Boolean {

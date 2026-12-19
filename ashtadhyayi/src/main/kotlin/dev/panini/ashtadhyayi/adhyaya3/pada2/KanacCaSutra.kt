@@ -15,18 +15,18 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
 /**
- * 3.2.107: कानच्च.
+ * 3.2.106: लिटः कानज्वा.
  * Prescribes 'कानच्' (kānac -> आन) perfect middle participle affix after a verbal root in Liṭ.
  */
 object KanacCaSutra : Sutra<DerivationState, DerivationChange>(
-    number = "3.2.107",
-    text = "कानच्च",
+    number = "3.2.106",
+    text = "लिटः कानज्वा",
     hindiExplanation = "लिट् के स्थान पर आत्मनेपद में 'कानच्' प्रत्यय होता है।",
     type = SutraType.UTSARGA,
     chapter = 3,
     pada = 2,
     optional = false,
-    kramaValue = 320107,
+    kramaValue = 320106,
     role = SutraRole.Vidhi,
     action = SutraAction.PRATYAYA_SELECTION,
     scope = SutraScope.DERIVATION,
@@ -53,7 +53,7 @@ object KanacCaSutra : Sutra<DerivationState, DerivationChange>(
                 terms = context.terms + kanacTerm,
                 stage = DerivationStage.PRATYAYA_SELECTED,
             ),
-            explanation = "3.2.107 introduces perfect middle participle affix कानच् (आन)."
+            explanation = "3.2.106 introduces perfect middle participle affix कानच् (आन)."
         )
     }
 }

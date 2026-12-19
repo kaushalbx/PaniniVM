@@ -124,6 +124,7 @@ class KrdantaEngine(
         KrtAffix.LYUT -> Samjna.LYUT
         KrtAffix.IK -> Samjna.IK_PRATYAYA
         KrtAffix.KVIP -> Samjna.KVIP
+        KrtAffix.KVASU -> Samjna.KVASU
         else -> null
     }
 
@@ -214,6 +215,7 @@ class KrdantaEngine(
         Samjna.NAMUL -> "3.4.22"
         Samjna.IK_PRATYAYA -> "vartika:3.3.108:ik-shtipau"
         Samjna.KVIP -> "3.2.178"
+        Samjna.KVASU -> "3.2.107"
         else -> error("Unsupported Kṛdanta request: ${request.samjna}")
     })
 
@@ -264,7 +266,9 @@ class KrdantaEngine(
             samjnas = samjnas,
             activeAdhikaras = setOf("3.1.91", "6.4.1"),
             stage = DerivationStage.INITIAL,
-            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA) + request.environments, requestedMeaning = request.meaning),
+            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA) + request.environments, requestedMeaning = request.meaning,
+                // क्वसु stands for लिट् (3.2.107), so the root is doubled as before लिट् (6.1.8).
+                rupa = if (request.samjna == Samjna.KVASU) dev.panini.derivation.Rupa(lakara = dev.panini.core.Lakara.LIT) else dev.panini.derivation.Rupa()),
         )
     }
 }

@@ -79,11 +79,20 @@ internal abstract class VatvaSutra(
 
 internal fun DerivationTerm.endsWith(text: String) = text.toVarnas().let { varnas.takeLast(it.size) == it }
 
-/** यवादि (Kāśikā on 8.2.9): these keep मतुप् under 8.2.9 and 8.2.10, यवमत्, ऊर्मिमत्, गरुत्मत्, ककुद्मत्. */
-private val yavadi = setOf("यव", "दल्मि", "ऊर्मि", "भूमि", "कृमि", "क्रुञ्चा", "वशा", "द्राक्षा", "ध्राक्षा",
-    "ध्रजि", "ध्वजि", "निजि", "सिजि", "सञ्जि", "हरित्", "ककुद्", "गरुत्", "इक्षु", "द्रु", "मधु")
+/**
+ * यवादि (Kāśikā on 8.2.9), by the sūtra each word escapes: 8.2.9 for यव … द्राक्षा, 8.2.15 for ध्रजि, ध्वजि, सञ्जि,
+ * 8.2.10 for हरित्, ककुत्, गरुत्, 8.2.11 for इक्षु, मधु, द्रुम, मण्ड, धूम. यवमत्, ध्रजिमती, गरुत्मत्, इक्षुमती.
+ * The gaṇa is an ākṛtigaṇa; only the listed words are kept here.
+ */
+private val yavadi: Map<String, Set<String>> = mapOf(
+    "8.2.9" to setOf("यव", "दल्मि", "ऊर्मि", "भूमि", "कृमि", "क्रुञ्चा", "वशा", "द्राक्षा"),
+    "8.2.15" to setOf("ध्रजि", "ध्वजि", "सञ्जि"),
+    "8.2.10" to setOf("हरित्", "ककुत्", "ककुद्", "गरुत्"),
+    "8.2.11" to setOf("इक्षु", "मधु", "द्रुम", "मण्ड", "धूम"),
+)
 
-internal fun DerivationTerm.isYavadi() = upadesha in yavadi || surface in yavadi
+/** The stem is one of the यवादि that [sutra] does not reach. */
+internal fun DerivationTerm.isYavadi(sutra: String) = yavadi[sutra].orEmpty().let { upadesha in it || surface in it }
 
 /** The sūtras that make मतुप् वत्, the stated forms and the special cases before the general 8.2.9 and 8.2.10. */
 val vatvaSutras: List<DerivationSutra> = listOf(

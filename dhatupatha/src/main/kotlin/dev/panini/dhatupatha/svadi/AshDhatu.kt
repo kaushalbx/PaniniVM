@@ -16,7 +16,7 @@ class AshDhatu : Dhatu(
     arthaHindi = "फैलना, राशि करना, ढेर करना",
     arthaEnglish = "to pervade,to heap,to pile up",
     gana = DhatuGana.SVADI,
-    pada = PadaType.PARASMAIPADA,
+    pada = PadaType.ATMANEPADA, // अश्नुते; अशिशिषते (Kāśikā on 7.2.74)
     itStatus = ItStatus.VET, // ऊदित्: 7.2.44 स्वरतिसूतिसूयतिधूञूदितो वा
     karmatva = Karmatva.SAKARMAKA,
     svara = Accent.UDATTA

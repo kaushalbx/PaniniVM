@@ -11,13 +11,13 @@ class SvaraEngineTest {
     @Test
     fun `svara sutras are executable registry members and renderer contains no rule table`() {
         val rules = dev.panini.ashtadhyayi.Ashtadhyayi.executableSutrasAt(dev.panini.sutra.SutraStage.SVARA)
-        assertEquals(setOf("3.1.3", "3.1.4", "6.1.158", "6.1.197"), rules.map { it.sutra }.toSet())
+        assertEquals(setOf("3.1.3", "3.1.4", "6.1.158", "6.1.174", "6.1.197", "8.2.4", "8.2.5", "8.2.6", "8.4.66"), rules.map { it.sutra }.toSet())
 
         val source = sequenceOf(
             Path.of("derivation", "src", "main", "kotlin", "dev", "panini", "derivation", "SvaraEngine.kt"),
             Path.of("..", "derivation", "src", "main", "kotlin", "dev", "panini", "derivation", "SvaraEngine.kt"),
         ).first { it.toFile().isFile }.readText()
-        listOf("3.1.3", "3.1.4", "6.1.158", "6.1.197").forEach { assertFalse(it in source) }
+        listOf("3.1.3", "3.1.4", "6.1.158", "6.1.174", "6.1.197", "8.2.4", "8.2.5", "8.2.6", "8.4.66").forEach { assertFalse(it in source) }
     }
 
 

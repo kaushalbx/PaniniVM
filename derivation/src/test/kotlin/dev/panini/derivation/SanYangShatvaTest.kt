@@ -30,4 +30,28 @@ class SanYangShatvaTest {
         assertTrue(sesicyate.applications.any { it.sutra == "8.3.112" })
         assertEquals("बोभूयते", form("भू", "यङ्", PadaType.ATMANEPADA).final.surface)
     }
+
+    private fun all(root: String, affix: String, pada: PadaType) =
+        TingantaEngine().deriveAll(TingantaDerivationRequest(root, sanadiPratyayas = listOf(affix), pada = pada)).map { it.final.surface }.toSet()
+
+    @Test fun `san on any consonant-initial root, with guna, 1_2_26 and 1_2_8`() {
+        assertEquals(setOf("मुमुदिषते", "मुमोदिषते"), all("मुदँ", "सन्", PadaType.ATMANEPADA))
+        assertEquals(setOf("रुरुदिषति"), all("रुदिँर्", "सन्", PadaType.PARASMAIPADA))
+        assertEquals(setOf("पुस्फुटिषते", "पुस्फोटिषते"), all("स्फुटँ", "सन्", PadaType.ATMANEPADA))
+        assertFailsWith<IllegalArgumentException> { all("अदँ", "सन्", PadaType.PARASMAIPADA) }
+    }
+
+    @Test fun `yang abhyasa (7_4_83 to 7_4_86)`() {
+        val y = PadaType.ATMANEPADA
+        assertEquals(setOf("पापच्यते"), all("डुपचँष्", "यङ्", y))
+        assertEquals(setOf("पास्पर्ध्यते"), all("स्पर्धँ", "यङ्", y))
+        assertEquals(setOf("बाभाम्यते"), all("भामँ", "यङ्", y))
+        assertEquals(setOf("पनीपत्यते"), all("पतॢँ", "यङ्", y))
+        assertEquals(setOf("जङ्गम्यते"), all("गमॢँ", "यङ्", y))
+        assertEquals(setOf("तन्तन्यते"), all("तनुँ", "यङ्", y))
+        assertEquals(setOf("दन्दह्यते"), all("दहँ", "यङ्", y))
+        assertEquals(setOf("जञ्जभ्यते"), all("जभँ", "यङ्", y))
+        assertEquals(setOf("कोकूयते"), all("कुङ्", "यङ्", y))
+        assertFailsWith<IllegalArgumentException> { all("इखँ", "यङ्", y) }
+    }
 }

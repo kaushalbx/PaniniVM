@@ -39,7 +39,9 @@ object IkoJhalSutra : Sutra<DerivationState, DerivationChange>(
             context.allEffectiveTerms.none { it.id == "it-agama" && it.augmentTargetId == t.id }
     }?.value
 
-    override fun matches(context: DerivationState) = san(context) != null
+    // सन् is jhal-initial only if no इट् is due to it: 7.2.74 gives पूङ् and स्मि one (पिपविषते), so wait for it.
+    override fun matches(context: DerivationState) = san(context) != null &&
+        !dev.panini.ashtadhyayi.adhyaya7.pada2.SmipungRanjvashamSaniSutra.matches(context)
 
     override fun apply(context: DerivationState): DerivationChange {
         val affix = requireNotNull(san(context))

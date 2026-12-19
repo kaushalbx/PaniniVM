@@ -80,7 +80,7 @@ object StunaShtuhSutra : Sutra<DerivationState, DerivationChange>(
     private fun getReplacement(target: Varna): Varna = replacements[target] ?: target
 
     private val stu = setOf(Vyanjana.SA, Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA, Vyanjana.NA)
-    private val shtu = setOf(Vyanjana.SSA, Vyanjana.TTA, Vyanjana.TTHA, Vyanjana.DDA, Vyanjana.DDHA)
+    private val shtu = setOf(Vyanjana.SSA, Vyanjana.TTA, Vyanjana.TTHA, Vyanjana.DDA, Vyanjana.DDHA, Vyanjana.NNA)
     private val replacements = mapOf<Varna, Varna>(
         Vyanjana.SA to Vyanjana.SSA, Vyanjana.TA to Vyanjana.TTA, Vyanjana.THA to Vyanjana.TTHA,
         Vyanjana.DA to Vyanjana.DDA, Vyanjana.DHA to Vyanjana.DDHA, Vyanjana.NA to Vyanjana.NNA,

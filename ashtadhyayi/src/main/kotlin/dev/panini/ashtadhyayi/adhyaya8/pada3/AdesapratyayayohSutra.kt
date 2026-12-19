@@ -147,6 +147,20 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
 
             if (isInIn || isInKu) return RetroflexTarget(term, sIndex)
         }
+        // A pratyaya merged into the term before it (सिप् with its ईट् after ब्रव्) still owns its sounds: they begin at
+        // its first vowel, whose place from the end the merge records, or at the स् just before it: ब्रवीषि.
+        for (merged in context.droppedTerms) {
+            if (merged.kind != TermKind.PRATYAYA || !merged.upadesha.startsWith("स")) continue
+            val host = context.terms.firstOrNull { it.id == merged.mergedIntoTermId } ?: continue
+            val fromEnd = merged.mergedAffixVowelFromEnd ?: continue
+            val vowels = host.varnas.indices.filter { host.varnas[it] is Svara }
+            val vowel = vowels.getOrNull(vowels.size - 1 - fromEnd) ?: continue
+            val sIndex = ((vowel - 1).takeIf { it >= 1 && host.varnas[it] == Vyanjana.SA }
+                ?: (vowel + 1 until host.varnas.lastIndex).firstOrNull { host.varnas[it] == Vyanjana.SA }) ?: continue
+            if (context.shatvaForbidden(host, sIndex)) continue
+            val preceding = host.varnas[sIndex - 1]
+            if (engine.contains(Pratyahara.IN, preceding) || preceding in ku) return RetroflexTarget(host, sIndex)
+        }
         return null
     }
 

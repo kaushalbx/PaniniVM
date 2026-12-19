@@ -35,6 +35,8 @@ object GunoYangiSutra : Sutra<DerivationState, DerivationChange>(
         val hasYang = context.samjnas.any { it.samjna == Samjna.YANG } ||
             context.allEffectiveTerms.any { it.upadesha == "यङ्" }
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
+        // The ई of नीक् (7.4.84) is an augment's, not the abhyāsa's own vowel: पनीपत्यते.
+        if (listOf("7.4.84", "7.4.90", "7.4.91", "7.4.92").any { it in context.appliedSutras }) return false
         return hasYang && abhyasa.varnas.any { it is Svara && Varnamala.getGuna(it) != null }
     }
 

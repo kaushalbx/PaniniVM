@@ -40,8 +40,7 @@ object HaliCaSutra : Sutra<DerivationState, DerivationChange>(
         val at = root.varnas.lastIndex
         if (at < 1 || root.varnas[at] !in setOf<Varna>(Vyanjana.RA, Vyanjana.VA) || root.varnas[at - 1] !in long) return null
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
-        // 8.2.79 न भकुर्छुराम्: not कुर् (कृ with उ, कुर्मः) nor छुर्; कृ's इर् (चिकीर्षति) is lengthened.
-        if (upadesha == "छुरँ" || upadesha in setOf("डुकृञ्", "कृञ्") && root.varnas[at - 1] == dev.panini.shiksha.Svara.U) return null
+        if (NaBhakurchuramSutra.forbids(upadesha, root.varnas[at - 1])) return null
         val next = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return null
         if (next.itProcessingPending || next.kind == TermKind.PRATYAYA && next.upadesha in setOf("लँट्", "लिँट्", "लुँट्", "लृँट्", "लोँट्", "लँङ्", "लिँङ्", "लुँङ्", "लृँङ्")) return null
         return root.takeIf { next.varnas.first() is Vyanjana }

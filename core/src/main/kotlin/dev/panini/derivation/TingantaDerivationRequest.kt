@@ -24,6 +24,10 @@ data class TingantaDerivationRequest(
     val ashis: Boolean = false,
     /** कर्मणि or भावे: यक् (3.1.67) and ātmanepada (1.3.13) in the sārvadhātuka lakāras. */
     val prayoga: Prayoga = Prayoga.KARTARI,
+    /** The form is Vedic (छन्दस्), as the speaker states: 7.4.64 करीकृष्यते. Never read from the form. */
+    val chandas: Boolean = false,
+    /** यङ्लुक् (2.4.74): the यङ् asked for in [sanadiPratyayas] goes by luk: लालपीति, चर्कर्ति. */
+    val yangLuk: Boolean = false,
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)
@@ -69,7 +73,7 @@ data class TingantaDerivationRequest(
             environments = when (lakara) {
                 Lakara.LRT, Lakara.LIT, Lakara.LRNG, Lakara.LUT -> setOf(DerivationalEnvironment.ARDHADHATUKA)
                 else -> emptySet()
-            },
+            } + (if (chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet()),
         ),
         )
     }

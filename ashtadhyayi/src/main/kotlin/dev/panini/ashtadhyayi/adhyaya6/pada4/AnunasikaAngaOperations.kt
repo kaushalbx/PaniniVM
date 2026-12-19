@@ -68,7 +68,8 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
             // After samprasāraṇa the root is still the one 1.2.7–8 name (वद् → उद्, ग्रह् → गृह्).
             root.sourceDhatuId?.let { id -> DhatuPatha.find(id)?.sourceSurface } in ktvaKitRoots } != true) return false
     if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)) return true
-    if ("1.2.5" in affix.establishedBySutras || "1.2.9" in affix.establishedBySutras) return true
+    if ("1.2.5" in affix.establishedBySutras || "1.2.9" in affix.establishedBySutras ||
+        "1.2.8" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
     if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA) return false
     // 3.4.115 लिट् च: a लिट् ending is ārdhadhātuka, so 1.2.4 never reaches it (थल् stays pit: जघन्थ).

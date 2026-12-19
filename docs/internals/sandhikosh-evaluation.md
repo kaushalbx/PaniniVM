@@ -48,6 +48,20 @@ Use `build/sandhikosh-uoh-evaluation` for UoH and add
 Declared coverage is 252 Aṣṭādhyāyī rows/285 occurrences and 2,583 UoH
 rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 
+## Checkpoint — 2026-12-19
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,416 | 1,279 | 4 | 1 | 779 |
+| Aṣṭādhyāyī alternatives | 1,773 | 920 | 6 | 1 | 805 |
+| UoH default | 6,023 | 3,340 | 1 | 4 | 4,993 |
+| UoH alternatives | 6,887 | 2,467 | 10 | 4 | 5,063 |
+
+- Against 2026-11-15: +8 / +9 / +14 / +15 pass, +5 / +5 / +10 / +10 exact; errors unchanged.
+- The batch: all of ṣatva 8.3.55–8.3.118, सुट् 6.1.140–6.1.157, vatva 8.2.10–8.2.16, niṣṭhā 8.2.46–8.2.60, ṇatva
+  8.4.29–8.4.39, 8.2.20–21, 8.2.64, 8.2.73–75, 8.2.79, and सन्/यङ् on any consonant-initial root (see the sandhi roadmap).
+- The 3,002 kṛdanta bhāva stems are not in the declared lexicon: with them the default run exhausted 16 GB.
+
 ## Checkpoint — 2026-11-15
 
 | Corpus and mode | Pass | Fail | Errors | Skipped | Exact |

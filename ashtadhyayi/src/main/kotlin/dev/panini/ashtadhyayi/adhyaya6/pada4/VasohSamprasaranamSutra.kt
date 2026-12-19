@@ -7,6 +7,7 @@ import dev.panini.derivation.DerivationSutra
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.NimittaScope
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -53,6 +54,19 @@ object VasohSamprasaranamSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = context.terms[context.terms.size - 2]
+        if (stem.upadesha != "विद्वस्" && stem.varnas.takeLast(4) != dvas) {
+            // अकृतव्यूहाः: with व् gone the इट् never comes (पेचिवस् → पेचुष्). A stem whose root sound व् had changed
+            // (जगन्वस्) cannot be undone from the stem; its इट् twin gives the same forms (जग्मुषः).
+            val base = stem.varnas.dropLast(3)
+            require(base.lastOrNull() != Vyanjana.NA) { "The bha forms of ${stem.surface} come from its stem with इट्." }
+            val root = stem.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }?.derivationalSurface?.toVarnas()?.lastOrNull()
+            require(root !in setOf(Svara.I, Svara.II)) { "The bha forms of ${stem.surface} (इयङ्/यण् before उष्) are not worked out." }
+            // 6.4.88 भुवो वुग्लुङ्लिटोः: बभूवुषा.
+            val vuk = if (base.lastOrNull() == Svara.UU) listOf<Varna>(Vyanjana.VA) else emptyList()
+            val cut = if (base.lastOrNull() == Svara.I && "क्वसुँ" in stem.sourceSuffixUpadeshas) base.dropLast(1) else base
+            return DerivationChange(context.substituteTermVarnas(stem.id, cut + vuk + listOf(Svara.U, Vyanjana.SSA), Vyanjana.VA, listOf(Svara.U), sutra)
+                .copy(stage = DerivationStage.ANGAKARYA), "6.4.131 gives the वसु stem samprasāraṇa before a bha ending.")
+        }
         val locus = stem.varnas.windowed(dvas.size).indexOfLast { it == dvas }
         require(locus >= 0)
         val result = stem.varnas.take(locus) + dus + stem.varnas.drop(locus + dvas.size)

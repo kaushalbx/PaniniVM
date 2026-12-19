@@ -38,9 +38,11 @@ object SanyAngasyaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val pratyaya = context.terms.lastOrNull {
             it.kind == TermKind.PRATYAYA && it.matchesAnyAffix(SanadiAffix.SAN, SanadiAffix.YANG)
-        } ?: return false
+        } ?: context.droppedTerms.lastOrNull { it.upadesha == "यङ्" && it.droppedBySutra == "2.4.74" } ?: return false
         val hasAbhyasa = context.terms.any { it.id == "abhyasa" }
-        return !hasAbhyasa
+        // A vowel-initial root doubles its second syllable instead (6.1.2 अजादेर्द्वितीयस्य: ओचिखिषति).
+        val root = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
+        return !hasAbhyasa && root.varnas.firstOrNull() is dev.panini.shiksha.Vyanjana
     }
 
     override fun apply(context: DerivationState): DerivationChange {

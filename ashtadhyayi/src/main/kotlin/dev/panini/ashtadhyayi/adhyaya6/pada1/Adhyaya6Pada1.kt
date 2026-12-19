@@ -15,6 +15,7 @@ object Adhyaya6Pada1 {
         PurvoBhyasahSutra,
         LitiDhatorAnabhyasasyaSutra,
         CangiSutra,
+        AjaderDvitiyasyaSutra, NaNdrahSamyogadayahSutra,
         SanyAngasyaSutra,
         ShlauSutra,
         CheCaSutra,
@@ -76,6 +77,7 @@ object Adhyaya6Pada1 {
         NasiNgasoshCaSutra,
         RtaUtSutra,
         EtattadohSulopoKoAnanjparoHaliSutra,
-        AutoAmSasoSutra
+        AutoAmSasoSutra,
+        UdattayanoHalpurvatSutra,
     )
 }

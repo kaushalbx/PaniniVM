@@ -147,6 +147,8 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         if (allVarnas.getOrNull(target.targetPosition - 1) == Vyanjana.BHA &&
             context.allEffectiveTerms.any { term -> (term.sourceDhatuId?.let { id ->
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return "8.4.39"
+        // नृतिर्यङि प्रयोजयति (Kāśikā on 8.4.39): नरीनृत्यते, नर्नर्त्ति.
+        if (nrtiYangi(context)) return "8.4.39"
 
         // 8.4.34 न भाभूपूकमिगमिप्यायीवेपाम्: after an upasarga, the न of a kṛt affix of these roots stays
         // (प्रभानम्, प्रभवनम्, प्रपवनम्, प्रकमनम्, प्रगमनम्, प्रप्यायनम्, प्रवेपनम्).
@@ -180,6 +182,11 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
 
         return null
     }
+
+    /** नृत् with यङ्, which क्षुभ्नादि lists; 8.4.1 reads it too, for the रुक् of नर्नर्त्ति. */
+    internal fun nrtiYangi(context: DerivationState) = context.allEffectiveTerms.any { it.upadesha == "यङ्" } &&
+        context.terms.any { term -> term.id != "abhyasa" &&
+            term.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } == "नृतीँ" }
 
     /** The न 8.4.2 ff. would reach: its term and index. */
     internal fun targetNasal(context: DerivationState): Pair<dev.panini.derivation.DerivationTerm, Int>? =
@@ -250,7 +257,8 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
     private val atRemainder = setOf(Vyanjana.HA, Vyanjana.YA, Vyanjana.VA, Vyanjana.RA)
     private val ku = setOf(Vyanjana.KA, Vyanjana.KHA, Vyanjana.GA, Vyanjana.GHA, Vyanjana.NGA)
     private val pu = setOf(Vyanjana.PA, Vyanjana.PHA, Vyanjana.BA, Vyanjana.BHA, Vyanjana.MA)
-    private val dentalVarga = setOf(Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA, Vyanjana.NA)
+    // The dental झल्. न् is not one, so 8.3.24 leaves a न् before न् to ṇatva: निषण्ण.
+    private val dentalVarga = setOf(Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA)
     private val bhuvana: List<Varna> = listOf(Vyanjana.BHA, Svara.U, Vyanjana.VA, Svara.A, Vyanjana.NA, Svara.A)
     private val kshubdha: List<Varna> = listOf(Vyanjana.KA, Vyanjana.SSA, Svara.U, Vyanjana.BA, Vyanjana.DHA, Svara.A)
     private data class OwnedVarna(val term: dev.panini.derivation.DerivationTerm, val varnaIndex: Int, val varna: Varna)

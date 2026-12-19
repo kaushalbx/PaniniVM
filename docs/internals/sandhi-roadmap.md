@@ -39,6 +39,63 @@ phase ends with tests and an entry in [sandhi-modeling-gaps.md](sandhi-modeling-
   vārttika युवादीनां प्रतिषेधः (आर्ययूना, प्रपक्वानि) is in. `padaFromDerivation` fills it from a derived nominal (the terms before the sup).
 - 8.4.16 आनि लोट्; 8.4.48 नादिन्याक्रोशे पुत्रस्य.
 
+## Phase 5: ṣatva, सुट्, vatva, niṣṭhā, ṇatva and the abhyāsa of सन्/यङ् (done)
+
+Each sūtra is its own file. A sense the sūtra names is applied only when the caller states it as a
+`DerivationalEnvironment` (or `KrdantaDerivationRequest.environments`); it is never read from the form.
+
+- ṣatva 8.3.55–8.3.118, all of it. The prohibitions 8.3.61, 62, 75 and 110–118 are checked by every ṣatva vidhi
+  (`shatvaForbidden`). 8.3.106 is optional (Kāśikā: एकेषामिति च); सुषामादि (8.3.98) is the Kāśikā's full list.
+  8.3.59 also finds the स् of a सिप् merged into the verb: ब्रवीषि. `ShatvaSutrasTest`.
+- सुट् 6.1.140–6.1.157: उपस्किरति, प्रतिस्कीर्णम्, अपस्किरते for कॄ, and the stated forms (आश्चर्य, गोष्पद, विष्किर/विकिर,
+  हरिश्चन्द्र, मस्कर, तस्कर, बृहस्पति, वनस्पति, प्रायश्चित्त …). `SutNipatanaTest`.
+- मतुप् → वत् 8.2.9–8.2.16 with यवादि split by the sūtra each word escapes (Kāśikā on 8.2.9). The मतुप् path runs
+  1.4.17, 8.2.7, 8.2.76 and ṇatva after vatva: राजन्वत्, गीर्वत् (with the stem's root recorded), अक्षण्वत् (नुट् is
+  परादि, so its न is not pada-final: Padamañjarī), अस्थन्वत्. `MatupVatvaTest`.
+- niṣṭhā 8.2.46–8.2.60, with 6.1.23, 6.1.24 and 6.4.60 that feed them: क्षीणवत्, शीन/शीत/श्यान, अक्न, द्यून/द्यूत, निर्वाण,
+  प्रस्तीम/प्रस्तीत, फुल्ल, क्षीब, कृश, वित्त, भित्त, ऋण. 8.2.57–8.2.59 keep the त even though they come after 8.2.42.
+  `NisthaSutrasTest`.
+- ṇatva 8.4.29–8.4.39: the checks that lived inside 8.4.2 are now 8.4.29, 34, 35, 37 and 39; 8.4.32, 36 and 38 are new.
+  The old "न before a dental" check is 8.3.24's work, not 8.4.35's. `NatvaSutrasTest`.
+- 8.2: 8.2.20 (जेगिल्यते), 8.2.21 (गिलति/गिरति), 8.2.64 (प्रशान्), 8.2.73–8.2.75 (अचकात्, अचकाः/अचकात्, अभिनः/अभिनत्),
+  8.2.79 as its own prohibition, and the headings 8.2.1, 8.2.2, 8.2.3, 8.2.82. `Pada82GapsTest`.
+- सन् and यङ् on any consonant-initial root (यङ् needs one vowel, 3.1.22). 6.1.9 copies the whole root and 7.4.59 ff.
+  shape the abhyāsa. Added: इट् before सन् (7.2.35 with 7.2.12), 1.2.8, 1.2.9, guṇa before a seṭ सन् with the 1.2.26
+  option, 7.4.25 before यङ्, 7.4.63, 7.4.80, 7.4.83–7.4.86 (पापच्यते, पनीपत्यते, जङ्गम्यते, यंयम्यते, दन्दह्यते).
+  `SanYangShatvaTest`.
+
+- Finished from the open list: 3.4.84 with 8.2.35 (आह, आहतुः, आहुः, आत्थ, आहथुः beside ब्रवीति); 7.2.74 and the
+  1.1.59 order (guṇa before an इट्-सन् waits for doubling: पिपविषते via 7.4.80, सिस्मयिषते); 6.1.2 with 6.1.3 for
+  vowel-initial roots whose सन् takes इट् (अटिटिषति, अरिरिषति, उन्दिदिषति, अर्चिचिषति, ईचिक्षिषते, एदिधिषते); 7.4.90
+  रीक् (चरीकृष्यते, वरीवृत्यते — these were wrong before) and Vedic 7.4.64 (करीकृष्यते); 8.2.17 (सुपथिन्तरः, and तरप्/तमप्
+  now take 1.4.17 and 8.2.7: राजतर, which was राजन्तर); 8.2.22 (पलिघः, पल्यङ्कः, पलियोगः as options); 8.2.61
+  (निषत्त, सूर्त, प्रतूर्त, गूर्त …); 8.2.63 (जीवनक्/जीवनट्; 8.2.36 now reads क्विबन्त stems, which gave नच् before);
+  8.2.65; 8.2.67 (हे अवयाः, हे पुरोडाः, हे उक्थशाः); 8.2.70–71 (ऊधरेव, भुवरेव). `TingantaDerivationRequest.chandas`,
+  `MAHAVYAHRTI` and `NAN_PURVA` are senses the speaker states. `OpenWorkTest`.
+
+- Then the rest of that list:
+  - Accents: `AccentedSandhi` carries accents the speaker states through sandhi, with 6.1.174, 8.2.4, 8.2.5, 8.2.6 and
+    8.4.66/67: कुमार्यौ॑, अग्नी, वी॑क्षते/वीक्ष॑ते, वसुको॑ऽसि/वसुकोऽसि॑. Word accents are not worked out from the root here.
+  - यङ्लुक् in लट् (`yangLuk`): 2.4.74, 7.3.87, 7.3.94, 7.4.91, 7.4.92: लालपीति, बोभोति, चर्कर्ति, नर्नर्ति. Its जङ्गन्मि is
+    8.2.65 in common speech. 7.4.65's eighteen words are given whole by `DadhartiDardhartiSutra`, with the Kāśikā's note of
+    what is irregular in each.
+  - क्वसु (3.2.107, with लिट्'s doubling): 7.2.67, 7.2.68, 8.2.72, 6.4.131: जगन्वान्/जग्मिवान्, पेचिवान्, जग्मुषा,
+    जग्मिवद्भ्याम्. 3.2.106 and 3.2.107 had each other's numbers and wrong wording.
+  - 6.4.120 now covers every root it names, not only लभ् (पेचतुः was पपचतुः). 7.4.27 and 7.4.30 before यङ् (चेक्रीयते,
+    सास्मर्यते). 7.4.90 reads the vārttika रीगृत्वतः (परीपृच्छ्यते).
+  - उख् + सन् is ओचिखिषति: no तुक्, by अभ्यासजश्त्वचर्त्वे एत्वतुकोः सिद्धे (vārttika, Kāśikā on 8.2.3).
+  - निषण्ण, क्षुण्ण (8.4.2 no longer takes न् for a झल्; 8.4.41 counts ण् as ष्टु) and उक्थशाः.
+
+Open from this phase:
+- यङ्लुक् outside लट्; इण् and अद् before सन् (their substitutes 2.4.47, 2.4.37 are not routed).
+- The bha forms of a क्वसु stem from an इ-final root (शिश्रिवस्); they are refused.
+- An aniṭ root before व/म in लिट् whose root ends in a conjunct lacks इट् (बबन्ध्म for बबन्धिम).
+- `AccentedSandhi.inflect` takes only case endings of one vowel.
+- 6.4.14's bha stems for 8.2.79 (धुर्यः).
+- `KrdantaBhavaPratipadikas` (3,002 क्तिन् and भावे क्त stems, each with its Liṅgānuśāsana gender) is built and tested,
+  but not in the SandhiKosh declared lexicon: deriving every paradigm of every stem exhausts the 16 GB heap. It needs
+  paradigms built on demand before it can go in.
+
 ## Still open
 
 - Nothing from Phases 3–4. 6.4.12–6.4.13 (niyamas on 6.4.8) were added on the way: दण्डिनौ, not दण्डीनौ.

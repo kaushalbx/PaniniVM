@@ -18,7 +18,9 @@ import dev.panini.sutra.SutraType
 
 /**
  * 8.2.55 अनुपसर्गात्फुल्लक्षीबकृशोल्लाघाः: with no upasarga, the niṣṭhā forms फुल्ल (ञिफला: उ for अ, ल for त), क्षीब
- * and कृश (the त dropped), and उल्लाघ (उत् + लाघृ, the त dropped) are read as they stand, with no इट्.
+ * and कृश (the त dropped), and उल्लाघ (उत् + लाघृ, the त dropped) are read as they stand, with no इट्. The Kāśikā
+ * says the उ and the lack of इट् in फुल्ल come from other rules; this engine lacks those, so the sūtra does them here.
+ * With another upasarga the regular forms stand: प्रक्षीबित, प्रकृशित, प्रोल्लाघित.
  */
 object AnupasargatPhullaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.55",
@@ -47,7 +49,9 @@ object AnupasargatPhullaSutra : Sutra<DerivationState, DerivationChange>(
         val id = root.sourceDhatuId ?: return null
         val upasarga = state.nisthaUpasarga()?.upadesha
         val fits = when (id) {
-            "01.0594", "01.0442", "04.0140" -> upasarga == null
+            // Vārttika उत्फुल्लसंफुल्लयोः: फुल्ल after उत् and सम् too.
+            "01.0594" -> upasarga == null || upasarga in setOf("उद्", "उत्", "सम्")
+            "01.0442", "04.0140" -> upasarga == null
             "01.0119" -> upasarga == "उद्" || upasarga == "उत्"
             else -> false
         }

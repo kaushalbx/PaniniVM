@@ -39,6 +39,12 @@ enum class DerivationalEnvironment {
     JATI,
     /** 6.1.144 क्रियासातत्ये: an action goes on without a break; stated by the speaker. */
     KRIYA_SATATYA,
+    /** 8.2.71: भुवस् is the mahāvyāhṛti (भुवः, the middle region), not a case form of भू; stated by the speaker. */
+    MAHAVYAHRTI,
+    /** Every accent in the state was stated by the speaker or follows from 8.2.4–8.2.6; 8.4.66 reads it. */
+    STATED_SVARA,
+    /** 8.2.61: the niṣṭhā stands after नञ् (नसत्त, अनुत्त); stated by the speaker. */
+    NAN_PURVA,
     /** 6.1.145: a place cows frequent, one they never reach, or a hoofprint as a measure; stated by the speaker. */
     SEVITA_ASEVITA_PRAMANA,
     /** 6.1.146 प्रतिष्ठायाम्: a footing, a standing place; stated by the speaker. */
@@ -216,6 +222,8 @@ data class DerivationalContext(
     val letFormation: LetFormation = LetFormation.PRESENT_STEM,
     val letEOption: LetEOption = LetEOption.E,
     val rupa: Rupa = Rupa(),
+    /** Where sandhi joined two accented vowels, for 8.2.4–8.2.6; the accents are the speaker's. */
+    val svaraJunctions: List<SvaraJunction> = emptyList(),
     /** Compound class established by the samāsa derivation, when applicable. */
     val samasaType: SamasaType? = null,
     /** Standalone derivations retain their historical pause-ending convention;

@@ -26,7 +26,13 @@ object DhatorEkayacoHaladerKriyasamabhihareYangSutra : Sutra<DerivationState, De
     override fun matches(context: DerivationState): Boolean =
         ("यङ्" in context.effectiveContext.requestedSanadi ||
             (context.effectiveContext.rupa.lakara == null && context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA)) &&
-        context.allEffectiveTerms.none { it.upadesha == "यङ्" }
+        context.allEffectiveTerms.none { it.upadesha == "यङ्" } && ekajHaladi(context)
+
+    /** धातोरेकाचो हलादेः: the root begins with a consonant and has one vowel (इख्, अत् take no यङ्). */
+    private fun ekajHaladi(context: DerivationState): Boolean {
+        val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        return root.varnas.firstOrNull() is dev.panini.shiksha.Vyanjana && root.varnas.count { it is dev.panini.shiksha.Svara } == 1
+    }
 
     override fun apply(context: DerivationState): DerivationChange {
         val yang = DerivationTerm("yang", "यङ्", TermKind.PRATYAYA, upadesha = "यङ्", createdBySutra = number, itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA)

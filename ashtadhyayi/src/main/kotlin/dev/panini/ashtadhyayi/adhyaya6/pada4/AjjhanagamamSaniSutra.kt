@@ -33,6 +33,8 @@ object AjjhanagamamSaniSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.none { it.kind == TermKind.PRATYAYA && it.matchesAffix(SanadiAffix.SAN) }) return false
+        // झलि (from 6.4.15): only a jhal-initial सन् lengthens; one with इट् does not (पिपविषते, सिस्मयिषते).
+        if (context.allEffectiveTerms.any { it.upadesha == "इट्" } || context.droppedTerms.any { it.upadesha == "इट्" }) return false
         // The aṅga, not the subsequently designated abhyāsa, receives this operation.
         // Requiring the reduplication to exist also preserves the grammatical order 6.1.9 → 6.4.16.
         if (context.terms.none { it.id == "abhyasa" }) return false

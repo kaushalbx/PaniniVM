@@ -29,6 +29,10 @@ object KuhohCuhSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
+        // 7.4.63 न कवतेर्यङि forbids it for कवति (कुङ् शब्दे, भ्वादि) before यङ्: कोकूयते.
+        if (NaKavaterYangiSutra.forbids(context)) return false
+        // 7.4.64 कृषेश्छन्दसि: so too for कृष् in the Veda: करीकृष्यते.
+        if (KrsheshChandasiSutra.forbids(context)) return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.firstOrNull() in cuhSubstitutions
     }

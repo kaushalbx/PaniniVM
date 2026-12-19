@@ -7,6 +7,7 @@ object Adhyaya7Pada4 {
         AkrtsarvadhatukayorDirghahSutra, RingShayaglingkshuSutra, GunoArtisamyogadyohSutra,
         NauCangyUpadhayaHrasvahSutra, BhrajadiSutra, SanvalLaghuniCanpareSutra, DirghoLaghohSutra, HrasvahSutra, SharpurvahKhayahSutra, HaladisSeshahSutra, KuhohCuhSutra, BhrnamItSutra, ArtipipartyoshCaSutra,
         RcchatyrtamSutra, UratSutra, DyatiSyatiMasthamItSutra, DadhaterHihSutra, JahatesCaKtviSutra, YivarnayorDidhiveviSutra, DoDadGhohSutra, AcaUpasargattahSutra, AtaAdesSutra, TasmanNudDvihalahSutra, AshnotesCaSutra,
-        BhavaterAhSutra, TasastyorLopahSutra, HaEtiSutra, SanyAtaSutra, GunoYangiSutra,
+        BhavaterAhSutra, TasastyorLopahSutra, HaEtiSutra, SanyAtaSutra, GunoYangiSutra, NaKavaterYangiSutra, KrsheshChandasiSutra, OhPuyanjyapareSutra, DirghoAkitahSutra, NikVancuSutra, RigRdupadhasyaSutra, RugrikauCaLukiSutra, RtashCaSutra, RingRtahSutra, YangiCaSutra, NugatoAnunasikantasyaSutra, JapajabhadahaSutra,
+        DadhartiDardhartiSutra,
     )
 }

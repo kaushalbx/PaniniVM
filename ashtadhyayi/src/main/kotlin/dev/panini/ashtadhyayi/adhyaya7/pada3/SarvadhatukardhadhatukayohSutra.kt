@@ -107,11 +107,20 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (stem.gana == DhatuGana.BHVADI &&
             context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING, Lakara.LET) &&
             !context.effectiveContext.isAshirling &&
-            context.allEffectiveTerms.none { it.upadesha == "शप्" }
+            context.allEffectiveTerms.none { it.upadesha == "शप्" } &&
+            // A सन् after the root is the ārdhadhātuka guṇa is read before (पिपविषते), not the later vikaraṇa.
+            context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.matchesAffix(SanadiAffix.SAN) != true
         ) return false
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         // 1.2.9 इको झल्: a jhal-initial सन् after an ik-final root is kit, so 1.1.5 bars guṇa (जिगीषाञ्चकार, चिकीर्षति).
+        // 1.1.59 द्विर्वचनेऽचि: before the vowel-initial (इट्) सन् the root is doubled as it stands, so guṇa waits for 6.1.9:
+        // पू → पुपू → पुपविषते (7.4.80 पिपविषते), not a doubled पव्.
+        // A vowel-initial root takes guṇa first: its second syllable is then doubled by 6.1.2 (अरिरिषति, Kāśikā).
+        if (affix.matchesAffix(SanadiAffix.SAN) && context.terms.none { it.id == "abhyasa" } &&
+            stem.varnas.firstOrNull() is dev.panini.shiksha.Vyanjana) return false
+        // A सन् that has taken इट् (7.2.74: पिपविषते) begins with इ, so it is not jhal-initial and guṇa applies.
         if (affix.matchesAffix(SanadiAffix.SAN) && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA &&
+            context.terms.none { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
             stem.varnas.lastOrNull() in ikVowels) return false
         if (stem.gana == DhatuGana.KRYADI && context.terms.any { it.upadesha == "श्ना" }) return false
         if (stem.gana == DhatuGana.JUHOTYADI && !isFutureArdhadhatuka(context)) {
@@ -179,7 +188,9 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         val isSarvaOrArdha = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) ||
             affix.id == "shap" || affix.sourceTingAffix != null || affix.upadesha == "उ" ||
             // सिच् is ārdhadhātuka by 3.4.114: अनेष्ट, अजागरीत्.
-            (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty())
+            (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty()) ||
+            // सन् is ārdhadhātuka by 3.4.114; 1.2.9 above has already kept the kit (jhal-initial) सन् out: पिपविषते.
+            affix.matchesAffix(SanadiAffix.SAN)
 
         if (!isSarvaOrArdha) return false
 

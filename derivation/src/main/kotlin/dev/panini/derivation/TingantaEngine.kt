@@ -6,6 +6,7 @@ import dev.panini.core.PadaType
 import dev.panini.core.Prayoga
 import dev.panini.core.TingAffix
 import dev.panini.dhatupatha.DhatuPatha
+import dev.panini.shiksha.toVarnas
 
 class TingantaEngine(
     private val engine: DerivationEngine = DerivationEngine(dev.panini.ashtadhyayi.Ashtadhyayi.executableSutras),
@@ -15,13 +16,28 @@ class TingantaEngine(
     fun supportsSanadi(dhatu: String, sanadiPratyayas: List<String>, pada: PadaType? = null): Boolean {
         val type = sanadiPratyayas.firstOrNull() ?: return false
         if (type !in setOf("णिच्", "सन्", "यङ्")) return false
-        if (type == "सन्") return dhatu in setOf("भू", "पच्", "जि")
-        if (type == "यङ्") return dhatu == "भू"
+        if (type == "सन्" || type == "यङ्") return reduplicable(dhatu, type)
         val entry = runCatching { findDhatu(dhatu, pada) }.getOrNull() ?: return false
         return true
     }
 
-    fun derive(request: TingantaDerivationRequest): DerivationResult = deriveInternal(request, allowExplicitPlan = false)
+    fun derive(request: TingantaDerivationRequest): DerivationResult =
+        vedicNipatana(request)?.first() ?: deriveInternal(request, allowExplicitPlan = false)
+
+    /** 7.4.65: the Vedic यङ्लुक् verb forms that are given ready-made (दाधर्ति, बोभूतु, तेतिक्ते, अलर्षि). */
+    private fun vedicNipatana(request: TingantaDerivationRequest): List<DerivationResult>? {
+        if (!request.chandas || !request.yangLuk || request.sanadiPratyayas != listOf("यङ्")) return null
+        val rule = dev.panini.ashtadhyayi.adhyaya7.pada4.DadhartiDardhartiSutra
+        val root = findDhatu(request.dhatu, gana = request.gana).upadesha
+        val affixes = PadaType.entries.filter { request.pada == null || it == request.pada }
+            .mapNotNull { TingAffix.select(request.purusha, request.vacana, it)?.upadesha }
+        val stated = rule.words.firstOrNull { it.root == root && it.upasarga == null && it.lakara == request.lakara && it.affix in affixes } ?: return null
+        val initial = rule.initial(stated)
+        return rule.applyAll(initial).map { change ->
+            DerivationResult(initial, change.state.recordAppliedSutra(rule.sutra, false), listOf(DerivationApplication(rule.sutra, rule.role,
+                rule.action, rule.scope, rule.renderTrace(), initial, change.state, change.explanation)), emptyList())
+        }
+    }
 
     /** Executes a caller-selected sanādi plan without advertising it for automatic source-language routing. */
     fun deriveExplicitSanadi(request: TingantaDerivationRequest): DerivationResult {
@@ -46,6 +62,7 @@ class TingantaEngine(
      * [phoneticVariants] asks for them; grammars do not list them as separate forms.
      */
     fun deriveAll(request: TingantaDerivationRequest, phoneticVariants: Boolean = false): List<DerivationResult> {
+        vedicNipatana(request)?.let { return it }
         val (initial, plan, targetPada) = prepare(request, allowExplicitPlan = false)
         val default = derive(request)
         fun plain(result: DerivationResult) = phoneticVariants || result.applications.none { it.sutra in phoneticOptions }
@@ -73,6 +90,7 @@ class TingantaEngine(
             (allowExplicitPlan && hasExplicitSanadiPlan(request))) {
             "No complete sanādi derivation plan exists for ${request.dhatu} + ${request.sanadiPratyayas.joinToString(" + ")}."
         }
+        if (request.yangLuk) return prepareYangLuk(request)
         val hasYang = "यङ्" in request.sanadiPratyayas
         val dhatu = findDhatu(request.dhatu, request.pada.takeIf { request.sanadiPratyayas.isNotEmpty() && !hasYang }, request.gana)
         val targetPada = if (hasYang) {
@@ -88,6 +106,21 @@ class TingantaEngine(
         // The resolved lexical pada is grammatical input to pada-conditioned
         // rules even when the caller did not need to disambiguate it explicitly.
         return Prepared(request.copy(pada = targetPada).initialState(dhatu), plan, targetPada)
+    }
+
+    /**
+     * यङ्लुक्: after 2.4.74 the stem is conjugated like an अदादि root (चर्करीतं च in that gaṇa) in parasmaipada (Kāśikā on
+     * 7.4.65: अन्यत्र यङ्लुगन्तादात्मनेपदं न भवति). Only लट् is worked out.
+     */
+    private fun prepareYangLuk(request: TingantaDerivationRequest): Prepared {
+        require(request.sanadiPratyayas == listOf("यङ्") && request.lakara == Lakara.LAT && request.pada != PadaType.ATMANEPADA) {
+            "यङ्लुक् is derived from यङ् alone, in the parasmaipada of लट्."
+        }
+        val dhatu = findDhatu(request.dhatu, gana = request.gana)
+        val plan = requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, PadaType.PARASMAIPADA, Lakara.LAT, DhatuGana.ADADI))
+        val state = request.copy(pada = PadaType.PARASMAIPADA).initialState(dhatu)
+        return Prepared(state.copy(terms = state.terms.map { it.copy(gana = DhatuGana.ADADI) },
+            samjnas = state.samjnas + SamjnaAssignment(state.terms.first().id, dev.panini.shiksha.Samjna.YAN_LUK)), plan, PadaType.PARASMAIPADA)
     }
 
     /** 1.3.13 भावकर्मणोः: ātmanepada whatever the root's own pada, and यक् whatever its gaṇa. */
@@ -136,7 +169,28 @@ class TingantaEngine(
      */
     private fun hasExplicitSanadiPlan(request: TingantaDerivationRequest): Boolean =
         (request.sanadiPratyayas == listOf("णिच्") && request.dhatu in setOf("भू", "कृ", "पच्")) ||
-            request.sanadiPratyayas == listOf("सन्") || request.sanadiPratyayas == listOf("यङ्")
+            (request.sanadiPratyayas.size == 1 && reduplicable(request.dhatu, request.sanadiPratyayas.single()))
+
+    /**
+     * सन् and यङ् double the root by 6.1.9, which copies a consonant-initial root. A vowel-initial root doubles its
+     * second syllable (6.1.2 अजादेर्द्वितीयस्य), which is modelled where that syllable is made with the सन्'s इट्: a seṭ root
+     * (7.2.35, not barred by 7.2.12) or one of 7.2.74 (अटिटिषति, अरिरिषति, ओचिखिषति). Other vowel-initial roots have
+     * their own substitutes before सन् (2.4.47 इण् → गम्, 2.4.37 अद् → घस्) and are refused. यङ् also needs a
+     * consonant-initial root of one vowel (3.1.22 धातोरेकाचो हलादेः).
+     */
+    private fun reduplicable(dhatu: String, affix: String): Boolean {
+        val entry = runCatching { findDhatu(dhatu) }.getOrNull() ?: return false
+        val varnas = entry.derivationalSurface.toVarnas()
+        if (varnas.firstOrNull() !is dev.panini.shiksha.Vyanjana) return affix == "सन्" && sanItForVowelInitial(entry, varnas)
+        return affix == "सन्" || affix == "यङ्" && varnas.count { it is dev.panini.shiksha.Svara } == 1
+    }
+
+    private fun sanItForVowelInitial(entry: dev.panini.dhatupatha.Dhatu, varnas: List<dev.panini.shiksha.Varna>): Boolean {
+        if (entry.upadesha in setOf("ऋ", "अन्जूँ", "अशूँ")) return true // 7.2.74
+        val uk = setOf(dev.panini.shiksha.Svara.U, dev.panini.shiksha.Svara.UU, dev.panini.shiksha.Svara.R,
+            dev.panini.shiksha.Svara.RR, dev.panini.shiksha.Svara.L)
+        return entry.itStatus == dev.panini.shiksha.ItStatus.SET && varnas.last() !in uk && varnas.last() is dev.panini.shiksha.Vyanjana
+    }
 
     fun deriveSupportedParadigm(
         dhatu: String,

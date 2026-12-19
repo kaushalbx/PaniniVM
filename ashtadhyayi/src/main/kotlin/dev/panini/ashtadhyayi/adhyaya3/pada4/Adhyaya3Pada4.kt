@@ -17,6 +17,7 @@ object Adhyaya3Pada4 {
         ThasasseSutra,
         LitasTajhayorEshirecSutra,
         ParasmaipadanamNalatUsusthalathusaNalvamahSutra,
+        BruvahPancanamSutra,
         LotolangvatSutra,
         ErUhSutra,
         SerHyapicCaSutra,

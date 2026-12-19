@@ -34,7 +34,7 @@ object MatorVahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val stem = context.matupSite()?.stem ?: return false
-        if (stem.isYavadi()) return false
+        if (stem.isYavadi("8.2.9")) return false
         val ma = setOf(Svara.A, Svara.AA, Vyanjana.MA)
         return stem.varnas.lastOrNull() in ma || stem.varnas.getOrNull(stem.varnas.size - 2) in ma
     }

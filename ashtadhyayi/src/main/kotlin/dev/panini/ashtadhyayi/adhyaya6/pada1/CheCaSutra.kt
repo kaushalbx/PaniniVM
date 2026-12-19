@@ -20,7 +20,9 @@ internal data class CheTukSite(val vowel: LocatedVarna, val cha: LocatedVarna, v
 internal fun DerivationState.cheTukSites(): List<CheTukSite> {
     if (terms.any { it.itProcessingPending || it.itDesignations.isNotEmpty() || it.deferredItDesignations.isNotEmpty() }) return emptyList()
     val sounds = terms.flatMap { term -> term.varnas.mapIndexed { index, varna -> LocatedVarna(term.id, index, varna) } }
-    return sounds.zipWithNext().filter { (vowel, cha) -> vowel.varna is Svara && cha.varna == Vyanjana.CHA }.map { (vowel, cha) ->
+    return sounds.zipWithNext().filter { (vowel, cha) -> vowel.varna is Svara && cha.varna == Vyanjana.CHA &&
+        // अभ्यासजश्त्वचर्त्वे एत्वतुकोः सिद्धे (vārttika, Kāśikā on 8.2.3): the abhyāsa's छ् is already च् for तुक्: ओचिखिषति.
+        !(cha.termId == "abhyasa" && cha.index == 0) }.map { (vowel, cha) ->
         CheTukSite(vowel, cha, isPadaFinalVarna(terms.single { it.id == vowel.termId }, vowel.index))
     }
 }

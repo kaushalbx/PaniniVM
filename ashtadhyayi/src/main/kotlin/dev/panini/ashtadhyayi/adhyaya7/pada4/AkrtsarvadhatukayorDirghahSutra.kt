@@ -27,13 +27,20 @@ object AkrtsarvadhatukayorDirghahSutra : Sutra<DerivationState, DerivationChange
 ), DerivationSutra {
     private val long: Map<Varna, Varna> = mapOf(Svara.I to Svara.II, Svara.U to Svara.UU)
     // The रि of 7.4.28 (रिङ्, not 7.4.27 रीङ्) stays short: क्रियात्.
-    private fun root(context: DerivationState) = rootBeforeKitYasut(context)?.takeIf {
+    private fun root(context: DerivationState) = (rootBeforeKitYasut(context) ?: rootBeforeYang(context))?.takeIf {
         it.varnas.lastOrNull() in long && RingShayaglingkshuSutra.sutra !in context.appliedSutras
+    }
+
+    /** यङ् is a यादि ṅit affix, neither kṛt nor sārvadhātuka: कोकूयते, चेचीयते. */
+    private fun rootBeforeYang(context: DerivationState): dev.panini.derivation.DerivationTerm? {
+        val index = context.terms.indexOfFirst { it.kind == dev.panini.derivation.TermKind.DHATU && it.id != "abhyasa" }
+        val next = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return null
+        return context.terms.getOrNull(index)?.takeIf { next.upadesha == "यङ्" && next.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA }
     }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
         return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(long.getValue(root.varnas.last())), sutra),
-            "7.4.25 lengthens the final vowel of the aṅga before the kit liṅ.")
+            "7.4.25 lengthens the final vowel of the aṅga before a यादि kit or ṅit affix.")
     }
 }

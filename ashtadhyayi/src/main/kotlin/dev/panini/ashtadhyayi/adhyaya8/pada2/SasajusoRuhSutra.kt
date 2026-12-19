@@ -4,6 +4,8 @@ import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.DerivationalEnvironment
 import dev.panini.derivation.TermKind
 import dev.panini.derivation.isSvadiAffix
 import dev.panini.derivation.substituteFinalVarnaWithRutva
@@ -11,6 +13,7 @@ import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -36,23 +39,62 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
             context.stage == DerivationStage.PADA_FORMED ||
             context.stage == DerivationStage.FINAL
         if (!eligibleStage) return false
+        // 8.2.73 and 8.2.74 are its apavādas for a root's स् before a dropped तिप् or सिप्: अचकात्, अचकाः.
+        if (context.tipyanasteh() != null || context.sipiDhatoh() != null) return false
 
         val internalIndex = internalPadaIndex(context)
         val target = context.terms.getOrNull(internalIndex.takeIf { it >= 0 } ?: context.terms.lastIndex) ?: return false
         if (target.itProcessingPhase != dev.panini.derivation.ItProcessingPhase.PROCESSED ||
             target.itDesignations.isNotEmpty() || target.deferredItDesignations.isNotEmpty()) return false
+        // The stem in क्वसु (जगन्वस्) is a prātipadika, not yet a pada.
+        if (target.upadesha == "क्वसुँ" && target.kind == TermKind.PRATYAYA) return false
         return target.varnas.lastOrNull() == Vyanjana.SA || target.varnas.takeLast(sajus.size) == sajus
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val internalIndex = internalPadaIndex(context)
         val target = context.terms[internalIndex.takeIf { it >= 0 } ?: context.terms.lastIndex]
+        if (isVasu(target)) return DerivationChange(
+            context.replaceTermVarna(target.id, target.varnas.lastIndex, listOf(Vyanjana.DA), "8.2.72"),
+            "8.2.72 वस्रंसुध्वंस्वनडुहां दः: the pada-final स् of a वसु stem becomes द्, not रुँ: विद्वद्भ्याम्, जग्मिवद्भ्याम्.")
         val source = if (target.varnas.takeLast(sajus.size) == sajus) Vyanjana.SSA else Vyanjana.SA
         return DerivationChange(
             context.substituteFinalVarnaWithRutva(target.id, number),
             "8.2.66 substitutes रुँ for पद-final ${source}्.",
         )
     }
+
+    /**
+     * 8.2.70 अम्नरूधरवरित्युभयथा छन्दसि and 8.2.71 भुवश्च महाव्याहृतेः: in the Veda, the final स् of अम्नस्, ऊधस्,
+     * अवस्, and of भुवस् as the mahāvyāhṛti, becomes रुँ or a plain र्: अम्न एव/अम्नरेव, ऊध एव/ऊधरेव, भुवः/भुवर्.
+     * The vārttikas on 8.2.70 (प्रचेता राजन्, अहर्पतिः) are not modelled.
+     */
+    private fun ubhayatha(context: DerivationState, target: DerivationTerm): String? {
+        if (!context.context.has(DerivationalEnvironment.CHANDAS)) return null
+        return when (target.varnas) {
+            in ubhayathaWords -> "8.2.70"
+            bhuvas -> "8.2.71".takeIf { context.context.has(DerivationalEnvironment.MAHAVYAHRTI) }
+            else -> null
+        }
+    }
+
+    private val ubhayathaWords = listOf("अम्नस्", "ऊधस्", "अवस्").map { it.toVarnas() }
+    private val bhuvas = "भुवस्".toVarnas()
+
+    override val hasAlternatives = true
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val rutva = apply(state)
+        val target = state.terms[internalPadaIndex(state).takeIf { it >= 0 } ?: state.terms.lastIndex]
+        val rule = ubhayatha(state, target) ?: return listOf(rutva)
+        return listOf(rutva, DerivationChange(state.replaceTermVarna(target.id, target.varnas.lastIndex, listOf(Vyanjana.RA), rule),
+            "$rule: in the Veda the final स् of ${target.surface} becomes र् (the other option)."))
+    }
+
+    /** A stem in क्वसु or वसु; [VasransudhvasvanaduhamDahSutra] is 8.2.72 inside a compound. */
+    private fun isVasu(term: DerivationTerm) = term.kind == TermKind.PRATIPADIKA &&
+        term.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.SA) &&
+        ("क्वसुँ" in term.sourceSuffixUpadeshas || term.upadesha == "विद्वस्")
 
     private fun internalPadaIndex(context: DerivationState): Int = context.terms.indices.firstOrNull { index ->
         if (index >= context.terms.lastIndex || context.terms[index].varnas.lastOrNull() != Vyanjana.SA) return@firstOrNull false

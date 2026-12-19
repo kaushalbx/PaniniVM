@@ -14,19 +14,20 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
 /**
- * 2.4.74: यङोऽचि च.
- * Prescribes 'luk' elision of the frequentative 'यङ्' affix before non-ac affixes.
+ * 2.4.74 यङोऽचि च: यङ् goes by luk before the affix अच्, and by बहुलम् elsewhere too, in the Veda and in common speech:
+ * लालपीति, वावदीति (Kāśikā). Done as soon as यङ् is there; the root is still doubled and its abhyāsa shaped, since the
+ * affix's effects remain (1.1.62, and 7.4.82 and 7.4.91 name the luk).
  */
 object YanoLukasSutra : Sutra<DerivationState, DerivationChange>(
     number = "2.4.74",
     text = "यङोऽचि च",
-    hindiExplanation = "अच् प्रत्यय परे होने पर भी यङ् का लुक् होता है।",
+    hindiExplanation = "यङ् का लुक् अच् प्रत्यय परे रहते और बहुल से अन्यत्र भी होता है, जैसे लालपीति।",
     type = SutraType.NITYA,
     chapter = 2,
     pada = 4,
     optional = false,
     kramaValue = 240074,
-    role = SutraRole.Vidhi,
+    role = SutraRole.Apavada,
     action = SutraAction.LOPA,
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {

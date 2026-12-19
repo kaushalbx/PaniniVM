@@ -18,7 +18,7 @@ import dev.panini.sutra.SutraType
 /**
  * 8.2.31 हो ढः: a root's final ह् becomes ढ् before झल् or at the end of the pada: लेढि, लीढः, अलेट्. 8.2.32 (दादि
  * roots: दोग्धि) and 8.2.34 नहो धः are its exceptions; for द्रुह्, मुह्, ष्णुह्, ष्णिह् 8.2.33 makes घ् an alternative,
- * and ढ् is the form given here.
+ * and ढ् is the form given here. The आह of 3.4.84 takes थ् instead (8.2.35).
  */
 object HoDhahSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.31",
@@ -37,6 +37,7 @@ object HoDhahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() != Vyanjana.HA || root.varnas.firstOrNull() == Vyanjana.DA) return false
+        if (root.upadesha == "आह") return false // 8.2.35 आहस्थः
         if (root.varnas.size >= 3 && root.varnas.take(2) == listOf(Vyanjana.NA, Svara.A) && root.varnas.size == 3) return false // नह्
         val next = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }.firstOrNull()
         return next == null || (next is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(
