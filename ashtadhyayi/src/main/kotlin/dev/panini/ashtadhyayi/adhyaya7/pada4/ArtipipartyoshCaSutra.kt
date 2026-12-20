@@ -7,7 +7,7 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.shiksha.Svara
 import dev.panini.sutra.*
 
-/** 7.4.77 अर्तिपिपर्त्योश्च: in श्लु the abhyāsa of ऋ and पॄ takes इ: पिपर्ति. It sets aside 7.4.66. Modelled for पॄ. */
+/** 7.4.77 अर्तिपिपर्त्योश्च: in श्लु the abhyāsa of ऋ and पॄ takes इ: पिपर्ति. It sets aside 7.4.66. इयर्ति. */
 object ArtipipartyoshCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.4.77", text = "अर्तिपिपर्त्योश्च",
     hindiExplanation = "श्लु में ऋ और पॄ धातु के अभ्यास को इकार होता है।",
@@ -19,16 +19,18 @@ object ArtipipartyoshCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.lakara in setOf(null, Lakara.LIT)) return null
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-        if (root.gana != DhatuGana.JUHOTYADI || root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "पॄ") return null
+        if (root.gana != DhatuGana.JUHOTYADI || root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } !in setOf("पॄ", "ऋ")) return null
         val at = abhyasa.varnas.indexOfFirst { it == Svara.R || it == Svara.RR }
         return if (at < 0) null else abhyasa to at
     }
 
     override fun matches(context: DerivationState) = target(context) != null
 
+    private fun root(context: DerivationState) = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }.surface
+
     override fun apply(context: DerivationState): DerivationChange {
         val (abhyasa, at) = requireNotNull(target(context))
         return DerivationChange(context.replaceTermVarna(abhyasa.id, at, listOf(Svara.I), sutra),
-            "7.4.77 gives the abhyāsa of पॄ the vowel इ in श्लु.")
+            "7.4.77 gives the abhyāsa of ${root(context)} the vowel इ in श्लु.")
     }
 }

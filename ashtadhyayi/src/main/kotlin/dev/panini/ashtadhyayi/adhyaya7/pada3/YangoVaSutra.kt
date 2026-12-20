@@ -1,6 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
 import dev.panini.core.ItMarker
+import dev.panini.core.Lakara
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -23,7 +24,8 @@ object YangoVaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     private fun target(context: DerivationState) = context.terms.lastOrNull()?.takeIf { term ->
-        sutra !in context.appliedSutras && context.droppedTerms.any { it.upadesha == "यङ्" && it.droppedBySutra == "2.4.74" } &&
+        // In लिङ् the ending follows the ṅit यासुट् (3.4.103), not the root: लालप्यात्.
+        sutra !in context.appliedSutras && context.effectiveContext.rupa.lakara != Lakara.LING && context.droppedTerms.any { it.upadesha == "यङ्" && it.droppedBySutra == "2.4.74" } &&
             listOf("तिप्", "सिप्", "मिप्").any(term::matchesUpadesha) && !term.itProcessingPending &&
             term.hasEffectiveMarker(ItMarker.P) && term.varnas.firstOrNull() is Vyanjana
     }

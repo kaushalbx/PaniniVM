@@ -33,6 +33,10 @@ enum class DerivationalEnvironment {
     LAVANA,
     /** 6.1.141 हिंसायाम्: the action hurts; stated by the speaker. */
     HIMSA,
+    /** 2.4.46–2.4.47 अबोधने: the root means understanding (प्रत्याययति, प्रतीषिषति); stated by the speaker. */
+    BODHANA,
+    /** 3.1.40: the auxiliary added after आम्, whose अस् 2.4.52 does not replace (ईहामास). */
+    ANUPRAYOGA,
     /** 6.1.142: a four-footed animal or a bird scrapes the ground; stated by the speaker. */
     CATUSHPAD_SHAKUNI_ALEKHANA,
     /** 6.1.143 जातिः: the word names a kind (a species); stated by the speaker. */
@@ -224,6 +228,8 @@ data class DerivationalContext(
     val rupa: Rupa = Rupa(),
     /** Where sandhi joined two accented vowels, for 8.2.4–8.2.6; the accents are the speaker's. */
     val svaraJunctions: List<SvaraJunction> = emptyList(),
+    /** The root, affix or member whose accent is being settled. */
+    val svaraStep: SvaraStep? = null,
     /** Compound class established by the samāsa derivation, when applicable. */
     val samasaType: SamasaType? = null,
     /** Standalone derivations retain their historical pause-ending convention;

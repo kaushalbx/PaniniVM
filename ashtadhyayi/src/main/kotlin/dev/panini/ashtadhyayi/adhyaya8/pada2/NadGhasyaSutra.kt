@@ -16,7 +16,8 @@ import dev.panini.sutra.SutraType
 /**
  * 8.2.17 नाद्घस्य: in the Veda, a घ affix (तरप्, तमप्: 1.1.22) after a stem ending in न् takes नुट् at its start. The
  * stem's own न् has gone by 8.2.7, so the word keeps a न् before the affix: सुपथिन्तरः, दस्युहन्तमः (Kāśikā).
- * Classical speech has सुपथितरः. The vārttikas भूरिदाव्नस्तुड् and ईद्रथिनः are not modelled.
+ * Classical speech has सुपथितरः. By the vārttikas भूरिदावन् gives the affix तुट् instead (भूरिदाव्नस्तुड् वक्तव्यः: भूरिदावत्तरः) and
+ * रथिन् takes ई for its final, with no augment (ईद्रथिनः: रथीतरः).
  */
 object NadGhasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.17", text = "नाद्घस्य",
@@ -39,6 +40,16 @@ object NadGhasyaSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val affix = requireNotNull(target(context))
+        val stem = context.terms[context.terms.indexOf(affix) - 1]
+        when (stem.upadesha) {
+            "भूरिदावन्" -> return DerivationChange(context.replaceTermVarna(affix.id, 0, listOf(Vyanjana.TA, Vyanjana.TA), sutra),
+                "8.2.17 (vārttika भूरिदाव्नस्तुड्) adds तुट् after भूरिदावन्.")
+            "रथिन्" -> {
+                val from = stem.varnas.indexOfLast { it is dev.panini.shiksha.Svara }
+                return DerivationChange(context.replaceTermVarnaRange(stem.id, from, stem.varnas.size - from, listOf(dev.panini.shiksha.Svara.II), emptyMap(), sutra),
+                    "8.2.17 (vārttika ईद्रथिनः) gives रथिन् a final ई.")
+            }
+        }
         return DerivationChange(context.replaceTermVarna(affix.id, 0, listOf(Vyanjana.NA, Vyanjana.TA), sutra),
             "8.2.17 adds नुट् to the start of ${affix.upadesha} after a stem ending in न्.")
     }

@@ -4,6 +4,7 @@ import dev.panini.core.ItMarker
 import dev.panini.core.Lakara
 import dev.panini.core.Purusha
 import dev.panini.core.PadaType
+import dev.panini.ashtadhyayi.adhyaya6.pada1.isAbhyasta
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -28,6 +29,7 @@ object ShnabhyastayorAtahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         reduplicated(context)?.let { root ->
+            if (listOf("6.4.112", "6.4.113", "6.4.114", "6.4.116", "6.4.117", "6.4.118").any { it in context.appliedSutras }) return false
             if (!isKngitSarvadhatuka(context, root)) return false
             // देहि, धेहि: 6.4.119 gives ए before हि, not this lopa.
             if (context.effectiveContext.rupa.lakara == Lakara.LOT && "3.4.87" in context.appliedSutras) return false
@@ -55,9 +57,9 @@ object ShnabhyastayorAtahSutra : Sutra<DerivationState, DerivationChange>(
 }
 
 /** A root ending in ā after its abhyāsa: ददा-, दधा-. */
-private fun reduplicated(context: DerivationState) = context.terms.firstOrNull {
-    it.kind == TermKind.DHATU && it.varnas.lastOrNull() == Svara.AA
-}?.takeIf { context.samjnas.any { samjna -> samjna.targetId == "abhyasa" && samjna.samjna == Samjna.ABHYASA } }
+internal fun reduplicated(context: DerivationState) = context.terms.firstOrNull {
+    it.kind == TermKind.DHATU && it.id != "abhyasa" && it.varnas.lastOrNull() == Svara.AA
+}?.takeIf { context.isAbhyasta() }
 
 internal fun shna(context: DerivationState) = context.terms.firstOrNull {
     it.kind == TermKind.PRATYAYA && it.upadesha == "श्ना" && it.varnas.lastOrNull() == Svara.AA
@@ -85,6 +87,7 @@ internal fun isKngitSarvadhatuka(context: DerivationState, shna: dev.panini.deri
     val sarvadhatuka = context.samjnas.any { it.targetId == ending.id && it.samjna == Samjna.SARVADHATUKA } &&
         // 3.4.115 लिट् च: a लिट् ending is ārdhadhātuka, not sārvadhātuka.
         context.effectiveContext.rupa.lakara != Lakara.LIT
-    val explicitKngit = following.any { it.hasEffectiveMarker(ItMarker.KIT) || it.hasEffectiveMarker(ItMarker.NGIT) }
+    // The ङ् of महिङ् only closes the pratyāhāra तिङ्: ददामहै.
+    val explicitKngit = following.any { it.hasEffectiveMarker(ItMarker.KIT) || it.sourceTingAffix == null && it.hasEffectiveMarker(ItMarker.NGIT) }
     return sarvadhatuka && (explicitKngit || !ending.hasEffectiveMarker(ItMarker.P))
 }

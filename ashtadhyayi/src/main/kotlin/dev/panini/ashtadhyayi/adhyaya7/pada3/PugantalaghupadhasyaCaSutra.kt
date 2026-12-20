@@ -57,6 +57,10 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
     )
 
     override fun matches(context: DerivationState): Boolean {
+        // विदेरदन्तत्वप्रतिज्ञानाद् आमि गुणो न भवति (Kāśikā on 3.1.38): विदाञ्चकार.
+        if ("3.1.38" in context.appliedSutras && context.terms.any { it.sourceDhatuId == "02.0059" }) return false
+        // The उव् of ऊर्णु before an affix that 1.2.3 has made ṅit: ऊर्णुविता.
+        if (context.terms.any(dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra::makesNgit)) return false
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if (NabhyastasyaciSutra.forbids(context)) return false // 7.3.87: वरीवृतीति, नेनिजानि
         // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
@@ -69,7 +73,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         val ending = TingAffix.entries.firstOrNull { context.terms.lastOrNull()?.hasCurrentAffix(it) == true }
         // A सन् or यङ् stem is no longer the अदादि root: रुरुदिषति, not *रुरोदिषति.
         val sanadiStem = context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" }
-        val isAdadiStrong = ending != null && dhatu.gana == DhatuGana.ADADI && !sanadiStem && when (context.effectiveContext.rupa.lakara) {
+        val isAdadiStrong = ending != null && dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI) && !sanadiStem && when (context.effectiveContext.rupa.lakara) {
             Lakara.LAT -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             Lakara.LOT -> ending.purusha == Purusha.UTTAMA || ending == TingAffix.TIP
             Lakara.LANG -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
@@ -81,6 +85,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
                 it.kind == TermKind.PRATYAYA &&
                     // The लिट् itself waits for its tiṅ substitute, whose kit-ness 1.2.5 decides.
                     it.id != "lit" && "1.2.5" !in it.establishedBySutras &&
+                    // 1.2.1: after कुटादि every affix that is not ñit or ṇit is ṅit (कुटिता, चुकुटिथ).
+                    !dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(dhatu, it) &&
                     // 1.2.8 and 1.2.9 make सन् kit (रुरुदिषति, चिकीर्षति).
                     "1.2.8" !in it.establishedBySutras && "1.2.9" !in it.establishedBySutras &&
                     // 1.1.5 क्ङिति च: no guṇa before a kit or ṅit affix.

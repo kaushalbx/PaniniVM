@@ -23,6 +23,8 @@ object IHalyaghohSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1", "3.4.113"), stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // अभ्यस्तानाम् too, but not घु (दा, धा): मिमीते, जिहीते, जहीतः (Kāśikā). हा before हि and दरिद्रा have their own rules (6.4.117, 6.4.114).
+        abhyasta(context)?.let { root -> return isKngitSarvadhatuka(context, root) && nextInitial(context, root).let { it is Vyanjana && it != Vyanjana.YA } }
         val shna = shna(context) ?: return false
         val lingAtmanepada = context.effectiveContext.rupa.lakara == Lakara.LING &&
             context.effectiveContext.rupa.pada == PadaType.ATMANEPADA
@@ -30,7 +32,14 @@ object IHalyaghohSutra : Sutra<DerivationState, DerivationChange>(
             nextInitial(context, shna) is Vyanjana
     }
 
+    private fun abhyasta(context: DerivationState) = reduplicated(context)?.takeIf {
+        listOf("6.4.113", "6.4.114", "6.4.116", "6.4.117", "6.4.118").none { it in context.appliedSutras } &&
+        it.sourceDhatuId != "02.0068" && it.upadesha !in setOf("डुदाञ्", "डुधाञ्", "दा", "धा") &&
+            !(context.effectiveContext.rupa.lakara == Lakara.LOT && "3.4.87" in context.appliedSutras && it.sourceDhatuId == "03.0009") }
+
     override fun apply(context: DerivationState): DerivationChange {
+        abhyasta(context)?.let { root -> return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.II), sutra),
+            "6.4.113 substitutes ई for the आ of the doubled root before a consonant-initial kit or ṅit sārvadhātuka.") }
         val shna = requireNotNull(shna(context))
         return DerivationChange(
             context.replaceTermVarna(shna.id, shna.varnas.lastIndex, listOf(Svara.II), sutra),

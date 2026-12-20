@@ -39,17 +39,23 @@ object AjjhanagamamSaniSutra : Sutra<DerivationState, DerivationChange>(
         // Requiring the reduplication to exist also preserves the grammatical order 6.1.9 → 6.4.16.
         if (context.terms.none { it.id == "abhyasa" }) return false
         val anga = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
-        return anga.varnas.lastOrNull() in lengthenable
+        return index(context, anga) != null
+    }
+
+    /** The final vowel, or the अ of हन् and of the गम् that stands for इङ् (Kāśikā: गमेरिङादेशस्य): जिघांसति, अधिजिगांसते. */
+    private fun index(context: DerivationState, anga: dev.panini.derivation.DerivationTerm): Int? {
+        val hanGam = anga.upadesha == "हनँ" || "2.4.48" in context.appliedSutras
+        return if (hanGam) anga.varnas.lastIndexOf(Svara.A).takeIf { it >= 0 } else anga.varnas.lastIndex.takeIf { it >= 0 && anga.varnas[it] in lengthenable }
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val anga = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
-        val source = anga.varnas.last() as Svara
-        val replacement = source.toDirgha()
+        val index = requireNotNull(index(context, anga))
+        val replacement = (anga.varnas[index] as Svara).toDirgha()
         return DerivationChange(
-            state = context.replaceTermVarna(anga.id, anga.varnas.lastIndex, listOf(replacement), sutra)
+            state = context.replaceTermVarna(anga.id, index, listOf(replacement), sutra)
                 .copy(stage = DerivationStage.ANGAKARYA),
-            explanation = "6.4.16 lengthens the final vowel of ${anga.surface} before सन्.",
+            explanation = "6.4.16 lengthens the vowel of ${anga.surface} before सन्.",
         )
     }
 }

@@ -39,14 +39,16 @@ class AmantaLitSutrasTest {
     }
 
     @Test
-    fun `derives ām affix in Liṭ for uṣ vid jā via UshavidajabhyashChaSutra`() {
+    fun `derives ām affix in Liṭ for uṣ vid jāgṛ via UshavidajabhyashChaSutra`() {
         val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "विद्", TermKind.DHATU, upadesha = "विद्")),
+            terms = listOf(DerivationTerm("root", "विद्", TermKind.DHATU, upadesha = "विदँ", sourceDhatuId = "02.0059"),
+                DerivationTerm("lit", "लिट्", TermKind.PRATYAYA, upadesha = "लिट्")),
             context = DerivationalContext(rupa = Rupa(lakara = Lakara.LIT))
         )
-        val result = DerivationEngine(listOf(UshavidajabhyashChaSutra)).derive(state)
-        assertTrue(result.applications.any { it.sutra == "3.1.38" })
-        assertTrue(result.final.allEffectiveTerms.any { it.upadesha == "आम्" })
+        // अन्यतरस्याम्: optional, and the form without आम् (विवेद) is the one given first.
+        val results = DerivationEngine(listOf(UshavidajabhyashChaSutra)).deriveAll(state)
+        assertTrue(results.first().applications.none { it.sutra == "3.1.38" })
+        assertTrue(results.any { result -> result.applications.any { it.sutra == "3.1.38" } && result.final.allEffectiveTerms.any { it.upadesha == "आम्" } })
     }
 
     @Test

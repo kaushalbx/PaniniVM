@@ -17,13 +17,13 @@ class LitAbhyasaSutrasTest {
     @Test
     fun `6 1 8 duplicates a lit root and 6 1 4 designates the first copy as abhyasa`() {
         val state = DerivationState(
-            listOf(DerivationTerm("dhatu", "भू", TermKind.DHATU, upadesha = "भू")),
+            listOf(DerivationTerm("dhatu", "भू", TermKind.DHATU, upadesha = "भू"), DerivationTerm("lit", "लिट्", TermKind.PRATYAYA, upadesha = "लिट्")),
             context = DerivationalContext(rupa = Rupa(lakara = Lakara.LIT)),
         )
 
         assertTrue(LitiDhatorAnabhyasasyaSutra.matches(state))
         val duplicated = LitiDhatorAnabhyasasyaSutra.apply(state).state
-        assertEquals(listOf("भू", "भू"), duplicated.terms.map { it.surface })
+        assertEquals(listOf("भू", "भू", "लिट्"), duplicated.terms.map { it.surface })
         assertTrue(PurvoBhyasahSutra.matches(duplicated))
         val designated = PurvoBhyasahSutra.apply(duplicated).state
         assertTrue(designated.samjnas.any { it.targetId == "abhyasa" && it.samjna == Samjna.ABHYASA })

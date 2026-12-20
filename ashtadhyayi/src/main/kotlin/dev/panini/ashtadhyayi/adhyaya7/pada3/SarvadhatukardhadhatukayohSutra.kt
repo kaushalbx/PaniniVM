@@ -149,6 +149,13 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if ((affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") || affix.matchesUpadesha("क्त्वा")) && !setKtva ||
             affix.matchesUpadesha("ल्यप्")) return false
         if ("1.2.5" in affix.establishedBySutras || AsamyogallitKitSutra.matches(context)) return false
+        if (affix.upadesha !in setOf("शप्", "श") && dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(stem, affix) || dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra.makesNgit(affix)) return false
+        // After ऊर्णु the इट् comes first, since 1.2.3 asks for it: ऊर्णुनुविथ.
+        if (stem.sourceDhatuId == "02.0034" && context.effectiveContext.rupa.lakara == Lakara.LIT && affix.sourceTingAffix == TingAffix.SIP &&
+            context.allEffectiveTerms.none { it.id == "it-agama" }) return false
+        // 3.4.103 यासुट् परस्मैपदेषूदात्तो ङिच्च: the यासुट् after an अदादि stem is ṅit: बोभूयात्.
+        if (context.effectiveContext.rupa.lakara == Lakara.LING && !context.effectiveContext.isAshirling && stem.gana == DhatuGana.ADADI &&
+            context.terms.any { it.id == "yasut" }) return false
         if (dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(affix) ||
             dev.panini.ashtadhyayi.adhyaya1.pada2.UshcaSutra.matches(context)) return false
         // 1.1.5 क्ङिति च: no guṇa before an affix whose own it-letter is क् or ङ् (इक्, कि).
@@ -173,7 +180,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             (affix.hasCurrentAffix(TingAffix.TIP) || affix.hasCurrentAffix(TingAffix.MIP))) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LIT &&
             (affix.itProcessingPending || affix.itDesignations.isNotEmpty() || affix.deferredItDesignations.isNotEmpty())) return false
-        if (context.effectiveContext.rupa.lakara == Lakara.LIT && stem.itStatus == ItStatus.SET) return false
+        // भू takes वुक् before the kit लिट् endings (1.2.6, 6.4.88); दीधी and वेवी take no guṇa (1.1.6).
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT && stem.matchesUpadesha("भू") || stemUpadesha in setOf("दीधीङ्", "वेवीङ्")) return false
         // 7.3.88 भूसुवोस्तिङि: भू meets the tiṅ itself once सिच् is gone (अभूत्); before इट्-सिच् it takes guṇa (अभविषाताम्).
         if (context.effectiveContext.rupa.lakara == Lakara.LUNG && stem.matchesUpadesha("भू") &&
             // In the parasmaipada 2.4.77 takes the सिच् away, so 7.3.88 governs even while it still stands.
@@ -232,9 +240,9 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
                 lotAtmanepadaReady(context)
         }
 
-    /** लुट्, लृट्, लृङ् take तास् or स्य, with no शप् or its श्लु: होता, होष्यति. */
+    /** लुट्, लृट्, लृङ् take तास् or स्य, and लिट् is ārdhadhātuka itself, with no शप् or its श्लु: होता, होष्यति, जुहोथ. */
     private fun isFutureArdhadhatuka(context: DerivationState) =
-        context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG)
+        context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG, Lakara.LIT)
 
     private fun gradesNicEnding(context: DerivationState, nicId: String): Boolean {
         val nicIndex = context.terms.indexOfFirst { it.id == nicId }

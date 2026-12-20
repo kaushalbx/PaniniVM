@@ -67,9 +67,12 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
     /**
      * 8.2.70 अम्नरूधरवरित्युभयथा छन्दसि and 8.2.71 भुवश्च महाव्याहृतेः: in the Veda, the final स् of अम्नस्, ऊधस्,
      * अवस्, and of भुवस् as the mahāvyāhṛti, becomes रुँ or a plain र्: अम्न एव/अम्नरेव, ऊध एव/ऊधरेव, भुवः/भुवर्.
-     * The vārttikas on 8.2.70 (प्रचेता राजन्, अहर्पतिः) are not modelled.
+     * By a vārttika प्रचेतस् has the same option before राजन्, in speech too: प्रचेता राजन्, प्रचेतो राजन्. The other vārttika
+     * (अहर्पतिः) is read by 8.3.15.
      */
     private fun ubhayatha(context: DerivationState, target: DerivationTerm): String? {
+        val next = context.terms.getOrNull(context.terms.indexOf(target) + 1)
+        if (target.varnas == pracetas && next?.varnas?.take(5) == "राजन्".toVarnas()) return "8.2.70"
         if (!context.context.has(DerivationalEnvironment.CHANDAS)) return null
         return when (target.varnas) {
             in ubhayathaWords -> "8.2.70"
@@ -79,6 +82,7 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private val ubhayathaWords = listOf("अम्नस्", "ऊधस्", "अवस्").map { it.toVarnas() }
+    private val pracetas = "प्रचेतस्".toVarnas()
     private val bhuvas = "भुवस्".toVarnas()
 
     override val hasAlternatives = true

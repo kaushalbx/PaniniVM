@@ -11,6 +11,9 @@ data class StriPratyayaRequest(
     val samjna: Samjna = Samjna.TAP,
     /** Markers established by the actual stem-forming affix derivation. */
     val sourceAffixItMarkers: Set<ItMarker> = emptySet(),
+    /** The kṛt affix and root of the stem, where it has them: 6.4.131 makes जग्मुषी from जग्मिवस्. */
+    val sourceSuffixUpadeshas: Set<String> = emptySet(),
+    val sourceDhatuId: String? = null,
 )
 
 class StriPratyayaEngine(
@@ -44,6 +47,8 @@ class StriPratyayaEngine(
             kind = TermKind.PRATIPADIKA,
             upadesha = request.stem,
             itMarkers = request.sourceAffixItMarkers,
+            sourceSuffixUpadeshas = request.sourceSuffixUpadeshas,
+            sourceDhatuId = request.sourceDhatuId,
         )
         val samjnas = setOf(
             SamjnaAssignment(stemTerm.id, Samjna.PRATIPADIKA),

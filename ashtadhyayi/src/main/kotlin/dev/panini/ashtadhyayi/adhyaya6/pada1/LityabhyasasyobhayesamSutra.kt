@@ -33,6 +33,7 @@ object LityabhyasasyobhayesamSutra : Sutra<DerivationState, DerivationChange>(
         if (context.samjnas.none { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA }) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
         if (!VacisvapiyajadinamKitiSutra.isVacadi(root) && !isGrahadi(root)) return null
+        if (VibhashaShvehSutra.governs(context) || VenahSutra.forbids(context)) return null
         // 1.1.45 इग्यणः, and by 6.1.37 only the last यण् before a vowel: ग्रह् → गृह्, व्यध् → विध्.
         return abhyasa.varnas.indices.lastOrNull {
             abhyasa.varnas[it] in setOf(Vyanjana.YA, Vyanjana.VA, Vyanjana.RA) && abhyasa.varnas.getOrNull(it + 1) is Svara

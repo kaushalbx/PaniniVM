@@ -125,6 +125,11 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
         val siyutIndex = context.terms.indexOfFirst { it.id == "siyut" && it.varnas.isNotEmpty() }
         if (siyutIndex > 0) return (siyutIndex - 1) to siyutIndex
         if (context.terms.size < 2) return null
+        // In लिट् the root's ऋ meets the इट् before the ending: जह्रिव.
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT) {
+            val it = context.terms.indexOfFirst { term -> term.id == "it-agama" && term.varnas.isNotEmpty() && !term.itProcessingPending }
+            if (it > 0 && it < context.terms.lastIndex && context.terms[it - 1].varnas.lastOrNull() == Svara.R) return (it - 1) to it
+        }
         if (context.terms.size > 2 && context.terms.all { it.compositionDomain == TermCompositionDomain.SANKHYA }) {
             return (0 until context.terms.lastIndex).firstOrNull { index ->
                 context.terms[index].varnas.lastOrNull() in yan &&

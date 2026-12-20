@@ -13,7 +13,8 @@ class AngaVowelAnnotationTest {
                 upadesha = if (perfect) "डुलभँष्" else "कृ")
             val other = if (perfect) DerivationTerm("abhyasa", "ल", TermKind.DHATU)
                 else DerivationTerm("suffix", "उ", TermKind.PRATYAYA)
-            val original = DerivationState(if (perfect) listOf(other, root) else listOf(root, other),
+            val original = DerivationState(if (perfect) listOf(other, root,
+                    DerivationTerm("ending", "ए", TermKind.PRATYAYA, establishedBySutras = setOf("1.2.5"))) else listOf(root, other),
                 context = DerivationalContext(rupa = Rupa(lakara = if (perfect) dev.panini.core.Lakara.LIT else dev.panini.core.Lakara.LOT)),
                 appliedSutras = listOf("3.4.87"))
             val rule = if (perfect) AtaEkahalmadhyeAnadesaderLitiSutra else AtaUtSarvadhatukeSutra

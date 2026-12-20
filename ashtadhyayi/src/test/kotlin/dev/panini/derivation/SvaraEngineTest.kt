@@ -11,7 +11,9 @@ class SvaraEngineTest {
     @Test
     fun `svara sutras are executable registry members and renderer contains no rule table`() {
         val rules = dev.panini.ashtadhyayi.Ashtadhyayi.executableSutrasAt(dev.panini.sutra.SutraStage.SVARA)
-        assertEquals(setOf("3.1.3", "3.1.4", "6.1.158", "6.1.174", "6.1.197", "8.2.4", "8.2.5", "8.2.6", "8.4.66"), rules.map { it.sutra }.toSet())
+        assertEquals(setOf("3.1.3", "3.1.4", "6.1.158", "6.1.174", "6.1.197", "8.2.4", "8.2.5", "8.2.6", "8.4.66",
+            "6.1.159", "6.1.161", "6.1.162", "6.1.163", "6.1.168", "6.1.177", "6.1.179", "6.1.180", "6.1.185", "6.1.186", "6.1.189", "6.1.190", "6.1.192", "6.1.193",
+            "6.1.196", "6.1.198", "6.1.213", "6.1.217", "6.1.223", "6.2.1", "6.2.2", "6.2.49", "6.2.50", "6.2.139", "6.2.144", "6.2.172", "8.1.19", "8.1.28"), rules.map { it.sutra }.toSet())
 
         val source = sequenceOf(
             Path.of("derivation", "src", "main", "kotlin", "dev", "panini", "derivation", "SvaraEngine.kt"),
@@ -36,10 +38,11 @@ class SvaraEngineTest {
     fun `test 6 1 197 adyudatta for nnit affixes`() {
         val result = SvaraEngine.computeSvara(
             "गार्ग्य",
-            SvaraContext(listOf(SvaraTrigger(SvaraTriggerKind.NIT_OR_NGIT, "suffix", dev.panini.core.ItMarker.NIT, "1.3.3", 1))),
+            SvaraContext(listOf(SvaraTrigger(SvaraTriggerKind.NYIT_OR_NIT, "suffix", dev.panini.core.ItMarker.NYIT, "1.3.3", 1))),
         )
-        assertEquals(1, result.udattaVowelIndex, "6.1.197 prescribes the affix's initial udatta")
-        assertEquals(AccentType.UDATTA, result.vowels[1].accent)
+        // गार्ग्यः॑ (Kāśikā): the first vowel of the whole word, not of the affix.
+        assertEquals(0, result.udattaVowelIndex, "6.1.197 accents the first vowel of the word")
+        assertEquals(AccentType.UDATTA, result.vowels[0].accent)
         assertTrue(result.rulesApplied.any { it.contains("6.1.197") })
     }
 
@@ -56,7 +59,7 @@ class SvaraEngineTest {
     fun `test formatted devanagari contains anudatta underbar`() {
         val result = SvaraEngine.computeSvara(
             "अग्नि",
-            SvaraContext(listOf(SvaraTrigger(SvaraTriggerKind.NIT_OR_NGIT, "suffix", dev.panini.core.ItMarker.NIT, "1.3.3", 1))),
+            SvaraContext(listOf(SvaraTrigger(SvaraTriggerKind.NYIT_OR_NIT, "suffix", dev.panini.core.ItMarker.NYIT, "1.3.3", 1))),
         )
         assertTrue(result.formattedDevanagari.contains("\u0952"), "Anudatta vowel must be formatted with underbar \\u0952")
     }
@@ -85,14 +88,14 @@ class SvaraEngineTest {
                 DerivationTerm(
                     "krt", "अ", TermKind.PRATYAYA,
                     upadesha = "अ",
-                    itMarkerProvenance = setOf(ItMarkerProvenance(dev.panini.core.ItMarker.NIT, "1.3.3", "ण्")),
+                    itMarkerProvenance = setOf(ItMarkerProvenance(dev.panini.core.ItMarker.NYIT, "1.3.3", "ञ्")),
                 ),
             ),
         )
 
         val context = SvaraContext.from(arbitrary)
 
-        assertEquals("1.3.3", context.triggers.single { it.kind == SvaraTriggerKind.NIT_OR_NGIT }.designationSutra)
+        assertEquals("1.3.3", context.triggers.single { it.kind == SvaraTriggerKind.NYIT_OR_NIT }.designationSutra)
         assertFalse(context.triggers.any { it.kind == SvaraTriggerKind.PIT_OR_SUP })
     }
 
@@ -148,12 +151,12 @@ class SvaraEngineTest {
             DerivationTerm("stem", "अग्नि", TermKind.PRATIPADIKA),
             DerivationTerm(
                 "zero-affix", "", TermKind.PRATYAYA, upadesha = "अण्",
-                itMarkerProvenance = setOf(ItMarkerProvenance(dev.panini.core.ItMarker.NIT, "1.3.3", "ण्")),
+                itMarkerProvenance = setOf(ItMarkerProvenance(dev.panini.core.ItMarker.NYIT, "1.3.3", "ञ्")),
             ),
         ))
 
         val context = SvaraContext.from(state)
-        assertFalse(context.triggers.any { it.kind == SvaraTriggerKind.NIT_OR_NGIT || it.kind == SvaraTriggerKind.PRATYAYA })
+        assertFalse(context.triggers.any { it.kind == SvaraTriggerKind.NYIT_OR_NIT || it.kind == SvaraTriggerKind.PRATYAYA })
         assertEquals(null, SvaraEngine.derive(state).result)
     }
 
@@ -191,20 +194,20 @@ class SvaraEngineTest {
             DerivationTerm("stem", "पच्", TermKind.DHATU),
             DerivationTerm(
                 "affix", "अ", TermKind.PRATYAYA,
-                itMarkerProvenance = setOf(ItMarkerProvenance(dev.panini.core.ItMarker.NIT, "1.3.3", "ण्")),
+                itMarkerProvenance = setOf(ItMarkerProvenance(dev.panini.core.ItMarker.NYIT, "1.3.3", "ञ्")),
             ),
         )).mergeTermsByVarnaSubstitution("stem", "affix", "पच", 'अ', "अ", "test-merge")
 
-        val trigger = SvaraContext.from(state).triggers.single { it.kind == SvaraTriggerKind.NIT_OR_NGIT }
+        val trigger = SvaraContext.from(state).triggers.single { it.kind == SvaraTriggerKind.NYIT_OR_NIT }
         assertEquals(1, trigger.vowelIndex)
         val result = SvaraEngine.derive(state)
-        assertEquals(1, result.result?.udattaVowelIndex)
+        assertEquals(0, result.result?.udattaVowelIndex)
         assertTrue(result.applications.any { it.sutra == "6.1.197" })
 
         val expandedStem = state.substituteTermSurface("stem", "पापच", 'प', "पाप", "test-prefix-change")
         assertEquals(
             2,
-            SvaraContext.from(expandedStem).triggers.single { it.kind == SvaraTriggerKind.NIT_OR_NGIT }.vowelIndex,
+            SvaraContext.from(expandedStem).triggers.single { it.kind == SvaraTriggerKind.NYIT_OR_NIT }.vowelIndex,
         )
     }
 }

@@ -32,6 +32,8 @@ object AsamyogallitKitSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         val affix = context.terms.lastOrNull()?.takeIf { it.kind == TermKind.PRATYAYA } ?: return false
         val isPit = affix.sourceTingAffix in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
+        // रध् and जभ् end in a conjunct once they have the नुम् of 7.1.61: ररन्धतुः (Kāśikā on 7.1.62).
+        if (dev.panini.ashtadhyayi.adhyaya7.pada1.RadhijabhorAciSutra.isNumRoot(dhatu)) return false
         return !endsInConsonantCluster(dhatu.varnas) &&
             affix.sourceTingAffix != null &&
             !isPit &&
@@ -49,6 +51,7 @@ object AsamyogallitKitSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 
+    // An anusvāra written in the root is its न् or म्: ददंशतुः, जिहिंसतुः.
     private fun endsInConsonantCluster(varnas: List<dev.panini.shiksha.Varna>): Boolean =
-        varnas.takeLast(2).all { it is Vyanjana } && varnas.size >= 2
+        varnas.size >= 2 && varnas.takeLast(2).all { it !is dev.panini.shiksha.Svara }
 }

@@ -987,7 +987,7 @@ class TingantaEngineTest {
     fun `perfect handles vowel-final ubhayapada root ni`() {
         listOf(
             PadaType.PARASMAIPADA to "निनाय निन्यतुः निन्युः निनेथ निन्यथुः निन्य निनय निन्यिव निन्यिम",
-            PadaType.ATMANEPADA to "निन्ये निन्याते निन्यिरे निन्यिषे निन्याथे निन्यिध्वे निन्ये निन्यिवहे निन्यिमहे",
+            PadaType.ATMANEPADA to "निन्ये निन्याते निन्यिरे निन्यिषे निन्याथे निन्यिढ्वे निन्ये निन्यिवहे निन्यिमहे",
         ).forEach { (pada, surfaces) ->
             TingantaEngine().deriveSupportedParadigm("णीञ्", pada, Lakara.LIT).assertSurfaces(surfaces)
         }

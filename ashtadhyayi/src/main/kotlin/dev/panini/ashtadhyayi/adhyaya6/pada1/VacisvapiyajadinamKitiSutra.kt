@@ -51,6 +51,8 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         if (rootIndex < 0) return null
         val root = context.terms[rootIndex]
         if (!isVacadi(root)) return null
+        // 6.1.30 विभाषा श्वेः and 6.1.40 वेञः decide for these two in लिट्: शिश्वियतुः, ववतुः.
+        if (VibhashaShvehSutra.governs(context) || VenahSutra.forbids(context)) return null
         val kitAshis = context.effectiveContext.isAshirling &&
             context.terms.any { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }
         // The kit kṛt affixes: क्त, क्तवतु, क्तिन्, क्त्वा and its ल्यप्. A seṭ क्त्वा would not be kit (1.2.18 न क्त्वा

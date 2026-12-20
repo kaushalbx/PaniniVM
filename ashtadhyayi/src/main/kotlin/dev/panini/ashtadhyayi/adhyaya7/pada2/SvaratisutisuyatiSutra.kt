@@ -1,0 +1,61 @@
+package dev.panini.ashtadhyayi.adhyaya7.pada2
+
+import dev.panini.ashtadhyayi.adhyaya2.pada4.*
+import dev.panini.core.*
+import dev.panini.derivation.*
+import dev.panini.shiksha.*
+import dev.panini.sutra.*
+
+/**
+ * 7.2.44 स्वरतिसूतिसूयतिधूञूदितो वा: after स्वृ, सू (अदादि and दिवादि), धूञ् and the ऊदित् roots a valādi ārdhadhātuka takes इट्
+ * optionally: स्वरिता or स्वर्ता, सविता or सोता, गोपिता or गोप्ता (Kāśikā). The इट् branch comes first; the other leaves the root aniṭ.
+ * Modelled before तास् and स्य and the kṛt तुमुन्, तृच्, तव्यत्; in लिट् 7.2.13 settles the इट्, and before kit affixes 7.2.11 and 7.2.15 deny it.
+ * 7.2.45 reads the same place for the रधादि roots.
+ */
+object SvaratisutisuyatiSutra : Sutra<DerivationState, DerivationChange>(
+    number = "7.2.44",
+    text = "स्वरतिसूतिसूयतिधूञूदितो वा",
+    hindiExplanation = "स्वृ, सू, धूञ् तथा ऊदित् धातुओं से परे वलादि आर्धधातुक को विकल्प से इट् होता है: स्वरिता, स्वर्ता; विगाहिता, विगाढा।",
+    type = SutraType.VIBHASHA,
+    chapter = 7,
+    pada = 2,
+    optional = false,
+    kramaValue = 720044,
+    role = SutraRole.Vidhi,
+    action = SutraAction.AGAMA,
+    scope = SutraScope.PRATYAYA,
+    stage = SutraStage.IT_PROCESSING,
+), DerivationSutra {
+    private val named = setOf("स्वृ", "षूङ्", "धूञ्")
+
+    private fun governs(root: DerivationTerm): Boolean {
+        val upadesha = root.listedRoot()?.upadesha ?: return false
+        return root.itStatus == ItStatus.VET && !radhadiRoot(root) &&
+            (upadesha in named || (if (upadesha.endsWith("ष्")) upadesha.dropLast(2) else upadesha).endsWith("ूँ"))
+    }
+
+    /** The तास्, स्य or kṛt affix right after the root, where 7.2.44 or 7.2.45 gives its option. */
+    internal fun valadiIndex(context: DerivationState): Int? {
+        if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
+        val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" } + 1
+        val affix = context.terms.getOrNull(index)?.takeIf { index > 0 && it.kind == TermKind.PRATYAYA } ?: return null
+        val future = context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) && affix.upadesha in setOf("तासि", "स्य", "लुट्", "लृट्", "लृङ्")
+        return index.takeIf { future || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT) }
+    }
+
+    private fun index(context: DerivationState) = valadiIndex(context)?.takeIf { governs(context.terms[it - 1]) }
+
+    override val hasAlternatives = true
+
+    override fun matches(context: DerivationState) = index(context) != null
+
+    override fun apply(context: DerivationState) = applyAll(context).first()
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val index = requireNotNull(index(state))
+        return listOf(
+            DerivationChange(state.insertKvasuIt(index, sutra), "7.2.44 gives the affix its optional इट्."),
+            DerivationChange(state.replaceTerm(state.terms[index - 1].id, state.terms[index - 1].copy(itStatus = ItStatus.ANIT)),
+                "7.2.44: the affix stays without इट्."))
+    }
+}

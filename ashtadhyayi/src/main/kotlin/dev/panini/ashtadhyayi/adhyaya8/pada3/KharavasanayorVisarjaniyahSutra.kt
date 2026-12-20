@@ -10,6 +10,7 @@ import dev.panini.derivation.TermKind
 import dev.panini.derivation.SpeechBoundary
 import dev.panini.derivation.firstVarnaAfterTerm
 import dev.panini.pratyahara.Pratyahara
+import dev.panini.shiksha.toVarnas
 import dev.panini.shiksha.Ayogavaha
 import dev.panini.shiksha.Vyanjana
 import dev.panini.sutra.Sutra
@@ -49,8 +50,26 @@ object KharavasanayorVisarjaniyahSutra : Sutra<DerivationState, DerivationChange
         )
     }
 
+    // अहरादीनां पत्यादिषूपसंख्यानं कर्तव्यम् (vārttika on 8.2.70): before पति the र् of अहर्, गिर् and धुर् may stay र्, which keeps the
+    // visarga away: अहर्पतिः or अहःपतिः, गीर्पतिः, धूर्पतिः.
+    private val aharadi = listOf("अहर्", "गीर्", "धूर्").map { it.toVarnas() }
+    private val pati = "पति".toVarnas()
+
+    private fun aharadiBeforePati(context: DerivationState): DerivationTerm? = targetTerm(context)?.takeIf { term ->
+        term.varnas in aharadi && context.terms.getOrNull(context.terms.indexOf(term) + 1)?.varnas?.take(pati.size) == pati }
+
+    override val hasAlternatives = true
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val visarga = apply(state)
+        val term = aharadiBeforePati(state) ?: return listOf(visarga)
+        return listOf(visarga, DerivationChange(state.retainTermVarna(term.id, term.varnas.lastIndex, Vyanjana.RA, "8.2.70").copy(stage = DerivationStage.FINAL),
+            "8.2.70 (vārttika अहरादीनां पत्यादिषु) keeps the र् of ${term.surface} before पति (the other option)."))
+    }
+
     private fun targetTerm(context: DerivationState): DerivationTerm? = context.terms.firstOrNull { term ->
         // An it letter awaiting its lopa (1.3.9) is not a sound of the pada: अनीयर्'s र्.
+        if ("8.2.70" in term.establishedBySutras) return@firstOrNull false
         if (term.itDesignations.isNotEmpty() || term.deferredItDesignations.isNotEmpty()) return@firstOrNull false
         val isRutva = term.varnas.lastOrNull() == Vyanjana.RA && context.substitutions.any { substitution ->
             substitution.targetId == term.id && substitution.sutra in setOf("8.2.66", "8.3.6", "8.3.7", "8.3.10", "8.3.12") &&

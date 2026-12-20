@@ -39,7 +39,7 @@ object AtoYeyahSutra : Sutra<DerivationState, DerivationChange>(
         val yasutIndex = context.terms.indexOfFirst { it.id == "yasut" }
         if (yasutIndex <= 0) return false
 
-        val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU }
+        val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (dhatu?.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI)) return false
 
         val precedingAnga = context.terms[yasutIndex - 1]

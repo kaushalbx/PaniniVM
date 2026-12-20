@@ -1172,7 +1172,7 @@ enum class BlockedOperationDomain { STRI_PRATYAYA_SELECTION }
 data class BoundaryRuleKey(val sutra: String, val leftId: String, val rightId: String)
 
 enum class AccentType { UDATTA, ANUDATTA, SVARITA }
-enum class SvaraNimittaKind { PRATYAYA, NIT_OR_NGIT, PIT_OR_SUP, EXPLICIT_UDATTA }
+enum class SvaraNimittaKind { PRATYAYA, NYIT_OR_NIT, PIT_OR_SUP, EXPLICIT_UDATTA }
 data class SvaraNimitta(val kind: SvaraNimittaKind, val termId: String, val vowelIndex: Int? = null)
 sealed interface SvaraAssignmentSource {
     data class Sutra(val number: String) : SvaraAssignmentSource

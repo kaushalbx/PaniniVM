@@ -34,6 +34,8 @@ object RterIyangSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean =
         sutra !in context.appliedSutras &&
+        // 3.1.31 आयादय आर्धधातुके वा: in the ārdhadhātuka the ईयङ् is optional. Before लिट् the form without it is given: आनृते.
+        context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LIT &&
         root(context) != null &&
         context.allEffectiveTerms.none { it.hasCurrentAffix(SanadiAffix.IYANG) }
 

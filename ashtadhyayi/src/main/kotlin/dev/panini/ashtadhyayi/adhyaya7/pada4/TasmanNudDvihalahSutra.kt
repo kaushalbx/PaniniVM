@@ -28,7 +28,8 @@ object TasmanNudDvihalahSutra : Sutra<DerivationState, DerivationChange>(
         // नुट् goes in once लिट् itself stands after the root (3.2.115); before that the root has no लिट् to condition it.
         return context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.any { it.kind == TermKind.PRATYAYA } &&
             abhyasaIndex >= 0 && context.terms[abhyasaIndex].varnas.firstOrNull() == Svara.AA &&
-            dhatu.varnas.count { it is Vyanjana } >= 2 && context.terms.none { it.id == "nut" }
+            // The र् that is part of ऋ counts as a हल् (Kāśikā): आनृधतुः. So does an anusvāra, the root's न्: आनंहे.
+            dhatu.varnas.count { it !is Svara } + (if (Svara.R in dhatu.varnas) 1 else 0) >= 2 && context.terms.none { it.id == "nut" }
     }
 
     override fun apply(context: DerivationState): DerivationChange {

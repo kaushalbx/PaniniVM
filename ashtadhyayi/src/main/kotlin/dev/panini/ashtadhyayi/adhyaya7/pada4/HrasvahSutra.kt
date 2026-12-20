@@ -23,9 +23,9 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
         // 7.4.94 दीर्घो लघोः is the later, specific lengthening: अचीकरत्.
         if ("7.4.94" in context.appliedSutras) return false
         // So is 7.4.70 अत आदेः for the initial अ of a लिट् abhyāsa: आस, आनर्छ.
-        if ("7.4.70" in context.appliedSutras) return false
+        if ("7.4.70" in context.appliedSutras || "7.4.69" in context.appliedSutras) return false
         // And 7.4.82 गुणो यङ्लुकोः, 7.4.83 दीर्घोऽकितः in यङ्: बोभूयते, पापच्यते.
-        if (listOf("7.4.82", "7.4.83", "7.4.84", "7.4.85", "7.4.86", "7.4.90", "7.4.91", "7.4.92").any { it in context.appliedSutras }) return false
+        if (listOf("7.4.75", "7.4.82", "7.4.83", "7.4.84", "7.4.85", "7.4.86", "7.4.90", "7.4.91", "7.4.92").any { it in context.appliedSutras }) return false
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.any { it in SHORTENABLE_ABHYASA_VOWELS }

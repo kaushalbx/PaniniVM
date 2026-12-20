@@ -32,15 +32,16 @@ object SanlitorJehSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.none { it.id == "abhyasa" }) return false
         val anga = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
-        val san = context.terms.any { it.hasCurrentAffix(SanadiAffix.SAN) }
-        return san && anga.upadesha == "जि" && anga.varnas.firstOrNull() == Vyanjana.JA
+        val sanOrLit = context.terms.any { it.hasCurrentAffix(SanadiAffix.SAN) } ||
+            context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT
+        return sanOrLit && anga.upadesha == "जि" && anga.varnas.firstOrNull() == Vyanjana.JA
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val anga = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         return DerivationChange(
             context.replaceTermVarna(anga.id, 0, listOf(Vyanjana.GA), sutra),
-            "7.3.57 substitutes guttural ग for the non-abhyāsa ज of जि before सन्.",
+            "7.3.57 substitutes guttural ग for the non-abhyāsa ज of जि before सन् or लिट्.",
         )
     }
 }

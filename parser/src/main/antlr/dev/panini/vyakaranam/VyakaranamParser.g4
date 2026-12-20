@@ -947,6 +947,7 @@ agama
 krtPratyaya
     : KTA
     | KTAVATU
+    | KVASU
     | TAVYAT
     | ANIYAR
     | YAT

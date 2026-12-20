@@ -43,8 +43,9 @@ object IdattyartivyayatinamSutra : Sutra<DerivationState, DerivationChange>(
     private val roots = setOf("अद्", "ऋ", "व्ये")
 
     private fun targetIndex(context: DerivationState): Int? {
+        if (sutra in context.appliedSutras) return null
         if (context.effectiveContext.rupa.lakara != Lakara.LIT) return null
-        if (context.terms.any { it.id == "it-agama" }) return null
+        if ((context.allEffectiveTerms + context.droppedTerms).any { it.upadesha == "इट्" }) return null
         val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (rootIndex < 0 || rootIndex != context.terms.lastIndex - 1) return null
         val ending = context.terms.last()

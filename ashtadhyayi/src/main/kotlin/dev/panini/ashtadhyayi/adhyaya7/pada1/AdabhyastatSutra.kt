@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.isAbhyasta
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -29,7 +30,7 @@ object AdabhyastatSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val affix = context.terms.lastOrNull() ?: return false
         return affix.upadesha == "झि" && affix.varnas.firstOrNull() == Vyanjana.JHA &&
-            context.samjnas.any { it.targetId == "abhyasa" && it.samjna == Samjna.ABHYASA }
+            context.isAbhyasta()
     }
 
     override fun apply(context: DerivationState): DerivationChange {

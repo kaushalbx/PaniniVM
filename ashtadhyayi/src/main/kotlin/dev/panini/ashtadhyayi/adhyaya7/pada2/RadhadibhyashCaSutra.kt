@@ -18,7 +18,7 @@ import dev.panini.sutra.SutraType
 /**
  * 7.2.45 रधादिभ्यश्च: after the eight roots रध् … ष्णिह् (दिवादि 4.83–4.90 in the Kāśikā's count) a valādi
  * ārdhadhātuka takes इट् optionally (Kāśikā: रद्धा/रधिता, नंष्टा/नशिता, द्रोग्धा/द्रोढा/द्रोहिता). The इट् branch comes
- * first; the other marks the root aniṭ. Modelled for the kṛt affixes क्त्वा, तुमुन्, तृच्, तव्यत्: the niṣṭhā takes no
+ * first; the other marks the root aniṭ. Modelled before तास् and स्य and the kṛt क्त्वा, तुमुन्, तृच्, तव्यत्: the niṣṭhā takes no
  * इट् by 7.2.15 (नष्टः), and the Kāśikā reports a dispute for लिट्, left alone here.
  */
 object RadhadibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
@@ -52,6 +52,7 @@ object RadhadibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.allEffectiveTerms.any { it.id == "it-agama" }) return null
         if (context.terms.any { it.kind == TermKind.DHATU && it.itStatus == dev.panini.shiksha.ItStatus.ANIT }) return null
         val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        SvaratisutisuyatiSutra.valadiIndex(context)?.let { if (radhadiRoot(context.terms[it - 1])) return it }
         if (rootIndex < 0 || rootIndex != context.terms.lastIndex - 1) return null
         if (!radhadiOptionalItAffix(context.terms[rootIndex], context.terms.last())) return null
         return rootIndex + 1

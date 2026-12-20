@@ -27,6 +27,9 @@ object NabhyastasyaciSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.none { it.id == "abhyasa" }) return false
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val next = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return false
+        // 3.4.92 आडुत्तमस्य पिच्च: the लोट् first person begins with आ (or is ऐ) and is pit: नेनिजाव, नेनिजै.
+        if (index >= 0 && context.effectiveContext.rupa.lakara == Lakara.LOT && context.effectiveContext.rupa.purusha == dev.panini.core.Purusha.UTTAMA &&
+            context.terms.last().sourceTingAffix != null) return true
         return index >= 0 && next.sourceTingAffix != null && next.varnas.first() is Svara && next.hasEffectiveMarker(ItMarker.P) &&
             context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG)
     }

@@ -24,12 +24,13 @@ object AmahSutra : Sutra<DerivationState, DerivationChange>(
     pada = 4,
     optional = false,
     kramaValue = 240081,
-    role = SutraRole.Vidhi,
+    role = SutraRole.Apavada,
     action = SutraAction.LOPA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     private fun targetId(context: DerivationState): String? {
         if (context.effectiveContext.rupa.lakara != Lakara.LIT) return null
+        // Before 6.1.78 can join आम् to the root (जुहवाम्).
         val am = context.terms.indexOfFirst { it.upadesha == "आम्" && it.kind == TermKind.PRATYAYA }
         if (am < 0) return null
         return context.terms.drop(am + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.id

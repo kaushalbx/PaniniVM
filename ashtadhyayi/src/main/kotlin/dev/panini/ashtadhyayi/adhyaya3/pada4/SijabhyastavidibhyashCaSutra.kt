@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya3.pada4
 
 import dev.panini.core.Lakara
 import dev.panini.core.TingAffix
+import dev.panini.ashtadhyayi.adhyaya6.pada1.isAbhyasta
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -38,7 +39,7 @@ object SijabhyastavidibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
         return context.effectiveContext.rupa.lakara == Lakara.LANG &&
             ending.upadesha == TingAffix.JHI.upadesha &&
             ending.varnas.firstOrNull() == Vyanjana.JHA &&
-            context.samjnas.any { it.targetId == "abhyasa" && it.samjna == Samjna.ABHYASA }
+            (context.isAbhyasta() || context.terms.any { it.sourceDhatuId == "02.0059" })
     }
 
     override fun apply(context: DerivationState): DerivationChange {

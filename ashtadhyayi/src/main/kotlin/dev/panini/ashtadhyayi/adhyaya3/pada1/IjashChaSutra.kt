@@ -44,6 +44,8 @@ private val longVowels = setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.LL,
  * (1.4.11 संयोगे गुरु, 1.4.12 दीर्घं च) and is not ऋच्छ्: एध्, ईक्ष्, ऊह्. उख् and इष् are laghu and reduplicate.
  */
 fun takesIjadiAm(root: DerivationTerm): Boolean {
+    // ऊर्णोतेश्च प्रतिषेधो वक्तव्यः (vārttika on 3.1.36): ऊर्णुनाव.
+    if (root.sourceDhatuId == "02.0034") return false
     val source = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceVarnas } ?: root.varnas
     val first = source.firstOrNull() as? Svara ?: return false
     if (first == Svara.A || first == Svara.AA) return false

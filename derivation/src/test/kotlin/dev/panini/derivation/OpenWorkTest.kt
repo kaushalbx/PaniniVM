@@ -162,7 +162,7 @@ class OpenWorkTest {
         assertTrue(luk("नृतीँ").containsAll(setOf("नर्नर्ति", "नरिनर्ति", "नरीनर्ति", "नरीनृतीति")), luk("नृतीँ").toString())
         assertEquals(setOf("बोभुवति"), luk("भू", vacana = Vacana.BAHUVACANA))
         // 8.2.65 म्वोश्च in common speech.
-        assertEquals(setOf("जङ्गमीमि", "जङ्गन्मि"), luk("गमॢँ", Purusha.UTTAMA))
+        assertEquals(setOf("जङ्गमीमि", "जङ्गन्मि", "जंगमीमि", "जंगन्मि"), luk("गमॢँ", Purusha.UTTAMA))
     }
 
     @Test fun `dadharti dardharti (7_4_65)`() {

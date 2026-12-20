@@ -49,8 +49,12 @@ internal fun DerivationState.followingAffix(root: DerivationTerm): FollowingAffi
     // (3.1.43) has been placed: गम् + शप् + तस् is गच्छतः, not गतः.
     if (affix.sourceTingAffix != null && effectiveContext.rupa.lakara != Lakara.LIT &&
         appliedSutras.none { it in tinVikaranaSutras }) return null
-    if (effectiveContext.rupa.lakara == Lakara.LIT && affix.upadesha in rawLitEndings &&
+    if (effectiveContext.rupa.lakara == Lakara.LIT && (affix.upadesha in rawLitEndings || affix.sourceTingAffix != null &&
+            appliedSutras.none { it == "3.4.79" || it == "3.4.80" }) &&
         "3.4.81" !in appliedSutras && "3.4.82" !in appliedSutras) return null
+    // Nor before the इट् an ending is still to take: रेमिषे, चक्षमिषे, not रम् before a झल्.
+    if (effectiveContext.rupa.lakara == Lakara.LIT && affix.sourceTingAffix != null &&
+        dev.panini.ashtadhyayi.adhyaya7.pada2.ArdhadhatukasyedValadehSutra.matches(this)) return null
     return FollowingAffix(first, affix)
 }
 
@@ -67,7 +71,9 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
         verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots ||
             // After samprasāraṇa the root is still the one 1.2.7–8 name (वद् → उद्, ग्रह् → गृह्).
             root.sourceDhatuId?.let { id -> DhatuPatha.find(id)?.sourceSurface } in ktvaKitRoots } != true) return false
-    if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT)) return true
+    // The ङ् of महिङ् only closes the pratyāhāra तिङ्, so it makes nothing ṅit: सस्यन्दिमहे.
+    if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT) && affix.sourceTingAffix == null) return true
+    if (verbalRoot()?.let { dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(it, affix) } == true || dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra.makesNgit(affix)) return true
     if ("1.2.5" in affix.establishedBySutras || "1.2.9" in affix.establishedBySutras ||
         "1.2.8" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa

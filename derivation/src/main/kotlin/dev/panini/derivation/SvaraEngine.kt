@@ -16,7 +16,8 @@ data class SvaraResult(
     val rulesApplied: List<String>,
 )
 
-enum class SvaraTriggerKind { PRATYAYA, NIT_OR_NGIT, PIT_OR_SUP, EXPLICIT_UDATTA }
+/** [NYIT_OR_NIT]: the affix has ञ् or न् for an it. */
+enum class SvaraTriggerKind { PRATYAYA, NYIT_OR_NIT, PIT_OR_SUP, EXPLICIT_UDATTA }
 
 data class SvaraTrigger(
     val kind: SvaraTriggerKind,
@@ -29,6 +30,10 @@ data class SvaraTrigger(
 
 data class SvaraContext(val triggers: List<SvaraTrigger> = emptyList()) {
     companion object {
+        /** ञ्निति: ञ् has a marker of its own; a final न् (वुन्, क्तिन्) is read from the upadeśa. */
+        private fun isNyitOrNit(proof: ItMarkerProvenance, term: DerivationTerm): Boolean = proof.marker == ItMarker.NYIT ||
+            proof.marker == ItMarker.GENERIC && term.upadeshaVarnas.lastOrNull() == dev.panini.shiksha.Vyanjana.NA
+
         fun from(state: DerivationState): SvaraContext = SvaraContext(buildList {
             state.terms.forEach { term ->
                 val prefixVowels = DevanagariVowelLoci.positions(state.surfaceBeforeTerm(term.id)).size
@@ -36,10 +41,8 @@ data class SvaraContext(val triggers: List<SvaraTrigger> = emptyList()) {
                 if (term.kind == TermKind.PRATYAYA && termHasVowel) {
                     add(SvaraTrigger(SvaraTriggerKind.PRATYAYA, term.id, vowelIndex = prefixVowels))
                 }
-                term.itMarkerProvenance.filter {
-                    term.kind == TermKind.PRATYAYA && termHasVowel && (it.marker == ItMarker.NIT || it.marker == ItMarker.NGIT)
-                }.forEach {
-                    add(SvaraTrigger(SvaraTriggerKind.NIT_OR_NGIT, term.id, it.marker, it.designationSutra, prefixVowels))
+                term.itMarkerProvenance.filter { term.kind == TermKind.PRATYAYA && termHasVowel && isNyitOrNit(it, term) }.forEach {
+                    add(SvaraTrigger(SvaraTriggerKind.NYIT_OR_NIT, term.id, it.marker, it.designationSutra, prefixVowels))
                 }
                 term.itMarkerProvenance.filter { term.kind == TermKind.PRATYAYA && it.marker == ItMarker.P }.forEach {
                     add(SvaraTrigger(SvaraTriggerKind.PIT_OR_SUP, term.id, it.marker, it.designationSutra, prefixVowels))
@@ -74,8 +77,8 @@ data class SvaraContext(val triggers: List<SvaraTrigger> = emptyList()) {
                 if (localIndex !in survivorVowels.indices) return@forEach
                 val vowelIndex = DevanagariVowelLoci.positions(state.surfaceBeforeTerm(survivorId)).size + localIndex
                 add(SvaraTrigger(SvaraTriggerKind.PRATYAYA, term.id, vowelIndex = vowelIndex))
-                term.itMarkerProvenance.filter { it.marker == ItMarker.NIT || it.marker == ItMarker.NGIT }.forEach {
-                    add(SvaraTrigger(SvaraTriggerKind.NIT_OR_NGIT, term.id, it.marker, it.designationSutra, vowelIndex))
+                term.itMarkerProvenance.filter { isNyitOrNit(it, term) }.forEach {
+                    add(SvaraTrigger(SvaraTriggerKind.NYIT_OR_NIT, term.id, it.marker, it.designationSutra, vowelIndex))
                 }
                 term.itMarkerProvenance.filter { it.marker == ItMarker.P }.forEach {
                     add(SvaraTrigger(SvaraTriggerKind.PIT_OR_SUP, term.id, it.marker, it.designationSutra, vowelIndex))
@@ -108,6 +111,8 @@ object SvaraEngine {
     fun derive(state: DerivationState, context: SvaraContext = SvaraContext.from(state)): SvaraDerivation {
         val positions = DevanagariVowelLoci.positions(state.surface)
         if (positions.isEmpty()) return SvaraDerivation(state, emptyList(), emptyList(), null)
+        if (context.triggers.none { it.kind == SvaraTriggerKind.EXPLICIT_UDATTA && it.designationSutra != null })
+            SvaraSteps.of(state)?.let { steps -> return render(SvaraWalk.all(state, steps).first(), positions) }
         val explicit = context.triggers.firstOrNull { it.kind == SvaraTriggerKind.EXPLICIT_UDATTA && it.designationSutra != null }
             ?: context.triggers.firstOrNull { it.kind == SvaraTriggerKind.EXPLICIT_UDATTA }
         val prepared = state.copy(
@@ -131,6 +136,21 @@ object SvaraEngine {
             derivation.applications.map { it.trace + ": " + it.explanation },
         )
         return SvaraDerivation(derivation.final, derivation.applications, derivation.events.filterNot { it is DerivationEvent.Completed }, result)
+    }
+
+    /** Every accent a verb or kṛt word may have by the optional rules; null where [derive] does not walk the word. */
+    fun alternatives(state: DerivationState): List<SvaraDerivation>? {
+        val positions = DevanagariVowelLoci.positions(state.surface)
+        return SvaraSteps.of(state)?.let { steps -> SvaraWalk.all(state, steps).map { render(it, positions) } }
+    }
+
+    private fun render(accented: SvaraWalk.Accented, positions: List<Int>): SvaraDerivation {
+        val state = accented.state
+        val assignments = state.svaraAssignments.associateBy { it.vowelIndex }
+        val carrier = state.svaraAssignments.single { it.accent != AccentType.ANUDATTA }.vowelIndex
+        val vowels = positions.mapIndexed { index, position -> AccentedVowel(state.surface[position], assignments.getValue(index).accent, position) }
+        return SvaraDerivation(state, accented.applications, emptyList(),
+            SvaraResult(state.surface, carrier, vowels, format(state.surface, positions, carrier), accented.applications.map { it.trace + ": " + it.explanation }))
     }
 
     fun computeSvara(word: String, context: SvaraContext = SvaraContext()): SvaraResult {

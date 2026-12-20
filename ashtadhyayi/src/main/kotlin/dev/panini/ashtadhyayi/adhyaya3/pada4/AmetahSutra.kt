@@ -38,7 +38,9 @@ object AmetahSutra : Sutra<DerivationState, DerivationChange>(
         val replacement: List<Varna> = if (affix.upadesha == "झि") {
             when (context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }?.gana) {
                 DhatuGana.JUHOTYADI -> listOf(Svara.A, Vyanjana.TA, Svara.U)
-                DhatuGana.ADADI, DhatuGana.SVADI, DhatuGana.RUDHADI, DhatuGana.TANADI, DhatuGana.KRYADI -> listOf(Svara.A, Vyanjana.NA, Vyanjana.TA, Svara.U)
+                // A doubled यङ्लुक् stem takes अत् for झि too (7.1.4): लालपतु.
+                DhatuGana.ADADI -> if (with(dev.panini.ashtadhyayi.adhyaya6.pada1.JakshityadayahShatSutra) { context.terms.any { it.id == "abhyasa" || it.kind == TermKind.DHATU && governs(it) } }) listOf(Svara.A, Vyanjana.TA, Svara.U) else listOf(Svara.A, Vyanjana.NA, Vyanjana.TA, Svara.U)
+                DhatuGana.SVADI, DhatuGana.RUDHADI, DhatuGana.TANADI, DhatuGana.KRYADI -> listOf(Svara.A, Vyanjana.NA, Vyanjana.TA, Svara.U)
                 else -> listOf(Vyanjana.NA, Vyanjana.TA, Svara.U)
             }
         } else if (affix.upadesha == "झ" && context.terms.any { it.id == "shna" }) {

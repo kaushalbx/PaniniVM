@@ -1,0 +1,60 @@
+package dev.panini.derivation
+
+import dev.panini.core.SupAffix
+import dev.panini.vyakaranam.lexicon.PratipadikaEntry
+import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Case forms of many stems, each paradigm derived only when a word that could belong to it is asked for. A lexicon that
+ * derives every paradigm at once ([DerivedVisargaLexicon]) runs out of memory on the thousands of kṛt stems
+ * ([KrdantaBhavaPratipadikas]); here only the stems are held, and a word brings in the few paradigms it may come from.
+ *
+ * A word is never split to guess its stem. The stems that begin as it does are candidates; each one's forms are then derived
+ * forward, and the word is found only if one of them is that very word.
+ */
+class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCached: Int = 512) {
+    data class Form(val entry: PratipadikaEntry, val request: SubantaDerivationRequest, val derivation: DerivationResult)
+
+    private val byHead: Map<String, List<PratipadikaEntry>> = entries.distinct().filter { it.linga.isNotEmpty() }.groupBy { head(it.text) }
+    private val heads = byHead.keys.groupBy { it.length }.toSortedMap(reverseOrder())
+    private val paradigms = ConcurrentHashMap<PratipadikaEntry, List<Pair<String, Form>>>()
+    private val engines = ThreadLocal.withInitial { SubantaEngine() }
+
+    /** How many paradigms have been derived and are held now. */
+    val cached: Int get() = paradigms.size
+
+    /** Every case form of a stem here that is written [surface]. */
+    fun forms(surface: String): List<Form> {
+        val word = normalized(surface)
+        return heads.flatMap { (length, _) ->
+            if (length > word.length) emptyList() else byHead[word.take(length)].orEmpty()
+        }.filter { word.length - head(it.text).length <= LONGEST_TAIL }.flatMap { entry -> paradigm(entry).filter { it.first == word }.map { it.second } }
+    }
+
+    private fun paradigm(entry: PratipadikaEntry): List<Pair<String, Form>> {
+        paradigms[entry]?.let { return it }
+        val engine = engines.get()
+        val forms = entry.linga.flatMap { linga ->
+            SupAffix.entries.flatMap { affix ->
+                val request = SubantaDerivationRequest(entry.text, affix.vibhakti, affix.vacana, linga, stemFormation = entry.stemFormation,
+                    pratipadikaUpadesha = entry.upadesha)
+                // A cell the engine cannot derive is left out; the others stand.
+                runCatching { engine.deriveAll(request) }.getOrDefault(emptyList()).map { normalized(it.final.surface) to Form(entry, request, it) }
+            }
+        }
+        if (paradigms.size >= maxCached) paradigms.clear()
+        paradigms[entry] = forms
+        return forms
+    }
+
+    private companion object {
+        /** The longest stretch a case ending adds after what stays of the stem (-भ्याम्, -ानाम्). */
+        const val LONGEST_TAIL = 7
+
+        fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+
+        /** The stem without its last vowel sign or virāma, which case endings change: गति → गत, as in गत्या and गतेः. */
+        fun head(stem: String): String = normalized(stem).let { if (it.last() in 'ा'..'्' || it.last() == 'ृ') it.dropLast(1) else it }
+    }
+}

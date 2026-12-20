@@ -34,7 +34,8 @@ object TasastyorLopahSutra : Sutra<DerivationState, DerivationChange>(
         context.terms[it + 1].varnas.firstOrNull() in setOf(Vyanjana.SA, Vyanjana.RA) } ?: -1
 
     override fun matches(context: DerivationState): Boolean {
-        if (asRoot(context) >= 0) return true
+        // A लिट् ending is ārdhadhātuka and सिप् is there only until थल् replaces it: आसिथ.
+        if (asRoot(context) >= 0) return context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LIT
         val tasiIndex = context.terms.indexOfFirst { it.upadesha == "तासि" || it.id == "tasi" }
         if (tasiIndex == -1 || tasiIndex == context.terms.size - 1) return false
 

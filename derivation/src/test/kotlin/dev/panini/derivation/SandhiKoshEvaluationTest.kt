@@ -31,7 +31,9 @@ object SandhiKoshEvaluationRunner {
         val built = if (lexicalPolicy == "declared") DerivedVisargaLexicon.build(
             (fixed + names.filter { name -> fixed.none { it.text == name.text } }).distinctBy { it.text },
             avyayaRequests = DeclaredAvyayaDerivations.requests,
-            ganaAvyayaUpadeshas = DeclaredSvaradiAvyayas.upadeshas, parallel = true) else null
+            ganaAvyayaUpadeshas = DeclaredSvaradiAvyayas.upadeshas, parallel = true,
+            // The क्तिन् nouns and भावे क्त stems are too many to build whole; their forms are derived when a row asks.
+            onDemand = KrdantaBhavaPratipadikas.entries()) else null
         val fixedTexts = fixed.map { it.text }.toSet()
         val incomplete = built?.let { lexicon ->
             (lexicon.failures.map { it.request.pratipadika } + lexicon.unresolvedSources.map { it.request.pratipadika }).toSet()

@@ -2,4 +2,16 @@ package dev.panini.ashtadhyayi.adhyaya6.pada4
 
 import dev.panini.sutra.Sutra
 
-object Adhyaya6Pada4 { val sutras: List<Sutra<*, *>> = listOf(HalahSutra, UdUpadhayaGohahSutra, ChchhvohShudSutra, JvaratvaraSutra, RalLopahSutra, ShasaIdangHaloh, BhrasjoRopadhayohSutra, NityamKarotehSutra, AtoHehSutra, UtashCaPratyayadAsamyogapurvatSutra, AtaUtSarvadhatukeSutra, AngasyaAdhikaraSutra, NamiSutra, NopadhayahSutra, AtoLopahSutra, YasyetiCaSutra, SarvanamasthaneCasambuddhauSutra, AtvasantasyaCadhatohSutra, LunglanglrngksvaduDattaSutra, AdAjadinamSutra, ErAnekacoAsamyogapurvasyaSutra, BhuvoVuglunglitoSutra, GhvasorEddhavabhyasalopashCaSutra, GhumasthaSutra, ErLingiSutra, VanyasyaSamyogadehSutra, AtaEkahalmadhyeAnadesaderLitiSutra, AyamantalvayyetnvishnushuSutra, NerAnitiSutra, LyapiLaghupurvatSutra, TehSutra, TiVimshaterDitiSutra, ShnasorAllopahSutra, ShnabhyastayorAtahSutra, AtoLopaItiCaSutra, AbhyasasyasavarneSutra, IHalyaghohSutra, AllopoAnahSutra, AcahSutra, UdaItSutra, VasohSamprasaranamSutra, SantamahatahSamyogasyaSutra, AjjhanagamamSaniSutra, ApTrnTrcSvasrNaptrNestrTvastrKsattrHotrPotrPrasastrnamSutra, StriyamIyangUvangauSutra, VamShasohSutra, AnudattopadeshaAnunasikaLopaSutra, GamaHanaJanaKhanaGhasamLopaSutra, DamshaSanjaSvanjamShapiSutra, CinvadSutra, HanterJahSutra, HuJhalbhyoHerDhihSutra, AciShnuDhatuBhruvamSutra, InoYanSutra, AnunasikasyaKviJhaloSutra, KramashCaKtviSutra, JanaSanaKhanamSanjhaloSutra, CinoLukSutra, NishthayamAnyadartheSutra) }
+object Adhyaya6Pada4 { val sutras: List<Sutra<*, *>> = listOf(
+        LopoYiSutra,
+        AaCaHauSutra,
+        JahatesCaSutra,
+        BhiyonyatarasyamSutra,
+        IddaridrasyaSutra,
+        NaShasadadavadigunanamSutra,
+        PhanamCaSaptanamSutra,
+        VaJrbhramutrasamSutra,
+        RadhoHimsayamSutra,
+        TrphalabhajatrapashCaSutra,
+        ThaliCaSetiSutra,
+        DingoYudaciKngitiSutra, HalahSutra, UdUpadhayaGohahSutra, ChchhvohShudSutra, JvaratvaraSutra, RalLopahSutra, ShasaIdangHaloh, BhrasjoRopadhayohSutra, NityamKarotehSutra, AtoHehSutra, UtashCaPratyayadAsamyogapurvatSutra, AtaUtSarvadhatukeSutra, AngasyaAdhikaraSutra, NamiSutra, NopadhayahSutra, AtoLopahSutra, YasyetiCaSutra, SarvanamasthaneCasambuddhauSutra, AtvasantasyaCadhatohSutra, LunglanglrngksvaduDattaSutra, AdAjadinamSutra, ErAnekacoAsamyogapurvasyaSutra, BhuvoVuglunglitoSutra, GhvasorEddhavabhyasalopashCaSutra, GhumasthaSutra, ErLingiSutra, VanyasyaSamyogadehSutra, AtaEkahalmadhyeAnadesaderLitiSutra, AyamantalvayyetnvishnushuSutra, NerAnitiSutra, LyapiLaghupurvatSutra, TehSutra, TiVimshaterDitiSutra, ShnasorAllopahSutra, ShnabhyastayorAtahSutra, AtoLopaItiCaSutra, AbhyasasyasavarneSutra, IHalyaghohSutra, AllopoAnahSutra, AcahSutra, UdaItSutra, VasohSamprasaranamSutra, SantamahatahSamyogasyaSutra, AjjhanagamamSaniSutra, ApTrnTrcSvasrNaptrNestrTvastrKsattrHotrPotrPrasastrnamSutra, StriyamIyangUvangauSutra, VamShasohSutra, AnudattopadeshaAnunasikaLopaSutra, GamaHanaJanaKhanaGhasamLopaSutra, DamshaSanjaSvanjamShapiSutra, CinvadSutra, HanterJahSutra, HuJhalbhyoHerDhihSutra, AciShnuDhatuBhruvamSutra, InoYanSutra, AnunasikasyaKviJhaloSutra, KramashCaKtviSutra, JanaSanaKhanamSanjhaloSutra, CinoLukSutra, NishthayamAnyadartheSutra) }

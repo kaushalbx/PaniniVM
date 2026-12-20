@@ -35,7 +35,7 @@ object HaladisSeshahSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val abhyasa = context.terms.first { it.id == "abhyasa" }
-        val removed = abhyasa.varnas.indices.filter { it > 0 && abhyasa.varnas[it] is Vyanjana }.toSet()
+        val removed = abhyasa.varnas.indices.filter { it > 0 && abhyasa.varnas[it] !is dev.panini.shiksha.Svara }.toSet()
         return DerivationChange(
             context.deleteTermVarnaOccurrences(abhyasa.id, removed, sutra),
             "7.4.60 retains only the initial consonant of the abhyāsa ${abhyasa.surface}.",
@@ -44,8 +44,9 @@ object HaladisSeshahSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun shortenedAbhyasa(varnas: List<Varna>) =
         if (varnas.firstOrNull() is Vyanjana) {
-            varnas.filterIndexed { index, varna -> index == 0 || varna !is Vyanjana }
+            // An anusvāra written in the root is its न् or म्: ददंश, जिहिंस.
+            varnas.filterIndexed { index, varna -> index == 0 || varna is dev.panini.shiksha.Svara }
         } else {
-            varnas.filterNot { it is Vyanjana }
+            varnas.filter { it is dev.panini.shiksha.Svara }
         }
 }

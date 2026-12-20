@@ -31,12 +31,13 @@ object VasohSamprasaranamSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi,
     action = SutraAction.ADESHA,
     scope = SutraScope.DERIVATION,
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     nimittaScope = NimittaScope.BOTH,
     dependencies = setOf("6.4.1", "1.4.18")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
+        if ("6.4.1" !in context.activeAdhikaras && context.terms.last().upadesha != "ङीप्") return false
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
@@ -48,23 +49,43 @@ object VasohSamprasaranamSutra : Sutra<DerivationState, DerivationChange>(
 
         val isBhaVowelAffix = affix.id in setOf(
             "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-ngi", "sup-sas"
-        ) || affix.upadesha in setOf("शस्", "टा", "ङे", "ङसि", "ङस्", "ओस्", "आम्", "ङि")
+        ) || affix.upadesha in setOf("शस्", "टा", "ङे", "ङसि", "ङस्", "ओस्", "आम्", "ङि") ||
+            // The stem is भ before the feminine ई too (1.4.18): जग्मुषी, विदुषी.
+            affix.upadesha == "ङीप्" && !affix.itProcessingPending
         return isBhaVowelAffix
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = context.terms[context.terms.size - 2]
         if (stem.upadesha != "विद्वस्" && stem.varnas.takeLast(4) != dvas) {
-            // अकृतव्यूहाः: with व् gone the इट् never comes (पेचिवस् → पेचुष्). A stem whose root sound व् had changed
-            // (जगन्वस्) cannot be undone from the stem; its इट् twin gives the same forms (जग्मुषः).
+            // अकृतव्यूहाः: with व् gone the इट् never comes (पेचिवस् → पेचुष्), and what व् had done to the root is not done:
+            // जगन्वस् has its म् again, and 6.4.98 drops the अ before the vowel (जग्मुषः).
             val base = stem.varnas.dropLast(3)
-            require(base.lastOrNull() != Vyanjana.NA) { "The bha forms of ${stem.surface} come from its stem with इट्." }
             val root = stem.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }?.derivationalSurface?.toVarnas()?.lastOrNull()
-            require(root !in setOf(Svara.I, Svara.II)) { "The bha forms of ${stem.surface} (इयङ्/यण् before उष्) are not worked out." }
-            // 6.4.88 भुवो वुग्लुङ्लिटोः: बभूवुषा.
-            val vuk = if (base.lastOrNull() == Svara.UU) listOf<Varna>(Vyanjana.VA) else emptyList()
-            val cut = if (base.lastOrNull() == Svara.I && "क्वसुँ" in stem.sourceSuffixUpadeshas) base.dropLast(1) else base
-            return DerivationChange(context.substituteTermVarnas(stem.id, cut + vuk + listOf(Svara.U, Vyanjana.SSA), Vyanjana.VA, listOf(Svara.U), sutra)
+            val kvasu = "क्वसुँ" in stem.sourceSuffixUpadeshas
+            val before = base.dropLast(1)
+            val conjunct = before.takeLast(2).let { it.size == 2 && it.all { v -> v is Vyanjana } }
+            val cut: List<Varna> = when (base.lastOrNull()) {
+                // गम् and हन् (6.4.98).
+                Vyanjana.NA -> {
+                    require(root == Vyanjana.MA || root == Vyanjana.NA) { "The root of ${stem.surface} must be known for its bha forms." }
+                    base.dropLast(2) + listOfNotNull(root)
+                }
+                // The इट् goes; the root's own इ or ई is यण् (6.4.82) or, after a conjunct, इय् (6.4.77): निन्युषः, शिश्रियुषः.
+                Svara.I, Svara.II -> when {
+                    root in setOf(Svara.I, Svara.II) -> if (conjunct) before + listOf(Svara.I, Vyanjana.YA) else before + Vyanjana.YA
+                    kvasu && base.last() == Svara.I -> before
+                    else -> base
+                }
+                // 6.4.77: शुश्रुवुषः.
+                Svara.U -> before + listOf(Svara.U, Vyanjana.VA)
+                // 6.1.77: चक्रुषः.
+                Svara.R -> before + Vyanjana.RA
+                // 6.4.88 भुवो वुग्लुङ्लिटोः: बभूवुषा.
+                Svara.UU -> base + Vyanjana.VA
+                else -> base
+            }
+            return DerivationChange(context.substituteTermVarnas(stem.id, cut + listOf(Svara.U, Vyanjana.SSA), Vyanjana.VA, listOf(Svara.U), sutra)
                 .copy(stage = DerivationStage.ANGAKARYA), "6.4.131 gives the वसु stem samprasāraṇa before a bha ending.")
         }
         val locus = stem.varnas.windowed(dvas.size).indexOfLast { it == dvas }

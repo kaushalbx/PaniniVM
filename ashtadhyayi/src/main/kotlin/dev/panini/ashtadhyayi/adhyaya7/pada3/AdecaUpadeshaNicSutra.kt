@@ -39,10 +39,18 @@ object AdecaUpadeshaNicSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val ecFinals = setOf(Svara.E, Svara.AI, Svara.O)
     /** "In upadeśa": the root as listed must end in एच्, not a form reached by vṛddhi or guṇa. */
-    private fun eligible(term: DerivationTerm) = term.kind == TermKind.DHATU && term.varnas.lastOrNull() in ecFinals &&
+    private fun eligible(term: DerivationTerm, lit: Boolean) = term.kind == TermKind.DHATU && term.id != "abhyasa" && term.varnas.lastOrNull() in ecFinals &&
+        // 7.4.9 दयतेर्दिगि लिटि replaces देङ् whole.
+        !(lit && term.sourceDhatuId == "01.1117") &&
         listedRootEndsIn(term, ecFinals)
     /** अशिति: the next affix has had its it-letters found, and श् is not among them. */
     private fun followedByAshit(context: DerivationState, root: DerivationTerm): Boolean {
+        // अशिति is the sphere of the affix, not its presence: before लिट् the आ comes first and the root is doubled with it
+        // (जग्लौ, दध्यौ, ततौ). 6.1.46 न व्यो लिटि excepts व्येञ्.
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.none { it.id == "abhyasa" })
+            return !dev.panini.ashtadhyayi.adhyaya6.pada1.NaVyoLitiSutra.forbids(context)
+        // Once doubled, an एच् before लिट् is one that guṇa made (जुहोथ from ह्वे), or the ए of व्ये.
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT) return false
         val next = context.terms.dropWhile { it !== root }.drop(1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         if (next.matchesAffix(SanadiAffix.NIC)) return true
         // मयते: in a sārvadhātuka lakāra the śit vikaraṇa will stand between root and ending, so wait for it.
@@ -55,10 +63,10 @@ object AdecaUpadeshaNicSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         // The ए of 6.4.67–68 (गेयात्) is not the upadeśa एच्.
         context.appliedSutras.none { it == "6.4.67" || it == "6.4.68" } &&
-        context.terms.any { eligible(it) && followedByAshit(context, it) }
+        context.terms.any { eligible(it, context.effectiveContext.rupa.lakara == Lakara.LIT) && followedByAshit(context, it) }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val root = context.terms.first { eligible(it) && followedByAshit(context, it) }
+        val root = context.terms.first { eligible(it, context.effectiveContext.rupa.lakara == Lakara.LIT) && followedByAshit(context, it) }
         val replaced = context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.AA), sutra)
         // विनिमाय, ध्यातः: before any other aśit affix only the vowel changes.
         if (context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return DerivationChange(replaced,

@@ -28,6 +28,8 @@ data class TingantaDerivationRequest(
     val chandas: Boolean = false,
     /** यङ्लुक् (2.4.74): the यङ् asked for in [sanadiPratyayas] goes by luk: लालपीति, चर्कर्ति. */
     val yangLuk: Boolean = false,
+    /** Senses the speaker states (6.4.123 हिंसा, 2.4.46 बोधन); never inferred. */
+    val environments: Set<DerivationalEnvironment> = emptySet(),
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)
@@ -73,7 +75,7 @@ data class TingantaDerivationRequest(
             environments = when (lakara) {
                 Lakara.LRT, Lakara.LIT, Lakara.LRNG, Lakara.LUT -> setOf(DerivationalEnvironment.ARDHADHATUKA)
                 else -> emptySet()
-            } + (if (chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet()),
+            } + (if (chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet()) + environments,
         ),
         )
     }

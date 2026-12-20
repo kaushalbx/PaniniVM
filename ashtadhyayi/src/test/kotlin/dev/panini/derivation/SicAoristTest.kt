@@ -76,8 +76,8 @@ class SicAoristTest {
     }
 
     @Test fun `atmanepada sic - guna, kit sic by 1 2 11 and 1 2 12, and 8 2 27`() {
-        assertEquals("अनेष्ट अनेषाताम् अनेषत अनेष्ठाः अनेषाथाम् अनेध्वम् अनेषि अनेष्वहि अनेष्महि", paradigm("नी", PadaType.ATMANEPADA))
-        assertEquals("अकृत अकृषाताम् अकृषत अकृथाः अकृषाथाम् अकृध्वम् अकृषि अकृष्वहि अकृष्महि", paradigm("कृ", PadaType.ATMANEPADA))
+        assertEquals("अनेष्ट अनेषाताम् अनेषत अनेष्ठाः अनेषाथाम् अनेढ्वम् अनेषि अनेष्वहि अनेष्महि", paradigm("नी", PadaType.ATMANEPADA))
+        assertEquals("अकृत अकृषाताम् अकृषत अकृथाः अकृषाथाम् अकृढ्वम् अकृषि अकृष्वहि अकृष्महि", paradigm("कृ", PadaType.ATMANEPADA))
         assertEquals("अभित्त अभित्साताम् अभित्सत अभित्थाः अभित्साथाम् अभिद्ध्वम् अभित्सि अभित्स्वहि अभित्स्महि", paradigm("भिद्", PadaType.ATMANEPADA))
         assertEquals("अपक्त अपक्षाताम् अपक्षत", paradigm("पच्", PadaType.ATMANEPADA).split(" ").take(3).joinToString(" "))
         assertEquals("अलब्ध अलप्साताम् अलप्सत अलब्धाः अलप्साथाम् अलब्ध्वम् अलप्सि अलप्स्वहि अलप्स्महि", paradigm("लभ्", PadaType.ATMANEPADA))

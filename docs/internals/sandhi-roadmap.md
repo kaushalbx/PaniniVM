@@ -75,7 +75,7 @@ Each sūtra is its own file. A sense the sūtra names is applied only when the c
 
 - Then the rest of that list:
   - Accents: `AccentedSandhi` carries accents the speaker states through sandhi, with 6.1.174, 8.2.4, 8.2.5, 8.2.6 and
-    8.4.66/67: कुमार्यौ॑, अग्नी, वी॑क्षते/वीक्ष॑ते, वसुको॑ऽसि/वसुकोऽसि॑. Word accents are not worked out from the root here.
+    8.4.66/67: कुमार्यौ॑, अग्नी, वी॑क्षते/वीक्ष॑ते, वसुको॑ऽसि/वसुकोऽसि॑. Word accents came in Phase 6.
   - यङ्लुक् in लट् (`yangLuk`): 2.4.74, 7.3.87, 7.3.94, 7.4.91, 7.4.92: लालपीति, बोभोति, चर्कर्ति, नर्नर्ति. Its जङ्गन्मि is
     8.2.65 in common speech. 7.4.65's eighteen words are given whole by `DadhartiDardhartiSutra`, with the Kāśikā's note of
     what is irregular in each.
@@ -86,15 +86,43 @@ Each sūtra is its own file. A sense the sūtra names is applied only when the c
   - उख् + सन् is ओचिखिषति: no तुक्, by अभ्यासजश्त्वचर्त्वे एत्वतुकोः सिद्धे (vārttika, Kāśikā on 8.2.3).
   - निषण्ण, क्षुण्ण (8.4.2 no longer takes न् for a झल्; 8.4.41 counts ण् as ष्टु) and उक्थशाः.
 
+## Phase 6: लिट्, the doubled stems, यङ्लुक् and word accents (done)
+
+Each new sūtra was read against the Kāśikā before it was written, and its examples are the tests.
+
+- **लिट्.** The इट् of every ending follows 7.2.13 (only the krādi roots go without), 7.2.61–7.2.63 before थल्, and the new 7.2.64 (Vedic
+  बभूथ, ववर्थ, ततन्थ, जगृभ्म) and 7.2.65: बबन्धिम, बिभेदिथ, सस्रष्ठ/ससर्जिथ. Also new: 7.4.10 (सस्मरतुः), 6.4.121–6.4.126 (पेचिथ, तेरतुः, भेजे,
+  त्रेपे, रेजतुः, विशशसतुः), 6.1.29, 30, 33, 39, 40, 46 (पिप्ये, शुशाव/शिश्वाय, जुहाव, ऊवतुः, ववौ, विव्याय), 6.1.50, 51 (ममौ), 6.4.63 (दिदीये), 7.3.56,
+  58, 85 (जिघाय, चिकाय, जजागरतुः), 7.4.9, 68, 69 (दिग्ये, विव्यथे, ईयतुः), 3.1.37, 39 (दयाञ्चक्रे, बिभयाञ्चकार), 7.1.61, 62 (ररन्ध). 6.1.45 now
+  comes before the doubling (जग्लौ was जिग्लौ); 3.1.38 is optional and names जागृ (its text was wrong); 7.4.76 is kept to श्लु (बभार was
+  बिभार); चुरादि roots take आम् (चोरयाञ्चकार); ऊर्णु doubles its second syllable (ऊर्णुनाव); 8.3.78 and 8.3.79 cover लिट् and लुङ् (चकृढ्वे,
+  अनेढ्वम्). All 2,095 distinct roots give a well-shaped लिट् paradigm.
+- **Root substitutes in the ārdhadhātuka** (2.4.35): 2.4.37, 40, 41, 45–49, 52–56: जघास, उवाय, अगात्, जिगमिषति, अधिजिगांसते, जगे, भविता for अस्, वक्ता,
+  चख्यौ/चचक्षे, विवाय. अद् and इण् now go before सन्. 7.4.49 (वत्स्यति, जिघत्सति), 7.2.58 before सन्, and the हन्/गम् half of 6.4.16.
+- **Optional इट् and अम्**: 7.2.44 (गोपिता/गोप्ता), 7.2.45 before तास् and स्य, 6.1.59 (त्रप्ता/तर्प्ता). 1.2.1 (कुटिता, चुकुटिथ) and 1.2.3.
+- **Doubled stems**: 6.1.6 (जाग्रति was जाग्रन्ति), 6.4.114–6.4.118 (दरिद्रितः, बिभितः, जहितः/जहीतः, जह्यात्), 6.4.113 for abhyasta roots and 7.4.76 for
+  माङ् and ओहाङ् (मिमीते, जिहीते), 7.4.75 (नेनेक्ति), 7.4.77 for ऋ (इयर्ति), 3.4.109 for विद् (अविदुः). रुदादि: 7.2.76, 7.3.98 with 7.3.99 (रोदिति, अरोदीत्/अरोदत्).
+- **यङ्लुक्** in लोट्, लङ् and विधिलिङ् too: लालपीतु, लालब्धि, अलालपुः, लालप्यात्. The नुक् of 7.4.85 counts as pada-final (vārttika), so यंयम्यते stands beside
+  यय्ँयम्यते.
+- **Small gaps**: the bha forms of every क्वसु stem (निन्युषा, शिश्रियुषा, जग्मुषा from जगन्वस्); the vārttikas on 8.2.17 (भूरिदावत्तरः, रथीतरः) and 8.2.70
+  (प्रचेता राजन्, अहर्पतिः).
+- **Word accents.** `SvaraSteps` reads the root, sanādi affix, vikaraṇa and ending (or kṛt affix) off a finished word, and `SvaraWalk` lets the accent sūtras
+  settle it step by step, the later accent prevailing (सतिशिष्टस्वरबलीयस्त्वम्). New: 6.1.159, 161–163, 168, 177, 179, 180, 185, 186, 189, 190, 192, 193, 196,
+  198, 213, 217, 223; 6.2.1, 2, 49, 50, 139, 144, 172; 8.1.19, 28. `WordAccent` gives verbs, kṛt words, case forms, compounds and the words of
+  a sentence, and writes them as the texts do: पच॑ति, चि॒नु॒तः, क॒र॒णीयः॑, वा॒ग्भिः, प॒ञ्चा॒नाम्. 6.1.197 had put its udātta on the affix and read ṇit and ṅit; it
+  accents the first vowel of the word, for ञ् and न्.
+- **Paradigms on demand.** `OnDemandParadigms` holds only the stems and derives a paradigm when a word could belong to it, so the 3,002 kṛt stems of
+  `KrdantaBhavaPratipadikas` are now in the SandhiKosh lexicon. PVM source takes `क्वसुँ`: `गम् + क्वसुँ + टा` is जग्मुषा, and the feminine जग्मुषी.
+
+Tests: `VerbFormTableTest`, `WordAccentTest`, `SmallGapsTest`, `OnDemandParadigmsTest`, `KvasuRenderingTest`.
+
 Open from this phase:
-- यङ्लुक् outside लट्; इण् and अद् before सन् (their substitutes 2.4.47, 2.4.37 are not routed).
-- The bha forms of a क्वसु stem from an इ-final root (शिश्रिवस्); they are refused.
-- An aniṭ root before व/म in लिट् whose root ends in a conjunct lacks इट् (बबन्ध्म for बबन्धिम).
-- `AccentedSandhi.inflect` takes only case endings of one vowel.
+- यङ्लुक् outside the sārvadhātuka lakāras; आय, ईयङ् and णिङ् as options in the ārdhadhātuka (3.1.31: आनृते is given, ऋतीयाञ्चक्रे is not).
+- Vārttikas not modelled: श्रन्थ्, ग्रन्थ्, दम्भ्, स्वञ्ज् with kit लिट् (1.2.6: श्रेथतुः), the कृ with सुट् of 7.2.13 (संचस्करिव), and those that keep चक्ष् (2.4.54).
+- 3.4.83 (वेद, विदतुः), 7.3.90 (ऊर्णोति beside ऊर्णौति), 2.4.50 (अध्यगीष्ट).
+- Accents: stems that are not kṛt need their accent stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169–6.1.173, 6.1.176, 6.1.187–6.1.188,
+  6.1.195, taddhita words, and the rest of 6.2.
 - 6.4.14's bha stems for 8.2.79 (धुर्यः).
-- `KrdantaBhavaPratipadikas` (3,002 क्तिन् and भावे क्त stems, each with its Liṅgānuśāsana gender) is built and tested,
-  but not in the SandhiKosh declared lexicon: deriving every paradigm of every stem exhausts the 16 GB heap. It needs
-  paradigms built on demand before it can go in.
 
 ## Still open
 

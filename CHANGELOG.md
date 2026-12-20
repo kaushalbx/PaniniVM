@@ -17,6 +17,11 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Joining a list of words** (§7): `पद + अम् सम् + डुधाञ् + लोट् + सिप्` joins each word to the next by sandhi, as
   coordinated words already were; `[राम, अवतार]` gives रामावतार.
 - **Formatter** (§14): `cli --format file.pvm|directory`, and `--check` for CI.
+- **Perfect participles**: a stem may be written with `क्वसुँ` (3.2.107), in any case and gender: `गम् + क्वसुँ + टा` is जग्मुषा,
+  `गम् + क्वसुँ + सुँ` of a woman जग्मुषी. `क्तवतुँ` stems now form their feminine too (कृतवती).
+- **Verb forms corrected** in readable output, following the Kāśikā: श्वसिति (was श्वस्ति), रोदिति,
+  जाग्रति, मिमीते, नेनेक्ति, बबन्धिम, पेचिथ, जग्लौ, सस्मरतुः and many more. अस्, ब्रू and चक्ष् take भू, वच् and ख्या where the grammar asks for it
+  (भविष्यति, वक्ष्यति, ख्यास्यति).
 - **Documentation website:** `mkdocs.yml` and a GitHub Pages workflow build the site from `docs/`.
 - The further-forms and the input, conditions and loops reference pages declare what their examples assume, and
   every example there runs; seven examples that need input, a file, or context only a loop gives are named as such.

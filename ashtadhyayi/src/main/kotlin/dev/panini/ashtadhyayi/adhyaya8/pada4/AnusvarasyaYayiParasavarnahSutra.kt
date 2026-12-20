@@ -37,6 +37,19 @@ object AnusvarasyaYayiParasavarnahSutra : Sutra<DerivationState, DerivationChang
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean = findTarget(context) != null
 
+    // पदान्तवच्चेति वक्तव्यम् (vārttika on 7.4.85): the abhyāsa's नुक् counts as pada-final, so 8.4.59 makes this optional:
+    // जङ्गम्यते or जंगम्यते, यय्ँयम्यते or यंयम्यते. Before य्, व्, ल् the plain anusvāra is given first, as the Kāśikā writes it.
+    override val hasAlternatives = true
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val done = apply(state)
+        val target = findTarget(state) ?: return listOf(done)
+        if (target.term.id != "abhyasa" || "7.4.85" !in state.appliedSutras) return listOf(done)
+        val kept = DerivationChange(state.retainTermVarna(target.term.id, target.varnaIndex, Ayogavaha.ANUSVARA, "8.4.59"),
+            "8.4.59 (with the vārttika on 7.4.85): the anusvāra of the abhyāsa may stay.")
+        return if (target.follower in setOf(dev.panini.shiksha.Vyanjana.YA, dev.panini.shiksha.Vyanjana.VA, dev.panini.shiksha.Vyanjana.LA)) listOf(kept, done) else listOf(done, kept)
+    }
+
     override fun apply(context: DerivationState): DerivationChange {
         val target = findTarget(context) ?: return DerivationChange(context, "8.4.58: Target anusvāra not found.")
         val substitute = requireNotNull(target.follower.nasalParasavarna())
@@ -52,7 +65,7 @@ object AnusvarasyaYayiParasavarnahSutra : Sutra<DerivationState, DerivationChang
         val positions = context.terms.flatMap { term -> term.varnas.indices.map { index -> term to index } }
         for (position in 0 until positions.lastIndex) {
             val (term, index) = positions[position]
-            if (term.varnas[index] != Ayogavaha.ANUSVARA) continue
+            if (term.varnas[index] != Ayogavaha.ANUSVARA || "8.4.59" in term.establishedBySutras) continue
             // Pada-final parasavarṇa is optional under 8.4.59, not this mandatory operation.
             if (context.isPadaFinalVarna(term, index)) continue
             val follower = positions[position + 1].first.varnas[positions[position + 1].second]

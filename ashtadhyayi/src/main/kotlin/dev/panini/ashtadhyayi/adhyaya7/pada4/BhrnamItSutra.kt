@@ -27,22 +27,28 @@ object BhrnamItSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
+    private val replaced = setOf(Svara.R, Svara.RR, Svara.A, Svara.AA)
+
     override fun matches(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        // श्लौ (from 7.4.75): only before श्लु, and before the आम् of 3.1.39, which counts as श्लु: बिभर्ति, बिभराञ्चकार; but बभार.
+        if (context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && "3.1.39" !in context.appliedSutras) return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
-            dhatu.varnas == listOf(Vyanjana.BHA, Svara.R) &&
-            dhatu.upadeshaVarnas.takeLast(3) == listOf(Vyanjana.BHA, Svara.R, Vyanjana.NYA) &&
-            abhyasa.varnas.any { it in setOf(Svara.R, Svara.RR) }
+            (dhatu.varnas == listOf(Vyanjana.BHA, Svara.R) &&
+                dhatu.upadeshaVarnas.takeLast(3) == listOf(Vyanjana.BHA, Svara.R, Vyanjana.NYA) ||
+                // भृञां त्रयाणाम्: माङ् and ओहाङ् too: मिमीते, जिहीते; not जहाति (Kāśikā).
+                dhatu.sourceDhatuId in setOf("03.0007", "03.0008")) &&
+            abhyasa.varnas.any { it in replaced }
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val abhyasa = context.terms.first { it.id == "abhyasa" }
-        val replacements = abhyasa.varnas.indices.filter { abhyasa.varnas[it] in setOf(Svara.R, Svara.RR) }
+        val replacements = abhyasa.varnas.indices.filter { abhyasa.varnas[it] in replaced }
             .associateWith { Svara.I }
         return DerivationChange(
             context.replaceTermVarnaOccurrences(abhyasa.id, replacements, sutra),
-            "7.4.76 replaces ऋ with इ in the भृञ् abhyāsa ${abhyasa.surface}.",
+            "7.4.76 gives इ in the abhyāsa ${abhyasa.surface}.",
         )
     }
 }

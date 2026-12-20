@@ -13,7 +13,8 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
 /**
- * 7.4.85 नुगतोऽनुनासिकान्तस्य: in यङ्, the अ-final abhyāsa of a root ending in a nasal takes नुक्, which stands for the anusvāra (Kāśikā): तन्तन्यते, जङ्गम्यते, यंयम्यते
+ * 7.4.85 नुगतोऽनुनासिकान्तस्य: in यङ्, the अ-final abhyāsa of a root ending in a nasal takes नुक्, which stands for the anusvāra (Kāśikā): तन्तन्यते, जङ्गम्यते, यंयम्यते.
+ * पदान्तवच्चेति वक्तव्यम् (vārttika): the anusvāra counts as pada-final, so its parasavarṇa is the option of 8.4.59: यंयम्यते or यय्ँयम्यते.
  */
 object NugatoAnunasikantasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.4.85",

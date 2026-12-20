@@ -45,6 +45,7 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
     private val uVarna = setOf(Svara.U, Svara.UU)
 
     private fun target(context: DerivationState): DerivationTerm? {
+        if ("6.4.63" in context.appliedSutras) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
         val shnu = context.terms.firstOrNull { it.kind == TermKind.PRATYAYA && it.matchesUpadesha("श्नु") }
         val term = shnu ?: root

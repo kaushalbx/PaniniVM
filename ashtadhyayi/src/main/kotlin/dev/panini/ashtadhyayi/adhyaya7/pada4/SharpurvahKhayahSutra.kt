@@ -37,7 +37,7 @@ object SharpurvahKhayahSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val abhyasa = context.terms.first { it.id == "abhyasa" }
-        val removed = abhyasa.varnas.indices.filter { it != 1 && abhyasa.varnas[it] is Vyanjana }.toSet()
+        val removed = abhyasa.varnas.indices.filter { it != 1 && abhyasa.varnas[it] !is dev.panini.shiksha.Svara }.toSet()
         return DerivationChange(context.deleteTermVarnaOccurrences(abhyasa.id, removed, sutra),
             "7.4.61 keeps the खय् after the शर् of the abhyāsa ${abhyasa.surface}.")
     }

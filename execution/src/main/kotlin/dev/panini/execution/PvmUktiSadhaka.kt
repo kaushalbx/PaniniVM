@@ -862,7 +862,13 @@ class PvmUktiSadhaka(
         val taddhitaBase = taddhitaDerivation?.final?.surface
         val sourceAffixItMarkers = taddhitaDerivation?.final?.allEffectiveTerms
             ?.filter { it.kind == dev.panini.derivation.TermKind.PRATYAYA }
-            ?.flatMap { it.itMarkers + it.sthaniProps?.itMarkers.orEmpty() }?.toSet().orEmpty()
+            ?.flatMap { it.itMarkers + it.sthaniProps?.itMarkers.orEmpty() }?.toSet()
+            // क्तवतुँ and क्वसुँ are उगित्, so their feminine takes ङीप् (4.1.6): कृतवती, जग्मुषी.
+            ?: if (kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KVASU)) setOf(dev.panini.core.ItMarker.U) else emptySet()
+        val sourceDhatuId = (sourceStem as? KrdantaSourceStem.Productive)?.derivation?.final?.terms
+            ?.firstOrNull { it.kind == dev.panini.derivation.TermKind.DHATU }?.sourceDhatuId
+        fun feminine(samjna: dev.panini.shiksha.Samjna, baseText: String) = striPratyayaEngine.derive(StriPratyayaRequest(baseText, samjna, sourceAffixItMarkers,
+            setOfNotNull(kridanta?.krtPratyaya), sourceDhatuId)).final.surface
         if (derivedTaddhita != null && taddhitaBase == null) return subanta.sourceText
         val baseText = when {
             taddhitaBase != null -> taddhitaBase
@@ -885,7 +891,7 @@ class PvmUktiSadhaka(
                 "ङीन्" -> dev.panini.shiksha.Samjna.NIN
                 else -> return subanta.sourceText
             }
-            runCatching { striPratyayaEngine.derive(StriPratyayaRequest(baseText, samjna, sourceAffixItMarkers)).final.surface }
+            runCatching { feminine(samjna, baseText) }
                 .getOrNull() ?: return subanta.sourceText
         }
         val lexicalSurface = taddhitaBase ?: (normalized.pratipadika as? MulaPratipadika)?.text ?: baseText
@@ -933,7 +939,7 @@ class PvmUktiSadhaka(
             val derivationBase = explicitlyFeminineBase
                 ?: feminineAaBase
                 ?: derivedFeminineAffix?.let {
-                    striPratyayaEngine.derive(StriPratyayaRequest(baseText, it, sourceAffixItMarkers)).final.surface
+                    feminine(it, baseText)
                 }
                 ?: baseText
             // आप् (टाप्, डाप्, चाप्) is known from the affix that formed the stem, never from a written आ:
@@ -953,12 +959,13 @@ class PvmUktiSadhaka(
                 supAffix.vacana,
                 linga,
                 stemFormation,
-                // A क्विबन्त stem is the dhātu itself (गिर् from गॄ); 8.2.76 reads its dhātu from here.
-                sourceDhatuId = (sourceStem as? dev.panini.derivation.KrdantaSourceStem.Productive)
-                    ?.takeIf { kridanta?.krtPratyaya == "क्विप्" }
-                    ?.derivation?.final?.terms?.firstOrNull { it.kind == dev.panini.derivation.TermKind.DHATU }?.sourceDhatuId,
+                // A क्विबन्त stem is the dhātu itself (गिर् from गॄ); 8.2.76 reads its dhātu from here. A क्वसु stem needs it for
+                // its bha forms (6.4.131: जग्मुषः from जगन्वस्, निन्युषः from निनीवस्).
+                sourceDhatuId = sourceDhatuId?.takeIf { kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KVIP, dev.panini.core.KrtAffix.KVASU) && linga != Linga.STRI ||
+                    kridanta?.krtAffix == dev.panini.core.KrtAffix.KVIP },
                 sourceSuffixUpadeshas = buildSet {
-                    kridanta?.krtPratyaya?.let(::add)
+                    // Once ङीप् has made the stem (जग्मुषी) it no longer ends in the उगित् affix, so 7.1.70 does not see it.
+                    kridanta?.krtPratyaya?.takeUnless { derivedFeminineAffix == dev.panini.shiksha.Samjna.NIP || explicitStri != null && kridanta.krtAffix == dev.panini.core.KrtAffix.KVASU }?.let(::add)
                     (mula?.vikaras ?: kridanta?.vikaras)?.forEach { vikara ->
                         when (vikara) {
                             is TaddhitaVikara -> add(vikara.pratyaya)

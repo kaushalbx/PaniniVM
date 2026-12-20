@@ -29,8 +29,6 @@ data class AccentedWord(val surface: String, val accents: List<AccentType>,
  * this reads where two vowels became one, or a vowel became यण्, and lets the accent sūtras decide.
  */
 class AccentedSandhi(private val sandhi: SandhiEngine = SandhiEngine(), private val subanta: SubantaEngine = SubantaEngine()) {
-    private val rules = listOf<DerivationSutra>(UdattayanoHalpurvatSutra, UdattasvaritayorYanahSutra, EkadeshaUdattenodattahSutra,
-        SvaritoVanudattePadadauSutra, UdattadAnudattasyaSvaritahSutra)
     private val yan = setOf("6.1.77", "6.4.82", "6.4.83")
 
     /** Two words in a sentence or compound. Each result is one way to accent the joined form. */
@@ -87,6 +85,18 @@ class AccentedSandhi(private val sandhi: SandhiEngine = SandhiEngine(), private 
     }
 
     companion object {
+        private val rules = listOf<DerivationSutra>(UdattayanoHalpurvatSutra, UdattasvaritayorYanahSutra, EkadeshaUdattenodattahSutra,
+            SvaritoVanudattePadadauSutra, UdattadAnudattasyaSvaritahSutra)
+
+        /** 6.1.174 or 8.2.4 at a vowel that became a semivowel inside a word, before 8.4.66. */
+        internal fun settle(state: DerivationState, junction: SvaraJunction): List<Pair<DerivationState, List<DerivationApplication>>> {
+            val start = state.copy(context = state.context.copy(svaraJunctions = listOf(junction),
+                environments = state.context.environments + DerivationalEnvironment.STATED_SVARA))
+            val rule = listOf(UdattayanoHalpurvatSutra, UdattasvaritayorYanahSutra).first { it.matches(start) }
+            return rule.applyAll(start).map { change -> change.state to listOf(DerivationApplication(rule.sutra, rule.role, rule.action,
+                rule.scope, rule.renderTrace(), start, change.state, change.explanation)) }
+        }
+
         /** The accents of the result's vowels in order. */
         fun accents(result: DerivationResult): List<AccentType> = result.final.svaraAssignments.sortedBy { it.vowelIndex }.map { it.accent }
     }

@@ -48,6 +48,20 @@ Use `build/sandhikosh-uoh-evaluation` for UoH and add
 Declared coverage is 252 Aṣṭādhyāyī rows/285 occurrences and 2,583 UoH
 rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 
+## Checkpoint — 2026-12-19, after Phase 6
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,427 | 1,268 | 4 | 1 | 787 |
+| Aṣṭādhyāyī alternatives | 1,782 | 911 | 6 | 1 | 813 |
+| UoH default | 6,114 | 3,249 | 1 | 4 | 5,082 |
+| UoH alternatives | 6,981 | 2,373 | 10 | 4 | 5,152 |
+
+- Against the checkpoint below: +11 / +9 / +91 / +94 pass, errors unchanged. Most of it is the क्तिन् nouns and भावे क्त stems (बुद्धिः, शक्तिः, स्थितिः),
+  which `OnDemandParadigms` now lets into the lexicon.
+- The Aṣṭādhyāyī runs lost three rows, fixed after these runs: अजेः (2.4.56 had replaced a root that is only named) and तुमुन्ण्वुलौ, दाण्दृश्य… (8.4.41 inside a
+  finished word). The last two were measured again and pass; अजेः is covered by `SmallGapsTest`. The totals above are from before that fix.
+
 ## Checkpoint — 2026-12-19
 
 | Corpus and mode | Pass | Fail | Errors | Skipped | Exact |

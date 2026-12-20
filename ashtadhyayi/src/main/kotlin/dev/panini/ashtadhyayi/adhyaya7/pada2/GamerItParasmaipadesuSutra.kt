@@ -39,7 +39,9 @@ object GamerItParasmaipadesuSutra : Sutra<DerivationState, DerivationChange>(
             context.terms.drop(dhatuIndex + 1).any { it.kind == TermKind.PRATYAYA && it.upadesha == "स्य" }
         val isParasmaipada = context.effectiveContext.rupa.pada == PadaType.PARASMAIPADA ||
             context.terms.lastOrNull()?.upadesha in parasmaipadaEndings
-        return hasFutureSya && isParasmaipada
+        // से (7.2.57): a स-initial ārdhadhātuka, so सन् too: जिगमिषति.
+        val san = context.terms.getOrNull(dhatuIndex + 1)?.let { it.matchesUpadesha("सन्") && !it.itProcessingPending } == true
+        return (hasFutureSya || san) && isParasmaipada
     }
 
     override fun apply(context: DerivationState): DerivationChange {

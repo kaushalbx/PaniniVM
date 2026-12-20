@@ -42,16 +42,14 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) &&
             context.terms.any { it.kind == TermKind.DHATU && it.gana == dev.panini.core.DhatuGana.CURADI } &&
             context.allEffectiveTerms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
+        // After आम् the लिट् is deleted (2.4.81), so its ending takes no इट्: एधाञ्चकृषे.
+        if (context.allEffectiveTerms.any { it.upadesha == "आम्" }) return false
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT && ending.sourceTingAffix != null) return litTakesIt(context, ending)
         // सिच् stands between the root and the tiṅ ending, so it is the valādi ārdhadhātuka affix here (अपठिषुः).
         if (sicTakesIt(context)) return true
         if (siyutTakesIt(context)) return true
         if (sanTakesIt(context)) return true
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
-        val isLabhPerfectMiddle = context.effectiveContext.rupa.lakara == Lakara.LIT &&
-            dhatu?.upadesha == "डुलभँष्" && ending.upadesha in setOf("थास्", "ध्वम्", "वहि", "महिङ्")
-        val isNonKradiPerfect = context.effectiveContext.rupa.lakara == Lakara.LIT &&
-            dhatu != null && !KrsrbhrvrstudrusrusruvoLitiSutra.isKradiRoot(dhatu) &&
-            "1.2.5" in ending.establishedBySutras
         val isTransformedLitEnding = context.effectiveContext.rupa.lakara != Lakara.LIT ||
             ending.hasAnyCurrentForm(
                 PhonologicalIdentity.A, PhonologicalIdentity.ATUS, PhonologicalIdentity.US,
@@ -81,6 +79,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
         // 7.2.56 उदितो वा: before क्त्वा an उदित् root takes इट् only optionally; that sūtra gives both branches.
         if (ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu)) return false
+        if (SvaratisutisuyatiSutra.matches(context) || RadhadibhyashCaSutra.matches(context)) return false
         // 7.2.45 रधादिभ्यश्च: the same for the रधादि roots before क्त्वा, तुमुन्, तृच्, तव्यत् (नंष्टुम्, नशितुम्).
         if (dhatu != null && radhadiOptionalItAffix(dhatu, ending)) return false
         if (dhatu != null && rushyadiNistha(dhatu, ending)) return false
@@ -103,7 +102,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             ending.hasAnyCurrentForm(PhonologicalIdentity.YU, PhonologicalIdentity.VU)
         return isArdhadhatuka &&
             (context.terms.any { it.kind == TermKind.DHATU && (it.itStatus == ItStatus.SET || it.itStatus == ItStatus.VET) } ||
-                isNicEndingDhatu || isLabhPerfectMiddle || isNonKradiPerfect) &&
+                isNicEndingDhatu) &&
             ending.kind == TermKind.PRATYAYA &&
             !vowelInitialAfterScheduledSubstitution &&
             // वलादि is read without the it-letters: क is अ once 1.3.8 marks its क्. वल् is every hal but य्, so यत् and ण्यत् take no iṭ.
@@ -134,6 +133,40 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             "7.2.35 inserts इट् after the seṭ root before a consonant-initial (valādi) ārddhadhātuka affix.",
         )
     }
+}
+
+/** The लिट् endings that begin with a वल् sound: थल्, व, म, से, ध्वे, वहे, महे. */
+private val valadiLit = setOf(dev.panini.shiksha.Vyanjana.THA, dev.panini.shiksha.Vyanjana.VA, dev.panini.shiksha.Vyanjana.MA,
+    dev.panini.shiksha.Vyanjana.SA, dev.panini.shiksha.Vyanjana.DHA)
+
+private val kradi = setOf("कृ", "सृ", "भृ", "वृ", "स्तु", "द्रु", "स्रु", "श्रु")
+
+/**
+ * लिट् endings. 7.2.13 makes the eight krādi roots the only ones without इट्, so every other root, aniṭ or not, takes it:
+ * बिभिदिव, लुलुविव, बबन्धिम. Before थल् 7.2.61 अचस्तास्वत्थल्यनिटो नित्यम् and 7.2.62 उपदेशेऽत्वतः deny it to an aniṭ root
+ * that ends in a vowel or has a short अ as taught (ययाथ, पपक्थ), but not to others (बिभेदिथ, चकर्षिथ, रराधिथ), nor to a
+ * substitute that तास् never has (जघसिथ, उवयिथ). वृ is krādi, yet in speech it is ववरिथ (Kāśikā on 7.2.64).
+ */
+private fun litTakesIt(context: DerivationState, ending: DerivationTerm): Boolean {
+    if (ending.itProcessingPending || ending.kind != TermKind.PRATYAYA || context.allEffectiveTerms.any { it.id == "it-agama" }) return false
+    // The ending has been replaced by its लिट् form (3.4.79–3.4.82).
+    if (context.appliedSutras.none { it in setOf("3.4.79", "3.4.80", "3.4.81", "3.4.82") } || ending.varnas.firstOrNull() !in valadiLit) return false
+    if (ending.upadesha in setOf("थास्", "वस्", "मस्", "थस्") && ending.varnas == ending.upadesha.toVarnas()) return false
+    val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+    // Where आम् is still to come (3.1.35–3.1.37), the लिट् ending is to be deleted.
+    if (context.effectiveContext.requestedSanadi.isNotEmpty() || root.upadesha == "कास्" || root.surface == "कास्" ||
+        dev.panini.ashtadhyayi.adhyaya3.pada1.takesIjadiAm(root) || dev.panini.ashtadhyayi.adhyaya3.pada1.DayayasashCaSutra.governs(root)) return false
+    if (BabhuthatatanthaSutra.forbidsIt(context)) return false
+    val entry = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
+    val surface = entry?.sourceSurface ?: null
+    val thal = ending.upadesha == "थल्"
+    if (surface in kradi) return thal && surface == "वृ" && root.itStatus != ItStatus.ANIT
+    if (root.itStatus != ItStatus.ANIT || !thal) return true
+    if ("2.4.40" in context.appliedSutras || "2.4.41" in context.appliedSutras) return true
+    // 7.2.65 विभाषा सृजिदृशोः gives these two their option.
+    if (surface in setOf("सृज्", "दृश्")) return false
+    val taught = entry?.sourceVarnas ?: root.varnas
+    return taught.last() !is Svara && Svara.A !in taught
 }
 
 private val vibhashaItRoots = setOf("स्वृ", "षूङ्", "धूञ्", "रधँ", "णशँ", "तृपँ", "दृपँ", "द्रुहँ", "मुहँ", "ष्णुहँ", "ष्णिहँ")

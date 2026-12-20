@@ -46,12 +46,14 @@ object ErAnekacoAsamyogapurvasyaSutra : Sutra<DerivationState, DerivationChange>
     private val iVowels = setOf(Svara.I, Svara.II)
 
     override fun matches(context: DerivationState): Boolean {
+        // The युट् of 6.4.63 is not asiddha here, because it is taught (विधानसामर्थ्यात्, Kāśikā): दिदीये.
+        if ("6.4.63" in context.appliedSutras) return false
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (dhatuIndex < 0) return false
         // Outside the reduplicated लिट् the aṅga is a many-vowel root itself before इट्: चिरि + इत → चिर्यित.
         val anekacRoot = context.terms.getOrNull(dhatuIndex + 1)?.id == "it-agama" &&
             context.terms[dhatuIndex].varnas.count { it is Svara } > 1
-        if (context.terms.none { it.id == "abhyasa" } && !anekacRoot) return false
+        if (context.terms.none { it.id == "abhyasa" } && !anekacRoot && "7.4.9" !in context.appliedSutras) return false
         val dhatu = context.terms[dhatuIndex]
         val following = context.terms.getOrNull(dhatuIndex + 1) ?: return false
         val final = dhatu.varnas.lastOrNull() ?: return false

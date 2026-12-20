@@ -17,6 +17,9 @@ class DerivedVisargaLexicon private constructor(
     val avyayaFailures: List<AvyayaFailure>,
     val entriesWithoutGender: List<PratipadikaEntry>,
     val unresolvedSources: List<UnresolvedSource>,
+    /** Stems whose paradigms are derived only when a word asks for them. */
+    private val onDemand: OnDemandParadigms? = null,
+    private val sandhiEngine: SandhiEngine = SandhiEngine(),
 ) {
     data class Candidate(val entry: PratipadikaEntry, val request: SubantaDerivationRequest,
         val derivation: DerivationResult, val pada: SandhiEngine.Pada, val source: VisargaSource)
@@ -33,7 +36,13 @@ class DerivedVisargaLexicon private constructor(
     /** Homographic cases/genders retain separate derivations; no first-match source guess. */
     fun candidates(surface: String): List<Candidate> = bySurface[normalized(surface)].orEmpty()
     val surfaces: Set<String> get() = bySurface.keys.toSet()
-    fun nominalCandidates(surface: String): List<NominalCandidate> = nominalBySurface[normalized(surface)].orEmpty()
+    fun nominalCandidates(surface: String): List<NominalCandidate> = nominalBySurface[normalized(surface)].orEmpty() +
+        onDemand?.forms(surface).orEmpty().mapNotNull { form ->
+            val word = sandhiEngine.padaFromDerivation(form.derivation, "lexical-candidate")
+            // A visarga whose source the derivation does not show is left out, as in the built lexicon.
+            if (word.term.varnas.lastOrNull() != Ayogavaha.VISARGA) NominalCandidate(form.entry, form.request, form.derivation, word)
+            else visargaSource(form.derivation, word)?.let { NominalCandidate(form.entry, form.request, form.derivation, word.copy(visargaSource = it)) }
+        }
     val nominalSurfaces: Set<String> get() = nominalBySurface.keys.toSet()
     fun avyayaCandidates(surface: String): List<AvyayaCandidate> = avyayaBySurface[normalized(surface)].orEmpty()
     val avyayaSurfaces: Set<String> get() = avyayaBySurface.keys.toSet()
@@ -47,17 +56,28 @@ class DerivedVisargaLexicon private constructor(
         nominalBySurface.mapValues { (_, list) -> list.filter { it.request.pratipadika !in stems } }.filterValues { it.isNotEmpty() },
         avyayaBySurface, failures.filter { it.request.pratipadika !in stems }, avyayaFailures,
         entriesWithoutGender.filter { it.text !in stems },
-        unresolvedSources.filter { it.request.pratipadika !in stems })
+        unresolvedSources.filter { it.request.pratipadika !in stems }, onDemand, sandhiEngine)
 
     companion object {
         private fun normalized(text: String) = Normalizer.normalize(text, Normalizer.Form.NFC)
+
+        /** Where the final visarga of [word] comes from, as its own derivation shows; null when it does not. */
+        private fun visargaSource(result: DerivationResult, word: SandhiEngine.Pada): VisargaSource? {
+            if (word.term.hasRutvaAt(word.term.varnas.lastIndex)) return VisargaSource.ESTABLISHED_RU
+            val tail = result.final.terms.last { it.varnas.isNotEmpty() }
+            val change = result.final.substitutions.lastOrNull { it.targetId == tail.id }
+            return VisargaSource.R.takeIf { change?.sutra == "8.3.15" && change.sourceVarnaIndex == tail.varnas.lastIndex &&
+                change.originalVarnas?.getOrNull(tail.varnas.lastIndex) == Vyanjana.RA && change.replacementVarnas == listOf(Ayogavaha.VISARGA) }
+        }
 
         fun build(entries: Collection<PratipadikaEntry>,
             nominalEngine: SubantaEngine = SubantaEngine(), sandhiEngine: SandhiEngine = SandhiEngine(),
             avyayaRequests: Collection<TaddhitaDerivationRequest> = emptyList(),
             ganaAvyayaUpadeshas: Collection<String> = emptyList(),
             taddhitaEngine: TaddhitaEngine = TaddhitaEngine(),
-            parallel: Boolean = false): DerivedVisargaLexicon {
+            parallel: Boolean = false,
+            /** More stems, whose forms are derived when a word asks for them; [surfaces] does not list those forms. */
+            onDemand: Collection<PratipadikaEntry> = emptyList()): DerivedVisargaLexicon {
             val index = mutableMapOf<String, MutableList<Candidate>>()
             val nominalIndex = mutableMapOf<String, MutableList<NominalCandidate>>()
             val avyayaIndex = mutableMapOf<String, MutableList<AvyayaCandidate>>()
@@ -86,14 +106,7 @@ class DerivedVisargaLexicon private constructor(
                                     NominalCandidate(entry, request, result, word)
                                 continue
                             }
-                            val source = if (word.term.hasRutvaAt(word.term.varnas.lastIndex)) VisargaSource.ESTABLISHED_RU else {
-                                val tail = result.final.terms.last { it.varnas.isNotEmpty() }
-                                val change = result.final.substitutions.lastOrNull { it.targetId == tail.id }
-                                if (change?.sutra == "8.3.15" &&
-                                    change.sourceVarnaIndex == tail.varnas.lastIndex &&
-                                    change.originalVarnas?.getOrNull(tail.varnas.lastIndex) == Vyanjana.RA &&
-                                    change.replacementVarnas == listOf(Ayogavaha.VISARGA)) VisargaSource.R else null
-                            }
+                            val source = visargaSource(result, word)
                             if (source == null) {
                                 unresolved += UnresolvedSource(request, result)
                                 continue
@@ -149,7 +162,8 @@ class DerivedVisargaLexicon private constructor(
             return DerivedVisargaLexicon(index.mapValues { it.value.toList() },
                 nominalIndex.mapValues { it.value.toList() }, avyayaIndex.mapValues { it.value.toList() },
                 failures.toList(), avyayaFailures.toList(),
-                entries.filter { it.linga.isEmpty() }.distinct(), unresolved.toList())
+                entries.filter { it.linga.isEmpty() }.distinct(), unresolved.toList(),
+                onDemand.filter { extra -> entries.none { it.text == extra.text } }.takeIf { it.isNotEmpty() }?.let { OnDemandParadigms(it) }, sandhiEngine)
         }
     }
 }

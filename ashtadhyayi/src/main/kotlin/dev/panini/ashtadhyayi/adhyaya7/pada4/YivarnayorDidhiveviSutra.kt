@@ -18,6 +18,8 @@ object YivarnayorDidhiveviSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.terms.getOrNull(index) ?: return null
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         if (upadesha !in setOf("दीधीङ्", "वेवीङ्") || root.varnas.lastOrNull() != Svara.II) return null
+        // The ending इट् is replaced by ए or ऐ (3.4.79, 3.4.93) save in लङ् and लिङ्, so it is no इ-vowel here: दीध्ये, दिदीध्ये.
+        if (context.effectiveContext.rupa.lakara in setOf(dev.panini.core.Lakara.LIT, dev.panini.core.Lakara.LAT, dev.panini.core.Lakara.LOT) && context.terms.last().sourceTingAffix == dev.panini.core.TingAffix.IT) return null
         val next = context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull()
         return root.takeIf { next == Vyanjana.YA || next == Svara.I || next == Svara.II }
     }

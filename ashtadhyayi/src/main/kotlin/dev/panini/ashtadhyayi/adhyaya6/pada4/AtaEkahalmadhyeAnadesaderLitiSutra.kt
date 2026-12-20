@@ -27,23 +27,24 @@ object AtaEkahalmadhyeAnadesaderLitiSutra : Sutra<DerivationState, DerivationCha
     private val changedInAbhyasa = setOf<dev.panini.shiksha.Varna>(Vyanjana.KA, Vyanjana.KHA, Vyanjana.GA, Vyanjana.GHA, Vyanjana.NGA, Vyanjana.HA,
         Vyanjana.CHA, Vyanjana.JHA, Vyanjana.TTHA, Vyanjana.DDHA, Vyanjana.THA, Vyanjana.DHA, Vyanjana.PHA, Vyanjana.BHA)
 
-    override fun matches(context: DerivationState): Boolean {
-        if (context.effectiveContext.rupa.lakara != Lakara.LIT) return false
+    override fun matches(context: DerivationState): Boolean = context.kitLitAffix() && governs(context)
+
+    /** The root is one 6.4.120 and 6.4.121 speak of. */
+    internal fun governs(context: DerivationState): Boolean {
+        if (!shape(context)) return false
+        val dhatu = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        // जन् loses its upadhā before these endings by 6.4.98: जज्ञे.
+        return !NaShasadadavadigunanamSutra.forbids(dhatu) &&
+            dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } !in setOf("जनीँ", "जनँ")
+    }
+
+    /** One अ between single consonants, after an abhyāsa that keeps the root's first sound. */
+    internal fun shape(context: DerivationState): Boolean {
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         if (dhatu.varnas.size != 3 || dhatu.varnas[0] !is Vyanjana || dhatu.varnas[1] != Svara.A || dhatu.varnas[2] !is Vyanjana) return false
         // अनादेशादेः: the abhyāsa begins with the root's own sound, which 7.4.62 and 8.4.54 would not change (not चकार, बभण).
-        if (abhyasa.varnas != dhatu.varnas.take(2) || dhatu.varnas[0] in changedInAbhyasa) return false
-        // 6.4.126 न शसददवादिगुणानाम्: not शस्, दद् or a व-initial root.
-        if (dhatu.varnas[0] == Vyanjana.VA || dhatu.upadesha.let { u -> u.startsWith("शस") || u.startsWith("दद") }) return false
-        val entry = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
-        // …गुणानाम्: nor an अ that guṇa made (शॄ: शशरतुः).
-        if (entry != null && entry.derivationalSurface.toVarnas().getOrNull(1) != Svara.A) return false
-        // जन् loses its upadhā before these endings by 6.4.98: जज्ञे.
-        if (entry?.upadesha in setOf("जनीँ", "जनँ")) return false
-        if (dhatu.upadesha == "डुलभँष्") return true
-        val affix = context.terms.last()
-        return "1.2.5" in affix.establishedBySutras || affix.matchesAffix(dev.panini.core.KrtAffix.KVASU) && !affix.itProcessingPending
+        return abhyasa.varnas == dhatu.varnas.take(2) && dhatu.varnas[0] !in changedInAbhyasa
     }
 
     override fun apply(context: DerivationState): DerivationChange {
