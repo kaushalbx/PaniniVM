@@ -59,7 +59,9 @@ object NashcapadantasyaSutra : Sutra<DerivationState, DerivationChange>(
                 it.deferredItDesignations.isNotEmpty() }) return null
         context.terms.forEachIndexed { termIndex, term ->
             term.varnas.forEachIndexed { index, varna ->
-                if (varna in setOf(Vyanjana.NA, Vyanjana.MA)) {
+                // The ञ् of रञ्ज् is a न् that 8.4.40 changed; once 8.2.30 has made its ज् a guttural it is the न् of this rule: रङ्क्ता.
+                val changedNa = varna == Vyanjana.NYA && term.varnas.getOrNull(index + 1) in setOf(Vyanjana.KA, Vyanjana.GA)
+                if (varna in setOf(Vyanjana.NA, Vyanjana.MA) || changedNa) {
                     val padaFinal = context.isPadaFinalVarna(term, index)
                     val next = term.varnas.getOrNull(index + 1)
                         ?: context.firstVarnaAfterTerm(term.id)

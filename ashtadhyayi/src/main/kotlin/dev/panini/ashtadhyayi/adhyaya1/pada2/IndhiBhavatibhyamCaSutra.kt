@@ -1,24 +1,19 @@
 package dev.panini.ashtadhyayi.adhyaya1.pada2
 
-import dev.panini.core.ItMarker
-import dev.panini.core.Lakara
-import dev.panini.derivation.DerivationChange
-import dev.panini.derivation.DerivationState
-import dev.panini.derivation.DerivationSutra
-import dev.panini.derivation.TermKind
-import dev.panini.derivation.SthaniProperties
-import dev.panini.sutra.Sutra
-import dev.panini.sutra.SutraAction
-import dev.panini.sutra.SutraRole
-import dev.panini.sutra.SutraScope
-import dev.panini.sutra.SutraType
+import dev.panini.core.*
+import dev.panini.derivation.*
+import dev.panini.shiksha.*
+import dev.panini.sutra.*
 
-/** 1.2.6 इन्धिभवतिभ्यां च — लिट् is कित् after इन्ध् and भू. */
+/**
+ * 1.2.6 इन्धिभवतिभ्यां च: बभूव, बभूविथ; ईधे. The vārttika श्रन्थिग्रन्थिदम्भिस्वञ्जीनामिति वक्तव्यम् adds four roots: श्रेथतुः, ग्रेथतुः, देभतुः, परिषस्वजे (Kāśikā); it is for the apit
+ * endings, as इन्ध् is named for its conjunct.
+ */
 object IndhiBhavatibhyamCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "1.2.6",
     text = "इन्धिभवतिभ्यां च",
-    hindiExplanation = "इन्ध् और भू धातुओं से परे लिट् के आदेश कित् होते हैं।",
-    type = SutraType.NITYA,
+    hindiExplanation = "इन्ध् और भू के बाद लिट् कित् होता है; श्रन्थ्, ग्रन्थ्, दम्भ् और स्वञ्ज् के बाद भी (वार्त्तिक): श्रेथतुः।",
+    type = SutraType.ATIDESHA,
     chapter = 1,
     pada = 2,
     optional = false,
@@ -27,25 +22,26 @@ object IndhiBhavatibhyamCaSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ATIDESHA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean {
-        if (context.effectiveContext.rupa.lakara != Lakara.LIT) return false
-        val eligibleRoot = context.terms.any {
-            it.kind == TermKind.DHATU && (it.matchesUpadesha("भू") || it.matchesUpadesha("इन्ध्"))
-        }
-        val ending = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
-        return eligibleRoot && !ending.hasEffectiveMarker(ItMarker.KIT)
+    private val namedByVarttika = setOf("09.0046", "09.0048", "09.0049", "05.0026", "01.1131")
+
+    private fun ending(context: DerivationState): DerivationTerm? {
+        if (context.effectiveContext.rupa.lakara != Lakara.LIT) return null
+        val ending = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return null
+        val bhu = context.terms.any { it.kind == TermKind.DHATU && (it.matchesUpadesha("भू") || it.matchesUpadesha("इन्ध्")) }
+        if (bhu) return ending.takeIf { !it.hasEffectiveMarker(ItMarker.KIT) }
+        val varttika = context.terms.any { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.sourceDhatuId in namedByVarttika }
+        return ending.takeIf { varttika && sutra !in it.establishedBySutras && it.sourceTingAffix !in setOf(null, TingAffix.TIP, TingAffix.SIP, TingAffix.MIP) }
     }
 
-    override fun apply(context: DerivationState): DerivationChange = DerivationChange(
-        context.replaceTerm(
-            context.terms.last { it.kind == TermKind.PRATYAYA }.id,
-            context.terms.last { it.kind == TermKind.PRATYAYA }.let {
-                it.copy(sthaniProps = SthaniProperties(
-                    upadesha = it.sthaniProps?.upadesha ?: it.upadesha,
-                    itMarkers = it.sthaniProps?.itMarkers.orEmpty() + ItMarker.KIT,
-                ))
-            },
-        ),
-        "1.2.6 assigns कित्-status to the लिट् ending after भू or इन्ध्.",
-    )
+    override fun matches(context: DerivationState) = ending(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val ending = requireNotNull(ending(context))
+        val bhu = context.terms.any { it.kind == TermKind.DHATU && (it.matchesUpadesha("भू") || it.matchesUpadesha("इन्ध्")) }
+        return DerivationChange(context.replaceTerm(ending.id,
+            // 1.2.5's mark carries the same status, which every rule about a kit लिट् ending reads.
+            if (!bhu) ending.copy(establishedBySutras = ending.establishedBySutras + sutra + "1.2.5")
+            else ending.copy(sthaniProps = SthaniProperties(upadesha = ending.sthaniProps?.upadesha ?: ending.upadesha,
+                itMarkers = ending.sthaniProps?.itMarkers.orEmpty() + ItMarker.KIT))), "1.2.6 makes the लिट् ending kit.")
+    }
 }

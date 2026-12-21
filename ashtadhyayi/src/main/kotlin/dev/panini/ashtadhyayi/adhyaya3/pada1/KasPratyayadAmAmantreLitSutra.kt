@@ -21,11 +21,14 @@ object KasPratyayadAmAmantreLitSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.1.35", text = "कासप्रत्ययादाममन्त्रे लिटि",
     hindiExplanation = "लिट् लकार परे रहते कास् धातु तथा प्रत्ययान्त धातुओं से 'आम्' प्रत्यय होता है।",
     type = SutraType.NITYA, chapter = 3, pada = 1, optional = false, kramaValue = 310035,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Apavada, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == Lakara.LIT &&
-        (context.allEffectiveTerms.any { it.upadesha == "कास्" || it.surface == "कास्" } ||
+        // The आम् stands between the root and लिट्, so लिट् is there first: कासाञ्चक्रे.
+        context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.last().kind == TermKind.PRATYAYA &&
+        (context.allEffectiveTerms.any { it.kind == TermKind.DHATU && (it.sourceDhatuId == "01.0710" || it.sourceDhatuId == null && it.surface == "कास्") } ||
+            // कास्यनेकाच इति वक्तव्यम् (vārttika): चकासाञ्चकार, दरिद्राञ्चकार. जागृ has its own option in 3.1.38, and ऊर्णु no आम् at all.
+            context.allEffectiveTerms.none { it.id == "abhyasa" } && context.terms.any { it.sourceDhatuId in setOf("02.0068", "02.0069", "04.0056", "05.0034", "05.0035") } ||
             // प्रत्ययात्: a root ending in a sanādi pratyaya (3.1.32), such as णिच्: योजयाञ्चकार.
             context.allEffectiveTerms.any { term -> dev.panini.core.SanadiAffix.entries.any { term.matchesAffix(it) } }) &&
         context.allEffectiveTerms.none { it.upadesha == "आम्" }

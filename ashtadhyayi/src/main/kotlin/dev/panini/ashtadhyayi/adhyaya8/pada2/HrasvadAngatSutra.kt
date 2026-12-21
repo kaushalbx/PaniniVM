@@ -34,7 +34,7 @@ object HrasvadAngatSutra : Sutra<DerivationState, DerivationChange>(
         if (index <= 0 || index == context.terms.lastIndex) return false
         if (context.angaWorkPending()) return false
         // Only the aṅga itself: an इट् joined to it by sandhi (अपविष्ट) is not its short final.
-        if (context.appliedSutras.any { it in setOf("7.2.35", "7.2.42", "7.2.73") }) return false
+        if ((context.allEffectiveTerms + context.droppedTerms).any { it.id == "it-agama" }) return false
         val anga = context.terms[index - 1]
         if (anga.kind != TermKind.DHATU) return false
         val after = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() }?.varnas?.firstOrNull()

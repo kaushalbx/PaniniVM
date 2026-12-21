@@ -19,7 +19,7 @@ import dev.panini.sutra.SutraType
  * The aṅga before हि is fixed only once the vikaraṇa stands and any pending 2.4.72 luk or 2.4.75 ślu of शप् has
  * applied: अद् + शप् + हि is अद्धि (the अ of शप् is gone), and पठ् + हि becomes पठ before the vikaraṇa's अ.
  */
-private val vikaranaSutras = setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81")
+private val vikaranaSutras = setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.70", "3.1.74", "3.1.71", "3.1.75", "3.1.76", "3.1.82", "3.1.80")
 
 internal fun DerivationState.hiAngaSettled(): Boolean {
     val root = verbalRoot() ?: return false

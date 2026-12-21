@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.core.ItMarker
 import dev.panini.core.Lakara
 import dev.panini.core.Purusha
@@ -28,6 +29,8 @@ object ShnabhyastayorAtahSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1", "3.4.113"), stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // चङ् and लिट् are ārdhadhātuka: 6.4.64 drops the आ there.
+        if (context.terms.any { it.upadesha == "चङ्" }) return false
         reduplicated(context)?.let { root ->
             if (listOf("6.4.112", "6.4.113", "6.4.114", "6.4.116", "6.4.117", "6.4.118").any { it in context.appliedSutras }) return false
             if (!isKngitSarvadhatuka(context, root)) return false
@@ -86,7 +89,9 @@ internal fun isKngitSarvadhatuka(context: DerivationState, shna: dev.panini.deri
     ) return false
     val sarvadhatuka = context.samjnas.any { it.targetId == ending.id && it.samjna == Samjna.SARVADHATUKA } &&
         // 3.4.115 लिट् च: a लिट् ending is ārdhadhātuka, not sārvadhātuka.
-        context.effectiveContext.rupa.lakara != Lakara.LIT
+        context.effectiveContext.rupa.lakara != Lakara.LIT &&
+        // तास्, स्य, सिच् and the यासुट् of āśīrliṅ stand between: दरिद्रिता, दरिद्र्यात्.
+        context.effectiveContext.rupa.lakara !in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG, Lakara.LUNG) && !context.effectiveContext.isAshirling
     // The ङ् of महिङ् only closes the pratyāhāra तिङ्: ददामहै.
     val explicitKngit = following.any { it.hasEffectiveMarker(ItMarker.KIT) || it.sourceTingAffix == null && it.hasEffectiveMarker(ItMarker.NGIT) }
     return sarvadhatuka && (explicitKngit || !ending.hasEffectiveMarker(ItMarker.P))

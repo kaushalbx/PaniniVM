@@ -48,6 +48,19 @@ Use `build/sandhikosh-uoh-evaluation` for UoH and add
 Declared coverage is 252 Aṣṭādhyāyī rows/285 occurrences and 2,583 UoH
 rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 
+## Checkpoint — 2026-12-21, after Phase 7
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,446 | 1,249 | 4 | 1 | 795 |
+| Aṣṭādhyāyī alternatives | 1,804 | 889 | 6 | 1 | 821 |
+| UoH default | 6,552 | 2,811 | 1 | 4 | 5,340 |
+| UoH alternatives | 7,422 | 1,930 | 12 | 4 | 5,409 |
+
+- Against the checkpoint below: +19 / +22 / +438 / +441 pass. Most of the gain in UoH is participles and kṛt stems with an upasarga (अभिभूतो मया, हतोऽपि), which
+  `PrefixedKrdantas` and the participles of `OnDemandParadigms` let into the lexicon.
+- One row was lost, in UoH alternatives: कुतः+इति+अतः+इति+अतः+आह now has more than the 4,096 alternatives the runner allows and stops with an error.
+
 ## Checkpoint — 2026-12-19, after Phase 6
 
 | Corpus and mode | Pass | Fail | Errors | Skipped | Exact |

@@ -8,8 +8,8 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.toVarnas
 
-/** What the first member of a tatpuruṣa is, where 6.2.2 lets it keep its accent. The speaker states it. */
-enum class PurvapadaKind { TULYARTHA, TRTIYA, SAPTAMI, UPAMANA, AVYAYA, DVITIYA, KRTYA }
+/** What the first member of a tatpuruṣa is, where 6.2 asks for it. The speaker states it. */
+enum class PurvapadaKind { TULYARTHA, TRTIYA, SAPTAMI, UPAMANA, AVYAYA, DVITIYA, KRTYA, CATURTHI }
 
 /** A word with its accents and the sūtras that gave them. */
 data class AccentedForm(val word: AccentedWord, val applications: List<DerivationApplication>) {
@@ -50,6 +50,9 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
 
     fun krdanta(request: KrdantaDerivationRequest): List<AccentedForm> = of(krdantaEngine.derive(request))
 
+    /** The accents of a verb or kṛt word already derived. */
+    fun accented(result: DerivationResult): List<AccentedForm> = of(result)
+
     private fun of(result: DerivationResult): List<AccentedForm> {
         val state = result.final.copy(svaraAssignments = emptyList(), svaraNimittas = emptyList(),
             appliedSutras = result.applications.filter { it.after.svaraAssignments.isEmpty() }.map { it.sutra })
@@ -68,7 +71,9 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
      */
     fun inflect(stem: AccentedWord, vibhakti: Vibhakti, vacana: Vacana, linga: Linga = Linga.PUMS, vocative: Boolean = false,
         sourceSuffixUpadeshas: Set<String> = emptySet()): List<AccentedForm> {
-        val result = subantaEngine.derive(SubantaDerivationRequest(stem.surface, vibhakti, vacana, linga, sambodhana = vocative, sourceSuffixUpadeshas = sourceSuffixUpadeshas))
+        // तिसृ and चतसृ are the feminine of त्रि and चतुर् (7.2.99).
+        val feminineNumeral = mapOf("तिसृ" to "त्रि", "चतसृ" to "चतुर्")[stem.surface]
+        val result = subantaEngine.derive(SubantaDerivationRequest(feminineNumeral ?: stem.surface, vibhakti, vacana, if (feminineNumeral != null) Linga.STRI else linga, sambodhana = vocative, sourceSuffixUpadeshas = sourceSuffixUpadeshas))
         val surface = result.final.surface
         val sounds = surface.toVarnas()
         val total = sounds.count { it is Svara }
@@ -86,6 +91,13 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val nam = vibhakti == Vibhakti.SASTHI && vacana == Vacana.BAHUVACANA && firstSound in setOf(Vyanjana.NA, Vyanjana.NNA)
         val marks = when {
             vocative -> setOf(SvaraMark.AMANTRITA)
+            stem.surface == "तिसृ" && vibhakti == Vibhakti.PRATHAMA && vacana == Vacana.BAHUVACANA -> setOf(SvaraMark.TISR_JAS)
+            !sarvanamasthana && stem.surface in udidam -> setOf(SvaraMark.UDIDAM)
+            // अष्टाभिः with the आ of 7.2.84; अष्टभिः keeps 6.1.180.
+            stem.surface == "अष्टन्" && oblique && surface.startsWith("अष्टा") && firstSound is Vyanjana && vibhakti != Vibhakti.SASTHI -> setOf(SvaraMark.ASHTAN_DIRGHA)
+            !sarvanamasthana && carrier == stemLast && ("शतृँ" in sourceSuffixUpadeshas || stem.surface in setOf("बृहत्", "महत्")) &&
+                // अनुमः and नद्यजादी: the ending begins with a vowel, right after the stem's own final consonant.
+                firstSound == stem.surface.toVarnas().last() -> setOf(SvaraMark.SHATR_AJADI)
             stem.surface in shat && firstSound is Vyanjana && endingFirst > stemLast && vibhakti != Vibhakti.PRATHAMA ->
                 setOf(SvaraMark.SHAT_HALADI) + (if (total >= 3 && firstSound in jhal) setOf(SvaraMark.SHAT_JHALADI) else emptySet())
             oblique && ekacInSu(stem, lastStemVowel) -> setOf(SvaraMark.EKAC_VIBHAKTI)
@@ -109,24 +121,90 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         !(vowel in setOf(Svara.A, Svara.AA) && stem.surface.toVarnas().last() is Svara)
 
     private val shat = setOf("पञ्चन्", "षष्", "सप्तन्", "अष्टन्", "नवन्", "दशन्", "त्रि", "चतुर्")
+    /** The stems of 6.1.171 in this list: इदम्, अप्, पुम्स्, रै, दिव्, and पदादि up to निश्. */
+    private val udidam = setOf("इदम्", "अप्", "पुम्स्", "रै", "दिव्", "पद्", "दत्", "नस्", "मास्", "हृद्", "निश्")
     private val hrasva = setOf(Svara.A, Svara.I, Svara.U, Svara.R, Svara.L)
     private val jhal = setOf(Vyanjana.BHA, Vyanjana.SA, Vyanjana.SSA)
 
+    private class Taddhita(val vowels: Int, vararg val marks: SvaraMark)
+
+    /** The taddhita affixes by their its, with the number of vowels each has in the word: फक् is आयन (7.1.2), ठक् इक (7.3.50). */
+    private val taddhitas: Map<String, Taddhita> = buildMap {
+        fun put(vararg names: String, vowels: Int, mark: SvaraMark? = null) = names.forEach { put(it, if (mark == null) Taddhita(vowels) else Taddhita(vowels, mark)) }
+        put("अञ्", "इञ्", "यञ्", "ण्यञ्", "ष्यञ्", "कन्", vowels = 1, mark = SvaraMark.NNIT)
+        put("फञ्", "फिञ्", "ठञ्", "वुञ्", "ढञ्", "खञ्", "छञ्", "इष्ठन्", "ईयसुँन्", "वुन्", "ष्ठन्", vowels = 2, mark = SvaraMark.NNIT)
+        put("फक्", "ढक्", "ठक्", "ढक", "ख्यक्", vowels = 2, mark = SvaraMark.TADDHITA_KIT)
+        put("यक्", vowels = 1, mark = SvaraMark.TADDHITA_KIT)
+        put("च्फञ्", "मात्रच्", "दघ्नच्", "द्वयसच्", "डतमच्", "डतरच्", "आमिनच्", vowels = 2, mark = SvaraMark.TADDHITA_CIT)
+        put("लच्", "अच्", "टच्", vowels = 1, mark = SvaraMark.TADDHITA_CIT)
+        put("तल्", "तसिल्", "त्रल्", vowels = 1, mark = SvaraMark.LIT)
+        put("यत्", vowels = 1, mark = SvaraMark.TIT)
+        put("मतुप्", "वतुप्", vowels = 1, mark = SvaraMark.PIT_OR_SUP)
+        put("तरप्", "तमप्", "कल्पप्", "रूपप्", "तयप्", vowels = 2, mark = SvaraMark.PIT_OR_SUP)
+        // No it bears on the accent, so the affix has its own first vowel udātta (3.1.3).
+        put("अण्", "ण्य", "य", "त्व", "वति", "क", "विनि", "इनि", "ट्यण्", "डट्", "मट्", "धा", "दा", "शस्", vowels = 1)
+        put("छ", "ख", "घ", "तीय", "मयट्", "ईकक्", vowels = 2)
+    }
+
     /**
-     * A compound [surface] with the accents of its members known. It is accented at its end (6.1.223), but a bahuvrīhi keeps the accent of its
-     * first member (6.2.1) unless that is नञ् or सु (6.2.172), and so does a tatpuruṣa whose first member is one that 6.2.2 names.
+     * A word [surface] made from [stem] with the taddhita [affix] (its upadeśa, as अण् or ठक्). The its decide: ञ् and न् accent the first vowel (6.1.197), क् and च् the last
+     * (6.1.165, 6.1.164), ल् the vowel before the affix (6.1.193), त् gives svarita (6.1.185), प् leaves the stem's accent (3.1.4); otherwise the affix is accented
+     * on its first vowel (3.1.3).
      */
-    fun compound(surface: String, first: AccentedWord, type: SamasaType, purvapada: PurvapadaKind? = null): AccentedForm {
+    fun taddhita(surface: String, stem: AccentedWord, affix: String): List<AccentedForm> {
+        val taddhita = requireNotNull(taddhitas[affix]) { "The accent of a word in $affix is not worked out." }
+        val total = surface.toVarnas().count { it is Svara }
+        val first = total - taddhita.vowels
+        val carrier = stem.accents.indexOfFirst { it != AccentType.ANUDATTA }
+        val stemVowel = stem.surface.toVarnas().last()
+        val antodatta = carrier == stem.accents.lastIndex
+        val marks = when {
+            affix == "मतुप्" && antodatta && (stemVowel in hrasva || stem.surface == "रै") && stem.surface != "त्रि" -> setOf(SvaraMark.HRASVA_MATUP)
+            // यतोऽनावः: a word of two vowels in यत् is accented at the start, save नाव्य.
+            affix == "यत्" && total == 2 && stem.surface != "नौ" -> setOf(SvaraMark.DVYAC_YAT)
+            else -> taddhita.marks.toSet()
+        }
+        val state = DerivationState(listOf(DerivationTerm("taddhita", surface, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL,
+            svaraAssignments = listOf(SvaraAssignment(carrier.coerceAtMost(total - 1), stem.accents[carrier], SvaraAssignmentSource.Lexical("stem"))))
+        return SvaraWalk.all(state, listOf(SvaraStep(affix, 0, first, total - 1, (first - 1).coerceAtLeast(0), marks))).map { form(surface, it.state, it.applications) }
+    }
+
+    /**
+     * A compound [surface] of [first], whose accent is known, and [second]. Every accent the rules allow, the default first. It is accented at its end
+     * (6.1.223) unless 6.2 says otherwise: a bahuvrīhi keeps the accent of its first member (6.2.1), and so on. [purvapada] says what the first member
+     * is, and [senses] what is meant where a sūtra asks for it; the speaker states both. [second] is given as its stem (पति, स्वामिन्).
+     */
+    fun compound(surface: String, first: AccentedWord, second: String, type: SamasaType, purvapada: PurvapadaKind? = null, senses: Set<SamasaSense> = emptySet()): List<AccentedForm> {
+        val total = surface.toVarnas().count { it is Svara }
+        val uttaradi = (total - second.toVarnas().count { it is Svara }).coerceIn(0, total - 1)
+        // Where sandhi has joined the two vowels, the last vowel of the first member is the first of the second: गुडोदकम्.
+        val purvanta = (first.accents.size - 1).coerceAtMost(total - 1).let { if (first.accents.size > uttaradi) uttaradi else it }
+        return compound(surface, first, type, purvapada, SamasaSvara(first.surface, second, type, purvanta, uttaradi, purvapada?.name, senses))
+    }
+
+    /** A compound of which only the first member is given: the general rules 6.1.223, 6.2.1, 6.2.2 and 6.2.172. */
+    fun compound(surface: String, first: AccentedWord, type: SamasaType, purvapada: PurvapadaKind? = null): AccentedForm =
+        compound(surface, first, type, purvapada, null).first()
+
+    private fun compound(surface: String, first: AccentedWord, type: SamasaType, purvapada: PurvapadaKind?, members: SamasaSvara?): List<AccentedForm> {
         val total = surface.toVarnas().count { it is Svara }
         val mark = when {
             type == SamasaType.BAHUVRIHI && first.surface in setOf("अ", "अन्", "न", "नञ्", "सु") -> SvaraMark.NAN_SU_BAHUVRIHI
             type == SamasaType.BAHUVRIHI -> SvaraMark.BAHUVRIHI
-            type == SamasaType.NAN_TATPURUSA || purvapada != null -> SvaraMark.TATPURUSHA_PRAKRTI
+            // 6.2.2 does not name a first member in the fourth case; 6.2.43–6.2.45 do.
+            type == SamasaType.NAN_TATPURUSA || purvapada != null && purvapada != PurvapadaKind.CATURTHI -> SvaraMark.TATPURUSHA_PRAKRTI
             else -> SvaraMark.SAMASA
         }
         val state = DerivationState(listOf(DerivationTerm("samasa", surface, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL)
-        val step = SvaraStep("समास", 0, 0, total - 1, first.accents.indexOfFirst { it != AccentType.ANUDATTA }, setOf(mark))
-        return SvaraWalk.all(state, listOf(step)).single().let { form(surface, it.state, it.applications) }
+        val carrier = first.accents.indexOfFirst { it != AccentType.ANUDATTA }
+        // A first member with an independent svarita keeps that (आ॒र्य॑ब्राह्मणः); the sūtras speak of both (6.2.1: स्वर उदात्ते स्वरिते वा वर्तते).
+        val svarita = first.accents.getOrNull(carrier) == AccentType.SVARITA
+        val step = SvaraStep("समास", 0, 0, total - 1, carrier, setOf(mark), samasa = members)
+        return SvaraWalk.all(state, listOf(step)).map { accented ->
+            val kept = svarita && accented.state.svaraAssignments.any { it.vowelIndex == carrier && it.accent == AccentType.UDATTA }
+            val settled = if (!kept) accented.state else accented.state.copy(svaraAssignments = accented.state.svaraAssignments.map { if (it.vowelIndex == carrier) it.copy(accent = AccentType.SVARITA) else it })
+            form(surface, settled, accented.applications)
+        }
     }
 
     enum class SentenceWord { TINANTA, AMANTRITA, OTHER }

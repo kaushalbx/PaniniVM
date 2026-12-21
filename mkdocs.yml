@@ -55,6 +55,7 @@ nav:
       - "§19 Further forms": reference/language/19-further-forms.md
       - reference/error-codes.md
       - reference/standard-library.md
+      - reference/verb-tables.md
   - Explanation:
       - explanation/README.md
       - explanation/architecture.md

@@ -11,6 +11,7 @@ the program, read by the rules of Pāṇini's grammar. Start where your question
 | understand an error | [Error codes](reference/error-codes.md), or `cli --explain CODE` |
 | use the command line | [CLI reference](../cli/README.md) |
 | see what ships with PVM | [Standard library](reference/standard-library.md) |
+| see how a verb form is built | [Verb tables](reference/verb-tables.md): paradigms with accents and their sūtras |
 | know why it works this way | [Explanation](explanation/README.md): design, naturalness, architecture |
 | work on PVM itself | [Internals](internals/README.md): plans, roadmaps, audits |
 

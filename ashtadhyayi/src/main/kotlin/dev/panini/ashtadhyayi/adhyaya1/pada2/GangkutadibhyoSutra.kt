@@ -23,7 +23,10 @@ object GangkutadibhyoSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ATIDESHA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
-    private val kutadi = (93..136).map { "06.%04d".format(it) }.toSet() + "06.0013"
+    private val kutadi = (93..137).map { "06.%04d".format(it) }.toSet() + "06.0013"
+
+    /** [root] is one of कुटादि, from कुट to कुङ्. */
+    fun governs(root: DerivationTerm): Boolean = root.sourceDhatuId in kutadi
 
     /** [affix] after [root] is ṅit by this rule. */
     fun makesNgit(root: DerivationTerm, affix: DerivationTerm): Boolean = root.sourceDhatuId in kutadi && affix.kind == TermKind.PRATYAYA &&

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.matchesAffix
@@ -58,10 +59,13 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         // विदेरदन्तत्वप्रतिज्ञानाद् आमि गुणो न भवति (Kāśikā on 3.1.38): विदाञ्चकार.
-        if ("3.1.38" in context.appliedSutras && context.terms.any { it.sourceDhatuId == "02.0059" }) return false
+        if (("3.1.38" in context.appliedSutras || "3.1.41" in context.appliedSutras) && context.terms.any { it.sourceDhatuId == "02.0059" }) return false
         // The उव् of ऊर्णु before an affix that 1.2.3 has made ṅit: ऊर्णुविता.
         if (context.terms.any(dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra::makesNgit)) return false
-        if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
+        if (dev.panini.ashtadhyayi.adhyaya1.pada2.VijaItSutra.forbidsGuna(context)) return false
+        // The अ that 6.4.48 dropped before णि still stands between (1.1.57), so the vowel before it is no upadhā: मृगयते, गृहयते.
+        if ("6.4.48" in context.appliedSutras && context.terms.any { it.matchesAffix(SanadiAffix.NIC) }) return false
+        if ("7.4.7" in context.appliedSutras || "7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if (NabhyastasyaciSutra.forbids(context)) return false // 7.3.87: वरीवृतीति, नेनिजानि
         // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
@@ -70,7 +74,11 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if (beforeShap(context, dhatu) || optionalKtva(context, dhatu) || setSan(context, dhatu))
             return lightUpadhaIndex(dhatu.varnas) != null
         val hasNic = context.terms.any { it.matchesAffix(SanadiAffix.NIC) }
+        // 7.3.88 has kept guṇa from सू, so its उवङ् is not open to it either: सुवै.
+        if (dhatu.sourceDhatuId == "02.0025" && "6.4.77" in context.appliedSutras && context.terms.last().sourceTingAffix != null) return false
+        // The णल् and थल् of 3.4.83 stand for तिप्, सिप् and मिप् (1.1.56): वेद, वेत्थ.
         val ending = TingAffix.entries.firstOrNull { context.terms.lastOrNull()?.hasCurrentAffix(it) == true }
+            ?: context.terms.last().takeIf { "3.4.83" in context.appliedSutras && !it.itProcessingPending }?.sourceTingAffix
         // A सन् or यङ् stem is no longer the अदादि root: रुरुदिषति, not *रुरोदिषति.
         val sanadiStem = context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" }
         val isAdadiStrong = ending != null && dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI) && !sanadiStem && when (context.effectiveContext.rupa.lakara) {
@@ -97,7 +105,11 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             } ||
             // लुङ्: इट्-सिच् is ārdhadhātuka (3.4.114) and, being इडादि, not kit by 1.2.11: अदेवीत्, अमोदिष्ट.
             context.terms.dropWhile { it.id != dhatu.id }.drop(1).take(2).let { next ->
-                next.size == 2 && next[0].id == "it-agama" && next[1].upadesha == "सिँच्" && next[1].varnas.isNotEmpty()
+                next.size == 2 && next[0].id == "it-agama" && next[1].varnas.isNotEmpty() &&
+                    // 1.2.1: the सिच् after कुटादि is ṅit: अकुटीत्.
+                    !dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(dhatu) &&
+                    // The सीयुट् of āśīrliṅ is the same: मोदिषीष्ट.
+                    (next[1].upadesha == "सिँच्" || next[1].id == "siyut" && context.effectiveContext.isAshirling)
             } ||
             // चिण् is ārdhadhātuka: अदर्शि, अलेखि.
             context.terms.any { it.upadesha == "चिण्" && !it.itProcessingPending }
@@ -107,6 +119,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             // 6.4.62: with the इट् of the चिण्वद्भाव the affix no longer begins with a jhal (दर्शिष्यते).
             context.terms.none { dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in it.establishedBySutras }) return false
         if (dhatu.blocksNicGuna) return false
+        // ईयङ् right after the root is ṅit: ऋतीयिता.
+        if (context.terms.getOrNull(context.terms.indexOf(dhatu) + 1)?.upadesha == "ईयङ्") return false
         return ((((hasNic && !dhatu.blocksNicGuna) && ending != null) || isAdadiStrong || beforeArdhadhatuka)) &&
             lightUpadhaIndex(dhatu.varnas) != null
     }
@@ -131,7 +145,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         // पश्यति (7.3.78) and ष्ठीवति (7.3.75): the substitute and the long vowel are taught for this very शित्.
         if (PaghraSthaSutra.matches(context) || ShitiDirghaSutra.matches(context)) return false
         val next = context.terms.getOrNull(context.terms.indexOfFirst { it.id == dhatu.id } + 1) ?: return false
-        return next.upadesha == "शप्" && next.varnas.isNotEmpty()
+        // आय and णिच् of themselves are ārdhadhātuka: गोपायति.
+        return next.upadesha in setOf("शप्", "आय") && next.varnas.isNotEmpty()
     }
 
     /**

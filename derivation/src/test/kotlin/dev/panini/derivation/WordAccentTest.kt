@@ -41,6 +41,14 @@ class WordAccentTest {
         SVADI|चि|LAT|TAS|||चि॒नु॒तः
         SVADI|चि|LAT|JHI|||चि॒न्वन्ति॑
         ADADI|हन्|LAT|TAS|||ह॒तः
+        ADADI|स्वप्|LAT|JHI|||स्वप॑न्ति स्व॒पन्ति॑
+        ADADI|श्वस्|LAT|JHI|||श्वस॑न्ति श्व॒सन्ति॑
+        RUDHADI|हिंस्|LAT|JHI|||हिंस॑न्ति हिं॒सन्ति॑
+        ADADI|स्वप्|LAT|TAS|||स्व॒पि॒तः
+        ADADI|अस्|LOT|TIP|||अस्तु॑
+        BHVADI|श्रु|LAT|TIP|||शृ॒णोति॑
+        BHVADI|श्रु|LAT|TAS|||शृ॒णु॒तः
+        BHVADI|श्रु|LAT|JHI|||शृ॒ण्वन्ति॑
         ADADI|हन्|LAT|THA|||ह॒थ
         KRYADI|लू|LAT|TIP|||लु॒नाति॑
         KRYADI|लू|LAT|TAS|||लु॒नी॒तः

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
@@ -41,10 +42,13 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.1" !in context.activeAdhikaras || !(context.terms.any { it.upadesha == "चङ्" } ||
             // 3.4.114: यक् is ārdhadhātuka: योज्यते.
             context.terms.any { it.upadesha == "यक्" || it.upadesha == "चिण्" } ||
+            context.effectiveContext.isAshirling ||
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
         ) return false
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (nicIndex < 0) return false
+        // āśīrliṅ: before the यासुट्, not before a सीयुट् with its इट् (चोर्यात्, चोरयिषीष्ट).
+        if (context.effectiveContext.isAshirling) return context.terms.getOrNull(nicIndex + 1)?.let { it.id == "yasut" && !it.itProcessingPending } == true
         // तास् and स्य take इट् after णि (7.2.35), so णि is not before an aniṭ affix: मुद्रयिष्येते.
         if (context.effectiveContext.rupa.lakara in setOf(dev.panini.core.Lakara.LUT, dev.panini.core.Lakara.LRT, dev.panini.core.Lakara.LRNG)) return false
         // 6.4.55 makes णि अय् before आम्, and 3.1.35 brings that आम् to a णिजन्त root in लिट्: योजयाञ्चकार.
@@ -73,7 +77,7 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         val nic = context.terms.first { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         // 6.1.78 has read the vṛddhi vowel before this णि: भौ + इ is भावि, so भाव्यते, नाय्यते.
         val base = context.terms.getOrNull(context.terms.indexOf(nic) - 1)?.takeIf {
-            it.varnas.lastOrNull() in avadesha && context.terms.any { term -> term.upadesha == "यक्" || term.upadesha == "चिण्" }
+            it.varnas.lastOrNull() in avadesha && context.terms.any { term -> term.upadesha == "यक्" || term.upadesha == "चिण्" || term.id == "yasut" }
         }
         val ready = if (base == null) context else context.replaceTermVarna(base.id, base.varnas.lastIndex,
             avadesha.getValue(base.varnas.last()), "6.1.78")

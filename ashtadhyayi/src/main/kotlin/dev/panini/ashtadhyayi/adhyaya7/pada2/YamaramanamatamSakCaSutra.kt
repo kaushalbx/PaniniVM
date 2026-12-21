@@ -30,6 +30,7 @@ object YamaramanamatamSakCaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun locus(context: DerivationState): Pair<DerivationTerm, Int>? {
         if (sutra in context.appliedSutras || context.terms.any { it.id == "it-agama" }) return null
+        if (dev.panini.ashtadhyayi.adhyaya6.pada4.DaridraterArdhadhatukeSutra.matches(context)) return null // अदरिद्रीत्
         val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
         if (sicIndex <= 0) return null
         if (context.terms.last().sourceTingAffix?.pada != dev.panini.core.PadaType.PARASMAIPADA) return null

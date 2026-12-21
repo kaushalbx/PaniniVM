@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.hasCurrentAffix
 import dev.panini.derivation.isAshirling
 import dev.panini.core.SanadiAffix
 import dev.panini.derivation.DerivationChange
@@ -41,6 +42,13 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
+        ayaIndex(context)?.let { aya ->
+            // The आय of 3.1.28 before an ārdhadhātuka: गोपायिता, गोपायाम्, गोपाय्यात्.
+            val next = context.terms.getOrNull(aya + 1) ?: return false
+            if (next.itProcessingPending || next.varnas.isEmpty()) return false
+            return next.id in setOf("it-agama", "yasut", "siyut") && context.effectiveContext.rupa.lakara.let { it != dev.panini.core.Lakara.LING || context.effectiveContext.isAshirling } ||
+                next.upadesha == "आम्"
+        }
         val stemIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (stemIndex < 0 || context.terms[stemIndex].varnas.lastOrNull() != Svara.A) return false
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
@@ -52,8 +60,11 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context)
     }
 
+    private fun ayaIndex(context: DerivationState) =
+        context.terms.indexOfFirst { (it.matchesAffix(SanadiAffix.AYA) || it.hasCurrentAffix(SanadiAffix.IYANG)) && it.varnas.lastOrNull() == Svara.A }.takeIf { it >= 0 }
+
     override fun apply(context: DerivationState): DerivationChange {
-        val stem = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        val stem = ayaIndex(context)?.let { context.terms[it] } ?: context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         return DerivationChange(
             state = context.replaceTermVarna(stem.id, stem.varnas.lastIndex, emptyList(), sutra)
                 .copy(stage = DerivationStage.ANGAKARYA),

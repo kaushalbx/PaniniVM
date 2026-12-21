@@ -39,6 +39,8 @@ object DirghoLaghohSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         // The abhyāsa is light only when a single consonant begins the root.
         if (root.varnas.size >= 2 && root.varnas[0] is Vyanjana && root.varnas[1] is Vyanjana) return null
+        // The छ् of the root takes तुक् before it (6.1.73), so the abhyāsa is heavy: अचुच्छुटत्.
+        if (root.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.CHA) return null
         return abhyasa.takeIf { it.varnas[1] in long }
     }
 

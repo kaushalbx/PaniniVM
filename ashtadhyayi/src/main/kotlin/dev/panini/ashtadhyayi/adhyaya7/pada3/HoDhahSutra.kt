@@ -38,7 +38,7 @@ object HoDhahSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() != Vyanjana.HA || root.varnas.firstOrNull() == Vyanjana.DA) return false
         if (root.upadesha == "आह") return false // 8.2.35 आहस्थः
-        if (root.varnas.size >= 3 && root.varnas.take(2) == listOf(Vyanjana.NA, Svara.A) && root.varnas.size == 3) return false // नह्
+        if (root.varnas.size >= 3 && root.varnas[0] == Vyanjana.NA && root.varnas[1] in setOf(Svara.A, Svara.AA) && root.varnas.size == 3) return false // नह्
         val next = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }.firstOrNull()
         return next == null || (next is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(
             Pratyahara.JHAL, next))

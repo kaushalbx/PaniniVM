@@ -29,13 +29,15 @@ object TasastyorLopahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     /** असि: the root अस् before सिप्. It may already have lost its अ. */
     private fun asRoot(context: DerivationState): Int = context.terms.indexOfFirst {
-        it.kind == dev.panini.derivation.TermKind.DHATU && it.upadesha == "असँ" && it.varnas.lastOrNull() == Vyanjana.SA
+        it.kind == dev.panini.derivation.TermKind.DHATU && it.upadesha == "असँ" && (it.gana == null || it.gana == dev.panini.core.DhatuGana.ADADI) && it.varnas.lastOrNull() == Vyanjana.SA
     }.takeIf { it >= 0 && it < context.terms.lastIndex &&
         context.terms[it + 1].varnas.firstOrNull() in setOf(Vyanjana.SA, Vyanjana.RA) } ?: -1
 
     override fun matches(context: DerivationState): Boolean {
         // A लिट् ending is ārdhadhātuka and सिप् is there only until थल् replaces it: आसिथ.
-        if (asRoot(context) >= 0) return context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LIT
+        if (asRoot(context) >= 0) return context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LIT &&
+            // In लोट् the सि is always replaced by हि (3.4.87), and in लङ् its स् takes ईट् (7.3.96): एधि, आसीः.
+            context.effectiveContext.rupa.lakara !in setOf(dev.panini.core.Lakara.LOT, dev.panini.core.Lakara.LANG)
         val tasiIndex = context.terms.indexOfFirst { it.upadesha == "तासि" || it.id == "tasi" }
         if (tasiIndex == -1 || tasiIndex == context.terms.size - 1) return false
 

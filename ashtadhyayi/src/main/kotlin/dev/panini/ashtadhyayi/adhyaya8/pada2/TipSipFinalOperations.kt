@@ -17,7 +17,8 @@ internal fun DerivationState.tipSipFinal(): TipSipFinal? {
     val last = terms.lastOrNull { it.varnas.isNotEmpty() } ?: return null
     if (last.kind != TermKind.DHATU || last.id == "abhyasa") return null
     if (terms.dropWhile { it.id != last.id }.drop(1).any { it.varnas.isNotEmpty() }) return null
-    val dropped = droppedTerms.lastOrNull { it.sourceTingAffix == TingAffix.TIP || it.sourceTingAffix == TingAffix.SIP } ?: return null
+    // An ending that has joined the root by sandhi is not dropped: अब्रवीः, अस्तावीः.
+    val dropped = droppedTerms.lastOrNull { it.mergedIntoTermId == null && (it.sourceTingAffix == TingAffix.TIP || it.sourceTingAffix == TingAffix.SIP) } ?: return null
     return TipSipFinal(last, dropped.sourceTingAffix == TingAffix.TIP)
 }
 

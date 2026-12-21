@@ -26,6 +26,8 @@ internal object SvaraSteps {
     private val jakshityadi = setOf("02.0066", "02.0067", "02.0068", "02.0069", "02.0070", "02.0071", "02.0072")
     /** भी, ह्री, भृ, हु, मद्, जन्, धन्, दरिद्रा, जागृ (6.1.192). */
     private val bhyadi = setOf("03.0001", "03.9901", "03.0002", "03.0003", "03.0006", "04.0105", "03.0025", "03.0024", "02.0068", "02.0067")
+    /** ञिष्वप्, श्वस्, अन् and हिंस् (6.1.188). */
+    private val svapadi = setOf("02.0063", "02.0064", "02.0065", "07.0019")
     /** अह्न्विङोः (6.1.186): ह्नुङ् and इङ्. */
     private val hnving = setOf("02.0077", "02.0041")
 
@@ -37,7 +39,7 @@ internal object SvaraSteps {
         val entry = root.sourceDhatuId?.let { DhatuPatha.find(it) } ?: return null
         if (state.allEffectiveTerms.any { it.upadesha == "आम्" } || state.droppedTerms.any { it.upadesha == "आम्" }) return null
         // आय, ईयङ्, णिङ् of 3.1.28–3.1.30 are not worked out.
-        if ((state.allEffectiveTerms + state.droppedTerms).any { it.hasCurrentAffix(SanadiAffix.IYANG) }) return null
+        if ((state.allEffectiveTerms + state.droppedTerms).any { it.hasCurrentAffix(SanadiAffix.IYANG) || it.hasCurrentAffix(SanadiAffix.AYA) || it.upadesha == "णिङ्" }) return null
         val total = state.terms.sumOf { term -> term.varnas.count { it is Svara } }
         if (total == 0) return null
         val hasTin = (state.allEffectiveTerms + state.droppedTerms).any { it.sourceTingAffix != null }
@@ -59,7 +61,8 @@ internal object SvaraSteps {
         val rupa = state.effectiveContext.rupa
         val lakara = rupa.lakara ?: return null
         if (lakara in setOf(Lakara.LANG, Lakara.LUNG, Lakara.LRNG, Lakara.LET)) return null // अट् and आट् are udātta (6.4.71–6.4.72).
-        if ("3.4.84" in state.appliedSutras || "7.4.65" in state.appliedSutras) return null
+        // Endings that are not the tiṅ asked for (वेद, आह) or have an ईट् before them (स्तवीति) are not worked out.
+        if (state.appliedSutras.any { it in setOf("3.4.83", "3.4.84", "7.4.65", "7.3.95") }) return null
         val affix = TingAffix.select(rupa.purusha ?: return null, rupa.vacana ?: return null, rupa.pada?.takeIf { it != PadaType.UBHAYAPADA } ?: return null) ?: return null
         val sanadi = state.effectiveContext.requestedSanadi
         val luk = state.droppedTerms.any { it.upadesha == "यङ्" && it.droppedBySutra == "2.4.74" }
@@ -82,7 +85,9 @@ internal object SvaraSteps {
         if (lakara == Lakara.LING && !sarvadhatuka) return steps + ashir(affix, total)
 
         val derived = sanadi.isNotEmpty() && !luk || entry.gana == DhatuGana.CURADI
-        val gana = if (luk) DhatuGana.ADADI else entry.gana
+        // श्रु has श्नु (3.1.74), and the roots of 3.1.70 may have the vikaraṇa of another gaṇa: शृ॒णोति॑, त्रस॑ति.
+        val gana = if (luk) DhatuGana.ADADI else if (state.appliedSutras.any { it == "3.1.74" || it == "3.1.75" || it == "3.1.76" || it == "3.1.82" }) DhatuGana.SVADI else if ("3.1.80" in state.appliedSutras) DhatuGana.TANADI
+            else if ("3.1.70" in state.appliedSutras) (if (entry.gana == DhatuGana.DIVADI) DhatuGana.BHVADI else DhatuGana.DIVADI) else entry.gana
         // The stem is taught ending in अ: शप्, श्यन्, श, or यक्.
         val adupadesha = passive || derived || gana in setOf(DhatuGana.BHVADI, DhatuGana.DIVADI, DhatuGana.TUDADI)
         when {
@@ -114,6 +119,8 @@ internal object SvaraSteps {
             abhyasta && (pit || nighata) -> step(name, 0, first, total - 1, first - 1, SvaraMark.ABHYASTA_ANUDATTA)
             abhyasta && ajadi -> step(name, 0, first, total - 1, first - 1, SvaraMark.ABHYASTA_AJADI)
             pit -> step(name, 0, first, total - 1, first - 1, SvaraMark.PIT_OR_SUP)
+            // स्वप॑न्ति or स्व॒पन्ति॑: an ending with इट् (स्वपितः) does not begin with a vowel.
+            ajadi && entry.id in svapadi -> step(name, 0, first, total - 1, first - 1, SvaraMark.SVAPADI_AJADI)
             nighata -> step(name, 0, first, total - 1, first - 1, SvaraMark.LASARVADHATUKA_ANUDATTA)
             else -> step(name, 0, first, total - 1)
         }

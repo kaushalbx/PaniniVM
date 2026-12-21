@@ -47,12 +47,21 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(context: DerivationState): DerivationTerm? {
         if ("6.4.63" in context.appliedSutras) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
+        // आम् is not kit, so the root has guṇa before it: अयाञ्चक्रे.
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.any { it.upadesha == "आम्" || it.sourceDhatuId == "04.0038" }) return null
         val shnu = context.terms.firstOrNull { it.kind == TermKind.PRATYAYA && it.matchesUpadesha("श्नु") }
         val term = shnu ?: root
         val final = term.varnas.lastOrNull() as? Svara ?: return null
+        // In लिङ् झ is रन् (3.4.105), which begins with no vowel: अश्नुवीरन्.
+        if (context.effectiveContext.rupa.lakara == Lakara.LING && context.terms.last().upadesha == "झ" && "3.4.105" !in context.appliedSutras) return null
         if (final !in iVarna && final !in uVarna) return null
+        // The सीयुट् with its इट् after कुटादि is ṅit (1.2.1): कुविषीष्ट.
+        if (term === root && dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(root) && context.terms.any { it.id == "siyut" } &&
+            context.terms.getOrNull(context.terms.indexOf(root) + 1)?.let { it.id == "it-agama" && it.varnas == listOf(Svara.I) } == true) return root
         val following = context.followingAffix(term) ?: return null
-        if (following.firstVarna !is Svara || !context.isKngit(following.affix)) return null
+        // 7.3.88 keeps guṇa from सू before a tiṅ, so the उवङ् has its place there: सुवै.
+        if (following.firstVarna !is Svara || !context.isKngit(following.affix) &&
+            !dev.panini.ashtadhyayi.adhyaya7.pada3.isSutiBeforeTin(root, following.affix)) return null
         val lakara = context.effectiveContext.rupa.lakara
         val sarvadhatuka = following.affix.sourceTingAffix != null && lakara != null &&
             lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)

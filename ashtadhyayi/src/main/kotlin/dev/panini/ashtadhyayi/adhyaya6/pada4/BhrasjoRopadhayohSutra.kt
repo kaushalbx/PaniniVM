@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -33,6 +34,8 @@ object BhrasjoRopadhayohSutra : Sutra<DerivationState, DerivationChange>(
     private fun root(context: DerivationState): DerivationTerm? {
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
         if (root.varnas != bhrasj || sutra in root.establishedBySutras) return null
+        // सीयुट्: भ्रक्षीष्ट, भर्क्षीष्ट.
+        if (context.terms.getOrNull(context.terms.indexOf(root) + 1)?.let { it.id == "siyut" && !it.itProcessingPending } == true && context.effectiveContext.isAshirling) return root
         val affix = context.followingAffix(root)?.affix ?: return null
         return root.takeIf { !context.isKngit(affix) }
     }

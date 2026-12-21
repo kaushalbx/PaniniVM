@@ -160,7 +160,7 @@ class VerbFormTableTest {
         BHVADI|टुभ्राजृँ|LIT|TA|||बभ्राजे भ्रेजे
         ADADI|इङ्|LIT|TA|||जगे
         ADADI|इङ्|LAT|TA|सन्||जिगांसते
-        BHVADI|गुप्|LUT|TIP|||गोपिता गोप्ता
+        BHVADI|गुप्|LUT|TIP|||गोपिता गोपायिता गोप्ता
         BHVADI|गाह्|LUT|TA|||गाहिता गाढा
         DIVADI|नश्|LUT|TIP|||नशिता नंष्टा
         BHVADI|षिधूँ|LRT|TIP|||सेधिष्यति सेत्स्यति
@@ -183,7 +183,6 @@ class VerbFormTableTest {
         ADADI|ऊर्णु|LIT|TAS|||ऊर्णुनुवतुः
         ADADI|ऊर्णु|LIT|SIP|||ऊर्णुनविथ ऊर्णुनुविथ
         ADADI|ऊर्णु|LUT|TIP|||ऊर्णविता ऊर्णुविता
-        BHVADI|ऋत्|LIT|TA|||आनृते
         BHVADI|ह्वे|LIT|SIP|||जुहोथ जुहविथ
         ADADI|दीधी|LIT|IT|||दिदीध्ये
         BHVADI|यम्|LAT|TA|यङ्||यंयम्यते यय्ँयम्यते
@@ -248,6 +247,162 @@ class VerbFormTableTest {
         JUHOTYADI|ऋ|LAT|TIP|||इयर्ति
         JUHOTYADI|ऋ|LAT|TAS|||इयृतः
         JUHOTYADI|ऋ|LAT|JHI|||इय्रति
+        BHVADI|श्रु|LAT|TIP|||शृणोति
+        BHVADI|श्रु|LAT|JHI|||शृण्वन्ति
+        BHVADI|श्रु|LOT|SIP|||शृणु
+        BHVADI|क्रम्|LAT|TIP|||क्रामति क्राम्यति
+        BHVADI|तॄ|LING|TIP|||तरेत् तरेद्
+        CURADI|कॄतँ|LAT|TIP|||कीर्तयति
+        CURADI|कॄतँ|LUNG|TIP|||अचिकीर्तत् अचिकीर्तद् अचीकृतत् अचीकृतद्
+        CURADI|पल्पूल|LUNG|TIP|||अपपल्पूलत् अपपल्पूलद्
+        CURADI|कुमार|LUNG|TIP|||अचुकुमारत् अचुकुमारद्
+        KRYADI|क्षुभँ|LOT|SIP|||क्षुभान
+        SVADI|अशूँ|LING|JHA|||अश्नुवीरन्
+        BHVADI|षन्जँ|LAT|TIP|||सजति
+        BHVADI|रन्जँ|LAT|TIP|||रजति
+        ADADI|ईडँ|LAT|THAS_A|||ईडिषे
+        ADADI|ईशँ|LOT|THAS_A|||ईशिष्व
+        KRYADI|स्तन्भुँ|LAT|TIP|||स्तभ्नाति स्तभ्नोति
+        RUDHADI|रिचिँर्|LAT|SIP|||रिणक्षि
+        CURADI|वन्चुँ|LUNG|TA|||अववञ्चत
+        ADADI|मृजूँ|LAT|JHI|||मृजन्ति मार्जन्ति
+        BHVADI|01.0923|LAT|MIP|||ज्ञामि
+        RUDHADI|अन्जूँ|LUNG|TIP|||आञ्जीत् आञ्जीद्
+        CURADI|चिञ्|LAT|TIP|||चययति चपयति
+        CURADI|नटँ|LAT|TIP|||नाटयति
+        CURADI|धूञ्|LUNG|TIP|||अदूधवत् अदूधवद्
+        CURADI|च्यु|LUNG|TIP|||अचिच्यवत् अचिच्यवद् अचुच्यवत् अचुच्यवद्
+        CURADI|उध्रसँ|LUNG|TIP|||औदिध्रसत् औदिध्रसद्
+        TUDADI|मृङ्|LAT|TA|||म्रियते
+        TUDADI|दृङ्|LANG|TA|||अद्रियत
+        TUDADI|णू|LUNG|TIP|||अनुवीत् अनुवीद्
+        CURADI|मृग|LAT|TA|||मृगयते
+        CURADI|गृह|LAT|TA|||गृहयते
+        CURADI|केत|LUNG|TIP|||अचिकेतत् अचिकेतद्
+        RUDHADI|भन्जोँ|LAT|TAS|||भङ्क्तः
+        RUDHADI|अन्जूँ|LAT|JHI|||अञ्जन्ति
+        RUDHADI|तृहँ|LAT|TIP|||तृणेढि
+        RUDHADI|तृहँ|LANG|TIP|||अतृणेट् अतृणेड्
+        ADADI|वशँ|LANG|TAS|||औष्टाम्
+        ADADI|वशँ|LING|TIP|||उश्यात् उश्याद्
+        JUHOTYADI|ऋ|LANG|TIP|||ऐयः
+        ADADI|दरिद्रा|LING|TIP||ASHIS|दरिद्र्यात् दरिद्र्याद्
+        ADADI|मृजूँ|LAT|TIP|||मार्ष्टि
+        ADADI|मृजूँ|LAT|TAS|||मृष्टः
+        DIVADI|रन्जँ|LUT|TA|||रङ्क्ता
+        DIVADI|णहँ|LUNG|TIP|||अनात्सीत् अनात्सीद्
+        TUDADI|ओँविजीँ|LUT|TA|||विजिता
+        DIVADI|यसुँ|LAT|TIP|||यस्यति यसति
+        SVADI|तृपँ|LAT|TIP|||तृप्नोति
+        CURADI|ईरँ|LUNG|TIP|||ऐरिरत् ऐरिरद्
+        CURADI|छृदीँ|LUNG|TIP|||अचच्छर्दत् अचच्छर्दद् अचिच्छृदत् अचिच्छृदद्
+        BHVADI|गाङ्|LAT|TA|||गाते
+        BHVADI|गाङ्|LAT|JHA|||गाते
+        DIVADI|04.0122|LUNG|TIP|||अप्लुषत् अप्लुषद्
+        TUDADI|कुट्|LUNG|TIP|||अकुटीत् अकुटीद्
+        DIVADI|शो|LAT|TIP|||श्यति
+        DIVADI|षो|LING|TIP|||स्येत् स्येद्
+        BHVADI|दाण्|LAT|TIP|||यच्छति
+        BHVADI|गुहूँ|LUNG|TIP|||अगूहीत् अघुक्षत् अगूहीद् अघुक्षद्
+        BHVADI|अक्षूँ|LAT|TIP|||अक्षति अक्ष्णोति
+        BHVADI|तक्षूँ|LAT|TIP||TANUKARANA|तक्षति तक्ष्णोति
+        BHVADI|तक्षूँ|LAT|TIP|||तक्षति
+        DIVADI|क्लमुँ|LAT|TIP|||क्लाम्यति क्लामति
+        SVADI|अशूँ|LIT|TA|||आनशे
+        CURADI|अर्चँ|LUNG|TIP|||आर्चिचत् आर्चिचद्
+        TUDADI|कॄ|LING|TIP|||किरेत् किरेद्
+        BHVADI|कृविँ|LAT|TIP|||कृणोति
+        BHVADI|कृविँ|LAT|JHI|||कृण्वन्ति
+        BHVADI|धिविँ|LAT|TIP|||धिनोति
+        TUDADI|दृन्फँ|LAT|TIP|||दृम्फति
+        TUDADI|शुन्भँ|LAT|TIP|||शुम्भति
+        BHVADI|रविँ|LUT|TAS|||रण्वितारौ
+        BHVADI|कासृँ|LIT|TA|||कासाञ्चक्रे कासाम्बभूव कासामास
+        DIVADI|त्रस्|LAT|TIP|||त्रस्यति त्रसति
+        TUDADI|त्रुटँ|LAT|TIP|||त्रुटति त्रुट्यति
+        BHVADI|ऋ|LAT|TIP|||ऋच्छति
+        BHVADI|सृ|LAT|TIP|||सरति
+        BHVADI|सृ|LAT|TIP||VEGA|धावति
+        ADADI|पा|LAT|TIP|||पाति
+        ADADI|विदँ|LAT|TIP|||वेत्ति वेद
+        ADADI|विदँ|LAT|TAS|||वित्तः विदतुः
+        ADADI|विदँ|LAT|SIP|||वेत्सि वेत्थ
+        ADADI|विदँ|LAT|MAS|||विद्मः विद्म
+        ADADI|विदँ|LOT|JHI|||विदन्तु विदाङ्कुर्वन्तु
+        ADADI|विदँ|LOT|TIP|||वेत्तु विदाङ्करोतु
+        ADADI|द्विष्|LANG|JHI|||अद्विषन् अद्विषुः
+        ADADI|या|LANG|JHI|||अयान् अयुः
+        ADADI|अदँ|LANG|TIP|||आदत् आदद्
+        ADADI|अदँ|LANG|SIP|||आदः
+        ADADI|शीङ्|LAT|JHA|||शेरते
+        ADADI|शीङ्|LANG|JHA|||अशेरत
+        ADADI|षूङ्|LOT|IT|||सुवै
+        ADADI|ष्टुञ्|LAT|TIP|||स्तौति स्तवीति
+        ADADI|ऊर्णु|LAT|TIP|||ऊर्णौति ऊर्णोति
+        ADADI|ऊर्णु|LANG|TIP|||और्णोत् और्णोद्
+        ADADI|अस्|LOT|SIP|||एधि
+        ADADI|अस्|LANG|TAS|||आस्ताम्
+        ADADI|अस्|LANG|JHI|||आसन्
+        RUDHADI|हिंस्|LAT|TIP|||हिनस्ति
+        RUDHADI|हिंस्|LAT|TAS|||हिंस्तः
+        SVADI|षुञ्|LAT|JHI|||सुन्वन्ति
+        SVADI|षुञ्|LAT|VAS|||सुनुवः सुन्वः
+        TANADI|तन्|LAT|MAS|||तनुमः तन्मः
+        BHVADI|चर्|LOT|MIP|||चराणि
+        TANADI|कृ|LOT|MIP|||करवाणि
+        TUDADI|प्रछँ|LOT|MIP|||पृच्छानि
+        KRYADI|पू|LOT|TIP|||पुनातु
+        KRYADI|पू|LANG|MIP|||अपुनाम्
+        ADADI|वच्|LUNG|TIP|||अवोचत् अवोचद्
+        ADADI|ख्या|LUNG|TIP|||अख्यत् अख्यद्
+        DIVADI|असुँ|LUNG|TIP|||आस्थत् आस्थद्
+        TUDADI|लिपँ|LUNG|TIP|||अलिपत् अलिपद्
+        TUDADI|लिपँ|LUNG|TA|||अलिपत अलिप्त
+        BHVADI|ह्वे|LUNG|TA|||अह्वत अह्वास्त
+        BHVADI|सृ|LUNG|TIP|||असरत् असरद्
+        RUDHADI|भिद्|LUNG|TIP|||अभैत्सीत् अभिदत् अभैत्सीद् अभिदद्
+        BHVADI|दृश्|LUNG|TIP|||अद्राक्षीत् अदर्शत् अद्राक्षीद् अदर्शद्
+        DIVADI|जॄष्|LUNG|TIP|||अजारीत् अजरत् अजारीद् अजरद्
+        BHVADI|टुओँश्वि|LUNG|TIP|||अश्वयीत् अश्वत् अशिश्वियत् अश्वयीद् अश्वद् अशिश्वियद्
+        BHVADI|धेट्|LUNG|TIP|||अधात् अधासीत् अदधत् अधाद् अधासीद् अदधद्
+        BHVADI|घ्रा|LUNG|TIP|||अघ्रात् अघ्रासीत् अघ्राद् अघ्रासीद्
+        DIVADI|पदँ|LUNG|TA|||अपादि
+        DIVADI|दीपीँ|LUNG|TA|||अदीपिष्ट अदीपि
+        DIVADI|जनीँ|LUNG|TA|||अजनिष्ट अजनि
+        DIVADI|बुधँ|LUNG|TA|||अबुद्ध अबोधि
+        TANADI|तन्|LUNG|TA|||अतनिष्ट अतत
+        ADADI|दुहँ|LUNG|TA|||अधुक्षत अदुग्ध
+        ADADI|दुहँ|LUNG|JHA|||अधुक्षन्त
+        ADADI|दुहँ|LUNG|IT|||अधुक्षि
+        TUDADI|कृषँ|LUNG|TIP|||अकृक्षत् अकार्क्षीत् अक्राक्षीत् अकृक्षद् अकार्क्षीद् अक्राक्षीद्
+        DIVADI|श्लिषँ|LUNG|TIP||ALINGANA|अश्लिक्षत् अश्लिक्षद्
+        ADADI|ष्टुञ्|LUNG|TIP|||अस्तावीत् अस्तावीद्
+        BHVADI|पतॢँ|LUNG|TIP|||अपप्तत् अपप्तद्
+        BHVADI|वह्|LUNG|TAS|||अवोढाम्
+        ADADI|इ|LUNG|JHI|||अगुः
+        BHVADI|गदँ|LUNG|TIP|||अगादीत् अगदीत् अगादीद् अगदीद्
+        BHVADI|गुपूँ|LAT|TIP|||गोपायति
+        BHVADI|गुपूँ|LIT|TIP|||जुगोप गोपायाञ्चकार गोपायाम्बभूव गोपायामास
+        BHVADI|पनँ|LAT|TIP|||पनायति
+        BHVADI|पणँ|LAT|TA|||पणते
+        BHVADI|पणँ|LAT|TIP||STUTI|पणायति
+        BHVADI|कमुँ|LAT|TA|||कामयते
+        BHVADI|कमुँ|LUT|TA|||कमिता कामयिता
+        BHVADI|कमुँ|LUNG|TA|||अचकमत अचीकमत
+        BHVADI|ऋत्|LIT|TA|||आनृते ऋतीयाञ्चक्रे ऋतीयाम्बभूव ऋतीयामास
+        CURADI|ज्ञपँ|LAT|TIP|||ज्ञपयति
+        SVADI|वृञ्|LUNG|TA|||अवरीष्ट अवरिष्ट अवृत
+        DIVADI|नृतीँ|LRT|TIP|||नर्तिष्यति नर्त्स्यति
+        TUDADI|इषुँ|LUT|TIP|||एषिता एष्टा
+        BHVADI|द्युतँ|LIT|TA|||दिद्युते
+        ADADI|चकास्|LIT|TIP|||चकासाञ्चकार चकासाम्बभूव चकासामास
+        KRYADI|श्रन्थँ|LIT|TAS|||श्रेथतुः
+        SVADI|दम्भ्|LIT|TAS|||देभतुः
+        JUHOTYADI|पॄ|LING|TIP|||पिपूर्यात् पिपूर्याद्
+        BHVADI|लप्|LUT|TIP|यङ्|LUK|लालपिता
+        BHVADI|लप्|LRT|TIP|यङ्|LUK|लालपिष्यति
+        BHVADI|लप्|LIT|TIP|यङ्|LUK|लालपाञ्चकार लालपाम्बभूव लालपामास
+        BHVADI|भू|LUT|TIP|यङ्|LUK|बोभविता
     """.trimIndent().lines().filter { it.isNotBlank() }
 
     @Test fun `every row gives exactly its forms`() {
@@ -255,8 +410,8 @@ class VerbFormTableTest {
         val wrong = rows.parallelStream().map { row ->
             val c = row.split("|"); val ending = TingAffix.valueOf(c[3]); val senses = c[5].split(",").filter(String::isNotEmpty)
             val got = runCatching { engine.forms(TingantaDerivationRequest(c[1], ending.vacana, ending.purusha, Lakara.valueOf(c[2]), pada = ending.pada,
-                gana = DhatuGana.valueOf(c[0]), sanadiPratyayas = listOf(c[4]).filter(String::isNotEmpty), chandas = "CHANDAS" in senses, yangLuk = "LUK" in senses,
-                environments = (senses - setOf("CHANDAS", "LUK")).map { DerivationalEnvironment.valueOf(it) }.toSet())) }.getOrElse { listOf("${it.message}") }
+                gana = DhatuGana.valueOf(c[0]), sanadiPratyayas = listOf(c[4]).filter(String::isNotEmpty), chandas = "CHANDAS" in senses, yangLuk = "LUK" in senses, ashis = "ASHIS" in senses,
+                environments = (senses - setOf("CHANDAS", "LUK", "ASHIS")).map { DerivationalEnvironment.valueOf(it) }.toSet())) }.getOrElse { listOf("${it.message}") }
             val want = c[6].split(" ")
             if (got.toSet() == want.toSet() && got.first() == want.first()) "" else "$row => $got"
         }.toList().filter(String::isNotEmpty)

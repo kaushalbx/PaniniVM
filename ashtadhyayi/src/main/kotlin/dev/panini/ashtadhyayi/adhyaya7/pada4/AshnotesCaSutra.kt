@@ -26,7 +26,7 @@ object AshnotesCaSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.drop(abhyasaIndex + 1).firstOrNull { it.kind == TermKind.DHATU } ?: return false
         return context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.any { it.kind == TermKind.PRATYAYA } &&
             abhyasaIndex >= 0 && context.terms[abhyasaIndex].varnas.firstOrNull() == Svara.AA &&
-            dhatu.matchesUpadesha("अश्") && context.terms.none { it.id == "nut" }
+            (dhatu.matchesUpadesha("अश्") || dhatu.sourceDhatuId == "05.0020") && context.terms.none { it.id == "nut" }
     }
 
     override fun apply(context: DerivationState): DerivationChange {

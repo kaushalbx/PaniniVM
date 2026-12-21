@@ -23,11 +23,19 @@ object PusAdiDyutAdyLrditahParasmaipadesuSutra : Sutra<DerivationState, Derivati
     type = SutraType.NITYA, chapter = 3, pada = 1, optional = false, kramaValue = 310055,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
+    override val hasAlternatives = true
+
+    /** तृप् and दृप् take सिच् too, by the vārttika on 3.1.44: अतृपत्, अतार्प्सीत्, अत्राप्सीत्. */
+    override fun applyAll(state: DerivationState): List<DerivationChange> = listOfNotNull(apply(state),
+        state.cliSite()?.takeIf { sicVaRoot(it.root) }?.let { DerivationChange(state.replaceCli(it.cli, "सिँच्", "3.1.44"), "3.1.44 (vārttika) gives सिच् as an option.") })
+
     private fun eligibleDhatu(context: DerivationState) = context.allEffectiveTerms.firstOrNull { term ->
         if (term.kind != TermKind.DHATU) return@firstOrNull false
-        val pusadi = term.gana == DhatuGana.DIVADI && term.sourceDhatuKrama in 79..97
-        val dyutadi = term.gana == DhatuGana.BHVADI && term.sourceDhatuKrama in 842..866
+        val pusadi = term.gana == DhatuGana.DIVADI && term.sourceDhatuKrama in 79..161
+        val dyutadi = term.gana == DhatuGana.BHVADI && term.sourceDhatuKrama in 842..866 && term.sourceDhatuKrama != 852
         val lrdit = Svara.L in term.upadeshaVarnas
+        // 3.1.46 श्लिष आलिङ्गने: embracing, श्लिष् takes क्स (अश्लिक्षत्).
+        if (term.sourceDhatuId == "04.0083" && dev.panini.derivation.DerivationalEnvironment.ALINGANA in context.effectiveContext.environments) return@firstOrNull false
         pusadi || dyutadi || lrdit
     }
 

@@ -29,6 +29,22 @@ object ShalIgupadhadAnitahKsahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
+    override val hasAlternatives = true
+
+    /** स्पृश्, मृश् and कृष् take सिच् too, by the vārttika on 3.1.44: अकृक्षत्, अकार्क्षीत्, अक्राक्षीत्. */
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        // An ऊदित् root is अनिट् only where 7.2.44 leaves the इट् out: अगूहीत् with it, अघुक्षत् without.
+        val site = state.cliSite()
+        if (site != null && site.root.itStatus == ItStatus.VET) return listOf(
+            DerivationChange(state.replaceTerm(site.root.id, site.root.copy(itStatus = ItStatus.SET)).replaceCli(site.cli, "सिँच्", "3.1.44"), "7.2.44 with इट्: च्लि is सिच्."),
+            DerivationChange(apply(state).state.let { it.replaceTerm(site.root.id, it.terms.first { term -> term.id == site.root.id }.copy(itStatus = ItStatus.ANIT)) },
+                "7.2.44 without इट्: 3.1.45 substitutes क्स for च्लि."))
+        return plain(state)
+    }
+
+    private fun plain(state: DerivationState): List<DerivationChange> = listOfNotNull(apply(state),
+        state.cliSite()?.takeIf { sicVaRoot(it.root) }?.let { DerivationChange(state.replaceCli(it.cli, "सिँच्", "3.1.44"), "3.1.44 (vārttika) gives सिच् as an option.") })
+
     private val shal = setOf(Vyanjana.SHA, Vyanjana.SSA, Vyanjana.SA, Vyanjana.HA)
     private val ik = setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L, Svara.LL)
 
@@ -42,7 +58,7 @@ object ShalIgupadhadAnitahKsahSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.terms[rootIndex]
         // 3.1.47 न दृशः: दृश् takes सिच् (अद्राक्षीत्).
         if (root.varnas == listOf(Vyanjana.DA, Svara.R, Vyanjana.SHA)) return false
-        return root.itStatus == ItStatus.ANIT && root.varnas.lastOrNull() in shal &&
+        return root.itStatus.let { it == ItStatus.ANIT || it == ItStatus.VET } && root.varnas.lastOrNull() in shal &&
             root.varnas.getOrNull(root.varnas.lastIndex - 1) in ik
     }
 

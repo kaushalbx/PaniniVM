@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.derivation.hasCurrentAffix
 import dev.panini.shiksha.toVarnas
 
 import dev.panini.derivation.isAshirling
@@ -37,7 +38,8 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.IT_PROCESSING,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        val ending = context.terms.lastOrNull() ?: return false
+        if (dev.panini.ashtadhyayi.adhyaya6.pada4.DaridraterArdhadhatukeSutra.matches(context)) return false // अदरिद्रीत्, अदरिद्रासीत्
+        val ending = context.terms.firstOrNull { it.upadesha in setOf("तासि", "स्य") && it.kind == TermKind.PRATYAYA } ?: context.terms.lastOrNull() ?: return false
         // A चुरादि root first takes its णिच् (3.1.25); the इट् of चोरयिता, चोरयिष्यति belongs after that.
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) &&
             context.terms.any { it.kind == TermKind.DHATU && it.gana == dev.panini.core.DhatuGana.CURADI } &&
@@ -46,6 +48,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (context.allEffectiveTerms.any { it.upadesha == "आम्" }) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && ending.sourceTingAffix != null) return litTakesIt(context, ending)
         // सिच् stands between the root and the tiṅ ending, so it is the valādi ārdhadhātuka affix here (अपठिषुः).
+        if (context.optionalItPending() || StusudhunbhyahParasmaipadesuSutra.matches(context)) return false
         if (sicTakesIt(context)) return true
         if (siyutTakesIt(context)) return true
         if (sanTakesIt(context)) return true
@@ -79,7 +82,6 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
         // 7.2.56 उदितो वा: before क्त्वा an उदित् root takes इट् only optionally; that sūtra gives both branches.
         if (ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu)) return false
-        if (SvaratisutisuyatiSutra.matches(context) || RadhadibhyashCaSutra.matches(context)) return false
         // 7.2.45 रधादिभ्यश्च: the same for the रधादि roots before क्त्वा, तुमुन्, तृच्, तव्यत् (नंष्टुम्, नशितुम्).
         if (dhatu != null && radhadiOptionalItAffix(dhatu, ending)) return false
         if (dhatu != null && rushyadiNistha(dhatu, ending)) return false
@@ -101,7 +103,8 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             ending.matchesUpadesha("ण्वुल्") || ending.matchesUpadesha("घञ्") ||
             ending.hasAnyCurrentForm(PhonologicalIdentity.YU, PhonologicalIdentity.VU)
         return isArdhadhatuka &&
-            (context.terms.any { it.kind == TermKind.DHATU && (it.itStatus == ItStatus.SET || it.itStatus == ItStatus.VET) } ||
+            // A stem in आय or ईयङ् has more than one vowel, so it is seṭ whatever its root is: गोपायिता.
+            (context.hasSvarthaStem() || context.terms.any { it.kind == TermKind.DHATU && (it.itStatus == ItStatus.SET || it.itStatus == ItStatus.VET) } ||
                 isNicEndingDhatu) &&
             ending.kind == TermKind.PRATYAYA &&
             !vowelInitialAfterScheduledSubstitution &&
@@ -113,7 +116,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
-        val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) }
+        val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) || it.matchesAffix(SanadiAffix.AYA) || it.hasCurrentAffix(SanadiAffix.IYANG) }
         val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
         val targetIndex = if (sicTakesIt(context)) sicIndex else if (siyutTakesIt(context)) context.terms.indexOfFirst { it.id == "siyut" } else if (sanTakesIt(context)) sanIndex(context) else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
         val target = context.terms[targetIndex]
@@ -154,7 +157,7 @@ private fun litTakesIt(context: DerivationState, ending: DerivationTerm): Boolea
     if (ending.upadesha in setOf("थास्", "वस्", "मस्", "थस्") && ending.varnas == ending.upadesha.toVarnas()) return false
     val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
     // Where आम् is still to come (3.1.35–3.1.37), the लिट् ending is to be deleted.
-    if (context.effectiveContext.requestedSanadi.isNotEmpty() || root.upadesha == "कास्" || root.surface == "कास्" ||
+    if (context.effectiveContext.requestedSanadi.isNotEmpty() || context.hasSvarthaStem() || root.sourceDhatuId in setOf("02.0068", "02.0069") || root.upadesha == "कास्" || root.surface == "कास्" ||
         dev.panini.ashtadhyayi.adhyaya3.pada1.takesIjadiAm(root) || dev.panini.ashtadhyayi.adhyaya3.pada1.DayayasashCaSutra.governs(root)) return false
     if (BabhuthatatanthaSutra.forbidsIt(context)) return false
     val entry = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
@@ -205,7 +208,7 @@ private fun sicTakesIt(context: DerivationState): Boolean {
     if (dev.panini.ashtadhyayi.adhyaya2.pada4.GatisthaghupabhubhyahSicahParasmaipadesuSutra.matches(context)) return false
     if (YamaramanamatamSakCaSutra.matches(context)) return false
     val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
-    return dhatu.itStatus == ItStatus.SET
+    return dhatu.itStatus == ItStatus.SET || context.hasSvarthaStem()
 }
 
 /**
@@ -245,3 +248,6 @@ internal fun uditRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
     return upadesha.endsWith("ुँ")
 }
+
+/** The stem ends in आय or ईयङ् (3.1.28–3.1.29), which the ārdhadhātuka affix then follows. */
+internal fun DerivationState.hasSvarthaStem(): Boolean = terms.any { it.matchesAffix(SanadiAffix.AYA) || it.hasCurrentAffix(SanadiAffix.IYANG) || it.upadesha == "णिङ्" }

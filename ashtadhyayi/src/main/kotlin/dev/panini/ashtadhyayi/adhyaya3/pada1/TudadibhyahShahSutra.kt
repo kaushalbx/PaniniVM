@@ -35,7 +35,7 @@ object TudadibhyahShahSutra : Sutra<DerivationState, DerivationChange>(
         if (lakara in setOf(Lakara.LUNG, Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)) return false
         if (context.hasArdhadhatukaTing() || context.isBhavaKarman()) return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return !context.hasSanadyantaDhatu() && dhatu.gana == DhatuGana.TUDADI &&
+        return "3.1.70" !in context.appliedSutras && !context.hasSanadyantaDhatu() && dhatu.gana == DhatuGana.TUDADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
             context.allEffectiveTerms.none { it.upadesha == "श" }
     }

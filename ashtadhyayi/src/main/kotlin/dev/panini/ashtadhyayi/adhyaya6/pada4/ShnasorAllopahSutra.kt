@@ -32,10 +32,13 @@ object ShnasorAllopahSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1", "1.1.47", "3.4.113"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (sutra in context.appliedSutras) return false
         val stem = context.terms.firstOrNull {
             it.kind == TermKind.DHATU && ("1.1.47" in it.establishedBySutras || isAs(it))
         } ?: return false
         val ending = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        // This lopa is asiddha for 6.4.72 (6.4.22), so अस् first takes its आट्: आस्ताम्, आसन्.
+        if (isAs(stem) && context.effectiveContext.rupa.lakara == Lakara.LANG && context.allEffectiveTerms.none { it.id == "at-agama" }) return false
         val rupa = context.effectiveContext.rupa
         if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA &&
             context.allEffectiveTerms.none { "3.4.92" in it.establishedBySutras }
@@ -67,10 +70,12 @@ object ShnasorAllopahSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 
-    private fun isAs(term: dev.panini.derivation.DerivationTerm) = term.upadesha == "असँ" && term.varnas == listOf(Svara.A, Vyanjana.SA)
+    private fun isAs(term: dev.panini.derivation.DerivationTerm) = term.upadesha == "असँ" && (term.gana == null || term.gana == dev.panini.core.DhatuGana.ADADI) && term.varnas == listOf(Svara.A, Vyanjana.SA)
 
     private fun inherentAAfterInfixN(varnas: List<dev.panini.shiksha.Varna>): Int? =
         (1 until varnas.lastIndex).firstOrNull { index ->
-            varnas[index - 1] == Vyanjana.NA && varnas[index] == Svara.A && varnas[index + 1] is Vyanjana
+            varnas[index - 1] == Vyanjana.NA && varnas[index] == Svara.A &&
+                // The अनुस्वार of हिंस् still stands where 6.4.23 is asiddha (6.4.22).
+                (varnas[index + 1] is Vyanjana || varnas[index + 1] == dev.panini.shiksha.Ayogavaha.ANUSVARA)
         }
 }

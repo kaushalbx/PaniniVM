@@ -39,7 +39,7 @@ object DamshaSanjaSvanjamShapiSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
     stage = SutraStage.ANGAKARYA,
 ), DerivationSutra, VakyaSutra {
-    private val roots = setOf("दन्शँ", "षञ्जँ", "ष्वञ्जँ", "दंश्", "सञ्ज्", "स्वञ्ज्")
+    private val roots = setOf("दन्शँ", "षञ्जँ", "षन्जँ", "ष्वञ्जँ", "ष्वन्जँ", "दंश्", "सञ्ज्", "स्वञ्ज्")
     private val nasals: Set<Varna> = setOf(Vyanjana.NA, Vyanjana.NYA, Ayogavaha.ANUSVARA)
 
     /** The Kāśikā: दंश सञ्ज स्वञ्ज इत्येतेषाम् अङ्गानाम् उपधाया नकारस्य लोपो भवति शपि परतः (न and लोपः from 6.4.23–24). */

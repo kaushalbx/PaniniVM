@@ -116,12 +116,44 @@ Each new sūtra was read against the Kāśikā before it was written, and its ex
 
 Tests: `VerbFormTableTest`, `WordAccentTest`, `SmallGapsTest`, `OnDemandParadigmsTest`, `KvasuRenderingTest`.
 
+## Phase 7: every lakāra checked, aorist substitutes, taddhita and compound accents (done)
+
+Each new sūtra was read against the Kāśikā first. Its examples are the tests.
+
+- **A check against published tables.** The forms of all ten lakāras were compared with the verb tables of ashtadhyayi.com (data repository
+  ashtadhyayi-com/data, `dhatu/`), which another engine generated. For 2,103 roots of the Dhātupāṭha that is 233,145 forms: 211,321 have
+  exactly the same set of forms, 18,817 lack a form the tables list (nearly all of them the optional णिच् named under "Open" below), 94 have one more, and 2,913 differ.
+  825 forms have no entry to compare. The run was made in stages while errors were being fixed; the roots whose rules had changed were derived again with the corrected rules,
+  and so was a sample of the others. The 210 most common roots had been compared before that: 22,740 of 23,670 forms are the same. Where the two differ the Kāśikā decides. The tables are not in this repository.
+- **The लुङ् substitutes**: 3.1.49, 52–54, 56–58, 60, 61, the vārttika on 3.1.44 (अकार्क्षीत्, अक्राक्षीत् beside अकृक्षत्), all of पुषादि in 3.1.55, 2.4.78, 79, 7.3.72, 73
+  (अधुक्षन्त, अदुग्ध), 7.4.16–7.4.20 (अदर्शत्, आस्थत्, अश्वत्, अपप्तत्, अवोचत्), and चङ् before ātmanepada endings (अचूचुरेताम्).
+- **Vikaraṇas and endings**: 3.1.70 (क्राम्यति), 71 (यसति), 74 (शृणोति), 75, 76 (अक्ष्णोति, तक्ष्णोति), 80 (कृणोति), 82 (स्तभ्नोति), 3.1.28–3.1.31 (गोपायति, कामयते; optional in the ārdhadhātuka), 3.1.41 (विदाङ्कुर्वन्तु), 3.4.83 (वेद),
+  3.4.111, 112 (अयुः, अद्विषुः), 7.1.6, 7.2.114 (मार्ष्टि), 6.1.54 (चापयति), 7.3.71 (श्यति), 90–92 (तृणेढि), 95, 100, 7.4.28 before श (म्रियते), 7.1.101 (कीर्तयति), 6.4.23 (भङ्क्तः), 26 (रजति), 35, 43, 107,
+  and the vārttika on 6.4.114 (दरिद्र्यात्).
+- **ङित् by rule**: 1.2.2 (विजिता), and 1.2.1 now also bars vṛddhi and guṇa before सिच् and सीयुट् (अकुटीत्, अनुवीत्, गुरिषीष्ट).
+- **Vowel-initial roots before चङ्**: 6.1.2 doubles the second syllable, and the आट् joins after it (आर्चिचत्, ऐरिरत्). A stem that has lost its अ keeps its vowel
+  (मृगयते, अचिकेतत्). 7.4.7 gives अचीकृतत् beside अचिकीर्तत्, and 7.4.95 gives अपस्पशत्.
+- **Optional इट्**: 7.2.42 as an option, 43, 48, 57, 71 (आञ्जीत्), 72, 77, 78 (ईशिषे, ईडिध्वे); 7.2.44 and 7.2.45 also before सिच् and सीयुट्.
+- **आशीर्लिङ्**: सुट् inside आताम् and आथाम् (3.4.107), and the rules that its kit यासुट् conditions (बध्यात्, पृच्छ्यात्, कीर्यात्, चोर्यात्). 8.3.78 and 8.3.79 ask for an इण् sound before
+  षीध्वम् (लविषीढ्वम्, but एधिषीध्वम्).
+- **यङ्लुक्** in लिट्, लुट्, लृट्, लृङ्, लुङ् and आशीर्लिङ् (लालपाञ्चकार, बोभविता). Before an affix that could take इट् only seṭ roots are derived: the Kāśikā does not say whether 7.2.10
+  still bars it after an aniṭ root.
+- **Accents.** `WordAccent.taddhita` reads the its of a taddhita affix (6.1.164, 165, 176); 6.1.166, 171–173 and 188 cover weak cases and स्वप॑न्ति. `WordAccent.compound` now takes
+  both members and the sense the speaker states, for 91 sūtras of 6.2. An optional rule that is declined leaves the word to the next one that applies.
+- **Lexicon.** `PrefixedKrdantas` derives kṛt stems with an upasarga (उपस्थितः, व्याप्तिः) and participles when a word could be one.
+
+Tests: `VerbFormTableTest`, `WordAccentTest`, `CompoundAccentTest`, `OnDemandParadigmsTest`, `VerbTableCliTest`.
+
+Points where we follow the Kāśikā and the tables do not: असरत् for both roots सृ; आद्ध्वे and चकाद्धि (8.2.25 is for सिच् alone); no second form for the ऊदित् and रधादि roots in
+लिट् (7.2.13, 7.2.45); चकासाञ्चकार and दरिद्राञ्चकार. Forms that need a stated sense (धावति, अश्लिक्षत्, अञ्च्यात्, and the benedictive भवतात्) are given only when it is stated.
+
 Open from this phase:
-- यङ्लुक् outside the sārvadhātuka lakāras; आय, ईयङ् and णिङ् as options in the ārdhadhātuka (3.1.31: आनृते is given, ऋतीयाञ्चक्रे is not).
-- Vārttikas not modelled: श्रन्थ्, ग्रन्थ्, दम्भ्, स्वञ्ज् with kit लिट् (1.2.6: श्रेथतुः), the कृ with सुट् of 7.2.13 (संचस्करिव), and those that keep चक्ष् (2.4.54).
-- 3.4.83 (वेद, विदतुः), 7.3.90 (ऊर्णोति beside ऊर्णौति), 2.4.50 (अध्यगीष्ट).
-- Accents: stems that are not kṛt need their accent stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169–6.1.173, 6.1.176, 6.1.187–6.1.188,
-  6.1.195, taddhita words, and the rest of 6.2.
+- तातङ् (7.1.35: जीवतात्); the optional णिच् of the आ धृषाद् वा roots and of the इदित् चुरादि roots; the क्शा of 2.4.54; the यासुट् with 7.3.95 (स्तुवीयात्).
+- The Vedic forms of the जुहोत्यादि roots भस्, धन्, जन् and गा (बब्धः, जिगाति); the optional guṇa of क्षेणोति.
+- The सन् of 3.1.5 and 3.1.6 that belongs to a sense (जुगुप्सते, चिकित्सति, मीमांसते): the tables give these forms for the plain root, and we give गोपते and the like. 3.1.6 is not modelled.
+- The लुङ् of a यङ्लुक् stem of भू, and यङ्लुक् of aniṭ roots before वलादि affixes.
+- Accents: underived stems need theirs stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169, 170, 187, 195, stems in आय, ईयङ् and णिङ्, words with two accents (6.2.51,
+  140, 141), and the sūtras of 6.2 not named above.
 - 6.4.14's bha stems for 8.2.79 (धुर्यः).
 
 ## Still open

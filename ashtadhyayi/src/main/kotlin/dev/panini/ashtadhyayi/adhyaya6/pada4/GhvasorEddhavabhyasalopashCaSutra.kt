@@ -30,6 +30,7 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.lakara != Lakara.LOT) return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        if (dhatu.sourceDhatuId == "02.0060") return sutra !in context.appliedSutras && "3.4.87" in context.appliedSutras && "2.4.72" in context.appliedSutras && dhatu.varnas.lastOrNull() == Vyanjana.SA
         // The same operation prescribes abhyāsa-lopa, so let the juhotyādi
         // reduplication be introduced before this rule consumes it.
         if (dhatu.gana == dev.panini.core.DhatuGana.JUHOTYADI && context.terms.none { it.id == "abhyasa" }) return false
@@ -44,6 +45,11 @@ object GhvasorEddhavabhyasalopashCaSutra : Sutra<DerivationState, DerivationChan
 
     override fun apply(context: DerivationState): DerivationChange {
         val dhatu = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        // अस्: its अ is lost (6.4.111), its स् becomes ए, and हि is धि (6.4.101), since the ए is asiddha for that rule (6.4.22): एधि.
+        if (dhatu.sourceDhatuId == "02.0060") return DerivationChange(
+            context.replaceTermVarnaRange(dhatu.id, 0, dhatu.varnas.size, listOf(Svara.E), emptyMap(), sutra)
+                .let { if (it.terms.last().varnas.first() == Vyanjana.HA) it.replaceTermVarna(it.terms.last().id, 0, listOf(Vyanjana.DHA), "6.4.101") else it },
+            "6.4.119 forms एधि from अस् before हि.")
         val ending = context.terms.lastOrNull { it.kind != TermKind.DHATU }
         val endingSurvives = ending?.varnas == dhi || ending?.varnas == hi
         var state = context.substituteTermVarnas(

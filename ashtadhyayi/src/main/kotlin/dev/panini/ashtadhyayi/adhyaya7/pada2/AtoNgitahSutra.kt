@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.awaitsGaShap
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -31,20 +32,24 @@ object AtoNgitahSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (context.awaitsGaShap()) return false
         val ending = context.terms.last()
-        if (context.terms.none { it.id == "yak" } && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) return false
+        if (context.terms.none { it.id == "yak" || it.id == "sya" || it.upadesha in aorist } && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) return false
         val hasAEndingAnga = context.terms.any {
-            it.id in setOf("shap", "shyan", "sha", "sya", "yak") && it.varnas.lastOrNull() == Svara.A
+            (it.id in setOf("shap", "shyan", "sha", "sya", "yak") || it.upadesha in aorist) && it.varnas.lastOrNull() == Svara.A
         }
-        return context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LANG, Lakara.LRNG) &&
-            ending.upadesha in setOf("आताम्", "आथाम्") &&
+        return context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LANG, Lakara.LRNG, Lakara.LUNG) &&
+            ending.upadesha in setOf("आताम्", "आथाम्") && ending.varnas.firstOrNull() == Svara.AA &&
             hasAEndingAnga &&
             context.terms.none { it.id == "ato-ngit-it" }
     }
 
+    /** चङ् and अङ् leave an अ-final aṅga: अचूचुरेताम्, अवोचेताम्. क्स loses its अ instead (7.3.72): अधुक्षाताम्. */
+    private val aorist = setOf("चङ्", "अङ्")
+
     override fun apply(context: DerivationState): DerivationChange {
         val ending = context.terms.last()
-        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LANG, Lakara.LRNG)) {
+        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LANG, Lakara.LRNG, Lakara.LUNG)) {
             return DerivationChange(
                 context.replaceWholeAffix(
                     ending.id,

@@ -31,6 +31,10 @@ object AtoLopaItiCaSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
+        // The vārttika on 6.4.114 has settled the आ of दरिद्रा, though this rule does not see that work.
+        if ("6.4.114-v1" in context.appliedSutras) return false
+        // 1.1.59 द्विर्वचनेऽचि: before चङ् the root is doubled with its आ still there: अदधत्.
+        if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
         val index = stem(context) ?: return false
         val next = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return false
         if (next.kind == TermKind.AGAMA && next.upadesha == "इट्") return true

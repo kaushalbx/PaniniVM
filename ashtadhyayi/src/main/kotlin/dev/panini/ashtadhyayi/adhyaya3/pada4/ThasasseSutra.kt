@@ -27,9 +27,11 @@ object ThasasseSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // The इट् of 7.2.77 and 7.2.78 is in front of an ending that already has its form: ईडिषे, ईडिध्वे.
+        if ("7.2.77" in context.appliedSutras || "7.2.78" in context.appliedSutras) return false
         val ending = context.terms.last()
         return context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LET, Lakara.LIT, Lakara.LOT, Lakara.LRT, Lakara.LUT) &&
-            "3.4.96" !in context.appliedSutras &&
+            context.appliedSutras.none { it == "3.4.96" || it == "7.3.95" } &&
             "3.4.91" !in context.appliedSutras &&
             ending.matchesUpadesha("थास्") &&
             ending.varnas != listOf(Vyanjana.SA, Svara.E)

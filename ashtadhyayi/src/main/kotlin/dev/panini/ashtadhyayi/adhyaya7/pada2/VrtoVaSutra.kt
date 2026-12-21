@@ -33,7 +33,7 @@ object VrtoVaSutra : Sutra<DerivationState, DerivationChange>(
         if (index < 1 || context.terms[index].varnas != listOf(Svara.I)) return false
         val root = context.terms[index - 1].takeIf { it.kind == TermKind.DHATU } ?: return false
         val upadesha = rootUpadesha(root)
-        if (upadesha !in setOf("वृङ्", "वृञ्") && !upadesha.contains("ॄ")) return false
+        if (upadesha !in setOf("वृङ्", "वृञ्") && !upadesha.contains("ॄ") && upadesha != "ॠ") return false
         val sic = context.terms.getOrNull(index + 1)
         val parasmaipadaSic = sic?.upadesha == "सिँच्" && context.terms.last().sourceTingAffix?.pada == PadaType.PARASMAIPADA
         return !parasmaipadaSic // 7.2.40

@@ -32,10 +32,15 @@ object ShasaIdangHaloh : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun root(context: DerivationState): DerivationTerm? {
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-        if (root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "शासुँ") return null
+        // Of the two, only शासु अनुशिष्टौ, which has अङ्: आशास्ते keeps its आ (Kāśikā).
+        val entry = root.sourceDhatuId
+        // A kṛt word is asked for by the bare root शास्, which means अनुशिष्टौ unless आङ् is with it: शिष्टः.
+        if (entry != "02.0070" && !(entry == "02.0012" && context.effectiveContext.rupa.lakara == null)) return null
         if (root.varnas.getOrNull(root.varnas.lastIndex - 1) != Svara.AA) return null
+        if ("6.4.35" in context.appliedSutras) return null
+        if (context.yasutAfter(root) != null) return root
         val next = context.followingAffix(root) ?: return null
-        return root.takeIf { next.firstVarna is Vyanjana && context.isKngit(next.affix) }
+        return root.takeIf { (next.firstVarna is Vyanjana || next.affix.upadesha == "अङ्") && context.isKngit(next.affix) }
     }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {

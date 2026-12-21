@@ -24,6 +24,8 @@ object JagroAvicinnalngitsuSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     private fun root(context: DerivationState): DerivationTerm? {
+        // जागर्यात्: the kit यासुट् of āśīrliṅ is no exception either.
+        dev.panini.ashtadhyayi.adhyaya7.pada4.rootBeforeKitYasut(context)?.takeIf { it.sourceDhatuId == "02.0067" && it.varnas.lastOrNull() == Svara.R }?.let { return it }
         if (sutra in context.appliedSutras || "3.4.82" !in context.appliedSutras) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
         if (root.listedRoot()?.upadesha != "जागृ" || root.varnas.lastOrNull() != Svara.R) return null

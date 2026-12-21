@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya7.pada2.optionalItPending
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
@@ -69,6 +70,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
     )
 
     override fun matches(context: DerivationState): Boolean {
+        // 3.1.36 gives आम् to the listed root first, and the guṇa is before that: अराञ्चकार.
+        if (dev.panini.ashtadhyayi.adhyaya3.pada1.IjashChaSutra.matches(context)) return false
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
@@ -99,7 +102,9 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         // otherwise अदादि स्तु would take guṇa before its शप् is even introduced and lost by luk (स्तौति, 7.3.89).
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) &&
             context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.sourceTingAffix != null &&
-            context.appliedSutras.none { it in setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81") }) return false
+            context.appliedSutras.none { it in setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.70", "3.1.74", "3.1.71", "3.1.75", "3.1.76", "3.1.82", "3.1.80") }) return false
+        if (PaghraSthaSutra.matches(context)) return false // 7.3.78: ऋच्छति, धावति
+        if (context.optionalItPending()) return false
         if (UtoVrddhirLukiHaliSutra.matches(context)) return false // 7.3.89 is the apavāda: स्तौति
         // A शप् still awaiting 2.4.72 luk is not the affix guṇa is read before: अदादि roots meet the ending itself.
         if (context.terms.any { it.upadesha == "शप्" && it.varnas.isNotEmpty() } &&
@@ -112,6 +117,8 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.matchesAffix(SanadiAffix.SAN) != true
         ) return false
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        // 7.3.88 भूसुवोस्तिङि: nor for सू of the अदादि before the tiṅ itself: सुवै, सुवावहै.
+        if (!context.effectiveContext.isAshirling && isSutiBeforeTin(stem, affix)) return false
         // 1.2.9 इको झल्: a jhal-initial सन् after an ik-final root is kit, so 1.1.5 bars guṇa (जिगीषाञ्चकार, चिकीर्षति).
         // 1.1.59 द्विर्वचनेऽचि: before the vowel-initial (इट्) सन् the root is doubled as it stands, so guṇa waits for 6.1.9:
         // पू → पुपू → पुपविषते (7.4.80 पिपविषते), not a doubled पव्.
@@ -170,7 +177,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
             context.samjnas.any { it.targetId == affix.id && it.samjna == dev.panini.shiksha.Samjna.SARVADHATUKA } &&
             !affix.hasEffectiveMarker(ItMarker.P) &&
             // 7.3.83 जुसि च and 7.4.21 शीङः सार्वधातुके गुणः prescribe guṇa before these ṅit endings themselves.
-            !affix.matchesUpadesha("जुस्") && !(context.terms.lastOrNull()?.upadesha == TingAffix.JHI.upadesha && stem.gana == DhatuGana.JUHOTYADI &&
+            !affix.matchesUpadesha("जुस्") && !(context.terms.lastOrNull()?.upadesha == TingAffix.JHI.upadesha && (stem.gana == DhatuGana.JUHOTYADI || stem.sourceDhatuId == "02.0067") &&
                 context.effectiveContext.rupa.lakara == Lakara.LANG) && stem.upadesha != "शीङ्" &&
             !(context.effectiveContext.rupa.lakara == Lakara.LOT && context.effectiveContext.rupa.purusha == dev.panini.core.Purusha.UTTAMA)
         ) return false
@@ -256,7 +263,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (followingAffix.upadesha in setOf("क्त", "क्तवतुँ") && followingAffix.hasEffectiveMarker(ItMarker.KIT)) return false
         // चोरयिता, चोरयिष्यति: णि before the इट् of an ārdhadhātuka तास् or स्य.
         if (context.terms.getOrNull(nicIndex + 1)?.id == "it-agama" &&
-            context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG)) return true
+            (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) || context.effectiveContext.isAshirling)) return true
         return context.allEffectiveTerms.any { it.id == "shap" } ||
             (isArdhadhatukaKrt && HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
     }
@@ -280,3 +287,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
 
     private val ikVowels = setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L, Svara.LL)
 }
+
+/** 7.3.88 भूसुवोस्तिङि, the सू half: सूति of the अदादि (सूतेर्लुग्विकरणस्येदं ग्रहणम्) directly before a sārvadhātuka tiṅ ending. */
+internal fun isSutiBeforeTin(stem: dev.panini.derivation.DerivationTerm, affix: dev.panini.derivation.DerivationTerm): Boolean =
+    stem.sourceDhatuId == "02.0025" && affix.sourceTingAffix != null

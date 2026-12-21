@@ -106,9 +106,9 @@ object TingantaFormPlans {
                 add(TingantaFormPlan(affix, Lakara.LOT, required, DerivationStage.FINAL, setOf(gana)))
             }
         }
-        // Kryādi LOT (unchanged — separate because 3.1.81 + 8.4.2 are both required)
+        // Kryādi LOT (unchanged — separate for its own endings)
         TingAffix.entries.forEach { affix ->
-            val required = mutableSetOf("3.3.162", "3.4.78", "3.1.81", "8.4.2")
+            val required = mutableSetOf("3.3.162", "3.4.78", "3.1.81")
             if (affix.pada == PadaType.ATMANEPADA) {
                 when (affix) {
                     TingAffix.TA, TingAffix.ATAM, TingAffix.JHA, TingAffix.ATHAM -> required += setOf("3.4.79", "3.4.90")

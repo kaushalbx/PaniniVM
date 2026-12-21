@@ -33,7 +33,8 @@ object ItaItiSutra : Sutra<DerivationState, DerivationChange>(
         if (context.angaWorkPending()) return false
         val before = context.terms[index - 1]
         val after = context.terms[index + 1]
-        return before.id == "it-agama" && after.varnas.firstOrNull() == Svara.II &&
+        // After श्वि the इट् has joined the root by 6.1.78: अश्वयीत्.
+        return (before.id == "it-agama" || before.varnas.lastOrNull() == Svara.I && context.droppedTerms.any { it.id == "it-agama" }) && after.varnas.firstOrNull() == Svara.II &&
             "7.3.96" in context.appliedSutras
     }
 

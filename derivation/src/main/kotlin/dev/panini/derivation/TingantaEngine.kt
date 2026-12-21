@@ -51,9 +51,9 @@ class TingantaEngine(
         val (initial, plan, targetPada) = prepare(request, allowExplicitPlan)
         val result = engine.derive(initial, config).apply {
             // 2.4.81 has taken away the लिट् of an āmanta word, with or without its tiṅ.
-            if (!isAmanta(this)) verifyDerivation("3.4.78", plan.affix.upadesha, plan.requiredSutras, plan.finalStage)
+            if (!isAmanta(this)) verifyDerivation("3.4.78", plan.affix.upadesha, plan.requiredFor(this), plan.finalStage)
         }
-        return if (isAmanta(result)) periphrasticPerfect(result, request, targetPada) else result
+        return if (isAmanta(result)) periphrasticPerfects(result, request, targetPada).first() else result
     }
 
     /**
@@ -68,16 +68,24 @@ class TingantaEngine(
         val default = derive(request)
         fun plain(result: DerivationResult) = phoneticVariants || result.applications.none { it.sutra in phoneticOptions }
         val alternatives = engine.deriveAll(initial, config).onEach {
-            if (!isAmanta(it)) it.verifyDerivation("3.4.78", plan.affix.upadesha, plan.requiredSutras, plan.finalStage)
+            if (!isAmanta(it)) it.verifyDerivation("3.4.78", plan.affix.upadesha, plan.requiredFor(it), plan.finalStage)
         // The āmanta word is filtered before it is joined: the joined result records only the joining sandhi.
         }.filter(::plain).flatMap { if (!isAmanta(it)) listOf(it)
             // 3.1.40 कृञ्: the pratyāhāra कृञ् takes in भू and अस् as well as कृ.
-            else listOf("कृ", "भू", "अस्").map { auxiliary -> periphrasticPerfect(it, request, targetPada, auxiliary) } }
+            // 3.1.41 names कृ alone, in लोट्: विदाङ्कुर्वन्तु.
+            else if (request.lakara == Lakara.LOT) periphrasticPerfects(it, request, targetPada)
+            else listOf("कृ", "भू", "अस्").flatMap { auxiliary -> periphrasticPerfects(it, request, targetPada, auxiliary) } }
         return (listOf(default) + alternatives).filter(::plain).distinctBy { it.final.surface }
     }
 
+    /** 3.1.70 gives some roots another vikaraṇa than their gaṇa's: त्रसति, त्रुट्यति. */
+    private fun TingantaFormPlan.requiredFor(result: DerivationResult): Set<String> =
+        if (result.final.appliedSutras.any { it == "3.1.70" || it == "3.1.71" || it == "3.1.82" }) requiredSutras - setOf("3.1.69", "3.1.77", "3.1.81")
+        // गा + शप् is गा, which does not end in अ: अगाताम्, अगात.
+        else if (result.final.allEffectiveTerms.any { it.sourceDhatuId == "01.1101" }) requiredSutras - setOf("7.2.81", "7.1.3") else requiredSutras
+
     /** 2.4.81 आमः has deleted the लिट् after आम्; sandhi may already have joined आम् to the stem (बुभूषाम्). */
-    private fun isAmanta(result: DerivationResult) = "2.4.81" in result.final.appliedSutras
+    private fun isAmanta(result: DerivationResult) = result.final.appliedSutras.any { it == "2.4.81" || it == "3.1.41" }
 
     private val phoneticOptions = setOf("8.4.46", "8.4.47", "8.4.57")
 
@@ -94,14 +102,17 @@ class TingantaEngine(
         }
         if (request.yangLuk) return prepareYangLuk(request)
         val hasYang = "यङ्" in request.sanadiPratyayas
-        val dhatu = findDhatu(request.dhatu, request.pada.takeIf { request.sanadiPratyayas.isNotEmpty() && !hasYang }, request.gana)
+        val dhatu = findDhatu(request.dhatu,
+            // A causative takes both padas whatever its root has (1.3.74), so the pada asked for does not choose the root.
+            request.pada.takeIf { !hasYang && !("णिच्" in request.sanadiPratyayas && request.gana == null) }, request.gana, sanadi = request.sanadiPratyayas.isNotEmpty())
         val targetPada = if (hasYang) {
             require(request.pada == null || request.pada == PadaType.ATMANEPADA) { "यङ् derives an Ātmanepada stem." }
             PadaType.ATMANEPADA
         } else {
             resolvePada(if ("णिच्" in request.sanadiPratyayas) PadaType.UBHAYAPADA else lakaraPada(dhatu, request), request.pada)
         }
-        val effectiveGana = if (request.sanadiPratyayas.isEmpty()) dhatu.gana else DhatuGana.BHVADI
+        // विच्छ् takes आय (3.1.28), and that stem has शप्, not the श of its gaṇa: विच्छायति.
+        val effectiveGana = if (request.sanadiPratyayas.isEmpty() && dhatu.id != "06.0159") dhatu.gana else DhatuGana.BHVADI
         val plan = requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, targetPada, request.lakara, effectiveGana, request.ashis)) {
             "No complete downstream plan exists for ${TingAffix.select(request.purusha, request.vacana, targetPada)?.upadesha}."
         }
@@ -119,15 +130,19 @@ class TingantaEngine(
 
     /**
      * यङ्लुक्: after 2.4.74 the stem is conjugated like an अदादि root (चर्करीतं च in that gaṇa) in parasmaipada (Kāśikā on
-     * 7.4.65: अन्यत्र यङ्लुगन्तादात्मनेपदं न भवति), in the sārvadhātuka lakāras लट्, लोट्, लङ् and विधिलिङ्.
+     * 7.4.65: अन्यत्र यङ्लुगन्तादात्मनेपदं न भवति). Before लिट् it takes आम्, as a root with an affix does (3.1.35; in mantra नोनाव):
+     * लोलवाञ्चकार. In लुट्, लृट्, लृङ् and लुङ् only a seṭ root is taken: whether 7.2.10 still bars इट् after an aniṭ root, the Kāśikā does not say.
      */
     private fun prepareYangLuk(request: TingantaDerivationRequest): Prepared {
-        require(request.sanadiPratyayas == listOf("यङ्") && request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING) && !request.ashis &&
-            request.pada != PadaType.ATMANEPADA) {
-            "यङ्लुक् is derived from यङ् alone, in the parasmaipada of लट्, लोट्, लङ् and विधिलिङ्."
+        require(request.sanadiPratyayas == listOf("यङ्") && request.lakara != Lakara.LET && request.pada != PadaType.ATMANEPADA) {
+            "यङ्लुक् is derived from यङ् alone, in the parasmaipada."
         }
         val dhatu = findDhatu(request.dhatu, gana = request.gana)
-        val plan = requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, PadaType.PARASMAIPADA, request.lakara, DhatuGana.ADADI))
+        require(request.lakara !in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG, Lakara.LUNG) || dhatu.itStatus == dev.panini.shiksha.ItStatus.SET) {
+            "यङ्लुक् before an affix that could take इट् is derived only for seṭ roots; ${request.dhatu} is not one."
+        }
+        require(request.lakara != Lakara.LUNG || dhatu.derivationalSurface != "भू") { "The लुङ् of बोभू is not settled by the Kāśikā." }
+        val plan = requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, PadaType.PARASMAIPADA, request.lakara, DhatuGana.ADADI, request.ashis))
         val state = request.copy(pada = PadaType.PARASMAIPADA).initialState(dhatu)
         return Prepared(state.copy(terms = state.terms.map { it.copy(gana = DhatuGana.ADADI) },
             samjnas = state.samjnas + SamjnaAssignment(state.terms.first().id, dev.panini.shiksha.Samjna.YAN_LUK)), plan, PadaType.PARASMAIPADA)
@@ -159,18 +174,19 @@ class TingantaEngine(
      * the main root: एधाम् + चक्रे. The two words are then joined by sandhi (एधाञ्चक्रे). The full derivation of each word
      * stays in the joined result's pada sources.
      */
-    private fun periphrasticPerfect(amanta: DerivationResult, request: TingantaDerivationRequest, pada: PadaType,
-        auxiliary: String = "कृ"): DerivationResult {
+    private fun periphrasticPerfects(amanta: DerivationResult, request: TingantaDerivationRequest, pada: PadaType,
+        auxiliary: String = "कृ"): List<DerivationResult> {
         // 1.3.63 carries the pada over to कृ only; भू and अस् stay parasmaipada (एधाम्बभूव, एधामास).
         // In the passive the लिट् is itself कर्मणि, so every auxiliary takes ātmanepada (1.3.13): कारयाम्बभूवे, कारयामासे.
         val karmani = request.prayoga != dev.panini.core.Prayoga.KARTARI
         val auxiliaryPada = if (auxiliary == "कृ" || karmani) pada else PadaType.PARASMAIPADA
-        val anuprayoga = derive(TingantaDerivationRequest(auxiliary, request.vacana, request.purusha, Lakara.LIT,
-            pada = auxiliaryPada, prayoga = request.prayoga, environments = setOf(DerivationalEnvironment.ANUPRAYOGA)))
+        // Its first person has both forms by 7.1.91: चोरयाञ्चकार, चोरयाञ्चकर.
+        val anuprayogas = deriveAll(TingantaDerivationRequest(auxiliary, request.vacana, request.purusha, request.lakara,
+            gana = DhatuGana.TANADI.takeIf { auxiliary == "कृ" }, pada = auxiliaryPada, prayoga = request.prayoga, environments = setOf(DerivationalEnvironment.ANUPRAYOGA)))
         val sandhi = SandhiEngine(engine)
-        return sandhi.join(sandhi.padaFromDerivation(amanta, "amanta"), sandhi.padaFromDerivation(anuprayoga, "anuprayoga"),
+        return anuprayogas.map { anuprayoga -> sandhi.join(sandhi.padaFromDerivation(amanta, "amanta"), sandhi.padaFromDerivation(anuprayoga, "anuprayoga"),
             // Each word already has its own accent; the joined phrase is not one word for svara.
-            config.copy(computeSvara = false))
+            config.copy(computeSvara = false)) }
     }
 
     /**
@@ -231,14 +247,18 @@ class TingantaEngine(
         )
     }
 
-    private fun findDhatu(dhatu: String, preferredPada: PadaType? = null, gana: DhatuGana? = null) =
+    private fun findDhatu(dhatu: String, preferredPada: PadaType? = null, gana: DhatuGana? = null, sanadi: Boolean = true) =
         DhatuPatha.all
             .filter { (gana == null || it.gana == gana) &&
-                (it.upadesha == dhatu || it.derivationalSurface == dhatu || it.sourceSurface == dhatu) }
+                // A Dhātupāṭha number names one root where the form is shared: 04.0122 प्लुष्, not 04.0009.
+                (it.id == dhatu || it.upadesha == dhatu || it.derivationalSurface == dhatu || it.sourceSurface == dhatu) }
             .let(DhatuPatha::preferRoots)
+            // With a sanādi affix and no gaṇa named, a चुरादि root, which has its own णिच्, comes last: घटयति is the causative of घट् of भ्वादि.
+            .let { matches -> if (sanadi && gana == null) matches.sortedBy { it.gana == DhatuGana.CURADI } else matches }
             .let { matches ->
-                matches.firstOrNull { candidate ->
-                    preferredPada == null || candidate.pada == preferredPada || candidate.pada == PadaType.UBHAYAPADA
+                // Two entries of one gaṇa may differ only in their pada (शुभँ, शासुँ); an entry of another gaṇa is another root.
+                matches.firstOrNull { candidate -> (sanadi || candidate.gana == matches.first().gana) &&
+                    (preferredPada == null || candidate.pada == preferredPada || candidate.pada == PadaType.UBHAYAPADA)
                 } ?: matches.firstOrNull()
             }
             ?: throw IllegalArgumentException("Unknown dhatu: $dhatu")
@@ -251,6 +271,9 @@ class TingantaEngine(
         val ardhadhatuka = request.lakara in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)
         return when {
             dhatu.id == "06.0139" && ardhadhatuka && request.sanadiPratyayas.isEmpty() -> PadaType.PARASMAIPADA
+            // 3.1.28: with आय the parasmaipada only (पनायति); without it पन् and पण् keep their ātmanepada.
+            dhatu.id == "01.0508" && request.sanadiPratyayas.isEmpty() || dhatu.id == "01.0507" && DerivationalEnvironment.STUTI in request.environments ->
+                if (!ardhadhatuka && request.lakara != Lakara.LUNG && !request.ashis || request.pada == PadaType.PARASMAIPADA) PadaType.PARASMAIPADA else PadaType.ATMANEPADA
             dhatu.id == "02.0007" && (ardhadhatuka || request.lakara == Lakara.LUNG) -> when (request.pada) {
                 PadaType.PARASMAIPADA -> PadaType.UBHAYAPADA
                 else -> PadaType.ATMANEPADA

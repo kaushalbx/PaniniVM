@@ -35,7 +35,7 @@ object KryadibhyahShnaSutra : Sutra<DerivationState, DerivationChange>(
         return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() && dhatu.gana == DhatuGana.KRYADI &&
             context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
             context.allEffectiveTerms.none { it.matchesUpadesha("श्ना") || it.createdBySutra == sutra } &&
-            sutra !in context.appliedSutras
+            sutra !in context.appliedSutras && "3.1.82" !in context.appliedSutras
     }
 
     override fun apply(context: DerivationState): DerivationChange {

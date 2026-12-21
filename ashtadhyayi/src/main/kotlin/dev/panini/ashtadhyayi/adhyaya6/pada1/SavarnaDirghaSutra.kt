@@ -45,6 +45,8 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
+        // Before चङ् the root is doubled first (6.1.11): अदधन्.
+        if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
         if (internalPair(context) != null) return true
         if (context.terms.size < 2) return false
         val (leftIndex, rightIndex) = targetPair(context) ?: return false
@@ -146,6 +148,9 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private fun targetPair(context: DerivationState): Pair<Int, Int>? {
+        // The आ of the root and the अ of शप्, which the ending still follows: गाते.
+        context.terms.indices.firstOrNull { i -> context.terms[i].let { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.gana == DhatuGana.BHVADI && it.varnas.lastOrNull() == Svara.AA } &&
+            context.terms.getOrNull(i + 1)?.let { it.id == "shap" && it.varnas == listOf(Svara.A) } == true }?.let { return it to it + 1 }
         if (context.terms.size < 2) return null
         abhyasaPair(context)?.let { return it to it + 1 }
         context.terms.indices.firstOrNull { index ->

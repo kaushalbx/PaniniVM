@@ -18,9 +18,13 @@ object DivaUtSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     internal fun isDiv(term: DerivationTerm) = term.kind == TermKind.PRATIPADIKA && term.upadesha == "दिव्"
 
+    private val ajadiSup = setOf("औ", "जस्", "अम्", "औट्", "शस्", "टा", "ङे", "ङसि", "ङस्", "ओस्", "आम्", "ङि")
+
     private fun target(context: DerivationState) = context.terms.firstOrNull { term ->
         isDiv(term) && term.varnas.lastOrNull() == Vyanjana.VA &&
-            context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.PADA }
+            context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.PADA } &&
+            // पदस्येति किम्? दिवौ, दिवः: before a vowel-initial case ending the stem is no pada (1.4.18), so दिवा, not द्युना.
+            context.terms.last().let { it === term || it.upadesha !in ajadiSup }
     }
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState): DerivationChange {

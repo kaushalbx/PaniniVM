@@ -77,7 +77,9 @@ class DerivedVisargaLexicon private constructor(
             taddhitaEngine: TaddhitaEngine = TaddhitaEngine(),
             parallel: Boolean = false,
             /** More stems, whose forms are derived when a word asks for them; [surfaces] does not list those forms. */
-            onDemand: Collection<PratipadikaEntry> = emptyList()): DerivedVisargaLexicon {
+            onDemand: Collection<PratipadikaEntry> = emptyList(),
+            /** Kṛt stems with an upasarga, worked out for the word that asks. */
+            prefixed: PrefixedKrdantas? = null): DerivedVisargaLexicon {
             val index = mutableMapOf<String, MutableList<Candidate>>()
             val nominalIndex = mutableMapOf<String, MutableList<NominalCandidate>>()
             val avyayaIndex = mutableMapOf<String, MutableList<AvyayaCandidate>>()
@@ -163,7 +165,8 @@ class DerivedVisargaLexicon private constructor(
                 nominalIndex.mapValues { it.value.toList() }, avyayaIndex.mapValues { it.value.toList() },
                 failures.toList(), avyayaFailures.toList(),
                 entries.filter { it.linga.isEmpty() }.distinct(), unresolved.toList(),
-                onDemand.filter { extra -> entries.none { it.text == extra.text } }.takeIf { it.isNotEmpty() }?.let { OnDemandParadigms(it) }, sandhiEngine)
+                entries.map { it.text }.toSet().let { known -> onDemand.filter { it.text !in known } }.takeIf { it.isNotEmpty() || prefixed != null }
+                    ?.let { held -> OnDemandParadigms(held) { word -> prefixed?.stemsFor(word).orEmpty() } }, sandhiEngine)
         }
     }
 }

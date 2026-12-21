@@ -9,7 +9,7 @@ import dev.panini.sutra.*
 /**
  * 7.2.44 स्वरतिसूतिसूयतिधूञूदितो वा: after स्वृ, सू (अदादि and दिवादि), धूञ् and the ऊदित् roots a valādi ārdhadhātuka takes इट्
  * optionally: स्वरिता or स्वर्ता, सविता or सोता, गोपिता or गोप्ता (Kāśikā). The इट् branch comes first; the other leaves the root aniṭ.
- * Modelled before तास् and स्य and the kṛt तुमुन्, तृच्, तव्यत्; in लिट् 7.2.13 settles the इट्, and before kit affixes 7.2.11 and 7.2.15 deny it.
+ * Modelled before तास्, स्य, सिच् and सीयुट् and the kṛt तुमुन्, तृच्, तव्यत्; in लिट् 7.2.13 settles the इट्, and before kit affixes 7.2.11 and 7.2.15 deny it.
  * 7.2.45 reads the same place for the रधादि roots.
  */
 object SvaratisutisuyatiSutra : Sutra<DerivationState, DerivationChange>(
@@ -38,9 +38,12 @@ object SvaratisutisuyatiSutra : Sutra<DerivationState, DerivationChange>(
     internal fun valadiIndex(context: DerivationState): Int? {
         if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" } + 1
+        if (index > 0 && context.effectiveContext.isAshirling && context.terms.getOrNull(index)?.let { it.id == "siyut" && !it.itProcessingPending && it.varnas.firstOrNull() == Vyanjana.SA } == true) return index
         val affix = context.terms.getOrNull(index)?.takeIf { index > 0 && it.kind == TermKind.PRATYAYA } ?: return null
         val future = context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) && affix.upadesha in setOf("तासि", "स्य", "लुट्", "लृट्", "लृङ्")
-        return index.takeIf { future || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT) }
+        // सिच् and the सीयुट् of āśīrliṅ are valādi too: अगोपीत्, अगौप्सीत्; त्रपिषीष्ट, त्रप्सीष्ट. The roots of 7.2.72 have their own इट् before a parasmaipada सिच्.
+        val sic = affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty() && !StusudhunbhyahParasmaipadesuSutra.governs(context) && !AnjehSiciSutra.governs(context)
+        return index.takeIf { sic || future || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT) }
     }
 
     private fun index(context: DerivationState) = valadiIndex(context)?.takeIf { governs(context.terms[it - 1]) }

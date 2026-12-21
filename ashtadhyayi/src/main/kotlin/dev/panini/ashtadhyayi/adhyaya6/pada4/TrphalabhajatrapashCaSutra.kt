@@ -26,8 +26,8 @@ object TrphalabhajatrapashCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val roots = setOf("तॄ", "फलँ", "ञिफलाँ", "भजँ", "त्रपूँष्")
 
-    private fun root(context: DerivationState) = context.etvaRoot()
-        ?.takeIf { sutra !in context.appliedSutras && it.listedRoot()?.upadesha in roots }
+    private fun root(context: DerivationState) = if (sutra in context.appliedSutras) null
+        else context.etvaByVarttika() ?: context.etvaRoot()?.takeIf { it.listedRoot()?.upadesha in roots }
 
     override fun matches(context: DerivationState) = root(context) != null
 

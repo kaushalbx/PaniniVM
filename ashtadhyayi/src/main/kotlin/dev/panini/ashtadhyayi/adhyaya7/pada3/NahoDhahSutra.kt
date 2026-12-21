@@ -31,7 +31,8 @@ object NahoDhahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false
-        if (root.varnas != listOf(Vyanjana.NA, Svara.A, Vyanjana.HA)) return false
+        // नाह् is नह् with the vṛddhi of 7.2.3: अनात्सीत्.
+        if (root.varnas.size != 3 || root.varnas[0] != Vyanjana.NA || root.varnas[1] !in setOf(Svara.A, Svara.AA) || root.varnas[2] != Vyanjana.HA) return false
         val next = context.terms.drop(context.terms.indexOf(root) + 1).flatMap { it.varnas }.firstOrNull()
         return next == null || (next is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(
             Pratyahara.JHAL, next))

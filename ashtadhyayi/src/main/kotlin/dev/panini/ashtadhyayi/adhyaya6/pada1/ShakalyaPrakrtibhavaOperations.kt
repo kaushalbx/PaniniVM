@@ -16,6 +16,8 @@ internal fun DerivationState.vowelBoundary(): Triple<DerivationTerm, Svara, Svar
     if (stage == DerivationStage.FINAL || terms.size < 2) return null
     val left = terms[terms.size - 2]
     val right = terms.last()
+    // Inside a verb the vikaraṇa before its tiṅ ending is no pada: सुन्वन्ति, कुर्वते.
+    if (right.sourceTingAffix != null) return null
     val last = left.varnas.lastOrNull() as? Svara ?: return null
     val first = right.varnas.firstOrNull() as? Svara ?: return null
     if (!isPadaFinalVarna(left, left.varnas.lastIndex)) return null

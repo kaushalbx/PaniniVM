@@ -18,6 +18,11 @@ object UpadhayamCaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
+        // कीर्त् of कॄत् has its इर् from 7.1.101: कीर्तयति.
+        if (root.sourceDhatuId == "10.0155") {
+            val i = root.varnas.lastIndex - 2
+            return (root to i).takeIf { i > 0 && root.varnas[i] == Svara.I && root.varnas[i + 1] == Vyanjana.RA }
+        }
         val source = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceVarnas } ?: return null
         // The root's own cluster, as taught: the कुर् of कृ never qualifies.
         if (source.size < 3 || source[source.lastIndex - 1] !in setOf<Varna>(Vyanjana.RA, Vyanjana.VA) ||

@@ -13,7 +13,9 @@ import java.util.concurrent.ConcurrentHashMap
  * A word is never split to guess its stem. The stems that begin as it does are candidates; each one's forms are then derived
  * forward, and the word is found only if one of them is that very word.
  */
-class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCached: Int = 512) {
+class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCached: Int = 512,
+    /** More stems a word may come from, worked out for that word ([PrefixedKrdantas]). */
+    private val more: (String) -> Collection<PratipadikaEntry> = { emptyList() }) {
     data class Form(val entry: PratipadikaEntry, val request: SubantaDerivationRequest, val derivation: DerivationResult)
 
     private val byHead: Map<String, List<PratipadikaEntry>> = entries.distinct().filter { it.linga.isNotEmpty() }.groupBy { head(it.text) }
@@ -27,21 +29,20 @@ class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCa
     /** Every case form of a stem here that is written [surface]. */
     fun forms(surface: String): List<Form> {
         val word = normalized(surface)
-        return heads.flatMap { (length, _) ->
-            if (length > word.length) emptyList() else byHead[word.take(length)].orEmpty()
-        }.filter { word.length - head(it.text).length <= LONGEST_TAIL }.flatMap { entry -> paradigm(entry).filter { it.first == word }.map { it.second } }
+        val held = heads.flatMap { (length, _) -> if (length > word.length) emptyList() else byHead[word.take(length)].orEmpty() }
+        return (held + more(word).filter { it.linga.isNotEmpty() }).distinctBy { it.text to it.linga }.filter { word.length - head(it.text).length <= LONGEST_TAIL }.flatMap { entry -> paradigm(entry).filter { it.first == word }.map { it.second } }
     }
 
     private fun paradigm(entry: PratipadikaEntry): List<Pair<String, Form>> {
         paradigms[entry]?.let { return it }
-        val engine = engines.get()
         val forms = entry.linga.flatMap { linga ->
-            SupAffix.entries.flatMap { affix ->
+            SupAffix.entries.parallelStream().map { affix ->
+                val engine = engines.get()
                 val request = SubantaDerivationRequest(entry.text, affix.vibhakti, affix.vacana, linga, stemFormation = entry.stemFormation,
                     pratipadikaUpadesha = entry.upadesha)
                 // A cell the engine cannot derive is left out; the others stand.
                 runCatching { engine.deriveAll(request) }.getOrDefault(emptyList()).map { normalized(it.final.surface) to Form(entry, request, it) }
-            }
+            }.toList().flatten()
         }
         if (paradigms.size >= maxCached) paradigms.clear()
         paradigms[entry] = forms

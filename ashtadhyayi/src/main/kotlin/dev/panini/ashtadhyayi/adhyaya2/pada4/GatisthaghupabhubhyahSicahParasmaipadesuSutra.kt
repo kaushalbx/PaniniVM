@@ -30,7 +30,8 @@ object GatisthaghupabhubhyahSicahParasmaipadesuSutra : Sutra<DerivationState, De
         if (sicIndex <= 0 || sicIndex == context.terms.lastIndex) return false
         val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
         val ending = context.terms.last()
-        return isGatisthaGhuPaBhu(context, dhatu) && ending.sourceTingAffix?.pada == dev.panini.core.PadaType.PARASMAIPADA
+        // धेट् is घु, but 2.4.78 makes its luk optional.
+        return dhatu.sourceDhatuId !in VibhashaGhradhetshachasahSutra.ghradi && isGatisthaGhuPaBhu(context, dhatu) && ending.sourceTingAffix?.pada == dev.panini.core.PadaType.PARASMAIPADA
     }
 
     override fun apply(context: DerivationState): DerivationChange {

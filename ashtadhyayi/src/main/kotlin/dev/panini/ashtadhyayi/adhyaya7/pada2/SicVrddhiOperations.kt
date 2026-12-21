@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.ashtadhyayi.adhyaya2.pada4.GatisthaghupabhubhyahSicahParasmaipadesuSutra
 import dev.panini.ashtadhyayi.adhyaya2.pada4.LungiCaSutra
 import dev.panini.core.PadaType
@@ -18,7 +19,7 @@ internal data class SicLocus(val dhatu: DerivationTerm, val withIt: Boolean)
 
 internal fun sicLocus(context: DerivationState): SicLocus? {
     // The vṛddhi rules read the aṅga once 7.2.35 has decided इट्: 7.2.4 and 7.2.7 turn on it.
-    if (ArdhadhatukasyedValadehSutra.matches(context)) return null
+    if (ArdhadhatukasyedValadehSutra.matches(context) || context.optionalItPending() || StusudhunbhyahParasmaipadesuSutra.matches(context) || AnjehSiciSutra.matches(context)) return null
     if (YamaramanamatamSakCaSutra.matches(context) || LungiCaSutra.matches(context)) return null
     if (GatisthaghupabhubhyahSicahParasmaipadesuSutra.matches(context)) return null
     val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
@@ -28,6 +29,10 @@ internal fun sicLocus(context: DerivationState): SicLocus? {
         (ending.sourceTingAffix == null && context.effectiveContext.rupa.pada == PadaType.PARASMAIPADA)
     if (!parasmaipada) return null
     val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return null
+    // 1.2.1: सिच् after कुटादि is ṅit, so 1.1.5 bars vṛddhi: अनुवीत्, अकडीत्.
+    if (dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(dhatu) && context.terms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) return null
+    // A stem in आय is not the bare root: अगोपायीत्.
+    if (context.hasSvarthaStem()) return null
     return SicLocus(dhatu, context.terms[sicIndex - 1].id == "it-agama")
 }
 

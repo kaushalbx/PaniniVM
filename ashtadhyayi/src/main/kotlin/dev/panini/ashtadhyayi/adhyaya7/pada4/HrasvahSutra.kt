@@ -22,6 +22,8 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         // 7.4.94 दीर्घो लघोः is the later, specific lengthening: अचीकरत्.
         if ("7.4.94" in context.appliedSutras) return false
+        // The ऐ of ऐयः is the आट् joined to the abhyāsa (6.1.90), not the abhyāsa's own vowel.
+        if (context.terms.any { it.sourceDhatuId == "03.0017" } && "6.1.90" in context.appliedSutras) return false
         // So is 7.4.70 अत आदेः for the initial अ of a लिट् abhyāsa: आस, आनर्छ.
         if ("7.4.70" in context.appliedSutras || "7.4.69" in context.appliedSutras) return false
         // And 7.4.82 गुणो यङ्लुकोः, 7.4.83 दीर्घोऽकितः in यङ्: बोभूयते, पापच्यते.

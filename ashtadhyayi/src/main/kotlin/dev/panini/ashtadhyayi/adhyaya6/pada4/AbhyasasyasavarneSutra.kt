@@ -27,6 +27,8 @@ object AbhyasasyasavarneSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(context: DerivationState): Int? {
         val index = context.terms.indexOfFirst { it.id == "abhyasa" }
         if (index < 0) return null
+        // In आंससत् the abhyāsa is the second syllable, and its root has lost the first (6.1.2).
+        if (context.terms.any { it.id == "ajadi" }) return null
         val abhyasa = context.terms[index]
         if (context.samjnas.none { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA }) return null
         val last = abhyasa.varnas.lastOrNull() as? Svara ?: return null

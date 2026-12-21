@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada4
 
+import dev.panini.derivation.TermKind
+import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -26,7 +28,12 @@ object RingShayaglingkshuSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     private fun root(context: DerivationState) =
-        rootBeforeKitYasut(context)?.takeIf { it.varnas.lastOrNull() == Svara.R && !takesArtiGuna(it) }
+        (rootBeforeKitYasut(context) ?: beforeSha(context))?.takeIf { it.varnas.lastOrNull() == Svara.R && it.sourceDhatuId != "02.0067" && !takesArtiGuna(it) }
+    /** Before श too, where no 7.4.29 guṇa follows: म्रियते, द्रियते. */
+    private fun beforeSha(context: DerivationState): DerivationTerm? {
+        val index = context.terms.indexOfFirst { it.upadesha == "श" && it.kind == TermKind.PRATYAYA && !it.itProcessingPending && it.varnas == listOf(Svara.A) }
+        return context.terms.getOrNull(index - 1)?.takeIf { it.kind == TermKind.DHATU }
+    }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))

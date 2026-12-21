@@ -26,16 +26,17 @@ class LingSicVarnaTest {
     fun `sic insertion targets the same pronounced affix that matches`() {
         // 7.2.42 covers वृङ्, वृञ् and the ॠ-final roots (anuvṛtti of 7.2.38).
         val root = DerivationTerm("root", "वृ", TermKind.DHATU, upadesha = "वृङ्")
-        val raw = DerivationTerm("raw", "सिँच्", TermKind.PRATYAYA, upadesha = "सिँच्")
         val sic = DerivationTerm("sic", "स्ऽ", TermKind.PRATYAYA, upadesha = "सिँच्")
         val ending = DerivationTerm("ending", "त", TermKind.PRATYAYA, upadesha = TingAffix.TA.upadesha)
-        val original = DerivationState(listOf(root, raw, sic, ending))
+        val original = DerivationState(listOf(root, sic, ending))
         assertTrue(LingsicorAtmanepadesuSutra.matches(original))
         val result = LingsicorAtmanepadesuSutra.apply(original).state
         val augment = result.terms.single { it.id == "it-agama" }
         assertEquals(sic.id, augment.augmentTargetId)
         assertEquals(ItProcessingPhase.RAW_UPADESHA, augment.itProcessingPhase)
-        assertEquals(listOf(root, raw, sic, ending), result.terms.filter { it.id != augment.id })
+        // The affix is marked as asked, so that the option is not put to it twice.
+        assertTrue("7.2.42" in result.terms.single { it.id == sic.id }.establishedBySutras)
+        assertEquals(listOf(root, sic, ending).map { it.id to it.surface }, result.terms.filter { it.id != augment.id }.map { it.id to it.surface })
         assertFalse(LingsicorAtmanepadesuSutra.matches(result))
         assertFalse(LingsicorAtmanepadesuSutra.matches(original.replaceTerm(ending.id, ending.copy(upadesha = TingAffix.TIP.upadesha))))
         assertFalse(LingsicorAtmanepadesuSutra.matches(original.replaceTerm(root.id, DerivationTerm("root", "नी", TermKind.DHATU, upadesha = "णीञ्"))))

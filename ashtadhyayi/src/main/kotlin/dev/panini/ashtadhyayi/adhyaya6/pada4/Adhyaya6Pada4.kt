@@ -3,6 +3,13 @@ package dev.panini.ashtadhyayi.adhyaya6.pada4
 import dev.panini.sutra.Sutra
 
 object Adhyaya6Pada4 { val sutras: List<Sutra<*, *>> = listOf(
+        MitamHrasvahSutra,
+        RanjeshCaSutra,
+        DaridraterArdhadhatukeSutra,
+        ShaHauSutra,
+        YeVibhashaSutra,
+        LopashCasyanyatarasyamSutra,
+        ShnanNalopahSutra,
         LopoYiSutra,
         AaCaHauSutra,
         JahatesCaSutra,

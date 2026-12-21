@@ -74,9 +74,9 @@ class AshirlingTest {
     }
 
     @Test fun `atmanepada - siyut, it, kit by 1 2 11 and 1 2 12, satva`() {
-        assertEquals("एधिषीष्ट एधिषीयाताम् एधिषीरन् एधिषीष्ठाः एधिषीयाथाम् एधिषीढ्वम् एधिषीय एधिषीवहि एधिषीमहि",
+        assertEquals("एधिषीष्ट एधिषीयास्ताम् एधिषीरन् एधिषीष्ठाः एधिषीयास्थाम् एधिषीध्वम् एधिषीय एधिषीवहि एधिषीमहि",
             paradigm("एध्", PadaType.ATMANEPADA))
-        assertEquals("नेषीष्ट नेषीयाताम् नेषीरन्", paradigm("नी", PadaType.ATMANEPADA).split(" ").take(3).joinToString(" "))
+        assertEquals("नेषीष्ट नेषीयास्ताम् नेषीरन्", paradigm("नी", PadaType.ATMANEPADA).split(" ").take(3).joinToString(" "))
         assertEquals("कृषीष्ट", form("कृ", PadaType.ATMANEPADA))
         assertEquals("भित्सीष्ट", form("भिद्", PadaType.ATMANEPADA))
         assertEquals("लप्सीष्ट", form("लभ्", PadaType.ATMANEPADA))

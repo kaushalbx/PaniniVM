@@ -28,12 +28,14 @@ object SandhiKoshEvaluationRunner {
             PratyaharaNamePratipadikas.entries()).distinctBy { it.text } else emptyList()
         println("SANDHIKOSH TIMING names listed at ${seconds()}s")
         // One build derives every paradigm once; incomplete names are then removed, never declared stems.
+        val prefixed = if (lexicalPolicy == "declared") PrefixedKrdantas() else null
         val built = if (lexicalPolicy == "declared") DerivedVisargaLexicon.build(
             (fixed + names.filter { name -> fixed.none { it.text == name.text } }).distinctBy { it.text },
             avyayaRequests = DeclaredAvyayaDerivations.requests,
             ganaAvyayaUpadeshas = DeclaredSvaradiAvyayas.upadeshas, parallel = true,
             // The क्तिन् nouns and भावे क्त stems are too many to build whole; their forms are derived when a row asks.
-            onDemand = KrdantaBhavaPratipadikas.entries()) else null
+            // So are the participles and the kṛt stems with an upasarga (उपस्थितः, स्वीकारः).
+            onDemand = KrdantaBhavaPratipadikas.entries() + prefixed!!.participles(), prefixed = prefixed) else null
         val fixedTexts = fixed.map { it.text }.toSet()
         val incomplete = built?.let { lexicon ->
             (lexicon.failures.map { it.request.pratipadika } + lexicon.unresolvedSources.map { it.request.pratipadika }).toSet()

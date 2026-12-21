@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra
 import dev.panini.ashtadhyayi.adhyaya2.pada4.JuhotyadibhyahShluhSutra
@@ -77,7 +78,8 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     if ("1.2.5" in affix.establishedBySutras || "1.2.9" in affix.establishedBySutras ||
         "1.2.8" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
-    if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA) return false
+    // The pit आट् is in the ending; a श before it stays ṅit: किराणि, पृच्छानि.
+    if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA && affix.sourceTingAffix != null) return false
     // 3.4.115 लिट् च: a लिट् ending is ārdhadhātuka, so 1.2.4 never reaches it (थल् stays pit: जघन्थ).
     if (rupa.lakara == Lakara.LIT) return false
     // 3.4.113 तिङ्शित्सार्वधातुकम्: only a tiṅ or a śit affix is sārvadhātuka; a term that carries स्य or णिच् is not,
@@ -93,13 +95,18 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
 internal val ktvaKitRoots = setOf("मृड्", "मृद्", "गुध्", "कुष्", "क्लिश्", "वद्", "वस्",
     "रुद्", "विद्", "मुष्", "ग्रह्", "स्वप्", "प्रच्छ्")
 
-internal val tinVikaranaSutras =setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.33", "3.1.43")
+internal val tinVikaranaSutras =setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.70", "3.1.74", "3.1.71", "3.1.75", "3.1.76", "3.1.82", "3.1.80", "3.1.33", "3.1.43")
 
 internal val lakaraUpadeshas = setOf("लट्", "लिट्", "लुट्", "लृट्", "लेट्", "लोट्", "लङ्", "लिङ्", "लुङ्", "लृङ्")
 
 internal val rawLitEndings = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "त", "झ")
 
 internal fun isJhal(varna: Varna) = varna is Vyanjana && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, varna)
+
+/** The यासुट् right after [root]: ṅit (3.4.103), or kit in āśīrliṅ (3.4.104). It is the start of the ending (1.1.46), so the aṅga meets it. */
+internal fun DerivationState.yasutAfter(root: DerivationTerm): DerivationTerm? =
+    terms.getOrNull(terms.indexOfFirst { it.id == root.id } + 1)?.takeIf { it.id == "yasut" && !it.itProcessingPending &&
+        (!effectiveContext.isAshirling || it.hasEffectiveMarker(ItMarker.KIT)) }
 
 internal val hiVarnas = listOf(Vyanjana.HA, Svara.I)
 

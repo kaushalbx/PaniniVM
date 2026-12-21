@@ -24,8 +24,9 @@ object ShitiDirghaSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
+    // क्लम् with शप् (3.1.70): क्लामति.
     // क्रम् is listed as parasmaipada in this Dhātupāṭha, so 7.3.76's pada condition holds for every entry.
-    private val roots = listOf("ष्ठिव्", "ष्ठिवु", "क्रम्").map { it.toVarnas() }
+    private val roots = listOf("ष्ठिव्", "ष्ठिवु", "क्रम्", "क्लम्").map { it.toVarnas() }
     override fun matches(context: DerivationState) =
         context.rootBefore(roots, setOf("शप्", "श्यन्"))?.let { context.notYetApplied(it, sutra) } == true
     override fun apply(context: DerivationState): DerivationChange {

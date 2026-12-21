@@ -50,6 +50,8 @@ object SkohSamyogadyorAnteCaSutra : Sutra<DerivationState, DerivationChange>(
      * Kept to a root's own final cluster.
      */
     private fun jhaliSite(context: DerivationState): Pair<String, Int>? {
+        // The cluster that ends the word is 8.2.23's, which comes first: अमङ्क्ष्यन्, अभ्रक्ष्यन्.
+        if (SamyogantasyaLopaSutra.matches(context)) return null
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val root = context.terms.getOrNull(index) ?: return null
         val next = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() }?.varnas?.firstOrNull() ?: return null

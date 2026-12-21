@@ -46,6 +46,8 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage !in setOf(DerivationStage.IT_PROCESSED, DerivationStage.ANGAKARYA, DerivationStage.PADA_FORMED)) return false
+        // 3.1.36 gives आम् to the listed root first: अराञ्चकार, अयाञ्चक्रे.
+        if (dev.panini.ashtadhyayi.adhyaya3.pada1.IjashChaSutra.matches(context)) return false
         if (internalTarget(context) != null) return true
 
         val terms = context.terms

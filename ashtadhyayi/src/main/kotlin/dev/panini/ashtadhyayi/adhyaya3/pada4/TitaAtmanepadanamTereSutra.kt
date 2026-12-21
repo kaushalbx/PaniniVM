@@ -31,11 +31,15 @@ object TitaAtmanepadanamTereSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("3.4.94", "6.1.77", "6.1.78", "6.1.87", "6.1.101", "8.2.23"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // The इट् of 7.2.77 and 7.2.78 is in front of an ending that already has its form: ईडिषे, ईडिध्वे.
+        if ("7.2.77" in context.appliedSutras || "7.2.78" in context.appliedSutras) return false
+        // The ई of 7.3.95 is in front of an ending that already has its ए: स्तुवीते.
+        if ("7.3.95" in context.appliedSutras) return false
         val lakara = context.effectiveContext.rupa.lakara
         if (lakara !in setOf(Lakara.LAT, Lakara.LET, Lakara.LIT, Lakara.LOT, Lakara.LRT, Lakara.LUT)) return false
         val ending = context.terms.last()
         val atoNgitahCompleted = context.droppedTerms.any { it.id == "ato-ngit-it" }
-        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.gana in nonAStemGanas
+        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let { it.gana in nonAStemGanas || it.sourceDhatuId == "01.1101" } == true
         if (lakara == Lakara.LOT && context.appliedSutras.any { it in setOf("3.4.90", "3.4.91", "3.4.93") }) return false
         if (lakara == Lakara.LOT && ending.upadesha == "ध्वम्") return false
         if (lakara == Lakara.LIT && ending.upadesha in setOf("त", "झ")) return false
@@ -76,7 +80,7 @@ object TitaAtmanepadanamTereSutra : Sutra<DerivationState, DerivationChange>(
 
         val atoNgitahCompleted = context.droppedTerms.any { it.id == "ato-ngit-it" }
         val lakara = context.effectiveContext.rupa.lakara
-        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.gana in nonAStemGanas
+        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let { it.gana in nonAStemGanas || it.sourceDhatuId == "01.1101" } == true
         val replacement = replacement(ending.upadesha, lakara, isNonAStem, atoNgitahCompleted)
             ?: error("3.4.79 received a non-Ātmanepada ending: ${ending.upadesha}")
         return DerivationChange(

@@ -147,6 +147,10 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         if (allVarnas.getOrNull(target.targetPosition - 1) == Vyanjana.BHA &&
             context.allEffectiveTerms.any { term -> (term.sourceDhatuId?.let { id ->
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return "8.4.39"
+        // क्षुभान keeps its न too.
+        if (context.allEffectiveTerms.any { it.sourceDhatuId == "09.0055" }) return "8.4.39"
+        // तृप्नु is in the gaṇa: तृप्नोति.
+        if (context.allEffectiveTerms.any { it.sourceDhatuId == "05.0028" }) return "8.4.39"
         // नृतिर्यङि प्रयोजयति (Kāśikā on 8.4.39): नरीनृत्यते, नर्नर्त्ति.
         if (nrtiYangi(context)) return "8.4.39"
 
@@ -167,13 +171,12 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
 
         // Guard: do not retroflex a nasal that lives inside a tiṅ affix term that is not
         // part of a known vikaraṇa nasal (Rudhādi श्नम् infix or Kryādi श्ना).
-        // Without this, the 'न' in endings like आनि (LOT MIP) would be mistakenly
-        // retroflexed when the root happens to contain र/ष (e.g. Curādi चोर-).
+        // The आनि of लोट् is the one tiṅ ending that 8.4.2 does reach (चोरयाणि).
         // Vibhakti endings (रामाणाम्, ऋषिणा) are also PRATYAYA but are NOT tiṅ affixes,
         // so we specifically exclude only the tiṅ-affix family by upadeśa membership.
         if (!isStrongRudhadiShnam && !isKryadiShnaNasal) {
             val tingUpadeshas = TingAffix.entries.mapTo(mutableSetOf()) { it.upadesha }
-            if (target.term.kind == TermKind.PRATYAYA && target.term.upadesha in tingUpadeshas) return "tin"
+            if (target.term.kind == TermKind.PRATYAYA && target.term.upadesha in tingUpadeshas && !isLotAni(context, target.term)) return "tin"
         }
 
         positions.getOrNull(target.targetPosition + 1)?.varna?.let { next ->
@@ -182,6 +185,11 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
 
         return null
     }
+
+    /** The आनि of लोट् (3.4.89) is in one pada with its root: चराणि, करवाणि, पुष्याणि. */
+    private fun isLotAni(context: DerivationState, term: dev.panini.derivation.DerivationTerm) =
+        context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LOT && context.effectiveContext.rupa.purusha == dev.panini.core.Purusha.UTTAMA &&
+            context.effectiveContext.rupa.vacana == dev.panini.core.Vacana.EKAVACANA && term.kind == TermKind.PRATYAYA
 
     /** नृत् with यङ्, which क्षुभ्नादि lists; 8.4.1 reads it too, for the रुक् of नर्नर्त्ति. */
     internal fun nrtiYangi(context: DerivationState) = context.allEffectiveTerms.any { it.upadesha == "यङ्" } &&
@@ -221,7 +229,18 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                     owned.term, owned.varnaIndex)) return null
             return Target(owned.term, owned.varnaIndex, triggerPosition, targetPosition)
         }
-        val triggerPosition = positions.indexOfLast { it.varna in triggers }
+        // The न of a vikaraṇa is read from the र्/ष्/ऋ before it, not from one in the ending: वृण्वीरन्.
+        val shnu = positions.indexOfFirst { it.term.matchesUpadesha("श्नु") && it.varna == Vyanjana.NA }
+        // A root's own न् before व् (रिन्व्, रन्व्) is read inside the root, whatever the affix has: रिण्विता.
+        val own = positions.indexOfFirst { it.term.kind == TermKind.DHATU && it.varna == Vyanjana.NA && it.term.varnas.getOrNull(it.varnaIndex + 1) == Vyanjana.VA }
+        val inRoot = (own - 1 downTo 0).firstOrNull { positions[it].term.id == positions[own].term.id && positions[it].varna in triggers }
+        // So is the न of श्नम् before its अ, whatever the ending has: रिणक्षि.
+        val infix = positions.indexOfFirst { it.term.kind == TermKind.DHATU && it.term.gana == DhatuGana.RUDHADI && it.varna == Vyanjana.NA && it.term.varnas.getOrNull(it.varnaIndex + 1) == Svara.A }
+        val inInfix = (infix - 1 downTo 0).firstOrNull { positions[it].term.id == positions[infix].term.id && positions[it].varna in triggers }
+        if (inInfix != null) return Target(positions[infix].term, positions[infix].varnaIndex, inInfix, infix)
+        if (inRoot != null) return Target(positions[own].term, positions[own].varnaIndex, inRoot, own)
+        val triggerPosition = if (shnu > 0 && positions.take(shnu).any { it.varna in triggers }) positions.take(shnu).indexOfLast { it.varna in triggers }
+            else positions.indexOfLast { it.varna in triggers }
         if (triggerPosition < 0) return null
         val targetPosition = (triggerPosition + 1..positions.lastIndex).firstOrNull { positions[it].varna == Vyanjana.NA } ?: return null
         val triggerOwned = positions[triggerPosition]
@@ -241,7 +260,7 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
             } ||
                 // The niṣṭhā न of 8.2.42 ff. (द्राण, वृक्ण) is in the same pada as its root.
                 targetOwned.term.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU)
-            if (triggerOwned.term.kind == TermKind.DHATU && !isKrdantaNimitta) return null
+            if (triggerOwned.term.kind == TermKind.DHATU && !isKrdantaNimitta && shnu < 0 && !isLotAni(context, targetOwned.term)) return null
         }
         return Target(targetOwned.term, targetOwned.varnaIndex, triggerPosition, targetPosition)
     }

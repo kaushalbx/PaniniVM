@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.awaitsGaShap
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -35,12 +36,15 @@ object JhoAntahSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (context.awaitsGaShap()) return false
         val affix = context.terms.lastOrNull() ?: return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU }
+        if (context.terms.any { it.sourceDhatuId == "01.1101" } && "6.1.101" in context.appliedSutras && affix.upadesha == "झ") return false // 7.1.5
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && affix.upadesha == "झि") return false
-        if (dhatu?.gana == DhatuGana.JUHOTYADI && affix.upadesha == "झि") return false
+        // 7.1.4 takes the झि of a doubled root, but after स्य the aṅga is not the doubled root: दास्यन्ति.
+        if (dhatu?.gana == DhatuGana.JUHOTYADI && affix.upadesha == "झि" && context.terms.none { it.id == "sya" || it.upadesha == "अङ्" || it.upadesha == "क्स" }) return false
         // लुङ्: the ending is read after च्लि's substitute, and after a surviving सिच् 3.4.109 gives जुस्: अपठिषुः.
-        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.upadesha == "झि") {
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.upadesha in setOf("झि", "झ")) {
             if (context.terms.any { it.upadesha == "च्लि" }) return false
             if (context.terms.none { it.upadesha in setOf("सिँच्", "क्स", "चङ्", "अङ्", "चिण्") } &&
                 "2.4.77" !in context.appliedSutras) return false
@@ -52,7 +56,7 @@ object JhoAntahSutra : Sutra<DerivationState, DerivationChange>(
         ) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LOT &&
             affix.upadesha == "झि" &&
-            context.terms.none { it.id == "shap" } &&
+            context.terms.none { it.id == "shap" || it.id == "shnu" || it.id == "tanadi-u" } &&
             context.droppedTerms.none { it.id == "shap" }) return false
 
         // 1. Affix must start with 'jh'
@@ -68,7 +72,7 @@ object JhoAntahSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
         val rawSuffix = affix.varnas.drop(1)
         val suffix = if (rawSuffix.firstOrNull() == Svara.A) rawSuffix.drop(1) else rawSuffix
-        val isSecondaryAtmanepadaJha = context.effectiveContext.rupa.lakara in setOf(Lakara.LANG, Lakara.LRNG) &&
+        val isSecondaryAtmanepadaJha = context.effectiveContext.rupa.lakara in setOf(Lakara.LANG, Lakara.LRNG, Lakara.LUNG) &&
             affix.upadesha == "झ"
         val replacement: List<Varna> = listOf(Svara.A, Vyanjana.NA, Vyanjana.TA) +
             (if (isSecondaryAtmanepadaJha && suffix.isEmpty()) listOf(Svara.A) else suffix)

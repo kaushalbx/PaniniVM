@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.vakya
 
+import dev.panini.derivation.isAshirling
+import dev.panini.ashtadhyayi.adhyaya6.pada4.yasutAfter
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya6.pada4.followingAffix
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
@@ -151,6 +153,10 @@ object VakyaReader {
             }) return false
         if (para.nnit && para.adi == null && para.orAffixes.isEmpty()) return true
         if (para.kvi && state.terms.getOrNull(state.terms.indexOf(root) + 1)?.hasCurrentAffix(dev.panini.core.KrtAffix.KVIP) == true) return true
+        // The kit यासुट् of āśīrliṅ is the start of the ending: बध्यात्.
+        if (para.kngit && state.effectiveContext.isAshirling && state.yasutAfter(root) != null) return true
+        // The इट् and सीयुट् of āśīrliṅ stand before the ending as its start: मोदिषीष्ट.
+        if (!para.kngit && state.effectiveContext.isAshirling && state.terms.any { it.id == "siyut" && it.varnas.isNotEmpty() }) return true
         val following = state.followingAffix(root) ?: return false
         if (following.affix.upadesha in para.notAffixes) return false
         val named = para.orAffixes.isNotEmpty() && para.orAffixes.any(following.affix::matchesUpadesha)

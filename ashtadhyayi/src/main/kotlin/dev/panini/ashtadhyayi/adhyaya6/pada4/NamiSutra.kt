@@ -36,7 +36,8 @@ object NamiSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
-        if (context.terms.size < 2) return false
+        // नाम् is the genitive plural, not the श्ना + अम् of a verb: अपुनाम्.
+        if (context.terms.size < 2 || context.effectiveContext.rupa.lakara != null) return false
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()

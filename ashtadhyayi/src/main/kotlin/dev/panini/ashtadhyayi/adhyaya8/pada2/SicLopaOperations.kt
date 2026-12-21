@@ -33,7 +33,7 @@ internal fun DerivationState.angaWorkPending(): Boolean = listOf(
     SiciVrddhihParasmaipadesuSutra,
     AtoLrantasyaSutra,
     VadavrajaHalantasyacahSutra,
-    AtoHaladerLaghohSutra,
+    // 7.2.7 is optional and, being sapādasaptādhyāyī, is asked before the tripādī anyway: अगादीत्, अगदीत्.
     SarvadhatukardhadhatukayohSutra,
     PugantalaghupadhasyaCaSutra,
     AstiSicoPrkteSutra,

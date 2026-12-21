@@ -66,11 +66,14 @@ enum class SanadiAffix(
     override val upadesha: String,
     override val initialSurface: String = upadesha,
     override val itMarkers: Set<ItMarker> = emptySet(),
+    override val alternateUpadeshas: Set<String> = emptySet(),
 ) : TypedAffix {
-    NIC("णिच्"),
+    /** णिङ् (3.1.30) is णिच् with a ङ् that only asks for the ātmanepada: कामयते. */
+    NIC("णिच्", alternateUpadeshas = setOf("णिङ्")),
     SAN("सन्"),
     YANG("यङ्"),
     IYANG("ईयङ्"),
+    AYA("आय"),
     KYAC("क्यच्"),
     KYANG("क्यङ्"),
     KAMYAC("काम्यच्");

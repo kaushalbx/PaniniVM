@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.yasutAfter
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.adhyaya6.pada4.followingAffix
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.core.ItMarker
@@ -51,9 +53,13 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         val following = context.terms.getOrNull(index + 1)
         // The other roots before any kit or ṅit affix: विध्यति, उष्टः, भृज्जति, पृष्ट. 1.2.5 leaves a लिट् ending after a cluster
         // non-kit (बभ्रज्जतुः). वय् stands only for वे in लिट् and is not modelled.
+        // The यासुट् of विधिलिङ् is ṅit (3.4.103): उश्यात्.
+        val kitYasut = context.yasutAfter(context.terms[index]) != null
+        if (context.terms[index].varnas in samprasarana && kitYasut) return true
         if (context.terms[index].varnas in samprasarana)
             return context.followingAffix(context.terms[index])?.let { context.isKngit(it.affix) } == true
         if (context.terms[index].varnas != listOf(Vyanjana.GA, Vyanjana.RA, Svara.A, Vyanjana.HA)) return false
+        if (kitYasut) return true
         // क्त, क्तवतु, क्त्वा (kit even with iṭ by 1.2.8) and its substitute ल्यप्: गृहीत, गृहीत्वा, सङ्गृह्य.
         val affix = context.terms.drop(index + 1).firstOrNull { it.kind != TermKind.AGAMA }
         if (affix != null && affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA, KrtAffix.LYAP)) return true

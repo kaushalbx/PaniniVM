@@ -28,7 +28,11 @@ object AtmanepadesvAnatahSutra : Sutra<DerivationState, DerivationChange>(
         val hasNonAStemVikarana = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.gana in setOf(
             DhatuGana.ADADI, DhatuGana.JUHOTYADI, DhatuGana.SVADI, DhatuGana.RUDHADI, DhatuGana.TANADI, DhatuGana.KRYADI,
         )
-        if (lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) && !hasNonAStemVikarana) return false
+        // गा + शप् is गा by 6.1.101: गाते, अगात.
+        val ga = context.terms.any { it.sourceDhatuId == "01.1101" } && "6.1.101" in context.appliedSutras
+        if (lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) && !hasNonAStemVikarana && !ga) return false
+        // The aṅga before झ is known only once च्लि has its substitute: अधुक्षन्त, अलविषत.
+        if (lakara == Lakara.LUNG && (context.terms.any { it.upadesha == "च्लि" } || "3.1.43" !in context.appliedSutras)) return false
         val endingIndex = context.terms.indexOfLast { it.upadesha == "झ" && it.varnas.firstOrNull() == Vyanjana.JHA }
         if (endingIndex <= 0) return false
         return context.terms[endingIndex - 1].varnas.lastOrNull() != Svara.A

@@ -19,7 +19,7 @@ object ArtipipartyoshCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.lakara in setOf(null, Lakara.LIT)) return null
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-        if (root.gana != DhatuGana.JUHOTYADI || root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } !in setOf("पॄ", "ऋ")) return null
+        if (root.gana != DhatuGana.JUHOTYADI || root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } !in setOf("पॄ", "पृ", "ऋ")) return null
         val at = abhyasa.varnas.indexOfFirst { it == Svara.R || it == Svara.RR }
         return if (at < 0) null else abhyasa to at
     }

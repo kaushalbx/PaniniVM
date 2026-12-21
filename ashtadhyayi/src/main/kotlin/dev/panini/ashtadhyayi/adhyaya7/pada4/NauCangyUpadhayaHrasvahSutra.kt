@@ -42,6 +42,8 @@ object NauCangyUpadhayaHrasvahSutra : Sutra<DerivationState, DerivationChange>(
         Svara.RR to Svara.R, Svara.E to Svara.I, Svara.AI to Svara.I, Svara.O to Svara.U, Svara.AU to Svara.U)
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
+        // 7.4.2 अग्लोपि: a stem that has lost its अ is not shortened: अचिकेतत्.
+        if ("6.4.48" in context.appliedSutras) return null
         if (sutra in context.appliedSutras || BhrajadiSutra.sutra in context.appliedSutras) return null
         val site = shorteningSite(context) ?: return null
         val upadesha = rootUpadeshaOf(site.first)

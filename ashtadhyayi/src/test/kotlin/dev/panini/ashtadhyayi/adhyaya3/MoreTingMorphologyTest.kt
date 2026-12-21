@@ -61,13 +61,14 @@ class MoreTingMorphologyTest {
     fun `substitutes jus for jhi in Laṅ via LanSakatayanasyaIvaSutra`() {
         val state = DerivationState(
             terms = listOf(
-                DerivationTerm("root", "भू", TermKind.DHATU, upadesha = "भू"),
+                DerivationTerm("root", "या", TermKind.DHATU, upadesha = "या", gana = dev.panini.core.DhatuGana.ADADI),
                 DerivationTerm("ting", "झि", TermKind.PRATYAYA, upadesha = "झि")
             ),
             context = DerivationalContext(rupa = Rupa(lakara = Lakara.LANG))
-        ).activateAdhikara("3.4.111")
-        val result = DerivationEngine(listOf(LanSakatayanasyaIvaSutra)).derive(state)
+        )
+        // शाकटायनस्यैव: an option; others say अयान्.
+        val result = DerivationEngine(listOf(LanSakatayanasyaIvaSutra)).deriveAll(state).first { option -> option.applications.any { it.sutra == "3.4.111" } }
         assertTrue(result.applications.any { it.sutra == "3.4.111" })
-        assertEquals("जुस्", result.final.allEffectiveTerms.last().upadesha)
+        assertEquals("उस्", result.final.allEffectiveTerms.last().surface)
     }
 }

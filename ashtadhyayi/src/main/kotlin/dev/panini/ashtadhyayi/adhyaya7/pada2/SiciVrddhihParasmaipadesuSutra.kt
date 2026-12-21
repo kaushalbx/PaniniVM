@@ -31,7 +31,7 @@ object SiciVrddhihParasmaipadesuSutra : Sutra<DerivationState, DerivationChange>
         val locus = sicLocus(context) ?: return false
         if (alreadyVrddhi(context, locus.dhatu)) return false
         // 7.2.5: जागृ and श्वि take no vṛddhi before इट्-सिच् (अजागरीत्, अश्वयीत्).
-        if (locus.withIt && rootUpadesha(locus.dhatu) in setOf("जागृ", "टुओँश्वि")) return false
+        if ((locus.withIt || (context.allEffectiveTerms + context.droppedTerms).any { it.id == "it-agama" }) && rootUpadesha(locus.dhatu) in setOf("जागृ", "टुओँश्वि")) return false
         return locus.dhatu.varnas.lastOrNull() in ik
     }
 

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.awaitsGaShap
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -35,6 +36,9 @@ object AtoDirghoYaniSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (context.awaitsGaShap()) return false
+        // The आ of the root and the अ of शप् are one आ by 6.1.101 first: श्रामि.
+        if (context.terms.zipWithNext().any { (root, shap) -> root.kind == dev.panini.derivation.TermKind.DHATU && root.varnas.lastOrNull() == Svara.AA && shap.id == "shap" && shap.varnas == listOf(Svara.A) }) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
@@ -42,6 +46,8 @@ object AtoDirghoYaniSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
         if (context.effectiveContext.rupa.lakara == Lakara.LOT && affix.upadesha == "झि") return false
+        // In लुङ् the च्लि comes between the stem and the ending: अगोपायिष्व.
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && "3.1.43" !in context.appliedSutras) return false
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LANG, Lakara.LRNG, Lakara.LUNG, Lakara.LING) &&
             affix.upadesha == "मिप्" && "3.4.101" !in context.appliedSutras
         ) return false

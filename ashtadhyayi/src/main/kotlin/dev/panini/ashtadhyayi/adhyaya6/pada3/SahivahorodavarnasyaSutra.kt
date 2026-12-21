@@ -15,7 +15,7 @@ import dev.panini.sutra.SutraType
 
 /**
  * 6.3.112: सहिवहोरोदवर्णस्य. When ढ् is elided (8.3.13), the अ of सह् and वह् becomes ओ instead of the dīrgha of
- * 6.3.111: उवह् + थ → उवोढ, वह् + त → वोढा.
+ * 6.3.111: उवह् + थ → उवोढ, वह् + त → वोढा, and by वर्ण also the आ of vṛddhi: अवोढाम्.
  */
 object SahivahorodavarnasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.3.112",
@@ -49,7 +49,7 @@ object SahivahorodavarnasyaSutra : Sutra<DerivationState, DerivationChange>(
             val term = context.terms.firstOrNull { it.id == deletion.targetId } ?: return@firstNotNullOfOrNull null
             if (term.kind != TermKind.DHATU || index == 0) return@firstNotNullOfOrNull null
             val upadesha = term.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: term.upadesha
-            if (upadesha !in roots || term.varnas.getOrNull(index - 1) != Svara.A) return@firstNotNullOfOrNull null
+            if (upadesha !in roots || term.varnas.getOrNull(index - 1) !in setOf(Svara.A, Svara.AA)) return@firstNotNullOfOrNull null
             term to index - 1
         }
 }

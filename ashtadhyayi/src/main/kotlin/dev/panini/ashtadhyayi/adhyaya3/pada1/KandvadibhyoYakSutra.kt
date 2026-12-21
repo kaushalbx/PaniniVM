@@ -31,7 +31,8 @@ object KandvadibhyoYakSutra : Sutra<DerivationState, DerivationChange>(
             GanaPatha.isEligibleMember(35, term.upadesha, term.lexicalUses) &&
             context.allEffectiveTerms.none { it.id == "${term.id}-yak" }
 
-    override fun matches(context: DerivationState): Boolean = context.terms.any { eligible(context, it) }
+    override fun matches(context: DerivationState): Boolean = // सुख and दुःख of the चुरादि gaṇa are other roots: सुखयति.
+        context.terms.none { it.gana == dev.panini.core.DhatuGana.CURADI } && context.terms.any { eligible(context, it) }
 
     override fun apply(context: DerivationState): DerivationChange {
         val terms = context.terms.flatMap { term ->

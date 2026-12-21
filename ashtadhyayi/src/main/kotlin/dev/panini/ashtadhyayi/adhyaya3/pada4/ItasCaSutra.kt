@@ -43,7 +43,7 @@ object ItasCaSutra : Sutra<DerivationState, DerivationChange>(
             context.allEffectiveTerms.none { it.upadesha in setOf("च्लि", "सिँच्", "क्स", "चङ्", "अङ्", "चिण्") }
         ) return false
         // झि is first replaced whole (3.4.109 जुस्, 3.4.110) or given अन्त् (7.1.3); 3.4.100 reads the result.
-        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && lastTerm.upadesha == "झि" &&
+        if (lastTerm.upadesha == "झि" &&
             lastTerm.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.JHA) return false
         // The rule applies only to the nine Parasmaipada tiṅ endings. It
         // therefore removes the surviving इ in ति and सि, but cannot target

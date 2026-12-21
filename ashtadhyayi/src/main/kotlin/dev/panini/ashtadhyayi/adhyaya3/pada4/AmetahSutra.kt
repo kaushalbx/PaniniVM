@@ -41,7 +41,8 @@ object AmetahSutra : Sutra<DerivationState, DerivationChange>(
                 // A doubled यङ्लुक् stem takes अत् for झि too (7.1.4): लालपतु.
                 DhatuGana.ADADI -> if (with(dev.panini.ashtadhyayi.adhyaya6.pada1.JakshityadayahShatSutra) { context.terms.any { it.id == "abhyasa" || it.kind == TermKind.DHATU && governs(it) } }) listOf(Svara.A, Vyanjana.TA, Svara.U) else listOf(Svara.A, Vyanjana.NA, Vyanjana.TA, Svara.U)
                 DhatuGana.SVADI, DhatuGana.RUDHADI, DhatuGana.TANADI, DhatuGana.KRYADI -> listOf(Svara.A, Vyanjana.NA, Vyanjana.TA, Svara.U)
-                else -> listOf(Vyanjana.NA, Vyanjana.TA, Svara.U)
+                // श्रु has श्नु (3.1.74) and कृण्व् उ (3.1.80), so its aṅga does not end in अ: शृण्वन्तु.
+                else -> if (context.terms.any { it.id == "shnu" || it.id == "tanadi-u" }) listOf(Svara.A, Vyanjana.NA, Vyanjana.TA, Svara.U) else listOf(Vyanjana.NA, Vyanjana.TA, Svara.U)
             }
         } else if (affix.upadesha == "झ" && context.terms.any { it.id == "shna" }) {
             listOf(Svara.A, Vyanjana.TA, Svara.AA, Vyanjana.MA)

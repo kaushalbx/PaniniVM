@@ -27,6 +27,7 @@ object ClehSicSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.none { it.upadesha == "च्लि" }) return false
+        if (aoristSubstitutes.any { it.matches(context) }) return false
         if (ShalIgupadhadAnitahKsahSutra.matches(context)) return false
         if (NiShriDruSruBhyahKartariChangSutra.matches(context)) return false
         if (PusAdiDyutAdyLrditahParasmaipadesuSutra.matches(context)) return false

@@ -34,7 +34,8 @@ object NiShriDruSruBhyahKartariChangSutra : Sutra<DerivationState, DerivationCha
     private fun hasEligibleDhatu(context: DerivationState): Boolean {
         val hasNic = context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) }
         return context.allEffectiveTerms.any { term ->
-            term.kind == TermKind.DHATU && (term.upadesha in directlyNamedRoots || hasNic)
+            // कमेरुपसंख्यानम् (vārttika): अचकमत, where 3.1.31 leaves out the णिङ्.
+            term.kind == TermKind.DHATU && (term.upadesha in directlyNamedRoots || hasNic || term.sourceDhatuId == "01.0511")
         }
     }
 

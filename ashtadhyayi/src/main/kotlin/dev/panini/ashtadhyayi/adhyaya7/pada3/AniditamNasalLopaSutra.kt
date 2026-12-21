@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.yasutAfter
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.adhyaya6.pada4.followingAffix
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.ashtadhyayi.vakya.Karya
@@ -67,15 +69,22 @@ object AniditamNasalLopaSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.verbalRoot() ?: return null
         val next = context.terms.getOrNull(context.terms.indexOf(root) + 1) ?: return null
         // A dropped णि still stands between the root and यक् (1.1.56): बन्ध्यते of बन्धयति.
-        if (next.upadesha == "यक्" && "6.4.51" in context.appliedSutras) return null
+        // So too before चङ् and the यासुट् of āśīrliṅ: अववञ्चत, पुंस्यात्.
+        if ("6.4.51" in context.appliedSutras) return null
         if (root.varnas.size < 3 || iditRoot(root)) return null
+        // The first म् of हम्म् is no न्: हम्म्यात्.
+        if (root.varnas.last() == Vyanjana.MA) return null
         // The नुम् of 7.1.59 शे मुचादीनाम् is caused by the very ṅit श, so it does not fall to that affix: मुञ्चति.
         if ("7.1.59" in context.appliedSutras) return null
         if ("6.4.32" in root.establishedBySutras) return null
+        // After श्नम् the root's own न् is gone by 6.4.23, though this rule does not see that work: भङ्क्तः.
+        if ("6.4.23" in context.appliedSutras) return null
         // 6.4.31 स्कन्दिस्यन्दोः: before क्त्वा these two keep the nasal (स्कन्त्वा, स्यन्त्वा).
         if (isKtva(context, root) && root.varnas.toDevanagari() in setOf("स्कन्द्", "स्यन्द्")) return null
         if (IkShtipauDhatuNirdesheVartika.isNameIk(next)) return null
-        val kngit = next.matchesUpadesha("श्ना") || context.followingAffix(root)?.let { context.isKngit(it.affix) } == true
+        // 6.4.30 नाञ्चेः पूजायाम्: honouring, अञ्च् keeps its nasal (अञ्च्यात्).
+        if (root.sourceDhatuId in setOf("01.0215", "01.0998") && dev.panini.derivation.DerivationalEnvironment.PUJA in context.effectiveContext.environments) return null
+        val kngit = next.matchesUpadesha("श्ना") || context.yasutAfter(root) != null && context.effectiveContext.isAshirling || context.followingAffix(root)?.let { context.isKngit(it.affix) } == true
         if (!kngit) return null
         return (root.varnas.size - 2).takeIf { root.varnas[it] in nasals && root.varnas.last() is Vyanjana }
     }

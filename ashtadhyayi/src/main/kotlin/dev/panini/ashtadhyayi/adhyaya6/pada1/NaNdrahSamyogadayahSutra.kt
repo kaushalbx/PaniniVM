@@ -30,13 +30,16 @@ object NaNdrahSamyogadayahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val ndra: Set<Varna> = setOf(Vyanjana.NA, Vyanjana.DA, Vyanjana.RA,
         // The ञ् of अञ्ज् is a न् in the upadeśa (अन्जूँ); 8.4.58 made it ञ्: अञ्जिजिषति (Kāśikā on 7.2.74).
-        Vyanjana.NYA)
+        Vyanjana.NYA, Vyanjana.NGA,
+        // The न् of अंह् that 8.3.24 has changed: आञ्जिहत्.
+        dev.panini.shiksha.Ayogavaha.ANUSVARA)
 
     /** The consonants of the second syllable that are doubled: those before a following consonant, if न्/द्/र्, are not. */
     fun doubled(consonants: List<Varna>, upadesha: String? = null): List<Varna> {
         var rest = consonants
+        // अट्टँ is दोपध as well, by the Siddhāntakaumudī: आट्टिटत्.
         // अड्डँ is दोपध: its first ड् is a द् changed by ष्टुत्व (अड्डिडिषति). बकारस्याप्ययं प्रतिषेधः (vārttika): उब्जिजिषति.
-        if (upadesha in setOf("अड्डँ", "उब्जँ") && rest.size > 1) return rest.drop(1)
+        if (upadesha in setOf("अड्डँ", "उब्जँ", "अट्टँ") && rest.size > 1) return rest.drop(1)
         while (rest.size > 1 && rest.first() in ndra) rest = rest.drop(1)
         return rest
     }

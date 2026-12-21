@@ -19,7 +19,7 @@ class AmantaLitSutrasTest {
     @Test
     fun `derives ām affix in Liṭ via KasPratyayadAmAmantreLitSutra`() {
         val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "कास्", TermKind.DHATU, upadesha = "कास्")),
+            terms = listOf(DerivationTerm("root", "कास्", TermKind.DHATU, upadesha = "कास्"), DerivationTerm("lit", "लिट्", TermKind.PRATYAYA, upadesha = "लिट्")),
             context = DerivationalContext(rupa = Rupa(lakara = Lakara.LIT))
         )
         val result = DerivationEngine(listOf(KasPratyayadAmAmantreLitSutra)).derive(state)

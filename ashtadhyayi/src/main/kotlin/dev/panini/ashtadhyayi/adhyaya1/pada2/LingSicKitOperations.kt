@@ -1,7 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya1.pada2
 
 import dev.panini.ashtadhyayi.adhyaya7.pada2.ArdhadhatukasyedValadehSutra
-import dev.panini.ashtadhyayi.adhyaya7.pada2.LingsicorAtmanepadesuSutra
+import dev.panini.ashtadhyayi.adhyaya7.pada2.optionalItPending
 import dev.panini.core.PadaType
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -21,8 +21,7 @@ internal fun jhaladiAtmanepadaSic(context: DerivationState): Pair<DerivationTerm
     if (context.terms.any { it.id == "it-agama" }) return null
     val ending = context.terms.last()
     if (ending.sourceTingAffix?.pada != PadaType.ATMANEPADA) return null
-    if (ArdhadhatukasyedValadehSutra.matches(context) ||
-        LingsicorAtmanepadesuSutra.matches(context)) return null
+    if (ArdhadhatukasyedValadehSutra.matches(context) || context.optionalItPending()) return null
     val dhatu = context.terms[sicIndex - 1].takeIf { it.kind == TermKind.DHATU } ?: return null
     return dhatu to context.terms[sicIndex]
 }

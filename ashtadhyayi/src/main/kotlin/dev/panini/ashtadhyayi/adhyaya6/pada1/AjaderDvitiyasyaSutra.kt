@@ -42,8 +42,12 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.id == "abhyasa" || it.id == "ajadi" }) return null
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU }
         val root = context.terms.getOrNull(index) ?: return null
-        if (root.varnas.firstOrNull() !is Svara || root.varnas.drop(1).isEmpty() || root.varnas.drop(1).any { it !is Vyanjana }) return null
+        if (root.varnas.firstOrNull() !is Svara || root.varnas.drop(1).isEmpty()) return null
+        // A stem of two syllables is taken only before चङ्, where its second syllable is there without the णि: औललण्डत्.
+        if (root.varnas.drop(1).any { it is Svara } && context.terms.none { it.upadesha == "चङ्" }) return null
         val san = context.terms.drop(index + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return null
+        // Before चङ् the णि that 6.4.51 has dropped still counts (1.1.59): आटिटत्, आर्चिचत्.
+        if (san.upadesha == "चङ्") return root.takeIf { !san.itProcessingPending && "6.4.51" in context.appliedSutras && context.terms.none { term -> term.itProcessingPending } }
         if (!san.matchesAffix(SanadiAffix.SAN)) return null
         // The second syllable is made with the इट्; the vowel of the next sound must be इ.
         val next = context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull()
@@ -57,15 +61,19 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
-        val consonants = root.varnas.drop(1)
+        val rest = root.varnas.drop(1)
+        val ownVowel = rest.indexOfFirst { it is Svara }
+        val consonants = if (ownVowel < 0) rest else rest.take(ownVowel)
         val doubled = NaNdrahSamyogadayahSutra.doubled(consonants,
             root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha })
         // The न्/द्/र् that 6.1.3 leaves undoubled stays with the root's vowel: उन्·दि·दिषति, अर्·चि·चिषति.
         val head = root.varnas.take(1 + consonants.size - doubled.size)
-        val abhyasa = DerivationTerm(id = "abhyasa", surface = (doubled + Svara.I).toDevanagari(), kind = TermKind.DHATU,
+        // The अ that 6.4.48 dropped before णि counts in the doubling (1.1.59): आर्तथत of अर्थ.
+        val aglopi = "6.4.48" in context.appliedSutras
+        val abhyasa = DerivationTerm(id = "abhyasa", surface = (if (ownVowel >= 0) doubled + rest.drop(ownVowel) else doubled + if (aglopi) Svara.A else Svara.I).toDevanagari(), kind = TermKind.DHATU,
             upadesha = root.upadesha, createdBySutra = sutra)
         // The ञ् of अञ्ज् is the upadeśa's न्; 8.3.24 and 8.4.58 make it ञ् again before ज्.
-        val headTerm = DerivationTerm(id = "ajadi", surface = head.map { if (it == Vyanjana.NYA) Vyanjana.NA else it }.toDevanagari(), kind = TermKind.AUGMENT, createdBySutra = sutra)
+        val headTerm = DerivationTerm(id = "ajadi", surface = head.map { if (it == Vyanjana.NYA || it == Vyanjana.NGA) Vyanjana.NA else it }.toDevanagari(), kind = TermKind.AUGMENT, createdBySutra = sutra)
         val trimmed = context.deleteTermVarnas(root.id, 0, head.size, sutra)
         val index = trimmed.terms.indexOfFirst { it.id == root.id }
         val note = if (doubled.size < consonants.size) " (6.1.3 leaves out ${consonants.take(consonants.size - doubled.size).toDevanagari()})" else ""

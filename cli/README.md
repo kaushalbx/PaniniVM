@@ -20,6 +20,8 @@ Main entry point (`Main.kt`) supporting CLI flags:
 - `--derive <pratipadika> <vibhakti> <vacana>`: Step-by-step nominal derivation trace.
 - `--derive-karaka <pratipadika> <karaka> <vacana> <dhatu> [prayoga] [--implied-object]`: Derives a nominal form from its semantic role. Use `--implied-object` only when an omitted object mediating the intended recipient is established; a lone recipient does not prove it.
 - `--verb <dhatu> [lakara] [vacana]`: Step-by-step verbal tiṅanta derivation trace.
+- `--verb-table <dhatu>[,<dhatu>…] [lakara|all] [--json]`: The paradigm of a root with every optional form and its accent. With `--json`, also the
+  sūtras that changed the sounds of each form, for a page that shows them. A root may be given by its number (`01.0001`).
 - `--sankhya <number> [cardinal|ordinal] [--variants]`: Derives Sanskrit numerals.
 - `--sutra <number>`: Inspects one registered sūtra.
 - `--coverage`: Prints registered sūtra count and role breakdowns.

@@ -33,7 +33,9 @@ object RadhijabhorAciSutra : Sutra<DerivationState, DerivationChange>(
         if (sutra in context.appliedSutras || context.terms.any { it.matchesAffix(KrtAffix.KVASU) }) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
             ?.takeIf { isNumRoot(it) && it.varnas.size == 3 } ?: return null
-        if (context.followingAffix(root)?.firstVarna !is Svara) return null
+        // The सीयुट् of āśīrliṅ has its इट् first: जम्भिषीष्ट.
+        val setSiyut = context.effectiveContext.isAshirling && context.terms.getOrNull(context.terms.indexOf(root) + 1)?.let { it.id == "it-agama" && it.varnas == listOf(Svara.I) } == true
+        if (!setSiyut && context.followingAffix(root)?.firstVarna !is Svara) return null
         return root.takeUnless { NetyalitiRadhehSutra.forbids(context, it) }
     }
 

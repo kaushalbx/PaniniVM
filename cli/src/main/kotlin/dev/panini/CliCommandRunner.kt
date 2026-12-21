@@ -35,6 +35,7 @@ internal fun runCli(args: Array<String>): List<String> = when (args.firstOrNull(
         }
     }
     "--verb" -> DerivationCliCommands.verb(args.drop(1))
+    "--verb-table" -> VerbTableCliCommand.run(args.drop(1))
     "--unadi", "--unadipatha" -> {
         val mode = args.getOrNull(1)?.lowercase() ?: "list"
         when (mode) {

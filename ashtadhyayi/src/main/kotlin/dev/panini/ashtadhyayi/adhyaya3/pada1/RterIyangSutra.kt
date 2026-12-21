@@ -25,19 +25,23 @@ import dev.panini.sutra.SutraType
 object RterIyangSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.1.29", text = "ऋतेरीयङ्",
     hindiExplanation = "ऋत् सौत्र धातु से स्वार्थ में ईयङ् प्रत्यय होता है।",
-    type = SutraType.NITYA, chapter = 3, pada = 1, optional = false, kramaValue = 310029,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    type = SutraType.NITYA, chapter = 3, pada = 1, optional = true, kramaValue = 310029,
+    role = SutraRole.Apavada, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
+    override val appliesByDefault = false
+
+    /** 3.1.31 आयादय आर्धधातुके वा: before an ārdhadhātuka the affix is optional; the form without it is given first. */
+    override fun applyAll(state: DerivationState): List<DerivationChange> = listOfNotNull(apply(state),
+        DerivationChange(state, "3.1.31: the affix is optional before an ārdhadhātuka.", applied = false).takeIf { state.ayadiOptional() })
+
     private fun root(context: DerivationState): DerivationTerm? =
         context.allEffectiveTerms.firstOrNull { it.kind == TermKind.DHATU &&
             (it.upadesha == "ऋत्" || it.varnas == listOf(Svara.R, Vyanjana.TA)) }
 
     override fun matches(context: DerivationState): Boolean =
-        sutra !in context.appliedSutras &&
-        // 3.1.31 आयादय आर्धधातुके वा: in the ārdhadhātuka the ईयङ् is optional. Before लिट् the form without it is given: आनृते.
-        context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LIT &&
-        root(context) != null &&
-        context.allEffectiveTerms.none { it.hasCurrentAffix(SanadiAffix.IYANG) }
+        sutra !in context.appliedSutras && context.allEffectiveTerms.none { it.hasCurrentAffix(SanadiAffix.IYANG) } &&
+            // Beside a tiṅ it comes in before the doubling or the आम् of लिट्, as आय and णिङ् do.
+            if (context.effectiveContext.rupa.lakara == null || root(context)?.sourceDhatuId == null) root(context) != null else context.rootForAyadi("01.1166", atLakara = context.ayadiOptional() && context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LUNG) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val iyang = SanadiAffix.IYANG.term("iyang").copy(

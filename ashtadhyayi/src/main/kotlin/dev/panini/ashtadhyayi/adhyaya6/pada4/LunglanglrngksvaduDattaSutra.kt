@@ -32,7 +32,8 @@ object LunglanglrngksvaduDattaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val noAgamaYet = context.allEffectiveTerms.none { it.id == "at-agama" }
-        return pastAugmentEnvironment(context) && noAgamaYet
+        // The आट् of 6.4.72 may still stand apart from the root (ऐरिरत्), and the abhīya rules do not see each other's work.
+        return pastAugmentEnvironment(context) && noAgamaYet && "6.4.72" !in context.appliedSutras
     }
 
     override fun apply(context: DerivationState): DerivationChange = introducePastAugment(context, "अट्", sutra)

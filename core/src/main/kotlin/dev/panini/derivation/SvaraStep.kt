@@ -1,5 +1,8 @@
 package dev.panini.derivation
 
+import dev.panini.shiksha.Svara
+import dev.panini.shiksha.toVarnas
+
 /** What the accent rules ask about a root or an affix. A step may carry several marks; an apavāda is read before its utsarga. */
 enum class SvaraMark {
     /** A dhātu, plain or ending in a sanādi affix (6.1.162). */
@@ -30,6 +33,16 @@ enum class SvaraMark {
     NAM,
     /** A consonant-initial ending after षट्, त्रि, चतुर् (6.1.179), and one beginning with a झल् in a word of three vowels or more (6.1.180). */
     SHAT_HALADI, SHAT_JHALADI,
+    /** A taddhita with च् (6.1.164) or क् (6.1.165) for an it. */
+    TADDHITA_CIT, TADDHITA_KIT,
+    /** मतुप् after an antodātta stem in a short vowel, or after नुट् (6.1.176). */
+    HRASVA_MATUP,
+    /** जस् after तिसृ (6.1.166). */
+    TISR_JAS,
+    /** A weak case ending after इदम्, पद् and the rest, अप्, पुम्, रै, दिव् (6.1.171), after अष्टा (6.1.172), or a vowel-initial one after an antodātta शतृ (6.1.173). */
+    UDIDAM, ASHTAN_DIRGHA, SHATR_AJADI,
+    /** स्वप्, श्वस्, अन् and हिंस् before a vowel-initial ṅit लसार्वधातुक (6.1.188). */
+    SVAPADI_AJADI,
     /** A vocative (6.1.198). */
     AMANTRITA,
     /** A compound (6.1.223) and the places where it keeps the accent of its first member (6.2.1, 6.2.2) or is accented at the end (6.2.172). */
@@ -57,7 +70,51 @@ data class SvaraStep(
     val marks: Set<SvaraMark>,
     /** The sūtra that has itself given an udātta to [first] (3.4.103 यासुट् … उदात्तः). */
     val prescribedBy: String? = null,
+    /** For a compound: its two members, which 6.2 asks about. */
+    val samasa: SamasaSvara? = null,
 )
+
+/** What the speaker means by a compound or by one of its members, where 6.2 makes the accent depend on it. Never read from the form. */
+enum class SamasaSense {
+    VARNA, PRAMANA, DAYADYA, PRATIBANDHI, APADESHA, SADRSHYA, GANTAVYA_PANYA, HITA,
+    PRITI, SVA, AISHVARYA, BHUTAPURVA, SAMIPYA, KALA, PRAKRTI_VIKARA, KTANTA,
+    NISHTHANTA_PURVA, HINA, KARMANI, HIRANYA_PARIMANA, SHILPI, PRASHAMSA, YUKTA, ANGA,
+    BHAKTA_TADARTHA, UPAMANA, NINI, NIVASANTAH, UDICYA_NAGARA, GUNA_KARTSNYA, VAYAS, MISHRA,
+    NAPUMSAKA, PRACAM_DESHA, SAMJNA, KSHEPA, LAKSHANA, AUPAMYA, AVASTHA, GARHA,
+    PUM_PURVA, ACARYADI, VANA, SANDHI_SAMAYA, RSHI, SVANGA, DIKSHABDA, AVAYAVA,
+}
+
+/** The two members of a compound as 6.2 sees them, with the places of their vowels in the finished word. */
+data class SamasaSvara(
+    val first: String,
+    val second: String,
+    val type: dev.panini.core.SamasaType,
+    /** The last vowel of the first member and the first vowel of the second; sandhi may have made them one (गुडोदकम्). */
+    val purvanta: Int,
+    val uttaradi: Int,
+    /** What the first member is: TULYARTHA, TRTIYA, SAPTAMI, UPAMANA, AVYAYA, DVITIYA, KRTYA or CATURTHI. */
+    val purvapada: String? = null,
+    val senses: Set<SamasaSense> = emptySet(),
+) {
+    private fun vowels(text: String) = text.toVarnas().count { it is Svara }
+    val firstVowels get() = vowels(first)
+    val secondVowels get() = vowels(second)
+    val firstEndsLong get() = first.toVarnas().last() in setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.E, Svara.AI, Svara.O, Svara.AU)
+    val secondEndsInIk get() = second.toVarnas().last() in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L)
+    val firstIsNumber get() = first in numbers
+    val karmadharaya get() = type == dev.panini.core.SamasaType.KARMADHARAYA
+    val dvigu get() = type == dev.panini.core.SamasaType.DVIGU
+    val tatpurusha get() = karmadharaya || dvigu || type in setOf(dev.panini.core.SamasaType.TATPURUSA, dev.panini.core.SamasaType.UPAPADA_TATPURUSA,
+        dev.panini.core.SamasaType.ALUK_TATPURUSA, dev.panini.core.SamasaType.MAYURAVYAMSAKADI)
+    val bahuvrihi get() = type == dev.panini.core.SamasaType.BAHUVRIHI
+    val avyayibhava get() = type == dev.panini.core.SamasaType.AVYAYIBHAVA
+    val dvandva get() = type == dev.panini.core.SamasaType.DVANDVA
+
+    companion object {
+        private val numbers = setOf("एक", "द्वि", "त्रि", "चतुर्", "पञ्चन्", "षष्", "सप्तन्", "अष्टन्", "नवन्", "दशन्")
+        val upasargas = setOf("प्र", "परा", "अप", "सम्", "अनु", "अव", "निस्", "निर्", "दुस्", "दुर्", "वि", "आ", "नि", "अधि", "अपि", "अति", "सु", "उद्", "अभि", "प्रति", "परि", "उप")
+    }
+}
 
 /** The vowel that carries the word's udātta or independent svarita, with the rest left to 6.1.158. */
 fun DerivationState.placeSvara(vowelIndex: Int, sutra: String, accent: AccentType = AccentType.UDATTA): DerivationState =

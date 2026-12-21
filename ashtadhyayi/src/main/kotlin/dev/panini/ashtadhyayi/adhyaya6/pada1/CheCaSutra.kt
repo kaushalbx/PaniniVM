@@ -48,7 +48,7 @@ object CheCaSutra : Sutra<DerivationState, DerivationChange>(
     private fun site(context: DerivationState) =
         context.cheTukSites().firstOrNull { (it.vowel.varna as Svara).isHrasva }
 
-    override fun matches(context: DerivationState): Boolean = site(context) != null
+    override fun matches(context: DerivationState): Boolean = !context.awaitsCangDoubling() && site(context) != null
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         state = context.insertTuk(requireNotNull(site(context)), sutra),

@@ -24,8 +24,9 @@ object YangoVaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     private fun target(context: DerivationState) = context.terms.lastOrNull()?.takeIf { term ->
+        // The ending must be sārvadhātuka and follow the root: not after स्य or सिच् (लालपिष्यति).
         // In लिङ् the ending follows the ṅit यासुट् (3.4.103), not the root: लालप्यात्.
-        sutra !in context.appliedSutras && context.effectiveContext.rupa.lakara != Lakara.LING && context.droppedTerms.any { it.upadesha == "यङ्" && it.droppedBySutra == "2.4.74" } &&
+        sutra !in context.appliedSutras && context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) && context.droppedTerms.any { it.upadesha == "यङ्" && it.droppedBySutra == "2.4.74" } &&
             listOf("तिप्", "सिप्", "मिप्").any(term::matchesUpadesha) && !term.itProcessingPending &&
             term.hasEffectiveMarker(ItMarker.P) && term.varnas.firstOrNull() is Vyanjana
     }

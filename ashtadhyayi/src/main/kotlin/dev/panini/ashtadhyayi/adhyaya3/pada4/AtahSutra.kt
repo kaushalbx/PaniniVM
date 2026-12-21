@@ -32,6 +32,8 @@ object AtahSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.upadesha != TingAffix.JHI.upadesha || ending.varnas.firstOrNull() != Vyanjana.JHA) return false
         if (ending.sourceTingAffix?.pada != PadaType.PARASMAIPADA) return false
         val dhatu = context.terms.lastOrNull { it.kind == TermKind.DHATU } ?: return false
+        // धेट् loses its सिच् only optionally (2.4.78), so its झि waits for that: अधुः, अधासिषुः.
+        if (dhatu.sourceDhatuId == "01.1050" && "2.4.78" !in context.appliedSutras) return false
         return dhatu.varnas.lastOrNull() == Svara.AA && isGatisthaGhuPaBhu(context, dhatu)
     }
 

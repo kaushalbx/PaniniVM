@@ -74,7 +74,8 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         return root to index
     }
 
-    override fun matches(context: DerivationState) = target(context) != null
+    // A dropped णि still stands between the root and a kit affix (1.1.56): वाद्यात्.
+    override fun matches(context: DerivationState) = "6.4.51" !in context.appliedSutras && target(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val (root, index) = requireNotNull(target(context))

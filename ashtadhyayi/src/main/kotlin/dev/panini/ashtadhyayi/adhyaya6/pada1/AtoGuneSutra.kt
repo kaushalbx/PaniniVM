@@ -41,6 +41,8 @@ object AtoGuneSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
+        // Before चङ् the root is doubled first (6.1.11): अदधन्.
+        if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
         if (pendingPair(context) != null) return true
         if (context.terms.size < 2) return false
         val pairIndex = targetPairIndex(context) ?: return false

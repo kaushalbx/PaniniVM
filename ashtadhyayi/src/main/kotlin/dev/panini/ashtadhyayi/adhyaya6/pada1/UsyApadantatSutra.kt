@@ -28,7 +28,9 @@ object UsyApadantatSutra : Sutra<DerivationState, DerivationChange>(
             state.samjnas.none { it.targetId == left.id && it.samjna == Samjna.PADA }
     }
 
-    override fun matches(context: DerivationState) = pair(context) != null
+    // In लुङ् the सिच् still stands between them until 2.4.77 or 2.4.78 takes it: अगुः.
+    override fun matches(context: DerivationState) = pair(context) != null &&
+        (context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LUNG || context.droppedTerms.any { it.upadesha == "सिँच्" })
     override fun apply(context: DerivationState): DerivationChange {
         val (left, _) = requireNotNull(pair(context))
         return DerivationChange(

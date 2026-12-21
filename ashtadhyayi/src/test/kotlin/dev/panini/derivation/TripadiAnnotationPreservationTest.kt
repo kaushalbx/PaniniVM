@@ -84,8 +84,8 @@ class TripadiAnnotationPreservationTest {
     fun `initial ending substitutions retain following nasal vowels and signs`() {
         val cases = listOf(
             Triple(JhasasTathorDhoAdhahSutra, "ध्", "तँऽ"),
-            Triple(InahShidhvamLunglitamDhoAngatSutra, "षी", "धँऽ"),
-            Triple(VibhashetahSutra, "इ", "धँऽ"),
+            Triple(InahShidhvamLunglitamDhoAngatSutra, "च्योषी", "धँऽ"),
+            Triple(VibhashetahSutra, "लवि", "धँऽ"),
         )
         for ((rule, stem, ending) in cases) {
             val original = DerivationState(
@@ -93,11 +93,13 @@ class TripadiAnnotationPreservationTest {
                     DerivationTerm("stem", stem, TermKind.DHATU),
                     DerivationTerm("ending", ending, TermKind.PRATYAYA, upadesha = "ध्वम्", formedPadaRupa = Rupa()),
                 ),
-                droppedTerms = listOf(
-                    DerivationTerm("it-agama", "इ", TermKind.PRATYAYA),
+                // 8.3.78 is for an ending without इट् (च्योषीढ्वम्), 8.3.79 for one with it (अलविढ्वम्).
+                droppedTerms = listOfNotNull(
+                    DerivationTerm("it-agama", "इ", TermKind.AGAMA, upadesha = "इट्").takeIf { rule == VibhashetahSutra },
                     DerivationTerm("sic", "स्", TermKind.PRATYAYA, upadesha = "सिँच्"),
                 ),
-                context = DerivationalContext(rupa = Rupa(lakara = if (rule == VibhashetahSutra) dev.panini.core.Lakara.LUNG else dev.panini.core.Lakara.LING)),
+                context = DerivationalContext(rupa = Rupa(lakara = if (rule == VibhashetahSutra) dev.panini.core.Lakara.LUNG else dev.panini.core.Lakara.LING),
+                    requestedMeaning = DerivationalMeaning.ASHIS.takeIf { rule == InahShidhvamLunglitamDhoAngatSutra }),
             )
             assertTrue(rule.matches(original), rule.sutra)
             val result = rule.apply(original).state

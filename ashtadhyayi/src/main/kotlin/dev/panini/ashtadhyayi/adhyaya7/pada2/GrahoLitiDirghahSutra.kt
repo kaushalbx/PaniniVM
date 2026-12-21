@@ -34,7 +34,7 @@ object GrahoLitiDirghahSutra : Sutra<DerivationState, DerivationChange>(
         if (dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.awaits(context)) return false
         val index = context.terms.indexOfFirst { it.id == "it-agama" }
         val root = context.terms.getOrNull(index - 1) ?: return false
-        return root.kind == TermKind.DHATU && root.varnas in grah && context.terms[index].varnas == listOf(Svara.I)
+        return root.kind == TermKind.DHATU && root.varnas in grah && root.sourceDhatuId.let { it == null || it == "09.0071" } && context.terms[index].varnas == listOf(Svara.I)
     }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(

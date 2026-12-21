@@ -32,11 +32,11 @@ object ArtihriPukSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { it.matchesAffix(SanadiAffix.NIC) } &&
-            (context.terms.any { eligibleRoot(it) } || context.terms.any { krIJi(it) }) &&
+            (context.terms.any { eligibleRoot(it) } || context.terms.any { krIJi(it) } || context.terms.any { caOfCi(context, it) }) &&
             context.allEffectiveTerms.none { it.createdBySutra == sutra }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val root = context.terms.first { eligibleRoot(it) || krIJi(it) }
+        val root = context.terms.first { eligibleRoot(it) || krIJi(it) || caOfCi(context, it) }
         // 6.1.48 क्रीङ्जीनां णौ: क्री and जि take आ, done here because the replacement rewrites the upadeśa.
         val base = if (krIJi(root)) context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.AA), sutra) else context
         val augment = DerivationTerm(
@@ -47,6 +47,9 @@ object ArtihriPukSutra : Sutra<DerivationState, DerivationChange>(
         )
         return DerivationChange(base.addTerm(augment), "7.3.36 introduces raw पुक् for placement at the end of the ā-final root before णिच्.")
     }
+
+    /** चा of चि (6.1.54): चापयति. */
+    private fun caOfCi(context: DerivationState, term: DerivationTerm) = "6.1.54" in context.appliedSutras && term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA
 
     private fun krIJi(term: DerivationTerm): Boolean = term.kind == TermKind.DHATU && term.upadesha in setOf("जि", "डुक्रीञ्", "क्री")
 

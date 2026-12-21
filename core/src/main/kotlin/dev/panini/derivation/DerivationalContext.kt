@@ -33,6 +33,16 @@ enum class DerivationalEnvironment {
     LAVANA,
     /** 6.1.141 हिंसायाम्: the action hurts; stated by the speaker. */
     HIMSA,
+    /** 3.1.76 तनूकरणे: तक्ष् means paring (तक्ष्णोति काष्ठम्); stated by the speaker. */
+    TANUKARANA,
+    /** 3.1.28: पण् means praising (पणायति), not buying and selling (पणते); stated by the speaker. */
+    STUTI,
+    /** 7.3.78, as the Kāśikā reads it: सृ means running fast (धावति); stated by the speaker. */
+    VEGA,
+    /** 3.1.46 आलिङ्गने: श्लिष् means embracing (अश्लिक्षत्); stated by the speaker. */
+    ALINGANA,
+    /** 6.4.30 पूजायाम्: अञ्च् means honouring (अञ्च्यात्); stated by the speaker. */
+    PUJA,
     /** 2.4.46–2.4.47 अबोधने: the root means understanding (प्रत्याययति, प्रतीषिषति); stated by the speaker. */
     BODHANA,
     /** 3.1.40: the auxiliary added after आम्, whose अस् 2.4.52 does not replace (ईहामास). */

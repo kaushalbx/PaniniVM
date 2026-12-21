@@ -34,7 +34,8 @@ object NityamKarotehSutra : Sutra<DerivationState, DerivationChange>(
         return (root.varnas == listOf(Vyanjana.KA, Svara.U, Vyanjana.RA) || root.varnas == listOf(Vyanjana.KA, Svara.A, Vyanjana.RA)) &&
             // 6.4.109 ये च: and before the य् of यासुट्: कुर्यात्.
             ((next.id == "yasut" && next.varnas.first() == Vyanjana.YA && !next.itProcessingPending) ||
-                next.varnas.first() in setOf(Vyanjana.MA, Vyanjana.VA) && isKngitSarvadhatuka(context, suffix))
+                // In लिङ् only the यासुट् is there to drop it: कुर्यात्, but कुर्वीवहि.
+                context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LING && next.varnas.first() in setOf(Vyanjana.MA, Vyanjana.VA) && isKngitSarvadhatuka(context, suffix))
     }
     override fun apply(context: DerivationState): DerivationChange {
         val suffix = requireNotNull(u(context))

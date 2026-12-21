@@ -12,9 +12,13 @@ object AdAjadinamSutra : Sutra<DerivationState, DerivationChange>(
     priority = SutraPriority.APAVADA, blocks = setOf("6.4.71"),
 ), DerivationSutra {
     private fun target(state: DerivationState): DerivationTerm? = state.terms.firstOrNull { it.kind == TermKind.DHATU }
-        ?.takeIf { it.varnas.firstOrNull() is Svara }
+        // उअश्, where 6.1.108 has still to join the two vowels, waits: औष्टाम्.
+        ?.takeIf { it.varnas.firstOrNull() is Svara && it.varnas.getOrNull(1) !is Svara }
     override fun matches(context: DerivationState): Boolean {
         if (!pastAugmentEnvironment(context)) return false
+        // ऋत् takes its ईयङ् first: आर्तीये.
+        if (dev.panini.ashtadhyayi.adhyaya3.pada1.RterIyangSutra.matches(context)) return false
+        if (sutra in context.appliedSutras) return false
         val root = target(context) ?: return false
         val augment = context.allEffectiveTerms.firstOrNull { it.id == "at-agama" } ?: return true
         return augment in context.terms && augment.kind == TermKind.AGAMA && augment.upadesha == "अट्" &&

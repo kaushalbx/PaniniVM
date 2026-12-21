@@ -29,7 +29,8 @@ object VanyasyaSamyogadehSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     private fun root(context: DerivationState): DerivationTerm? {
-        if (ErLingiSutra.matches(context) || sutra in context.appliedSutras) return null
+        // ज्या has its samprasāraṇa before the kit यासुट्: जीयात्.
+        if (dev.panini.ashtadhyayi.adhyaya6.pada1.GrahijyaSamprasaranaSutra.matches(context) || ErLingiSutra.matches(context) || sutra in context.appliedSutras) return null
         return aFinalRootBeforeKitLing(context)?.takeIf { it.varnas.size >= 3 && it.varnas[0] is Vyanjana && it.varnas[1] is Vyanjana }
     }
 

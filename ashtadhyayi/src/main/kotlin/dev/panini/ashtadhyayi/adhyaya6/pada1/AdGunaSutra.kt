@@ -44,6 +44,8 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("6.1.77"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // Before चङ् the root is doubled first (6.1.11, 1.1.59): अदधत्, not अधत्.
+        if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         val rutvaFollowUp = context.substitutions.lastOrNull()?.takeIf { it.sutra in utvaSources }
         if (rutvaFollowUp != null && context.terms.any { it.id == rutvaFollowUp.targetId && it.varnas.takeLast(2) == listOf(Svara.A, Svara.U) }) return true
@@ -56,6 +58,10 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val rightTerm = context.terms[index + 1]
             if (rightTerm.upadesha == "इट्" && rightTerm.varnas.lastOrNull() == Vyanjana.TTA) return@any false
             if (abhyasaWaits(context, leftTerm)) return@any false
+            // 6.1.90 is the rule for आट्: ऐरिरत्.
+            if (leftTerm.upadesha == "आट्" && leftTerm.createdBySutra == "6.4.72") return@any false
+            // आ + the अ of शप् is 6.1.101: गाते of गाङ्.
+            if (leftTerm.kind == TermKind.DHATU && leftTerm.varnas.lastOrNull() == Svara.AA && rightTerm.id == "shap") return@any false
             // आम् joins its root only after 2.4.81 has deleted the लिट् after it: बुभूषा + आम् is then 6.1.101.
             if (rightTerm.upadesha == "आम्" && index + 1 != context.terms.lastIndex) return@any false
             // A prakṛtibhāva (6.1.125, 6.1.128) keeps both vowels at this boundary.
@@ -72,7 +78,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val isFutureSya = leftTerm.kind == TermKind.PRATYAYA && leftTerm.upadesha == Vikarana.SYA.upadesha &&
                 context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG)
             val isAdadiShap = leftTerm.id == "shap" && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }
-            !isAdadiShap && (!previousEndsInEc || isFutureSya) &&
+            !isAdadiShap && (!previousEndsInEc || isFutureSya || leftTerm.id == "shyan") &&
                 (leftTerm.kind == TermKind.PRATIPADIKA || leftVarnas.getOrNull(leftVarnas.lastIndex - 1) != Vyanjana.NA) &&
                 isA && engine.contains(Pratyahara.AC, right)
         }
@@ -111,6 +117,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             position < terms.lastIndex &&
                 terms[position].varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
                 !abhyasaWaits(context, terms[position]) &&
+                !(terms[position].upadesha == "आट्" && terms[position].createdBySutra == "6.4.72") &&
                 !(terms[position + 1].upadesha == "आम्" && position + 1 != terms.lastIndex) &&
                 !(terms[position].id == "shap" && terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) &&
                 !(terms[position + 1].upadesha == "इट्" && terms[position + 1].varnas.lastOrNull() == Vyanjana.TTA) &&
@@ -122,7 +129,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                     terms[position - 1].varnas.lastOrNull()?.let {
                         !Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, it)
                     } != false ||
-                    (terms[position].kind == TermKind.PRATYAYA && terms[position].upadesha == Vikarana.SYA.upadesha &&
+                    terms[position].id == "shyan" || (terms[position].kind == TermKind.PRATYAYA && terms[position].upadesha == Vikarana.SYA.upadesha &&
                         context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG))) &&
                 terms[position + 1].varnas.firstOrNull()?.let {
                     Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AC, it)

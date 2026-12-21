@@ -22,6 +22,11 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Verb forms corrected** in readable output, following the Kāśikā: श्वसिति (was श्वस्ति), रोदिति,
   जाग्रति, मिमीते, नेनेक्ति, बबन्धिम, पेचिथ, जग्लौ, सस्मरतुः and many more. अस्, ब्रू and चक्ष् take भू, वच् and ख्या where the grammar asks for it
   (भविष्यति, वक्ष्यति, ख्यास्यति).
+- **All ten lakāras checked**, for every root, against published verb tables, and the differences traced to their sūtras: शृणोति (was श्रवति), हिनस्ति (was हिनंस्ति), शेरते,
+  पाति (was पिबति), ऋच्छति, गोपायति, कामयते, अवोचत्, अख्यत्, आस्ताम्, एधि, शाधि, पुनातु, चराणि, एधिषीयास्ताम्, म्रियते, मार्ष्टि, भङ्क्तः, तृणेढि, श्यति, यच्छति, अकुटीत्, आर्चिचत्, कीर्तयति, रजति, ईशिषे. Optional forms the grammar allows are
+  listed beside them: वेद, स्तवीति, क्राम्यति, अभिदत्, नर्त्स्यति, एष्टा.
+- **Verb tables:** `cli --verb-table <dhatu> [lakara|all] [--json]` prints a root's paradigm with every optional form and its accent, and the
+  [verb tables](docs/reference/verb-tables.md) page shows the sūtras behind each form.
 - **Documentation website:** `mkdocs.yml` and a GitHub Pages workflow build the site from `docs/`.
 - The further-forms and the input, conditions and loops reference pages declare what their examples assume, and
   every example there runs; seven examples that need input, a file, or context only a loop gives are named as such.
