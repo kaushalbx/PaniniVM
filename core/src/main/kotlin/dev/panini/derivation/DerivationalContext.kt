@@ -33,6 +33,20 @@ enum class DerivationalEnvironment {
     LAVANA,
     /** 6.1.141 हिंसायाम्: the action hurts; stated by the speaker. */
     HIMSA,
+    /** 3.1.5 (Kāśikā): गुप् means blaming (जुगुप्सते); stated by the speaker. */
+    NINDA,
+    /** 3.1.5 (Kāśikā): तिज् means forbearing (तितिक्षते); stated by the speaker. */
+    KSHAMA,
+    /** 3.1.5 (Kāśikā): कित् means treating a disease (चिकित्सति); stated by the speaker. */
+    VYADHIPRATIKARA,
+    /** 3.1.6 (Kāśikā): मान् means inquiring (मीमांसते); stated by the speaker. */
+    JIJNASA,
+    /** 3.1.6 (Kāśikā): बध् means loathing (बीभत्सते); stated by the speaker. */
+    VAIRUPYA,
+    /** 3.1.6 (Kāśikā): दान् means straightening (दीदांसते); stated by the speaker. */
+    ARJAVA,
+    /** 3.1.6 (Kāśikā): शान् means sharpening (शीशांसते); stated by the speaker. */
+    NISHANA,
     /** 3.1.76 तनूकरणे: तक्ष् means paring (तक्ष्णोति काष्ठम्); stated by the speaker. */
     TANUKARANA,
     /** 3.1.28: पण् means praising (पणायति), not buying and selling (पणते); stated by the speaker. */
@@ -189,7 +203,7 @@ enum class DerivationalEnvironment {
     KUTSANA,
     /** 8.2.104: reproach. */
     KSHIYA,
-    /** 8.2.104: a blessing. */
+    /** 8.2.104, and 7.1.35 with लोट्: a blessing (जीवतात्). */
     ASHIH,
     /** 8.2.104: a command. */
     PRAISHA,

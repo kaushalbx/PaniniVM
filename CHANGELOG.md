@@ -3,8 +3,35 @@
 Changes to the PVM language and its tools, newest first. Each entry names the forms a program can now write; the
 [language reference](docs/reference/language/README.md) gives each one exactly.
 
-## Unreleased
+## 0.3.0 — 2026-12-21
 
+- **चुरादि roots without णिच्:** the Dhātupāṭha's gaṇasūtras आस्वदः सकर्मकात् and आधृषाद्वा let the roots from ग्रस् to
+  धृष् (10.0279–10.0388) also be conjugated like भ्वादि roots, so their tables list both forms: बर्हयति and बर्हति,
+  वारयते and वरते, युयोज beside योजयाञ्चकार, अधावीत् beside अदूधवत्. वृञ्, धूञ्, अर्द, वद and मृष् take both padas then; the
+  rest take the parasmaipada.
+- **जुगुप्सते, तितिक्षते, चिकित्सति** (3.1.5) and **मीमांसते, बीभत्सते, दीदांसते, शीशांसते** (3.1.6, new): these roots take
+  सन् in the senses the Kāśikā names (blaming, forbearing, treating a disease; inquiring, loathing, straightening,
+  sharpening), stated with `NINDA`, `KSHAMA`, `VYADHIPRATIKARA`, `JIJNASA`, `VAIRUPYA`, `ARJAVA` and `NISHANA`. That सन् is
+  not ārdhadhātuka (Kāśikā on 3.1.7), so it takes no इट्: जुगुप्सिता, अजुगुप्सिष्ट.
+- **जीवतात्** (7.1.35, new): with a stated blessing (`ASHIH`), the लोट् endings तु and हि may be replaced by तातङ्:
+  भवतात् beside भवतु and भव; being ङित् it takes no guṇa or ईट् (स्तुतात्, ब्रूतात्).
+- **Desiderative and intensive stems in the ārdhadhātuka lakāras** corrected: बुभूषिता (was बिभविषता), अबुभूषीत् (was
+  अबुभूषत्), तुतुत्सिता, अजिघत्सीत्, बोभूयिता, अबोभूयिष्ट. The इट् of तासि, स्य and सिच् now goes after the सन् or यङ्
+  stem, whose अ 6.4.48 drops; 2.4.77, 3.1.55 and the सिच् vṛddhi of 7.2.1 look at the stem, not the root inside it; and
+  the new 1.2.10 हलन्ताच्च makes the सन् after तुद्, भिद् and बुध् kit.
+- **Causative and passive tables:** `cli --verb-table <root> all --nic` prints the causative, `--karmani` the passive. Checked
+  against published tables for a sample of 414 roots, which turned up and fixed:
+  - the causative āśīrliṅ (भावयिषीष्ट, क्षमयिषीष्ट; was *भाविषीष्ट), whose stem now always takes इट्;
+  - the मित् roots of the Dhātupāṭha's gaṇasūtras: दलिवलिस्खलिरणिध्वनित्रपिक्षपयश्च (क्षपयति, दलयति), ग्लास्नावनुवमां च
+    and ज्वलह्वलह्मलनमामनुपसर्गाद्वा with both forms (ज्वलयति, ज्वालयति), स्मरयति and नरयति; णटँ नृत्तौ is not मित् (नाटयति),
+    nor the फणादि स्वन् (स्वानयति);
+  - 7.4.4 (new) अपीप्यत्, 7.4.5 (new) अतिष्ठिपत्, 7.4.6 (new) अजिघ्रिपत् or अजिघ्रपत्;
+  - गापयन्ति and गापयेते (the rules for गा + शप् no longer reach its causative), अद्वेषयन् (3.4.112 only for द्विष् itself);
+  - the passive: भूयै, क्षीयै (3.4.92 with यक्), पाविता (the चिण्वद् vṛddhi), no चिण्वद् forms in विधिलिङ् (*भावीयेत), अक्षमि
+    and अकामि (7.3.34 by the udātta upadeśa, with the vārttika for कम् and वम्), and क्रन्ता, क्रंस्यते (7.2.36, new).
+- **कल्पयति** (8.2.18): the लत्व of कृप् now reaches the चुरादि कृप् too, as the Kāśikā's कृपेर्धातोः says (was कर्पयति).
+- **SandhiKosh with alternatives:** branches that have reached the same last word, earlier sounds and hiatus are now
+  merged, so कुतः इति अतः इति अतः आह (18 readings) and किम् ततः ततः ततः ततः इति (32) no longer run past the limit of 4,096.
 - **Dividing a list** (§7.18): `सूची + अम् त्रि + धा वि + भज् + लोट् + सिप्` (सूचीं त्रिधा विभज) makes three parts, and
   `सूची + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप्` (सूचीं द्विशः विभज) makes groups of two. The result is a list of
   lists. The engine gains 5.4.43 संख्यैकवचनाच्च वीप्सायाम्, so द्विशः, त्रिशः and पञ्चशः are derived.

@@ -34,6 +34,8 @@ object ErUhSutra : Sutra<DerivationState, DerivationChange>(
     // एरुः: उ replaces the इ of the ending (1.1.52 अलोऽन्त्यस्य), so an augment already in it stays: ब्रवीतु.
     override fun matches(context: DerivationState): Boolean {
         val affix = context.terms.lastOrNull() ?: return false
+        // 7.1.35 has put तातङ् in place of the तु: जीवतात्.
+        if ("7.1.35" in context.appliedSutras) return false
         return (context.stage == DerivationStage.PADA_FORMED && affix.varnas.lastOrNull() != Svara.U ||
             context.stage == DerivationStage.IT_PROCESSED && affix.varnas == replacement) &&
             context.effectiveContext.rupa.lakara == Lakara.LOT &&

@@ -22,12 +22,16 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         // 7.4.94 दीर्घो लघोः is the later, specific lengthening: अचीकरत्.
         if ("7.4.94" in context.appliedSutras) return false
+        // So is the ई of 7.4.4: अपीप्यत्.
+        if ("7.4.4" in context.appliedSutras) return false
         // The ऐ of ऐयः is the आट् joined to the abhyāsa (6.1.90), not the abhyāsa's own vowel.
         if (context.terms.any { it.sourceDhatuId == "03.0017" } && "6.1.90" in context.appliedSutras) return false
         // So is 7.4.70 अत आदेः for the initial अ of a लिट् abhyāsa: आस, आनर्छ.
         if ("7.4.70" in context.appliedSutras || "7.4.69" in context.appliedSutras) return false
         // And 7.4.82 गुणो यङ्लुकोः, 7.4.83 दीर्घोऽकितः in यङ्: बोभूयते, पापच्यते.
         if (listOf("7.4.75", "7.4.82", "7.4.83", "7.4.84", "7.4.85", "7.4.86", "7.4.90", "7.4.91", "7.4.92").any { it in context.appliedSutras }) return false
+        // 3.1.6 दीर्घश्चाभ्यासस्य lengthens the इ that 7.4.79 has made: मीमांसते.
+        if ("7.4.79" in context.appliedSutras && context.terms.any { it.upadesha == "सन्" && it.createdBySutra == "3.1.6" }) return false
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return false
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             abhyasa.varnas.any { it in SHORTENABLE_ABHYASA_VOWELS }

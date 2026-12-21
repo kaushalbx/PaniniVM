@@ -29,6 +29,8 @@ object GatisthaghupabhubhyahSicahParasmaipadesuSutra : Sutra<DerivationState, De
         val sicIndex = context.terms.indexOfFirst { it.upadesha == "सिँच्" }
         if (sicIndex <= 0 || sicIndex == context.terms.lastIndex) return false
         val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
+        // The aṅga must be the root itself: after a sanādi affix it is the stem बुभूष, not भू (अबुभूषीत्).
+        if (context.terms.subList(context.terms.indexOf(dhatu) + 1, sicIndex).any { it.kind == TermKind.PRATYAYA && it.varnas.isNotEmpty() }) return false
         val ending = context.terms.last()
         // धेट् is घु, but 2.4.78 makes its luk optional.
         return dhatu.sourceDhatuId !in VibhashaGhradhetshachasahSutra.ghradi && isGatisthaGhuPaBhu(context, dhatu) && ending.sourceTingAffix?.pada == dev.panini.core.PadaType.PARASMAIPADA

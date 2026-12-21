@@ -30,6 +30,7 @@ object Adhyaya3Pada1 {
         AnudattauSuppitauSutra,
         DhatohSutra,
         GupTijKitsadbhyahSanSutra,
+        ManBadhaDanShanbhyoDirghashCabhyasasyaSutra,
         DhatohKarmanahSamanakartrkadIcchayamSanSutra,
         BhrshadibhyoBhuvyacverLopashCaHalahSutra,
         LohitadidajbhyahKyashSutra,

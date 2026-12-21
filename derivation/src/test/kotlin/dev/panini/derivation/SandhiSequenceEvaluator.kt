@@ -99,9 +99,9 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
         check(outcomes.size <= maxOutcomes) { "Corpus alternative limit exceeded ($maxOutcomes); no branches silently discarded" }
         for (index in 1..inputs.lastIndex) {
             val endpoint = if (index == inputs.lastIndex) finalBoundary else SpeechBoundary.CONTINUATION
-            // Branches that reach the same padas (full term state, rūpa, saṃjñās, visarga source) and
-            // hiatus continue identically; the first proof stands for them. An option declined at one
-            // boundary and taken at the next (8.4.47 in an earlier word) otherwise repeats a branch.
+            // Branches that reach the same last pada (full term state, rūpa, saṃjñās, visarga source), the same
+            // earlier sounds and the same hiatus continue identically; the first proof stands for them. An option
+            // declined at one boundary and taken at the next (8.4.47 in an earlier word) otherwise repeats a branch.
             val next = LinkedHashMap<List<Any?>, Outcome>()
             for (outcome in outcomes) for (right in inputs[index]) {
                 val left = outcome.padas.last()
@@ -116,7 +116,10 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
                         it in setOf("6.1.125", "6.1.127", "6.1.128", "8.3.19", "8.3.20")
                     }) gaps += survivors.last().term.id
                     val padas = outcome.padas.dropLast(1) + survivors
-                    val key = padas.map { listOf(it.term, it.rupa, it.samjnas, it.visargaSource) } + listOf(gaps)
+                    // Only the last pada can take part in a later join; the earlier ones are settled and count only by
+                    // their sounds and their analysis (rūpa, visarga source), not by the history of their derivation.
+                    val key = padas.dropLast(1).map { listOf(it.term.varnas, it.rupa, it.visargaSource) } +
+                        padas.takeLast(1).map { listOf(it.term, it.rupa, it.samjnas, it.visargaSource) } + listOf(gaps)
                     next.putIfAbsent(key, Outcome(padas, gaps, outcome.inputs + right, outcome.trail + choice, replay))
                     check(next.size <= maxOutcomes) { "Corpus alternative limit exceeded ($maxOutcomes); no branches silently discarded" }
                 }

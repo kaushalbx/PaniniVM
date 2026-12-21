@@ -30,6 +30,11 @@ data class TingantaDerivationRequest(
     val yangLuk: Boolean = false,
     /** Senses the speaker states (6.4.123 हिंसा, 2.4.46 बोधन); never inferred. */
     val environments: Set<DerivationalEnvironment> = emptySet(),
+    /**
+     * A चुरादि root that the Dhātupāṭha's gaṇasūtras आस्वदः सकर्मकात् and आधृषाद्वा let go without its svārthika णिच्
+     * is conjugated with शप् like a भ्वादि root: बर्हति beside बर्हयति. Chosen by the caller, never read from the form.
+     */
+    val withoutSvarthaNic: Boolean = false,
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)
@@ -52,7 +57,8 @@ data class TingantaDerivationRequest(
             "A sanādi affix may be introduced only once in one tiṅanta request."
         }
         // A ṇic stem conjugates with śap whatever the root's own gaṇa. Curādi keeps its gaṇa because its ṇic is svārthika.
-        val stemTerm = if (dev.panini.core.SanadiAffix.NIC in affixes && dhatuTerm.gana != null &&
+        val stemTerm = if (withoutSvarthaNic) dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI)
+            else if (dev.panini.core.SanadiAffix.NIC in affixes && dhatuTerm.gana != null &&
             dhatuTerm.gana != dev.panini.core.DhatuGana.CURADI) dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI)
             // यक् makes an अ-final stem whatever the gaṇa, so the endings are those after शप्: क्रीयन्ते, अद्यन्ते.
             else if (prayoga in setOf(Prayoga.KARMANI, Prayoga.BHAVE) && dhatuTerm.gana != null && dhatuTerm.gana != dev.panini.core.DhatuGana.CURADI)

@@ -49,6 +49,10 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && ending.sourceTingAffix != null) return litTakesIt(context, ending)
         // सिच् stands between the root and the tiṅ ending, so it is the valādi ārdhadhātuka affix here (अपठिषुः).
         if (context.optionalItPending() || StusudhunbhyahParasmaipadesuSutra.matches(context)) return false
+        if (SnukramorAnatmanepadanimitteSutra.forbids(context)) return false // 7.2.36: क्रंस्यते
+        // After a सन् or यङ् stem the इट् of the next ārdhadhātuka affix goes on that affix (बुभूषिता, अबोभूयिष्ट); the सन् of
+        // 3.1.5–3.1.6 is not ārdhadhātuka itself (जुगुप्सिता). The stem has many vowels, so 7.2.10 does not bar it.
+        if (sanadiStemIndex(context) != null && !sanTakesIt(context)) return sanadiTarget(context) != null
         if (sicTakesIt(context)) return true
         if (siyutTakesIt(context)) return true
         if (sanTakesIt(context)) return true
@@ -118,7 +122,8 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) || it.matchesAffix(SanadiAffix.AYA) || it.hasCurrentAffix(SanadiAffix.IYANG) }
         val sicIndex = context.terms.indexOfFirst { isLiveSic(it) }
-        val targetIndex = if (sicTakesIt(context)) sicIndex else if (siyutTakesIt(context)) context.terms.indexOfFirst { it.id == "siyut" } else if (sanTakesIt(context)) sanIndex(context) else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
+        val targetIndex = if (sanadiStemIndex(context) != null && !sanTakesIt(context)) requireNotNull(sanadiTarget(context))
+            else if (sicTakesIt(context)) sicIndex else if (siyutTakesIt(context)) context.terms.indexOfFirst { it.id == "siyut" } else if (sanTakesIt(context)) sanIndex(context) else if (nicIndex > dhatuIndex) nicIndex + 1 else dhatuIndex + 1
         val target = context.terms[targetIndex]
         val itAgama = DerivationTerm(
             "it-agama", "इट्", TermKind.AGAMA,
@@ -128,9 +133,11 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             augmentTargetId = target.id,
             mergeIntoAugmentTarget = false,
         )
+        // The सन्'s own इट् (पिपठिष) keeps its place under another name; the new one is the इट् of the affix: पिपठिषिता.
+        val terms = context.terms.map { if (it.id == "it-agama") it.copy(id = "it-agama-san") else it }
         return DerivationChange(
             context.copy(
-                terms = context.terms.take(targetIndex) + itAgama + context.terms.drop(targetIndex),
+                terms = terms.take(targetIndex) + itAgama + terms.drop(targetIndex),
                 stage = maxOf(context.stage, DerivationStage.IT_PROCESSED),
             ),
             "7.2.35 inserts इट् after the seṭ root before a consonant-initial (valādi) ārddhadhātuka affix.",
@@ -220,6 +227,8 @@ private fun siyutTakesIt(context: DerivationState): Boolean {
     val index = context.terms.indexOfFirst { it.id == "siyut" && !it.itProcessingPending }
     if (index <= 0 || context.terms[index].varnas.firstOrNull() != dev.panini.shiksha.Vyanjana.SA) return false
     val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU } ?: return false
+    // A stem with णिच् has more than one vowel, so 7.2.10 does not bar the इट्: क्षमयिषीष्ट, भावयिषीष्ट.
+    if (context.terms.subList(context.terms.indexOf(dhatu) + 1, index).any { it.matchesAffix(SanadiAffix.NIC) }) return true
     return dhatu.itStatus == ItStatus.SET
 }
 
@@ -235,6 +244,7 @@ private fun sanTakesIt(context: DerivationState): Boolean {
     val index = sanIndex(context)
     if (index <= 0 || context.allEffectiveTerms.any { it.id == "it-agama" }) return false
     if (context.terms[index].varnas.firstOrNull() != dev.panini.shiksha.Vyanjana.SA) return false
+    if (with(dev.panini.ashtadhyayi.adhyaya3.pada1.GupTijKitsadbhyahSanSutra) { context.terms[index].isNonArdhadhatukaSan() }) return false
     val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
     if (dhatu.itStatus != ItStatus.SET) return false
     val entry = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
@@ -251,3 +261,17 @@ internal fun uditRoot(dhatu: DerivationTerm): Boolean {
 
 /** The stem ends in आय or ईयङ् (3.1.28–3.1.29), which the ārdhadhātuka affix then follows. */
 internal fun DerivationState.hasSvarthaStem(): Boolean = terms.any { it.matchesAffix(SanadiAffix.AYA) || it.hasCurrentAffix(SanadiAffix.IYANG) || it.upadesha == "णिङ्" }
+
+/** A सन् or यङ् stem: the affix after the root (and any इट् of the सन्). */
+private fun sanadiStemIndex(context: DerivationState): Int? =
+    context.terms.indexOfFirst { (it.upadesha == "सन्" || it.upadesha == "यङ्") && it.kind == TermKind.PRATYAYA }
+        .takeIf { it > 0 }
+
+/** The ārdhadhātuka तासि, स्य, सिच् or सीयुट् after that stem which has no इट् yet. */
+private fun sanadiTarget(context: DerivationState): Int? {
+    val stem = sanadiStemIndex(context) ?: return null
+    return context.terms.withIndex().drop(stem + 1).firstOrNull { (_, term) ->
+        !term.itProcessingPending && (term.kind == TermKind.PRATYAYA && term.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA ||
+            term.upadesha in setOf("तासि", "तासिँ") || term.id == "siyut")
+    }?.index?.takeIf { context.terms[it - 1].id != "it-agama" }
+}

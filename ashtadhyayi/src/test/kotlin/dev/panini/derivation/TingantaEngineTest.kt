@@ -1151,7 +1151,7 @@ class TingantaEngineTest {
             Triple("अम्", null, "आमय"), Triple("चम्", null, "चामय"), Triple("पच्", null, "पाचय"), Triple("भू", null, "भावय"),
             Triple("नी", null, "नायय"), Triple("कृ", null, "कारय"), Triple("श्रु", null, "श्रावय"), Triple("गै", null, "गापय"),
             Triple("ध्यै", null, "ध्यापय"), Triple("पा", null, "पायय"), Triple("ह्वे", null, "ह्वायय"), Triple("दा", null, "दापय"),
-            Triple("धा", null, "धापय"), Triple("जि", null, "जापय"), Triple("ज्ञा", null, "ज्ञापय"), Triple("दृश्", null, "दर्शय"), Triple("अद्", null, "आदय"), Triple("सु", dev.panini.core.DhatuGana.SVADI, "सावय"), Triple("हु", null, "हावय"), Triple("क्री", null, "क्रापय"),
+            Triple("धा", null, "धापय"), Triple("जि", null, "जापय"), Triple("ज्ञा", dev.panini.core.DhatuGana.KRYADI, "ज्ञापय"), Triple("दृश्", null, "दर्शय"), Triple("अद्", null, "आदय"), Triple("सु", dev.panini.core.DhatuGana.SVADI, "सावय"), Triple("हु", null, "हावय"), Triple("क्री", null, "क्रापय"),
         )) {
             kotlin.test.assertEquals(expected, engine.derive(TingantaDerivationRequest(dhatu = root,
                 vacana = dev.panini.core.Vacana.EKAVACANA, purusha = dev.panini.core.Purusha.MADHYAMA,

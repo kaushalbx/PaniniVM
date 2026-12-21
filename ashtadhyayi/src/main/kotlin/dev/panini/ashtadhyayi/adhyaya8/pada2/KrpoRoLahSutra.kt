@@ -19,7 +19,8 @@ object KrpoRoLahSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-        if (root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "कृपूँ") return null
+        // कृपेर्धातोः (Kāśikā): कृपूँ सामर्थ्ये and the चुरादि कृपँ अवकल्कने (कल्पयति); not the अदन्त कृप of 10.0408 (कृपयति).
+        if (root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "कृपूँ" && root.sourceDhatuId != "10.0278") return null
         val at = root.varnas.indexOfLast { it in la }
         return if (at < 0) null else root to at
     }

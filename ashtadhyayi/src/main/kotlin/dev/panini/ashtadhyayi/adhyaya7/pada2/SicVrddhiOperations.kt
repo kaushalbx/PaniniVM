@@ -33,6 +33,8 @@ internal fun sicLocus(context: DerivationState): SicLocus? {
     if (dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(dhatu) && context.terms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) return null
     // A stem in आय is not the bare root: अगोपायीत्.
     if (context.hasSvarthaStem()) return null
+    // Nor is a सन् or यङ् stem, whose अ 6.4.48 drops: अबुभूषीत्, not *अबुभौषीत्.
+    if (context.terms.subList(context.terms.indexOf(dhatu) + 1, sicIndex).any { it.kind == TermKind.PRATYAYA && it.varnas.isNotEmpty() }) return null
     return SicLocus(dhatu, context.terms[sicIndex - 1].id == "it-agama")
 }
 

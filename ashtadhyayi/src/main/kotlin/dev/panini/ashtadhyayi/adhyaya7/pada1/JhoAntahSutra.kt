@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.isBareGa
 import dev.panini.ashtadhyayi.adhyaya6.pada1.awaitsGaShap
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
@@ -39,7 +40,7 @@ object JhoAntahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.awaitsGaShap()) return false
         val affix = context.terms.lastOrNull() ?: return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU }
-        if (context.terms.any { it.sourceDhatuId == "01.1101" } && "6.1.101" in context.appliedSutras && affix.upadesha == "झ") return false // 7.1.5
+        if (context.isBareGa() && "6.1.101" in context.appliedSutras && affix.upadesha == "झ") return false // 7.1.5
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && affix.upadesha == "झि") return false
         // 7.1.4 takes the झि of a doubled root, but after स्य the aṅga is not the doubled root: दास्यन्ति.
         if (dhatu?.gana == DhatuGana.JUHOTYADI && affix.upadesha == "झि" && context.terms.none { it.id == "sya" || it.upadesha == "अङ्" || it.upadesha == "क्स" }) return false

@@ -88,7 +88,12 @@ The command line derives the table of any root in the Dhātupāṭha. Give the r
 ```text
 cli --verb-table 01.0001 LAT
 cli --verb-table 02.0026,08.0010 all --json
+cli --verb-table 01.0001 all --nic
+cli --verb-table 01.0001 all --karmani
 ```
+
+`--nic` gives the causative (भावयति, in both padas), `--karmani` the passive (भूयते). A table leaves out any form the engine does not
+reach rather than show it wrong.
 
 Where a rule is optional (वा, विभाषा, अन्यतरस्याम्), the form given first is the one the engine gives when it is asked for a single form. An accent is
 shown as accented texts write it: ॒ under an unaccented vowel before the accent, ॑ over the vowel after it, and no mark on the accented vowel itself.

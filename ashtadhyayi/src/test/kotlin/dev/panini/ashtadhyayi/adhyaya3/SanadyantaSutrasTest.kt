@@ -19,13 +19,12 @@ class SanadyantaSutrasTest {
 
     @Test
     fun `derives san desiderative affix via GupTijKitsadbhyahSanSutra`() {
-        val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "गुप्", TermKind.DHATU, upadesha = "गुप्")),
-            context = DerivationalContext(requestedMeaning = DerivationalMeaning.BHAVA)
-        )
-        val result = DerivationEngine(listOf(GupTijKitsadbhyahSanSutra)).derive(state)
+        // 3.1.5 in the sense the Kāśikā names (निन्दा), stated by the speaker; without it गुप् takes no such सन्.
+        val engine = dev.panini.derivation.TingantaEngine()
+        val result = engine.derive(dev.panini.derivation.TingantaDerivationRequest("01.1125", sanadiPratyayas = listOf("सन्"),
+            environments = setOf(dev.panini.derivation.DerivationalEnvironment.NINDA)))
         assertTrue(result.applications.any { it.sutra == "3.1.5" })
-        assertEquals("सन्", result.final.allEffectiveTerms.last().upadesha)
+        assertEquals("जुगुप्सते", result.final.surface)
     }
 
     @Test

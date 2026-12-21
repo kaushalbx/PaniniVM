@@ -75,14 +75,36 @@ class TingantaEngine(
             // 3.1.41 names कृ alone, in लोट्: विदाङ्कुर्वन्तु.
             else if (request.lakara == Lakara.LOT) periphrasticPerfects(it, request, targetPada)
             else listOf("कृ", "भू", "अस्").flatMap { auxiliary -> periphrasticPerfects(it, request, targetPada, auxiliary) } }
-        return (listOf(default) + alternatives).filter(::plain).distinctBy { it.final.surface }
+        val withoutNic = if (takesOptionalNic(request)) runCatching { deriveAll(request.copy(withoutSvarthaNic = true), phoneticVariants) }.getOrDefault(emptyList()) else emptyList()
+        return (listOf(default) + alternatives).filter(::plain).distinctBy { it.final.surface }.let { forms ->
+            (forms + withoutNic).distinctBy { it.final.surface } }
     }
+
+    /**
+     * The gaṇasūtras of the चुरादि gaṇa, आस्वदः सकर्मकात् (after ग्रस्, 10.0279) and आधृषाद्वा (after युज्, 10.0338), let the
+     * roots up to स्वद् (10.0337) — when transitive — and up to धृष् (10.0388) go without their svārthika णिच्.
+     */
+    private fun takesOptionalNic(request: TingantaDerivationRequest): Boolean {
+        if (request.withoutSvarthaNic || request.sanadiPratyayas.isNotEmpty() || request.prayoga != Prayoga.KARTARI || request.yangLuk) return false
+        val root = runCatching { findDhatu(request.dhatu, request.pada, request.gana, sanadi = false) }.getOrNull() ?: return false
+        if (root.gana != DhatuGana.CURADI || !root.id.startsWith("10.")) return false
+        val n = root.id.substring(3).toIntOrNull() ?: return false
+        val allowed = n in 279..337 && root.karmatva == dev.panini.shiksha.Karmatva.SAKARMAKA || n in 338..388
+        return allowed && (request.pada == null || request.pada == PadaType.PARASMAIPADA || plainPada(root) == PadaType.UBHAYAPADA)
+    }
+
+    /**
+     * Without णिच् the root's own markers give its pada (1.3.12, 1.3.72): ञित् वृञ् and धूञ् take both, as do the
+     * svaritet अर्द, वद and मृष of the Dhātupāṭha (its accent marks are not in this data); the rest take the parasmaipada.
+     */
+    private fun plainPada(root: dev.panini.dhatupatha.Dhatu): PadaType =
+        if (root.upadesha.endsWith("ञ्") || root.id in setOf("10.0365", "10.0379", "10.0387")) PadaType.UBHAYAPADA else PadaType.PARASMAIPADA
 
     /** 3.1.70 gives some roots another vikaraṇa than their gaṇa's: त्रसति, त्रुट्यति. */
     private fun TingantaFormPlan.requiredFor(result: DerivationResult): Set<String> =
         if (result.final.appliedSutras.any { it == "3.1.70" || it == "3.1.71" || it == "3.1.82" }) requiredSutras - setOf("3.1.69", "3.1.77", "3.1.81")
         // गा + शप् is गा, which does not end in अ: अगाताम्, अगात.
-        else if (result.final.allEffectiveTerms.any { it.sourceDhatuId == "01.1101" }) requiredSutras - setOf("7.2.81", "7.1.3") else requiredSutras
+        else if (result.final.allEffectiveTerms.any { it.sourceDhatuId == "01.1101" } && result.final.effectiveContext.requestedSanadi.isEmpty()) requiredSutras - setOf("7.2.81", "7.1.3") else requiredSutras
 
     /** 2.4.81 आमः has deleted the लिट् after आम्; sandhi may already have joined आम् to the stem (बुभूषाम्). */
     private fun isAmanta(result: DerivationResult) = result.final.appliedSutras.any { it == "2.4.81" || it == "3.1.41" }
@@ -112,7 +134,7 @@ class TingantaEngine(
             resolvePada(if ("णिच्" in request.sanadiPratyayas) PadaType.UBHAYAPADA else lakaraPada(dhatu, request), request.pada)
         }
         // विच्छ् takes आय (3.1.28), and that stem has शप्, not the श of its gaṇa: विच्छायति.
-        val effectiveGana = if (request.sanadiPratyayas.isEmpty() && dhatu.id != "06.0159") dhatu.gana else DhatuGana.BHVADI
+        val effectiveGana = if (request.sanadiPratyayas.isEmpty() && dhatu.id != "06.0159" && !request.withoutSvarthaNic) dhatu.gana else DhatuGana.BHVADI
         val plan = requireNotNull(TingantaFormPlans.find(request.purusha, request.vacana, targetPada, request.lakara, effectiveGana, request.ashis)) {
             "No complete downstream plan exists for ${TingAffix.select(request.purusha, request.vacana, targetPada)?.upadesha}."
         }
@@ -123,7 +145,7 @@ class TingantaEngine(
 
     /** 3.1.25: a चुरादि root takes णिच् of itself, and then आम् before लिट् (3.1.35): चोरयाञ्चकार, not चुचोर. */
     private fun withSvarthaNic(request: TingantaDerivationRequest): TingantaDerivationRequest {
-        if (request.lakara != Lakara.LIT || request.sanadiPratyayas.isNotEmpty()) return request
+        if (request.lakara != Lakara.LIT || request.sanadiPratyayas.isNotEmpty() || request.withoutSvarthaNic) return request
         val root = runCatching { findDhatu(request.dhatu, gana = request.gana) }.getOrNull() ?: return request
         return if (root.gana == DhatuGana.CURADI) request.copy(sanadiPratyayas = listOf("णिच्"), gana = DhatuGana.CURADI) else request
     }
@@ -270,6 +292,7 @@ class TingantaEngine(
     private fun lakaraPada(dhatu: dev.panini.dhatupatha.Dhatu, request: TingantaDerivationRequest): PadaType {
         val ardhadhatuka = request.lakara in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)
         return when {
+            request.withoutSvarthaNic -> plainPada(dhatu)
             dhatu.id == "06.0139" && ardhadhatuka && request.sanadiPratyayas.isEmpty() -> PadaType.PARASMAIPADA
             // 3.1.28: with आय the parasmaipada only (पनायति); without it पन् and पण् keep their ātmanepada.
             dhatu.id == "01.0508" && request.sanadiPratyayas.isEmpty() || dhatu.id == "01.0507" && DerivationalEnvironment.STUTI in request.environments ->

@@ -834,6 +834,9 @@ class DerivationEngine(
                 if (candidate.sutra.sutra == "1.3.9" && state.terms.any {
                         it.itProcessingPending || it.itDesignations.isNotEmpty()
                     }) 4
+                // The तातङ् of 7.1.35 replaces the whole ending; being ङित् it must stand before the aṅga rules that look at
+                // that ending (Kāśikā: ङित्करणं गुणवृद्धिप्रतिषेधार्थम्): स्तुतात्, ब्रूतात्, not *स्तौतात्, *ब्रवीतात्.
+                else if (candidate.sutra.sutra == "7.1.35") 1
                 else if (candidate.sutra.sutra == "3.4.92" && "7.3.84" in state.appliedSutras) 2
                 else if (candidate.sutra.sutra == "3.4.93" && state.allEffectiveTerms.any { "3.4.92" in it.establishedBySutras }) 2
                 else agendaDomain(candidate.sutra)

@@ -28,6 +28,8 @@ object DvishashCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.lakara != Lakara.LANG || context.isAbhyasta()) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return null
         if (root.sourceDhatuId != "02.0003") return null
+        // The root द्विष् itself, not a stem made from it: अद्वेषयन्.
+        if (context.terms.any { it.kind == TermKind.PRATYAYA && it.upadesha in setOf("णिच्", "सन्", "यङ्") }) return null
         return context.terms.last().takeIf { it.upadesha == TingAffix.JHI.upadesha && it.varnas.firstOrNull() == Vyanjana.JHA }
     }
 

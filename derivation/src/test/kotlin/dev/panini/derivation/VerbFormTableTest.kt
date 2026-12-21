@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 /**
  * Verb forms the Kāśikā gives, or that follow from its rules, mostly of लिट् and the ārdhadhātuka lakāras. Each row is
- * gaṇa | root | lakāra | ending | sanādi affix | stated senses (CHANDAS, HIMSA, LUK for यङ्लुक्) | forms. The first form is the one
+ * gaṇa | root or Dhātupāṭha id | lakāra | ending | sanādi affix | stated senses (CHANDAS, HIMSA, LUK for यङ्लुक्) | forms. The first form is the one
  * [TingantaEngine.derive] gives; the rest are the options of [TingantaEngine.deriveAll], in any order.
  */
 class VerbFormTableTest {
@@ -270,7 +270,7 @@ class VerbFormTableTest {
         RUDHADI|अन्जूँ|LUNG|TIP|||आञ्जीत् आञ्जीद्
         CURADI|चिञ्|LAT|TIP|||चययति चपयति
         CURADI|नटँ|LAT|TIP|||नाटयति
-        CURADI|धूञ्|LUNG|TIP|||अदूधवत् अदूधवद्
+        CURADI|धूञ्|LUNG|TIP|||अदूधवत् अदूधवद् अधावीत् अधावीद्
         CURADI|च्यु|LUNG|TIP|||अचिच्यवत् अचिच्यवद् अचुच्यवत् अचुच्यवद्
         CURADI|उध्रसँ|LUNG|TIP|||औदिध्रसत् औदिध्रसद्
         TUDADI|मृङ्|LAT|TA|||म्रियते
@@ -294,8 +294,8 @@ class VerbFormTableTest {
         TUDADI|ओँविजीँ|LUT|TA|||विजिता
         DIVADI|यसुँ|LAT|TIP|||यस्यति यसति
         SVADI|तृपँ|LAT|TIP|||तृप्नोति
-        CURADI|ईरँ|LUNG|TIP|||ऐरिरत् ऐरिरद्
-        CURADI|छृदीँ|LUNG|TIP|||अचच्छर्दत् अचच्छर्दद् अचिच्छृदत् अचिच्छृदद्
+        CURADI|ईरँ|LUNG|TIP|||ऐरिरत् ऐरिरद् ऐरीत् ऐरीद्
+        CURADI|छृदीँ|LUNG|TIP|||अचच्छर्दत् अचच्छर्दद् अचिच्छृदत् अचिच्छृदद् अच्छर्दीत् अच्छर्दीद्
         BHVADI|गाङ्|LAT|TA|||गाते
         BHVADI|गाङ्|LAT|JHA|||गाते
         DIVADI|04.0122|LUNG|TIP|||अप्लुषत् अप्लुषद्
@@ -309,7 +309,7 @@ class VerbFormTableTest {
         BHVADI|तक्षूँ|LAT|TIP|||तक्षति
         DIVADI|क्लमुँ|LAT|TIP|||क्लाम्यति क्लामति
         SVADI|अशूँ|LIT|TA|||आनशे
-        CURADI|अर्चँ|LUNG|TIP|||आर्चिचत् आर्चिचद्
+        CURADI|अर्चँ|LUNG|TIP|||आर्चिचत् आर्चिचद् आर्चीत् आर्चीद्
         TUDADI|कॄ|LING|TIP|||किरेत् किरेद्
         BHVADI|कृविँ|LAT|TIP|||कृणोति
         BHVADI|कृविँ|LAT|JHI|||कृण्वन्ति
@@ -403,6 +403,52 @@ class VerbFormTableTest {
         BHVADI|लप्|LRT|TIP|यङ्|LUK|लालपिष्यति
         BHVADI|लप्|LIT|TIP|यङ्|LUK|लालपाञ्चकार लालपाम्बभूव लालपामास
         BHVADI|भू|LUT|TIP|यङ्|LUK|बोभविता
+        BHVADI|01.1125|LAT|TA|सन्|NINDA|जुगुप्सते
+        BHVADI|01.1125|LUNG|TA|सन्|NINDA|अजुगुप्सिष्ट
+        BHVADI|01.1125|LUT|TA|सन्|NINDA|जुगुप्सिता
+        BHVADI|01.1126|LAT|TA|सन्|KSHAMA|तितिक्षते
+        BHVADI|01.1148|LAT|TIP|सन्|VYADHIPRATIKARA|चिकित्सति
+        BHVADI|01.1148|LUNG|TIP|सन्|VYADHIPRATIKARA|अचिकित्सीत् अचिकित्सीद्
+        BHVADI|01.1127|LAT|TA|सन्|JIJNASA|मीमांसते
+        BHVADI|01.1127|LIT|TA|सन्|JIJNASA|मीमांसाञ्चक्रे मीमांसाम्बभूव मीमांसामास
+        BHVADI|01.1128|LAT|TA|सन्|VAIRUPYA|बीभत्सते
+        BHVADI|01.1149|LAT|TIP|सन्|ARJAVA|दीदांसति
+        BHVADI|01.1150|LUT|TIP|सन्|NISHANA|शीशांसिता
+        BHVADI|भू|LOT|TIP||ASHIH|भवतु भवतात् भवताद्
+        BHVADI|जीवँ|LOT|SIP||ASHIH|जीव जीवतात् जीवताद्
+        ADADI|ब्रू|LOT|SIP||ASHIH|ब्रूहि ब्रूतात् ब्रूताद्
+        ADADI|ब्रू|LOT|TIP||ASHIH|ब्रवीतु ब्रूतात् ब्रूताद्
+        ADADI|ष्टुञ्|LOT|TIP||ASHIH|स्तौतु स्तुतात् स्तवीतु स्तुवीतात् स्तुताद् स्तुवीताद्
+        BHVADI|भू|LOT|TIP|||भवतु
+        CURADI|10.0300|LAT|TIP|||बर्हयति बर्हति
+        CURADI|10.0300|LIT|TIP|||बर्हयाञ्चकार बर्हयाम्बभूव बर्हयामास बबर्ह
+        CURADI|10.0300|LAT|TA|||बर्हयते
+        CURADI|10.0379|LAT|TA|||वादयते वदते
+        CURADI|10.0345|LUNG|TIP|||अवीवरत् अवीवरद् अवारीत् अवारीद्
+        CURADI|10.0279|LAT|TIP|||ग्रासयति ग्रसति
+        CURADI|10.0001|LAT|TIP|||चोरयति
+        BHVADI|भू|LUNG|TIP|सन्||अबुभूषीत् अबुभूषीद्
+        BHVADI|भू|LUT|TIP|सन्||बुभूषिता
+        TUDADI|तुद्|LUT|TIP|सन्||तुतुत्सिता
+        TUDADI|तुद्|LUNG|TIP|सन्||अतुतुत्सीत् अतुतुत्सीद्
+        ADADI|अद्|LUNG|TIP|सन्||अजिघत्सीत् अजिघत्सीद्
+        BHVADI|पठ्|LUT|TIP|सन्||पिपठिषिता
+        BHVADI|भू|LUT|TA|यङ्||बोभूयिता
+        BHVADI|भू|LUNG|TA|यङ्||अबोभूयिष्ट
+        TUDADI|तुद्|LUT|TA|यङ्||तोतुद्यिता
+        CURADI|10.0278|LAT|TIP|||कल्पयति
+        BHVADI|भू|LING|TA|णिच्|ASHIS|भावयिषीष्ट
+        DIVADI|04.0103|LING|TA|णिच्|ASHIS|क्षमयिषीष्ट
+        BHVADI|01.1061|LAT|TIP|णिच्||क्षपयति
+        BHVADI|01.0916|LAT|TIP|णिच्||ज्वलयति ज्वालयति
+        BHVADI|01.1051|LAT|TIP|णिच्||ग्लपयति ग्लापयति
+        BHVADI|01.0961|LAT|TIP|णिच्||स्वानयति
+        BHVADI|01.0932|LAT|TIP|णिच्||स्वनयति
+        BHVADI|01.0629|LAT|TIP|णिच्||दलयति
+        BHVADI|01.1074|LUNG|TIP|णिच्||अपीप्यत् अपीप्यद्
+        BHVADI|01.1101|LAT|JHI|णिच्||गापयन्ति
+        BHVADI|01.1101|LAT|ATAM|णिच्||गापयेते
+        ADADI|द्विष्|LANG|JHI|णिच्||अद्वेषयन्
     """.trimIndent().lines().filter { it.isNotBlank() }
 
     @Test fun `every row gives exactly its forms`() {

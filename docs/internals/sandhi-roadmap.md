@@ -148,9 +148,22 @@ Points where we follow the Kāśikā and the tables do not: असरत् for 
 लिट् (7.2.13, 7.2.45); चकासाञ्चकार and दरिद्राञ्चकार. Forms that need a stated sense (धावति, अश्लिक्षत्, अञ्च्यात्, and the benedictive भवतात्) are given only when it is stated.
 
 Open from this phase:
-- तातङ् (7.1.35: जीवतात्); the optional णिच् of the आ धृषाद् वा roots and of the इदित् चुरादि roots; the क्शा of 2.4.54; the यासुट् with 7.3.95 (स्तुवीयात्).
+- Done since: तातङ् (7.1.35: जीवतात्, with a stated blessing) and the optional णिच् of the roots the gaṇasūtras आस्वदः सकर्मकात्
+  and आधृषाद्वा cover (10.0279–10.0388: बर्हति, युयोज). Still open: the optional णिच् the tables also give some other चुरादि
+  roots (यन्त्रति, 10.0003), for which no rule was found in the Kāśikā or the Dhātupāṭha; the क्शा of 2.4.54; the यासुट् with
+  7.3.95 (स्तुवीयात्).
 - The Vedic forms of the जुहोत्यादि roots भस्, धन्, जन् and गा (बब्धः, जिगाति); the optional guṇa of क्षेणोति.
-- The सन् of 3.1.5 and 3.1.6 that belongs to a sense (जुगुप्सते, चिकित्सति, मीमांसते): the tables give these forms for the plain root, and we give गोपते and the like. 3.1.6 is not modelled.
+- Done since: the सन् of 3.1.5 and 3.1.6 in its stated sense (जुगुप्सते, चिकित्सति, मीमांसते, बीभत्सते), not ārdhadhātuka. The
+  tables give these forms for the plain root; we give them only when the sense is stated, as the Kāśikā asks.
+- Done since: the सन् and यङ् stems in लुट्, लृट् and लुङ् (बुभूषिता, अबुभूषीत्, अजिघत्सीत्, बोभूयिता), with the new 1.2.10.
+- Causative and passive tables (`--nic`, `--karmani`), compared for a sample of 414 roots. Open there: the passive लुङ् of a
+  णिजन्त or चुरादि root outside the third person singular (अचोरयिषाताम्), and of हन् and अद् (अघानि, अघासि); the लुट् of
+  आ-final roots with the चिण्वद् इट् (ग्लायिता), which stops with an incomplete derivation, so a table leaves the cell out;
+  the optional आय and णिङ् of 3.1.31 in the passive (गोपायिता, कामयिता); चक्ष्'s क्शा and ख्या in the passive; the auxiliary
+  अस् before ए in a passive लिट् (ऊठामाहे); the sense-bound causatives शातयति (7.3.42) and भीषयते (6.1.56), given only
+  with a stated sense. Our 01.0601 is the PVM's स्मृँ आध्याने, where the Dhātupāṭha numbering has शील्.
+- The reference tables give the plain युज्, रिच्, शिष् and ज्रि of the आधृषीय group as aniṭ (योक्ता); our चुरादि entries are
+  seṭ and no rule was found to change them. They also give the optional णिच् for चुरादि roots outside the two gaṇasūtras.
 - The लुङ् of a यङ्लुक् stem of भू, and यङ्लुक् of aniṭ roots before वलादि affixes.
 - Accents: underived stems need theirs stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169, 170, 187, 195, stems in आय, ईयङ् and णिङ्, words with two accents (6.2.51,
   140, 141), and the sūtras of 6.2 not named above.

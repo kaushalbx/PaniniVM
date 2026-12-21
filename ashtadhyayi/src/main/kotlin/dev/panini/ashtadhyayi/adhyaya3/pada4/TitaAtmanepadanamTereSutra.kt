@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada4
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.isBareGa
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -39,7 +40,7 @@ object TitaAtmanepadanamTereSutra : Sutra<DerivationState, DerivationChange>(
         if (lakara !in setOf(Lakara.LAT, Lakara.LET, Lakara.LIT, Lakara.LOT, Lakara.LRT, Lakara.LUT)) return false
         val ending = context.terms.last()
         val atoNgitahCompleted = context.droppedTerms.any { it.id == "ato-ngit-it" }
-        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let { it.gana in nonAStemGanas || it.sourceDhatuId == "01.1101" } == true
+        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let { it.gana in nonAStemGanas || context.isBareGa() } == true
         if (lakara == Lakara.LOT && context.appliedSutras.any { it in setOf("3.4.90", "3.4.91", "3.4.93") }) return false
         if (lakara == Lakara.LOT && ending.upadesha == "ध्वम्") return false
         if (lakara == Lakara.LIT && ending.upadesha in setOf("त", "झ")) return false
@@ -80,7 +81,7 @@ object TitaAtmanepadanamTereSutra : Sutra<DerivationState, DerivationChange>(
 
         val atoNgitahCompleted = context.droppedTerms.any { it.id == "ato-ngit-it" }
         val lakara = context.effectiveContext.rupa.lakara
-        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let { it.gana in nonAStemGanas || it.sourceDhatuId == "01.1101" } == true
+        val isNonAStem = context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let { it.gana in nonAStemGanas || context.isBareGa() } == true
         val replacement = replacement(ending.upadesha, lakara, isNonAStem, atoNgitahCompleted)
             ?: error("3.4.79 received a non-Ātmanepada ending: ${ending.upadesha}")
         return DerivationChange(

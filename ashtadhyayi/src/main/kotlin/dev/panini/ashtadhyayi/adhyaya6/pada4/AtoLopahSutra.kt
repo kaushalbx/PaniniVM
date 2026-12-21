@@ -49,7 +49,10 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
             return next.id in setOf("it-agama", "yasut", "siyut") && context.effectiveContext.rupa.lakara.let { it != dev.panini.core.Lakara.LING || context.effectiveContext.isAshirling } ||
                 next.upadesha == "आम्"
         }
-        val stemIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        // The सन् of 3.1.5–3.1.6 ends the stem, and the इट् after it is ārdhadhātuka: अजुगुप्सिष्ट, जुगुप्सिता.
+        svarthaSanBeforeIt(context, rootIndex)?.let { return true }
+        val stemIndex = rootIndex
         if (stemIndex < 0 || context.terms[stemIndex].varnas.lastOrNull() != Svara.A) return false
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         // णिच् is ārdhadhātuka by 3.4.114; any affix of an ārdhadhātuka derivation is too.
@@ -64,11 +67,22 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
         context.terms.indexOfFirst { (it.matchesAffix(SanadiAffix.AYA) || it.hasCurrentAffix(SanadiAffix.IYANG)) && it.varnas.lastOrNull() == Svara.A }.takeIf { it >= 0 }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val stem = ayaIndex(context)?.let { context.terms[it] } ?: context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+        val stem = svarthaSanBeforeIt(context, rootIndex)?.let { context.terms[it] }
+            ?: ayaIndex(context)?.let { context.terms[it] } ?: context.terms[rootIndex]
         return DerivationChange(
             state = context.replaceTermVarna(stem.id, stem.varnas.lastIndex, emptyList(), sutra)
                 .copy(stage = DerivationStage.ANGAKARYA),
             explanation = "6.4.48: Deleted the final अ of ${stem.surface} before an ārdhadhātuka affix.",
         )
     }
+}
+
+/** A सन् or यङ् stem still ending in अ, with the इट् of 7.2.35 after it: बुभूषिता, अबोभूयिष्ट, जुगुप्सिता. */
+internal fun svarthaSanBeforeIt(context: DerivationState, rootIndex: Int): Int? {
+    if (rootIndex < 0) return null
+    val stem = context.terms.withIndex().drop(rootIndex + 1).firstOrNull { (_, term) ->
+        (term.upadesha == "सन्" || term.upadesha == "यङ्") && term.kind == TermKind.PRATYAYA } ?: return null
+    if (stem.value.varnas.lastOrNull() != Svara.A) return null
+    return stem.index.takeIf { context.terms.getOrNull(it + 1)?.id == "it-agama" }
 }

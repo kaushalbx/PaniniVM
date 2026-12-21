@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.isBareGa
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -29,7 +30,7 @@ object AtmanepadesvAnatahSutra : Sutra<DerivationState, DerivationChange>(
             DhatuGana.ADADI, DhatuGana.JUHOTYADI, DhatuGana.SVADI, DhatuGana.RUDHADI, DhatuGana.TANADI, DhatuGana.KRYADI,
         )
         // गा + शप् is गा by 6.1.101: गाते, अगात.
-        val ga = context.terms.any { it.sourceDhatuId == "01.1101" } && "6.1.101" in context.appliedSutras
+        val ga = context.isBareGa() && "6.1.101" in context.appliedSutras
         if (lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) && !hasNonAStemVikarana && !ga) return false
         // The aṅga before झ is known only once च्लि has its substitute: अधुक्षन्त, अलविषत.
         if (lakara == Lakara.LUNG && (context.terms.any { it.upadesha == "च्लि" } || "3.1.43" !in context.appliedSutras)) return false

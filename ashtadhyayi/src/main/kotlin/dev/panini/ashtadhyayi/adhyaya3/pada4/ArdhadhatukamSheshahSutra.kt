@@ -37,14 +37,14 @@ object ArdhadhatukamSheshahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { term ->
             term.kind == TermKind.PRATYAYA &&
-            !isTingOrShit(term) && !isAshirLakara(context, term) &&
+            !isTingOrShit(term) && !isAshirLakara(context, term) && !isSvarthaSan(term) &&
             context.samjnas.none { it.targetId == term.id && (it.samjna == Samjna.SARVADHATUKA || it.samjna == Samjna.ARDHADHATUKA) }
         }
 
     override fun apply(context: DerivationState): DerivationChange {
         val newSamjnas = context.terms.filter { term ->
             term.kind == TermKind.PRATYAYA &&
-            !isTingOrShit(term) && !isAshirLakara(context, term) &&
+            !isTingOrShit(term) && !isAshirLakara(context, term) && !isSvarthaSan(term) &&
             context.samjnas.none { it.targetId == term.id && (it.samjna == Samjna.SARVADHATUKA || it.samjna == Samjna.ARDHADHATUKA) }
         }.map { SamjnaAssignment(it.id, Samjna.ARDHADHATUKA) }.toSet()
 
@@ -54,3 +54,6 @@ object ArdhadhatukamSheshahSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 }
+
+/** Kāśikā on 3.1.7: the सन् of 3.1.5–3.1.6 is not prescribed after a dhātu as such, so it is not ārdhadhātuka (जुगुप्सते). */
+private fun isSvarthaSan(term: dev.panini.derivation.DerivationTerm) = with(dev.panini.ashtadhyayi.adhyaya3.pada1.GupTijKitsadbhyahSanSutra) { term.isNonArdhadhatukaSan() }

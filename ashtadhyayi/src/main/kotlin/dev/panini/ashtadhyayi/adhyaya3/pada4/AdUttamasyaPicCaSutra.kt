@@ -28,7 +28,9 @@ object AdUttamasyaPicCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val ending = context.terms.lastOrNull() ?: return false
-        val ganaReady = when (context.terms.firstOrNull { it.kind == TermKind.DHATU }?.gana) {
+        // In the passive यक् stands where the gaṇa's vikaraṇa would: भूयै, क्षीयै.
+        val ganaReady = if (context.allEffectiveTerms.any { it.upadesha == "यक्" && it.kind == TermKind.PRATYAYA }) true
+            else when (context.terms.firstOrNull { it.kind == TermKind.DHATU }?.gana) {
             DhatuGana.BHVADI -> context.allEffectiveTerms.any { it.upadesha == "शप्" } ||
                 context.terms.first { it.kind == TermKind.DHATU }.varnas.lastOrNull() !is Svara
             DhatuGana.SVADI -> context.allEffectiveTerms.any { it.id == "shnu" }

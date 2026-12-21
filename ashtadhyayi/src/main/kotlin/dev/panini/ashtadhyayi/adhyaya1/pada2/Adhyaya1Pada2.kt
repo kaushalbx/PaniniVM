@@ -7,7 +7,7 @@ object Adhyaya1Pada2 {
         VijaItSutra,
         VibhashornohSutra,
         GangkutadibhyoSutra,
-        AsamyogallitKitSutra, RudavidaSutra, IkoJhalSutra,
+        AsamyogallitKitSutra, RudavidaSutra, IkoJhalSutra, HalantacCaSutra,
         LingSicavAtmanepadesuSutra,
         UshcaSutra,
         SthaghvorIccaSutra,

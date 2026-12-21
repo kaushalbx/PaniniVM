@@ -67,6 +67,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.48" in context.appliedSutras && context.terms.any { it.matchesAffix(SanadiAffix.NIC) }) return false
         if ("7.4.7" in context.appliedSutras || "7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if (NabhyastasyaciSutra.forbids(context)) return false // 7.3.87: वरीवृतीति, नेनिजानि
+        // The सन् of 3.1.5–3.1.6 is not ārdhadhātuka (Kāśikā on 3.1.7): जुगुप्सते, चिकित्सति.
+        if (context.terms.any { with(dev.panini.ashtadhyayi.adhyaya3.pada1.GupTijKitsadbhyahSanSutra) { it.isNonArdhadhatukaSan() } }) return false
         // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         if (context.effectiveContext.rupa.lakara == Lakara.LING &&
@@ -81,14 +83,16 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             ?: context.terms.last().takeIf { "3.4.83" in context.appliedSutras && !it.itProcessingPending }?.sourceTingAffix
         // A सन् or यङ् stem is no longer the अदादि root: रुरुदिषति, not *रुरोदिषति.
         val sanadiStem = context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" }
-        val isAdadiStrong = ending != null && dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI) && !sanadiStem && when (context.effectiveContext.rupa.lakara) {
+        // The ङित् तातङ् of 7.1.35 has taken the तिप्'s place: स्तुतात्, स्तुवीतात्.
+        val isAdadiStrong = ending != null && dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI) && !sanadiStem && "7.1.35" !in context.appliedSutras && when (context.effectiveContext.rupa.lakara) {
             Lakara.LAT -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             Lakara.LOT -> ending.purusha == Purusha.UTTAMA || ending == TingAffix.TIP
             Lakara.LANG -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             else -> false
         }
         val beforeArdhadhatuka = HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context) &&
-            context.terms.dropWhile { it.id != dhatu.id }.drop(1).any {
+            // After a सन् or यङ् only that affix stands next to the root; the लकार belongs to the stem: तुतुत्सिता.
+            context.terms.dropWhile { it.id != dhatu.id }.drop(1).let { rest -> if (sanadiStem) rest.take(1) else rest }.any {
                 setKtvaTakesGuna(context, dhatu, it) ||
                 it.kind == TermKind.PRATYAYA &&
                     // The लिट् itself waits for its tiṅ substitute, whose kit-ness 1.2.5 decides.
@@ -96,7 +100,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
                     // 1.2.1: after कुटादि every affix that is not ñit or ṇit is ṅit (कुटिता, चुकुटिथ).
                     !dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(dhatu, it) &&
                     // 1.2.8 and 1.2.9 make सन् kit (रुरुदिषति, चिकीर्षति).
-                    "1.2.8" !in it.establishedBySutras && "1.2.9" !in it.establishedBySutras &&
+                    "1.2.8" !in it.establishedBySutras && "1.2.9" !in it.establishedBySutras && "1.2.10" !in it.establishedBySutras &&
                     // 1.1.5 क्ङिति च: no guṇa before a kit or ṅit affix.
                     !it.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && !it.hasEffectiveMarker(dev.panini.core.ItMarker.NGIT) &&
                     !dev.panini.ashtadhyayi.adhyaya1.pada2.isKitSic(it) &&

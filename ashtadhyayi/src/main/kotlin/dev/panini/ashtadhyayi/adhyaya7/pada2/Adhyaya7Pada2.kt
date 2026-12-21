@@ -10,6 +10,7 @@ object Adhyaya7Pada2 {
         MrjerVrddhihSutra,
         RayoHaliSutra,
         StusudhunbhyahParasmaipadesuSutra,
+        SnukramorAnatmanepadanimitteSutra,
         TishasahalubharushaSutra,
         SesiciKrtacrtaSutra,
         RtashCaSamyogadehSutra,

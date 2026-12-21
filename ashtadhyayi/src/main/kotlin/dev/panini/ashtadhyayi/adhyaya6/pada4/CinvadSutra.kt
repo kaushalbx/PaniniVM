@@ -73,6 +73,8 @@ object CinvadSutra : Sutra<DerivationState, DerivationChange>(
         if (state.terms.drop(rootIndex + 1).any { it.kind == TermKind.PRATYAYA && it.upadesha == "णिच्" }) return null
         val dhatu = root.sourceDhatuId?.let { DhatuPatha.find(it) } ?: return null
         if (dhatu.sourceVarnas.lastOrNull() !is Svara && dhatu.sourceSurface !in hanGrahDrsh) return null
+        // In विधिलिङ् the सीयुट् follows यक् (3.1.67, sārvadhātuka), not the root: क्षीयेत, not *क्षायीयेत.
+        if (state.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LING && !state.effectiveContext.isAshirling) return null
         val affix = affixAfter(state.terms, rootIndex) ?: return null
         if (affix.upadesha !in affixes || affix.varnas.isEmpty() || affix.itProcessingPending) return null
         if (CINVAT in affix.establishedBySutras || DECLINED in affix.establishedBySutras) return null

@@ -64,7 +64,10 @@ object AcoNnitiSutra : Sutra<DerivationState, DerivationChange>(
         if (!isNniti) return false
         // The चिण्वद्भाव grades the root while its इट् still stands apart; once that इट् has joined the stem, its इ is
         // not the root's final vowel (चायिष्यते, अदायिषाताम्).
-        if (context.terms.none { it.id == "it-agama" && it.augmentTargetId == affix.id } && dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in affix.establishedBySutras &&
+        // The इट् may have been placed before the lakāra became तास् or स्य, so it is found by place, not by target (पाविता).
+        val affixIndex = context.terms.indexOfFirst { it.id == affix.id }
+        val itBefore = context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } || context.terms.getOrNull(affixIndex - 1)?.id == "it-agama"
+        if (!itBefore && dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in affix.establishedBySutras &&
             !affix.hasEffectiveMarker(ItMarker.NYIT) && !affix.hasEffectiveMarker(ItMarker.NIT)) return false
 
         val final = stem.varnas.lastOrNull() as? Svara ?: return false

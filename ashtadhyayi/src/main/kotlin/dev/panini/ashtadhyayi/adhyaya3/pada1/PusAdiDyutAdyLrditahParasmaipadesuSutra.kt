@@ -45,6 +45,8 @@ object PusAdiDyutAdyLrditahParasmaipadesuSutra : Sutra<DerivationState, Derivati
             context.terms.any { it.upadesha == "च्लि" } &&
             // A ṇyanta root is not गम् but गमि: 3.1.48 चङ् applies (अजीगमत्).
             context.terms.none { it.upadesha == "णिच्" || it.id.startsWith("nic") } &&
+            // Nor a सन् or यङ् stem: अजिघत्सीत्, not *अजिघत्सत्.
+            context.terms.none { (it.upadesha == "सन्" || it.upadesha == "यङ्") && it.kind == dev.panini.derivation.TermKind.PRATYAYA } &&
             eligibleDhatu(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
