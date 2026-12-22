@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isDhatuStem
 import dev.panini.derivation.TermKind
 import dev.panini.core.Lakara
 import dev.panini.core.SamasaType
@@ -69,7 +70,7 @@ object HalngyabbhyoSutra : Sutra<DerivationState, DerivationChange>(
         val ngiFormed = stem.sourceSuffixUpadeshas.any { it in setOf("ङीप्", "ङीष्", "ङीन्") } ||
             // also as a compound's final member: राजलक्ष्मीः
             nonNgiIiStems.none { it.size <= stem.varnas.size && stem.varnas.takeLast(it.size) == it }
-        val endsInDirghaFeminine = stem.kind != TermKind.DHATU &&
+        val endsInDirghaFeminine = stem.kind != TermKind.DHATU && !stem.isDhatuStem() && // ग्रामणीः, गोपाः
             (final == Svara.AA || (final == Svara.II && ngiFormed))
 
         return endsInHal || endsInDirghaFeminine

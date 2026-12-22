@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isDhatuStem
 import dev.panini.core.ItMarker
 import dev.panini.core.SupAffix
 import dev.panini.derivation.hasCurrentAffix
@@ -46,8 +47,10 @@ object NeramNadyaPoNibhyahSutra : Sutra<DerivationState, DerivationChange>(
 
         // The rule covers nadī, āp, and nī.  A nadī stem need not be ā-final.
         val isNadi = context.samjnas.any { it.targetId == stem.id && it.samjna == dev.panini.shiksha.Samjna.NADI }
-        val isAp = stem.varnas.lastOrNull() == Svara.AA
-        if (!isNadi && !isAp && stem.varnas != listOf(Vyanjana.NA, Svara.II)) return false
+        val isAp = stem.varnas.lastOrNull() == Svara.AA && !stem.isDhatuStem()
+        // नी: the root नी, alone or at the end of a stem (ग्रामण्याम्).
+        val isNi = stem.varnas == listOf(Vyanjana.NA, Svara.II) || stem.isDhatuStem() && stem.sourceDhatuId == "01.1049"
+        if (!isNadi && !isAp && !isNi) return false
 
         // 2. Affix must be 'ṅi' (Locative Singular)
         return affix.sourceSupAffix == SupAffix.NGI && affix.hasCurrentAffix(SupAffix.NGI) &&

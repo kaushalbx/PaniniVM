@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isDhatuStem
 import dev.panini.core.SupAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -41,7 +42,7 @@ object AngiCapahSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
 
         // 1. Stem must end in 'ā' (representing Āp)
-        if (stem.varnas.lastOrNull() != Svara.AA) return false
+        if (stem.varnas.lastOrNull() != Svara.AA || stem.isDhatuStem()) return false // not a root in आ: गोपा
 
         // 2. Affix must be 'āṅ' (ṭā) or 'os'
         // 'ṭā' results in 'in' after 7.1.12 for a-stems, but for ā-stems it remains 'ā' or is handled here.

@@ -45,7 +45,12 @@ object ErAnekacoAsamyogapurvasyaSutra : Sutra<DerivationState, DerivationChange>
 
     private val iVowels = setOf(Svara.I, Svara.II)
 
+    /** A stem that is a root in इ or ई before a vowel-initial सुप्: ग्रामण्यौ, ग्रामण्यः; not सुधी (6.4.85). */
+    private fun nominal(context: DerivationState) = context.dhatuStemBeforeAc()?.first?.takeIf {
+        it.varnas.lastOrNull() in iVowels && anekacAsamyogapurvaStem(it.varnas) && !NaBhuSudhiyohSutra.forbids(it) }
+
     override fun matches(context: DerivationState): Boolean {
+        if (nominal(context) != null) return true
         // The युट् of 6.4.63 is not asiddha here, because it is taught (विधानसामर्थ्यात्, Kāśikā): दिदीये.
         if ("6.4.63" in context.appliedSutras) return false
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
@@ -68,6 +73,8 @@ object ErAnekacoAsamyogapurvasyaSutra : Sutra<DerivationState, DerivationChange>
     }
 
     override fun apply(context: DerivationState): DerivationChange {
+        nominal(context)?.let { stem -> return DerivationChange(context.replaceTermVarna(stem.id, stem.varnas.lastIndex, listOf(Vyanjana.YA), sutra),
+            "6.4.82 puts य् for the final इवर्ण of the root stem ${stem.surface} before a सुप्.") }
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val dhatu = context.terms[dhatuIndex]
         val following = context.terms[dhatuIndex + 1]

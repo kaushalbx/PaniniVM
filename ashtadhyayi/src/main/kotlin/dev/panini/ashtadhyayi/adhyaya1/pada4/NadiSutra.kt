@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya1.pada4
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isDhatuStem
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isIyangUvangSthana
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -35,7 +37,7 @@ object NadiSutra : Sutra<DerivationState, DerivationChange>(
         context.terms.any { term ->
             term.kind == TermKind.PRATIPADIKA &&
             (term.formedPadaRupa?.linga ?: context.effectiveContext.rupa.linga) == Linga.STRI &&
-            term.varnas.lastOrNull() in setOf(Svara.II, Svara.UU) &&
+            term.varnas.lastOrNull() in setOf(Svara.II, Svara.UU) && !term.isIyangUvangSthana() && // 1.4.4 नेयङुवङ्स्थानावस्त्री
             context.samjnas.none { it.targetId == term.id && it.samjna == Samjna.NADI }
         }
 
@@ -43,7 +45,7 @@ object NadiSutra : Sutra<DerivationState, DerivationChange>(
         val assignments = context.terms
             .filter { it.kind == TermKind.PRATIPADIKA &&
                       (it.formedPadaRupa?.linga ?: context.effectiveContext.rupa.linga) == Linga.STRI &&
-                      it.varnas.lastOrNull() in setOf(Svara.II, Svara.UU) }
+                      it.varnas.lastOrNull() in setOf(Svara.II, Svara.UU) && !it.isIyangUvangSthana() }
             .map { SamjnaAssignment(it.id, Samjna.NADI) }
             .toSet()
 

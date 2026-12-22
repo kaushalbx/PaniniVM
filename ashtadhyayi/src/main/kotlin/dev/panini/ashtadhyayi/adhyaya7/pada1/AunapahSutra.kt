@@ -35,7 +35,8 @@ object AunapahSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
 
-        val endsInAA = stem.varnas.lastOrNull() == Svara.AA
+        // आपः: not a stem that is a root in आ (गोपौ).
+        val endsInAA = stem.varnas.lastOrNull() == Svara.AA && stem.sourceDhatuId == null
         val isEligibleAffix = affix.upadesha == "औ" || affix.upadesha == "औट्"
 
         return endsInAA && isEligibleAffix

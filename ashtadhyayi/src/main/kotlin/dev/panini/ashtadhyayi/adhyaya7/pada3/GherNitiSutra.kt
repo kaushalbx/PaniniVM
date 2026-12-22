@@ -37,7 +37,8 @@ object GherNitiSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         // In the neuter the नुम् of 7.1.73 comes before this guṇa (vārttika): वारिणे, मधुनः.
-        if (context.effectiveContext.rupa.linga == dev.panini.core.Linga.NAPUMSAKA) return false
+        // A neuter stem declined as the masculine by 7.1.74 is not held back: शुचये.
+        if (context.effectiveContext.rupa.linga == dev.panini.core.Linga.NAPUMSAKA && context.terms.none { dev.panini.ashtadhyayi.adhyaya7.pada1.TrtiyadishuBhashitapumskamSutra.masculine(it) }) return false
         // A sup licensed for luk cannot trigger external aṅga guṇa before
         // the later deletion phase (1.1.63 न लुमताङ्गस्य).
         if (dev.panini.ashtadhyayi.adhyaya2.pada4.AvyayadApsupahSutra.matches(context)) return false

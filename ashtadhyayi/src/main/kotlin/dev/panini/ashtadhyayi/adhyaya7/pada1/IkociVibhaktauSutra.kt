@@ -28,7 +28,8 @@ object IkociVibhaktauSutra : Sutra<DerivationState, DerivationChange>(
         if (!HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context) || sutra in context.appliedSutras) return null
         val affix = context.terms.last()
         if (affix.sourceSupAffix == null || affix.itProcessingPending || affix.upadesha in setOf("आम्", "अम्") || affix.upadesha == "शि" || affix.varnas.firstOrNull() !is Svara) return null
-        return context.terms.getOrNull(context.terms.size - 2)?.takeIf { it.varnas.lastOrNull() in setOf(Svara.I, Svara.U, Svara.R) }
+        if (TrtiyadishuBhashitapumskamSutra.pending(context)) return null
+        return context.terms.getOrNull(context.terms.size - 2)?.takeIf { it.varnas.lastOrNull() in setOf(Svara.I, Svara.U, Svara.R) && !TrtiyadishuBhashitapumskamSutra.masculine(it) }
     }
 
     override fun matches(context: DerivationState) = stem(context) != null

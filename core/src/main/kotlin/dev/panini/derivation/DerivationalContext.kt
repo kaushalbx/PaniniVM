@@ -57,6 +57,8 @@ enum class DerivationalEnvironment {
     SNEHAVIPATANA,
     /** 7.1.66 (Kāśikā): उप + लभ् is said in praise (उपलम्भ्या विद्या); stated by the speaker. */
     PRASHAMSA,
+    /** 7.1.74 (Kāśikā): a neuter stem also used in the masculine with the same sense (ग्रामणि ब्राह्मणकुलम्); stated by the speaker. */
+    BHASHITAPUMSKA,
     /** 6.1.55 (Kāśikā): वी means making conceive (गाः प्रवापयति); stated by the speaker. */
     PRAJANA,
     /** 6.4.91 (Kāśikā): दुष् means spoiling a mind (चित्तं दूषयति or दोषयति); stated by the speaker. */

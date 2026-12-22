@@ -99,6 +99,9 @@ interface VakyaSutra {
 object VakyaReader {
     private fun DerivationState.verbalRoot(): DerivationTerm? =
         terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+            // A stem stated to be a root with a kṛt affix that leaves nothing (ग्रामणी, स्वभू) is that root.
+            ?: terms.lastOrNull { it.kind == TermKind.PRATIPADIKA && it.sourceDhatuId != null &&
+                it.sourceSuffixUpadeshas.any { s -> s in dev.panini.ashtadhyayi.adhyaya6.pada4.zeroKrtAffixes } }
 
     private fun DerivationTerm.dhatuUpadesha(): String =
         sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: upadesha
@@ -116,7 +119,7 @@ object VakyaReader {
         if (sthani.upadha != null && root.varnas.getOrNull(root.varnas.lastIndex - 1) !in sthani.upadha) return null
         if (sthani.anidit && root.dhatuUpadesha().endsWith("िँ")) return null
         if (sthani.anekac || sthani.asamyogapurva) {
-            val anga = state.terms.take(state.terms.indexOf(root) + 1).filter { it.kind == TermKind.DHATU }.flatMap { it.varnas }
+            val anga = state.terms.take(state.terms.indexOf(root) + 1).filter { it.kind == TermKind.DHATU || it === root }.flatMap { it.varnas }
             if (sthani.anekac && anga.count { it is Svara } < 2) return null
             if (sthani.asamyogapurva && anga.size >= 3 && anga[anga.lastIndex - 1] !is Svara && anga[anga.lastIndex - 2] !is Svara) return null
         }

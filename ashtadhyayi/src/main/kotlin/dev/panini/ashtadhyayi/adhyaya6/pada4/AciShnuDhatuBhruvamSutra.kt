@@ -78,12 +78,17 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
         return term
     }
 
-    override fun matches(context: DerivationState): Boolean = sutra !in context.appliedSutras &&
+    /** A root stem in इ, ई, उ, ऊ before a vowel-initial सुप् where 6.4.82–6.4.83 do not reach (one vowel, a cluster, or 6.4.85): श्रियौ, भ्रुवौ, स्वभुवौ. */
+    private fun nominal(context: DerivationState): DerivationTerm? = context.dhatuStemBeforeAc()?.first?.takeIf { stem ->
+        val last = stem.varnas.lastOrNull()
+        (last in iVarna || last in uVarna) && (NaBhuSudhiyohSutra.forbids(stem) || !anekacAsamyogapurvaStem(stem.varnas)) }
+
+    override fun matches(context: DerivationState): Boolean = nominal(context) != null || sutra !in context.appliedSutras &&
         // Before the सन् with इट् the root is doubled and takes guṇa instead: शिश्रयिषति.
         !(context.terms.any { it.upadesha == "सन्" } && context.terms.none { it.id == "abhyasa" }) && target(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
-        val term = requireNotNull(target(context))
+        val term = nominal(context) ?: requireNotNull(target(context))
         val final = term.varnas.last()
         val replacement = if (final in iVarna) listOf(Svara.I, Vyanjana.YA) else listOf(Svara.U, Vyanjana.VA)
         return DerivationChange(

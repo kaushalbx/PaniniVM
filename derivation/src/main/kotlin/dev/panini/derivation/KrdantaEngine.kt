@@ -85,7 +85,7 @@ class KrdantaEngine(
             surface = upasargas.dropLast(1).foldRight(joinedPrefixes(listOfNotNull(inner), result.final, findDhatu(dhatu))) {
                 outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
             },
-            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT),
+            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT, Samjna.KHAL),
             derivation = result,
         )
     }
@@ -125,6 +125,7 @@ class KrdantaEngine(
         KrtAffix.IK -> Samjna.IK_PRATYAYA
         KrtAffix.KVIP -> Samjna.KVIP
         KrtAffix.KVASU -> Samjna.KVASU
+        KrtAffix.KHAL -> Samjna.KHAL
         else -> null
     }
 
@@ -213,6 +214,7 @@ class KrdantaEngine(
         Samjna.LYUT -> "3.3.115"
         Samjna.KA -> "3.1.135"
         Samjna.NAMUL -> "3.4.22"
+        Samjna.KHAL -> "3.3.126"
         Samjna.IK_PRATYAYA -> "vartika:3.3.108:ik-shtipau"
         Samjna.KVIP -> "3.2.178"
         Samjna.KVASU -> "3.2.107"

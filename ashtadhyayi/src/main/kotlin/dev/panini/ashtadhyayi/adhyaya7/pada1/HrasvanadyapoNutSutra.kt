@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isDhatuStem
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -57,7 +58,7 @@ object HrasvanadyapoNutSutra : Sutra<DerivationState, DerivationChange>(
         // Match any short vowel or ā-stem (āp-stem)
         val finalVowel = stem.varnas.lastOrNull() as? Svara
         val isShortVowel = finalVowel?.isHrasva == true
-        val isApStem = finalVowel == Svara.AA
+        val isApStem = finalVowel == Svara.AA && !stem.isDhatuStem() // not a root in आ: गोपाम्
         val isNadi = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.NADI }
 
         return (isShortVowel || isNadi || isApStem) && affix.sourceSupAffix == SupAffix.AM_6 &&

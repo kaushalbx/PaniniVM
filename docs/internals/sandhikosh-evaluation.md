@@ -48,6 +48,18 @@ Use `build/sandhikosh-uoh-evaluation` for UoH and add
 Declared coverage is 252 Aṣṭādhyāyī rows/285 occurrences and 2,583 UoH
 rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 
+## Checkpoint — 2026-12-22, root stems, खल् and two upasargas
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,486 | 1,209 | 4 | 1 | 808 |
+| Aṣṭādhyāyī alternatives | 1,847 | 847 | 5 | 1 | 835 |
+| UoH default | 6,950 | 2,414 | 0 | 4 | 5,602 |
+| UoH alternatives | 7,845 | 1,519 | 0 | 4 | 5,677 |
+
+- Against the checkpoint below: +0 / +0 / +57 / +59 pass. The kṛt lexicon now takes two upasargas (समागत, समुत्थित) and खल् (सुलभ, दुर्लभ),
+  and निस्, दुस् before a root keep रु (निर्गत). Rows analysed: 7,693 UoH (was 7,647).
+
 ## Checkpoint — 2026-12-22, with the noun lexicon
 
 | Corpus and mode | Pass | Fail | Errors | Skipped | Exact |

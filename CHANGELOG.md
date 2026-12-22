@@ -65,6 +65,12 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
   with `PRAJANA`, गाः प्रवापयति or प्रवाययति (6.1.55); प्रलम्भ but सुलाभ (7.1.67 with 7.1.68), आलम्भ्य (7.1.65), and with `PRASHAMSA` उपलम्भ्य (7.1.66).
 - **Stems supplied with their affix** decline by the rules that name it: कर्तारौ, कर्तारम् of a stem in तृच् (6.4.11), दिक् and दिग्भिः of a stem in
   क्विन् (8.2.62, now also before a हलादि ending), सम्राड्भिः of राज् with क्विप् (8.2.36 sets 8.2.30 aside).
+- **Stems that are roots** (stated with the root and क्विप्, विच् or क्विन्) decline as roots: ग्रामणीः, ग्रामण्यौ, ग्रामण्याम्; स्वभुवौ and सुधियौ (6.4.85,
+  new); खलप्वौ (6.4.83, new); गोपाः, गोपौ, गोपः, गोपा (6.4.140, new); श्रियै or श्रिये, श्रियाम् or श्रीणाम् (1.4.5, new, with 1.4.4 and 1.4.6).
+- **भाषितपुंस्क neuters** (7.1.74, new): with `BHASHITAPUMSKA`, शुचये beside शुचिने and मधवे beside मधुने.
+- **खल्** (3.3.126, new): सुकर, दुष्कर, सुलभ, दुर्लभ, with सु or दुस् stated as the upasarga. ईषत् is not modelled yet.
+- **निर्गत, दुर्गत**: the स् of निस् and दुस् before a root is रु (8.2.66), not द् (was *निद्गत*).
+- **SandhiKosh lexicon**: kṛt words with two upasargas (समागत, समुत्थित, व्यापृत) and words in खल् are derived forward and recognised.
 - **Participles, gerunds and action nouns** compared with published tables for every root: शमक, तमक and क्रमक (7.3.34, new), जनक (7.3.35, new),
   शायक and दाय, रन्धक, रम्भक, लम्भन, जागरक, स्फार (6.1.47, new); वक्तुम्, ख्यातुम्, वेतुम् beside अजितुम्; जरित्वा and जरीत्वा (7.2.55, new), कृडित्वा;
   प्रवाय and प्रज्याय (6.1.41, 6.1.42, new), प्रोष्य, प्रशूय, प्रजग्ध्य, प्रार्त्य, प्रज्ञपय्य; दरिद्रणीय, गृहीति, कीर्णि, लूनि, तृपित, बुन्न; भावन and कृपण

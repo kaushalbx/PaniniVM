@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isDhatuStem
 import dev.panini.ashtadhyayi.adhyaya1.pada3.YathasamkhyamSutra
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
@@ -43,7 +44,7 @@ object TangasingsamInatsyahSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
 
         // 1. Stem must end in 'a'
-        if (stem.varnas.lastOrNull() !in setOf(Svara.A, Svara.AA)) return false
+        if (stem.varnas.lastOrNull() !in setOf(Svara.A, Svara.AA) || stem.isDhatuStem()) return false
 
         if (affix.varnas in SupSubstitutionVarnas.pronounEndings) return false
 

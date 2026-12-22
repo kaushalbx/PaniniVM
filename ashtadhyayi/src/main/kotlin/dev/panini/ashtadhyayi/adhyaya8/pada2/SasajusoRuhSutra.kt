@@ -109,7 +109,10 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
         val bothSankhya = listOf(leftId, rightId).all { id -> context.samjnas.any { it.targetId == id && it.samjna == Samjna.SANKHYA } }
         val internalSvadiPada = context.terms[index + 1].isSvadiAffix() &&
             context.samjnas.any { it.targetId == leftId && it.samjna == Samjna.PADA }
-        bothPadas || bothSankhya || internalSvadiPada
+        // An upasarga is a pada, its सुप् dropped by 2.4.82 (1.4.14 with 1.1.62): निस् + गत gives निर्गत, दुस् + गत दुर्गत.
+        // Only its own स्, not a root's that 6.1.87 has joined to it (प्रोष्य).
+        val upasarga = context.samjnas.any { it.targetId == leftId && it.samjna == Samjna.UPASARGA } && context.terms[index].surface == context.terms[index].upadesha
+        bothPadas || bothSankhya || internalSvadiPada || upasarga
     } ?: -1
 
     private val sajus: List<Varna> = listOf(Vyanjana.SA, Svara.A, Vyanjana.JA, Svara.U, Vyanjana.SSA)

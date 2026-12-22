@@ -170,8 +170,9 @@ Open from this phase:
 - Done since: the pada of सन् stems (1.3.57–62), 7.2.59–60, and यङ् of सूच्, सूत्र् and मूत्र्. सन् compared for the remaining 1,800 roots.
 - Done since: the kṛdantas of every root compared with the published tables (तृच्, तुमुन्, क्त्वा, ल्यप्, क्त, क्तिन्, घञ् and the rest). Still different on
   purpose: गुप्, तिज्, मान् and their like without सन् unless the sense is stated; ष्वक्क्, whose ष् stays; क्तिन् after ल्वादि (रीणि), by the vārttika on 8.2.44.
-- Done since: a stem stated with its affix: तृच् (कर्तारौ), मतुप् (धीमान्), ईयसुन् (गरीयान्), क्विन् (दिक्, दिग्भिः), and क्विप् of राज् (सम्राट्). Still open:
-  root-final stems before a vowel ending (6.4.77 and 6.4.85 for स्वभुवौ and सुधियौ, 6.4.140 for गोपः), and 7.1.74. The noun list the lexicon is drawn from
+- Done since: a stem stated with its affix: तृच् (कर्तारौ), मतुप् (धीमान्), ईयसुन् (गरीयान्), क्विन् (दिक्, दिग्भिः), and क्विप् of राज् (सम्राट्). Done since: root-final stems
+  before a vowel ending (6.4.77, 6.4.82, 6.4.83, 6.4.85, 6.4.140, 1.4.4–1.4.6), 7.1.74 with a stated sense, खल् with सु and दुस्, and two upasargas in
+  the kṛt lexicon. Open: खल् with ईषत्, and with a second upasarga (सुप्रलम्भ). The noun list the lexicon is drawn from
   names no affix, so such stems join the lexicon only once a source gives their formation.
 - Declension: compared for samples of a published noun list. Right for stems in अ, इ, उ, इन् and अन् and feminines in आ and ई. Open: root nouns
   (सुधी, स्वभू, गोपा), agent nouns given only as a stem (कर्तारौ), stems in मत्, वत् and ईयस् given only as a stem, दिश् and दृश् (8.2.62), सम्राज् (8.2.36),

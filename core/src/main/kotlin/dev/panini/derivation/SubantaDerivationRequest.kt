@@ -33,6 +33,8 @@ data class SubantaDerivationRequest(
     val sourceDhatuId: String? = null,
     /** First member of a supplied compound stem before sandhi (प्रति for प्रत्यच्). */
     val purvapadaUpadesha: String? = null,
+    /** Circumstances the speaker states, such as `BHASHITAPUMSKA` for 7.1.74; never inferred from the stem. */
+    val environments: Set<DerivationalEnvironment> = emptySet(),
 ) {
     init {
         require(pratipadika.isNotBlank()) { "A prātipadika is required." }
@@ -58,6 +60,7 @@ data class SubantaDerivationRequest(
         context = DerivationalContext(
             rupa = Rupa(linga = linga, vibhakti = vibhakti, vacana = vacana, isVocative = sambodhana),
             samasaType = samasaType,
+            environments = environments,
         ),
     )
 }
