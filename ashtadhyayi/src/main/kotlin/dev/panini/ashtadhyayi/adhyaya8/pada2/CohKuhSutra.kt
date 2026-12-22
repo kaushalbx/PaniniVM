@@ -74,7 +74,9 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
 
     /** 8.2.36 is the apavāda of this rule for यज्, राज्, सृज् and the rest. */
     private fun setAsideBy8236(term: dev.panini.derivation.DerivationTerm, context: DerivationState) =
-        term.kind == dev.panini.derivation.TermKind.DHATU && VrashcaBhrasjaShahSutra.isEligible(term) && !OditashCaSutra.matches(context)
+        (term.kind == dev.panini.derivation.TermKind.DHATU ||
+            // a क्विबन्त stem is the root itself: सम्राट्
+            term.kind == dev.panini.derivation.TermKind.PRATIPADIKA && term.sourceDhatuId != null && "क्विप्" in term.sourceSuffixUpadeshas) && VrashcaBhrasjaShahSutra.isEligible(term) && !OditashCaSutra.matches(context)
 
     private fun isPadaJunction(context: DerivationState) =
         context.samjnas.count { it.samjna == dev.panini.shiksha.Samjna.PADA } >= 2 &&

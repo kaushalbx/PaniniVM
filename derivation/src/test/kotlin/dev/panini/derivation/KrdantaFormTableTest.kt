@@ -8,6 +8,11 @@ import kotlin.test.assertEquals
 class KrdantaFormTableTest {
     private val rows = """
         02.0039|TUMUN|||वक्तुम्
+        01.1130|GHAN|प्र||प्रलम्भ
+        01.1130|GHAN|सु||सुलाभ
+        01.1130|GHAN|||लाभ
+        01.1130|NYAT|आङ्||आलम्भ्य
+        01.1130|YAT|उप||उपलभ्य
         02.0007|TUMUN|||ख्यातुम्
         01.0262|TUMUN|||वेतुम्,अजितुम्
         04.0040|NVUL|||शायक

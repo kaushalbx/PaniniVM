@@ -35,15 +35,17 @@ object KvinPratyayasyaKuhSutra : Sutra<DerivationState, DerivationChange>(
     private val kvinRoots = setOf("अन्चुँ")
     private val kuSubstitutes = mapOf(
         Vyanjana.NA to Vyanjana.NGA, Vyanjana.NYA to Vyanjana.NGA,
-        Vyanjana.CA to Vyanjana.KA, Vyanjana.JA to Vyanjana.GA,
+        Vyanjana.CA to Vyanjana.KA, Vyanjana.JA to Vyanjana.GA, Vyanjana.SHA to Vyanjana.KHA, // दिक्, दृक्, स्पृक् (Kāśikā)
     )
 
     private fun target(context: DerivationState): Pair<String, Int>? {
-        val index = context.terms.indexOfLast { it.varnas.isNotEmpty() }
+        // The stem at the end of the word, or before a हलादि ending that makes it a pada (1.4.17): दिक्, दिग्भ्याम्.
+        val index = context.terms.indexOfLast { it.kind == TermKind.PRATIPADIKA && it.varnas.isNotEmpty() }
         val term = context.terms.getOrNull(index) ?: return null
-        if (term.kind != TermKind.PRATIPADIKA) return null
+        if (context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull().let { it != null && it !is Vyanjana }) return null
         val root = term.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: return null
-        if (root !in kvinRoots || term.varnas.last() !in kuSubstitutes) return null
+        // A stem stated to be made with क्विन् (3.2.58–59: दिश्, दृश्, स्पृश्), or the अञ्च् this rule names.
+        if (root !in kvinRoots && "क्विन्" !in term.sourceSuffixUpadeshas || term.varnas.last() !in kuSubstitutes) return null
         return term.id to term.varnas.lastIndex
     }
 

@@ -33,7 +33,7 @@ object ArtihriPukSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { it.matchesAffix(SanadiAffix.NIC) } &&
             (context.terms.any { eligibleRoot(it) || named(it) } || context.terms.any { krIJi(it) } || context.terms.any { caOfCi(context, it) }) &&
-            context.allEffectiveTerms.none { it.createdBySutra == sutra }
+            context.allEffectiveTerms.none { it.createdBySutra == sutra } && !LilorNukLukavSutra.pending(context)
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = context.terms.first { eligibleRoot(it) || named(it) || krIJi(it) || caOfCi(context, it) }
@@ -50,7 +50,7 @@ object ArtihriPukSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     /** चा of चि (6.1.54), भा of भी (6.1.56) and स्मा of स्मि (6.1.57): चापयति, भापयते, विस्मापयते; and मा, दा, ला of 6.1.50 and 6.1.51: मापयति, दापयते. */
-    private fun caOfCi(context: DerivationState, term: DerivationTerm) = context.appliedSutras.any { it == "6.1.54" || it == "6.1.56" || it == "6.1.57" || it == "6.1.50" || it == "6.1.51" } && term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA
+    private fun caOfCi(context: DerivationState, term: DerivationTerm) = context.appliedSutras.any { it == "6.1.54" || it == "6.1.56" || it == "6.1.57" || it == "6.1.50" || it == "6.1.51" || it == "6.1.55" } && term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA
 
     /** अर्ति (ऋ of both gaṇas), ह्री, व्ली, री (रीङ् too), क्नूयी, क्ष्मायी: अर्पयति, ह्रेपयति, रेपयति (Kāśikā). */
     private fun named(term: DerivationTerm): Boolean = term.kind == TermKind.DHATU && term.id != "abhyasa" &&

@@ -53,6 +53,12 @@ enum class DerivationalEnvironment {
     AGATI,
     /** 6.1.49 (Kāśikā): what सिध् brings about is not for the next world (अन्नं साधयति, but तापसं सेधयति); stated by the speaker. */
     APARALAUKIKA,
+    /** 7.3.39 (Kāśikā): ली or ला means melting fat (घृतं विलीनयति); stated by the speaker. */
+    SNEHAVIPATANA,
+    /** 7.1.66 (Kāśikā): उप + लभ् is said in praise (उपलम्भ्या विद्या); stated by the speaker. */
+    PRASHAMSA,
+    /** 6.1.55 (Kāśikā): वी means making conceive (गाः प्रवापयति); stated by the speaker. */
+    PRAJANA,
     /** 6.4.91 (Kāśikā): दुष् means spoiling a mind (चित्तं दूषयति or दोषयति); stated by the speaker. */
     CITTAVIRAGA,
     /** 7.3.38 (Kāśikā): वै means fanning (पक्षेणोपवाजयति); stated by the speaker. */

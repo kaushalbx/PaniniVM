@@ -170,6 +170,9 @@ Open from this phase:
 - Done since: the pada of सन् stems (1.3.57–62), 7.2.59–60, and यङ् of सूच्, सूत्र् and मूत्र्. सन् compared for the remaining 1,800 roots.
 - Done since: the kṛdantas of every root compared with the published tables (तृच्, तुमुन्, क्त्वा, ल्यप्, क्त, क्तिन्, घञ् and the rest). Still different on
   purpose: गुप्, तिज्, मान् and their like without सन् unless the sense is stated; ष्वक्क्, whose ष् stays; क्तिन् after ल्वादि (रीणि), by the vārttika on 8.2.44.
+- Done since: a stem stated with its affix: तृच् (कर्तारौ), मतुप् (धीमान्), ईयसुन् (गरीयान्), क्विन् (दिक्, दिग्भिः), and क्विप् of राज् (सम्राट्). Still open:
+  root-final stems before a vowel ending (6.4.77 and 6.4.85 for स्वभुवौ and सुधियौ, 6.4.140 for गोपः), and 7.1.74. The noun list the lexicon is drawn from
+  names no affix, so such stems join the lexicon only once a source gives their formation.
 - Declension: compared for samples of a published noun list. Right for stems in अ, इ, उ, इन् and अन् and feminines in आ and ई. Open: root nouns
   (सुधी, स्वभू, गोपा), agent nouns given only as a stem (कर्तारौ), stems in मत्, वत् and ईयस् given only as a stem, दिश् and दृश् (8.2.62), सम्राज् (8.2.36),
   गिर् and पुर् (8.2.76 for a declared stem), अप्, the एन forms of 2.4.34, and 7.1.74.
@@ -177,7 +180,8 @@ Open from this phase:
   7.4.97 added. Still different on purpose: the stem of 3.1.5–3.1.6 roots (गोपयति without a stated sense), ष्वक्क्, a मित् root's long vowel only where
   the Dhātupāṭha's gaṇasūtras allow it (फणयति, ध्वनयति), the abhyāsa of जागृ-like stems (अददरिद्रत्), and the anusvāra spelling of the नुक् of 7.4.87.
   Open: ईयङ् before णिच् (ऋतीययति), and the ऋक्षि and अट्ट् groups.
-- Open for णिच्: 7.3.39 (विलीनयति) and 6.1.55 (प्रवापयति), which need a stated sense; नुम् of रभ् and लभ् in kṛt words (7.1.65–7.1.68).
+- Done since: 7.3.39, 6.1.55 and 7.1.65–7.1.67. Open: खल् in the kṛdanta engine (ईषत्प्रलम्भः), and सन् of उङ्, ईङ्, ऋक्षि and अक्षूँ, whose published forms
+  (ऊषिषते, ऋचिक्षयिषति) need a source before they are modelled.
 - The लुङ् of a यङ्लुक् stem of भू, and यङ्लुक् of aniṭ roots before वलादि affixes.
 - Accents: underived stems need theirs stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169, 170, 187, 195, stems in आय, ईयङ् and णिङ्, words with two accents (6.2.51,
   140, 141), and the sūtras of 6.2 not named above.

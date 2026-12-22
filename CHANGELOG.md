@@ -61,6 +61,10 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
   new), and with `APARALAUKIKA` साधयति (6.1.49, new) beside सेधयति. Also दापयते and मापयति (6.1.50 with पुक्), अच्छाययत्, शाययति and साययति,
   दरिद्रयति, हिडयति, जरयति, क्राथयति, और्णूनवत्, अजुज्यवत्, अचकाणत् or अचीकणत् (काण्यादीनां वा), अपिपेबत्, गोपाययति beside गोपयति, both ज्वलयति and
   ज्वालयति for the second ज्वल्, and दापयाञ्चक्रे. In यङ्: जाहायते, जेगीयते of गा, देदीयाञ्चक्रे, and टेष्ठीव्यते beside तेष्ठीव्यते.
+- **Senses for ली, ला and वी, and नुम् of लभ्** (all new): with `SNEHAVIPATANA`, घृतं विलीनयति or विलाययति and विलालयति or विलापयति (7.3.39);
+  with `PRAJANA`, गाः प्रवापयति or प्रवाययति (6.1.55); प्रलम्भ but सुलाभ (7.1.67 with 7.1.68), आलम्भ्य (7.1.65), and with `PRASHAMSA` उपलम्भ्य (7.1.66).
+- **Stems supplied with their affix** decline by the rules that name it: कर्तारौ, कर्तारम् of a stem in तृच् (6.4.11), दिक् and दिग्भिः of a stem in
+  क्विन् (8.2.62, now also before a हलादि ending), सम्राड्भिः of राज् with क्विप् (8.2.36 sets 8.2.30 aside).
 - **Participles, gerunds and action nouns** compared with published tables for every root: शमक, तमक and क्रमक (7.3.34, new), जनक (7.3.35, new),
   शायक and दाय, रन्धक, रम्भक, लम्भन, जागरक, स्फार (6.1.47, new); वक्तुम्, ख्यातुम्, वेतुम् beside अजितुम्; जरित्वा and जरीत्वा (7.2.55, new), कृडित्वा;
   प्रवाय and प्रज्याय (6.1.41, 6.1.42, new), प्रोष्य, प्रशूय, प्रजग्ध्य, प्रार्त्य, प्रज्ञपय्य; दरिद्रणीय, गृहीति, कीर्णि, लूनि, तृपित, बुन्न; भावन and कृपण

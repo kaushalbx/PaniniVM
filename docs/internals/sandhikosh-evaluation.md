@@ -57,6 +57,7 @@ rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 | UoH default | 6,893 | 2,471 | 0 | 4 | 5,563 |
 | UoH alternatives | 7,786 | 1,578 | 0 | 4 | 5,637 |
 
+- Run again after the second batch of verb and declension rules (7.1.65–67, 7.3.39, 6.1.55, 8.2.62 for any क्विन् stem): the same four totals.
 - Against the checkpoint below: +40 / +43 / +341 / +364 pass. The gain comes from `ShabdaPratipadikas` (noun stems of a published
   declension list, used only where their class declines correctly), more kṛt stems in `PrefixedKrdantas`, and the sūtras added since.
 - Against the row-level results of 2026-12-20, no row was lost but one, in alternatives mode: कर्मणः+रोमन्थ… expects the visarga to
