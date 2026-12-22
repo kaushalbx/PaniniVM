@@ -63,7 +63,18 @@ internal fun DerivationState.followingAffix(root: DerivationTerm): FollowingAffi
  * क्ङिति: the affix is kit or ṅit itself, kit by 1.2.5 (an apit लिट् ending after a non-cluster-final root), or
  * ṅit by 1.2.4 सार्वधातुकमपित् (an apit sārvadhātuka). The लोट् first-person endings take the pit आट् (3.4.92).
  */
+/**
+ * The root is finished before the upasarga joins it (धातूपसर्गयोः कार्यमन्तरङ्गम् of the pair comes after the root's own rules here):
+ * with ल्यप्, तुक् (प्रार्त्य, प्रोत्य) and जग्धि (प्रजग्ध्य) come first.
+ */
+internal fun DerivationState.upasargaWaitsForLyap(left: DerivationTerm): Boolean {
+    if (left.id != "upasarga_1" || terms.none { it.matchesAffix(KrtAffix.LYAP) }) return false
+    if (terms.any { it.id != "it-agama" && it.itProcessingPending }) return true
+    return dev.panini.ashtadhyayi.adhyaya6.pada1.HrasvasyaPitiKrtiTukSutra.matches(this) || dev.panini.ashtadhyayi.adhyaya2.pada4.AdoJagdhiSutra.matches(this)
+}
+
 internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
+    if (verbalRoot()?.let { dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(it, affix) } == true) return true // कृडित्वा, विचित्वा
     // 1.2.18 न क्त्वा सेट्: क्त्वा with इट् is not kit (खनित्वा, जनित्वा), save for the roots 1.2.7–8 make kit again
     // (रुदित्वा, गृहीत्वा, उदित्वा).
     // The इट् counts even once sandhi has merged it with the root (श्वे + इ → श्वयि): it was the affix's āgama.
@@ -72,11 +83,13 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
         verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots ||
             // After samprasāraṇa the root is still the one 1.2.7–8 name (वद् → उद्, ग्रह् → गृह्).
             root.sourceDhatuId?.let { id -> DhatuPatha.find(id)?.sourceSurface } in ktvaKitRoots } != true) return false
+    // ल्यप् stands for the kit क्त्वा (1.1.56), with no इट् of its own: प्रबध्य, प्रशय्य.
+    if (affix.matchesAffix(KrtAffix.LYAP)) return true
     // The ङ् of महिङ् only closes the pratyāhāra तिङ्, so it makes nothing ṅit: सस्यन्दिमहे.
     if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT) && affix.sourceTingAffix == null) return true
     if (verbalRoot()?.let { dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(it, affix) } == true || dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra.makesNgit(affix)) return true
     if ("1.2.5" in affix.establishedBySutras || "1.2.9" in affix.establishedBySutras ||
-        "1.2.8" in affix.establishedBySutras) return true
+        "1.2.8" in affix.establishedBySutras || "1.2.10" in affix.establishedBySutras || "1.2.14" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
     // The pit आट् is in the ending; a श before it stays ṅit: किराणि, पृच्छानि.
     if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA && affix.sourceTingAffix != null) return false

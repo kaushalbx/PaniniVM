@@ -34,8 +34,9 @@ object SandhiKoshEvaluationRunner {
             avyayaRequests = DeclaredAvyayaDerivations.requests,
             ganaAvyayaUpadeshas = DeclaredSvaradiAvyayas.upadeshas, parallel = true,
             // The क्तिन् nouns and भावे क्त stems are too many to build whole; their forms are derived when a row asks.
+            // So are the 8,000 ordinary nouns of a published list, taken whole and not picked from these rows.
             // So are the participles and the kṛt stems with an upasarga (उपस्थितः, स्वीकारः).
-            onDemand = KrdantaBhavaPratipadikas.entries() + prefixed!!.participles(), prefixed = prefixed) else null
+            onDemand = KrdantaBhavaPratipadikas.entries() + prefixed!!.participles() + ShabdaPratipadikas.entries(), prefixed = prefixed) else null
         val fixedTexts = fixed.map { it.text }.toSet()
         val incomplete = built?.let { lexicon ->
             (lexicon.failures.map { it.request.pratipadika } + lexicon.unresolvedSources.map { it.request.pratipadika }).toSet()
@@ -76,7 +77,7 @@ object SandhiKoshEvaluationRunner {
                         val analyzed = parts.count { lexicon?.padaCandidates(it)?.isNotEmpty() == true }
                         if (analyzed > 0) analyzedRows++
                         analyzedWordOccurrences += analyzed
-                        val outcomes = evaluator.evaluate(parts, alternatives, finalBoundary = endpoint)
+                        val outcomes = evaluator.evaluate(parts, alternatives, finalBoundary = endpoint, soundsOnly = true)
                         val selected = outcomes.firstOrNull { normalized(it.surface) == normalized(expected) }
                             ?: outcomes.firstOrNull { compact(it.surface) == compact(expected) } ?: outcomes.first()
                         actual = selected.surface

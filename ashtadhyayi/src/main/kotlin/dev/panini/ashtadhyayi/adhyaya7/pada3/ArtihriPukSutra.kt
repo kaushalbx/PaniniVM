@@ -32,13 +32,14 @@ object ArtihriPukSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { it.matchesAffix(SanadiAffix.NIC) } &&
-            (context.terms.any { eligibleRoot(it) } || context.terms.any { krIJi(it) } || context.terms.any { caOfCi(context, it) }) &&
+            (context.terms.any { eligibleRoot(it) || named(it) } || context.terms.any { krIJi(it) } || context.terms.any { caOfCi(context, it) }) &&
             context.allEffectiveTerms.none { it.createdBySutra == sutra }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val root = context.terms.first { eligibleRoot(it) || krIJi(it) || caOfCi(context, it) }
+        val root = context.terms.first { eligibleRoot(it) || named(it) || krIJi(it) || caOfCi(context, it) }
         // 6.1.48 क्रीङ्जीनां णौ: क्री and जि take आ, done here because the replacement rewrites the upadeśa.
-        val base = if (krIJi(root)) context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.AA), sutra) else context
+        // क्नूयी and क्ष्मायी lose their य् before the प् (6.1.66): क्नोपयति, क्ष्मापयति.
+        val base = if (root.varnas.last() == dev.panini.shiksha.Vyanjana.YA) context.deleteTermVarnas(root.id, root.varnas.lastIndex, 1, "6.1.66") else if (krIJi(root)) context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.AA), sutra) else context
         val augment = DerivationTerm(
             id = "${root.id}-puk", surface = "पुँक्", upadesha = "पुँक्",
             kind = TermKind.AGAMA, createdBySutra = sutra,
@@ -48,12 +49,18 @@ object ArtihriPukSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(base.addTerm(augment), "7.3.36 introduces raw पुक् for placement at the end of the ā-final root before णिच्.")
     }
 
-    /** चा of चि (6.1.54): चापयति. */
-    private fun caOfCi(context: DerivationState, term: DerivationTerm) = "6.1.54" in context.appliedSutras && term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA
+    /** चा of चि (6.1.54), भा of भी (6.1.56) and स्मा of स्मि (6.1.57): चापयति, भापयते, विस्मापयते; and मा, दा, ला of 6.1.50 and 6.1.51: मापयति, दापयते. */
+    private fun caOfCi(context: DerivationState, term: DerivationTerm) = context.appliedSutras.any { it == "6.1.54" || it == "6.1.56" || it == "6.1.57" || it == "6.1.50" || it == "6.1.51" } && term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA
 
-    private fun krIJi(term: DerivationTerm): Boolean = term.kind == TermKind.DHATU && term.upadesha in setOf("जि", "डुक्रीञ्", "क्री")
+    /** अर्ति (ऋ of both gaṇas), ह्री, व्ली, री (रीङ् too), क्नूयी, क्ष्मायी: अर्पयति, ह्रेपयति, रेपयति (Kāśikā). */
+    private fun named(term: DerivationTerm): Boolean = term.kind == TermKind.DHATU && term.id != "abhyasa" &&
+        (term.sourceDhatuId in setOf("01.1086", "03.0017", "03.0003", "09.0037", "09.0035", "04.0033") && term.varnas.lastOrNull() is Svara ||
+            term.sourceDhatuId in setOf("01.0558", "01.0559") && term.varnas.lastOrNull() == dev.panini.shiksha.Vyanjana.YA)
+
+    /** 6.1.48 names जि जये (Kāśikā), not the चुरादि जि (जाययति), and इङ् अध्ययने: अध्यापयति. */
+    private fun krIJi(term: DerivationTerm): Boolean = term.kind == TermKind.DHATU && term.id != "abhyasa" && (term.upadesha in setOf("जि", "डुक्रीञ्", "क्री") || term.sourceDhatuId == "02.0041" && term.varnas == listOf(Svara.I)) && term.sourceDhatuId != "10.0324"
 
     private fun eligibleRoot(term: DerivationTerm): Boolean =
-        term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA && term.surface !in ShachaYukSutra.roots &&
-            listedRootEndsIn(term, setOf(Svara.AA, Svara.E, Svara.AI, Svara.O))
+        term.kind == TermKind.DHATU && term.varnas.lastOrNull() == Svara.AA && term.sourceDhatuId != "02.0068" && !ShachaYukSutra.governs(term) &&
+            (listedRootEndsIn(term, setOf(Svara.AA, Svara.E, Svara.AI, Svara.O)) || dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.isGang(term))
 }

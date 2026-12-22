@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.adhyaya6.pada1.awaitsGaShap
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationChange
@@ -42,6 +43,16 @@ object AtoDirghoYaniSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
+        // A stem in आय first meets the यक् of the passive or the सीयुट् of the benedictive: गोपाय्यावहे, पनायिषीमहि.
+        // So does a सन् or यङ् stem: एदिधिषिषीवहि.
+        if (context.effectiveContext.isAshirling && context.terms.none { it.id == "siyut" || it.id == "yasut" }) return false
+        // and in लुट्, लृट् and लृङ् it first meets तास् or स्य: बुभूषिष्यामि.
+        if (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) &&
+            context.allEffectiveTerms.none { it.upadesha == "स्य" || it.upadesha == "तासि" }) return false
+        if (context.effectiveContext.rupa.prayoga in setOf(dev.panini.core.Prayoga.KARMANI, dev.panini.core.Prayoga.BHAVE)) {
+            if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING) &&
+                context.allEffectiveTerms.none { it.upadesha == "यक्" }) return false
+        }
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()

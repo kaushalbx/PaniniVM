@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada4
 
+import dev.panini.ashtadhyayi.adhyaya3.pada1.hasAyaStem
 import dev.panini.core.SanadiAffix
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationTerm
@@ -36,7 +37,7 @@ internal fun rootUpadeshaOf(root: DerivationTerm): String =
 internal fun sanvatAbhyasa(context: DerivationState): DerivationTerm? {
     val root = context.cangNicRoot() ?: return null
     if (NauCangyUpadhayaHrasvahSutra.matches(context) || BhrajadiSutra.matches(context)) return null
-    if ("6.4.48" in context.appliedSutras) return null // अग्लोप
+    if ("6.4.48" in context.appliedSutras || context.hasAyaStem()) return null // अग्लोप
     if (AtSmrdrtvaraSutra.governs(root)) return null // अपस्पशत्
     val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return null
     // Wait for 7.4.59–7.4.66 and 8.4.54 to leave one consonant and a short vowel.

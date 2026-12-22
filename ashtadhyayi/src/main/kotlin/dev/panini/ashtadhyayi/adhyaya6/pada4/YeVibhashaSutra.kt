@@ -6,12 +6,13 @@ import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
 /**
- * 6.4.43 ये विभाषा: जायते, जन्यते; सायते, सन्यते; खायते, खन्यते (Kāśikā); खायात्, खन्यात्. The form with न् is given first. Modelled before यक् and the kit यासुट्.
+ * 6.4.43 ये विभाषा: जायते, जन्यते; सायते, सन्यते; खायते, खन्यते (Kāśikā); खायात्, खन्यात्. The form with न् is given first. Modelled before यक्,
+ * the kit यासुट् and यङ् (जाजायते, जञ्जन्यते; सासायते, संसन्यते; चाखायते, चङ्खन्यते).
  */
 object YeVibhashaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.43",
     text = "ये विभाषा",
-    hindiExplanation = "यकारादि कित्-ङित् प्रत्यय परे जन्, सन् और खन् को विकल्प से आकार आदेश होता है: खायात्, खन्यात्।",
+    hindiExplanation = "यकारादि कित्-ङित् प्रत्यय परे जन्, सन् और खन् को विकल्प से आकार आदेश होता है: खायात्, खन्यात्; जाजायते, जञ्जन्यते।",
     type = SutraType.VIBHASHA,
     chapter = 6,
     pada = 4,
@@ -23,8 +24,12 @@ object YeVibhashaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val appliesByDefault = false
 
-    private fun root(context: DerivationState) = dev.panini.ashtadhyayi.adhyaya7.pada4.rootBeforeKitYasut(context)
-        ?.takeIf { it.sourceDhatuId in setOf("03.0025", "04.0044", "01.0535", "08.0002", "01.1020") && it.varnas.takeLast(2) == listOf(Svara.A, Vyanjana.NA) }
+    private fun beforeYang(context: DerivationState): DerivationTerm? = context.terms.zipWithNext().firstOrNull { (root, affix) ->
+        root.kind == TermKind.DHATU && root.id != "abhyasa" && affix.upadesha == "यङ्" && affix.varnas.isNotEmpty() && !affix.itProcessingPending
+    }?.first?.takeIf { context.terms.none { it.id == "abhyasa" } }
+
+    private fun root(context: DerivationState) = (dev.panini.ashtadhyayi.adhyaya7.pada4.rootBeforeKitYasut(context) ?: beforeYang(context))
+        ?.takeIf { "6.4.51" !in context.appliedSutras && it.sourceDhatuId in setOf("03.0025", "04.0044", "01.0535", "08.0002", "01.1020") && it.varnas.takeLast(2) == listOf(Svara.A, Vyanjana.NA) }
 
     override fun matches(context: DerivationState) = root(context) != null
 

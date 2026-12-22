@@ -46,9 +46,14 @@ object MasjiNashorJhaliSutra : Sutra<DerivationState, DerivationChange>(
         val id = root.sourceDhatuId ?: return null
         val upadesha = DhatuPatha.find(id)?.upadesha
         val eligible = (upadesha == "णशँ" && root.varnas == "नश्".toVarnas()) ||
-            (upadesha == "टुमस्जोँ" && root.varnas == "मस्ज्".toVarnas())
+            (upadesha == "टुमस्जोँ" && root.varnas in setOf("मस्ज्".toVarnas(), "मास्ज्".toVarnas()))
         if (!eligible) return null
-        val first = context.followingAffix(root)?.firstVarna ?: return null
+        // An इट् still to come keeps the affix from beginning with a झल्: अनशिषाताम्.
+        if (dev.panini.ashtadhyayi.adhyaya7.pada2.ArdhadhatukasyedValadehSutra.matches(context) ||
+            context.terms.any { it.upadesha == "च्लि" }) return null
+        val siyut = context.terms.getOrNull(context.terms.indexOf(root) + 1)?.takeIf { it.id == "siyut" }
+        if (siyut?.itProcessingPending == true) return null
+        val first = (if (siyut != null) siyut.varnas.firstOrNull() else context.followingAffix(root)?.firstVarna) ?: return null
         return root.takeIf { first is Vyanjana && first !in notJhal }
     }
 

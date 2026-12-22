@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada4
 
+import dev.panini.ashtadhyayi.adhyaya3.pada1.hasAyaStem
 import dev.panini.ashtadhyayi.adhyaya7.pada2.AcoNnitiSutra
 import dev.panini.ashtadhyayi.adhyaya7.pada2.AtaUpadhayahSutra
 import dev.panini.ashtadhyayi.adhyaya7.pada3.PugantalaghupadhasyaCaSutra
@@ -43,11 +44,11 @@ object NauCangyUpadhayaHrasvahSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
         // 7.4.2 अग्लोपि: a stem that has lost its अ is not shortened: अचिकेतत्.
-        if ("6.4.48" in context.appliedSutras) return null
+        if ("6.4.48" in context.appliedSutras || context.hasAyaStem()) return null
         if (sutra in context.appliedSutras || BhrajadiSutra.sutra in context.appliedSutras) return null
         val site = shorteningSite(context) ?: return null
         val upadesha = rootUpadeshaOf(site.first)
-        if (upadesha.endsWith("ृँ") || upadesha == "शासुँ") return null // 7.4.2
+        if (upadesha.endsWith("ृँ") || upadesha == "शासुँ" || upadesha == "पेबृ") return null // 7.4.2
         return site
     }
 

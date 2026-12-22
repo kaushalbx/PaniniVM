@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.derivation.TermKind
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
@@ -49,6 +50,9 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
         // 3.1.36 gives आम् to the listed root first: अराञ्चकार, अयाञ्चक्रे.
         if (dev.panini.ashtadhyayi.adhyaya3.pada1.IjashChaSutra.matches(context)) return false
         if (internalTarget(context) != null) return true
+        // The root before a सन् with इट् is doubled and takes guṇa first: सिस्वरिषाञ्चकार.
+        if (context.terms.any { it.upadesha == "सन्" } && context.terms.none { it.id == "abhyasa" } &&
+            context.terms.firstOrNull { it.kind == TermKind.DHATU }?.varnas?.firstOrNull() is dev.panini.shiksha.Vyanjana) return false
 
         val terms = context.terms
         val (leftIndex, rightIndex) = targetPair(context) ?: return false

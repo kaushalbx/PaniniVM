@@ -56,6 +56,8 @@ class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCa
         fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
 
         /** The stem without its last vowel sign or virāma, which case endings change: गति → गत, as in गत्या and गतेः. */
-        fun head(stem: String): String = normalized(stem).let { if (it.last() in 'ा'..'्' || it.last() == 'ृ') it.dropLast(1) else it }
+        fun head(stem: String): String = normalized(stem).let {
+            // कर्मणा, राज्ञे, मन्त्री: the न् and the vowel before it change too.
+            if (it.endsWith("न्") && it.length > 3) it.dropLast(2).let { rest -> if (rest.last() in 'ा'..'ौ') rest.dropLast(1) else rest } else if (it.last() in 'ा'..'्' || it.last() == 'ृ') it.dropLast(1) else it }
     }
 }

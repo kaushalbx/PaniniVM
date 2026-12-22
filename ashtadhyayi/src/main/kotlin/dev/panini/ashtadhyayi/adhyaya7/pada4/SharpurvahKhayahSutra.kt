@@ -35,6 +35,18 @@ object SharpurvahKhayahSutra : Sutra<DerivationState, DerivationChange>(
             Ashtadhyayi.pratyaharaEngine.contains(khay, second)
     }
 
+    override val hasAlternatives = true
+
+    /** ष्ठिवु इत्यस्य द्वितीयस्थकारष्ठकारश्चेष्यते (Kāśikā on 6.1.64): टेष्ठीव्यते, तेष्ठीव्यते. */
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val first = apply(state)
+        val abhyasa = first.state.terms.first { it.id == "abhyasa" }
+        if (abhyasa.sourceDhatuId !in shthiv && state.terms.none { it.sourceDhatuId in shthiv } || abhyasa.varnas.firstOrNull() != Vyanjana.TTHA) return listOf(first)
+        return listOf(first, DerivationChange(first.state.replaceTermVarna(abhyasa.id, 0, listOf(Vyanjana.THA), sutra), "7.4.61, with थ् for the second sound of ष्ठिव्."))
+    }
+
+    private val shthiv = setOf("01.0641", "04.0004")
+
     override fun apply(context: DerivationState): DerivationChange {
         val abhyasa = context.terms.first { it.id == "abhyasa" }
         val removed = abhyasa.varnas.indices.filter { it != 1 && abhyasa.varnas[it] !is dev.panini.shiksha.Svara }.toSet()

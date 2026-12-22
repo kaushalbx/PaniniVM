@@ -34,6 +34,7 @@ object BhrnamItSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         // श्लौ (from 7.4.75): only before श्लु, and before the आम् of 3.1.39, which counts as श्लु: बिभर्ति, बिभराञ्चकार; but बभार.
         if (context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && "3.1.39" !in context.appliedSutras) return false
+        if (context.allEffectiveTerms.any { it.upadesha == "यङ्" }) return false // जाहायते
         return context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } &&
             (dhatu.varnas == listOf(Vyanjana.BHA, Svara.R) &&
                 dhatu.upadeshaVarnas.takeLast(3) == listOf(Vyanjana.BHA, Svara.R, Vyanjana.NYA) ||

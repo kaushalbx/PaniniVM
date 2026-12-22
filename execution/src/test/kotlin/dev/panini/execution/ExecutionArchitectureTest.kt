@@ -86,7 +86,8 @@ class ExecutionArchitectureTest {
         val sources = root.walkTopDown().filter { it.isFile && it.extension == "pvm" }.toList()
         assertTrue(sources.isNotEmpty())
 
-        sources.forEach { source ->
+        // Each example renders on its own, so they are rendered in parallel; one after another they come near the time limit.
+        sources.parallelStream().forEach { source ->
             assertTrue(PvmScript.parse(source.readText()).isNotEmpty(), "No statements parsed from ${source.path}")
             val generated = File(source.parentFile, "${source.nameWithoutExtension}.txt")
             assertTrue(generated.isFile, "Missing generated artifact for ${source.path}")

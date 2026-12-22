@@ -29,9 +29,53 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
   - गापयन्ति and गापयेते (the rules for गा + शप् no longer reach its causative), अद्वेषयन् (3.4.112 only for द्विष् itself);
   - the passive: भूयै, क्षीयै (3.4.92 with यक्), पाविता (the चिण्वद् vṛddhi), no चिण्वद् forms in विधिलिङ् (*भावीयेत), अक्षमि
     and अकामि (7.3.34 by the udātta upadeśa, with the vārttika for कम् and वम्), and क्रन्ता, क्रंस्यते (7.2.36, new).
+- **The passive is complete for every lakāra.** The Kāśikā on 6.4.62 says that its इट् does not stand in the way of 6.4.51, so a
+  stem in णि has both forms: चोरयिता and चोरिता, अकारयिषाताम् and अकारिषाताम्, and with the new 6.4.93 शमयिष्यते, शमिष्यते,
+  शामिष्यते and अशमि, अशामि. Also: लुट् of आ-final roots (दाता, दायिता; it stopped with an error before); हन् (अवधि, अघानि,
+  अहसाताम् by the new 1.2.14; वधिषीष्ट, घानिषीष्ट) and अद् (अघासि); गोपाय्यते and काम्यते beside गुप्यते and कम्यते; शय्यते (7.4.22, new);
+  भूयते, उच्यते and ख्यायते of अस्, ब्रू and चक्ष्; ऐज्येताम्; अलम्भि beside अलाभि (7.1.69, new); कारयामाहे (7.4.52); the plain
+  passive of the चुरादि roots whose णिच् is optional.
+- **More causatives**: अर्पयति, ह्रेपयति, व्लेपयति, रेपयति, क्नोपयति (7.3.36 now has all the roots it names); लम्भयति and रम्भयति (7.1.63,
+  7.1.64, new); अध्यापयति, with अध्यजीगपत् beside अध्यापिपत् (2.4.51, new); प्रीणयति, धूनयति and पालयति (vārttikas on
+  7.3.37); असूषुपत् (6.1.18, new); रोपयति beside रोहयति (7.3.43, new); जागरयति, दापयति of दो, ऐदिधत्, अवेदयन्, प्रच्छ्यात्.
+- **Causatives that need a stated sense** (all new): भीषयते or भापयते and विस्मापयते when the causer himself is feared
+  (6.1.56, 6.1.57, 7.3.40, `HETUBHAYA`); शातयति when it is not about moving (7.3.42, `AGATI`); वाजयति of fanning (7.3.38,
+  `VIDHUNANA`). Without the sense: भाययति, स्माययति, शादयति, वापयति.
+- **Desiderative and intensive stems in every lakāra**, compared with published tables: दित्सति, धित्सति, रिप्सते, लिप्सते, शिक्षति,
+  पित्सति (7.4.54 with 7.4.58, new); शिश्रीषति beside शिश्रयिषति, and the same for स्वृ, यु, भृ and पत् (7.2.49, new); चिकरिषति and पिपृच्छिषति
+  (7.2.75, new); सुषुप्सति; बेभिदिता, बेभिदाञ्चक्रे (6.4.49, new); चञ्चूर्यते and पम्फुल्यते (7.4.87, 7.4.88, new); सोषुप्यते, सेसिम्यते, वेवीयते
+  (6.1.19, new); वावश्यते (6.1.20, new); जेघ्रीयते (7.4.31, new); सनीस्रस्यते; देदीयते; पिपासतः (was *पिपीषतः*); अबुभूषन् (was *अबुभूषुः*), बुभूष्यात्, बोभूयेत, मुमुषिषाञ्चकार.
+- **सन् on a stem, and यङ् of vowel-initial roots:** the सन् of a चुरादि root follows its णिच् (चुचोरयिषति, अर्तिथयिषते, जिजाययिषति), and आय and
+  णिङ् may come before सन् (जुगोपायिषति, चिकामयिषते beside जुगुप्सति, चिकमिषते; 3.1.31). 7.2.49 now has all its roots: दुद्यूषति beside दिदेविषति,
+  ईर्त्सति, धिप्सति and धीप्सति (7.4.56, new), ज्ञीप्सति and ईप्सति (7.4.55, new), सिषासति, तितांसति and तितंसति (6.4.17, new), दिदरिद्रासति,
+  ऊर्णुनूषति. Also तितरिषति and विवरीषते (7.2.41, new), चिच्यावयिषति and चुच्यावयिषति (7.4.81, new), and अटाट्यते, अरार्यते, अशाश्यते,
+  ऊर्णोनूयते by the vārttika on 3.1.22.
+- **अध्यगीष्ट** beside अध्यैष्ट, and अध्यगीष्यत (2.4.50, new, with the गाङ् of 1.2.1).
+- **योक्ता, रेक्ता, शेष्टा, ज्रेता**: without their optional णिच् these चुरादि roots take no इट्, by the अनिट् kārikās of the Kāśikā on 7.2.10.
+- **Pada of सन् and यङ् stems:** दिदृक्षते, जिज्ञासते, शुश्रूषते and सुस्मूर्षते are ātmanepada (1.3.57); शिशत्सति and मुमूर्षति parasmaipada. विवृत्सति
+  beside विवर्तिषते, and वर्त्स्यति beside वर्तिष्यते (7.2.59, 7.2.60, new). सोसूच्यते, सोसूत्र्यते and मोमूत्र्यते are derived,
+  चेकीयते (6.1.21, new), बम्भज्यते, and जाजायते, सासायते, चाखायते beside जञ्जन्यते, संसन्यते, चङ्खन्यते (6.4.43). Also अण्टिटिषते, अम्बिबिषते,
+  तितृक्षति and शिशामयिषते.
+- **Causatives of every root**, compared with published tables: अजूहवत् (6.1.32, new), अशूशवत् or अशिश्वयत् (6.1.31, new), अववेष्टत् or
+  अविवेष्टत् (7.4.96, new), अजीगणत् or अजगणत् (7.4.97, new), स्फावयति (7.3.41, new), दूषयति (6.4.90, new; with `CITTAVIRAGA` also दोषयति, 6.4.91,
+  new), and with `APARALAUKIKA` साधयति (6.1.49, new) beside सेधयति. Also दापयते and मापयति (6.1.50 with पुक्), अच्छाययत्, शाययति and साययति,
+  दरिद्रयति, हिडयति, जरयति, क्राथयति, और्णूनवत्, अजुज्यवत्, अचकाणत् or अचीकणत् (काण्यादीनां वा), अपिपेबत्, गोपाययति beside गोपयति, both ज्वलयति and
+  ज्वालयति for the second ज्वल्, and दापयाञ्चक्रे. In यङ्: जाहायते, जेगीयते of गा, देदीयाञ्चक्रे, and टेष्ठीव्यते beside तेष्ठीव्यते.
+- **Participles, gerunds and action nouns** compared with published tables for every root: शमक, तमक and क्रमक (7.3.34, new), जनक (7.3.35, new),
+  शायक and दाय, रन्धक, रम्भक, लम्भन, जागरक, स्फार (6.1.47, new); वक्तुम्, ख्यातुम्, वेतुम् beside अजितुम्; जरित्वा and जरीत्वा (7.2.55, new), कृडित्वा;
+  प्रवाय and प्रज्याय (6.1.41, 6.1.42, new), प्रोष्य, प्रशूय, प्रजग्ध्य, प्रार्त्य, प्रज्ञपय्य; दरिद्रणीय, गृहीति, कीर्णि, लूनि, तृपित, बुन्न; भावन and कृपण
+  of causative stems.
+- **Neuter nouns in इ, उ and ऋ:** वारिणी, मधुने, कर्तॄणि (7.1.73, new; was वारी, मधुई). The masculine option of 7.1.74 (शुचये) is not given.
+- **Case forms corrected:** कर्मणा and नर्मणे (6.4.137 for every conjunct); a stem such as सन्धि, अक्षर or चेतस् is no longer taken for an indeclinable
+  because of its last letters.
+- **Verb tables page:** the [verb tables](docs/reference/verb-tables.md) now also show each root's causative and passive.
+- **ध्वणयति** is ध्वाणयति again: the गणसूत्र's ध्वनि is ध्वन्, not ध्वण्.
+- **Faster tables**: listing the optional forms of a word works out each shared step of its derivation once.
 - **कल्पयति** (8.2.18): the लत्व of कृप् now reaches the चुरादि कृप् too, as the Kāśikā's कृपेर्धातोः says (was कर्पयति).
-- **SandhiKosh with alternatives:** branches that have reached the same last word, earlier sounds and hiatus are now
-  merged, so कुतः इति अतः इति अतः आह (18 readings) and किम् ततः ततः ततः ततः इति (32) no longer run past the limit of 4,096.
+- **SandhiKosh with alternatives:** one analysis now stands for each settled word, since the benchmark compares only sounds. The
+  13 rows that ran past the limit of 4,096 readings all finish; 9 of them pass.
+  With 8,285 noun stems of a published list and more kṛdantas in its lexicon, the UoH corpus passes 6,893 rows (7,786 with
+  alternatives), 341 and 364 more than before.
 - **Dividing a list** (§7.18): `सूची + अम् त्रि + धा वि + भज् + लोट् + सिप्` (सूचीं त्रिधा विभज) makes three parts, and
   `सूची + अम् द्वि + शस् + सुँ वि + भज् + लोट् + सिप्` (सूचीं द्विशः विभज) makes groups of two. The result is a list of
   lists. The engine gains 5.4.43 संख्यैकवचनाच्च वीप्सायाम्, so द्विशः, त्रिशः and पञ्चशः are derived.

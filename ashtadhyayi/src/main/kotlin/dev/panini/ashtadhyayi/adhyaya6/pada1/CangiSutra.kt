@@ -41,10 +41,12 @@ object CangiSutra : Sutra<DerivationState, DerivationChange>(
     private fun uAbhyasa(context: DerivationState, dhatu: DerivationTerm): List<String?> {
         val v = dhatu.varnas
         val source = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceVarnas } ?: return listOf(null)
-        if ("6.4.51" !in context.appliedSutras || source.lastOrNull() !in setOf(Svara.U, Svara.UU) || v.size < 3 || v.takeLast(2) != "अव्".toVarnas()) return listOf(null)
+        val samprasarana = "6.1.31" in context.appliedSutras || "6.1.32" in context.appliedSutras // अशूशवत्, अजूहवत्
+        if ("6.4.51" !in context.appliedSutras || !samprasarana && source.lastOrNull() !in setOf(Svara.U, Svara.UU) || v.size < 3 || v.takeLast(2) != "अव्".toVarnas()) return listOf(null)
         val onset = v.dropLast(2)
         val withU = (onset + Svara.U).toDevanagari()
-        return if (onset.toDevanagari() in setOf("स्र्", "श्र्", "द्र्", "प्र्", "प्ल्", "च्य्")) listOf(null, withU) else if (onset.first() in puYanJ) listOf(null) else listOf(withU)
+        return if (onset.toDevanagari() in setOf("स्र्", "श्र्", "द्र्", "प्र्", "प्ल्", "च्य्")) listOf(null, withU) else if (onset.size == 1 && onset.first() in puYanJ) // अपरे: not ज्यु, अजुज्यवत्
+             listOf(null) else listOf(withU)
     }
 
     override val hasAlternatives = true

@@ -28,7 +28,9 @@ object DaridraterArdhadhatukeSutra : Sutra<DerivationState, DerivationChange>(
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.sourceDhatuId == "02.0068" && it.varnas.lastOrNull() == Svara.AA }
         val next = context.terms.getOrNull(index + 1) ?: return null
         if (index < 0 || next.itProcessingPending || sutra in context.appliedSutras || "7.2.73" in context.appliedSutras || "6.4.64" in context.appliedSutras || "7.2.35" in context.appliedSutras) return null
-        return context.terms[index].takeIf { context.effectiveContext.isAshirling && next.id == "yasut" || next.upadesha == "सिँच्" }
+        return context.terms[index].takeIf { context.effectiveContext.isAshirling && next.id == "yasut" || next.upadesha == "सिँच्" || next.upadesha == "यक्" || // दरिद्र्यते
+            // Not before ण्वुल् and ल्युट् (दरिद्रायक, दरिद्राण); दरिद्रणीय, प्रदरिद्र्य.
+            next.matchesAnyAffix(dev.panini.core.KrtAffix.ANIYAR, dev.panini.core.KrtAffix.LYAP, dev.panini.core.KrtAffix.YAT, dev.panini.core.KrtAffix.GHAN) || next.matchesAffix(SanadiAffix.NIC) } // दरिद्रयति
     }
 
     override fun matches(context: DerivationState) = root(context) != null
@@ -38,6 +40,6 @@ object DaridraterArdhadhatukeSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(context.deleteTermVarnas(root.id, root.varnas.lastIndex, 1, sutra), "The vārttika drops the आ of दरिद्रा before an ārdhadhātuka affix.")
     }
 
-    override fun applyAll(state: DerivationState): List<DerivationChange> = if (state.effectiveContext.isAshirling) listOf(apply(state))
+    override fun applyAll(state: DerivationState): List<DerivationChange> = if (state.effectiveContext.isAshirling || state.terms.none { it.upadesha == "सिँच्" }) listOf(apply(state))
         else listOf(apply(state), requireNotNull(root(state)).let { DerivationChange(state.retainTermVarna(it.id, it.varnas.lastIndex, Svara.AA, sutra), "अद्यतन्यां वा: in लुङ् the आ may stay.") })
 }

@@ -62,16 +62,19 @@ object AdecaUpadeshaNicSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean =
         // The ए of 6.4.67–68 (गेयात्) is not the upadeśa एच्.
-        context.appliedSutras.none { it == "6.4.67" || it == "6.4.68" } &&
-        context.terms.any { eligible(it, context.effectiveContext.rupa.lakara == Lakara.LIT) && followedByAshit(context, it) }
+        context.appliedSutras.none { it == "6.4.67" || it == "6.4.68" || it == "6.4.65" } &&
+        context.terms.any { eligible(it, context.bareLit()) && followedByAshit(context, it) }
+
+    /** लिट् right after the root, not after णिच् or यङ् (दापयाञ्चक्रे, देदीयाञ्चक्रे). */
+    private fun DerivationState.bareLit() = effectiveContext.rupa.lakara == Lakara.LIT && effectiveContext.requestedSanadi.isEmpty()
 
     override fun apply(context: DerivationState): DerivationChange {
-        val root = context.terms.first { eligible(it, context.effectiveContext.rupa.lakara == Lakara.LIT) && followedByAshit(context, it) }
+        val root = context.terms.first { eligible(it, context.bareLit()) && followedByAshit(context, it) }
         val replaced = context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Svara.AA), sutra)
         // विनिमाय, ध्यातः: before any other aśit affix only the vowel changes.
         if (context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return DerivationChange(replaced,
             "6.1.45 replaces the final एच् of ${root.surface} with आ before an aśit affix.")
-        val needsYuk = root.upadesha in setOf("ह्वेञ्", "ह्वे", "व्येञ्", "व्ये", "वेञ्", "वे", "शो", "छो", "षो", "सो")
+        val needsYuk = root.upadesha in setOf("ह्वेञ्", "ह्वे", "व्येञ्", "व्ये", "वेञ्", "वे", "शो", "छो", "षो", "सो", "पै", "शै", "षै")
         if (needsYuk) return DerivationChange(replaced, "6.1.45 replaces the final एच् of ${root.surface} with आ before ṇic.")
         // Replacing the vowel also rewrites the term's upadeśa, so पुक् (7.3.36) is attached here for this root.
         val puk = DerivationTerm(id = "${root.id}-puk", surface = "पुँक्", upadesha = "पुँक्",

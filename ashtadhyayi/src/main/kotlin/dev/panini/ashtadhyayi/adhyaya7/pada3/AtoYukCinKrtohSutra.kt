@@ -44,7 +44,7 @@ object AtoYukCinKrtohSutra : Sutra<DerivationState, DerivationChange>(
         val root = requireNotNull(target(context))
         val augment = KitAugment.YUK.rawTerm("yuk:${root.id}", number).copy(
             augmentTargetId = root.id, mergeIntoAugmentTarget = true)
-        return DerivationChange(context.addTerm(augment).copy(stage = DerivationStage.IT_PROCESSED),
+        return DerivationChange(context.addTerm(augment).copy(stage = maxOf(context.stage, DerivationStage.IT_PROCESSED)),
             "7.3.33 introduces raw yuk, with pronunciation-only u, for kit placement at the end of the ā-final aṅga.")
     }
 }

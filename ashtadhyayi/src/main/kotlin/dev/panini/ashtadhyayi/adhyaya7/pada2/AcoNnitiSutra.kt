@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -47,9 +48,12 @@ object AcoNnitiSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
+        // उपदेशेऽशिति (6.1.45): दो before णि is first दा: दापयति.
+        if ((context.effectiveContext.requestedKrt.isNotEmpty() || context.terms.any { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) && dev.panini.ashtadhyayi.adhyaya7.pada3.AdecaUpadeshaNicSutra.matches(context)) return false
         // 3.1.36 gives आम् to the listed root first: अराञ्चकार, अयाञ्चक्रे.
         if (dev.panini.ashtadhyayi.adhyaya3.pada1.IjashChaSutra.matches(context)) return false
         if ("6.4.1" !in context.activeAdhikaras) return false
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms.any { it.kind == TermKind.DHATU && it.sourceDhatuId in setOf("02.0071", "02.0072") }) return false // 1.1.6: दीध्यक
         val stemIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (stemIndex < 0) return false
         val stem = context.terms[stemIndex]

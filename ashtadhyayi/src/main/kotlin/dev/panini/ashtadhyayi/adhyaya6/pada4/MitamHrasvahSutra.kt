@@ -27,15 +27,17 @@ object MitamHrasvahSutra : Sutra<DerivationState, DerivationChange>(
         val nic = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) }
         if (nic < 1 || context.terms.any { it.itProcessingPending }) return null
         // With चङ् 7.4.1 shortens the same vowel: अचीचयत्, अचीचपत्.
-        if (context.effectiveContext.rupa.lakara == Lakara.LUNG) return null
+        if (context.effectiveContext.rupa.lakara == Lakara.LUNG && context.terms.none { it.upadesha == "सन्" } && context.effectiveContext.rupa.prayoga !in setOf(Prayoga.KARMANI, Prayoga.BHAVE)) return null
         val root = context.terms[nic - 1]
         if (root.sourceDhatuId == "10.0124" && (root.varnas == "चै".toVarnas() || root.varnas == "चाप्".toVarnas())) return root
         // The आ of a मित् root that 6.1.45 and पुक् have made (क्षापि → क्षपयति), or that 7.2.116 lengthened in an optional one
         // (ज्वालि → ज्वलयति); in the optional ones it may stay (ज्वालयति, ग्लापयति).
-        if (sutra in context.appliedSutras) return null
+        if (sutra in context.appliedSutras || "6.4.93" in context.appliedSutras) return null
         // Any मित् root whose upadhā 7.2.115 or 6.1.45 has made आ: स्मरयति (स्मृ आध्याने), नरयति, क्षपयति.
+        // The आ of आकयत् is the आट् of 6.4.72, not the root's upadhā.
+        if ("6.1.90" in context.appliedSutras && root.varnas.size == 2) return null
         val shortensAa = MitDhatus.isListedMit(root) && root.gana != DhatuGana.CURADI
-        return root.takeIf { shortensAa && root.varnas.size >= 2 && root.varnas[root.varnas.lastIndex - 1] == Svara.AA }
+        return root.takeIf { shortensAa && root.varnas.size >= 2 && root.varnas[root.varnas.lastIndex - 1].let { it == Svara.AA || it == Svara.E } }
     }
 
     override fun matches(context: DerivationState) = site(context) != null
@@ -43,7 +45,8 @@ object MitamHrasvahSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(site(context))
         if (root.sourceDhatuId != "10.0124") return DerivationChange(
-            context.replaceTermVarna(root.id, root.varnas.lastIndex - 1, listOf(Svara.A), sutra),
+            context.replaceTermVarna(root.id, root.varnas.lastIndex - 1, listOf(if (root.varnas[root.varnas.lastIndex - 1] == Svara.E) Svara.I else Svara.A), sutra) // हिडयति (1.1.48)
+           ,
             "6.4.92 shortens the upadhā of the मित् root ${root.surface} before णि.")
         val short = if (root.varnas.size == 2) listOf(Svara.A, Vyanjana.YA) else listOf(Svara.A)
         return DerivationChange(context.replaceTermVarnaRange(root.id, 1, 1, short, emptyMap(), sutra), "6.4.92 shortens the upadhā of the मित् root before णि.")

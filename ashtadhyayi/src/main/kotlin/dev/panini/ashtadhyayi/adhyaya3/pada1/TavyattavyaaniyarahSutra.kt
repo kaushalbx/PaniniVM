@@ -49,6 +49,7 @@ object TavyattavyaaniyarahSutra : Sutra<DerivationState, DerivationChange>(
                 itMarkers = emptySet(),
                 upadesha = "अनीयर्",
                 createdBySutra = sutra,
+                itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA,
             )
         } else {
             DerivationTerm(

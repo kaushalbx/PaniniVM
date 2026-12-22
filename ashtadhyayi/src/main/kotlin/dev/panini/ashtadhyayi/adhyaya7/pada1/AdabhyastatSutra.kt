@@ -32,8 +32,8 @@ object AdabhyastatSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.lastOrNull() ?: return false
         return affix.upadesha == "झि" && affix.varnas.firstOrNull() == Vyanjana.JHA &&
             context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) && context.isAbhyasta() &&
-            // An affix between them makes the aṅga another one: दास्यन्ति, अजागरिषुः.
-            context.terms.none { it.id == "sya" || it.upadesha in setOf("सिँच्", "अङ्", "क्स") }
+            // An affix between them makes the aṅga another one: दास्यन्ति, अजागरिषुः, मुमुषिषन्ति.
+            context.terms.none { it.id == "sya" || it.upadesha in setOf("सिँच्", "अङ्", "क्स", "सन्") || it.upadesha == "यङ्" && it.varnas.isNotEmpty() }
     }
 
     override fun apply(context: DerivationState): DerivationChange {

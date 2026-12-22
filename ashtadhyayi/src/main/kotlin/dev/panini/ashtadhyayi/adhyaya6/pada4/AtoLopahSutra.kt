@@ -46,8 +46,8 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
             // The आय of 3.1.28 before an ārdhadhātuka: गोपायिता, गोपायाम्, गोपाय्यात्.
             val next = context.terms.getOrNull(aya + 1) ?: return false
             if (next.itProcessingPending || next.varnas.isEmpty()) return false
-            return next.id in setOf("it-agama", "yasut", "siyut") && context.effectiveContext.rupa.lakara.let { it != dev.panini.core.Lakara.LING || context.effectiveContext.isAshirling } ||
-                next.upadesha == "आम्"
+            return next.id in setOf("it-agama", "yasut", "siyut") && context.effectiveContext.rupa.lakara.let { it != dev.panini.core.Lakara.LING || context.effectiveContext.isAshirling || context.terms.getOrNull(aya + 2)?.upadesha == "सन्" } ||
+                next.upadesha in setOf("आम्", "यक्", "चिण्") || next.upadesha in context.effectiveContext.requestedKrt // गोपाय्यते, अगोपायि, गोपायक
         }
         val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         // The सन् of 3.1.5–3.1.6 ends the stem, and the इट् after it is ārdhadhātuka: अजुगुप्सिष्ट, जुगुप्सिता.
@@ -57,9 +57,13 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         // णिच् is ārdhadhātuka by 3.4.114; any affix of an ārdhadhātuka derivation is too.
         // सिच् is ārdhadhātuka by 3.4.114: अवधीत् (वध + इट् + सिच्).
+        // Before a kṛt affix the अ is the root's own (कृपण), not that of भावनीय, which has taken its affix in.
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms[stemIndex].sourceDhatuId?.let { id ->
+                dev.panini.dhatupatha.DhatuPatha.find(id)?.sourceVarnas?.lastOrNull() != Svara.A } == true) return false
+        if (affix.upadesha == "चिण्" && !affix.itProcessingPending) return true // अवधि
         if (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty()) return true
         // An āśīrliṅ ending is ārdhadhātuka by 3.4.116: वध्यात्.
-        return affix.matchesAffix(SanadiAffix.NIC) || context.effectiveContext.isAshirling ||
+        return affix.matchesAffix(SanadiAffix.NIC) || affix.upadesha == "यङ्" || context.effectiveContext.isAshirling ||
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context)
     }
 
@@ -78,11 +82,14 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
     }
 }
 
-/** A सन् or यङ् stem still ending in अ, with the इट् of 7.2.35 after it: बुभूषिता, अबोभूयिष्ट, जुगुप्सिता. */
+/** A सन् or यङ् stem still ending in अ, with the इट् of 7.2.35 or the यासुट् of āśīrliṅ after it: बुभूषिता, अबोभूयिष्ट, बुभूष्यात्. */
 internal fun svarthaSanBeforeIt(context: DerivationState, rootIndex: Int): Int? {
     if (rootIndex < 0) return null
     val stem = context.terms.withIndex().drop(rootIndex + 1).firstOrNull { (_, term) ->
         (term.upadesha == "सन्" || term.upadesha == "यङ्") && term.kind == TermKind.PRATYAYA } ?: return null
     if (stem.value.varnas.lastOrNull() != Svara.A) return null
-    return stem.index.takeIf { context.terms.getOrNull(it + 1)?.id == "it-agama" }
+    // After a consonant 6.4.49 drops the whole य: बेभिदिता.
+    if (stem.value.upadesha == "यङ्" && "6.4.43" !in context.appliedSutras && context.terms[stem.index - 1].varnas.lastOrNull() is dev.panini.shiksha.Vyanjana) return null
+    return stem.index.takeIf { context.terms.getOrNull(it + 1)?.let { next -> next.id == "it-agama" ||
+        next.id == "yasut" && context.effectiveContext.isAshirling && !next.itProcessingPending } == true }
 }

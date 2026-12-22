@@ -35,13 +35,21 @@ object HalantacCaSutra : Sutra<DerivationState, DerivationChange>(
         t.kind == TermKind.PRATYAYA && t.upadesha == "सन्" && !t.itProcessingPending
     }?.takeIf { (index, t) ->
         val root = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }?.varnas.orEmpty()
-        root.size >= 2 && root.last() is Vyanjana && root[root.lastIndex - 1] in ik &&
+        root.size >= 2 && root.last() is Vyanjana && (root[root.lastIndex - 1] in ik ||
+            // हल् names the class (Kāśikā): the न् of तृंह् does not stand in the way, तितृक्षति.
+            root[root.lastIndex - 1] in setOf<dev.panini.shiksha.Varna>(Vyanjana.NA, dev.panini.shiksha.Ayogavaha.ANUSVARA) && root.getOrNull(root.lastIndex - 2) in ik) &&
             t.varnas.firstOrNull() == Vyanjana.SA && sutra !in t.establishedBySutras &&
-            context.allEffectiveTerms.none { it.id == "it-agama" && it.augmentTargetId == t.id }
+            context.allEffectiveTerms.none { it.id == "it-agama" && it.augmentTargetId == t.id } &&
+            // An इट् standing just before the सन् is its own: तितृंहिषिता.
+            context.terms.getOrNull(index - 1)?.upadesha != "इट्"
     }?.value
 
     override fun matches(context: DerivationState) = san(context) != null &&
-        !dev.panini.ashtadhyayi.adhyaya7.pada2.SmipungRanjvashamSaniSutra.matches(context)
+        !dev.panini.ashtadhyayi.adhyaya7.pada2.SmipungRanjvashamSaniSutra.matches(context) &&
+        // The optional इट् of 7.2.44 is settled first: तितृंहिषति beside तितृक्षति.
+        !dev.panini.ashtadhyayi.adhyaya7.pada2.SvaratisutisuyatiSutra.matches(context) &&
+        // Only a झलादि सन्: a root that takes इट् gets it first (बुबुन्दिषति).
+        !dev.panini.ashtadhyayi.adhyaya7.pada2.ArdhadhatukasyedValadehSutra.matches(context)
 
     override fun apply(context: DerivationState): DerivationChange {
         val affix = requireNotNull(san(context))

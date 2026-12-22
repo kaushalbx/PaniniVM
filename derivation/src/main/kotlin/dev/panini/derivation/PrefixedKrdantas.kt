@@ -8,11 +8,15 @@ import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.linganushasanam.LingaRuleContext
 import dev.panini.linganushasanam.LinganushasanamEngine
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
+import dev.panini.shiksha.Svara
+import dev.panini.shiksha.Varna
+import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toVarnas
 import java.text.Normalizer
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Kṛt stems with an upasarga (उपस्थित, स्वीकार, व्याप्ति) and the participles that qualify a noun (कृत, कर्तव्य), derived only when a word could be one.
+ * Kṛt stems with an upasarga (उपस्थित, स्वीकार, व्याप्ति) and the participles that qualify a noun (कृत, कर्तव्य, कार्य, the causative दर्शित), derived only when a word could be one.
  *
  * A word is not split to guess what it is. Its shape only picks which roots and upasargas to try; each is then derived forward by the kṛdanta engine, and the stem
  * is given back only if the word begins as that derived stem does. [OnDemandParadigms] then derives its case forms and compares whole words.
@@ -21,15 +25,15 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class PrefixedKrdantas {
     /** [root] is the Dhātupāṭha number, since बुधँ of the भ्वादि (बुधित) and of the दिवादि (बुद्ध) are written alike. */
-    private data class Source(val root: String, val affix: KrtAffix, val plain: String)
+    private data class Source(val root: String, val affix: KrtAffix, val plain: String, val nic: Boolean = false)
 
     private val engine = ThreadLocal.withInitial { KrdantaEngine() }
     private val sources: List<Source> = AFFIXES.flatMap { affix ->
         DhatuPatha.all.map { it.id }.parallelStream().map { root -> stem(root, affix, null)?.let { Source(root, affix, it) } }.toList().filterNotNull()
-    }
+    } + DhatuPatha.all.map { it.id }.parallelStream().map { root -> stem(root, KrtAffix.KTA, null, nic = true)?.let { Source(root, KrtAffix.KTA, it, nic = true) } }.toList().filterNotNull()
     /** The plain stems by their sounds after the first, which a prefix leaves as they are (सं + कृत: सङ्कृत; अभि + सिक्त: अभिषिक्त). */
     private val byTail: Map<String, List<Source>> = sources.groupBy { tail(it.plain) }.filterKeys { it.isNotEmpty() }
-    private val derived = ConcurrentHashMap<Triple<String, KrtAffix, String>, List<PratipadikaEntry>>()
+    private val derived = ConcurrentHashMap<Pair<Source, String>, List<PratipadikaEntry>>()
 
     /** The participles without a prefix, for an [OnDemandParadigms] to hold. */
     fun participles(): List<PratipadikaEntry> = sources.filter { it.affix in QUALIFYING }.map { it.plain to it.affix }.distinct().map { (stem, affix) -> entry(stem, affix) }
@@ -50,10 +54,19 @@ class PrefixedKrdantas {
     }
 
     private fun prefixed(source: Source, upasarga: String): List<PratipadikaEntry> =
-        derived.getOrPut(Triple(source.root, source.affix, upasarga)) { listOfNotNull(stem(source.root, source.affix, upasarga)?.let { entry(it, source.affix) }) }
+        derived.getOrPut(source to upasarga) { listOfNotNull(stem(source.root, source.affix, upasarga, source.nic)?.let { entry(it, source.affix) }) }
 
-    private fun stem(root: String, affix: KrtAffix, upasarga: String?): String? =
-        (runCatching { engine.get().deriveSourceStem(root, affix.upadesha, upasargas = listOfNotNull(upasarga)) }.getOrNull() as? KrdantaSourceStem.Productive)?.surface
+    private fun stem(root: String, affix: KrtAffix, upasarga: String?, nic: Boolean = false): String? =
+        if (!taught(root, affix)) null else (runCatching { engine.get().deriveSourceStem(root, affix.upadesha, sanadiPratyayas = if (nic) listOf("णिच्") else emptyList(), upasargas = listOfNotNull(upasarga)) }.getOrNull() as? KrdantaSourceStem.Productive)?.surface
+
+    /** 3.1.97 अचो यत्, 3.1.98 पोरदुपधात्; 3.1.124 ऋहलोर्ण्यत् elsewhere: देय, लभ्य; कार्य, पाठ्य. The other affixes follow any root. */
+    private fun taught(root: String, affix: KrtAffix): Boolean {
+        if (affix != KrtAffix.YAT && affix != KrtAffix.NYAT) return true
+        val sounds = runCatching { requireNotNull(DhatuPatha.find(root)).derivationalSurface.toVarnas() }.getOrNull() ?: return false
+        val last = sounds.last()
+        val yat = last is Svara && last !in setOf(Svara.R, Svara.RR) || last in LABIALS && sounds.getOrNull(sounds.lastIndex - 1) == Svara.A
+        return yat == (affix == KrtAffix.YAT)
+    }
 
     private fun entry(stem: String, affix: KrtAffix): PratipadikaEntry {
         if (affix in QUALIFYING) return PratipadikaEntry(stem, QUALIFYING.getValue(affix), lingaPratyaya = affix.upadesha)
@@ -65,7 +78,9 @@ class PrefixedKrdantas {
     private companion object {
         /** The participles, with the genders they share with their nouns. The feminine of ण्वुल् (कारिका) is another stem. */
         val QUALIFYING = mapOf(KrtAffix.KTA to setOf(Linga.PUMS, Linga.NAPUMSAKA), KrtAffix.NVUL to setOf(Linga.PUMS, Linga.NAPUMSAKA),
-            KrtAffix.TAVYAT to setOf(Linga.PUMS, Linga.NAPUMSAKA), KrtAffix.ANIYAR to setOf(Linga.PUMS, Linga.NAPUMSAKA))
+            KrtAffix.TAVYAT to setOf(Linga.PUMS, Linga.NAPUMSAKA), KrtAffix.ANIYAR to setOf(Linga.PUMS, Linga.NAPUMSAKA),
+            KrtAffix.YAT to setOf(Linga.PUMS, Linga.NAPUMSAKA), KrtAffix.NYAT to setOf(Linga.PUMS, Linga.NAPUMSAKA))
+        val LABIALS = setOf<Varna>(Vyanjana.PA, Vyanjana.PHA, Vyanjana.BA, Vyanjana.BHA, Vyanjana.MA)
         val AFFIXES = QUALIFYING.keys.toList() + KrtAffix.GHAN + KrtAffix.KTIN
 
         fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)

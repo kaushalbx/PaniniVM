@@ -8,7 +8,7 @@ import dev.panini.sutra.*
 /**
  * 1.2.1 गाङ्कुटादिभ्योऽञ्णिन्ङित्: after the कुटादि roots (तुदादि, from कुट् to कुङ्) an affix that is not ñit or ṇit counts as ṅit, so
  * 1.1.5 bars guṇa: कुटिता, चुकुटिथ, नुनुविथ; but चुकोट before णल् (Kāśikā). व्यच् is one of them save before अस् (vārttika): विचिता,
- * विविचिथ. The गाङ् of 2.4.50 (अध्यगीष्ट) is not modelled. [DerivationState.isKngit] and the guṇa rules read [makesNgit].
+ * विविचिथ. After the गाङ् of 2.4.50 too: अध्यगीष्ट. [DerivationState.isKngit] and the guṇa rules read [makesNgit].
  */
 object GangkutadibhyoSutra : Sutra<DerivationState, DerivationChange>(
     number = "1.2.1",
@@ -28,8 +28,11 @@ object GangkutadibhyoSutra : Sutra<DerivationState, DerivationChange>(
     /** [root] is one of कुटादि, from कुट to कुङ्. */
     fun governs(root: DerivationTerm): Boolean = root.sourceDhatuId in kutadi
 
+    /** The गाङ् that 2.4.50 puts for इङ्. */
+    fun isGang(root: DerivationTerm): Boolean = root.sourceDhatuId == "02.0041" && root.varnas.firstOrNull() == Vyanjana.GA
+
     /** [affix] after [root] is ṅit by this rule. */
-    fun makesNgit(root: DerivationTerm, affix: DerivationTerm): Boolean = root.sourceDhatuId in kutadi && affix.kind == TermKind.PRATYAYA &&
+    fun makesNgit(root: DerivationTerm, affix: DerivationTerm): Boolean = (root.sourceDhatuId in kutadi || isGang(root)) && affix.kind == TermKind.PRATYAYA &&
         !affix.hasEffectiveMarker(ItMarker.NIT) && !affix.hasEffectiveMarker(ItMarker.NYIT) &&
         (affix.itDesignations + affix.deferredItDesignations).none { it.marker == ItMarker.NIT || it.marker == ItMarker.NYIT }
 

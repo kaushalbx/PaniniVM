@@ -48,7 +48,9 @@ object CheCaSutra : Sutra<DerivationState, DerivationChange>(
     private fun site(context: DerivationState) =
         context.cheTukSites().firstOrNull { (it.vowel.varna as Svara).isHrasva }
 
-    override fun matches(context: DerivationState): Boolean = !context.awaitsCangDoubling() && site(context) != null
+    override fun matches(context: DerivationState): Boolean = !context.awaitsCangDoubling() &&
+        // A सन् or यङ् stem is doubled first: अचिच्छमिषत्.
+        !(context.terms.none { it.id == "abhyasa" } && context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() }) && site(context) != null
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         state = context.insertTuk(requireNotNull(site(context)), sutra),

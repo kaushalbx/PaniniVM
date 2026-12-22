@@ -37,6 +37,7 @@ object ShasaIdangHaloh : Sutra<DerivationState, DerivationChange>(
         // A kṛt word is asked for by the bare root शास्, which means अनुशिष्टौ unless आङ् is with it: शिष्टः.
         if (entry != "02.0070" && !(entry == "02.0012" && context.effectiveContext.rupa.lakara == null)) return null
         if (root.varnas.getOrNull(root.varnas.lastIndex - 1) != Svara.AA) return null
+        if ("6.4.51" in context.appliedSutras) return null // शास्यात् of the causative: णि stood between
         if ("6.4.35" in context.appliedSutras) return null
         if (context.yasutAfter(root) != null) return root
         val next = context.followingAffix(root) ?: return null

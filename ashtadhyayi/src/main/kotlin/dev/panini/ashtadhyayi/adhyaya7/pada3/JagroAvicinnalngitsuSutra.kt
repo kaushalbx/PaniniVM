@@ -26,7 +26,13 @@ object JagroAvicinnalngitsuSutra : Sutra<DerivationState, DerivationChange>(
     private fun root(context: DerivationState): DerivationTerm? {
         // जागर्यात्: the kit यासुट् of āśīrliṅ is no exception either.
         dev.panini.ashtadhyayi.adhyaya7.pada4.rootBeforeKitYasut(context)?.takeIf { it.sourceDhatuId == "02.0067" && it.varnas.lastOrNull() == Svara.R }?.let { return it }
-        if (sutra in context.appliedSutras || "3.4.82" !in context.appliedSutras) return null
+        // Before णि: जागरयति.
+        // जागरक, जागर, जागर्य: guṇa in the place of vṛddhi.
+        if (sutra !in context.appliedSutras) context.terms.zipWithNext().firstOrNull { (root, affix) -> root.sourceDhatuId == "02.0067" && root.varnas.lastOrNull() == Svara.R &&
+            affix.matchesAnyAffix(dev.panini.core.KrtAffix.NVUL, dev.panini.core.KrtAffix.GHAN, dev.panini.core.KrtAffix.NYAT) }?.let { return it.first }
+        val nic = context.terms.indexOfFirst { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) && !it.itProcessingPending }
+        if (nic > 0 && sutra !in context.appliedSutras) context.terms[nic - 1].takeIf { it.sourceDhatuId == "02.0067" && it.varnas.lastOrNull() == Svara.R }?.let { return it }
+        if (sutra in context.appliedSutras || context.appliedSutras.none { it in setOf("3.4.79", "3.4.80", "3.4.81", "3.4.82") }) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
         if (root.listedRoot()?.upadesha != "जागृ" || root.varnas.lastOrNull() != Svara.R) return null
         val affix = context.terms.last()

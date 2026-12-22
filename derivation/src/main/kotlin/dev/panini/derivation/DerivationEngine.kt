@@ -315,6 +315,7 @@ class DerivationEngine(
     private val prefilterBySentence: Boolean = true,
 ) {
     private val sutraMap = sutras.associateBy { it.sutra }
+    private val designationRules = sutras.filter { it.krama in 130002..130008 }
     private val adhikaraSutras = sutras.filter { it.role is SutraRole.Adhikara }
     private val sutraActiveAdhikaras: Map<String, List<DerivationSutra>> = activeAdhikarasCache.computeIfAbsent(sutras) { list ->
         val adhikaras = list.filter { it.role is SutraRole.Adhikara }
@@ -348,6 +349,7 @@ class DerivationEngine(
         val visitedChoices = mutableSetOf<Map<RuleAlternativeKey, Int>>()
         val branchedSutras = linkedMapOf<String, Int>()
         val results = mutableListOf<DerivationResult>()
+        val replay = Replay()
         while (pending.isNotEmpty()) {
             val choices = pending.removeFirst()
             if (!visitedChoices.add(choices)) continue
@@ -360,6 +362,7 @@ class DerivationEngine(
                 maxSteps = maxSteps,
                 alternativePlan = choices,
                 encounteredChoices = decisions,
+                replay = replay,
             )
             results += result
 
@@ -386,6 +389,24 @@ class DerivationEngine(
         /** The choice an empty plan makes: 0, or the decline for a rule that does not apply by default. */
         val defaultChoice: Int = 0)
 
+    /** What was decided at one state: the selection, and what follows from each change it can lead to. */
+    private class ReplayStep(val selection: RuleSelection, val blocked: List<DerivationEvent>) {
+        var alternatives: List<DerivationChange>? = null
+        val followed = java.util.IdentityHashMap<DerivationChange, Pair<DerivationApplication, DerivationState>>()
+    }
+
+    /**
+     * The steps already decided in one [deriveAll]. Its branches replay the same prefix from the same initial state, and a
+     * step depends only on the state and the suppressed rules, so each is worked out once. States are looked up by
+     * identity: a replayed prefix goes through the very same objects.
+     */
+    private class Replay {
+        val completed = java.util.IdentityHashMap<DerivationState, DerivationState>()
+        val advanced = java.util.IdentityHashMap<DerivationState, DerivationState>()
+        val keys = java.util.IdentityHashMap<DerivationState, Any>()
+        val steps = java.util.IdentityHashMap<DerivationState, MutableMap<Set<String>, ReplayStep>>()
+    }
+
     private fun deriveInternal(
         initial: DerivationState,
         suppressed: Set<String>,
@@ -394,37 +415,41 @@ class DerivationEngine(
         firstChange: DerivationChange? = null,
         alternativePlan: Map<RuleAlternativeKey, Int> = emptyMap(),
         encounteredChoices: MutableList<RuleAlternativeDecision>? = null,
+        replay: Replay = Replay(),
     ): DerivationResult {
+        fun advance(state: DerivationState) = replay.advanced.getOrPut(state) { advanceCompletedItProcessing(state) }
+        fun key(state: DerivationState) = replay.keys.getOrPut(state) { cycleKey(state) }
         var current = initial
         var preselectedChange = firstChange
         val applications = mutableListOf<DerivationApplication>()
         val events = mutableListOf<DerivationEvent>()
-        val visited = mutableSetOf(cycleKey(initial))
+        val visited = mutableSetOf(key(initial))
         val suppressedRules = suppressed.toMutableSet()
         val occurrences = mutableMapOf<String, Int>()
 
         repeat(maxSteps) {
-            current = completeUndesignatedRawTerms(current)
-            val selection = select(current, suppressedRules)
+            current = replay.completed.getOrPut(current) { completeUndesignatedRawTerms(current) }
+            val step = replay.steps.getOrPut(current) { HashMap() }.let { decided ->
+                decided[suppressedRules] ?: ReplayStep(select(current, suppressedRules), if (current.blockedSutras.isEmpty()) emptyList() else sutras.filter {
+                    it.sutra in current.blockedSutras && isDerivationEligible(it, current) && it.matches(current)
+                }.map { DerivationEvent.RuleBlocked(it.sutra, current.blockedSutras[it.sutra]!!, "Blocked by grammar.") })
+                    .also { decided[suppressedRules.toSet()] = it }
+            }
+            val selection = step.selection
             events += selection.candidates.map { DerivationEvent.RuleConsidered(it.sutra.sutra) }
             events += selection.conflicts.map { DerivationEvent.RuleBlocked(it.loser.sutra.sutra, it.winner.sutra.sutra, it.reason) }
-
-            val blockedEvents = sutras.filter {
-                it.sutra in current.blockedSutras && isDerivationEligible(it, current) && it.matches(current)
-            }
-                .map { DerivationEvent.RuleBlocked(it.sutra, current.blockedSutras[it.sutra]!!, "Blocked by grammar.") }
-            events += blockedEvents
+            events += step.blocked
 
             val candidate = selection.selected
             if (candidate?.sutra?.isTripadi() == true) {
-                val lifecycleCompleted = advanceCompletedItProcessing(current)
+                val lifecycleCompleted = advance(current)
                 if (lifecycleCompleted != current) {
                     current = lifecycleCompleted
                     return@repeat
                 }
             }
             if (candidate == null) {
-                val lifecycleCompleted = advanceCompletedItProcessing(current)
+                val lifecycleCompleted = advance(current)
                 if (lifecycleCompleted != current) {
                     current = lifecycleCompleted
                     return@repeat
@@ -433,7 +458,7 @@ class DerivationEngine(
             }
 
             val change = if (candidate.sutra.hasAlternatives) {
-                val alternatives = candidate.sutra.applyAll(current)
+                val alternatives = step.alternatives ?: candidate.sutra.applyAll(current).also { step.alternatives = it }
                 require(alternatives.isNotEmpty()) { "Rule ${candidate.sutra.sutra} has no alternatives." }
                 val occurrence = occurrences.getOrDefault(candidate.sutra.sutra, 0)
                 occurrences[candidate.sutra.sutra] = occurrence + 1
@@ -462,18 +487,19 @@ class DerivationEngine(
             require(change.applied) { "Non-branching derivation cannot decline selected sutra ${candidate.sutra.sutra}." }
             require(change.state != current) { "Selected sutra ${candidate.sutra.sutra} performed no grammatical operation." }
 
-            val application = DerivationApplication(
-                candidate.sutra.sutra, candidate.sutra.role, candidate.sutra.action, candidate.sutra.scope,
-                candidate.sutra.renderTrace(), current, change.state, change.explanation,
-                selection.conflicts.filter { it.winner == candidate }.map { "Blocked ${it.loser.sutra.sutra}: ${it.reason}" },
-                source = candidate.sutra.source,
-            )
+            val (application, stateWithApplication) = step.followed.getOrPut(change) {
+                DerivationApplication(
+                    candidate.sutra.sutra, candidate.sutra.role, candidate.sutra.action, candidate.sutra.scope,
+                    candidate.sutra.renderTrace(), current, change.state, change.explanation,
+                    selection.conflicts.filter { it.winner == candidate }.map { "Blocked ${it.loser.sutra.sutra}: ${it.reason}" },
+                    source = candidate.sutra.source,
+                ) to change.state.recordAppliedSutra(candidate.sutra.sutra,
+                    candidate.sutra.advancesTripadiFrontier && change.advancesTripadiFrontier)
+            }
             applications += application
             events += DerivationEvent.RuleApplied(application.sutra, current, change.state, change.explanation)
 
-            val stateWithApplication = change.state.recordAppliedSutra(candidate.sutra.sutra,
-                candidate.sutra.advancesTripadiFrontier && change.advancesTripadiFrontier)
-            val nextStateKey = cycleKey(stateWithApplication)
+            val nextStateKey = key(stateWithApplication)
             if (nextStateKey in visited) {
                 val nextSelection = select(stateWithApplication, suppressedRules)
                 require(nextSelection.selected == null) {
@@ -493,7 +519,6 @@ class DerivationEngine(
      * grammatical operation, so it deliberately creates no trace entry.
      */
     private fun completeUndesignatedRawTerms(state: DerivationState): DerivationState {
-        val designationRules = sutras.filter { it.krama in 130002..130008 }
         // A staged pipeline may introduce a raw upadeśa before its dedicated
         // IT_PROCESSING phase. Only that phase may declare the designation
         // pass exhausted; an arbitrary partial rule set must leave it raw.
@@ -762,7 +787,8 @@ class DerivationEngine(
         val meant = context.requestedKrt
         if (candidate.sutra.krama !in 310001..349999) return false
         if (meant.isNotEmpty()) return candidate.delta.addedTerms.any { term ->
-            term.kind == TermKind.PRATYAYA && term.upadesha !in meant && term.upadesha !in context.requestedSanadi
+            // आय, ईयङ् and णिङ् make the stem the kṛt affix goes on (3.1.31): गोपायिता.
+            term.kind == TermKind.PRATYAYA && term.upadesha !in meant && term.upadesha !in context.requestedSanadi && term.upadesha !in setOf("आय", "ईयङ्", "णिङ्")
         }
         if (context.rupa.lakara == null || candidate.sutra.krama < 310091) return false
         return candidate.delta.addedTerms.any { term ->
@@ -828,7 +854,9 @@ class DerivationEngine(
                     term.itProcessingPhase == ItProcessingPhase.RAW_UPADESHA &&
                         term.upadesha in state.effectiveContext.requestedSanadi
                 }
-                if (introducesRequestedRawAffix && state.stage != DerivationStage.INITIAL) 0 else 1
+                // आय and णिङ् are chosen before सन् goes on the stem (3.1.31), as early as सन् itself.
+                val choosesStem = candidate.sutra.sutra in setOf("3.1.28", "3.1.30") && "सन्" in state.effectiveContext.requestedSanadi
+                if ((introducesRequestedRawAffix || choosesStem) && state.stage != DerivationStage.INITIAL) 0 else 1
             },
             { candidate ->
                 if (candidate.sutra.sutra == "1.3.9" && state.terms.any {

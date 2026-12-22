@@ -39,7 +39,8 @@ object SijabhyastavidibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
         return context.effectiveContext.rupa.lakara == Lakara.LANG &&
             ending.upadesha == TingAffix.JHI.upadesha &&
             ending.varnas.firstOrNull() == Vyanjana.JHA &&
-            (context.isAbhyasta() || context.terms.any { it.sourceDhatuId == "02.0059" })
+            (context.isAbhyasta() && context.terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() } || // अबुभूषन्
+                context.effectiveContext.requestedSanadi.isEmpty() && context.terms.any { it.sourceDhatuId == "02.0059" })
     }
 
     override fun apply(context: DerivationState): DerivationChange {

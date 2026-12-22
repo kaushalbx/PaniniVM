@@ -29,6 +29,15 @@ class OnDemandParadigmsTest {
         for (word in listOf("वानरः", "नृपतिः", "उपाध्यायानीः")) assertTrue(lexicon.nominalCandidates(word).isEmpty(), word)
     }
 
+    @Test fun `ordinary nouns come from a published list and the gerundives and causative participles from their roots`() {
+        val nouns = OnDemandParadigms(ShabdaPratipadikas.entries())
+        for (word in listOf("नृपः", "विष्णोः", "वह्निना", "वारिणी", "मधुनः", "नद्यै", "मालायाः", "कर्मणा", "राज्ञे")) assertTrue(nouns.forms(word).isNotEmpty(), word)
+        assertTrue(nouns.forms("नृपैष").isEmpty())
+        val roots = OnDemandParadigms(PrefixedKrdantas().participles())
+        for (word in listOf("कार्यम्", "लभ्यः", "देयम्", "दर्शितः")) assertTrue(roots.forms(word).isNotEmpty(), word)
+        assertTrue(roots.forms("हन्यः").isEmpty())
+    }
+
     @Test fun `the cache stays within its bound`() {
         val lexicon = OnDemandParadigms(listOf("राम", "देव", "नर").map { PratipadikaEntry(it, setOf(Linga.PUMS)) }, maxCached = 2)
         listOf("रामः", "देवेन", "नरात्", "रामस्य").forEach { assertEquals(1, lexicon.forms(it).size, it) }

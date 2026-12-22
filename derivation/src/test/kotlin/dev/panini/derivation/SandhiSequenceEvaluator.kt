@@ -47,7 +47,9 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
     }
 
     fun evaluate(words: List<String>, alternatives: Boolean = false, maxOutcomes: Int = 4096,
-        finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION): List<Outcome> =
+        finalBoundary: SpeechBoundary = SpeechBoundary.CONTINUATION,
+        /** Keep one analysis of each settled word: enough for a caller that compares only what is heard. */
+        soundsOnly: Boolean = false): List<Outcome> =
         evaluateCandidates(words.mapIndexed { index, word ->
             // Validate only at the corpus input boundary. Never strip commentary,
             // retry with a modified spelling, or relabel a derivation exception.
@@ -70,7 +72,7 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
             // Analyses with the same varṇas, rūpa, saṃjñās and visarga source meet every boundary
             // rule alike; one stands for all, so ambiguity does not multiply branches.
             }.distinctBy { listOf(it.term.varnas, it.rupa, it.samjnas, it.visargaSource) }
-        }, alternatives, maxOutcomes, finalBoundary)
+        }, alternatives, maxOutcomes, finalBoundary, soundsOnly)
 
     fun evaluatePadas(
         inputs: List<SandhiEngine.Pada>, alternatives: Boolean = false, maxOutcomes: Int = 4096,
@@ -78,7 +80,7 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
     ): List<Outcome> = evaluateCandidates(inputs.map { listOf(it) }, alternatives, maxOutcomes, finalBoundary)
 
     private fun evaluateCandidates(inputs: List<List<SandhiEngine.Pada>>, alternatives: Boolean,
-        maxOutcomes: Int, finalBoundary: SpeechBoundary): List<Outcome> {
+        maxOutcomes: Int, finalBoundary: SpeechBoundary, soundsOnly: Boolean = false): List<Outcome> {
         require(inputs.size >= 2 && inputs.all { choices -> choices.isNotEmpty() && choices.all { it.term.surface.isNotBlank() } })
         require(inputs.all { choices -> choices.map { it.term.id }.distinct().size == 1 })
         require(inputs.map { it.first().term.id }.distinct().size == inputs.size)
@@ -118,7 +120,7 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
                     val padas = outcome.padas.dropLast(1) + survivors
                     // Only the last pada can take part in a later join; the earlier ones are settled and count only by
                     // their sounds and their analysis (rūpa, visarga source), not by the history of their derivation.
-                    val key = padas.dropLast(1).map { listOf(it.term.varnas, it.rupa, it.visargaSource) } +
+                    val key = padas.dropLast(1).map { if (soundsOnly) listOf(it.term.varnas, it.term.surface) else listOf(it.term.varnas, it.rupa, it.visargaSource) } +
                         padas.takeLast(1).map { listOf(it.term, it.rupa, it.samjnas, it.visargaSource) } + listOf(gaps)
                     next.putIfAbsent(key, Outcome(padas, gaps, outcome.inputs + right, outcome.trail + choice, replay))
                     check(next.size <= maxOutcomes) { "Corpus alternative limit exceeded ($maxOutcomes); no branches silently discarded" }

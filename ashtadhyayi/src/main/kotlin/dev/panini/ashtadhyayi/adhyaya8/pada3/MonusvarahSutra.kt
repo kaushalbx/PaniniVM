@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada3
 
+import dev.panini.derivation.TermKind
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -53,6 +54,8 @@ object MonusvarahSutra : Sutra<DerivationState, DerivationChange>(
         if (!context.isPadaFinalVarna(left, left.varnas.lastIndex) || left.varnas.lastOrNull() != Vyanjana.MA) return false
         val index = context.terms.indexOfFirst { it.id == left.id }
         val right = context.terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return false
+        // The upasarga that has joined its root (प्राम् of अम्) is no pada of its own before the kṛt affix: प्राम्य.
+        if (left.id == "upasarga_1" && right.kind == TermKind.PRATYAYA) return false
         return !context.isBlockedAtBoundary(sutra, left.id, right.id) &&
             Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.HAL, right.varnas.first())
     }

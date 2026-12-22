@@ -34,10 +34,15 @@ object GhumasthaSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     private fun root(context: DerivationState): DerivationTerm? {
-        val yak = context.terms.indexOfFirst { it.upadesha == "यक्" && !it.itProcessingPending }
+        val yak = context.terms.indexOfFirst { (it.upadesha == "यक्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty()) && !it.itProcessingPending } // दीयते, देदीयते
         context.terms.getOrNull(yak - 1)?.takeIf {
             it.kind == TermKind.DHATU && it.varnas.lastOrNull() == Svara.AA && isGhumasthadi(it, context)
         }?.let { return it }
+        // After the गाङ् of 2.4.50 सिच् and स्य are ṅit (1.2.1): अध्यगीष्ट, अध्यगीष्यत.
+        context.terms.withIndex().firstOrNull { (i, term) -> i > 0 && dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.isGang(context.terms[i - 1]) &&
+            context.terms[i - 1].varnas.last() == Svara.AA &&
+            term.upadesha in setOf("सिँच्", "स्य") && !term.itProcessingPending && term.varnas.firstOrNull() is Vyanjana
+        }?.let { return context.terms[it.index - 1] }
         val krt = context.terms.indexOfFirst {
             it.kind == TermKind.PRATYAYA && !it.itProcessingPending && it.upadesha in kitKrtAffixes &&
                 it.hasEffectiveMarker(ItMarker.KIT) && it.varnas.firstOrNull() is Vyanjana

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.isAshirling
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -39,14 +40,19 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.3.84"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("6.4.1" !in context.activeAdhikaras || !(context.terms.any { it.upadesha == "चङ्" } ||
+        if ("6.4.1" !in context.activeAdhikaras) return false
+        // The इट् of 6.4.62 is asiddha for this rule (Kāśikā on 6.4.62), so णि stands before an aniṭ affix: कारिता, कारिषीष्ट.
+        val ni = context.terms.indexOfFirst(::isNi)
+        if (ni >= 0 && CinvadSutra.gradingAffix(context.terms, ni)?.let { CinvadSutra.CINVAT in it.establishedBySutras } == true) return true
+        if (!(context.terms.any { it.upadesha == "चङ्" } ||
             // 3.4.114: यक् is ārdhadhātuka: योज्यते.
             context.terms.any { it.upadesha == "यक्" || it.upadesha == "चिण्" } ||
             context.effectiveContext.isAshirling ||
             HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
         ) return false
-        val nicIndex = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
+        val nicIndex = context.terms.indexOfFirst { isNi(it) }
         if (nicIndex < 0) return false
+        if (context.terms.any { it.upadesha == "सिँच्" }) return false // अकारयिषाताम्
         // āśīrliṅ: before the यासुट्, not before a सीयुट् with its इट् (चोर्यात्, चोरयिषीष्ट).
         if (context.effectiveContext.isAshirling) return context.terms.getOrNull(nicIndex + 1)?.let { it.id == "yasut" && !it.itProcessingPending } == true
         // तास् and स्य take इट् after णि (7.2.35), so णि is not before an aniṭ affix: मुद्रयिष्येते.
@@ -64,20 +70,26 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         // ल्यप् is consonant-initial but aniṭ. The heavy preceding syllable
         // leaves the light-syllable अय् replacement to 6.4.56.
         val base = context.terms.take(nicIndex).lastOrNull { it.kind == TermKind.DHATU }
-        val vowelIndex = base?.varnas?.indexOfLast { it is Svara } ?: -1
-        val heavyLyap = following.matchesAffix(KrtAffix.LYAP) && vowelIndex >= 0 &&
-            ((base!!.varnas[vowelIndex] as Svara).isDirgha || base.varnas.size - vowelIndex - 1 >= 2)
+        // The अ that 6.4.48 has dropped is still there for this rule (6.4.22): वर्ण + णि is प्रवर्ण्य.
+        val baseVarnas = base?.varnas.orEmpty().let { if (it.lastOrNull() == Svara.A) it.dropLast(1) else it }
+        val vowelIndex = baseVarnas.indexOfLast { it is Svara }
+        // चिञ् of the चुरादि gaṇa is मित् and becomes light by 6.4.92, so its णि is अय् by 6.4.56: प्रचयय्य.
+        val heavyLyap = following.matchesAffix(KrtAffix.LYAP) && vowelIndex >= 0 && base?.sourceDhatuId != "10.0124" &&
+            ((baseVarnas[vowelIndex] as Svara).isDirgha || baseVarnas.size - vowelIndex - 1 >= 2)
         return (vowelInitialAfterItProcessing || heavyLyap) && context.terms.none { it.id == "it-agama" }
     }
+
+    /** णि is णिच् or, after कम्, णिङ्: काम्यते, अकामि. */
+    private fun isNi(term: DerivationTerm) = (term.matchesAffix(SanadiAffix.NIC) || term.upadesha == "णिङ्") && term.varnas == listOf(Svara.I)
 
     private val avadesha: Map<dev.panini.shiksha.Varna, List<dev.panini.shiksha.Varna>> = mapOf(
         Svara.AI to listOf(Svara.AA, dev.panini.shiksha.Vyanjana.YA), Svara.AU to listOf(Svara.AA, dev.panini.shiksha.Vyanjana.VA))
 
     override fun apply(context: DerivationState): DerivationChange {
-        val nic = context.terms.first { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
+        val nic = context.terms.first(::isNi)
         // 6.1.78 has read the vṛddhi vowel before this णि: भौ + इ is भावि, so भाव्यते, नाय्यते.
         val base = context.terms.getOrNull(context.terms.indexOf(nic) - 1)?.takeIf {
-            it.varnas.lastOrNull() in avadesha && context.terms.any { term -> term.upadesha == "यक्" || term.upadesha == "चिण्" || term.id == "yasut" }
+            it.varnas.lastOrNull() in avadesha && context.terms.any { term -> term.upadesha == "यक्" || term.upadesha == "चिण्" || term.matchesAffix(KrtAffix.LYAP) || term.matchesAffix(KrtAffix.YAT) || term.id == "yasut" || CinvadSutra.CINVAT in term.establishedBySutras }
         }
         val ready = if (base == null) context else context.replaceTermVarna(base.id, base.varnas.lastIndex,
             avadesha.getValue(base.varnas.last()), "6.1.78")

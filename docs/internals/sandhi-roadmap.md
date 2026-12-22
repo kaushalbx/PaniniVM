@@ -156,14 +156,28 @@ Open from this phase:
 - Done since: the सन् of 3.1.5 and 3.1.6 in its stated sense (जुगुप्सते, चिकित्सति, मीमांसते, बीभत्सते), not ārdhadhātuka. The
   tables give these forms for the plain root; we give them only when the sense is stated, as the Kāśikā asks.
 - Done since: the सन् and यङ् stems in लुट्, लृट् and लुङ् (बुभूषिता, अबुभूषीत्, अजिघत्सीत्, बोभूयिता), with the new 1.2.10.
-- Causative and passive tables (`--nic`, `--karmani`), compared for a sample of 414 roots. Open there: the passive लुङ् of a
-  णिजन्त or चुरादि root outside the third person singular (अचोरयिषाताम्), and of हन् and अद् (अघानि, अघासि); the लुट् of
-  आ-final roots with the चिण्वद् इट् (ग्लायिता), which stops with an incomplete derivation, so a table leaves the cell out;
-  the optional आय and णिङ् of 3.1.31 in the passive (गोपायिता, कामयिता); चक्ष्'s क्शा and ख्या in the passive; the auxiliary
-  अस् before ए in a passive लिट् (ऊठामाहे); the sense-bound causatives शातयति (7.3.42) and भीषयते (6.1.56), given only
-  with a stated sense. Our 01.0601 is the PVM's स्मृँ आध्याने, where the Dhātupāṭha numbering has शील्.
-- The reference tables give the plain युज्, रिच्, शिष् and ज्रि of the आधृषीय group as aniṭ (योक्ता); our चुरादि entries are
-  seṭ and no rule was found to change them. They also give the optional णिच् for चुरादि roots outside the two gaṇasūtras.
+- Done since: the passive in every lakāra, the causatives of 7.3.36–7.3.43, and the सन् and यङ् tables. All five kinds of table (the
+  root's own, `--nic`, `--karmani`, सन्, यङ्) were compared for a sample of 414 roots. Where they still differ we follow the Kāśikā:
+  no चङ् or अङ् in the passive (3.1.48 and 3.1.52 say कर्तरि), so अकमिषाताम् and अवक्षाताम्; घानिषीष्ट beside वधिषीष्ट; वाययति of
+  वेञ्; शाय्यात् of शी + णिच्; ख्यायते, since यक् is ārdhadhātuka; शामिष्यते of the मित् roots. Our 01.0601 is the PVM's
+  स्मृँ आध्याने, where the Dhātupāṭha numbering has शील्, and इङ् is given without its अधि.
+- Done since: the plain युज्, रिच्, शिष् and ज्रि of the आधृषीय group are aniṭ (योक्ता), by the अनिट् kārikās on 7.2.10. No rule was
+  found for the optional णिच् the tables give to चुरादि roots outside the two gaṇasūtras.
+- Done since: सन् after णिच्, आय and णिङ् (चुचोरयिषति, जुगोपायिषति, चिकामयिषते), every root of 7.2.49 with 7.4.55, 7.4.56 and 6.4.17, 7.2.41, 7.4.81,
+  and यङ् of अट्, ऋ, अश् and ऊर्णु. A root in उ, ऊ or ऋ that is वेट् by 7.2.44 takes no इट् before सन् (सुसूषते): 7.2.12 withholds it, and
+  7.2.49 would not need to name स्वृ otherwise. Still open: 7.4.57 (मोक्षते, in the
+  karmakartari); the क्शा of चक्ष् before सन्; सन् of उङ्, ईङ्, ऋक्षि and अक्षूँ, which end in an error.
+- Done since: the pada of सन् stems (1.3.57–62), 7.2.59–60, and यङ् of सूच्, सूत्र् and मूत्र्. सन् compared for the remaining 1,800 roots.
+- Done since: the kṛdantas of every root compared with the published tables (तृच्, तुमुन्, क्त्वा, ल्यप्, क्त, क्तिन्, घञ् and the rest). Still different on
+  purpose: गुप्, तिज्, मान् and their like without सन् unless the sense is stated; ष्वक्क्, whose ष् stays; क्तिन् after ल्वादि (रीणि), by the vārttika on 8.2.44.
+- Declension: compared for samples of a published noun list. Right for stems in अ, इ, उ, इन् and अन् and feminines in आ and ई. Open: root nouns
+  (सुधी, स्वभू, गोपा), agent nouns given only as a stem (कर्तारौ), stems in मत्, वत् and ईयस् given only as a stem, दिश् and दृश् (8.2.62), सम्राज् (8.2.36),
+  गिर् and पुर् (8.2.76 for a declared stem), अप्, the एन forms of 2.4.34, and 7.1.74.
+- Done since: causative and यङ् compared for the remaining 1,814 roots, with 6.1.21, 6.1.31, 6.1.32, 6.1.49, 6.4.90, 6.4.91, 7.3.41, 7.4.96 and
+  7.4.97 added. Still different on purpose: the stem of 3.1.5–3.1.6 roots (गोपयति without a stated sense), ष्वक्क्, a मित् root's long vowel only where
+  the Dhātupāṭha's gaṇasūtras allow it (फणयति, ध्वनयति), the abhyāsa of जागृ-like stems (अददरिद्रत्), and the anusvāra spelling of the नुक् of 7.4.87.
+  Open: ईयङ् before णिच् (ऋतीययति), and the ऋक्षि and अट्ट् groups.
+- Open for णिच्: 7.3.39 (विलीनयति) and 6.1.55 (प्रवापयति), which need a stated sense; नुम् of रभ् and लभ् in kṛt words (7.1.65–7.1.68).
 - The लुङ् of a यङ्लुक् stem of भू, and यङ्लुक् of aniṭ roots before वलादि affixes.
 - Accents: underived stems need theirs stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169, 170, 187, 195, stems in आय, ईयङ् and णिङ्, words with two accents (6.2.51,
   140, 141), and the sūtras of 6.2 not named above.
@@ -175,7 +189,7 @@ Open from this phase:
 - 6.4.14 अत्वसन्तस्य चाधातोः is in: सुमनाः, अप्सराः, and for a stem whose `sourceSuffixUpadeshas` records मतुँप्,
   क्तवतुँ or डवतुँ, गोमान्, कृतवान्, भवान् (7.1.70 reads the same record). A bare गोमत् is not taken as अतु.
 - 7.2.56 उदितो वा (शमित्वा/शान्त्वा) and 6.4.18 क्रमश्च क्त्वि (क्रमित्वा/क्रान्त्वा/क्रन्त्वा); `KrdantaEngine.deriveAll` lists the
-  options. Still to do near here: 6.4.17 तनोतेर्विभाषा (needs सन् with optional इट्, 7.2.49).
+  options. 6.4.17 तनोतेर्विभाषा is in too (तितांसति).
 - 6.4.24 अनिदितां हल उपधायाः क्ङिति now covers kit kṛt affixes, not only श्ना: बद्ध, बद्ध्वा, स्रस्त, ध्वस्त, रक्त. Idit roots
   keep नुम् (नन्दित); सेट् क्त्वा is not kit (स्रंसित्वा); the नुम् of 7.1.59 stays (मुञ्चति). 6.4.10 now also takes the
   neuter नुम् of 7.1.72 and शि (1.1.42): मनांसि in the nominative and the accusative.

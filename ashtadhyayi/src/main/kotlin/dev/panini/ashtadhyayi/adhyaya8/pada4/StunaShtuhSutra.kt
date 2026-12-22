@@ -41,7 +41,8 @@ object StunaShtuhSutra : Sutra<DerivationState, DerivationChange>(
         // the intervening अ prevents actual ṣṭutva (तारिषत्, not *तारिषट्).
         if (context.terms.any { it.id == "sip-aorist" && Vyanjana.SSA in it.varnas }) return false
         val lungSicIndex = context.terms.indexOfFirst { it.upadesha == "सिँच्" && it.varnas.lastOrNull() == Vyanjana.SSA }
-        if (lungSicIndex >= 0 && context.terms.getOrNull(lungSicIndex + 1)?.varnas?.firstOrNull() is Svara) return false
+        if (lungSicIndex >= 0 && context.terms.getOrNull(lungSicIndex + 1)?.varnas?.firstOrNull() is Svara &&
+            findMatch(context)?.termIndex.let { it == null || it >= lungSicIndex }) return false // but अतुष्टूषिषाताम्
         return findMatch(context) != null
     }
 

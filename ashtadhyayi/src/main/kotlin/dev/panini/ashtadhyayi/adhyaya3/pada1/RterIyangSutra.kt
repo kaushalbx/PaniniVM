@@ -36,7 +36,9 @@ object RterIyangSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun root(context: DerivationState): DerivationTerm? =
         context.allEffectiveTerms.firstOrNull { it.kind == TermKind.DHATU &&
-            (it.upadesha == "ऋत्" || it.varnas == listOf(Svara.R, Vyanjana.TA)) }
+            (it.upadesha == "ऋत्" || it.varnas == listOf(Svara.R, Vyanjana.TA)) &&
+            // The तुक् that ऋ takes before ल्यप् (6.1.71) does not make it this root: प्रार्त्य.
+            it.sourceDhatuId in setOf(null, "01.1166") }
 
     override fun matches(context: DerivationState): Boolean =
         sutra !in context.appliedSutras && context.allEffectiveTerms.none { it.hasCurrentAffix(SanadiAffix.IYANG) } &&

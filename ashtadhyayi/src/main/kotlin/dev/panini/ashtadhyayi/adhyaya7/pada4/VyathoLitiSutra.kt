@@ -22,7 +22,7 @@ object VyathoLitiSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     private fun abhyasa(context: DerivationState): DerivationTerm? {
-        if (sutra in context.appliedSutras || context.effectiveContext.rupa.lakara != Lakara.LIT) return null
+        if (sutra in context.appliedSutras || context.effectiveContext.rupa.lakara != Lakara.LIT || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
         if (context.terms.none { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.sourceDhatuId == "01.0868" }) return null
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return null
         return abhyasa.takeIf { context.samjnas.any { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA } && it.varnas.getOrNull(1) == Vyanjana.YA }

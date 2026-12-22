@@ -36,6 +36,8 @@ object HrasvasyaPitiKrtiTukSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val stem = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
+        // The samprasāraṇa of श्वि comes first, and its उ is lengthened by 6.4.2: प्रशूय.
+        if (stem.sourceDhatuId == "01.1165") return false
         val suffix = context.terms.lastOrNull {
             it.kind == TermKind.PRATYAYA &&
                 (it.itMarkers.contains(ItMarker.P) || it.sthaniProps?.itMarkers?.contains(ItMarker.P) == true) &&

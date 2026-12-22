@@ -38,7 +38,7 @@ object OhPuyanjyapareSutra : Sutra<DerivationState, DerivationChange>(
         val next = context.terms.drop(index + 1).flatMap { it.varnas }
         sutra !in context.appliedSutras && context.allEffectiveTerms.any { it.upadesha == "सन्" } &&
             abhyasa.varnas.size == 2 && abhyasa.varnas[1] == Svara.U &&
-            next.getOrNull(0) in puYanJ && next.getOrNull(1) == Svara.A
+            next.getOrNull(0) in puYanJ && next.getOrNull(1) in setOf(Svara.A, Svara.AA) // अवर्णपरे: पिपविषते, यियावयिषति
     }
 
     override fun matches(context: DerivationState) = site(context) != null

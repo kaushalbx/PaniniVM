@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.yasutAfter
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.core.ItMarker
 import dev.panini.core.KrtAffix
@@ -40,9 +41,9 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
     internal fun isVacadi(root: DerivationTerm): Boolean {
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         if (upadesha !in roots) return false
-        // The यजादि are bhvādi roots: the adādi वसँ (आच्छादने) is not among them.
+        // The यजादि are bhvādi roots: the adādi वसँ (आच्छादने) is not among them, nor the चुरादि वदँ (ववदे).
         val gana = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.gana } ?: root.gana
-        return upadesha != "वसँ" || gana == dev.panini.core.DhatuGana.BHVADI
+        return upadesha in setOf("वचँ", "ञिष्वपँ") || gana == dev.panini.core.DhatuGana.BHVADI
     }
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
@@ -50,11 +51,11 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (rootIndex < 0) return null
         val root = context.terms[rootIndex]
-        if (!isVacadi(root)) return null
+        if (!isVacadi(root) || LyapiCaSutra.forbids(context, root)) return null
         // 6.1.30 विभाषा श्वेः and 6.1.40 वेञः decide for these two in लिट्: शिश्वियतुः, ववतुः.
         if (VibhashaShvehSutra.governs(context) || VenahSutra.forbids(context)) return null
         val kitAshis = context.effectiveContext.isAshirling &&
-            context.terms.any { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }
+            context.yasutAfter(root) != null // not यियक्ष्यात्
         // The kit kṛt affixes: क्त, क्तवतु, क्तिन्, क्त्वा and its ल्यप्. A seṭ क्त्वा would not be kit (1.2.18 न क्त्वा
         // सेट्): श्वयित्वा. For वद् and वस् 1.2.7 मृडमृदगुधकुषक्लिशवदवसः क्त्वा keeps it kit: उदित्वा, उषित्वा.
         val affix = context.terms.drop(rootIndex + 1).firstOrNull { it.kind != TermKind.AGAMA }
@@ -66,7 +67,9 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
             affix.kind == TermKind.PRATYAYA && (affix.hasEffectiveMarker(ItMarker.KIT) || "1.2.5" in affix.establishedBySutras)
         // A dropped णि still stands between the root and यक् (1.1.56): वाच्यते.
         val yak = affix?.upadesha == "यक्" && "6.4.51" !in context.appliedSutras
-        if (!kitAshis && !kitKrt && !kitLit && !yak) return null
+        // स्वप् before the kit सन् of 1.2.8: सुषुप्सति.
+        val kitSan = affix != null && affix.upadesha == "सन्" && "1.2.8" in affix.establishedBySutras
+        if (!kitSan && !kitAshis && !kitKrt && !kitLit && !yak) return null
         // 1.1.45 इग्यणः: a यण् standing before a vowel; by 6.1.37 only the last one (व्ये: the य्).
         val index = root.varnas.indices.lastOrNull {
             (root.varnas[it] == Vyanjana.YA || root.varnas[it] == Vyanjana.VA) && root.varnas.getOrNull(it + 1) is Svara

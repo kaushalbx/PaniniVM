@@ -2,6 +2,10 @@ package dev.panini.ganapatha
 
 /** Interprets the compact pattern-instructions embedded in some Gaṇapāṭha lists. */
 object GanaInstructionMatcher {
+    /** The kṛt affixes that make a word in म् or an एच् (3.4.9 ff., 3.4.12, 3.4.22). */
+    private val krnmejanta = setOf("तुमुँन्", "तुमुन्", "णमुँल्", "णमुल्", "कमुँल्", "कमुल्", "खमुँञ्", "खमुञ्", "से", "सेन्", "असे", "असेन्", "क्से", "कसेन्",
+        "अध्यै", "अध्यैन्", "कध्यै", "कध्यैन्", "शध्यै", "शध्यैन्", "तवै", "तवेङ्", "तवेन्", "केन्", "ए").map(GanaNormalizer::normalize).toSet()
+
     fun matches(instruction: String, text: String): Boolean =
         matches(instruction, GanaInstructionContext(text))
 
@@ -17,8 +21,10 @@ object GanaInstructionMatcher {
             "क्तवातोसुन्कसुनः" -> value.matches(Regex(".*(त्वा|तोसुन्|कसुन्)$"))
             "तसिलादयस्तद्धित एधाच्चपर्यन्ताः" -> "तसिल्" in suffixes
             "कृन्मकारसन्ध्यक्षरान्तोऽव्ययीभावश्च" ->
-                value.endsWith("कृत्") || (value.endsWith("म्") && value !in setOf("इदम्", "किम्", "अयम्", "इयम्")) || value.endsWith("सन्धि") || value.endsWith("अक्षर")
-            "शस्तसी" -> value.endsWith("शस्") || value.endsWith("तस्") || suffixes.any { it == "शस्" || it == "तस्" }
+                // कृन्मेजन्तः (1.1.39): a kṛt word that ends in म् or in a sandhyakṣara (ए, ऐ, ओ, औ). The word's own spelling does not show that it is a
+                // kṛdanta, so the affix must be stated: कारम्, कर्तुम्, वक्षे; not प्रशाम्, सन्धि or अक्षर.
+                suffixes.any { it in krnmejanta }
+            "शस्तसी" -> suffixes.any { it == "शस्" || it == "तस्" }
             "कृत्वसुच्" -> value.endsWith("कृत्वस्") || "कृत्वसुच्" in suffixes
             "सुच्" -> value.endsWith("सुच्") || "सुच्" in suffixes
             else -> false

@@ -42,6 +42,7 @@ object AccaGhehSutra : Sutra<DerivationState, DerivationChange>(
 
         val isGhi = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.GHI }
         if (!isGhi) return false
+        if (context.effectiveContext.rupa.linga == dev.panini.core.Linga.NAPUMSAKA) return false // नुम् (7.1.73) comes first: वारिणि
 
         // This operation consumes the current ṅi; retained sthānin identity must not reapply it.
         return affix.upadesha == SupAffix.NGI.upadesha

@@ -60,6 +60,7 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
         if (HanterJahSutra.matches(context) || "6.4.36" in context.appliedSutras) return false
         if (sutra in context.appliedSutras || JanaSanaKhanamSanjhaloSutra.matches(context) || "6.4.42" in context.appliedSutras) return false
         if ((root.upadesha !in roots && root.upadesha !in plainRoots) || root.varnas.lastOrNull() !in setOf(Vyanjana.NA, Vyanjana.MA, Vyanjana.NNA)) return false
+        if (root.sourceDhatuId?.startsWith("10.") == true) return false // the चुरादि तनुँ is not one of the तनोत्यादि: तान्त
         val following = context.followingAffix(root) ?: return false
         return isJhal(following.firstVarna) && context.isKngit(following.affix)
     }

@@ -37,6 +37,8 @@ object KamerNingSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     /** 3.1.31 आयादय आर्धधातुके वा: before an ārdhadhātuka the affix is optional; the form without it is given first. */
-    override fun applyAll(state: DerivationState): List<DerivationChange> = listOfNotNull(apply(state),
+    override fun applyAll(state: DerivationState): List<DerivationChange> = if (state.ayadiBeforeSanPending())
+        listOf(apply(state), DerivationChange(state.withoutAyadi("01.0511"), "3.1.31: the affix is left out before सन्."))
+    else listOfNotNull(apply(state),
         DerivationChange(state, "3.1.31: the affix is optional before an ārdhadhātuka.", applied = false).takeIf { !bhava(state) && state.ayadiOptional() })
 }

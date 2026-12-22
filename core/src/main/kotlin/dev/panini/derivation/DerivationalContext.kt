@@ -47,6 +47,16 @@ enum class DerivationalEnvironment {
     ARJAVA,
     /** 3.1.6 (Kāśikā): शान् means sharpening (शीशांसते); stated by the speaker. */
     NISHANA,
+    /** 6.1.56–6.1.57, 7.3.40 (Kāśikā): the causer himself is what is feared (मुण्डो भीषयते); stated by the speaker. */
+    HETUBHAYA,
+    /** 7.3.42 (Kāśikā): शद् means anything but moving (पुष्पाणि शातयति, but गाः शादयति); stated by the speaker. */
+    AGATI,
+    /** 6.1.49 (Kāśikā): what सिध् brings about is not for the next world (अन्नं साधयति, but तापसं सेधयति); stated by the speaker. */
+    APARALAUKIKA,
+    /** 6.4.91 (Kāśikā): दुष् means spoiling a mind (चित्तं दूषयति or दोषयति); stated by the speaker. */
+    CITTAVIRAGA,
+    /** 7.3.38 (Kāśikā): वै means fanning (पक्षेणोपवाजयति); stated by the speaker. */
+    VIDHUNANA,
     /** 3.1.76 तनूकरणे: तक्ष् means paring (तक्ष्णोति काष्ठम्); stated by the speaker. */
     TANUKARANA,
     /** 3.1.28: पण् means praising (पणायति), not buying and selling (पणते); stated by the speaker. */

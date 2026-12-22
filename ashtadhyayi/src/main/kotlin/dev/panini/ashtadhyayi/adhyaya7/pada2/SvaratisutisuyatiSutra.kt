@@ -36,14 +36,21 @@ object SvaratisutisuyatiSutra : Sutra<DerivationState, DerivationChange>(
 
     /** The तास्, स्य or kṛt affix right after the root, where 7.2.44 or 7.2.45 gives its option. */
     internal fun valadiIndex(context: DerivationState): Int? {
-        if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
+        if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.vrdadiAnit()) return null
+        // The सन् itself is such an affix, right after the root: जुगुपिषति, जुगोपिषति, जुगुप्सति; the later ones follow the सन् stem.
+        val san = context.terms.indexOfFirst { it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA }
+        if (san > 0) return san.takeIf { !context.terms[it].itProcessingPending && context.terms[it - 1].kind == TermKind.DHATU && context.terms[it - 1].id != "abhyasa" && context.terms.none { t -> t.id == "abhyasa" } &&
+            context.terms[it - 1].listedRoot()?.upadesha !in SmipungRanjvashamSaniSutra.roots && context.terms[it - 1].listedRoot()?.upadesha != "गुहूँ" && // 7.2.12: जुघुक्षति
+            // 7.2.12 withholds the इट् of सन् after an उक् vowel; that 7.2.49 names स्वृ apart shows it stands above this rule: सुसूषते, दुधूषति.
+            context.terms[it - 1].varnas.last() is Vyanjana && !SanivantardhaSutra.governs(context.terms[it - 1]) }
+        if (context.effectiveContext.requestedSanadi.isNotEmpty()) return null
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" } + 1
         if (index > 0 && context.effectiveContext.isAshirling && context.terms.getOrNull(index)?.let { it.id == "siyut" && !it.itProcessingPending && it.varnas.firstOrNull() == Vyanjana.SA } == true) return index
         val affix = context.terms.getOrNull(index)?.takeIf { index > 0 && it.kind == TermKind.PRATYAYA } ?: return null
         val future = context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) && affix.upadesha in setOf("तासि", "स्य", "लुट्", "लृट्", "लृङ्")
         // सिच् and the सीयुट् of āśīrliṅ are valādi too: अगोपीत्, अगौप्सीत्; त्रपिषीष्ट, त्रप्सीष्ट. The roots of 7.2.72 have their own इट् before a parasmaipada सिच्.
         val sic = affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty() && !StusudhunbhyahParasmaipadesuSutra.governs(context) && !AnjehSiciSutra.governs(context)
-        return index.takeIf { sic || future || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT) }
+        return index.takeIf { sic || future || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT, KrtAffix.KTVA) }
     }
 
     private fun index(context: DerivationState) = valadiIndex(context)?.takeIf { governs(context.terms[it - 1]) }

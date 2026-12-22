@@ -33,6 +33,8 @@ object RtoNgiSarvanamasthanayohSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // In the neuter सु and अम् are gone (7.1.23), and शि is not such an ending for a ऋ stem: कर्तृ, कर्तॄणि.
+        if (context.effectiveContext.rupa.linga == dev.panini.core.Linga.NAPUMSAKA) return false
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
 

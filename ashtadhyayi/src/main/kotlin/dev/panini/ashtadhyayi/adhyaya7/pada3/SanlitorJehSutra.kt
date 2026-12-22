@@ -13,6 +13,7 @@ import dev.panini.sutra.SutraType
 import dev.panini.shiksha.Vyanjana
 import dev.panini.core.SanadiAffix
 import dev.panini.derivation.hasCurrentAffix
+import dev.panini.derivation.matchesAffix
 
 /** 7.3.57: सन्लिटोर्जेः — the non-abhyāsa ज् of जि receives its guttural substitute before सन् or लिट्. */
 object SanlitorJehSutra : Sutra<DerivationState, DerivationChange>(
@@ -32,8 +33,10 @@ object SanlitorJehSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.none { it.id == "abhyasa" }) return false
         val anga = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        // With णि between, जि is not the aṅga that सन् follows (Kāśikā on 7.3.56, where only हि is excepted): जिजाययिषति.
+        if (context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) }) return false
         val sanOrLit = context.terms.any { it.hasCurrentAffix(SanadiAffix.SAN) } ||
-            context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT
+            context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && context.terms.none { it.upadesha == "यङ्" && it.varnas.isNotEmpty() } // जेजीयाञ्चक्रे
         return sanOrLit && anga.upadesha == "जि" && anga.varnas.firstOrNull() == Vyanjana.JA
     }
 

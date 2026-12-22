@@ -23,6 +23,10 @@ object DhatorEkayacoHaladerKriyasamabhihareYangSutra : Sutra<DerivationState, De
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
     blocks = setOf("3.1.25", "3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81"),
 ), DerivationSutra {
+    /** अट्, ऋ of both gaṇas, अश् of both, ऊर्णु, सूच्, सूत्र् and मूत्र्, which take यङ् by the vārttika. */
+    val ajadi = setOf("01.0332", "01.1086", "03.0017", "09.0059", "05.0020", "02.0034",
+        "10.0412", "10.0450", "10.0451")
+
     override fun matches(context: DerivationState): Boolean =
         ("यङ्" in context.effectiveContext.requestedSanadi ||
             (context.effectiveContext.rupa.lakara == null && context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA)) &&
@@ -31,6 +35,8 @@ object DhatorEkayacoHaladerKriyasamabhihareYangSutra : Sutra<DerivationState, De
     /** धातोरेकाचो हलादेः: the root begins with a consonant and has one vowel (इख्, अत् take no यङ्). */
     private fun ekajHaladi(context: DerivationState): Boolean {
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        // सूचिसूत्रिमूत्र्यट्यर्त्यशूर्णोतीनां ग्रहणम् (vārttika): अटाट्यते, अरार्यते, अशाश्यते, ऊर्णोनूयते.
+        if (root.sourceDhatuId in ajadi) return true
         return root.varnas.firstOrNull() is dev.panini.shiksha.Vyanjana && root.varnas.count { it is dev.panini.shiksha.Svara } == 1
     }
 

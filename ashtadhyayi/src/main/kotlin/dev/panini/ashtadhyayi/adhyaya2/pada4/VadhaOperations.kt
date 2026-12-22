@@ -12,10 +12,11 @@ import dev.panini.shiksha.Vyanjana
 
 /** The अदादि root हन् in [lakara], if neither [sutra] nor 2.4.43–44 has acted yet. */
 internal fun DerivationState.hanForVadha(lakara: Lakara, sutra: String): DerivationTerm? {
-    if (effectiveContext.rupa.lakara != lakara) return null
+    if (effectiveContext.rupa.lakara != lakara || effectiveContext.requestedSanadi.isNotEmpty()) return null // अजिघांसीत्
     if (appliedSutras.any { it == "2.4.43" || it == "2.4.44" || it == sutra }) return null
+    if (dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.withholdsAdesha(this)) return null
     return terms.firstOrNull {
-        it.kind == TermKind.DHATU && it.id != "abhyasa" && it.upadesha == "हनँ" && it.gana == DhatuGana.ADADI
+        it.kind == TermKind.DHATU && it.id != "abhyasa" && it.upadesha == "हनँ" && (it.gana == DhatuGana.ADADI || it.sourceDhatuId == "02.0002")
     }
 }
 

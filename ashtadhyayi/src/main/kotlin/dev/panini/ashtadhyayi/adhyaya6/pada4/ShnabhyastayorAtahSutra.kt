@@ -29,11 +29,14 @@ object ShnabhyastayorAtahSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1", "3.4.113"), stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // सन् and यङ् are ārdhadhātuka: देदीयते, not *दाद्यते.
+        if (context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() }) return false
         // चङ् and लिट् are ārdhadhātuka: 6.4.64 drops the आ there.
         if (context.terms.any { it.upadesha == "चङ्" }) return false
         reduplicated(context)?.let { root ->
             if (listOf("6.4.112", "6.4.113", "6.4.114", "6.4.116", "6.4.117", "6.4.118").any { it in context.appliedSutras }) return false
             if (!isKngitSarvadhatuka(context, root)) return false
+            if (root.sourceDhatuId == "02.0068" && context.effectiveContext.rupa.prayoga in setOf(dev.panini.core.Prayoga.KARMANI, dev.panini.core.Prayoga.BHAVE)) return false // दरिद्र्यते
             // देहि, धेहि: 6.4.119 gives ए before हि, not this lopa.
             if (context.effectiveContext.rupa.lakara == Lakara.LOT && "3.4.87" in context.appliedSutras) return false
             // 6.4.113 gives other roots ī before a consonant; a ghu root (दा, धा) is excepted, so it loses ā there too.
@@ -62,7 +65,7 @@ object ShnabhyastayorAtahSutra : Sutra<DerivationState, DerivationChange>(
 /** A root ending in ā after its abhyāsa: ददा-, दधा-. */
 internal fun reduplicated(context: DerivationState) = context.terms.firstOrNull {
     it.kind == TermKind.DHATU && it.id != "abhyasa" && it.varnas.lastOrNull() == Svara.AA
-}?.takeIf { context.isAbhyasta() }
+}?.takeIf { context.isAbhyasta() && context.terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() } } // पिपासतः, देदीयते
 
 internal fun shna(context: DerivationState) = context.terms.firstOrNull {
     it.kind == TermKind.PRATYAYA && it.upadesha == "श्ना" && it.varnas.lastOrNull() == Svara.AA
@@ -82,6 +85,7 @@ internal fun nextInitial(context: DerivationState, shna: dev.panini.derivation.D
 
 internal fun isKngitSarvadhatuka(context: DerivationState, shna: dev.panini.derivation.DerivationTerm): Boolean {
     val following = context.terms.drop(context.terms.indexOf(shna) + 1)
+    if (following.firstOrNull()?.upadesha == "यक्") return false // यक् is ārdhadhātuka: दरिद्र्यते, not *दरिद्रीयते*
     val ending = following.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
     if (context.effectiveContext.rupa.lakara == Lakara.LOT &&
         context.effectiveContext.rupa.purusha == Purusha.UTTAMA &&

@@ -19,6 +19,8 @@ object DerivationRecorder {
         }
     }
 
+    internal val isRecording: Boolean get() = active.get() != null
+
     internal fun record(result: DerivationResult) {
         active.get()?.add(result)
     }

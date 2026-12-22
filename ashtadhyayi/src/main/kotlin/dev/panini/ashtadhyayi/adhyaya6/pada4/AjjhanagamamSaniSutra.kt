@@ -37,8 +37,9 @@ object AjjhanagamamSaniSutra : Sutra<DerivationState, DerivationChange>(
         if (context.allEffectiveTerms.any { it.upadesha == "इट्" } || context.droppedTerms.any { it.upadesha == "इट्" }) return false
         // The aṅga, not the subsequently designated abhyāsa, receives this operation.
         // Requiring the reduplication to exist also preserves the grammatical order 6.1.9 → 6.4.16.
-        if (context.terms.none { it.id == "abhyasa" }) return false
         val anga = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        // A root in ऋ takes its इर् or उर् (7.1.100, 7.1.102) first and is doubled with that vowel: बुभूर्षति, सुस्वूर्षति.
+        if (context.terms.none { it.id == "abhyasa" } && (anga.varnas.lastOrNull() != Svara.R || anga.varnas.count { it is Svara } != 1)) return false
         return index(context, anga) != null
     }
 

@@ -40,7 +40,8 @@ object RdusanasPurudamsoAnehasamCaSutra : Sutra<DerivationState, DerivationChang
                 context.terms.none { it.adeshaTarget?.termId == stem.id }
         }
 
-    override fun matches(context: DerivationState): Boolean = target(context) != null
+    override fun matches(context: DerivationState): Boolean = target(context) != null &&
+        context.effectiveContext.rupa.linga != dev.panini.core.Linga.NAPUMSAKA // कर्तृ कुलम्: सु is gone by 7.1.23
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = requireNotNull(target(context))

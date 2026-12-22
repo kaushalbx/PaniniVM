@@ -75,6 +75,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms.any { it.kind == TermKind.DHATU && it.sourceDhatuId in setOf("02.0071", "02.0072") }) return false // 1.1.6: दीध्यन
 
         // 6.4.62 decides first whether the affix is treated as चिण्, which gives vṛddhi instead (कारिष्यते).
         if (dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.pending(context) != null) return false
@@ -92,12 +93,14 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         val stemIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (stemIndex < 0) return false
         val stem = context.terms[stemIndex]
+        // With सन् the root meets that affix, whatever the lakāra: शिश्रयिषिता, शिश्रयिष्यात्.
+        val sanStem = context.terms.drop(stemIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA }?.upadesha == "सन्"
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG) &&
-            context.allEffectiveTerms.none { it.upadesha == "स्य" }) return false
+            !sanStem && context.allEffectiveTerms.none { it.upadesha == "स्य" }) return false
         // In लुट् the aṅga meets तास् (3.1.33), not the lakāra: only then can 6.4.62 make it चिण्वत् (कारिता).
-        if (context.effectiveContext.rupa.lakara == Lakara.LUT && context.allEffectiveTerms.none { it.upadesha == "तासि" }) return false
+        if (context.effectiveContext.rupa.lakara == Lakara.LUT && !sanStem && context.allEffectiveTerms.none { it.upadesha == "तासि" }) return false
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == "6.1.78" }) return false
-        if (stem.gana == DhatuGana.JUHOTYADI && !isFutureArdhadhatuka(context) && context.droppedTerms.none { it.upadesha == "शप्" }) return false
+        if (stem.gana == DhatuGana.JUHOTYADI && context.effectiveContext.rupa.lakara != null && !isFutureArdhadhatuka(context) && context.droppedTerms.none { it.upadesha == "शप्" }) return false
         // Before a tiṅ ending of a sārvadhātuka lakāra the aṅga is fixed only once the vikaraṇa is placed (3.1.68 ff.):
         // otherwise अदादि स्तु would take guṇa before its शप् is even introduced and lost by luk (स्तौति, 7.3.89).
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG) &&
@@ -124,13 +127,13 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         // पू → पुपू → पुपविषते (7.4.80 पिपविषते), not a doubled पव्.
         // A vowel-initial root takes guṇa first: its second syllable is then doubled by 6.1.2 (अरिरिषति, Kāśikā).
         if (affix.matchesAffix(SanadiAffix.SAN) && context.terms.none { it.id == "abhyasa" } &&
-            stem.varnas.firstOrNull() is dev.panini.shiksha.Vyanjana) return false
+            (stem.varnas.firstOrNull() is dev.panini.shiksha.Vyanjana || stem.sourceDhatuId == "02.0034")) return false
         // A सन् that has taken इट् (7.2.74: पिपविषते) begins with इ, so it is not jhal-initial and guṇa applies.
         if (affix.matchesAffix(SanadiAffix.SAN) && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA &&
             context.terms.none { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
             stem.varnas.lastOrNull() in ikVowels) return false
         if (stem.gana == DhatuGana.KRYADI && context.terms.any { it.upadesha == "श्ना" }) return false
-        if (stem.gana == DhatuGana.JUHOTYADI && !isFutureArdhadhatuka(context)) {
+        if (stem.gana == DhatuGana.JUHOTYADI && context.effectiveContext.rupa.lakara != null && !isFutureArdhadhatuka(context)) {
             val isLangJus = context.effectiveContext.rupa.lakara == Lakara.LANG &&
                 context.terms.lastOrNull()?.upadesha == TingAffix.JHI.upadesha
             if ((!isLangJus && context.terms.lastOrNull()?.upadesha !in strongAffixes(context).map { it.upadesha }) ||
@@ -142,7 +145,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (context.effectiveContext.isAshirling && context.terms.any { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }) return false
         if (context.effectiveContext.isAshirling && dev.panini.ashtadhyayi.adhyaya1.pada2.isKitLingSiyut(context)) return false
         // Guṇa is read before the liṅ augment, so wait for it (and for 1.2.11–12 to settle whether it is kit).
-        if (context.effectiveContext.isAshirling && (context.terms.none { it.id == "yasut" || it.id == "siyut" } ||
+        if (context.effectiveContext.isAshirling && !sanStem && (context.terms.none { it.id == "yasut" || it.id == "siyut" } ||
                 context.terms.any { it.itProcessingPending } || dev.panini.ashtadhyayi.adhyaya1.pada2.lingSicKitPending(context))) return false
         // 1.2.18 न क्त्वा सेट्: a क्त्वा with इट् is not kit, so the root's final ik takes guṇa: श्वयित्वा, डयित्वा.
         // 1.2.19 निष्ठा शीङ्स्विदिमिदिक्ष्विदिधृषः: nor is a seṭ niṣṭhā after शीङ्: शयितः. 7.3.85 जाग्रोऽविचिण्णल्ङित्सु
@@ -151,11 +154,11 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         val takesIt = context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id }
         val setKtva = stem.varnas.lastOrNull() in ikVowels && takesIt && stemUpadesha !in setOf("दीधीङ्", "वेवीङ्") && (
             (affix.matchesUpadesha("क्त्वा") && !context.isKngit(affix)) ||
-            (stemUpadesha in setOf("शीङ्", "जागृ") && (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ"))) ||
+            (stemUpadesha in setOf("शीङ्", "जागृ", "पूङ्") && (affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ"))) ||
             (stemUpadesha == "जागृ" && affix.matchesUpadesha("क्त्वा")))
         if ((affix.matchesUpadesha("क्त") || affix.matchesUpadesha("क्तवतुँ") || affix.matchesUpadesha("क्त्वा")) && !setKtva ||
             affix.matchesUpadesha("ल्यप्")) return false
-        if ("1.2.5" in affix.establishedBySutras || AsamyogallitKitSutra.matches(context)) return false
+        if ("1.2.5" in affix.establishedBySutras || !sanStem && AsamyogallitKitSutra.matches(context)) return false
         if (affix.upadesha !in setOf("शप्", "श") && dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(stem, affix) || dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra.makesNgit(affix)) return false
         // After ऊर्णु the इट् comes first, since 1.2.3 asks for it: ऊर्णुनुविथ.
         if (stem.sourceDhatuId == "02.0034" && context.effectiveContext.rupa.lakara == Lakara.LIT && affix.sourceTingAffix == TingAffix.SIP &&
@@ -258,12 +261,19 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         // 1.1.5 क्ङिति च: ल्यप्, the substitute of kit क्त्वा, gives no guṇa to णि, so 6.4.51 can delete it (विभाज्य).
         if (followingAffix.matchesAffix(KrtAffix.LYAP)) return false
         val isArdhadhatukaKrt = followingAffix.upadesha in setOf(
-            "क्त", "क्तवतुँ", "क्त्वा", "ल्यप्", "तुमुँन्", "तव्यत्", "अनीयर्", "ण्यत्", "ण्वुल्", "तृच्", "घञ्", "ल्युट्",
+            // Before an affix that takes no इट् 6.4.51 drops the णि: चारक, चारणीय, चारण, चार्य.
+            "क्त", "क्तवतुँ", "क्त्वा", "ल्यप्", "तुमुँन्", "तव्यत्", "तृच्",
         )
         if (followingAffix.upadesha in setOf("क्त", "क्तवतुँ") && followingAffix.hasEffectiveMarker(ItMarker.KIT)) return false
-        // चोरयिता, चोरयिष्यति: णि before the इट् of an ārdhadhātuka तास् or स्य.
+        // In the passive 6.4.62 first decides whether that affix, once it stands, is as चिण् (चोरिता, चोरयिता).
+        if (dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.awaits(context)) return false
+        // A vowel-initial stem is doubled with its णि first (6.1.2): अर्चिचयिषति, अर्तिथयिषते.
+        if (context.terms.getOrNull(nicIndex + 2)?.upadesha == "सन्" && context.terms.none { it.id == "abhyasa" } &&
+            context.terms.getOrNull(nicIndex - 1)?.varnas?.firstOrNull() is Svara) return false
+        // चोरयिता, चोरयिष्यति, अचोरयिषाताम्: णि before the इट् of an ārdhadhātuka तास् or स्य.
         if (context.terms.getOrNull(nicIndex + 1)?.id == "it-agama" &&
-            (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) || context.effectiveContext.isAshirling)) return true
+            (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) || context.effectiveContext.isAshirling ||
+                context.terms.getOrNull(nicIndex + 2)?.upadesha in setOf("सिँच्", "सन्"))) return true
         return context.allEffectiveTerms.any { it.id == "shap" } ||
             (isArdhadhatukaKrt && HasDerivationalEnvironment(DerivationalEnvironment.ARDHADHATUKA).matches(context))
     }

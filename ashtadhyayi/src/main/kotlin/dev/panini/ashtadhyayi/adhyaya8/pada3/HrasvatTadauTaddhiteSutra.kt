@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada3
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.DerivationalEnvironment
@@ -18,7 +19,8 @@ internal object HrasvatTadauTaddhiteSutra : ShatvaSutra("8.3.101", "ह्रस
         val right = state.nextSoundedTerm(i) ?: return@firstNotNullOfOrNull null
         val last = left.varnas.lastIndex
         SaSite(left.id, last).takeIf {
-            right.kind == TermKind.PRATYAYA && right.varnas.firstOrNull() == Vyanjana.TA &&
+            right.kind == TermKind.PRATYAYA && dev.panini.core.KrtAffix.entries.none(right::matchesAffix) && // विस्ति with the kṛt क्तिन्
+                right.varnas.firstOrNull() == Vyanjana.TA &&
                 left.varnas.getOrNull(last) == Vyanjana.SA && left.varnas.getOrNull(last - 1) in shortIk
         }
     }

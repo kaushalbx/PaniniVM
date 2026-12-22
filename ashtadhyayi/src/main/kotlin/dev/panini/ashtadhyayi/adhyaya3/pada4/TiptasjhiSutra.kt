@@ -43,8 +43,7 @@ object TiptasjhiSutra : Sutra<DerivationState, DerivationChange>(
         val lastTerm = context.terms.last()
         val dhatuTerm = context.terms.firstOrNull { it.kind == TermKind.DHATU }
         val lookupName = dhatuTerm?.upadesha ?: dhatuTerm?.surface ?: ""
-        val dhatus = DhatuPatha.all.filter { it.upadesha == lookupName || it.derivationalSurface == lookupName }
-        val pada = dhatus.firstOrNull()?.pada ?: PadaType.PARASMAIPADA
+        val pada = DhatuPatha.firstWithForm(lookupName)?.pada ?: PadaType.PARASMAIPADA
         val targetPada = context.effectiveContext.rupa.pada ?: when (pada) {
             PadaType.PARASMAIPADA -> PadaType.PARASMAIPADA
             PadaType.ATMANEPADA -> PadaType.ATMANEPADA

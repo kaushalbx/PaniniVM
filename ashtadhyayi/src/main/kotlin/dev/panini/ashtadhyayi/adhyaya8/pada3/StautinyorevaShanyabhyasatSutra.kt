@@ -18,6 +18,12 @@ internal object StautinyorevaShanyabhyasatSutra : ShatvaPratishedhaSutra("8.3.61
         if (state.previousTerm(term)?.id != "abhyasa") return false
         val effective = state.allEffectiveTerms
         if (effective.none { it.upadesha == "सन्" }) return false
+        // षणि: only where the स् of सन् itself becomes ष्: सिसिक्षति, but सुषुप्सति.
+        val san = state.terms.indexOfFirst { it.upadesha == "सन्" && it.varnas.isNotEmpty() }
+        if (san > 0 && state.terms[san].varnas.first() == Vyanjana.SA && state.terms.take(san).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.last() in noShatvaAfter) return false
         return term.rootUpadesha() != "ष्टुञ्" && effective.none { it.upadesha == "णिच्" }
     }
+
+    private val noShatvaAfter: Set<dev.panini.shiksha.Varna?> = setOf(dev.panini.shiksha.Svara.A, dev.panini.shiksha.Svara.AA, Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA, Vyanjana.NA,
+        Vyanjana.PA, Vyanjana.PHA, Vyanjana.BA, Vyanjana.BHA, Vyanjana.MA)
 }

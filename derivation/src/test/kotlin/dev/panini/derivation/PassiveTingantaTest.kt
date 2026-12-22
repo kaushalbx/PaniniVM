@@ -6,7 +6,6 @@ import dev.panini.core.Purusha
 import dev.panini.core.Vacana
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
 import kotlin.test.assertTrue
 
 /** 3.1.67 सार्वधातुके यक् with 1.3.13 भावकर्मणोः, and the aṅga rules यक् brings. */
@@ -83,9 +82,9 @@ class PassiveTingantaTest {
         assertEquals("अकारि", passive("डुकृञ्", Lakara.LUNG, causative = true).final.surface)
     }
 
-    @Test fun `forms that cannot be derived are refused`() {
-        assertFails { passive("डुकृञ्", Lakara.LUNG, Vacana.DVIVACANA, causative = true) }
-        assertFails { passive("हन्", Lakara.LUNG) }
+    @Test fun `the passive aorist of a causative and of han is derived`() {
+        assertEquals("अकारयिषाताम्", passive("डुकृञ्", Lakara.LUNG, Vacana.DVIVACANA, causative = true).final.surface)
+        assertEquals("अवधि", passive("हन्", Lakara.LUNG).final.surface)
     }
 
     @Test fun `the same rules correct the active`() {

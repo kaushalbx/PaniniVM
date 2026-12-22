@@ -16,7 +16,11 @@ internal fun DerivationState.nisthaSiteRaw(): NisthaSite? {
     val index = terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
     val root = terms.getOrNull(index) ?: return null
     val affix = terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return null
-    if (!affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) || affix.varnas.first() != Vyanjana.TA) return null
+    // ऋकारल्वादिभ्यः क्तिन् निष्ठावद् भवति (vārttika on 8.2.44): कीर्णि, शीर्णि, लूनि.
+    val ktin = affix.matchesAffix(KrtAffix.KTIN) && root.sourceDhatuId?.let { id ->
+        id.startsWith("09.") && id.substringAfter('.').toInt() in 16..40 ||
+            dev.panini.dhatupatha.DhatuPatha.find(id)?.sourceVarnas?.lastOrNull() == dev.panini.shiksha.Svara.RR } == true
+    if (!ktin && !affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) || affix.varnas.first() != Vyanjana.TA) return null
     return NisthaSite(root, affix)
 }
 

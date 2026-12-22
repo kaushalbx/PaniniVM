@@ -36,6 +36,7 @@ object HetumatiCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
+        if (context.ayadiBeforeSanPending()) return false // गोपाययति, गोपयति
         val isNicRequested = SanadiAffix.NIC.upadesha in context.effectiveContext.requestedSanadi ||
             context.samjnas.any { it.samjna == Samjna.NIC } ||
             context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.BHAVA

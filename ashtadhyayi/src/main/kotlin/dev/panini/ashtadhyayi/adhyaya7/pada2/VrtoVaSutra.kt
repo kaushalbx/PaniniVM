@@ -28,12 +28,15 @@ object VrtoVaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val lakara = context.effectiveContext.rupa.lakara
         // लेट् is Vedic and keeps its attested short इट्: तारिषत्.
-        if (lakara == Lakara.LIT || lakara == Lakara.LING || lakara == Lakara.LET || sutra in context.appliedSutras) return false
+        // The इट् of सन् is lengthened in any lakāra: विवरीषेत.
+        val beforeSan = context.terms.getOrNull(context.terms.indexOfFirst { it.id == "it-agama" } + 1)?.upadesha == "सन्"
+        if ((lakara == Lakara.LIT || lakara == Lakara.LING) && !beforeSan || lakara == Lakara.LET || sutra in context.appliedSutras ||
+            "7.2.75" in context.appliedSutras) return false // not wanted there (Kāśikā on 7.2.75): चिकरिषति
         val index = context.terms.indexOfFirst { it.id == "it-agama" }
         if (index < 1 || context.terms[index].varnas != listOf(Svara.I)) return false
         val root = context.terms[index - 1].takeIf { it.kind == TermKind.DHATU } ?: return false
         val upadesha = rootUpadesha(root)
-        if (upadesha !in setOf("वृङ्", "वृञ्") && !upadesha.contains("ॄ") && upadesha != "ॠ") return false
+        if (upadesha !in setOf("वृङ्", "वृञ्") && !(upadesha.contains("ॄ") && upadesha != "कॄतँ") && upadesha != "ॠ") return false
         val sic = context.terms.getOrNull(index + 1)
         val parasmaipadaSic = sic?.upadesha == "सिँच्" && context.terms.last().sourceTingAffix?.pada == PadaType.PARASMAIPADA
         return !parasmaipadaSic // 7.2.40

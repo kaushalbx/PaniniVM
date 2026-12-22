@@ -21,7 +21,7 @@ object AtmanepadesvAnyatarasyamSutra : Sutra<DerivationState, DerivationChange>(
     pada = 4,
     optional = true,
     kramaValue = 240044,
-    role = SutraRole.Vidhi,
+    role = SutraRole.Apavada,
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {

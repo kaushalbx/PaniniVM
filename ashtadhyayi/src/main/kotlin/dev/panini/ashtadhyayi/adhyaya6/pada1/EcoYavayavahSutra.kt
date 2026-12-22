@@ -45,6 +45,8 @@ object EcoYavayavahSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // A root in एच् is first आ before an अशित् kṛt affix (6.1.45): क्षाण, ग्लान.
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && dev.panini.ashtadhyayi.adhyaya7.pada3.AdecaUpadeshaNicSutra.matches(context)) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         if (futureStemPending(context)) return false
 

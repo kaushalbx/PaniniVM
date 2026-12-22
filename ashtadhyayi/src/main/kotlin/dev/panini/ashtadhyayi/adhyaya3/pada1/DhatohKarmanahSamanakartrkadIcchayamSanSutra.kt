@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationState
@@ -26,7 +27,10 @@ object DhatohKarmanahSamanakartrkadIcchayamSanSutra : Sutra<DerivationState, Der
     override fun matches(context: DerivationState): Boolean =
         ("सन्" in context.effectiveContext.requestedSanadi ||
             (context.effectiveContext.rupa.lakara == null && context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA)) &&
-        context.allEffectiveTerms.none { it.upadesha == "सन्" }
+        context.allEffectiveTerms.none { it.upadesha == "सन्" } &&
+        // It goes on the finished stem: after णिच् (चुचोरयिषति), and after आय or णिङ् where they are chosen (जुगोपायिषति).
+        !("णिच्" in context.effectiveContext.requestedSanadi && context.allEffectiveTerms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) &&
+        !context.ayadiBeforeSanPending()
 
     override fun apply(context: DerivationState): DerivationChange {
         val san = DerivationTerm("san", "सन्", TermKind.PRATYAYA, upadesha = "सन्", createdBySutra = number, itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA)

@@ -18,7 +18,9 @@ import dev.panini.shiksha.Vyanjana
  */
 internal fun DerivationState.rrFinalRoot(): DerivationTerm? {
     val root = terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-    if (root.varnas.lastOrNull() != Svara.RR || effectiveContext.rupa.lakara == Lakara.LIT) return null
+    if (root.varnas.lastOrNull() != Svara.RR || effectiveContext.rupa.lakara == Lakara.LIT && terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() }) return null
+    // A सन् with इट् is not kit (1.2.9 is of a झलादि one), so the root takes guṇa: चिकरिषति.
+    if (terms.getOrNull(terms.indexOf(root) + 1)?.id == "it-agama" && terms.any { it.upadesha == "सन्" }) return null
     // A जुहोत्यादि root is doubled as it stands: पिपूर्यात्, not पुपूर्यात्.
     if (root.gana == dev.panini.core.DhatuGana.JUHOTYADI && !effectiveContext.isAshirling && effectiveContext.rupa.lakara == Lakara.LING && terms.none { it.id == "abhyasa" }) return null
     // The ṅit or kit यासुट् begins the ending (पिपूर्यात्, पूर्यात्), and 1.2.12 makes सीयुट् and सिच् kit (कीर्षीष्ट, अकीर्ष्ट).

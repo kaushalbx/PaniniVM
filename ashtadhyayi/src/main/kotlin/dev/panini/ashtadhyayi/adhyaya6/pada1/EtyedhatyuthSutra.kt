@@ -30,7 +30,7 @@ object EtyedhatyuthSutra : Sutra<DerivationState, DerivationChange>(
         if (term.kind == TermKind.DHATU) term.upadesha in roots
         else term.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } in roots
 
-    private fun target(state: DerivationState): Int? = if (state.stage == DerivationStage.FINAL) null else
+    private fun target(state: DerivationState): Int? = if (state.stage == DerivationStage.FINAL || state.awaitsCangDoubling()) null else // ऐदिधत्: एध् is doubled first
         (0 until state.terms.lastIndex).firstOrNull { index ->
         val left = state.terms[index]
         val right = state.terms[index + 1]

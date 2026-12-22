@@ -28,7 +28,7 @@ object VibhashornohSutra : Sutra<DerivationState, DerivationChange>(
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.sourceDhatuId == "02.0034" }
         if (index < 0 || context.terms.getOrNull(index + 1)?.id != "it-agama") return null
         // A tiṅ ending still to be parted from the root by तास् or स्य, or replaced by थल् and the like, is not yet that affix.
-        val settled = context.effectiveContext.rupa.lakara != Lakara.LIT || "3.4.82" in context.appliedSutras || "3.4.79" in context.appliedSutras || "3.4.80" in context.appliedSutras
+        val settled = context.terms.getOrNull(index + 2)?.upadesha == "सन्" || context.effectiveContext.rupa.lakara != Lakara.LIT || "3.4.82" in context.appliedSutras || "3.4.79" in context.appliedSutras || "3.4.80" in context.appliedSutras
         return context.terms.getOrNull(index + 2)?.takeIf { settled && (it.sourceTingAffix == null || context.effectiveContext.rupa.lakara == Lakara.LIT) && !it.itProcessingPending && it.kind == TermKind.PRATYAYA &&
             Lakara.entries.none { lakara -> lakara.upadesha == it.upadesha } && ItMarker.NGIT !in it.itMarkerEffects }
     }

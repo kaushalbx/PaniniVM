@@ -29,9 +29,9 @@ internal fun jhaladiAtmanepadaSic(context: DerivationState): Pair<DerivationTerm
 internal fun markKit(context: DerivationState, sic: DerivationTerm, sutra: String, why: String) = DerivationChange(
     context.replaceTerm(sic.id, sic.copy(establishedBySutras = sic.establishedBySutras + sutra)), why)
 
-/** A सिच् made kit by 1.2.11, 1.2.12 or 1.2.17: 1.1.5 क्ङिति च then blocks guṇa and vṛddhi before it. */
+/** A सिच् made kit by 1.2.11, 1.2.12, 1.2.14 or 1.2.17: 1.1.5 क्ङिति च then blocks guṇa and vṛddhi before it. */
 fun isKitSic(term: DerivationTerm): Boolean =
-    term.upadesha == "सिँच्" && term.establishedBySutras.any { it in setOf("1.2.11", "1.2.12", "1.2.17") }
+    term.upadesha == "सिँच्" && term.establishedBySutras.any { it in setOf("1.2.11", "1.2.12", "1.2.14", "1.2.17") }
 
 /** The āśīrliṅ सीयुट् once it-processing is done: the liṅ of 1.2.11 (its स् survives, 7.2.79 being sārvadhātuka). */
 internal fun isLingSiyut(context: DerivationState, term: DerivationTerm): Boolean =

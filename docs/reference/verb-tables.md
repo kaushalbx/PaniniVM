@@ -1,10 +1,15 @@
 # Verb tables
 
-Every form below was derived by the engine from its root, rule by rule. Choose a root and a lakāra, then a form to see the sūtras that shaped it.
+Every form below was derived by the engine from its root, rule by rule. Choose a root, its own forms, its causative or its passive, and a lakāra, then a form to see the sūtras that shaped it.
 
 <div id="vt" class="vt" markdown="0">
   <p class="vt-controls">
     <label>Root <select id="vt-root"></select></label>
+    <label>Forms <select id="vt-voice">
+      <option value="">कर्तरि (own forms)</option>
+      <option value="-nic">णिजन्त (causative)</option>
+      <option value="-karmani">कर्मणि / भावे (passive)</option>
+    </select></label>
     <label>Lakāra <select id="vt-lakara"></select></label>
     <label><input type="checkbox" id="vt-accent" checked> Show accents</label>
   </p>
@@ -32,7 +37,8 @@ Every form below was derived by the engine from its root, rule by rule. Choose a
   const $ = id => document.getElementById(id);
   const persons = ['प्रथम', 'मध्यम', 'उत्तम'], numbers = ['एकवचन', 'द्विवचन', 'बहुवचन'];
   const make = (tag, text) => { const el = document.createElement(tag); if (text != null) el.textContent = text; return el; };
-  let data, pressed;
+  let data, pressed, wanted = 0;
+  const loaded = {};
   const root = () => data.roots[$('vt-root').value];
   function steps(form) {
     const box = $('vt-steps'); box.replaceChildren(make('h3', form.f));
@@ -72,12 +78,29 @@ Every form below was derived by the engine from its root, rule by rule. Choose a
     if (names.includes(old)) $('vt-lakara').value = old;
     draw();
   }
-  const here = document.currentScript && document.currentScript.ownerDocument.location.pathname.endsWith('/verb-tables/') ? '../verb-tables.json' : 'verb-tables.json';
-  fetch(here).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-    data = d;
-    $('vt-root').append(...d.roots.map((r, i) => new Option(r.dhatu + ' ' + r.meaning, i)));
-    $('vt-root').onchange = lakaras; $('vt-lakara').onchange = draw; $('vt-accent').onchange = draw; lakaras();
-  }).catch(() => { $('vt-tables').textContent = 'The tables could not be loaded.'; });
+  const folder = location.pathname.endsWith('/verb-tables/') ? '../' : '';
+  // Each kind of form has its own file, read when it is first asked for.
+  async function load() {
+    const voice = $('vt-voice').value, turn = ++wanted, chosen = data && root().dhatu + root().meaning;
+    try {
+      if (!loaded[voice]) {
+        const r = await fetch(folder + 'verb-tables' + voice + '.json');
+        if (!r.ok) throw new Error(r.status);
+        loaded[voice] = await r.json();
+      }
+      if (turn !== wanted) return;
+      data = loaded[voice];
+      $('vt-root').replaceChildren(...data.roots.map((r, i) => new Option(r.dhatu + ' ' + r.meaning, i)));
+      const at = data.roots.findIndex(r => r.dhatu + r.meaning === chosen);
+      $('vt-root').value = Math.max(at, 0);
+      lakaras();
+    } catch (e) {
+      if (turn !== wanted) return;
+      data = undefined; $('vt-steps').replaceChildren(); $('vt-tables').textContent = 'The tables could not be loaded.';
+    }
+  }
+  $('vt-root').onchange = () => data && lakaras(); $('vt-lakara').onchange = $('vt-accent').onchange = () => data && draw(); $('vt-voice').onchange = load;
+  load();
 })();
 </script>
 

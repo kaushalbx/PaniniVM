@@ -46,7 +46,8 @@ object LityabhyasasyobhayesamSutra : Sutra<DerivationState, DerivationChange>(
     private fun isGrahadi(root: dev.panini.derivation.DerivationTerm): Boolean =
         root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceSurface } in grahadi
 
-    override fun matches(context: DerivationState) = target(context) != null
+    override fun matches(context: DerivationState) = context.terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" } && // the abhyāsa of लिट् only: परीपृच्छाञ्चक्रे
+        target(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val index = requireNotNull(target(context))

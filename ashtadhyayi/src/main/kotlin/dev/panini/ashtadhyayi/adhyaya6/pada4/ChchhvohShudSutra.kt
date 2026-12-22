@@ -43,13 +43,15 @@ object ChchhvohShudSutra : Sutra<DerivationState, DerivationChange>(
         karya = Karya.ADESHA,
         anuvrtti = "अङ्गस्य (6.4.1) च्छ्वोः शूठ् ऊठ् क्विझलोः क्ङिति (6.4.15)",
     )
-    private val yan = mapOf<Varna, Vyanjana>(Svara.I to Vyanjana.YA, Svara.R to Vyanjana.RA)
+    private val yan = mapOf<Varna, Vyanjana>(Svara.I to Vyanjana.YA, Svara.II to Vyanjana.YA, Svara.R to Vyanjana.RA)
+    /** तेव् + ति is तयूति, पिन्व् + ति पिनूति: the ऊठ् stands also after ए (6.1.78) or a consonant; after र् 6.4.21 drops the व्. */
+    private fun other(before: Varna?) = before == Svara.E || before is Vyanjana && before != Vyanjana.RA
     private val aVowels = setOf<Varna>(Svara.A, Svara.AA)
     private fun root(context: DerivationState) = context.rootBeforeJhaladiKngit()?.takeIf {
         val before = it.varnas.getOrNull(it.varnas.lastIndex - 1)
         // प्रच्छ् first takes the samprasāraṇa of 6.1.16, which must still see its च्छ्.
         !it.isJvaradi() && it.varnas != "प्रच्छ्".toVarnas() && ((it.varnas.last() == Vyanjana.CHA && before == Vyanjana.CA) ||
-            (it.varnas.last() == Vyanjana.VA && (before in yan || before in aVowels))) }
+            (it.varnas.last() == Vyanjana.VA && (before in yan || before in aVowels || other(before)))) }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
@@ -64,6 +66,9 @@ object ChchhvohShudSutra : Sutra<DerivationState, DerivationChange>(
             "6.4.19 replaces the root's व् with ऊठ्, and 6.1.89 makes it औ with the preceding अ.")
         // The ऊठ् meets the root's own vowel at once, which becomes यण् by 6.1.77.
         val state = context.replaceTermVarna(root.id, at, listOf(Svara.UU), sutra)
+        if (root.varnas[at - 1] is Vyanjana) return DerivationChange(state, "6.4.19 replaces the root's व् with ऊठ्.")
+        if (root.varnas[at - 1] == Svara.E) return DerivationChange(state.replaceTermVarna(root.id, at - 1, listOf(Svara.A, Vyanjana.YA), "6.1.78"),
+            "6.4.19 replaces the root's व् with ऊठ्, and its ए becomes अय् before that ऊ (6.1.78).")
         return DerivationChange(state.replaceTermVarna(root.id, at - 1, listOf(yan.getValue(root.varnas[at - 1])), "6.1.77"),
             "6.4.19 replaces the root's व् with ऊठ्; its vowel becomes यण् before that ऊ (6.1.77).")
     }

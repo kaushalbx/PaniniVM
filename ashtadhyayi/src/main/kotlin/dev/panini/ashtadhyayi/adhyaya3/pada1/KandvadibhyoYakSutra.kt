@@ -32,7 +32,7 @@ object KandvadibhyoYakSutra : Sutra<DerivationState, DerivationChange>(
             context.allEffectiveTerms.none { it.id == "${term.id}-yak" }
 
     override fun matches(context: DerivationState): Boolean = // सुख and दुःख of the चुरादि gaṇa are other roots: सुखयति.
-        context.terms.none { it.gana == dev.panini.core.DhatuGana.CURADI } && context.terms.any { eligible(context, it) }
+        context.terms.none { it.gana == dev.panini.core.DhatuGana.CURADI || it.sourceDhatuId?.startsWith("10.") == true } && context.terms.any { eligible(context, it) }
 
     override fun apply(context: DerivationState): DerivationChange {
         val terms = context.terms.flatMap { term ->

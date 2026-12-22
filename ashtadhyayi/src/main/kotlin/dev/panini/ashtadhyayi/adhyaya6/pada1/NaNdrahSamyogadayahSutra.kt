@@ -31,6 +31,8 @@ object NaNdrahSamyogadayahSutra : Sutra<DerivationState, DerivationChange>(
     private val ndra: Set<Varna> = setOf(Vyanjana.NA, Vyanjana.DA, Vyanjana.RA,
         // The ञ् of अञ्ज् is a न् in the upadeśa (अन्जूँ); 8.4.58 made it ञ्: अञ्जिजिषति (Kāśikā on 7.2.74).
         Vyanjana.NYA, Vyanjana.NGA,
+        // So is the ण् of अण्ट् (अटिँ) and the म् of अम्ब् (अबिँ), उम्भ् (उन्भँ): अण्टिटिषते, अम्बिबिषते.
+        Vyanjana.NNA, Vyanjana.MA,
         // The न् of अंह् that 8.3.24 has changed: आञ्जिहत्.
         dev.panini.shiksha.Ayogavaha.ANUSVARA)
 

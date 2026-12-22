@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.upasargaWaitsForLyap
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
@@ -44,6 +45,8 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.VOWEL_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        // The अट् or आट् of लङ् comes before यक् joins the ending: ऐज्यन्त.
+        if (context.terms.any { it.upadesha == "यक्" } && context.effectiveContext.rupa.lakara == Lakara.LANG && context.allEffectiveTerms.none { it.id == "at-agama" }) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         // Before चङ् the root is doubled first (6.1.11): अदधन्.
         if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
@@ -52,6 +55,7 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
         val (leftIndex, rightIndex) = targetPair(context) ?: return false
         if (context.isBlockedAtBoundary(sutra, context.terms[leftIndex].id, context.terms[rightIndex].id)) return false
         val leftTerm = context.terms[leftIndex]
+        if (context.upasargaWaitsForLyap(leftTerm)) return false
         if (leftIndex > 0 && leftTerm.id == "shap") {
             val previous = context.terms[leftIndex - 1]
             val previousFinal = previous.varnas.lastOrNull()
@@ -152,6 +156,9 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
         context.terms.indices.firstOrNull { i -> context.terms[i].let { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.gana == DhatuGana.BHVADI && it.varnas.lastOrNull() == Svara.AA } &&
             context.terms.getOrNull(i + 1)?.let { it.id == "shap" && it.varnas == listOf(Svara.A) } == true }?.let { return it to it + 1 }
         if (context.terms.size < 2) return null
+        // An upasarga with its root: प्र + अत् is प्रात्.
+        context.terms.indices.firstOrNull { i -> context.terms[i].id == "upasarga_1" && context.terms.getOrNull(i + 1)?.let { next -> next.kind == TermKind.DHATU && next.varnas.isNotEmpty() &&
+            context.terms[i].varnas.lastOrNull()?.let { left -> Varnamala.areSavarna(left, next.varnas.first()) } == true } == true }?.let { return it to it + 1 }
         abhyasaPair(context)?.let { return it to it + 1 }
         context.terms.indices.firstOrNull { index ->
             index > 0 && context.terms[index].feminineTargetId == context.terms[index - 1].id &&

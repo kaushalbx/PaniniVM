@@ -34,10 +34,13 @@ object BhrajadiSutra : Sutra<DerivationState, DerivationChange>(
     private val rdit = setOf("भ्राजृँ", "टुभ्राजृँ", "भासृँ")
     private val others = setOf("भाषँ", "दीपीँ", "जीवँ", "मीलँ", "पीडँ")
 
+    /** काण्यादीनां वा (vārttika; the Kāśikā gives कण् and वण्, the Mahābhāṣya also श्रण्, भण्, हेठ् and लुप्): अचीकणत्, अचकाणत्. */
+    private val kanyadi = setOf("01.0517", "10.0240", "01.0514", "10.0063", "01.0515", "09.0069", "04.0150")
+
     private fun site(context: DerivationState): Pair<DerivationTerm, Int>? {
         if (sutra in context.appliedSutras || NauCangyUpadhayaHrasvahSutra.sutra in context.appliedSutras) return null
         val site = NauCangyUpadhayaHrasvahSutra.shorteningSite(context) ?: return null
-        return site.takeIf { rootUpadeshaOf(it.first) in rdit + others }
+        return site.takeIf { rootUpadeshaOf(it.first) in rdit + others || it.first.sourceDhatuId in kanyadi }
     }
 
     override fun matches(context: DerivationState) = site(context) != null

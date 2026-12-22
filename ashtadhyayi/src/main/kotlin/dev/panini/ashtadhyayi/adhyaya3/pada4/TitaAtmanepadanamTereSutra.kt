@@ -32,6 +32,7 @@ object TitaAtmanepadanamTereSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("3.4.94", "6.1.77", "6.1.78", "6.1.87", "6.1.101", "8.2.23"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if ("7.4.52" in context.appliedSutras) return false // कर्ताहे, कारयामाहे
         // The इट् of 7.2.77 and 7.2.78 is in front of an ending that already has its form: ईडिषे, ईडिध्वे.
         if ("7.2.77" in context.appliedSutras || "7.2.78" in context.appliedSutras) return false
         // The ई of 7.3.95 is in front of an ending that already has its ए: स्तुवीते.

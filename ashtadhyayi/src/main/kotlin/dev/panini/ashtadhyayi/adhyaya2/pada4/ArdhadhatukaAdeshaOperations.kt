@@ -15,6 +15,8 @@ private val ardhadhatukaLakaras = setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Laka
 internal fun DerivationState.ardhadhatukaVishaya(): Boolean {
     val context = effectiveContext
     if (context.requestedSanadi.isNotEmpty()) return true
+    // In the passive यक् (3.1.67) is ārdhadhātuka: भूयते, उच्यते.
+    if (context.rupa.lakara != null && context.rupa.prayoga in setOf(dev.panini.core.Prayoga.KARMANI, dev.panini.core.Prayoga.BHAVE)) return true
     // A root that is only named (इक्श्तिपौ धातुनिर्देशे) keeps its own form, as Pāṇini names it: अजेः, not a form of वी.
     if (context.requestedKrt.any { it == "इक्" || it == "श्तिप्" } || samjnas.any { it.samjna == dev.panini.shiksha.Samjna.IK_PRATYAYA }) return false
     val lakara = context.rupa.lakara ?: return context.requestedKrt.isNotEmpty()

@@ -26,6 +26,9 @@ object KasPratyayadAmAmantreLitSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         // The आम् stands between the root and लिट्, so लिट् is there first: कासाञ्चक्रे.
         context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.last().kind == TermKind.PRATYAYA &&
+        // A सन् or यङ् stem is doubled and finished first: चिकीर्षाञ्चकार, जागदाञ्चक्रे.
+        (context.allEffectiveTerms.any { it.id == "abhyasa" } || with(dev.panini.ashtadhyayi.adhyaya7.pada4.SaniMiMaGhuSutra) { context.withoutAbhyasa() } ||
+            context.terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() }) &&
         (context.allEffectiveTerms.any { it.kind == TermKind.DHATU && (it.sourceDhatuId == "01.0710" || it.sourceDhatuId == null && it.surface == "कास्") } ||
             // कास्यनेकाच इति वक्तव्यम् (vārttika): चकासाञ्चकार, दरिद्राञ्चकार. जागृ has its own option in 3.1.38, and ऊर्णु no आम् at all.
             context.allEffectiveTerms.none { it.id == "abhyasa" } && context.terms.any { it.sourceDhatuId in setOf("02.0068", "02.0069", "04.0056", "05.0034", "05.0035") } ||

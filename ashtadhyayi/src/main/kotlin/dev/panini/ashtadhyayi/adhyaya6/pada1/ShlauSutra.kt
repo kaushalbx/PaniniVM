@@ -32,8 +32,7 @@ object ShlauSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         if (context.terms.any { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) return false // a ṇic stem takes śap, not ślu
         // 3.1.39 भीह्रीभृहुवां श्लुवच्च doubles before its आम् too: बिभयाञ्चकार.
-        return dhatu.gana == DhatuGana.JUHOTYADI &&
-            ("3.1.39" in context.appliedSutras || context.droppedTerms.any { it.upadesha == "शप्" && it.deletionType == LopaType.SHLU }) &&
+        return ("3.1.39" in context.appliedSutras || dhatu.gana == DhatuGana.JUHOTYADI && context.droppedTerms.any { it.upadesha == "शप्" && it.deletionType == LopaType.SHLU }) &&
             context.allEffectiveTerms.none { it.id == "abhyasa" }
     }
 

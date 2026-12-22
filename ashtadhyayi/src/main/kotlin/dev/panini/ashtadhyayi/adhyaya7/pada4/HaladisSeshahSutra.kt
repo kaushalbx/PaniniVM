@@ -24,7 +24,7 @@ object HaladisSeshahSutra : Sutra<DerivationState, DerivationChange>(
         // The इय्/उव् of 6.4.78 is a later substitute in the abhyāsa, not a consonant of the copied root: इयेष.
         if ("6.4.78" in context.appliedSutras) return false
         // The नीक् and नुक् of 7.4.84–7.4.86 come after the abhyāsa is shaped: पनीपत्यते, जङ्गम्यते.
-        if (listOf("7.4.84", "7.4.85", "7.4.86", "7.4.90", "7.4.91", "7.4.92").any { it in context.appliedSutras }) return false
+        if (listOf("7.4.84", "7.4.85", "7.4.86", "7.4.87", "7.4.90", "7.4.91", "7.4.92").any { it in context.appliedSutras }) return false
         // 6.1.17 and its 6.1.108 read the whole abhyāsa first: सुष्वाप, not सस्वाप.
         if (SharpurvahKhayahSutra.matches(context)) return false
         if (dev.panini.ashtadhyayi.adhyaya6.pada1.LityabhyasasyobhayesamSutra.matches(context) ||

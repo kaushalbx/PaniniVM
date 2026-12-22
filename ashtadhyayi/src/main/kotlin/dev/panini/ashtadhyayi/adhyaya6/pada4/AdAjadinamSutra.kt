@@ -19,6 +19,12 @@ object AdAjadinamSutra : Sutra<DerivationState, DerivationChange>(
         // ऋत् takes its ईयङ् first: आर्तीये.
         if (dev.panini.ashtadhyayi.adhyaya3.pada1.RterIyangSutra.matches(context)) return false
         if (sutra in context.appliedSutras) return false
+        // In the passive इङ् waits for 6.4.62 before 2.4.50 may make it गाङ्: अगायि.
+        if (context.terms.any { it.sourceDhatuId == "02.0041" } && (CinvadSutra.withholdsAdesha(context) && CinvadSutra.awaits(context) ||
+            dev.panini.ashtadhyayi.adhyaya2.pada4.VibhashaLunglrngohSutra.matches(context))) return false
+        // इङ् and ऋ take their पुक् before णि first: आपयत्, आर्पयत्.
+        if (context.terms.any { it.sourceDhatuId in setOf("02.0041", "01.1086", "03.0017") } && (dev.panini.ashtadhyayi.adhyaya7.pada3.ArtihriPukSutra.matches(context) ||
+            context.terms.any { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) && it.itProcessingPending })) return false
         val root = target(context) ?: return false
         val augment = context.allEffectiveTerms.firstOrNull { it.id == "at-agama" } ?: return true
         return augment in context.terms && augment.kind == TermKind.AGAMA && augment.upadesha == "अट्" &&

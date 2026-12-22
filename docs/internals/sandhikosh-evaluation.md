@@ -48,6 +48,26 @@ Use `build/sandhikosh-uoh-evaluation` for UoH and add
 Declared coverage is 252 Aṣṭādhyāyī rows/285 occurrences and 2,583 UoH
 rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 
+## Checkpoint — 2026-12-22, with the noun lexicon
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,486 | 1,209 | 4 | 1 | 808 |
+| Aṣṭādhyāyī alternatives | 1,847 | 847 | 5 | 1 | 835 |
+| UoH default | 6,893 | 2,471 | 0 | 4 | 5,563 |
+| UoH alternatives | 7,786 | 1,578 | 0 | 4 | 5,637 |
+
+- Against the checkpoint below: +40 / +43 / +341 / +364 pass. The gain comes from `ShabdaPratipadikas` (noun stems of a published
+  declension list, used only where their class declines correctly), more kṛt stems in `PrefixedKrdantas`, and the sūtras added since.
+- Against the row-level results of 2026-12-20, no row was lost but one, in alternatives mode: कर्मणः+रोमन्थ… expects the visarga to
+  stay before र. कर्मणः now has a proven source, so 6.1.114 gives कर्मणो.
+- The five errors are the four parenthesized rows and वुन्+लोपः (an anunāsika mark on वुन्ँल्, open).
+- What is left in UoH alternatives (1,578 rows), by the first difference:
+  - about 550 rows keep a visarga because the word is still not in the lexicon (निर्गतः+रावणः, परमाणुः+इति);
+  - about 330 rows write an avagraha for a merged आ or अ (माऽधुना), which no sūtra asks for, and 62 leave out the avagraha of 6.1.109 (वर्षेहम्);
+  - about 80 rows differ in anusvāra spelling only (संग्रह, सङ्ग्रह; final म् before a pause);
+  - the rest are small groups, many of them wrong expectations (मग्न अभवत्, यदेकदा).
+
 ## Checkpoint — 2026-12-21, after Phase 7
 
 | Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
@@ -59,7 +79,11 @@ rows/2,936 occurrences. The complete 77-task suite and `git diff --check` pass.
 
 - Against the checkpoint below: +19 / +22 / +438 / +441 pass. Most of the gain in UoH is participles and kṛt stems with an upasarga (अभिभूतो मया, हतोऽपि), which
   `PrefixedKrdantas` and the participles of `OnDemandParadigms` let into the lexicon.
-- One row was lost, in UoH alternatives: कुतः+इति+अतः+इति+अतः+आह now has more than the 4,096 alternatives the runner allows and stops with an error.
+- Run again on 2026-12-21 after the verb-table work: the same four totals.
+- After those runs the evaluator was changed to keep one analysis of each settled word, as the comparison is by sound only. The 13 rows
+  that stopped at the limit of 4,096 alternatives (1 Aṣṭādhyāyī, 12 UoH) now finish, 9 of them passing; 1,205 other rows were run with
+  them and none changed. The alternatives totals should so become 1,804 pass, 890 fail, 5 errors and 7,431 pass, 1,933 fail, 0 errors; the
+  full runs were not repeated.
 
 ## Checkpoint — 2026-12-19, after Phase 6
 

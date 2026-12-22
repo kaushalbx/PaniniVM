@@ -2,13 +2,14 @@ package dev.panini.derivation
 
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
+import dev.panini.core.Prayoga
 import dev.panini.core.TingAffix
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
  * Verb forms the Kāśikā gives, or that follow from its rules, mostly of लिट् and the ārdhadhātuka lakāras. Each row is
- * gaṇa | root or Dhātupāṭha id | lakāra | ending | sanādi affix | stated senses (CHANDAS, HIMSA, LUK for यङ्लुक्) | forms. The first form is the one
+ * gaṇa | root or Dhātupāṭha id | lakāra | ending | sanādi affix | stated senses (CHANDAS, HIMSA, LUK for यङ्लुक्, KARMANI for the passive) | forms. The first form is the one
  * [TingantaEngine.derive] gives; the rest are the options of [TingantaEngine.deriveAll], in any order.
  */
 class VerbFormTableTest {
@@ -270,7 +271,7 @@ class VerbFormTableTest {
         RUDHADI|अन्जूँ|LUNG|TIP|||आञ्जीत् आञ्जीद्
         CURADI|चिञ्|LAT|TIP|||चययति चपयति
         CURADI|नटँ|LAT|TIP|||नाटयति
-        CURADI|धूञ्|LUNG|TIP|||अदूधवत् अदूधवद् अधावीत् अधावीद्
+        CURADI|धूञ्|LUNG|TIP|||अदूधवत् अदूधवद् अदूधुनत् अदूधुनद् अधावीत् अधावीद्
         CURADI|च्यु|LUNG|TIP|||अचिच्यवत् अचिच्यवद् अचुच्यवत् अचुच्यवद्
         CURADI|उध्रसँ|LUNG|TIP|||औदिध्रसत् औदिध्रसद्
         TUDADI|मृङ्|LAT|TA|||म्रियते
@@ -435,7 +436,7 @@ class VerbFormTableTest {
         BHVADI|पठ्|LUT|TIP|सन्||पिपठिषिता
         BHVADI|भू|LUT|TA|यङ्||बोभूयिता
         BHVADI|भू|LUNG|TA|यङ्||अबोभूयिष्ट
-        TUDADI|तुद्|LUT|TA|यङ्||तोतुद्यिता
+        TUDADI|तुद्|LUT|TA|यङ्||तोतुदिता
         CURADI|10.0278|LAT|TIP|||कल्पयति
         BHVADI|भू|LING|TA|णिच्|ASHIS|भावयिषीष्ट
         DIVADI|04.0103|LING|TA|णिच्|ASHIS|क्षमयिषीष्ट
@@ -449,6 +450,203 @@ class VerbFormTableTest {
         BHVADI|01.1101|LAT|JHI|णिच्||गापयन्ति
         BHVADI|01.1101|LAT|ATAM|णिच्||गापयेते
         ADADI|द्विष्|LANG|JHI|णिच्||अद्वेषयन्
+        CURADI|10.0001|LUT|TA||KARMANI|चोरयिता चोरिता
+        BHVADI|01.0001|LUT|TA|णिच्|KARMANI|भावयिता भाविता
+        CURADI|10.0001|LUNG|ATAM||KARMANI|अचोरयिषाताम् अचोरिषाताम्
+        CURADI|10.0001|LUNG|TA||KARMANI|अचोरि
+        TANADI|08.0010|LUNG|ATAM|णिच्|KARMANI|अकारयिषाताम् अकारिषाताम्
+        DIVADI|04.0098|LRT|TA|णिच्|KARMANI|शमयिष्यते शमिष्यते शामिष्यते
+        DIVADI|04.0098|LUNG|TA|णिच्|KARMANI|अशमि अशामि
+        ADADI|02.0002|LUNG|ATAM||KARMANI|अवधिषाताम् अहसाताम् अघानिषाताम्
+        ADADI|02.0002|LUNG|TA||KARMANI|अवधि अघानि
+        ADADI|02.0002|LING|TA||ASHIS,KARMANI|वधिषीष्ट घानिषीष्ट
+        ADADI|02.0001|LUNG|TA||KARMANI|अघासि
+        JUHOTYADI|03.0010|LUT|TA||KARMANI|दाता दायिता
+        BHVADI|01.1051|LUT|TA||KARMANI|ग्लाता ग्लायिता
+        KRYADI|09.0071|LUT|TA||KARMANI|ग्रहीता ग्राहिता
+        BHVADI|01.0461|LAT|TA||KARMANI|गुप्यते गोपाय्यते
+        BHVADI|01.0461|LAT|VAHI||KARMANI|गुप्यावहे गोपाय्यावहे
+        BHVADI|01.0511|LAT|TA||KARMANI|कम्यते काम्यते
+        ADADI|02.0026|LAT|TA||KARMANI|शय्यते
+        ADADI|02.0060|LAT|TA||KARMANI|भूयते
+        ADADI|02.0039|LAT|TA||KARMANI|उच्यते
+        ADADI|02.0007|LAT|TA||KARMANI|ख्यायते
+        BHVADI|01.1157|LANG|ATAM||KARMANI|ऐज्येताम्
+        BHVADI|01.1157|LANG|JHA||KARMANI|ऐज्यन्त
+        BHVADI|01.1130|LUNG|TA||KARMANI|अलाभि अलम्भि
+        ADADI|02.0067|LIT|TA||KARMANI|जजागरे जागराञ्चक्रे जागराम्बभूवे जागरामासे
+        BHVADI|01.0002|LIT|IT||KARMANI|एधाञ्चक्रे एधाम्बभूवे एधामाहे
+        BHVADI|01.1086|LAT|TIP|णिच्||अर्पयति
+        JUHOTYADI|03.0003|LAT|TIP|णिच्||ह्रेपयति
+        KRYADI|09.0037|LAT|TIP|णिच्||व्लेपयति
+        BHVADI|01.0558|LAT|TIP|णिच्||क्नोपयति
+        ADADI|02.0051|LAT|TIP|णिच्||पालयति
+        BHVADI|01.1069|LAT|TIP|णिच्||पाययति
+        BHVADI|01.1161|LAT|TIP|णिच्||वाययति
+        KRYADI|09.0002|LAT|TIP|णिच्||प्रीणयति
+        SVADI|05.0010|LAT|TIP|णिच्||धूनयति
+        BHVADI|01.1130|LAT|TIP|णिच्||लम्भयति
+        BHVADI|01.1129|LAT|TIP|णिच्||रम्भयति
+        ADADI|02.0067|LAT|TIP|णिच्||जागरयति
+        ADADI|02.0063|LUNG|TIP|णिच्||असूषुपत् असूषुपद्
+        ADADI|02.0041|LUNG|TIP|णिच्||आपिपत् आपिपद् अजीगपत् अजीगपद्
+        BHVADI|01.0002|LUNG|TIP|णिच्||ऐदिधत् ऐदिधद्
+        ADADI|02.0059|LANG|JHI|णिच्||अवेदयन्
+        TUDADI|06.0149|LING|TIP|णिच्|ASHIS|प्रच्छ्यात् प्रच्छ्याद्
+        BHVADI|01.0995|LAT|TIP|णिच्||रोहयति रोपयति
+        JUHOTYADI|03.0002|LAT|TA|णिच्|HETUBHAYA|भीषयते भापयते
+        JUHOTYADI|03.0002|LAT|TIP|णिच्||भाययति
+        BHVADI|01.1099|LAT|TA|णिच्|HETUBHAYA|स्मापयते
+        BHVADI|01.0991|LAT|TIP|णिच्|AGATI|शातयति
+        BHVADI|01.0991|LAT|TIP|णिच्||शादयति
+        BHVADI|01.1070|LAT|TIP|णिच्|VIDHUNANA|वाजयति
+        BHVADI|01.1070|LAT|TIP|णिच्||वापयति
+        ADADI|02.0041|LUNG|TA|||ऐष्ट अगीष्ट
+        ADADI|02.0041|LRNG|TA|||ऐष्यत अगीष्यत
+        BHVADI|01.0001|LANG|JHI|सन्||अबुभूषन्
+        BHVADI|01.0001|LING|TIP|सन्|ASHIS|बुभूष्यात् बुभूष्याद्
+        BHVADI|01.0002|LAT|THAS_A|सन्||एदिधिषसे
+        TANADI|08.0010|LIT|TIP|सन्||चिकीर्षाञ्चकार चिकीर्षाम्बभूव चिकीर्षामास
+        KRYADI|09.0066|LIT|TIP|सन्||मुमुषिषाञ्चकार मुमुषिषाम्बभूव मुमुषिषामास
+        JUHOTYADI|03.0010|LAT|TIP|सन्||दित्सति
+        JUHOTYADI|03.0011|LAT|TA|सन्||धित्सते
+        BHVADI|01.1129|LAT|TA|सन्||रिप्सते
+        BHVADI|01.1130|LAT|TA|सन्||लिप्सते
+        SVADI|05.0017|LAT|TIP|सन्||शिक्षति
+        DIVADI|04.0065|LAT|TA|सन्||पित्सते
+        BHVADI|01.0979|LAT|TIP|सन्||पिपतिषति पित्सति
+        KRYADI|09.0004|LAT|TIP|सन्||मित्सति
+        BHVADI|01.1044|LAT|TIP|सन्||शिश्रयिषति शिश्रीषति
+        BHVADI|01.1081|LAT|TIP|सन्||सिस्वरिषति सुस्वूर्षति
+        ADADI|02.0027|LAT|TIP|सन्||यियविषति युयूषति
+        BHVADI|01.1045|LAT|TIP|सन्||बिभरिषति बुभूर्षति
+        ADADI|02.0063|LAT|TIP|सन्||सुषुप्सति
+        TUDADI|06.0145|LAT|TIP|सन्||चिकरिषति
+        TUDADI|06.0149|LAT|TIP|सन्||पिपृच्छिषति
+        RUDHADI|07.0002|LUT|TA|यङ्||बेभिदिता
+        RUDHADI|07.0002|LIT|TA|यङ्||बेभिदाञ्चक्रे बेभिदाम्बभूव बेभिदामास
+        JUHOTYADI|03.0010|LAT|TA|यङ्||देदीयते
+        ADADI|02.0026|LAT|TA|यङ्||शाशय्यते
+        ADADI|02.0026|LAT|ATAM|यङ्||शाशय्येते
+        BHVADI|01.0001|LING|TA|यङ्||बोभूयेत
+        CURADI|10.0338|LUT|TIP|||योजयिता योक्ता
+        CURADI|10.0348|LUT|TIP|||रेचयिता रेक्ता
+        CURADI|10.0349|LUT|TIP|||शेषयिता शेष्टा
+        CURADI|10.0347|LUT|TIP|||ज्राययिता ज्रेता
+        TUDADI|06.0151|LUNG|TIP|||अमाङ्क्षीत् अमाङ्क्षीद्
+        TUDADI|06.0149|LANG|JHI|||अपृच्छन्
+        TUDADI|06.0077|LUT|TIP|सन्||तितृंहिषिता तितृक्षिता
+        BHVADI|01.1017|LAT|TIP|सन्||बुबुन्दिषति
+        BHVADI|01.0050|LIT|TIP|सन्||सिसिधिषाञ्चकार सिसिधिषाम्बभूव सिसिधिषामास सिषित्साञ्चकार सिषित्साम्बभूव सिषित्सामास सिसेधिषाञ्चकार सिसेधिषाम्बभूव सिसेधिषामास
+        BHVADI|01.0461|LAT|TIP|णिच्||गोपयति गोपाययति
+        BHVADI|01.0461|LUNG|TIP|णिच्||अजूगुपत् अजुगोपायत् अजूगुपद् अजुगोपायद्
+        BHVADI|01.1163|LUNG|TA|णिच्||अजूहवत
+        BHVADI|01.1165|LUNG|TA|णिच्||अशूशवत अशिश्वयत
+        BHVADI|01.0288|LUNG|TA|णिच्||अववेष्टत अविवेष्टत
+        CURADI|10.0391|LUNG|TA|||अजीगणत अजगणत
+        BHVADI|01.0560|LAT|TIP|णिच्||स्फावयति
+        DIVADI|04.0082|LAT|TIP|णिच्||दूषयति
+        DIVADI|04.0082|LAT|TIP|णिच्|CITTAVIRAGA|दूषयति दोषयति
+        DIVADI|04.0089|LAT|TIP|णिच्||सेधयति
+        DIVADI|04.0089|LAT|TIP|णिच्|APARALAUKIKA|साधयति
+        BHVADI|01.0887|LAT|TIP|णिच्||हिडयति
+        BHVADI|01.0912|LAT|TIP|णिच्||क्राथयति
+        DIVADI|04.0025|LAT|TIP|णिच्||जरयति
+        DIVADI|04.0029|LAT|TA|णिच्||दापयते
+        KRYADI|09.0004|LAT|TIP|णिच्||मापयति
+        DIVADI|04.0041|LANG|TA|णिच्||अच्छाययत
+        BHVADI|01.1066|LAT|TIP|णिच्||शाययति
+        ADADI|02.0034|LUNG|TA|णिच्||और्णूनवत
+        BHVADI|01.1109|LUNG|TA|णिच्||अजुज्यवत
+        BHVADI|01.0517|LUNG|TA|णिच्||अचकाणत अचीकणत
+        ADADI|02.0068|LAT|TIP|णिच्||दरिद्रयति
+        JUHOTYADI|03.0008|LAT|TA|यङ्||जाहायते
+        DIVADI|04.0004|LAT|TA|यङ्||टेष्ठीव्यते तेष्ठीव्यते
+        BHVADI|01.1023|LAT|TA|यङ्||चेकीयते
+        BHVADI|01.0535|LAT|TA|यङ्||संसन्यते सासायते
+        BHVADI|01.0535|LRT|TA|यङ्||संसनिष्यते सासायिष्यते
+        BHVADI|01.1020|LAT|TA|यङ्||चङ्खन्यते चाखायते चंखन्यते
+        DIVADI|04.0044|LAT|TA|यङ्||जञ्जन्यते जाजायते जंजन्यते
+        RUDHADI|07.0016|LAT|TA|यङ्||बम्भज्यते
+        CURADI|10.0450|LRT|TA|यङ्||सोसूत्रिष्यते
+        BHVADI|01.0965|LAT|TIP|णिच्||ज्वलयति ज्वालयति
+        CURADI|10.0475|LAT|TIP|सन्||सुसुखयिषति
+        ADADI|02.0068|LAT|TA||KARMANI|दरिद्र्यते
+        TUDADI|06.0077|LAT|TIP|सन्||तितृंहिषति तितृक्षति
+        BHVADI|01.0438|LAT|TA|सन्||अम्बिबिषते
+        BHVADI|01.1043|LAT|TA|सन्||जुघुक्षते
+        JUHOTYADI|03.0017|LANG|TIP|सन्||आरिरिषत् आरिरिषद्
+        BHVADI|01.0862|LRT|TIP|||वर्त्स्यति
+        BHVADI|01.0862|LRT|TA|||वर्तिष्यते
+        BHVADI|01.0862|LAT|TIP|सन्||विवृत्सति
+        BHVADI|01.0862|LAT|TA|सन्||विवर्तिषते
+        BHVADI|01.0865|LRT|TIP|||स्यन्त्स्यति
+        BHVADI|01.0866|LUT|TIP|||कल्प्ता
+        BHVADI|01.0866|LAT|TIP|सन्||चिकॢप्सति
+        BHVADI|01.0842|LUNG|TIP|||अद्युतत् अद्युतद्
+        BHVADI|01.1143|LAT|TA|सन्||दिदृक्षते
+        KRYADI|09.0043|LAT|TA|सन्||जिज्ञासते
+        BHVADI|01.0991|LAT|TIP|सन्||शिशत्सति
+        TUDADI|06.0139|LAT|TIP|सन्||मुमूर्षति
+        CURADI|10.0412|LAT|TA|यङ्||सोसूच्यते
+        CURADI|10.0450|LAT|TA|यङ्||सोसूत्र्यते
+        CURADI|10.0451|LAT|TA|यङ्||मोमूत्र्यते
+        CURADI|10.0001|LOT|MIP|सन्||चुचोरयिषाणि
+        CURADI|10.0014|LAT|TIP|सन्||ओलिलण्डयिषति
+        CURADI|10.0324|LAT|TIP|सन्||जिजाययिषति जिगीषति
+        ADADI|02.0025|LAT|TA|सन्||सुसूषते
+        CURADI|10.0001|LAT|TIP|सन्||चुचोरयिषति
+        CURADI|10.0001|LIT|TIP|सन्||चुचोरयिषाञ्चकार चुचोरयिषाम्बभूव चुचोरयिषामास
+        CURADI|10.0001|LUNG|TIP|सन्||अचुचोरयिषीत् अचुचोरयिषीद्
+        CURADI|10.0001|LRT|TA|सन्||चुचोरयिषिष्यते
+        CURADI|10.0235|LAT|TA|सन्||यियावयिषते
+        CURADI|10.0275|LAT|TIP|सन्||चिच्यावयिषति चुच्यावयिषति
+        CURADI|10.0447|LAT|TA|सन्||अर्तिथयिषते
+        CURADI|10.0118|LAT|TIP|सन्||जिज्ञपयिषति ज्ञीप्सति
+        CURADI|10.0118|LANG|TIP|सन्||अजिज्ञपयिषत् अजिज्ञपयिषद् अज्ञीप्सत् अज्ञीप्सद्
+        BHVADI|01.0461|LAT|TIP|सन्||जुगुपिषति जुगोपिषति जुगुप्सति जुगोपायिषति
+        BHVADI|01.0511|LAT|TA|सन्||चिकमिषते चिकामयिषते
+        DIVADI|04.0001|LAT|TIP|सन्||दिदेविषति दुद्यूषति
+        DIVADI|04.0002|LAT|TIP|सन्||सिसेविषति सुस्यूषति
+        DIVADI|04.0160|LAT|TIP|सन्||अर्दिधिषति ईर्त्सति
+        SVADI|05.0016|LAT|TIP|सन्||ईप्सति
+        SVADI|05.0016|LUNG|TIP|सन्||ऐप्सीत् ऐप्सीद्
+        SVADI|05.0026|LAT|TIP|सन्||दिदम्भिषति धिप्सति धीप्सति
+        BHVADI|01.0535|LAT|TIP|सन्||सिसनिषति सिषासति
+        TANADI|08.0001|LAT|TIP|सन्||तितनिषति तितांसति तितंसति
+        ADADI|02.0068|LAT|TIP|सन्||दिदरिद्रिषति दिदरिद्रासति
+        ADADI|02.0034|LAT|TIP|सन्||ऊर्णुनविषति ऊर्णुनुविषति ऊर्णुनूषति
+        BHVADI|01.1124|LAT|TIP|सन्||तितीर्षति तितरिषति तितरीषति
+        KRYADI|09.0045|LAT|TA|सन्||वुवूर्षते विवरिषते विवरीषते
+        BHVADI|01.0332|LAT|TA|यङ्||अटाट्यते
+        BHVADI|01.0332|LUT|TA|यङ्||अटाटिता
+        BHVADI|01.1086|LAT|TA|यङ्||अरार्यते
+        KRYADI|09.0059|LAT|TA|यङ्||अशाश्यते
+        ADADI|02.0034|LAT|TA|यङ्||ऊर्णोनूयते
+        ADADI|02.0034|LING|JHA|यङ्||ऊर्णोनूयेरन्
+        KRYADI|09.0002|LING|TA|णिच्|ASHIS|प्रीणयिषीष्ट
+        ADADI|02.0067|LAT|TIP|सन्||जिजागीर्षति
+        KRYADI|09.0071|LAT|TA|यङ्||जरीगृह्यते
+        CURADI|10.0379|LIT|TA|||वादयाञ्चक्रे वादयाम्बभूव वादयामास ववदे
+        CURADI|10.0290|LUT|TIP|||भञ्जयिता भञ्जिता
+        ADADI|02.0075|LANG|JHI|||औशन्
+        BHVADI|01.0640|LAT|TA|यङ्||चञ्चूर्यते
+        BHVADI|01.0608|LAT|TA|यङ्||पम्फुल्यते
+        BHVADI|01.0857|LAT|TA|यङ्||सनीस्रस्यते
+        BHVADI|01.1075|LAT|TA|यङ्||जेघ्रीयते
+        BHVADI|01.1162|LAT|TA|यङ्||वेवीयते
+        BHVADI|01.0960|LAT|TA|यङ्||सेसिम्यते
+        ADADI|02.0063|LAT|TA|यङ्||सोषुप्यते
+        ADADI|02.0075|LAT|TA|यङ्||वावश्यते
+        JUHOTYADI|03.0009|LAT|TA|यङ्||जेहीयते
+        BHVADI|01.1074|LAT|TAS|सन्||पिपासतः
+        BHVADI|01.1074|LING|TIP|सन्|ASHIS|पिपास्यात् पिपास्याद्
+        BHVADI|01.1157|LING|TIP|सन्|ASHIS|यियक्ष्यात् यियक्ष्याद्
+        BHVADI|01.0541|LANG|TIP|सन्||अचिच्छमिषत् अचिच्छमिषद्
+        BHVADI|01.0232|LRT|TIP|सन्||अर्चिचिषिष्यति
+        ADADI|02.0038|LUNG|ATAM|सन्||अतुष्टूषिषाताम्
+        KRYADI|09.0071|LAT|TA|सन्||जिघृक्षते
+        ADADI|02.0075|LANG|ATAM||KARMANI|औश्येताम्
     """.trimIndent().lines().filter { it.isNotBlank() }
 
     @Test fun `every row gives exactly its forms`() {
@@ -456,8 +654,8 @@ class VerbFormTableTest {
         val wrong = rows.parallelStream().map { row ->
             val c = row.split("|"); val ending = TingAffix.valueOf(c[3]); val senses = c[5].split(",").filter(String::isNotEmpty)
             val got = runCatching { engine.forms(TingantaDerivationRequest(c[1], ending.vacana, ending.purusha, Lakara.valueOf(c[2]), pada = ending.pada,
-                gana = DhatuGana.valueOf(c[0]), sanadiPratyayas = listOf(c[4]).filter(String::isNotEmpty), chandas = "CHANDAS" in senses, yangLuk = "LUK" in senses, ashis = "ASHIS" in senses,
-                environments = (senses - setOf("CHANDAS", "LUK", "ASHIS")).map { DerivationalEnvironment.valueOf(it) }.toSet())) }.getOrElse { listOf("${it.message}") }
+                gana = DhatuGana.valueOf(c[0]), sanadiPratyayas = listOf(c[4]).filter(String::isNotEmpty), chandas = "CHANDAS" in senses, yangLuk = "LUK" in senses, ashis = "ASHIS" in senses, prayoga = if ("KARMANI" in senses) Prayoga.KARMANI else Prayoga.KARTARI,
+                environments = (senses - setOf("CHANDAS", "LUK", "ASHIS", "KARMANI")).map { DerivationalEnvironment.valueOf(it) }.toSet())) }.getOrElse { listOf("${it.message}") }
             val want = c[6].split(" ")
             if (got.toSet() == want.toSet() && got.first() == want.first()) "" else "$row => $got"
         }.toList().filter(String::isNotEmpty)

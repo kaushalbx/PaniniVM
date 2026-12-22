@@ -78,7 +78,9 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
         return term
     }
 
-    override fun matches(context: DerivationState): Boolean = sutra !in context.appliedSutras && target(context) != null
+    override fun matches(context: DerivationState): Boolean = sutra !in context.appliedSutras &&
+        // Before the सन् with इट् the root is doubled and takes guṇa instead: शिश्रयिषति.
+        !(context.terms.any { it.upadesha == "सन्" } && context.terms.none { it.id == "abhyasa" }) && target(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val term = requireNotNull(target(context))

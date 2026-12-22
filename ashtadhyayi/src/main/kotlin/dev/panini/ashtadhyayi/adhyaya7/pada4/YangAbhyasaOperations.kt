@@ -21,10 +21,13 @@ internal fun DerivationState.yangAbhyasa(): YangAbhyasa? {
 }
 
 /** 7.4.84's roots: वञ्चु, स्रंसु, ध्वंसु, भ्रंसु, कस, पत्लृ, पद, स्कन्दिर्. */
-internal val nikRoots = setOf("वञ्चुँ", "स्रंसुँ", "ध्वंसुँ", "भ्रंसुँ", "कसँ", "पतॢँ", "पदँ", "स्कन्दिँर्")
+internal val nikRoots = setOf("वञ्चुँ", "स्रंसुँ", "ध्वंसुँ", "भ्रंसुँ", "कसँ", "पतॢँ", "पदँ", "स्रन्सुँ", "ध्वन्सुँ", "भ्रन्सुँ", "वन्चुँ", "स्कन्दिँर्")
+
+/** 7.4.87's roots: चर and फल. */
+internal val caraPhalIds = setOf("01.0640", "01.0594", "01.0608")
 
 /** 7.4.86's roots: जप, जभ, दह, दश, भञ्ज, पश. */
-internal val japadiRoots = setOf("जपँ", "जभँ", "जभीँ", "दहँ", "दन्शँ", "भञ्जोँ", "पशँ")
+internal val japadiRoots = setOf("जपँ", "जभँ", "जभीँ", "दहँ", "दन्शँ", "भञ्जोँ", "भन्जोँ", "पशँ")
 
 private val nasals: Set<Varna> = setOf(Vyanjana.MA, Vyanjana.NA, Vyanjana.NNA, Vyanjana.NYA, Vyanjana.NGA)
 
@@ -49,7 +52,9 @@ internal fun DerivationState.rtBeforeYang(): DerivationTerm? {
 
 /** Which of 7.4.84–7.4.86 and 7.4.90 gives the abhyāsa an augment (नीक्, नुक्, रीक्); 7.4.83 holds only where none does. */
 internal fun YangAbhyasa.augmentSutra(luk: Boolean = false): String? = when {
-    upadesha in nikRoots -> "7.4.84"
+    // कस गतौ of the भ्वादि, not the अदादि कस्.
+    upadesha in nikRoots && root.sourceDhatuId != "02.0015" -> "7.4.84"
+    root.sourceDhatuId in caraPhalIds -> "7.4.87"
     anunasikanta() -> "7.4.85"
     upadesha in japadiRoots -> "7.4.86"
     rdupadha() -> if (luk) "7.4.91" else "7.4.90"
@@ -58,4 +63,4 @@ internal fun YangAbhyasa.augmentSutra(luk: Boolean = false): String? = when {
 }
 
 /** The abhyāsa has had its augment already. */
-internal fun DerivationState.yangAbhyasaShaped() = listOf("7.4.83", "7.4.84", "7.4.85", "7.4.86", "7.4.90", "7.4.91", "7.4.92").any { it in appliedSutras }
+internal fun DerivationState.yangAbhyasaShaped() = listOf("7.4.83", "7.4.84", "7.4.85", "7.4.86", "7.4.87", "7.4.90", "7.4.91", "7.4.92").any { it in appliedSutras }

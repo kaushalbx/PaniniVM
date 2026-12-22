@@ -22,7 +22,7 @@ object NaVyoLitiSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     internal fun forbids(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.any { it.kind == TermKind.DHATU && it.sourceDhatuId == "01.1162" }
+        context.effectiveContext.rupa.lakara == Lakara.LIT && context.effectiveContext.requestedSanadi.isEmpty() && context.terms.any { it.kind == TermKind.DHATU && it.sourceDhatuId == "01.1162" }
 
     override fun matches(context: DerivationState) = sutra !in context.appliedSutras && forbids(context) && context.terms.any { it.id == "abhyasa" }
 

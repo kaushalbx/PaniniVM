@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.upasargaWaitsForLyap
 import dev.panini.ashtadhyayi.adhyaya1.pada4.hasKriyayoga
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -33,7 +34,7 @@ internal fun upasargaRtiSite(state: DerivationState, sutra: String, namadhatu: B
             val right = state.terms[index + 1]
             left.varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
                 right.varnas.firstOrNull() in setOf(Svara.R, Svara.RR) &&
-                isUpasargaBeforeItsDhatu(state, left, right) &&
+                isUpasargaBeforeItsDhatu(state, left, right) && !state.upasargaWaitsForLyap(left) &&
                 !state.isBlockedAtBoundary(sutra, left.id, right.id)
         }
 }

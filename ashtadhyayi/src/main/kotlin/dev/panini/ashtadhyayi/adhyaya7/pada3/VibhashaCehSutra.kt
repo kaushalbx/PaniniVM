@@ -24,7 +24,7 @@ object VibhashaCehSutra : Sutra<DerivationState, DerivationChange>(
     override val appliesByDefault = false
 
     private fun root(context: DerivationState): DerivationTerm? {
-        if (sutra in context.appliedSutras || context.terms.none { it.id == "abhyasa" }) return null
+        if (context.terms.any { it.upadesha == "यङ्" && it.varnas.isNotEmpty() } || sutra in context.appliedSutras || context.terms.none { it.id == "abhyasa" }) return null
         return context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
             ?.takeIf { it.sourceDhatuId == "05.0005" && it.varnas.firstOrNull() == Vyanjana.CA && (context.effectiveContext.rupa.lakara == Lakara.LIT || "सन्" in context.effectiveContext.requestedSanadi) }
     }

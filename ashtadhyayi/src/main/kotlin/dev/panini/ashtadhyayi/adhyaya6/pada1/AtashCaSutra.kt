@@ -17,7 +17,7 @@ object AtashCaSutra : Sutra<DerivationState, DerivationChange>(
 
     /** ऋ of the जुहोत्यादि gaṇa is doubled, and its abhyāsa is इय् (6.4.78), before the आट् joins it: ऐयः. */
     private fun awaitsIyang(context: DerivationState) = context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LANG &&
-        context.terms.any { it.sourceDhatuId == "03.0017" } && "6.4.78" !in context.appliedSutras
+        context.terms.any { it.sourceDhatuId == "03.0017" } && context.effectiveContext.requestedSanadi.isEmpty() && "6.4.78" !in context.appliedSutras
 
     private fun target(state: DerivationState): Pair<DerivationTerm, DerivationTerm>? = state.terms.zipWithNext().firstOrNull { (augment, root) ->
         augment.kind == TermKind.AGAMA && augment.upadesha == "आट्" &&

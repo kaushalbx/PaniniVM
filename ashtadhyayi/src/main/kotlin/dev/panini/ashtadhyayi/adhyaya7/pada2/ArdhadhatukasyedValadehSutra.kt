@@ -44,6 +44,11 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.lakara in setOf(Lakara.LUT, Lakara.LRT, Lakara.LRNG) &&
             context.terms.any { it.kind == TermKind.DHATU && it.gana == dev.panini.core.DhatuGana.CURADI } &&
             context.allEffectiveTerms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
+        if (context.vrdadiAnit()) return false
+        // The stem is made first: चिकामयिषिष्यते, not an इट् before its सन्.
+        if (context.effectiveContext.requestedSanadi.any { asked -> (asked == "सन्" || asked == "यङ्") && context.allEffectiveTerms.none { it.upadesha == asked } }) return false
+        // In लिट् the इट् of सन् comes while the stem is made, before that of any ending: मुमुषिषाञ्चकार.
+        if (context.effectiveContext.rupa.lakara == Lakara.LIT && sanTakesIt(context)) return true
         // After आम् the लिट् is deleted (2.4.81), so its ending takes no इट्: एधाञ्चकृषे.
         if (context.allEffectiveTerms.any { it.upadesha == "आम्" }) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && ending.sourceTingAffix != null) return litTakesIt(context, ending)
@@ -74,7 +79,11 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
                 PhonologicalIdentity.BHU, PhonologicalIdentity.KR, PhonologicalIdentity.HR,
                 PhonologicalIdentity.JI, PhonologicalIdentity.CI, PhonologicalIdentity.NI,
             ) == true || dhatu?.upadesha in setOf("भू", "कृ", "हृ", "जि", "चि", "नी", "भूँ", "डुकृञ्", "हृञ्", "चिञ्", "जिञ्", "नीञ्") || ending.matchesAffix(KrtAffix.LYAP) || ending.id == "lyap_pratyaya")
-        if (isAniKtvaKtaLyap) return false
+        if (isAniKtvaKtaLyap && !(ending.matchesAffix(KrtAffix.KTVA) && context.terms.any { it.matchesAffix(SanadiAffix.NIC) })) return false
+        // The root that 2.4.53–2.4.56 put in is aniṭ, and it comes first: वक्तुम्, ख्यातुम्, वेतुम्.
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && dev.panini.ashtadhyayi.adhyaya2.pada4.AjerVyaghanapohSutra.matches(context)) return false
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms.none { it.matchesAffix(SanadiAffix.NIC) } &&
+            (context.appliedSutras.any { it in setOf("2.4.53", "2.4.54") } || dhatu?.varnas == "वी".toVarnas() || dhatu?.varnas == "वे".toVarnas() && dhatu.sourceDhatuId == "02.0043" || dhatu?.sourceDhatuId in setOf("02.0039", "02.0007"))) return false
         // The apṛkta व् of क्विप् is deleted by 6.1.67 before 7.2.35 can see a valādi affix: वेरपृक्तलोप wins over
         // the इट् of वलादि by pūrvavipratiṣedha (Mahābhāṣya on 1.4.2). गिः, पूः, not गिरिः.
         if (ending.matchesAffix(KrtAffix.KVIP)) return false
@@ -83,11 +92,11 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
         // 7.2.15 यस्य विभाषा: no इट् before a niṣṭhā for a root whose इट् is optional elsewhere — the उदित् roots
         // (7.2.56 उदितो वा before क्त्वा), the ऊदित् and स्वृ-सू-धू roots (7.2.44) and the रधादि (7.2.45): ततः, शान्तः, गुप्तः.
-        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
+        if (!context.hasSvarthaStem() && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
         // 7.2.56 उदितो वा: before क्त्वा an उदित् root takes इट् only optionally; that sūtra gives both branches.
-        if (ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu)) return false
+        if (!context.hasSvarthaStem() && ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu) && context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
         // 7.2.45 रधादिभ्यश्च: the same for the रधादि roots before क्त्वा, तुमुन्, तृच्, तव्यत् (नंष्टुम्, नशितुम्).
-        if (dhatu != null && radhadiOptionalItAffix(dhatu, ending)) return false
+        if (!context.hasSvarthaStem() && dhatu != null && radhadiOptionalItAffix(dhatu, ending)) return false
         if (dhatu != null && rushyadiNistha(dhatu, ending)) return false
         // 7.2.14 श्वीदितो निष्ठायाम्: nor for श्वि or an ईदित् root (जनीँ, दीपीँ): जातः, दीप्तः, शूनः.
         if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && shviOrIdit(dhatu)) return false
@@ -185,7 +194,7 @@ private fun shviOrIdit(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
     // 7.2.16 आदितश्च, for the आदित् roots (ञिमिदाँ: मिन्न). त्वर् has its own option in 7.2.28, and फल् its nipātana फुल्ल.
     val marked = withoutFinalShit(upadesha)
-    return marked.endsWith("ीँ") || upadesha == "टुओँश्वि" ||
+    return marked.endsWith("ीँ") || upadesha.startsWith("ईँ") || upadesha == "टुओँश्वि" ||
         (marked.endsWith("ाँ") && upadesha !in setOf("ञित्वराँ", "ञिफलाँ"))
 }
 
@@ -202,7 +211,9 @@ private fun shriOrUk(dhatu: DerivationTerm): Boolean {
 private fun optionalItRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
     val marked = withoutFinalShit(upadesha)
-    return marked.endsWith("ुँ") || marked.endsWith("ूँ") || upadesha in vibhashaItRoots
+    return marked.endsWith("ुँ") || marked.endsWith("ूँ") || upadesha.startsWith("उँ") ||
+        // Of these the रधादि are the divādi ones (7.2.45): the tudādi तृप् is seṭ, तृपित.
+        upadesha in vibhashaItRoots && (upadesha in setOf("स्वृ", "षूङ्", "धूञ्") || radhadiRoot(dhatu))
 }
 
 internal fun isLiveSic(term: DerivationTerm): Boolean = term.upadesha == "सिँच्" && term.varnas.isNotEmpty()
@@ -215,6 +226,8 @@ private fun sicTakesIt(context: DerivationState): Boolean {
     if (dev.panini.ashtadhyayi.adhyaya2.pada4.GatisthaghupabhubhyahSicahParasmaipadesuSutra.matches(context)) return false
     if (YamaramanamatamSakCaSutra.matches(context)) return false
     val dhatu = context.terms.subList(0, sicIndex).lastOrNull { it.kind == TermKind.DHATU } ?: return false
+    // With णिच् the stem has more than one vowel (7.2.10): अकारयिषाताम्.
+    if (context.terms.subList(0, sicIndex).any { it.matchesAffix(SanadiAffix.NIC) }) return true
     return dhatu.itStatus == ItStatus.SET || context.hasSvarthaStem()
 }
 
@@ -229,7 +242,7 @@ private fun siyutTakesIt(context: DerivationState): Boolean {
     val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU } ?: return false
     // A stem with णिच् has more than one vowel, so 7.2.10 does not bar the इट्: क्षमयिषीष्ट, भावयिषीष्ट.
     if (context.terms.subList(context.terms.indexOf(dhatu) + 1, index).any { it.matchesAffix(SanadiAffix.NIC) }) return true
-    return dhatu.itStatus == ItStatus.SET
+    return dhatu.itStatus == ItStatus.SET || context.hasSvarthaStem()
 }
 
 private fun sanIndex(context: DerivationState) =
@@ -246,6 +259,12 @@ private fun sanTakesIt(context: DerivationState): Boolean {
     if (context.terms[index].varnas.firstOrNull() != dev.panini.shiksha.Vyanjana.SA) return false
     if (with(dev.panini.ashtadhyayi.adhyaya3.pada1.GupTijKitsadbhyahSanSutra) { context.terms[index].isNonArdhadhatukaSan() }) return false
     val dhatu = context.terms.subList(0, index).lastOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+    // A stem in णि or आय has more than one vowel (7.2.10): चुचोरयिषति, जुगोपायिषति.
+    if (context.terms.subList(context.terms.indexOf(dhatu) + 1, index).any { it.matchesAffix(SanadiAffix.NIC) || it.upadesha == "णिङ्" || it.matchesAffix(SanadiAffix.AYA) })
+        return SanivantardhaSutra.decided(context.terms[index]) != false && !SanivantardhaSutra.matches(context)
+    // 7.2.49 first decides for its own roots: शिश्रयिषति, शिश्रीषति.
+    SanivantardhaSutra.decided(context.terms[index])?.let { return it }
+    if (SanivantardhaSutra.governs(dhatu)) return false
     if (dhatu.itStatus != ItStatus.SET) return false
     val entry = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
     val taught = entry?.derivationalSurface?.toVarnas() ?: dhatu.varnas
@@ -256,7 +275,7 @@ private fun sanTakesIt(context: DerivationState): Boolean {
 /** An उदित् root as listed in the Dhātupāṭha (क्रमुँ, शमुँ): 7.2.56 उदितो वा. */
 internal fun uditRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
-    return upadesha.endsWith("ुँ")
+    return upadesha.endsWith("ुँ") || upadesha.startsWith("उँ") // उँबुन्दिँर्: बुन्न
 }
 
 /** The stem ends in आय or ईयङ् (3.1.28–3.1.29), which the ārdhadhātuka affix then follows. */
@@ -271,7 +290,17 @@ private fun sanadiStemIndex(context: DerivationState): Int? =
 private fun sanadiTarget(context: DerivationState): Int? {
     val stem = sanadiStemIndex(context) ?: return null
     return context.terms.withIndex().drop(stem + 1).firstOrNull { (_, term) ->
-        !term.itProcessingPending && (term.kind == TermKind.PRATYAYA && term.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA ||
-            term.upadesha in setOf("तासि", "तासिँ") || term.id == "siyut")
+        !term.itProcessingPending && (term.kind == TermKind.PRATYAYA && term.upadesha in setOf("स्य", "सिँच्", "तासि", "तासिँ") && term.varnas.isNotEmpty() || term.id == "siyut" && context.effectiveContext.isAshirling)
     }?.index?.takeIf { context.terms[it - 1].id != "it-agama" }
+}
+
+/** 7.2.59–7.2.60: after वृत् to कृप् in the parasmaipada, once the affix after the root is known (or is meant by the lakāra). */
+internal fun DerivationState.vrdadiAnit(): Boolean {
+    val index = terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
+    val root = terms.getOrNull(index) ?: return false
+    val next = terms.getOrNull(index + 1)
+    val meant = when (effectiveContext.rupa.lakara) { Lakara.LRT, Lakara.LRNG -> "स्य"; Lakara.LUT -> "तासि"; else -> null }
+        .takeIf { effectiveContext.requestedSanadi.isEmpty() && (next?.sourceTingAffix != null || next?.upadesha in setOf("लृट्", "लृङ्", "लुट्")) }
+    val affix = if (meant != null) next?.copy(upadesha = meant) else next
+    return NaVrdbhyashCaturbhyahSutra.forbids(this, root, affix) || TasiCaKlpahSutra.forbids(this, root, affix)
 }

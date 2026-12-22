@@ -20,6 +20,7 @@ object YivarnayorDidhiveviSutra : Sutra<DerivationState, DerivationChange>(
         if (upadesha !in setOf("दीधीङ्", "वेवीङ्") || root.varnas.lastOrNull() != Svara.II) return null
         // The ending इट् is replaced by ए or ऐ (3.4.79, 3.4.93) save in लङ् and लिङ्, so it is no इ-vowel here: दीध्ये, दिदीध्ये.
         if (context.effectiveContext.rupa.lakara in setOf(dev.panini.core.Lakara.LIT, dev.panini.core.Lakara.LAT, dev.panini.core.Lakara.LOT) && context.terms.last().sourceTingAffix == dev.panini.core.TingAffix.IT) return null
+        if (context.terms.getOrNull(index + 1)?.let { it.matchesAffix(dev.panini.core.KrtAffix.LYUT) || it.matchesAffix(dev.panini.core.KrtAffix.ANIYAR) } == true) return null // the यु is अन: दीध्यन
         val next = context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull()
         return root.takeIf { next == Vyanjana.YA || next == Svara.I || next == Svara.II }
     }

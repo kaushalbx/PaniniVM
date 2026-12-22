@@ -52,18 +52,18 @@ object AtaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.matchesAffix(SanadiAffix.NIC) } && MitDhatus.isMitIn(context, stem)) return false
         // Nor after 6.4.92 has shortened it (ज्वलयति, ग्लपयति).
         if ("6.4.92" in context.appliedSutras) return false
+        // After 6.4.51 the मित् root is still the one before णि: शमिष्यते beside the शामिष्यते of 6.4.93.
+        if ("6.4.51" in context.appliedSutras && MitDhatus.isMitIn(context, stem)) return false
         // 1.1.57: an अ deleted by 6.4.48 stands in its place for this rule on the preceding vowel (कथयति, not काथयति).
         // 7.4.1 shortens what this rule lengthened; it does not lengthen it again.
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if ("6.4.48" in context.appliedSutras) return false
-        // 7.3.34 नोदात्तोपदेशस्य मान्तस्यानाचमेः, 7.3.35 जनिवध्योश्च: no vṛddhi before चिण् (अशमि, अजनि).
-        // उदात्तोपदेश by the Dhātupāṭha's accent (क्षमूँ is वेट् but उदात्त: अक्षमि); not आचम्, कम्, वम् (vārttika: अकामि, अवामि).
-        val entry = stem.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
-        val udattopadeshaMantra = stem.varnas.lastOrNull() == dev.panini.shiksha.Vyanjana.MA &&
-            (entry?.svara == dev.panini.shiksha.Accent.UDATTA || entry == null && stem.itStatus == dev.panini.shiksha.ItStatus.SET) &&
-            entry?.upadesha !in setOf("चमुँ", "कमुँ", "टुवमँ")
-        if (affix.upadesha == "चिण्" && (udattopadeshaMantra ||
-                stem.surface in setOf("जन्", "वध्"))) return false
+        if (dev.panini.ashtadhyayi.adhyaya7.pada3.NodattopadeshasyaMantasyaSutra.forbids(context, stem, affix) ||
+            dev.panini.ashtadhyayi.adhyaya7.pada3.JanivadhyoshCaSutra.forbids(stem, affix)) return false
+        // The नुम् of 7.1.61, 7.1.63 and 7.1.64 leaves the अ no upadhā: रन्धक, जम्भक, रम्भक, लम्भक. (लाभ has none by 7.1.67.)
+        if (dev.panini.ashtadhyayi.adhyaya7.pada1.takesNumBeforeAcKrt(stem, affix)) return false
+        // The guṇa of 7.3.85 is not lengthened again: जागरयति (Kāśikā on 7.3.85).
+        if ("7.3.85" in context.appliedSutras && stem.sourceDhatuId == "02.0067") return false
         val isUpadhaA = penultimateAIndex(stem.varnas) != null
         val isNniti = affix.hasEffectiveMarker(ItMarker.NYIT) ||
                       affix.hasEffectiveMarker(ItMarker.NIT) ||

@@ -27,7 +27,7 @@ object RudavidaSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ATIDESHA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
-    private val roots = setOf("रुदिँर्", "विदँ", "मुषँ", "ग्रहँ", "ञिष्वपँ", "प्रच्छँ")
+    private val roots = setOf("रुदिँर्", "विदँ", "मुषँ", "ग्रहँ", "ञिष्वपँ", "प्रच्छँ", "प्रछँ")
 
     private fun san(context: DerivationState) = context.terms.withIndex().firstOrNull { (_, t) ->
         t.kind == TermKind.PRATYAYA && t.upadesha == "सन्" && !t.itProcessingPending

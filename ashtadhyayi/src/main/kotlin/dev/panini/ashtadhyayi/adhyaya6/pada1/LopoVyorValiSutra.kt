@@ -113,5 +113,5 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
  */
 private fun rootYBeforeNistha(context: DerivationState, left: dev.panini.derivation.DerivationTerm, right: dev.panini.derivation.DerivationTerm) =
     left.kind == dev.panini.derivation.TermKind.DHATU && left.varnas.lastOrNull() == Vyanjana.YA &&
-        right.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KTVA) &&
+        right.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KTVA, dev.panini.core.KrtAffix.KTIN) &&
         context.terms.none { it.id == "it-agama" }

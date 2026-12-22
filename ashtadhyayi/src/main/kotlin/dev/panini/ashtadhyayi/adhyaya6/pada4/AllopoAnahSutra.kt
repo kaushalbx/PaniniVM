@@ -45,8 +45,8 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
 
         if (stem.varnas.takeLast(2) != an) return false
 
-        // 6.4.137: na saṃyogād vamantāt - Elision of 'a' is blocked after conjuncts ending in v/m (like 'ātman', 'brahman')
-        val isConjunctOrVamanta = stem.varnas.takeLast(4) in blockedConjunctEndings ||
+        // 6.4.137: na saṃyogād vamantāt - Elision of 'a' is blocked after conjuncts ending in v/m (ātmanā, brahmaṇā, karmaṇā)
+        val isConjunctOrVamanta = stem.varnas.takeLast(4).let { it.size == 4 && it[0] is Vyanjana && it[1] in setOf(Vyanjana.VA, Vyanjana.MA) } ||
             stem.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.NA)
         if (isConjunctOrVamanta) return false
 
@@ -69,8 +69,4 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private val an: List<Varna> = listOf(Svara.A, Vyanjana.NA)
-    private val blockedConjunctEndings: Set<List<Varna>> = setOf(
-        listOf(Vyanjana.TA, Vyanjana.MA, Svara.A, Vyanjana.NA),
-        listOf(Vyanjana.HA, Vyanjana.MA, Svara.A, Vyanjana.NA),
-    )
 }

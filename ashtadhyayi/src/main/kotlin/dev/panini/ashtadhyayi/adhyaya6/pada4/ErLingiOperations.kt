@@ -16,7 +16,7 @@ internal fun aFinalRootBeforeKitLing(context: DerivationState): DerivationTerm? 
     if (!context.effectiveContext.isAshirling) return null
     if (context.terms.none { it.id == "yasut" && it.hasEffectiveMarker(ItMarker.KIT) }) return null
     val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-    return root.takeIf { it.varnas.lastOrNull() == Svara.AA }
+    return root.takeIf { it.varnas.lastOrNull() == Svara.AA && context.yasutAfter(it) != null } // not पिपास्यात्
 }
 
 internal fun upadeshaOf(root: DerivationTerm) =
@@ -30,4 +30,4 @@ internal val ghumasthadi = setOf("मा", "माङ्", "मेङ्", "ष�
 
 /** The roots of 6.4.66 घुमास्थागापाजहातिसाम्. */
 internal fun isGhumasthadi(root: DerivationTerm, context: DerivationState) =
-    SamjnaAssignment(root.id, Samjna.GHU) in context.samjnas || upadeshaOf(root) in ghumasthadi || root.sourceDhatuId == "01.1074"
+    SamjnaAssignment(root.id, Samjna.GHU) in context.samjnas || upadeshaOf(root) in ghumasthadi || root.sourceDhatuId in setOf("01.1074", "03.0026")

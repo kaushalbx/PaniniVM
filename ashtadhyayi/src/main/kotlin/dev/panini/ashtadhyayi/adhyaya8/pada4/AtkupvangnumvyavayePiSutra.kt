@@ -135,6 +135,12 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         val target = findTarget(context) ?: return null
         val positions = phonologicalPositions(context)
 
+        // A stem supplied whole has its own ṇatva settled: the न of अनुलेपनी stays after गात्र-, that of क्षिप्नु after ष्.
+        // The final न् is open to it before a vowel ending: कर्मणा, मन्त्रिणः.
+        if (context.effectiveContext.rupa.vibhakti != null && context.effectiveContext.samasaType == null &&
+            target.term.kind == TermKind.PRATIPADIKA && target.term.sourceDhatuId == null && target.varnaIndex != target.term.upadesha?.toVarnas()?.lastIndex &&
+            target.term.upadesha?.toVarnas()?.getOrNull(target.varnaIndex) == Vyanjana.NA) return "own"
+
         // 8.4.37: padāntasya blocks retroflexion at the end of a word (ending in 'न्')
         if (target.targetPosition == positions.lastIndex ||
             (target.term.formedPadaRupa != null && context.isPadaFinalVarna(target.term, target.varnaIndex))) return "8.4.37"
@@ -148,9 +154,9 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
             context.allEffectiveTerms.any { term -> (term.sourceDhatuId?.let { id ->
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return "8.4.39"
         // क्षुभान keeps its न too.
-        if (context.allEffectiveTerms.any { it.sourceDhatuId == "09.0055" }) return "8.4.39"
+        if (context.allEffectiveTerms.any { it.sourceDhatuId == "09.0055" } && context.effectiveContext.requestedSanadi.isEmpty() && context.effectiveContext.requestedKrt.isEmpty()) return "8.4.39"
         // तृप्नु is in the gaṇa: तृप्नोति.
-        if (context.allEffectiveTerms.any { it.sourceDhatuId == "05.0028" }) return "8.4.39"
+        if (context.allEffectiveTerms.any { it.sourceDhatuId == "05.0028" } && context.effectiveContext.requestedKrt.isEmpty() && context.effectiveContext.requestedSanadi.isEmpty()) return "8.4.39"
         // नृतिर्यङि प्रयोजयति (Kāśikā on 8.4.39): नरीनृत्यते, नर्नर्त्ति.
         if (nrtiYangi(context)) return "8.4.39"
 
@@ -229,10 +235,16 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                     owned.term, owned.varnaIndex)) return null
             return Target(owned.term, owned.varnaIndex, triggerPosition, targetPosition)
         }
+        // The न् right after the ऊर् of ऊर्णु, whatever र् the ending has: ऊर्णोनूयेरन्.
+        val urnu = (1..positions.lastIndex).firstOrNull { positions[it].varna == Vyanjana.NA && positions[it - 1].varna == Vyanjana.RA &&
+            positions[it - 1].term.id == "ajadi" && positions[it].term.id == "abhyasa" }
+        if (urnu != null) return Target(positions[urnu].term, positions[urnu].varnaIndex, urnu - 1, urnu)
         // The न of a vikaraṇa is read from the र्/ष्/ऋ before it, not from one in the ending: वृण्वीरन्.
         val shnu = positions.indexOfFirst { it.term.matchesUpadesha("श्नु") && it.varna == Vyanjana.NA }
         // A root's own न् before व् (रिन्व्, रन्व्) is read inside the root, whatever the affix has: रिण्विता.
-        val own = positions.indexOfFirst { it.term.kind == TermKind.DHATU && it.varna == Vyanjana.NA && it.term.varnas.getOrNull(it.varnaIndex + 1) == Vyanjana.VA }
+        val own = positions.indexOfFirst { it.term.kind == TermKind.DHATU && it.varna == Vyanjana.NA &&
+            // so is the नुक् of प्रीञ् (7.3.37): प्रीणयिषीष्ट.
+            (it.term.varnas.getOrNull(it.varnaIndex + 1) == Vyanjana.VA || it.term.sourceDhatuId in setOf("09.0002", "10.0373") && it.varnaIndex == it.term.varnas.lastIndex) }
         val inRoot = (own - 1 downTo 0).firstOrNull { positions[it].term.id == positions[own].term.id && positions[it].varna in triggers }
         // So is the न of श्नम् before its अ, whatever the ending has: रिणक्षि.
         val infix = positions.indexOfFirst { it.term.kind == TermKind.DHATU && it.term.gana == DhatuGana.RUDHADI && it.varna == Vyanjana.NA && it.term.varnas.getOrNull(it.varnaIndex + 1) == Svara.A }
@@ -259,7 +271,7 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                     it.samjna in setOf(dev.panini.shiksha.Samjna.ANIYAR, dev.panini.shiksha.Samjna.LYUT)
             } ||
                 // The niṣṭhā न of 8.2.42 ff. (द्राण, वृक्ण) is in the same pada as its root.
-                targetOwned.term.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU)
+                targetOwned.term.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KTIN)
             if (triggerOwned.term.kind == TermKind.DHATU && !isKrdantaNimitta && shnu < 0 && !isLotAni(context, targetOwned.term)) return null
         }
         return Target(targetOwned.term, targetOwned.varnaIndex, triggerPosition, targetPosition)

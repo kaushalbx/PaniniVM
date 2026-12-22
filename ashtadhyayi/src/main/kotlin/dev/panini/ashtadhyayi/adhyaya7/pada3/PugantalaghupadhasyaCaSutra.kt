@@ -51,7 +51,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
      * or ārdhadhātuka (3.4.113–114), so the nimitta is any following affix. A light upadhā stands before one consonant.
      */
     override val vakya = Vakya(
-        sthani = Sthani(Sthana.UPADHA, antya = Vyanjana.entries.toSet(), upadha = setOf(Svara.I, Svara.U, Svara.R, Svara.L)),
+        sthani = Sthani(Sthana.UPADHA, antya = Vyanjana.entries.toSet(), upadha = setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.L)),
         para = ParaNimitta(),
         karya = Karya.GUNA,
         anuvrtti = "अङ्गस्य (6.4.1) पुगन्तलघूपधस्य इकः (1.1.3) गुणः (7.3.82) सार्वधातुकार्धधातुकयोः (7.3.84)",
@@ -64,15 +64,20 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any(dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra::makesNgit)) return false
         if (dev.panini.ashtadhyayi.adhyaya1.pada2.VijaItSutra.forbidsGuna(context)) return false
         // The अ that 6.4.48 dropped before णि still stands between (1.1.57), so the vowel before it is no upadhā: मृगयते, गृहयते.
-        if ("6.4.48" in context.appliedSutras && context.terms.any { it.matchesAffix(SanadiAffix.NIC) }) return false
+        if ("6.4.48" in context.appliedSutras && (context.terms.any { it.matchesAffix(SanadiAffix.NIC) } || "6.4.51" in context.appliedSutras)) return false
+        if ("6.4.92" in context.appliedSutras && context.terms.any { it.sourceDhatuId == "01.0887" }) return false // हिडयति
+        // Before सन् the इट् is settled first, which decides whether सन् is kit (1.2.10, 1.2.26): सिसिधिषाञ्चकार, सिषित्साञ्चकार.
+        if (context.terms.any { it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA } && (dev.panini.ashtadhyayi.adhyaya7.pada2.SvaratisutisuyatiSutra.matches(context) ||
+                dev.panini.ashtadhyayi.adhyaya7.pada2.ArdhadhatukasyedValadehSutra.matches(context))) return false
         if ("7.4.7" in context.appliedSutras || "7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if (NabhyastasyaciSutra.forbids(context)) return false // 7.3.87: वरीवृतीति, नेनिजानि
         // The सन् of 3.1.5–3.1.6 is not ārdhadhātuka (Kāśikā on 3.1.7): जुगुप्सते, चिकित्सति.
         if (context.terms.any { with(dev.panini.ashtadhyayi.adhyaya3.pada1.GupTijKitsadbhyahSanSutra) { it.isNonArdhadhatukaSan() } }) return false
         // The root, not a लिट् abhyāsa in front of it: बुबोध, इयेष.
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
+        if (pugantaIndex(context, dhatu) != null && context.terms.none { it.itProcessingPending }) return true
         if (context.effectiveContext.rupa.lakara == Lakara.LING &&
-            context.terms.none { it.id == "yasut" || it.id == "siyut" }) return false
+            context.terms.none { it.id == "yasut" || it.id == "siyut" || it.upadesha == "सन्" }) return false
         if (beforeShap(context, dhatu) || optionalKtva(context, dhatu) || setSan(context, dhatu))
             return lightUpadhaIndex(dhatu.varnas) != null
         val hasNic = context.terms.any { it.matchesAffix(SanadiAffix.NIC) }
@@ -125,7 +130,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if (dhatu.blocksNicGuna) return false
         // ईयङ् right after the root is ṅit: ऋतीयिता.
         if (context.terms.getOrNull(context.terms.indexOf(dhatu) + 1)?.upadesha == "ईयङ्") return false
-        return ((((hasNic && !dhatu.blocksNicGuna) && ending != null) || isAdadiStrong || beforeArdhadhatuka)) &&
+        return ((((hasNic && !dhatu.blocksNicGuna) && (ending != null || context.terms.any { it.upadesha == "सन्" })) || isAdadiStrong || beforeArdhadhatuka)) &&
             lightUpadhaIndex(dhatu.varnas) != null
     }
 
@@ -159,6 +164,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
      */
     private fun setSan(context: DerivationState, dhatu: DerivationTerm): Boolean {
         if ("1.2.26" in dhatu.establishedBySutras) return false
+        if (dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(dhatu)) return false // ṅit: पुपुटिषति
+        if (context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) }) return false // तितेजयिषति: the सन् is not right after the root
         val san = context.terms.dropWhile { it.id != dhatu.id }.drop(1).firstOrNull { it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA }
             ?: return false
         if (context.terms.none { it.id == "it-agama" && it.augmentTargetId == san.id }) return false
@@ -170,6 +177,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         // 1.2.26 रलो व्युपधाद्धलादेः संश्च: the seṭ सन् likewise (मुमुदिषते / मुमोदिषते).
         if (setSan(context, dhatu) && isVyupadhaRalanta(dhatu)) return true
         if ("1.2.26" in dhatu.establishedBySutras) return false
+        if (dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(dhatu)) return false // ṅit: पुडित्वा
         val affix = context.terms.lastOrNull { it.matchesAffix(KrtAffix.KTVA) } ?: return false
         return context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } && !context.isKngit(affix) && isVyupadhaRalanta(dhatu)
     }
@@ -182,7 +190,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun guna(context: DerivationState): DerivationChange {
         val dhatu = context.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
-        val index = requireNotNull(lightUpadhaIndex(dhatu.varnas))
+        val index = pugantaIndex(context, dhatu) ?: requireNotNull(lightUpadhaIndex(dhatu.varnas))
         val source = dhatu.varnas[index] as Svara
         val replacement = requireNotNull(Varnamala.getGuna(source))
         return DerivationChange(
@@ -200,6 +208,11 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.isKngit(affix)) return false
         return !isVyupadhaRalanta(dhatu)
     }
+
+    /** The इक् before the पुक् of 7.3.36, long or short: ह्रेपयति, अर्पयति. */
+    private fun pugantaIndex(context: DerivationState, dhatu: dev.panini.derivation.DerivationTerm): Int? = (dhatu.varnas.lastIndex - 1).takeIf {
+        "7.3.36" in context.appliedSutras && "7.4.1" !in context.appliedSutras && it >= 0 && dhatu.varnas.last() == Vyanjana.PA &&
+            dhatu.varnas[it] in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R) }
 
     private fun lightUpadhaIndex(varnas: List<Varna>): Int? =
         (varnas.lastIndex - 1).takeIf { index ->

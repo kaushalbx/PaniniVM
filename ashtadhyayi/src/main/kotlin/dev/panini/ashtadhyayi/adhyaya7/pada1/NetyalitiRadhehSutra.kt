@@ -23,7 +23,7 @@ object NetyalitiRadhehSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     internal fun forbids(context: DerivationState, root: DerivationTerm): Boolean =
-        root.listedRoot()?.upadesha == "रधँ" && context.effectiveContext.rupa.lakara != Lakara.LIT &&
+        root.listedRoot()?.upadesha == "रधँ" && context.effectiveContext.let { it.rupa.lakara != Lakara.LIT || "सन्" in it.requestedSanadi } &&
             context.terms.getOrNull(context.terms.indexOf(root) + 1)?.upadesha == "इट्"
 
     private fun root(context: DerivationState) = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }

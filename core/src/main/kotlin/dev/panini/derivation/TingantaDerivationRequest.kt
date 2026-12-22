@@ -1,5 +1,6 @@
 package dev.panini.derivation
 
+import dev.panini.shiksha.toVarnas
 import dev.panini.core.Kala
 import dev.panini.core.Lakara
 import dev.panini.core.PadaType
@@ -57,7 +58,10 @@ data class TingantaDerivationRequest(
             "A sanādi affix may be introduced only once in one tiṅanta request."
         }
         // A ṇic stem conjugates with śap whatever the root's own gaṇa. Curādi keeps its gaṇa because its ṇic is svārthika.
-        val stemTerm = if (withoutSvarthaNic) dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI)
+        // So does a सन् or यङ् stem (3.1.68): दित्सति, not like ददाति; शाशय्यते, not like शेते.
+        val stemTerm = if (withoutSvarthaNic || !yangLuk && dhatuTerm.gana != null && affixes.any { it == SanadiAffix.SAN || it == SanadiAffix.YANG })
+            dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI,
+                itStatus = if (withoutSvarthaNic && dhatuTerm.upadesha?.endsWith("िँ") != true && AnitKarika.names(dhatuTerm.varnas)) dev.panini.shiksha.ItStatus.ANIT else dhatuTerm.itStatus)
             else if (dev.panini.core.SanadiAffix.NIC in affixes && dhatuTerm.gana != null &&
             dhatuTerm.gana != dev.panini.core.DhatuGana.CURADI) dhatuTerm.copy(gana = dev.panini.core.DhatuGana.BHVADI)
             // यक् makes an अ-final stem whatever the gaṇa, so the endings are those after शप्: क्रीयन्ते, अद्यन्ते.
@@ -84,5 +88,24 @@ data class TingantaDerivationRequest(
             } + (if (chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet()) + environments,
         ),
         )
+    }
+}
+
+/**
+ * The अनिट्कारिकाः that the Kāśikā gives on 7.2.10, by the form of the root. A चुरादि root is seṭ with its णिच्, being of more than
+ * one vowel then; without it (आधृषाद्वा) the kārikās decide: योक्ता, रेक्ता, शेष्टा, ज्रेता. Only the roots they name without
+ * restriction to a gaṇa are here (not तृप्यति, बुध्यति), and an इदित् root like भजिँ is not the भञ्ज् they name.
+ */
+private object AnitKarika {
+    private val consonantal = ("शक् घस् रभ् यभ् लभ् यम् रम् नम् गम् दिह् दुह् मिह् रुह् वह् नह् दह् लिह् दिश् दृश् दंश् मृश् स्पृश् रिश् रुश् क्रुश् विश् लिश् " +
+        "रुध् राध् युध् बन्ध् साध् क्रुध् क्षुध् व्यध् शिष् पिष् त्विष् विष् श्लिष् द्विष् कृष् तप् तिप् आप् वप् स्वप् लिप् लुप् सृप् शप् छुप् क्षिप् " +
+        "अद् हद् स्कन्द् भिद् छिद् क्षुद् शद् सद् खिद् तुद् नुद् पच् वच् विच् रिच् रञ्ज् प्रच्छ् निज् सिच् मुच् भज् भञ्ज् भ्रस्ज् त्यज् यज् युज् रुज् सञ्ज् मस्ज् भुज् स्वञ्ज् सृज्")
+        .split(" ").map { it.toVarnas() }.toSet()
+    private val setVowelFinal = "वृ श्वि डी शी श्रि रु स्नु क्षु यु नु क्ष्णु".split(" ").map { it.toVarnas() }.toSet()
+
+    fun names(root: List<dev.panini.shiksha.Varna>): Boolean = when (val last = root.lastOrNull()) {
+        is dev.panini.shiksha.Svara -> root.count { it is dev.panini.shiksha.Svara } == 1 && root !in setVowelFinal &&
+            last !in setOf(dev.panini.shiksha.Svara.A, dev.panini.shiksha.Svara.UU, dev.panini.shiksha.Svara.RR)
+        else -> root in consonantal
     }
 }

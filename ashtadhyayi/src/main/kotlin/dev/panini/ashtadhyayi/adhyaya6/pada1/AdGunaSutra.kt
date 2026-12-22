@@ -20,6 +20,7 @@ import dev.panini.shiksha.lastVarna
 import dev.panini.shiksha.replaceLastVarna
 import dev.panini.shiksha.toDevanagari
 import dev.panini.shiksha.toVarnas
+import dev.panini.ashtadhyayi.adhyaya6.pada4.upasargaWaitsForLyap
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -58,6 +59,11 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val rightTerm = context.terms[index + 1]
             if (rightTerm.upadesha == "इट्" && rightTerm.varnas.lastOrNull() == Vyanjana.TTA) return@any false
             if (abhyasaWaits(context, leftTerm)) return@any false
+            if (context.upasargaWaitsForLyap(leftTerm)) return@any false
+            // The अट् or आट् of लङ् comes before यक् joins the ending: ऐज्येताम्.
+            if (leftTerm.upadesha == "यक्" && context.effectiveContext.rupa.lakara == Lakara.LANG && context.allEffectiveTerms.none { it.id == "at-agama" }) return@any false
+            // An upasarga with a root in अ or आ is 6.1.101: प्रात्य.
+            if (leftTerm.id == "upasarga_1" && rightTerm.varnas.firstOrNull() in setOf(Svara.A, Svara.AA)) return@any false
             // 6.1.90 is the rule for आट्: ऐरिरत्.
             if (leftTerm.upadesha == "आट्" && leftTerm.createdBySutra == "6.4.72") return@any false
             // आ + the अ of शप् is 6.1.101: गाते of गाङ्.
@@ -78,7 +84,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val isFutureSya = leftTerm.kind == TermKind.PRATYAYA && leftTerm.upadesha == Vikarana.SYA.upadesha &&
                 context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG)
             val isAdadiShap = leftTerm.id == "shap" && context.terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }
-            !isAdadiShap && (!previousEndsInEc || isFutureSya || leftTerm.id == "shyan") &&
+            !isAdadiShap && (!previousEndsInEc || isFutureSya || leftTerm.id == "shyan" || leftTerm.upadesha == "यक्") &&
                 (leftTerm.kind == TermKind.PRATIPADIKA || leftVarnas.getOrNull(leftVarnas.lastIndex - 1) != Vyanjana.NA) &&
                 isA && engine.contains(Pratyahara.AC, right)
         }
@@ -116,6 +122,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
         val index = terms.indices.first { position ->
             position < terms.lastIndex &&
                 terms[position].varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
+                !(terms[position].id == "upasarga_1" && terms[position + 1].varnas.firstOrNull() in setOf(Svara.A, Svara.AA)) &&
                 !abhyasaWaits(context, terms[position]) &&
                 !(terms[position].upadesha == "आट्" && terms[position].createdBySutra == "6.4.72") &&
                 !(terms[position + 1].upadesha == "आम्" && position + 1 != terms.lastIndex) &&
@@ -129,7 +136,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                     terms[position - 1].varnas.lastOrNull()?.let {
                         !Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, it)
                     } != false ||
-                    terms[position].id == "shyan" || (terms[position].kind == TermKind.PRATYAYA && terms[position].upadesha == Vikarana.SYA.upadesha &&
+                    terms[position].id == "shyan" || terms[position].upadesha == "यक्" || (terms[position].kind == TermKind.PRATYAYA && terms[position].upadesha == Vikarana.SYA.upadesha &&
                         context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG))) &&
                 terms[position + 1].varnas.firstOrNull()?.let {
                     Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AC, it)
