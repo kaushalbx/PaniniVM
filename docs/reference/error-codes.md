@@ -75,6 +75,14 @@ bug to report.
 | `INVALID_PIPELINE_TYPE_EVIDENCE` | *Guard.* A stage's type evidence is inconsistent. | — |
 | `RESULT_ORDERING_AGREEMENT` | An ordering word and `फल` differ in case or number. | §6.4 |
 | `RESULT_TYPE_MISMATCH` | *Warning.* A procedure returns a literal of another type than it declares. | §15 |
+| `OLDER_KEPT_RESULT` | *Warning.* `ततः फल + अम् X + ङि स्था + णिच्` keeps a result the older way; the editor offers `ततः X + ङि स्था + णिच्`. | §16.1 |
+| `OLDER_LAST_MEMBER` | *Warning.* The last member read from an accusative collection; the fix writes it in the genitive. | §16.1 |
+| `OLDER_SLICE` | *Warning.* A slice with `भज्`, an instrumental start and a dative end. | §16.1 |
+| `OLDER_ARGUMENT_LABEL` | *Warning.* A procedure argument labelled in the genitive; the fix writes the slot in the locative. | §16.1 |
+| `OLDER_PURVAPARA_ORDER` | *Warning.* `पूर्व + ङस् पर + ङस् एका + सुँ कृ` orders actions the older way; write instrumental action nouns with `ततः`. | §16.1 |
+| `WHILE_OUTSIDE_LOOP` | A present participle in the locative absolute (`अङ्के वर्धमाने`) outside a loop; it marks a loop step (§19.1.1). | §19.1.1 |
+| `INTENT_COMMAND` | सन् in a command (लोट्, लिङ्): a wish cannot be commanded; write the action without सन्. | §19.7.1 |
+| `INTENT_NOT_DONE` | *Warning.* A wish stated with सन् in लट् that no later sentence carries out. | §19.7.1 |
 | `RESULT_MAY_BE_MISSING` | *Warning.* A procedure that declares a result ends in a `यदि` without `अन्यथा`. | §15 |
 
 ## Lists, kośas and collections

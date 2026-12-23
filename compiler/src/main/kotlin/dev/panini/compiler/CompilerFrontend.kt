@@ -481,6 +481,8 @@ internal object CompilerFrontend {
             allowDirectStore: Boolean = false,
             stopChecked: Boolean = false,
         ): List<CompilerInstruction> {
+            // A wish (सन् in लट्) is stated, not done: nothing runs, as in the interpreter.
+            if (node.intent) return emptyList()
             node.repeatUntilUnchanged?.let { again ->
                 val loop = "until_unchanged_${nextLabel++}"
                 return lowerInvocation(node.copy(repeatUntilUnchanged = null), exactSource, piped, allowDirectStore, stopChecked) +

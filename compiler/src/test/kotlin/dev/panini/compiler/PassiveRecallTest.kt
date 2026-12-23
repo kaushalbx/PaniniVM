@@ -28,6 +28,18 @@ class PassiveRecallTest {
         }
     }
 
+    @Test fun `a plain root not taught in the ātmanepada alone is recalled in the passive too`() {
+        val base = "सङ्ख्या + सुँ षष् + जस् भू + लोट् + तिप् ।\nक्रम + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\nसङ्ख्या + अम् क्रम + ङि नि + क्षिप् + लोट् + सिप् ।\n"
+        for ((index, recall) in listOf("सङ्ख्या + सुँ क्रम + ङि नि + क्षिप् + लिट् + त", "सङ्ख्या + सुँ क्रम + ङि नि + क्षिप् + लुङ् + त",
+                "सङ्ख्या + अम् क्रम + ङि नि + क्षिप् + लिट् + तिप्").withIndex()) {
+            val source = base + "$recall ।\n"
+            val results = PaniniVM().evalScript(source)
+            assertTrue(results.all { it is ExecutionResult.Success }, results.toString())
+            assertEquals("[षष्]", (results.last() as ExecutionResult.Success).value)
+            assertEquals("[षष्]", compiledLast(source, "PlainRootRecall$index"))
+        }
+    }
+
     @Test fun `a future sentence is an error, since it runs nothing`() {
         val failure = PaniniVM().evalScript("एक + सुँ मुद्र् + णिच् + लृट् + त ।").single() as ExecutionResult.Failure
         assertEquals("FUTURE_STATEMENT", failure.diagnostic?.code)

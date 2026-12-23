@@ -2,7 +2,7 @@
 # Gathers items into a collection and extracts values
 
 # Step 1: Gather Rama and Sita into an ordered collection and store it.
-रामं सीतां च सङ्गृहाण ततः फलं सूच्यां स्थापय ।
+रामं सीतां च सङ्गृहाण ततः सूच्यां स्थापय ।
 
 # Step 2: Extract the final member of the list; the stored list stays intact.
 सूच्याः अन्तिमम् उद्धर ।

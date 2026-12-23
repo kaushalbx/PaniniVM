@@ -90,6 +90,8 @@ data class Invocation(
     val trial: Boolean = false,
     /** With यङ् on कृ (3.1.22 क्रियासमभिहारे): after this call, [repeatUntilUnchanged] runs on फल until फल stops changing. */
     val repeatUntilUnchanged: Invocation? = null,
+    /** With सन् in लट् (3.1.7 इच्छायाम्): the action is wished for, not done, so the sentence runs nothing. */
+    val intent: Boolean = false,
 ) : ProgramNode {
     override val sourceText: String = vakya.sourceText
 }

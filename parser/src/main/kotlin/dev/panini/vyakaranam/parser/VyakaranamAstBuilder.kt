@@ -1,5 +1,6 @@
 package dev.panini.vyakaranam.parser
 
+import dev.panini.shiksha.toVarnas
 import dev.panini.core.Lakara
 import dev.panini.core.Vacana
 import dev.panini.core.SupAffix
@@ -433,7 +434,7 @@ class VyakaranamAstBuilder {
                 sourceText = loop.text,
                 condition = loop.conjoined?.let { conjoinedClauses(it).first() } ?: Invocation(buildVakya(loop.condition!!)),
                 conjuncts = loop.conjoined?.let { conjoinedClauses(it).drop(1) }.orEmpty(),
-                body = loop.block()?.let(::buildBlock) ?: Invocation(buildVakya(loop.body!!)),
+                body = stepStarts(inLoop { loop.block()?.let(::buildBlock) ?: Invocation(buildVakya(loop.body!!)) }),
                 maximumFrequency = limit,
                 maximumIterationStems = limit?.stems?.dropLast(1)
                     ?: (boundary.firstOrNull() as? SankhyaPuranaPada)?.stems?.dropLast(1).orEmpty(),
@@ -553,21 +554,53 @@ class VyakaranamAstBuilder {
      * (`पञ्चन् + शस् ह्रास + टा डुकृञ् + यङ् + लोट् + थास्`, चेक्रीयस्व) applies the procedure, then applies it again to
      * its own result until the result stops changing. 3.1.22 allows यङ् only on a one-syllable root that begins with a
      * consonant, which कृ is; the यङन्त takes ātmanepada (1.3.12), here थास्.
+     * Any other action of such a root is repeated the same way, on its own result: `… हृ + यङ् + लोट् + थास्` (जेह्रीयस्व) is
+     * done, then done again to फल until फल stops changing. A causative is not one syllable, so it cannot take यङ्.
      */
     private fun repeated(node: ProgramNode): ProgramNode {
         val invocation = node as? Invocation ?: return node
         val vakya = invocation.vakya as? AkhyataVakya ?: return node
         val verb = vakya.tinganta
-        if (verb.dhatu.sanadiPratyayas != listOf("यङ्") || verb.dhatu.mulaDhatu !in setOf("डुकृञ्", "कृ", "कृञ्")) return node
+        if (verb.dhatu.sanadiPratyayas != listOf("यङ्")) return node
+        val kr = verb.dhatu.mulaDhatu in setOf("डुकृञ्", "कृ", "कृञ्")
+        if (!kr && !ekacHaladi(verb.dhatu.mulaDhatu)) return node
         fun call(first: String?) = vakya.padas.mapIndexed { index, pada -> when {
             pada === verb -> verb.sourceText.split("+").map(String::trim).let { parts ->
-                (parts.take(parts.indexOf("यङ्")) + "उ" + "लोट्" + "सिप्").joinToString(" + ") }
+                (parts.take(parts.indexOf("यङ्")) + listOfNotNull("उ".takeIf { kr }) + "लोट्" + ownEnding(kr, verb.dhatu.mulaDhatu)).joinToString(" + ") }
             first != null && index == vakya.padas.indexOfFirst { (it as? SubantaPada)?.sup?.supports(Vibhakti.DVITIYA) == true } -> first
             else -> pada.sourceText
         } }.joinToString(" ")
         val once = PaniniParser(this).parse(call(null)).body as? Invocation ?: return node
         val again = PaniniParser(this).parse(call("फल + अम्")).body as? Invocation ?: return node
         return once.copy(repeatUntilUnchanged = again)
+    }
+
+    /** The command ending of the plain root: थास् where it is listed as an ātmanepada root (वृजीँ), else सिप्. */
+    private fun ownEnding(kr: Boolean, root: String): String = if (!kr && dev.panini.dhatupatha.DhatuPatha.all
+        .filter { it.upadesha == root || it.derivationalSurface == root }.any { d -> d.pada == dev.panini.core.PadaType.ATMANEPADA }) "थास्" else "सिप्"
+
+    /** 3.1.22 धातोरेकाचो हलादेः: the listed root has one vowel and begins with a consonant (हृ, क्षिप्, नी; not अस्, not a causative). */
+    private fun ekacHaladi(root: String): Boolean {
+        val entry = dev.panini.dhatupatha.DhatuPatha.all.firstOrNull { it.upadesha == root || it.derivationalSurface == root } ?: return false
+        val sounds = entry.derivationalSurface.toVarnas()
+        return sounds.firstOrNull() is dev.panini.shiksha.Vyanjana && sounds.count { it is dev.panini.shiksha.Svara } == 1
+    }
+
+    /**
+     * सन् means wishing to do (3.1.7 धातोः कर्मणः समानकर्तृकादिच्छायां वा). In लट् it states that an action is wanted, not that it is done:
+     * `द्वि + औट् त्रि + शस् च युज् + णिच् + सन् + लट् + तिप्` (योजयिषति) runs nothing; the action is done by writing it in लोट्. A wish cannot be
+     * commanded, so सन् in लोट् or लिङ् is an error, except ज्ञा + सन् (जिज्ञासस्व, a search, §19.7), read before this.
+     */
+    private fun intended(node: ProgramNode, context: ParserRuleContext): ProgramNode {
+        val invocation = node as? Invocation ?: return node
+        val verb = (invocation.vakya as? AkhyataVakya)?.tinganta ?: return node
+        if (verb.dhatu.sanadiPratyayas.lastOrNull() != "सन्") return node
+        return when (verb.lakara) {
+            Lakara.LAT -> invocation.copy(intent = true)
+            Lakara.LOT, Lakara.LING -> semanticError(context, PaniniSemanticDiagnosticCode.INTENT_COMMAND,
+                "इच्छा न आज्ञाप्यते। (A wish cannot be commanded: write the action without सन् to do it, or in लट् to state the wish.)")
+            else -> node
+        }
     }
 
     /**
@@ -649,11 +682,17 @@ class VyakaranamAstBuilder {
      * above five. The subject and the comparison agree in the locative; read in the nominative with असँ they are
      * the condition `यदि` would read, so both backends run it as a [Conditional] without an alternate.
      */
-    private fun guarded(node: ProgramNode): ProgramNode {
+    private fun guarded(node: ProgramNode, context: ParserRuleContext? = null): ProgramNode {
         val invocation = node as? Invocation ?: return node
         val vakya = invocation.vakya as? AkhyataVakya ?: return node
         if (vakya.tinganta.lakara != Lakara.LOT && vakya.tinganta.lakara != Lakara.LING) return node
         fun locative(pada: Pada) = (pada as? SubantaPada)?.sup?.affixCandidates?.firstOrNull { it.vibhakti == Vibhakti.SAPTAMI }
+        whileChanging(invocation, vakya, ::locative)?.let { step ->
+            if (loopDepth == 0 && context != null) semanticError(context, PaniniSemanticDiagnosticCode.WHILE_OUTSIDE_LOOP,
+                "पुनरावृत्तेः बहिः 'वर्धमाने' न युज्यते। (A present participle in the locative marks a step of a loop; outside a loop there is " +
+                    "no step. Use यदि for a condition, or put the sentence in a loop.)")
+            return step
+        }
         val padas = vakya.padas
         val adjectiveAt = padas.indexOfFirst { pada ->
             locative(pada) != null && ((pada as SubantaPada).pratipadika as? MulaPratipadika)?.let {
@@ -681,6 +720,58 @@ class VyakaranamAstBuilder {
             condition = PaniniParser(this).parse(condition).body,
             consequent = consequent,
         )
+    }
+
+    /**
+     * A present participle in the locative absolute marks the time of the main action (2.3.37 यस्य च भावेन भावलक्षणम्): `अङ्क + ङि वृधुँ + शानच् + ङि
+     * अङ्क + अम् मुद्र् + णिच् + लोट् + सिप्` (अङ्के वर्धमाने अङ्कं मुद्रय), "while अङ्क grows, print it". In a loop the time is one step: the action
+     * runs in each step in which अङ्क grew (वृध्) or shrank (ह्रस्) since the step began. The value at the step's start is kept under
+     * `अङ्क-प्रारम्भ` by [stepStarts]; outside a loop there is no step, so the sentence is an error.
+     */
+    private fun whileChanging(invocation: Invocation, vakya: AkhyataVakya, locative: (Pada) -> dev.panini.core.SupAffix?): ProgramNode? {
+        val padas = vakya.padas
+        val participleAt = padas.indexOfFirst { pada ->
+            val stem = (pada as? SubantaPada)?.pratipadika as? KridantaPratipadika
+            locative(pada) != null && stem != null && stem.krtPratyaya in setOf("शानच्", "शतृँ", "शतृ") && stem.dhatu.mulaDhatu in CHANGE_ROOTS
+        }
+        if (participleAt < 1) return null
+        val subject = padas[participleAt - 1] as? SubantaPada ?: return null
+        val name = (subject.pratipadika as? MulaPratipadika)?.text ?: return null
+        if (locative(subject) == null) return null
+        val root = ((padas[participleAt] as SubantaPada).pratipadika as KridantaPratipadika).dhatu.mulaDhatu
+        val comparison = if (root in setOf("ह्रसँ", "ह्रस्")) "न्यून" else "अधिक"
+        val condition = "$name + सुँ $name$STEP_START + ङसिँ $comparison + सुँ असँ + लट् + तिप्"
+        val rest = padas.filterIndexed { index, _ -> index != participleAt - 1 && index != participleAt }
+        return Conditional(
+            sourceText = invocation.sourceText,
+            condition = PaniniParser(this).parse(condition).body,
+            consequent = invocation.copy(vakya = vakya.copy(sourceText = rest.joinToString(" ") { it.sourceText }, padas = rest)),
+        )
+    }
+
+    /** The names a "while" step in [node] compares with their value at the step's start, not looking inside nested loops. */
+    private fun stepNames(node: ProgramNode?): Set<String> = when (node) {
+        is Conditional -> ((node.condition as? Invocation)?.vakya?.padas.orEmpty().mapNotNull { pada ->
+            // The kept name is a compound (अङ्क-प्रारम्भ), so it is read from its written stem.
+            (pada as? SubantaPada)?.sourceText?.substringBefore("+")?.trim()?.takeIf { it.endsWith(STEP_START) }?.removeSuffix(STEP_START)
+        } + stepNames(node.consequent) + stepNames(node.alternate)).toSet()
+        is Sequence -> node.statements.flatMapTo(mutableSetOf(), ::stepNames)
+        else -> emptySet()
+    }
+
+    /** How many loop bodies are being built around the current sentence. */
+    private var loopDepth = 0
+
+    private fun <T> inLoop(build: () -> T): T { loopDepth++; try { return build() } finally { loopDepth-- } }
+
+    /** A loop body keeps, at the start of each step, the value of each name a "while" step in it watches. */
+    private fun stepStarts(body: ProgramNode): ProgramNode {
+        val names = stepNames(body)
+        if (names.isEmpty()) return body
+        val starts = names.map { name -> PaniniParser(this).parse("$name + अम् $name$STEP_START + ङि स्था + णिच् + लोट् + सिप्").body }
+        val statements = starts + ((body as? Sequence)?.statements ?: listOf(body))
+        val connectors = List(starts.size) { SequenceConnector.VAKYANTARA.surface } + ((body as? Sequence)?.connectors.orEmpty())
+        return Sequence(body.sourceText, statements, connectors, isBlock = (body as? Sequence)?.isBlock ?: false)
     }
 
     private fun buildConditionalPipeline(
@@ -887,7 +978,7 @@ class VyakaranamAstBuilder {
             "The members visited together are underived accusative singular names."
         }
         require(members.map { it.pratipadika.semanticKey() }.distinct().size == members.size) { "Each list needs a member name of its own." }
-        return ForEach(clause.text, collections.first(), members.first(), body = build(requireNotNull(clause.body)).body,
+        return ForEach(clause.text, collections.first(), members.first(), body = stepStarts(inLoop { build(requireNotNull(clause.body)).body }),
             companions = collections.drop(1).zip(members.drop(1)) { collection, member ->
                 dev.panini.vyakaranam.ast.CollectionCompanion(collection, member) })
     }
@@ -925,7 +1016,7 @@ class VyakaranamAstBuilder {
         require(index == null || index.pratipadika.semanticKey() != member.pratipadika.semanticKey()) {
             "The iteration member and index require distinct referents."
         }
-        return ForEach(clause.text, collection, member, index, build(requireNotNull(clause.body)).body)
+        return ForEach(clause.text, collection, member, index, stepStarts(inLoop { build(requireNotNull(clause.body)).body }))
     }
 
     private fun buildReductionClause(clause: PaniniyaVyakaranamParser.ReductionClauseContext): ForEach {
@@ -959,7 +1050,7 @@ class VyakaranamAstBuilder {
             clause.text,
             collection,
             member,
-            body = build(requireNotNull(clause.body)).body,
+            body = stepStarts(inLoop { build(requireNotNull(clause.body)).body }),
             reduction = CollectionReduction(initial, accumulator),
         )
     }
@@ -1038,7 +1129,7 @@ class VyakaranamAstBuilder {
                 requireNotNull(relationOf(binding)),
             ) },
         )
-        return ForEach(clause.text, collection, member, index, build(requireNotNull(clause.body)).body,
+        return ForEach(clause.text, collection, member, index, stepStarts(inLoop { build(requireNotNull(clause.body)).body }),
             indexRelation = relationOf(index),
             quantifier = quantifier,
             relativeSelections = relativeSelections,
@@ -1200,7 +1291,7 @@ class VyakaranamAstBuilder {
 
     /** The readings a written sentence may carry beyond its plain command: search, repetition, trial, deferral, guard. */
     private fun written(node: ProgramNode, context: ParserRuleContext): ProgramNode =
-        guarded(deferredCommand(trial(repeated(sought(node)), context), context))
+        guarded(deferredCommand(trial(intended(repeated(sought(node)), context), context), context), context)
 
     private fun fallback(text: String, attempt: ProgramNode, alternate: PaniniyaVyakaranamParser.ConditionalArmContext): Conditional {
         val built = buildConditionalArm(alternate)
@@ -1399,11 +1490,12 @@ class VyakaranamAstBuilder {
             .flatMap { buildVakyaPada(it.vakyaPada()!!) }
 
         // लः कर्मणि (3.4.69): in लिट् and लुङ्, where यक् is not taught (3.1.67 applies to sārvadhātuka only), the passive is
-        // an ātmanepada ending (1.3.13) whose nominative is the patient, so no accusative stands beside it.
+        // an ātmanepada ending (1.3.13) whose nominative is the patient, so no accusative stands beside it. That is so for a
+        // causative and for any root not taught in the ātmanepada alone, whose active ātmanepada would be its plain form.
         val around = purvaPadas + uttaraPadas
         fun cases(vibhakti: Vibhakti) = around.any { it is SupBearingPada && it.sup.affixCandidates.any { s -> s.vibhakti == vibhakti } }
         val tinganta = if (written.vikarana == null && written.lakara in setOf(dev.panini.core.Lakara.LIT, dev.panini.core.Lakara.LUNG) &&
-            written.ting.affix?.pada == dev.panini.core.PadaType.ATMANEPADA && written.dhatu.sanadiAffixes.any() &&
+            written.ting.affix?.pada == dev.panini.core.PadaType.ATMANEPADA && (written.dhatu.sanadiAffixes.any() || notAtmanepadiOnly(written.dhatu.mulaDhatu)) &&
             cases(Vibhakti.PRATHAMA) && !cases(Vibhakti.DVITIYA)) written.copy(karmani = true).inheritLocation(written) else written
 
         return AkhyataVakya(
@@ -1411,6 +1503,12 @@ class VyakaranamAstBuilder {
             padas = purvaPadas + tinganta + uttaraPadas,
             tinganta = tinganta,
         )
+    }
+
+    /** The root is listed, and not only as an ātmanepada root: क्षिप्, हृ, भू, but not मुद् or रम्. */
+    private fun notAtmanepadiOnly(root: String): Boolean {
+        val candidates = dev.panini.dhatupatha.DhatuPatha.all.filter { it.upadesha == root || it.derivationalSurface == root || it.derivationalSurface == root.removeSuffix("्") }
+        return candidates.isNotEmpty() && candidates.any { it.pada != dev.panini.core.PadaType.ATMANEPADA }
     }
 
     private fun buildNamaVakya(
@@ -2014,3 +2112,9 @@ private val distributiveQuantifiers = setOf("एकैक", "प्रत्य�
 
 /** The comparisons a locative absolute may state as a guard (2.3.37). */
 private val GUARD_COMPARISONS = setOf("सम", "न्यून", "अधिक")
+
+/** Roots of change a "while" step reads: growing and shrinking. */
+private val CHANGE_ROOTS = setOf("वृधुँ", "वृध्", "ह्रसँ", "ह्रस्")
+
+/** The name a loop step keeps a watched value under, as it stood when the step began. */
+private const val STEP_START = "-प्रारम्भ"

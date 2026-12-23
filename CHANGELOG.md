@@ -65,6 +65,21 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
   with `PRAJANA`, गाः प्रवापयति or प्रवाययति (6.1.55); प्रलम्भ but सुलाभ (7.1.67 with 7.1.68), आलम्भ्य (7.1.65), and with `PRASHAMSA` उपलम्भ्य (7.1.66).
 - **Stems supplied with their affix** decline by the rules that name it: कर्तारौ, कर्तारम् of a stem in तृच् (6.4.11), दिक् and दिग्भिः of a stem in
   क्विन् (8.2.62, now also before a हलादि ending), सम्राड्भिः of राज् with क्विप् (8.2.36 sets 8.2.30 aside).
+- **Warnings for every older form that still runs** (§16.1): `OLDER_LAST_MEMBER` and `OLDER_ARGUMENT_LABEL` (each with its one-ending fix) and
+  `OLDER_SLICE`, read from the parsed cases, not the spelling. Membership in the older frame, joining with सृज् and the bare ल्युट् declaration
+  no longer run and are listed as retired.
+- **A loop step with a present participle** (§19.1.1): `अङ्क + ङि वृधुँ + शानच् + ङि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप्` (अङ्के वर्धमाने
+  अङ्कं मुद्रय) runs in each loop step in which अङ्क grew, in both backends; outside a loop it is `WHILE_OUTSIDE_LOOP` (2.3.37).
+- **A wish with सन्** (§19.7.1): `… युज् + णिच् + सन् + लट् + तिप्` (योजयिषति) states that an action is wished and runs nothing, in both backends
+  (the compiled program used to run it). The warning `INTENT_NOT_DONE` names a wish no later sentence carries out; सन् in a command is the
+  error `INTENT_COMMAND`.
+- **यङ् on any root that allows it** (§19.6): `क्रम + अम् यु + टा वि + वृजीँ + यङ् + लोट् + थास् ।` repeats the action on its own result until it
+  stops changing, as यङ् on कृ already did for a procedure (3.1.22).
+- **Passive recall for every root** (§6.3): a past-tense passive of a root not taught only in the ātmanepada recalls an earlier
+  action, as a causative did: `सङ्ख्या + सुँ क्रम + ङि नि + क्षिप् + लिट् + त ।`. The compiled program now recalls an action whose participant
+  is a named list, active or passive, as the interpreter does.
+- **Warnings for older forms** (§16.1): `OLDER_KEPT_RESULT` for `ततः फल + अम् X + ङि स्था + णिच्`, with `ततः X + ङि स्था + णिच्` as its fix, and
+  `OLDER_PURVAPARA_ORDER` for `पूर्वस्य परस्य एका कुरु`. The 22 examples that kept a result the older way use the shorter form now.
 - **Stems that are roots** (stated with the root and क्विप्, विच् or क्विन्) decline as roots: ग्रामणीः, ग्रामण्यौ, ग्रामण्याम्; स्वभुवौ and सुधियौ (6.4.85,
   new); खलप्वौ (6.4.83, new); गोपाः, गोपौ, गोपः, गोपा (6.4.140, new); श्रियै or श्रिये, श्रियाम् or श्रीणाम् (1.4.5, new, with 1.4.4 and 1.4.6).
 - **भाषितपुंस्क neuters** (7.1.74, new): with `BHASHITAPUMSKA`, शुचये beside शुचिने and मधवे beside मधुने.

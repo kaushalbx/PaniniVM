@@ -61,7 +61,8 @@ class StaticProcedureTypeEvidenceTest {
             वाम + अम् दक्षिण + अम् च युज् + णिच् + लोट् + सिप् ॥
             सञ्चित + अम् त्रि + शस् च गणित + ङस् प्रथमक्रिया + ङस् गणित + ङस् द्वितीयक्रिया + ङस् पूर्व + ङस् पर + ङस् एका + सुँ कृ + लोट् + सिप् ।
         """.trimIndent()
-        val diagnostics = PrakriyaScriptValidator.validate(source)
+        // The older ordering form is still accepted; only its warning is expected.
+        val diagnostics = PrakriyaScriptValidator.validate(source).filterNot { it.code == OlderPurvaparaOrders.CODE }
         assertTrue(diagnostics.isEmpty(), diagnostics.toString())
     }
 

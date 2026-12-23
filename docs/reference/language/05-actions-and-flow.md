@@ -253,7 +253,9 @@ beyond its third singular is refused.
 **Passive recall.** A past sentence recalls an action already done (see [`past_recall.pvm`](../../../examples/control_flow/past_recall.pvm)), and so may a passive one. लिट् and लुङ् take no `यक्` (3.1.67 is for the
 sārvadhātuka), so a causative there with an ātmanepada ending, a nominative and no accusative is read as passive (3.4.69 लः
 कर्मणि, 1.3.13): `द्वि + औ त्रि + जस् च युज् + णिच् + लिट् + झ ।` (द्वे त्रीणि च योजयाञ्चक्रिरे) recalls the sum of two and three. With
-`भू` and `अस्` the passive perfect is ātmanepada too (योजयाम्बभूविरे, योजयामासिरे).
+`भू` and `अस्` the passive perfect is ātmanepada too (योजयाम्बभूविरे, योजयामासिरे). The same holds for a root without णिच् that is not
+taught in the ātmanepada alone (क्षिप्, हृ, भू): `सङ्ख्या + सुँ क्रम + ङि नि + क्षिप् + लिट् + त ।` recalls putting the number into the list. For
+a root taught only in the ātmanepada the ending is its active form, so it is not read as passive.
 
 **No future sentences.** Only लोट् and लिङ् command (3.3.161–162). A sentence in लुट्, लृट् or लृङ् states what will be and
 runs nothing, so it is the error `FUTURE_STATEMENT`.

@@ -435,7 +435,11 @@ class CompiledProgramRuntime private constructor(
     fun recallActionValues(key: String, roles: Array<Karaka>, participants: Array<SanskritValue>): SanskritValue {
         require(roles.size == participants.size) { "Participant values and roles must align." }
         val stated = roles.indices.groupBy { roles[it] }.mapValues { (_, indices) -> indices.map { historySnapshot(participants[it]) } }
-        return actionResults[key]?.lastOrNull { action -> stated.all { (role, values) -> action.participants[role] == values } }?.result
+        // A participant group records a named list by its value (क्रमे निक्षिप: the list क्रम), so a stated name is read as
+        // the value stored under it, as the interpreter reads it.
+        fun stored(value: SanskritValue) = (value as? SanskritValue.Shabda)?.let { runCatching { runtimeValue(it.text) }.getOrNull() }?.let(::historySnapshot)
+        fun same(a: List<SanskritValue>?, b: List<SanskritValue>) = a != null && a.size == b.size && a.indices.all { a[it] == b[it] || stored(b[it]) == a[it] }
+        return actionResults[key]?.lastOrNull { action -> stated.all { (role, values) -> same(action.participants[role], values) } }?.result
             ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
                 "एषा क्रिया पूर्वं न कृता। (No completed action with these participants is remembered; a past-tense statement only recalls (use लोट् to perform it))")
     }

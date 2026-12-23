@@ -248,6 +248,8 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     controlSignal = ExecutionControlSignal.BREAK_LOOP,
                 )).also(context::publish)
             }
+            // A wish (सन् in लट्) is stated, not done: nothing runs and फल stays as it was.
+            if (node.intent) return listOf(ExecutionResult.Success(value = "", operation = "pvm.intent")).also(context::publish)
             node.repeatUntilUnchanged?.let { if (!context.conditionEvaluation) return executeUntilUnchanged(node, it, context) }
             if (node.trial && !context.conditionEvaluation) return executeTrial(node, context)
             if (!context.conditionEvaluation) ShouldStatement.condition(node)?.let { return executeShould(node, it, context) }

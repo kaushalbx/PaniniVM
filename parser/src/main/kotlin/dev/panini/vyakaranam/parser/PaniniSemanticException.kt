@@ -32,6 +32,10 @@ enum class PaniniSemanticDiagnosticCode {
     DEFERRED_WITHOUT_PLACE,
     PARTICLE_WITHOUT_OPERATION,
     TRIAL_OUTPUT,
+    /** सन् in a command: a wish cannot be commanded; the action itself is written without सन्. */
+    INTENT_COMMAND,
+    /** A "while" step (a present participle in the locative absolute) outside a loop: there is no step for it to mark. */
+    WHILE_OUTSIDE_LOOP,
 }
 
 data class PaniniSemanticDiagnostic(

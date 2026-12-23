@@ -54,6 +54,29 @@ hold, nothing runs and the result is `असत्यम्`, as for `यदि`
 त्रि + शस् द्वि + औट् च गुण + णिच् + लोट् + सिप् ततः अङ्क + ङि पञ्चन् + भ्यस् अधिक + ङि द्वि + औट् च गुण + णिच् + लोट् + सिप् ।
 ```
 
+### 19.1.1 A loop step: a present participle in the locative
+
+A present participle in the locative absolute marks the time of the main action by another action going on (2.3.37). In a loop that time is one
+step: the action runs in each step in which the named value grew (`वृधुँ + शानच्`) or shrank (`ह्रसँ + शानच्`) since the step began:
+
+```pvm
+अङ्क + सुँ एक + सुँ भू + लोट् + तिप् ।
+गणन + सुँ शून्य + सुँ भू + लोट् + तिप् ।
+यावत् गणन + सुँ पञ्चन् + भ्यस् न्यून + सुँ असँ + लट् + तिप् तावत् अथ
+    गणन + अम् एक + टा वृधुँ + णिच् + लोट् + सिप् ।
+    यदि गणन + सुँ त्रि + भिस् सम + सुँ असँ + लट् + तिप् तर्हि अङ्क + अम् द्वि + भ्याम् वृधुँ + णिच् + लोट् + सिप् ।
+    अङ्क + ङि वृधुँ + शानच् + ङि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।
+इति ।
+```
+
+```text
+त्रीणि
+```
+
+(`अङ्के वर्धमाने अङ्कं मुद्रय`, "while अङ्क grows, print it": only the third step adds to अङ्क, so it prints once.) The loop keeps the value at the start of each step under `अङ्क-प्रारम्भ`. It is
+the participle, a verbal form, that reads this way; an adjective of comparison in the locative is the guard above. Outside a loop there is no step,
+so the sentence is the error `WHILE_OUTSIDE_LOOP`.
+
 ### 19.2 Contracts
 
 A `भवेत्` test (§9.5) before a procedure's first action is its precondition, and one after its last action is its
@@ -130,6 +153,16 @@ With `ह्रास` taking one away down to zero, the result is शून्�
 application on. A result still changing after 1000 applications is `UNSETTLED`. 3.1.22 allows यङ् only on a
 one-syllable root beginning with a consonant; कृ is one, and no other form is invented for other roots.
 
+The same holds for an action of any other root that 3.1.22 allows: one vowel and a consonant first (हृ, क्षिप्, वृज्, नी). A causative is not one
+syllable, so it never takes यङ्. The plain action is done once, then again on its own result until that result stops changing:
+
+```pvm
+सूची + अम् यु + टा वि + वृजीँ + यङ् + लोट् + थास् ।
+```
+
+keeps the even members, and keeps doing so until nothing more is removed. The command takes the ending of the plain root, so a root taught in the
+ātmanepada (वृज्) keeps थास्.
+
 ### 19.7 Search: सन्
 
 `ज्ञा + सन्` is the wish to know (3.1.7; ātmanepada by 1.3.57, जिज्ञासस्व). Said of a quality in the accusative over a
@@ -143,6 +176,19 @@ locative collection, it seeks the first member that has it:
 member is `फल` and is kept as `अन्विष्ट`. If none fits it fails, and `अन्यथा अभाव + ङसिँ …` catches that.
 Several collections coordinated with `च` (`राशि + ङि सूची + ङि च …`) are searched in the order written; they are
 joined first (§7.7) and kept as `संयुक्त`.
+
+### 19.7.1 A wish: सन् in लट्
+
+Outside `ज्ञा`, सन् keeps its meaning of wishing to do (3.1.7 धातोः कर्मणः समानकर्तृकादिच्छायां वा). In लट् it states that an action is wanted,
+not that it is done, so the sentence runs nothing and `फल` stays as it was:
+
+```pvm
+चतुर् + शस् पञ्चन् + शस् च युज् + णिच् + सन् + लट् + तिप् ।
+```
+
+(`चतुरः पञ्च च योजयिषति`, "wishes to add four and five".) The wish is carried out by the action itself, written without सन् in लोट् or लिङ्. A
+wish that no later sentence carries out is the warning `INTENT_NOT_DONE`. A wish cannot be commanded, so सन् in लोट् or लिङ् is the error
+`INTENT_COMMAND`, except the search of `ज्ञा + सन्` above.
 
 ### 19.8 A cause after अन्यथा
 

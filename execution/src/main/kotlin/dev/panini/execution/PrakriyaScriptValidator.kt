@@ -159,6 +159,10 @@ object PrakriyaScriptValidator {
         diagnostics += EarlyReads.analyze(source, statements)
         diagnostics += StrayTada.analyze(source, statements)
         diagnostics += RetiredLoopExits.analyze(statements)
+        diagnostics += OlderKeptResults.analyze(source)
+        diagnostics += OlderPurvaparaOrders.analyze(source)
+        diagnostics += UndoneIntents.analyze(source, statements)
+        diagnostics += OlderFrames.analyze(source, statements)
         diagnostics += UnchangingLoops.analyze(source, statements)
         diagnostics += runCatching { Deferral.unread(PvmScript.parseWritten(source)) }.getOrDefault(emptyList()).map { unread ->
             val offset = source.indexOf(unread.text.trim()).coerceAtLeast(0)

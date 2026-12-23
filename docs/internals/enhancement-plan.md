@@ -65,15 +65,17 @@ never to come about), but catching it needs a check at every placement inside a
 `ततः` chain. The interpreter reads a name from its record of actions, so that means
 a hook where each action is recorded that runs a condition mid-sentence, and the
 same in the compiled runtime; too large and risky for a chain that breaks and
-mends one value.
+mends one value. Reviewed again 2026-12-23: checking each stage is the reading मा भूत् asks for, but the checks are
+sentences written between whole sentences, and splitting a ततः chain changes how each stage takes its input.
 
-**17, "while" observers.** A present participle in the locative absolute
-(`अङ्के वर्धमाने`, "while अङ्क grows") is a time or a condition of the main action
-(2.3.37 यस्य च भावेन भावलक्षणम्). The guard of §19.1 already reads the locative
-absolute as a condition that holds when the sentence runs. Reading a शतृ form as
-"after each step of a loop" would give the same construction a second meaning,
-against the rule that grammar decides the meaning. It waits for a reading that
-separates the two by form.
+**17, "while" observers.** Done (§19.1.1). The form separates the two readings: the guard of §19.1 is an
+adjective of comparison in the locative, while `अङ्के वर्धमाने` is a present participle, a verbal form. In a loop
+it marks one step (वृध्, ह्रस्); outside a loop it is `WHILE_OUTSIDE_LOOP`.
+
+**Editor fixes that need a choice.** Reviewed 2026-12-23. No ambiguity error has readings that are each one
+grammatical change: two comparison standards, or an avyaya with several candidates, are settled only by removing
+or rewording what the writer wrote, and procedure overloads cannot tie across domains (a call names its domain
+or none). Left until an error appears whose choices are single endings.
 
 ## Decided against
 
@@ -85,12 +87,14 @@ separates the two by form.
 | An "inclusive" अपि | Not one of its meanings |
 | 20, a separate zip | यथासङ्ख्यम् (1.3.10) already does it |
 
+
 ## Left from earlier work
 
 - Engine: 6.4.62 for a ṇyanta (its णि is not settled); 7.4.69 दीर्घ इणः किति (ईयतुः);
   the causative passive लुङ् past the third singular.
-- Passive recall in लिट् and लुङ् covers causatives only.
-- The other older forms of guide §16.1, one migration and coded error each.
+- The older forms of §16.1, one migration and coded warning each. Done for keeping a result (`OLDER_KEPT_RESULT`, with the 22 examples
+  migrated), ordering actions, slicing, the last member and ṣaṣṭhī labels, read from the parsed cases. Membership in the older
+  frame, joining with सृज् and the bare ल्युट् declaration no longer run, so they are listed as retired (§16.2).
 - Editor: codes whose fix is not mechanical (a mismatched type, an ambiguous
   overload) need a choice from the writer.
 - Reasons for failure (§19.8): more causes as codes need them.

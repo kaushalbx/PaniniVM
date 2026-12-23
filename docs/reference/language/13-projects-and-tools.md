@@ -133,6 +133,8 @@ The plugin provides highlighting, run actions and live diagnostics, including:
   procedure result, `तिष्ठ` in a loop or a top-level `विरम`, or a condition both of
   whose branches leave. It is not reported where leaving depends on the caller or
   on a loop running;
+- the older way to keep a result, `ततः फल + अम् X + ङि स्था + णिच्` (warning `OLDER_KEPT_RESULT`, with the shorter form as
+  its fix), and the older `पूर्वस्य परस्य एका कुरु` (warning `OLDER_PURVAPARA_ORDER`);
 - a procedure that declares a result but ends in a `यदि` without `अन्यथा` (warning
   `RESULT_MAY_BE_MISSING`);
 - an `अन्यथा यदि` that repeats a test already made above it (warning
@@ -200,24 +202,26 @@ This section lists the errors met most often. Every code, with its meaning and s
 
 ### 16.1 Compatibility forms
 
-These older forms are still accepted; new source should use the right-hand column.
+These older forms still run, each with a warning; new source should use the right-hand column. Where the newer form differs in one
+ending, the editor offers it as the fix.
 
-| Goal | Older form | Preferred form |
-|---|---|---|
-| Order reusable actions | `पूर्वस्य परस्य एका कुरु` | Instrumental action nouns with `ततः` (§6.2) |
-| Keep a result | `… ततः फल + अम् X + ङि स्था + णिच् …` | Prior action, then `X + ङि स्था + णिच् …` (§6.3) |
-| Membership | Accusative collection, instrumental member | Locative collection, nominative member (§7.1) |
-| Join collections | `सृज्` with a dative second collection | `सम् + युज्` with coordinated accusatives (§7.7) |
-| Slice | `भज्` with instrumental start and dative end | Genitive whole, ablative start, `पर्यन्तम्` end (§7.9) |
-| Last member | Accusative collection frame | Genitive whole with `अन्तिमम्` (§7.11) |
-| Declare a procedure | Bare `… + ल्युट् + सुँ ।` (migration tools only) | `नाम प्रक्रिया … अस्ति` (§11.1) |
-| Name an argument | Ṣaṣṭhī label | Locative slot with accusative value (§11.3) |
+| Goal | Older form | Preferred form | Warning |
+|---|---|---|---|
+| Order reusable actions | `पूर्वस्य परस्य एका कुरु` | Instrumental action nouns with `ततः` (§6.2) | `OLDER_PURVAPARA_ORDER` |
+| Keep a result | `… ततः फल + अम् X + ङि स्था + णिच् …` | Prior action, then `X + ङि स्था + णिच् …` (§6.3) | `OLDER_KEPT_RESULT` |
+| Slice | `भज्` with instrumental start and dative end | Genitive whole, ablative start, `पर्यन्तम्` end (§7.9) | `OLDER_SLICE` |
+| Last member | Accusative collection frame | Genitive whole with `अन्तिमम्` (§7.11) | `OLDER_LAST_MEMBER` |
+| Name an argument | Ṣaṣṭhī label | Locative slot with accusative value (§11.3) | `OLDER_ARGUMENT_LABEL` |
 
 ### 16.2 Retired forms
 
-These forms are no longer accepted. Each is a coded error, and the editor offers the fix.
+These forms are no longer accepted. The first two are coded errors whose fix the editor offers; the others fail as the sentence they
+now read as (an unknown verb, an equality, a sentence without a verb).
 
 | Goal | Retired form | Write instead | Error |
 |---|---|---|---|
 | Exit the nearest loop | `वि + स्था + लोट् + सिप्` | `स्था + लोट् + सिप्` (§17) | `RETIRED_LOOP_EXIT` |
 | Member with position | `सूची + ङस् सदस्य + अम् क्रम + अम् प्रति` | `सूची + ङस् एकैक + अम् सदस्य + अम् तद् + ङस् क्रम + अम् च ग्रह् + क्त्वा` (§17) | `RETIRED_INDEXED_PRATI` |
+| Membership | Accusative collection, instrumental member | Locative collection, nominative member (§7.1) | — |
+| Join collections | `सृज्` with a dative second collection | `सम् + युज्` with coordinated accusatives (§7.7) | — |
+| Declare a procedure | Bare `… + ल्युट् + सुँ ।` | `नाम प्रक्रिया … अस्ति` (§11.1) | — |
