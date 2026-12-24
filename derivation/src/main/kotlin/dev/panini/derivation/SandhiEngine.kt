@@ -32,7 +32,10 @@ class SandhiEngine(
     fun padaFromDerivation(result: DerivationResult, id: String): Pada {
         require(id.isNotBlank())
         val state = result.final
-        require(state.stage == DerivationStage.FINAL) { "Sandhi requires a completed word derivation." }
+        // A verb whose last rule was an aṅga rule (अकृत, अकुरुत) is finished too: its tiṅ stands (3.4.78) and nothing is pending.
+        val finishedVerb = state.effectiveContext.rupa.lakara != null && state.stage == DerivationStage.IT_PROCESSED &&
+            "3.4.78" in state.appliedSutras && state.terms.none { it.itProcessingPending }
+        require(state.stage == DerivationStage.FINAL || finishedVerb) { "Sandhi requires a completed word derivation." }
         val rupa = state.effectiveContext.rupa
         val carriers = state.terms + state.droppedTerms
         val trace = result.applications.mapTo(mutableSetOf()) { it.sutra }
@@ -44,7 +47,7 @@ class SandhiEngine(
         }
         state.requireCompleteItProcessing()
         val terms = state.terms
-        val rootIndex = terms.indexOfFirst { it.kind == TermKind.DHATU }
+        val rootIndex = terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != ABHYASA_ORIGIN }
         val headIndex = if (rootIndex >= 0) rootIndex else terms.indexOfFirst { term ->
             term.kind == TermKind.PRATIPADIKA && state.samjnas.none {
                 it.targetId == term.id && it.samjna == Samjna.UPASARGA
@@ -61,6 +64,10 @@ class SandhiEngine(
         // A nominal word says where its stem ends (before the sup), for 8.4.11–8.4.13 when it is a later compound member.
         val supIndex = if (rootIndex >= 0) -1 else terms.indexOfLast { it.sourceSupAffix != null }
         val stem = if (supIndex > 0) terms.take(supIndex).flatMap { it.varnas } else null
+        // 6.1.136 and 8.3.64 look past the abhyāsa, so its sounds keep their mark.
+        val abhyasa = terms.firstOrNull()?.takeIf { it.id == ABHYASA_ORIGIN }?.varnas?.size ?: 0
+        if (abhyasa > 0) carrier = carrier.copy(completedPadaOrigins = carrier.varnas.indices.map { i ->
+            carrier.completedPadaOrigins.getOrElse(i) { emptySet() } + if (i < abhyasa) setOf(id, ABHYASA_ORIGIN) else setOf(id) })
         return Pada(carrier.copy(id = id, kind = TermKind.PRATIPADIKA, formedPadaRupa = rupa, completedStem = stem),
             rupa, samjnas, sourceDerivation = result)
     }

@@ -98,6 +98,8 @@ object Adhyaya6Pada1 {
         NamreditasyaAntyasyaTuVaSutra,
         NityamAmrediteDaciSutra,
         SamparyupebhyahKarotauBhushaneSutra,
+        AdabhyasavyavayepiSutra,
+        SoCiLopeCetPadapuranamSutra,
         SamavayeCaSutra,
         UpatPratiyatnaSutra,
         StyahPrapurvasyaSutra, DravamurtisparshayohShyahSutra,

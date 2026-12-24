@@ -14,12 +14,12 @@ import dev.panini.vyakaranam.lexicon.PratipadikaEntry
  */
 object GhanPratipadikas {
     fun entries(): List<PratipadikaEntry> {
-        val engine = KrdantaEngine()
+        val engine = ThreadLocal.withInitial { KrdantaEngine() }
         val linga = LinganushasanamEngine()
-        return DhatuPatha.all.map { it.upadesha }.distinct().mapNotNull { root ->
-            (runCatching { engine.deriveSourceStem(root, KrtAffix.GHAN.upadesha) }.getOrNull() as? KrdantaSourceStem.Productive)
+        return DhatuPatha.all.map { it.upadesha }.distinct().parallelStream().map { root ->
+            (runCatching { engine.get().deriveSourceStem(root, KrtAffix.GHAN.upadesha) }.getOrNull() as? KrdantaSourceStem.Productive)
                 ?.surface
-        }.distinct().mapNotNull { stem ->
+        }.toList().filterNotNull().distinct().mapNotNull { stem ->
             val gender = linga.resolveOrNull(LingaRuleContext(stem, pratyaya = KrtAffix.GHAN.upadesha,
                 semanticClasses = setOf(LingaSemanticClass.BHAVA))) ?: return@mapNotNull null
             PratipadikaEntry(stem, gender.lingas, lingaRuleIds = setOf(gender.ruleId),

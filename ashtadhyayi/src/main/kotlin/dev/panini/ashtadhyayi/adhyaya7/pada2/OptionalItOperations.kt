@@ -4,9 +4,10 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 
 /** The sūtras that make the इट् of a valādi ārdhadhātuka optional, each with both forms as its alternatives, and 7.2.72. 7.2.35 leaves their places to them. */
-internal fun DerivationState.optionalItPending(): Boolean =
-    SvaratisutisuyatiSutra.matches(this) || RadhadibhyashCaSutra.matches(this) || LingsicorAtmanepadesuSutra.matches(this) ||
-        RtashCaSamyogadehSutra.matches(this) || SesiciKrtacrtaSutra.matches(this) || TishasahalubharushaSutra.matches(this) || StusudhunbhyahParasmaipadesuSutra.matches(this)
+internal fun DerivationState.optionalItPending(): Boolean = once("optionalItPending") {
+    SvaratisutisuyatiSutra.matches(it) || RadhadibhyashCaSutra.matches(it) || LingsicorAtmanepadesuSutra.matches(it) ||
+        RtashCaSamyogadehSutra.matches(it) || SesiciKrtacrtaSutra.matches(it) || TishasahalubharushaSutra.matches(it) || StusudhunbhyahParasmaipadesuSutra.matches(it)
+}
 
 /** The two alternatives: the affix at [index] with its इट्, and the root taken as aniṭ; [sutra] is marked on the affix so it is not asked again. */
 internal fun DerivationState.withAndWithoutIt(index: Int, sutra: String, itFirst: Boolean): List<DerivationChange> {

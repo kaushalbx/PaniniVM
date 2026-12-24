@@ -313,23 +313,12 @@ class DerivationEngine(
     private val deferTripadiUntilPada: Boolean = false,
     /** Skip a sūtra whose stated sentence does not hold (on by default; see isDerivationEligible). */
     private val prefilterBySentence: Boolean = true,
+    /** Ask a sūtra that did not apply again only when something it looked at has changed (on by default). */
+    private val rememberRefusals: Boolean = true,
 ) {
-    private val sutraMap = sutras.associateBy { it.sutra }
-    private val designationRules = sutras.filter { it.krama in 130002..130008 }
-    private val adhikaraSutras = sutras.filter { it.role is SutraRole.Adhikara }
-    private val sutraActiveAdhikaras: Map<String, List<DerivationSutra>> = activeAdhikarasCache.computeIfAbsent(sutras) { list ->
-        val adhikaras = list.filter { it.role is SutraRole.Adhikara }
-        list.associate { sutra ->
-            val krama = sutra.krama
-            val domains = adhikaras.filter { domain ->
-                val role = domain.role as SutraRole.Adhikara
-                val start = role.customStartKrama ?: domain.krama
-                val end = role.endKrama
-                krama in start..end
-            }
-            sutra.sutra to domains
-        }
-    }
+    private val rules: RuleTable = ruleTables.computeIfAbsent(sutras, ::RuleTable)
+    private val sutraMap get() = rules.byNumber
+    private val designationRules get() = rules.designation
 
     fun derive(initial: DerivationState, maxSteps: Int = 100): DerivationResult =
         derive(initial, DerivationConfig(), maxSteps)
@@ -426,16 +415,18 @@ class DerivationEngine(
         val visited = mutableSetOf(key(initial))
         val suppressedRules = suppressed.toMutableSet()
         val occurrences = mutableMapOf<String, Int>()
+        var refusals: Refusals? = null
 
         repeat(maxSteps) {
             current = replay.completed.getOrPut(current) { completeUndesignatedRawTerms(current) }
             val step = replay.steps.getOrPut(current) { HashMap() }.let { decided ->
-                decided[suppressedRules] ?: ReplayStep(select(current, suppressedRules), if (current.blockedSutras.isEmpty()) emptyList() else sutras.filter {
+                decided[suppressedRules] ?: ReplayStep(select(current, suppressedRules, refusals), if (current.blockedSutras.isEmpty()) emptyList() else sutras.filter {
                     it.sutra in current.blockedSutras && isDerivationEligible(it, current) && it.matches(current)
                 }.map { DerivationEvent.RuleBlocked(it.sutra, current.blockedSutras[it.sutra]!!, "Blocked by grammar.") })
                     .also { decided[suppressedRules.toSet()] = it }
             }
             val selection = step.selection
+            refusals = selection.refusals
             events += selection.candidates.map { DerivationEvent.RuleConsidered(it.sutra.sutra) }
             events += selection.conflicts.map { DerivationEvent.RuleBlocked(it.loser.sutra.sutra, it.winner.sutra.sutra, it.reason) }
             events += step.blocked
@@ -501,7 +492,7 @@ class DerivationEngine(
 
             val nextStateKey = key(stateWithApplication)
             if (nextStateKey in visited) {
-                val nextSelection = select(stateWithApplication, suppressedRules)
+                val nextSelection = select(stateWithApplication, suppressedRules, refusals)
                 require(nextSelection.selected == null) {
                     "Derivation entered a cycle after applying ${candidate.sutra.sutra}. History: ${applications.map { "${it.sutra} (${it.before.surface} -> ${it.after.surface})" }}"
                 }
@@ -593,75 +584,61 @@ class DerivationEngine(
         Triple(state.copy(substitutions = emptyList(), appliedSutras = emptyList(), nonAdvancingTripadiApplications = emptySet()),
             tripadiFrontier(state), state.appliedSutras.toSet())
 
-    private fun select(state: DerivationState, suppressed: Set<String>): RuleSelection {
+    private fun select(state: DerivationState, suppressed: Set<String>, earlier: Refusals? = null): RuleSelection {
+        val refusals = Refusals(state, if (earlier == null || !rememberRefusals) IntArray(rules.size) else {
+            val changed = state.partsChangedFrom(earlier.state)
+            IntArray(rules.size) { index -> earlier.partsRead[index].let { if (it and changed != 0) 0 else it } }
+        })
+        // Sūtras are asked about this copy of the state, which notes what each one reads.
+        val observed = state.observed()
         val maxTripadiKrama = tripadiFrontier(state)
         val hasPendingItProcessing = state.terms.any { it.itProcessingPending }
-
-        val evaluated = sutras.asSequence()
-            .filter {
-                it.sutra !in suppressed &&
-                    (RuleVisibility.permits(it, state) ||
-                        (hasPendingItProcessing && it.stage == SutraStage.IT_PROCESSING))
+        val facts = StateFacts(state).also { stateFacts.set(it) }
+        // A newly introduced upadeśa must finish 1.3.2–1.3.9 before rules outside the it-processing domain can inspect its
+        // surface; after a Tripādī rule only the Tripādī and the few sūtras that see it remain.
+        val pool = when {
+            hasPendingItProcessing -> rules.itProcessing
+            facts.isPadaBoundaryDerivation -> if (maxTripadiKrama == 0) rules.atBoundary else rules.atBoundaryLate
+            else -> if (maxTripadiKrama == 0) rules.inWord else rules.inWordLate
+        }
+        val evaluated = mutableListOf<RuleCandidate>()
+        for (rule in pool) {
+            val sutra = rule.sutra
+            if (suppressed.isNotEmpty() && rule.number in suppressed) continue
+            if (state.blockedSutras.isNotEmpty()) {
+                // A blocker that is not among these rules blocks nothing here.
+                val blocker = state.blockedSutras[rule.number]?.let { sutraMap[it] }
+                if (blocker != null && blocker.matches(state)) continue
             }
-            // A newly introduced upadeśa must finish 1.3.2–1.3.9 before
-            // rules outside the it-processing domain can inspect its surface.
-            .filter { !hasPendingItProcessing || it.stage == SutraStage.IT_PROCESSING }
-            .filter {
-                val blocker = state.blockedSutras[it.sutra]
-                if (blocker != null) {
-                    val blockerSutra = sutraMap[blocker]
-                    blockerSutra == null || !blockerSutra.matches(state)
-                } else {
-                    true
+            if (rule.tripadi) {
+                // 8.3.13 ढो ढे लोपः has no ढ + ढ to act on except one made by 8.4.41 ष्टुत्व, so it sees
+                // that result despite pūrvatrāsiddham (vacanasāmarthya): लिढ् + ढः is लीढः.
+                if (rule.krama < maxTripadiKrama && !(rule.number == "8.3.13" && "8.4.41" in state.appliedSutras)) continue
+            } else if (maxTripadiKrama != 0 && !hasPendingItProcessing && !seesTripadi(rule.number, state)) continue
+            if (refusals.partsRead[rule.index] != 0) continue
+            observed.partsRead()
+            val visible = if (rule.asiddhavat && !hasPendingItProcessing) RuleVisibility.view(sutra, observed, sutraMap) else observed
+            if (visible !== observed) {
+                if (!isDerivationEligible(sutra, visible) || !sutra.matches(visible)) continue
+            } else {
+                if (facts.isPadaBoundaryDerivation && !hasPendingItProcessing && !rule.atBoundary) continue
+                if (deferTripadiUntilPada && rule.tripadi && state.stage < DerivationStage.PADA_FORMED) continue
+                if (!facts.isPadaBoundaryDerivation && rule.padaBoundaryOnly) continue
+                if (!facts.governed(rule, rules)) continue
+                if (prefilterBySentence && rule.vakya != null && !dev.panini.ashtadhyayi.vakya.VakyaReader.admits(rule.vakya.vakya, observed) ||
+                    !sutra.matches(observed)) {
+                    refusals.partsRead[rule.index] = observed.partsRead() or REFUSED
+                    continue
                 }
             }
-            .filter {
-                if (it.isTripadi()) {
-                    it.krama >= maxTripadiKrama ||
-                        // 8.3.13 ढो ढे लोपः has no ढ + ढ to act on except one made by 8.4.41 ष्टुत्व, so it sees
-                        // that result despite pūrvatrāsiddham (vacanasāmarthya): लिढ् + ढः is लीढः.
-                        (it.sutra == "8.3.13" && "8.4.41" in state.appliedSutras)
-                } else {
-                    maxTripadiKrama == 0 ||
-                        (it.stage == SutraStage.IT_PROCESSING && state.terms.any { term -> term.itProcessingPending }) ||
-                        // 1.1.12 specifically sees adas mutva despite pūrvatrāsiddham
-                        // (Kāśikā/Nyāsa on adaso māt: vacanasāmarthya).
-                        (it.sutra == "1.1.12" && state.substitutions.any { change ->
-                            change.sutra in setOf("8.2.80", "8.2.81")
-                        }) ||
-                        (it.sutra in setOf("6.1.113", "6.1.114") && state.appliedSutras.any { applied -> applied in setOf("8.2.66", "8.2.68") }) ||
-                        (it.sutra in setOf("6.3.111", "6.3.112") && state.substitutions.any { deletion ->
-                            deletion.sutra in setOf("8.3.13", "8.3.14") && deletion.replacement.isEmpty()
-                        }) ||
-                        (it.sutra == "6.1.87" && state.substitutions.lastOrNull()?.sutra in setOf("6.1.113", "6.1.114")) ||
-                        // सिज्लोप एकादेशे सिद्धो वाच्यः (vārttika on 8.2.28): the ekādeśa sees सिच्'s lopa, so इ+ईत् is ईत् (अपठीत्).
-                        (it.sutra == "6.1.101" && state.droppedTerms.any { dropped -> dropped.droppedBySutra == "8.2.28" }) ||
-                        (it.sutra == "6.1.109" && state.substitutions.takeLast(2).let { changes ->
-                            changes.size == 2 && changes[0].sutra == "6.1.113" &&
-                                changes[1].sutra == "6.1.87" && changes[0].targetId == changes[1].targetId
-                        })
-                }
+            val change = sutra.apply(state)
+            val delta = DerivationDelta.between(state, change.state)
+            require(sutra.advancesTripadiFrontier ||
+                (delta.changedTerms.isEmpty() && delta.addedTerms.isEmpty() && delta.removedTerms.isEmpty())) {
+                "An identity-retention guard must not change phonological terms: ${sutra.sutra}."
             }
-            .filter {
-                val visibleState = if (hasPendingItProcessing && it.stage == SutraStage.IT_PROCESSING) {
-                    state
-                } else {
-                    RuleVisibility.view(it, state, sutraMap)
-                }
-                isDerivationEligible(it, visibleState) &&
-                it.matches(visibleState)
-            }
-            .map { sutra ->
-                val change = sutra.apply(state)
-                val delta = DerivationDelta.between(state, change.state)
-                require(sutra.advancesTripadiFrontier ||
-                    (delta.changedTerms.isEmpty() && delta.addedTerms.isEmpty() && delta.removedTerms.isEmpty())) {
-                    "An identity-retention guard must not change phonological terms: ${sutra.sutra}."
-                }
-                RuleCandidate(sutra, change, delta,
-                    change.state.boundaryRuleBlocks.keys - state.boundaryRuleBlocks.keys)
-            }
-            .toList()
+            evaluated += RuleCandidate(sutra, change, delta, change.state.boundaryRuleBlocks.keys - state.boundaryRuleBlocks.keys)
+        }
         val pendingFeminine = state.terms.filter { it.feminineTargetId != null }
         val pendingAdeshas = state.terms.filter { it.adeshaTarget != null }
         val pendingBases = state.terms.filter { it.pendingBaseComposition != null }
@@ -706,7 +683,21 @@ class DerivationEngine(
         val allConflicts = if (override != null && paraChoice != null) {
             conflicts + RuleConflict(paraChoice, override, if (antarangaChoice != null) ANTARANGA_REASON else NITYA_REASON)
         } else conflicts
-        return RuleSelection(candidates, allConflicts, selected)
+        return RuleSelection(candidates, allConflicts, selected, refusals)
+    }
+
+    /** The sūtras outside the Tripādī that see a Tripādī rule's result. */
+    private fun seesTripadi(number: String, state: DerivationState): Boolean = when (number) {
+        // 1.1.12 specifically sees adas mutva despite pūrvatrāsiddham (Kāśikā/Nyāsa on adaso māt: vacanasāmarthya).
+        "1.1.12" -> state.substitutions.any { it.sutra == "8.2.80" || it.sutra == "8.2.81" }
+        "6.1.113", "6.1.114" -> state.appliedSutras.any { it == "8.2.66" || it == "8.2.68" }
+        "6.3.111", "6.3.112" -> state.substitutions.any { (it.sutra == "8.3.13" || it.sutra == "8.3.14") && it.replacement.isEmpty() }
+        "6.1.87" -> state.substitutions.lastOrNull()?.sutra.let { it == "6.1.113" || it == "6.1.114" }
+        // सिज्लोप एकादेशे सिद्धो वाच्यः (vārttika on 8.2.28): the ekādeśa sees सिच्'s lopa, so इ+ईत् is ईत् (अपठीत्).
+        "6.1.101" -> state.droppedTerms.any { it.droppedBySutra == "8.2.28" }
+        "6.1.109" -> state.substitutions.takeLast(2).let { changes ->
+            changes.size == 2 && changes[0].sutra == "6.1.113" && changes[1].sutra == "6.1.87" && changes[0].targetId == changes[1].targetId }
+        else -> false
     }
 
     /**
@@ -810,7 +801,7 @@ class DerivationEngine(
         ) return false
         if (!isPadaBoundaryDerivation && sutra.scope == SutraScope.PADA_BOUNDARY) return false
 
-        val activeDomains = sutraActiveAdhikaras[sutra.sutra] ?: emptyList()
+        val activeDomains = rules.adhikaras[sutra.sutra] ?: emptyList()
         if (!activeDomains.all { domain ->
                 domain.sutra in state.activeAdhikaras ||
                     facts.domainMatches.getOrPut(domain.sutra) { domain.matches(state) }
@@ -828,6 +819,59 @@ class DerivationEngine(
             state.terms.none { it.kind == TermKind.ADESHA }
         val hasPendingItProcessing: Boolean = state?.terms?.any { it.itProcessingPending } == true
         val domainMatches = HashMap<String, Boolean>()
+        private var governs: ByteArray? = null
+
+        /** Whether the headings (adhikāra) over [rule] hold here; asked once for all the rules under the same headings. */
+        fun governed(rule: Rule, table: RuleTable): Boolean {
+            val known = governs ?: ByteArray(table.headings.size).also { governs = it }
+            if (known[rule.heading] == 0.toByte()) known[rule.heading] = if (table.headings[rule.heading].all { domain ->
+                    domain.sutra in state!!.activeAdhikaras || domainMatches.getOrPut(domain.sutra) { domain.matches(state) }
+                }) 1 else 2
+            return known[rule.heading] == 1.toByte()
+        }
+    }
+
+    /** What is fixed about a sūtra, read once and not again at every step. */
+    private class Rule(val sutra: DerivationSutra, val index: Int, val heading: Int) {
+        val number = sutra.sutra
+        val krama = sutra.krama
+        val stage = sutra.stage
+        val tripadi = krama >= 820000
+        val asiddhavat = sutra.visibility == SutraVisibility.ASIDDHAVAT
+        val permitted = when (sutra.visibility) {
+            SutraVisibility.NORMAL -> true
+            SutraVisibility.ASIDDHAVAT -> sutra.isAbhiya()
+            SutraVisibility.ASIDDHA -> tripadi
+        }
+        val atBoundary = stage in SutraStage.sandhiPhases || number in PRAGRHYA_PREREQUISITES
+        val padaBoundaryOnly = sutra.scope == SutraScope.PADA_BOUNDARY
+        val vakya = sutra as? VakyaSutra
+    }
+
+    /** The sūtras of an engine, sorted by where they can apply at all; each list keeps their order. */
+    private class RuleTable(sutras: List<DerivationSutra>) {
+        val byNumber = sutras.associateBy { it.sutra }
+        val size = sutras.size
+        val designation = sutras.filter { it.krama in 130002..130008 }
+        val adhikaras: Map<String, List<DerivationSutra>> = sutras.filter { it.role is SutraRole.Adhikara }.let { all ->
+            sutras.associate { sutra ->
+                sutra.sutra to all.filter { domain ->
+                    val role = domain.role as SutraRole.Adhikara
+                    sutra.krama in (role.customStartKrama ?: domain.krama)..role.endKrama
+                }
+            }
+        }
+        /** The distinct sets of headings; a rule names its own by number. */
+        val headings: List<List<DerivationSutra>> = adhikaras.values.distinct()
+        private val all = headings.withIndex().associate { (i, it) -> it to i }.let { at -> sutras.mapIndexed { index, it -> Rule(it, index, at.getValue(adhikaras.getValue(it.sutra))) } }
+        val itProcessing = all.filter { it.stage == SutraStage.IT_PROCESSING }
+        private val permitted = all.filter { it.permitted }
+        // A rule that sees an earlier state (asiddhavat) is asked about that state, so it is in both.
+        val atBoundary = permitted.filter { it.asiddhavat || it.atBoundary }
+        val inWord = permitted.filter { it.asiddhavat || !it.padaBoundaryOnly }
+        val atBoundaryLate = atBoundary.filter(::remainsLate)
+        val inWordLate = inWord.filter(::remainsLate)
+        private fun remainsLate(rule: Rule) = rule.tripadi || rule.number in SEES_TRIPADI
     }
 
     private val stateFacts: ThreadLocal<StateFacts> = ThreadLocal.withInitial { StateFacts(null) }
@@ -841,7 +885,9 @@ class DerivationEngine(
         val PRAGRHYA_PREREQUISITES = setOf("1.1.11", "1.1.12", "1.1.14", "1.1.15", "1.1.16", "1.1.17", "1.1.18", "1.1.19")
         const val NITYA_REASON = "Nitya overrides para (कृताकृतप्रसङ्गी नित्यः)"
         const val ANTARANGA_REASON = "Antaraṅga overrides nitya and para (अल्पापेक्षमन्तरङ्गम्)"
-        private val activeAdhikarasCache = java.util.concurrent.ConcurrentHashMap<List<DerivationSutra>, Map<String, List<DerivationSutra>>>()
+        /** The sūtras [seesTripadi] answers for. */
+        val SEES_TRIPADI = setOf("1.1.12", "6.1.87", "6.1.101", "6.1.109", "6.1.113", "6.1.114", "6.3.111", "6.3.112")
+        private val ruleTables = java.util.concurrent.ConcurrentHashMap<List<DerivationSutra>, RuleTable>()
 
         /**
          * This is an agenda, not a conflict-strength score.  Technical labels
@@ -891,10 +937,20 @@ internal fun DerivationSutra.isAbhiya(): Boolean = krama in 640022..640129
 /** 6.4.1 अङ्गस्य governs to the end of the seventh book. */
 internal fun DerivationSutra.isAngaKarya(): Boolean = krama in 640001..740097
 
+/**
+ * The sūtras that do not apply to [state], each with the parts of the state it looked at to say so (0: not known).
+ * Most steps only add a name or a heading, so at the next state most of these answers still stand.
+ */
+private class Refusals(val state: DerivationState, val partsRead: IntArray)
+
+/** Marks an answer as known even if the sūtra read nothing. */
+private const val REFUSED = 1 shl 30
+
 private data class RuleSelection(
     val candidates: List<RuleCandidate>,
     val conflicts: List<RuleConflict>,
     val selected: RuleCandidate?,
+    val refusals: Refusals,
 )
 
 fun DerivationResult.verifyDerivation(

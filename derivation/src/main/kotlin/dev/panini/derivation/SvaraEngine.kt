@@ -129,6 +129,8 @@ object SvaraEngine {
             return SvaraDerivation(derivation.final, derivation.applications, derivation.events.filterNot { it is DerivationEvent.Completed }, null)
         }
         val assignments = derivation.final.svaraAssignments.associateBy { it.vowelIndex }
+        // Words joined after each was finished (सम् + अकरोत्) are not one pada, so no accent is settled for the whole.
+        if (assignments.size < positions.size) return SvaraDerivation(state, emptyList(), emptyList(), null)
         val udatta = derivation.final.svaraAssignments.single { it.accent == AccentType.UDATTA }.vowelIndex
         val vowels = positions.mapIndexed { index, position -> AccentedVowel(state.surface[position], assignments.getValue(index).accent, position) }
         val result = SvaraResult(

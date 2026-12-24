@@ -31,7 +31,8 @@ object KrsrbhrvrstudrusrusruvoLitiSutra : Sutra<DerivationState, DerivationChang
         if (context.effectiveContext.rupa.lakara != Lakara.LIT) return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         val affix = context.terms.lastOrNull()?.takeIf { it.kind == TermKind.PRATYAYA } ?: return false
-        return isKradiRoot(dhatu) && sutra !in affix.establishedBySutras
+        // कृञोऽसुट इति वक्तव्यम् (vārttika): with सुट्, कृ is not among them: संचस्करिव.
+        return isKradiRoot(dhatu) && !context.isSasutKr(dhatu) && sutra !in affix.establishedBySutras
     }
 
     override fun apply(context: DerivationState): DerivationChange {
@@ -41,6 +42,11 @@ object KrsrbhrvrstudrusrusruvoLitiSutra : Sutra<DerivationState, DerivationChang
             "7.2.13 confines the LIṬ iṭ prohibition to the eight krādi roots.",
         )
     }
+
+    /** डुकृञ् said with सुट्, as the speaker states. */
+    internal fun DerivationState.isSasutKr(root: dev.panini.derivation.DerivationTerm): Boolean =
+        effectiveContext.has(dev.panini.derivation.DerivationalEnvironment.SASUTKA) &&
+            root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } == "डुकृञ्"
 
     internal fun isKradiRoot(term: dev.panini.derivation.DerivationTerm): Boolean = term.hasAnyCurrentForm(
         PhonologicalIdentity.KR, PhonologicalIdentity.SR, PhonologicalIdentity.BHR,

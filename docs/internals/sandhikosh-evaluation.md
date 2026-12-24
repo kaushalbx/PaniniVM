@@ -241,7 +241,7 @@ All four benchmarks unchanged from the checkpoint.
   8.3.45 (सर्पिष्कलश), 8.3.46 (अयस्कुम्भ, अयस्पात्र; कृ/कम् only by `sourceDhatuId`, avyayas by
   स्वरादि), 8.3.47 (अधस्पद) use it. 8.3.48 follows the कस्कादि gaṇa's spellings (कस्कः, भ्रातुष्पुत्रः).
   8.3.38/8.3.39 apply before पाशप्, कल्पप्, कप्/कन्, काम्यच्, but no engine yet derives those affixes.
-  8.3.44 needs uṇādi evidence of the इस्/उस् affix, which the data does not have.
+  8.3.44 acts only where the speaker says the word ends in the uṇādi इसि or उसि, which this data does not say.
 - 6.1.127 इकोऽसवर्णे शाकल्यस्य ह्रस्वश्च (चक्रि अत्र, कुमारि अत्र) and 6.1.128 ऋत्यकः (ब्रह्म ऋषिः, मह ऋषिः) keep
   both vowels, the left one shortened, as Śākalya's options; yaṇ and guṇa stay the default. 6.1.87 now
   respects a prakṛtibhāva block at its boundary.

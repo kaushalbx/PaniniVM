@@ -25,14 +25,14 @@ object KrdantaBhavaPratipadikas {
     )
 
     fun entries(): List<PratipadikaEntry> {
-        val engine = KrdantaEngine()
+        val engine = ThreadLocal.withInitial { KrdantaEngine() }
         val linga = LinganushasanamEngine()
         val roots = DhatuPatha.all.map { it.upadesha }.distinct()
         return kinds.flatMap { kind ->
-            roots.mapNotNull { root ->
-                (runCatching { engine.deriveSourceStem(root, kind.affix.upadesha) }.getOrNull() as? KrdantaSourceStem.Productive)
+            roots.parallelStream().map { root ->
+                (runCatching { engine.get().deriveSourceStem(root, kind.affix.upadesha) }.getOrNull() as? KrdantaSourceStem.Productive)
                     ?.surface
-            }.distinct().mapNotNull { stem ->
+            }.toList().filterNotNull().distinct().mapNotNull { stem ->
                 val gender = linga.resolveOrNull(LingaRuleContext(stem, pratyaya = kind.affix.upadesha,
                     semanticClasses = kind.semanticClasses)) ?: return@mapNotNull null
                 PratipadikaEntry(stem, gender.lingas, lingaRuleIds = setOf(gender.ruleId),

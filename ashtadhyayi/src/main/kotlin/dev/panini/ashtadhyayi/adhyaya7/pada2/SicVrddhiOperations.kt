@@ -17,7 +17,9 @@ import dev.panini.shiksha.Vyanjana
 /** The aṅga before a surviving parasmaipada सिच्, and whether इट् stands between them. */
 internal data class SicLocus(val dhatu: DerivationTerm, val withIt: Boolean)
 
-internal fun sicLocus(context: DerivationState): SicLocus? {
+internal fun sicLocus(context: DerivationState): SicLocus? = context.once("sicLocus", ::findSicLocus)
+
+private fun findSicLocus(context: DerivationState): SicLocus? {
     // The vṛddhi rules read the aṅga once 7.2.35 has decided इट्: 7.2.4 and 7.2.7 turn on it.
     if (ArdhadhatukasyedValadehSutra.matches(context) || context.optionalItPending() || StusudhunbhyahParasmaipadesuSutra.matches(context) || AnjehSiciSutra.matches(context)) return null
     if (YamaramanamatamSakCaSutra.matches(context) || LungiCaSutra.matches(context)) return null

@@ -21,6 +21,8 @@ tasks.withType<Test> {
     // Concurrent classes and methods multiply the same source-backed indexes
     // and can exhaust the fixed test-worker heap.
     systemProperty("junit.jupiter.execution.parallel.enabled", "false")
+    // Separate processes have a heap each, so the classes are shared out among a few of them instead.
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 3)
 }
 
 tasks.register<JavaExec>("sandhiKoshEvaluation") {

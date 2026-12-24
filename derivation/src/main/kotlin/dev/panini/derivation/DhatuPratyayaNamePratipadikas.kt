@@ -31,10 +31,10 @@ object DhatuPratyayaNamePratipadikas {
      * Dhātus named with इक् (vārttika इक्श्तिपौ धातुनिर्देशे), each derived by the kṛdanta engine.
      * Only consonant-final roots: the grammar names a vowel-final root with श्तिप् (जयति, not जी).
      */
-    fun ikNames(): List<String> = DhatuPatha.all.filter { it.derivationalSurface.removeSuffix("्").lastOrNull()?.let(dev.panini.shiksha.Varnamala::isConsonant) == true }.mapNotNull { dhatu ->
+    fun ikNames(): List<String> = DhatuPatha.all.filter { it.derivationalSurface.removeSuffix("्").lastOrNull()?.let(dev.panini.shiksha.Varnamala::isConsonant) == true }.parallelStream().map { dhatu ->
         runCatching { KrdantaEngine().deriveSourceStem(dhatu.upadesha, KrtAffix.IK.upadesha) }.getOrNull()
             ?.let { it as? KrdantaSourceStem.Productive }?.surface
-    }.distinct()
+    }.toList().filterNotNull().distinct()
 
     /** Upasargas by their upadeśa (नि → नेः, आङ् → आङः, उद् → उदः in 1.3.17, 1.3.20, 1.3.24), masculine likewise. */
     fun upasargaNames(): List<String> = dev.panini.core.Upasarga.entries.map { it.upadesha }

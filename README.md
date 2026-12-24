@@ -69,7 +69,7 @@ the operation identity, and `योग + ङे` is the result destination.
   condition-controlled loops, collections, ranges, and validated input.
 - Reusable Sanskrit kriyā definitions with typed and named parameters,
   structured results, overloads, visibility, and multi-file composition.
-- 1,625 executable Aṣṭādhyāyī sūtras from the 3,959-sūtra catalog, spanning
+- 1,628 executable Aṣṭādhyāyī sūtras from the 3,959-sūtra catalog, spanning
   derivation, Sandhi, Samāsa, Kāraka, Vibhakti, Subanta, and Tiṅanta, alongside
   Uṇādi and Liṅgānuśāsanam subsystems.
 - A direct CLI, JVM bytecode compiler, and IntelliJ IDEA/Android Studio plugin.

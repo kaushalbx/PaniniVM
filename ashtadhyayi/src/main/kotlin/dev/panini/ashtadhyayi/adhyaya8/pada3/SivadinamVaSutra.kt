@@ -12,7 +12,7 @@ import dev.panini.sutra.SutraStage
 import dev.panini.sutra.SutraType
 
 /**
- * 8.3.71 सिवादीनां वाड्व्यवायेऽपि: after परि, नि, वि the स् of सिव्, सह्, स्तु, स्वञ्ज् (named after सित in 8.3.70)
+ * 8.3.71 सिवादीनां वाड्व्यवायेऽपि: after परि, नि, वि the स् of सिव्, सह्, सुट्, स्तु, स्वञ्ज् (named after सित in 8.3.70)
  * becomes ष् across अट् only optionally (पर्यषहत, पर्यसहत).
  */
 object SivadinamVaSutra : Sutra<DerivationState, DerivationChange>(
@@ -33,7 +33,14 @@ object SivadinamVaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(state: DerivationState): Pair<String, Int>? =
         state.rootInitialSaIndex(sivadi, onlyAfter = pariNiVi, throughAt = true)
+            .let { it ?: sut(state) }
             ?.takeIf { (id, index) -> index == 1 && "8.3.71" !in state.terms.single { it.id == id }.establishedBySutras }
+
+    /** The सुट् of 6.1.136 after अट्: पर्यष्करोत्, पर्यस्करोत्. */
+    private fun sut(state: DerivationState): Pair<String, Int>? =
+        if ("6.1.136" !in state.appliedSutras) null
+        else state.terms.zipWithNext().firstOrNull { (prefix, verb) -> prefix.upadesha == "परि" &&
+            verb.varnas.take(3) == listOf(dev.panini.shiksha.Svara.A, Vyanjana.SA, Vyanjana.KA) }?.let { it.second.id to 1 }
 
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState): DerivationChange = applyAll(context).first()

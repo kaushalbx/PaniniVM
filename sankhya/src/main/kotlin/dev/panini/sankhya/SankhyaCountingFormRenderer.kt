@@ -11,9 +11,10 @@ class SankhyaCountingFormRenderer(
     private val cardinalDeriver: CardinalSankhyaDeriver = CardinalSankhyaDeriver(),
     private val expressionBuilder: SankhyaExpressionBuilder = SankhyaExpressionBuilder(),
 ) : SankhyaResultRenderer {
-    private val nominatives = java.util.concurrent.ConcurrentHashMap<Pair<PrimitiveSankhya, Linga>, String>()
-
     companion object {
+        /** One table for all renderers: a number word's nominative is the same whichever VM asks for it. */
+        private val nominatives = java.util.concurrent.ConcurrentHashMap<Pair<PrimitiveSankhya, Linga>, String>()
+
         @JvmStatic
         fun init() {
             if (SankhyaResultRenderer.defaultRenderer !is SankhyaCountingFormRenderer) {

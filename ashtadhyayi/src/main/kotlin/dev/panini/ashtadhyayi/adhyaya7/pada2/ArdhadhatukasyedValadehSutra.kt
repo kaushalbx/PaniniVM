@@ -37,7 +37,10 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.AGAMA, scope = SutraScope.DERIVATION,
     stage = dev.panini.sutra.SutraStage.IT_PROCESSING,
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean {
+    // Ten other sūtras wait for this one, so they ask it of the same state.
+    override fun matches(context: DerivationState): Boolean = context.once(this, ::takesIt)
+
+    private fun takesIt(context: DerivationState): Boolean {
         if (dev.panini.ashtadhyayi.adhyaya6.pada4.DaridraterArdhadhatukeSutra.matches(context)) return false // अदरिद्रीत्, अदरिद्रासीत्
         val ending = context.terms.firstOrNull { it.upadesha in setOf("तासि", "स्य") && it.kind == TermKind.PRATYAYA } ?: context.terms.lastOrNull() ?: return false
         // A चुरादि root first takes its णिच् (3.1.25); the इट् of चोरयिता, चोरयिष्यति belongs after that.
@@ -181,6 +184,8 @@ private fun litTakesIt(context: DerivationState, ending: DerivationTerm): Boolea
     val entry = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
     val surface = entry?.sourceSurface ?: null
     val thal = ending.upadesha == "थल्"
+    // The vārttika on 7.2.13 takes कृ out when it is said with सुट्, before थल् too: संचस्करिथ, संचस्करिव.
+    if (with(KrsrbhrvrstudrusrusruvoLitiSutra) { context.isSasutKr(root) }) return true
     if (surface in kradi) return thal && surface == "वृ" && root.itStatus != ItStatus.ANIT
     if (root.itStatus != ItStatus.ANIT || !thal) return true
     if ("2.4.40" in context.appliedSutras || "2.4.41" in context.appliedSutras) return true

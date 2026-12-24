@@ -24,28 +24,96 @@ import dev.panini.shiksha.renderWithOrthographicSigns
  * The shared state passed through an Ashtadhyayi derivation.
  */
 class DerivationState(
-    val terms: List<DerivationTerm>,
-    val droppedTerms: List<DerivationTerm> = emptyList(),
-    val samjnas: Set<SamjnaAssignment> = emptySet(),
-    val stage: DerivationStage = DerivationStage.INITIAL,
-    val context: DerivationalContext = DerivationalContext(),
-    val activeAdhikaras: Set<String> = emptySet(),
-    val inheritedAnuvrtti: Set<String> = emptySet(),
-    val blockedSutras: Map<String, String> = emptyMap(),
-    val blockedOperations: Map<BlockedOperationDomain, String> = emptyMap(),
-    val halantyamExemptTermIds: Set<String> = emptySet(),
-    val varnaComparisons: Set<VarnaComparison> = emptySet(),
-    val substitutions: List<VarnaSubstitution> = emptyList(),
+    terms: List<DerivationTerm>,
+    droppedTerms: List<DerivationTerm> = emptyList(),
+    samjnas: Set<SamjnaAssignment> = emptySet(),
+    stage: DerivationStage = DerivationStage.INITIAL,
+    context: DerivationalContext = DerivationalContext(),
+    activeAdhikaras: Set<String> = emptySet(),
+    inheritedAnuvrtti: Set<String> = emptySet(),
+    blockedSutras: Map<String, String> = emptyMap(),
+    blockedOperations: Map<BlockedOperationDomain, String> = emptyMap(),
+    halantyamExemptTermIds: Set<String> = emptySet(),
+    varnaComparisons: Set<VarnaComparison> = emptySet(),
+    substitutions: List<VarnaSubstitution> = emptyList(),
+    appliedSutras: List<String> = emptyList(),
+    svaraNimittas: List<SvaraNimitta> = emptyList(),
+    svaraAssignments: List<SvaraAssignment> = emptyList(),
+    boundaryRuleBlocks: Map<BoundaryRuleKey, String> = emptyMap(),
+    nonAdvancingTripadiApplications: Set<Int> = emptySet(),
+) {
+    // Each part is read through a getter that notes it was read, so that an engine knows what an answer about a state rests on.
+    private var reads = 0
+    private val termsPart: List<DerivationTerm> = terms
+    val terms: List<DerivationTerm> get() { reads = reads or 1; return termsPart }
+    private val droppedTermsPart: List<DerivationTerm> = droppedTerms
+    val droppedTerms: List<DerivationTerm> get() { reads = reads or 2; return droppedTermsPart }
+    private val samjnasPart: Set<SamjnaAssignment> = samjnas
+    val samjnas: Set<SamjnaAssignment> get() { reads = reads or 4; return samjnasPart }
+    private val stagePart: DerivationStage = stage
+    val stage: DerivationStage get() { reads = reads or 8; return stagePart }
+    private val contextPart: DerivationalContext = context
+    val context: DerivationalContext get() { reads = reads or 16; return contextPart }
+    private val activeAdhikarasPart: Set<String> = activeAdhikaras
+    val activeAdhikaras: Set<String> get() { reads = reads or 32; return activeAdhikarasPart }
+    private val inheritedAnuvrttiPart: Set<String> = inheritedAnuvrtti
+    val inheritedAnuvrtti: Set<String> get() { reads = reads or 64; return inheritedAnuvrttiPart }
+    private val blockedSutrasPart: Map<String, String> = blockedSutras
+    val blockedSutras: Map<String, String> get() { reads = reads or 128; return blockedSutrasPart }
+    private val blockedOperationsPart: Map<BlockedOperationDomain, String> = blockedOperations
+    val blockedOperations: Map<BlockedOperationDomain, String> get() { reads = reads or 256; return blockedOperationsPart }
+    private val halantyamExemptTermIdsPart: Set<String> = halantyamExemptTermIds
+    val halantyamExemptTermIds: Set<String> get() { reads = reads or 512; return halantyamExemptTermIdsPart }
+    private val varnaComparisonsPart: Set<VarnaComparison> = varnaComparisons
+    val varnaComparisons: Set<VarnaComparison> get() { reads = reads or 1024; return varnaComparisonsPart }
+    private val substitutionsPart: List<VarnaSubstitution> = substitutions
+    val substitutions: List<VarnaSubstitution> get() { reads = reads or 2048; return substitutionsPart }
+
+    private val appliedSutrasPart: List<String> = appliedSutras
     /** Applied grammatical rules, separate from concrete varṇa substitutions. */
-    val appliedSutras: List<String> = emptyList(),
-    val svaraNimittas: List<SvaraNimitta> = emptyList(),
-    val svaraAssignments: List<SvaraAssignment> = emptyList(),
+    val appliedSutras: List<String> get() { reads = reads or 4096; return appliedSutrasPart }
+    private val svaraNimittasPart: List<SvaraNimitta> = svaraNimittas
+    val svaraNimittas: List<SvaraNimitta> get() { reads = reads or 8192; return svaraNimittasPart }
+    private val svaraAssignmentsPart: List<SvaraAssignment> = svaraAssignments
+    val svaraAssignments: List<SvaraAssignment> get() { reads = reads or 16384; return svaraAssignmentsPart }
+
+    private val boundaryRuleBlocksPart: Map<BoundaryRuleKey, String> = boundaryRuleBlocks
     /** Prohibitions scoped to a particular adjacent pair, not the whole derivation. */
-    val boundaryRuleBlocks: Map<BoundaryRuleKey, String> = emptyMap(),
+    val boundaryRuleBlocks: Map<BoundaryRuleKey, String> get() { reads = reads or 32768; return boundaryRuleBlocksPart }
+
+    private val nonAdvancingTripadiApplicationsPart: Set<Int> = nonAdvancingTripadiApplications
     /** Exact application indices that retained sounds rather than advancing
      * the phonological Tripādī frontier. Rule alternatives can differ here. */
-    val nonAdvancingTripadiApplications: Set<Int> = emptySet(),
-) {
+    val nonAdvancingTripadiApplications: Set<Int> get() { reads = reads or 65536; return nonAdvancingTripadiApplicationsPart }
+
+    /** This state as a separate object, whose [partsRead] no one else touches. */
+    fun observed(): DerivationState = copy()
+
+    /** The parts of an [observed] state read since the last call, one bit each. */
+    fun partsRead(): Int = reads.also { reads = 0 }
+
+    /** The parts that are not the very same objects in [other], as the bits of [partsRead]. */
+    fun partsChangedFrom(other: DerivationState): Int {
+        var changed = 0
+        if (termsPart !== other.termsPart) changed = changed or 1
+        if (droppedTermsPart !== other.droppedTermsPart) changed = changed or 2
+        if (samjnasPart !== other.samjnasPart) changed = changed or 4
+        if (stagePart !== other.stagePart) changed = changed or 8
+        if (contextPart !== other.contextPart) changed = changed or 16
+        if (activeAdhikarasPart !== other.activeAdhikarasPart) changed = changed or 32
+        if (inheritedAnuvrttiPart !== other.inheritedAnuvrttiPart) changed = changed or 64
+        if (blockedSutrasPart !== other.blockedSutrasPart) changed = changed or 128
+        if (blockedOperationsPart !== other.blockedOperationsPart) changed = changed or 256
+        if (halantyamExemptTermIdsPart !== other.halantyamExemptTermIdsPart) changed = changed or 512
+        if (varnaComparisonsPart !== other.varnaComparisonsPart) changed = changed or 1024
+        if (substitutionsPart !== other.substitutionsPart) changed = changed or 2048
+        if (appliedSutrasPart !== other.appliedSutrasPart) changed = changed or 4096
+        if (svaraNimittasPart !== other.svaraNimittasPart) changed = changed or 8192
+        if (svaraAssignmentsPart !== other.svaraAssignmentsPart) changed = changed or 16384
+        if (boundaryRuleBlocksPart !== other.boundaryRuleBlocksPart) changed = changed or 32768
+        if (nonAdvancingTripadiApplicationsPart !== other.nonAdvancingTripadiApplicationsPart) changed = changed or 65536
+        return changed
+    }
 
     fun isBlockedAtBoundary(sutra: String, leftId: String, rightId: String): Boolean =
         BoundaryRuleKey(sutra, leftId, rightId) in boundaryRuleBlocks
@@ -151,8 +219,27 @@ class DerivationState(
         return combinedSurface(terms.take(index))
     }
 
-    val allEffectiveTerms: List<DerivationTerm>
-        get() = terms + droppedTerms
+    /** Read by hundreds of sūtras at every step, so it is put together once. */
+    private val everyTerm: List<DerivationTerm> = if (droppedTerms.isEmpty()) terms else terms + droppedTerms
+    val allEffectiveTerms: List<DerivationTerm> get() { reads = reads or 3; return everyTerm }
+
+    private class Answer(val value: Any?, val partsRead: Int)
+    @Volatile private var answers: Map<Any, Answer> = emptyMap()
+
+    /**
+     * What [answer] says of this state, worked out the first time [question] is asked. For a question several sūtras ask
+     * of the same state; the answer may depend on nothing but the state, which never changes.
+     */
+    fun <T> once(question: Any, answer: (DerivationState) -> T): T {
+        val before = reads
+        val known = answers[question] ?: run {
+            reads = 0
+            Answer(answer(this), reads).also { answers = answers + (question to it) }
+        }
+        reads = before or known.partsRead // Whoever is given the answer rests on what it rests on.
+        @Suppress("UNCHECKED_CAST")
+        return known.value as T
+    }
 
     val effectiveContext: DerivationalContext
         get() = context

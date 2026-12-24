@@ -193,6 +193,12 @@ enum class DerivationalEnvironment {
     SAMAVAYA,
     /** 6.1.139: उप + कृ for effort, alteration or supplying an ellipsis (प्रतियत्नवैकृतवाक्याध्याहार). */
     PRATIYATNA_VAIKRTA_VAKYADHYAHARA,
+    /** 6.1.136, 7.2.13, 7.4.10 (vārttikas): a form of कृ said with सुट् (संचस्करतुः, संचस्करिथ); stated by the speaker for लिट्. */
+    SASUTKA,
+    /** 6.1.134 लोपे चेत् पादपूरणम्: the dropped सु fills out the quarter of the verse (सैष दाशरथी रामः); stated by the speaker. */
+    PADAPURANA,
+    /** 8.3.44 सामर्थ्ये: the two words are construed together (सर्पिष्करोति, but तिष्ठतु सर्पिः, पिब त्वमुदकम्); stated by the speaker. */
+    SAMARTHYA,
     /** 6.1.92 सुपि: the verb joined is a nāmadhātu (सुब्धातु), made from a nominal (ऋषभीयति from ऋषभ). */
     NAMADHATU,
     /** 8.4.6: the prior member of a compound names a herb (ओषधि) or a tree (वनस्पति). */

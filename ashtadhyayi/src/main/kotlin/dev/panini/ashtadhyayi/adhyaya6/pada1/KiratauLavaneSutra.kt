@@ -3,7 +3,6 @@ package dev.panini.ashtadhyayi.adhyaya6.pada1
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
-import dev.panini.derivation.DerivationalEnvironment
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -28,8 +27,6 @@ object KiratauLavaneSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
     stage = SutraStage.VOWEL_SANDHI,
 ), DerivationSutra {
-    private val upasargas = setOf("उप")
-    private val sense = DerivationalEnvironment.LAVANA
-    override fun matches(context: DerivationState) = sutSite(context, upasargas, sense, kirati) != null
-    override fun apply(context: DerivationState) = addSut(context, requireNotNull(sutSite(context, upasargas, sense, kirati)), sutra)
+    override fun matches(context: DerivationState) = sutSite(context, number) != null
+    override fun apply(context: DerivationState) = addSut(context, requireNotNull(sutSite(context, number)), sutra)
 }

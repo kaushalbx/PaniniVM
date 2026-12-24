@@ -109,7 +109,7 @@ class DocumentationTest {
 
     /** Upper-case strings in the sources that are not error codes: value kinds, numeral words, prefixes. */
     private val notCodes = setOf("ADHIKA", "CHATUH", "KRITVAS", "SAKRIT", "SANKHYA", "SHABDA", "SUCHI", "RECORD", "PVM_INPUT",
-        "LIST_DECLARATION", "RETIRED_", "UNKNOWN", "VALIDATION")
+        "LIST_DECLARATION", "RETIRED_", "UNCHECKED_CAST", "UNKNOWN", "VALIDATION")
 
     @Test fun `every error code is in the error reference`() {
         val reference = File(docs, "reference/error-codes.md").readText()

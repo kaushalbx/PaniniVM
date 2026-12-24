@@ -13,6 +13,11 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **One written numeral and the parts of a fraction** may have up to a thousand digits (§7.16).
 - **Adverbs of place, time and manner** (5.3.4–5.3.25, 7.2.105, new): अतः, अत्र, परितः, अभितः, इह, क्व, सदा, सर्वदा, एकदा, कदा, यदा, तदा,
   तदानीम्, इदानीम्, अधुना, एतर्हि, कर्हि, तर्हि, यथा, तथा, इत्थम्, कथम्, अद्य, सद्यः, पूर्वेद्युः, परुत्, ऐषमः and the rest of the Kāśikā's examples are derived.
+- **Sandhi sūtras 6.1.134, 6.1.136 and 8.3.44** (new), the last three for ordinary Sanskrit: सैष दाशरथी रामः; समस्करोत्, पर्यष्करोत्, संचस्कार,
+  and with the vārttikas on 7.2.13 and 7.4.10 संचस्करतुः, संचस्करिथ; सर्पिष्करोति beside सर्पिः करोति. **Fixed:** joining an upasarga to a
+  form with अट् (सम् + अकरोत्) no longer fails, and अकृत and अकुरुत can be joined.
+- **Faster derivations:** a sūtra that did not apply is asked again only when something it looked at has changed. In one measurement
+  from a cold start verbs were derived 1.9 times and participles 2.8 times as fast, with the same steps.
 - **Faster interpreter:** a loop to 1,000 went from 8.3 s to about 6 s, and a recursion of 2,000 calls from 33.9 s to 14.4 s, both
   with about 2.8 s of starting.
 - **Fixed:** an error at the command line names its line in the file; before, it gave the number of the sentence; `क्त्वा` after several placings

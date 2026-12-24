@@ -73,7 +73,8 @@ object EtattadohSulopoKoAnanjparoHaliSutra : Sutra<DerivationState, DerivationCh
         )
     }
 
-    private fun isSaOrEsha(term: DerivationTerm): Boolean {
+    /** सः or एषः, by its own derivation and never by its spelling; 6.1.134 reads it too. */
+    internal fun isSaOrEsha(term: DerivationTerm): Boolean {
         val varnas = term.varnas
         val rupa = term.formedPadaRupa
         val establishedSuRu = term.upadesha in setOf("तद्", "एतद्") &&

@@ -16,7 +16,7 @@ phase ends with tests and an entry in [sandhi-modeling-gaps.md](sandhi-modeling-
   प्रर्षभीयति). Needs the nāmadhātu marked as such. Done: the caller marks it with the NAMADHATU environment.
 - 6.1.135–6.1.139 सुट्: सम्, परि, उप + कृ in the sense of adorning and the like (संस्करोति, परिष्करोति, उपस्करोति), then the
   8.3.5–8.3.7 rutva that follows सम्. Done, with the Mahābhāṣya option समो वा लोपमेके. 6.1.136 (with अट् or the
-  abhyāsa between: समस्करोत्, संचस्कार) is not reached, as the join takes the finished verb.
+  abhyāsa between: समस्करोत्, संचस्कार) is done too: the finished verb says how long its अट् or abhyāsa is.
 
 ## Phase 3: pluta and its sandhi (8.2.83–8.2.108 done)
 

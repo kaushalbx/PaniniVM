@@ -55,13 +55,20 @@ subprojects {
         }
     }
     tasks.withType<Test> {
-        maxHeapSize = "1g"
+        maxHeapSize = "1536m"
+        // Java's optimising compiler took three quarters of the processor time of a test run and saved none of it: a test
+        // process ends before the optimised code pays off. The quick compiler alone leaves the cores to the tests.
+        jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseParallelGC", "-XX:ParallelGCThreads=2")
+        // Word lists are derived on every core; one test process must not take them all from the others.
+        systemProperty("java.util.concurrent.ForkJoinPool.common.parallelism", "3")
         systemProperties(
             "junit.jupiter.execution.parallel.enabled" to "true",
             "junit.jupiter.execution.parallel.mode.default" to "concurrent",
             "junit.jupiter.execution.parallel.mode.classes.default" to "concurrent",
             "junit.jupiter.execution.parallel.config.strategy" to "fixed",
             "junit.jupiter.execution.parallel.config.fixed.parallelism" to "2",
+            // Without this the pool adds threads whenever one waits, and many slow tests then share the processor.
+            "junit.jupiter.execution.parallel.config.fixed.max-pool-size" to "2",
             // A test that loops forever fails after five minutes instead of stalling the build;
             // a separate thread lets the timeout fire even when the loop never checks for interruption.
             "junit.jupiter.execution.timeout.default" to "5 m",

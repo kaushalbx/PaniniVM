@@ -31,6 +31,7 @@ tasks.register<JavaExec>("compilerBenchmark") {
 tasks.withType<Test> {
     useJUnitPlatform()
     workingDir = rootDir
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 2)
     // DocumentationTest reads the documentation, so a change to it reruns the tests.
     inputs.files(rootProject.fileTree("docs"), rootProject.files("README.md", "ARCHITECTURE.md", "CONTRIBUTING.md", "cli/README.md"))
 }

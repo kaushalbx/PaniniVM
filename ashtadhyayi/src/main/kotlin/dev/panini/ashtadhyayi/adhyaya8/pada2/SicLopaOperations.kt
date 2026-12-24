@@ -28,7 +28,9 @@ internal val jhal: Set<Varna> = Vyanjana.entries.filter {
  * 8.2.1 पूर्वत्रासिद्धम्: the सिच् lopas are tripādī, so the aṅga operations of 7.2–7.3 still see सिच् and take
  * effect first: vṛddhi (7.2.1–7), guṇa (7.3.84, 7.3.86) and ईट् (7.3.96).
  */
-internal fun DerivationState.angaWorkPending(): Boolean = listOf(
+internal fun DerivationState.angaWorkPending(): Boolean = once("angaWorkPending") { state -> ANGA_WORK.any { it.matches(state) } }
+
+private val ANGA_WORK: List<dev.panini.derivation.DerivationSutra> = listOf(
     ArdhadhatukasyedValadehSutra,
     SiciVrddhihParasmaipadesuSutra,
     AtoLrantasyaSutra,
@@ -40,4 +42,4 @@ internal fun DerivationState.angaWorkPending(): Boolean = listOf(
     LingSicavAtmanepadesuSutra,
     UshcaSutra,
     YamaramanamatamSakCaSutra,
-).any { it.matches(this) }
+)

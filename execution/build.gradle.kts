@@ -24,6 +24,7 @@ dependencies {
 tasks.withType<Test> {
     useJUnitPlatform()
     workingDir = rootDir
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceIn(1, 2)
     inputs.files(
         rootProject.fileTree("examples") {
             include("**/*.pvm", "**/*.txt")

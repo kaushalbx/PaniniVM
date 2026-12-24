@@ -18,7 +18,7 @@ sealed interface Samjna {
         ANIYAR, NYAT, YAT, KTAVATU, NISHTHA, NIC, SAN, YAN, KYAC,
         YAN_LUK, CAN, TAP, NIP, NIS, NIN, TI_PRATYAYA, TVA, TARAP,
         TAMAP, KVASU, KANAC, YANG, SANADYANTA_DHATU, AN_PRATYAYA,
-        IN_PRATYAYA, YAN_PRATYAYA, APATYA, ASUN, USI, KA, NAMUL, IK_PRATYAYA, AP, KTIN, KVIP, KHAL, NANG_PRATYAYA, NAN_PRATYAYA
+        IN_PRATYAYA, YAN_PRATYAYA, APATYA, ASUN, USI, ISI, KA, NAMUL, IK_PRATYAYA, AP, KTIN, KVIP, KHAL, NANG_PRATYAYA, NAN_PRATYAYA
     }
 
     /** Phonological & Vowel Grade Classifications (स्वर/गुण/वृद्धि - Aṣṭādhyāyī 1.1.1, 1.1.2, 1.1.7) */
@@ -144,6 +144,8 @@ sealed interface Samjna {
         val APATYA: Samjna = Affix.APATYA
         val ASUN: Samjna = Affix.ASUN
         val USI: Samjna = Affix.USI
+        /** The uṇādi इसि of सर्पिस्, हविस्. */
+        val ISI: Samjna = Affix.ISI
 
         val VRDDHI: Samjna = Phono.VRDDHI
         val GUNA: Samjna = Phono.GUNA

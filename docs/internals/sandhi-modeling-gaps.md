@@ -170,6 +170,9 @@ Added, each checked against the Kāśikā (sanskritdocuments.org vyākhyā pages
 | 5.4.57, its vārttika डाचि द्वे, 6.1.100 नित्यमाम्रेडिते डाचि | डाच् after a doubled imitation in kriyāyoga: पटपटा, दमदमा (6.4.143 drops the ṭi अत्) | `DacAnukaranaTest` |
 | 8.3.33 मय उञो वो वा | nipāta उ after a मय् before a vowel optionally व्: किमु उक्तम् / किम्वुक्तम्; needs the new sentence join of three padas | `MayaUnoSandhiTest` |
 | 6.1.137–6.1.139, 8.3.5, भाष्य समो वा लोपमेके, 8.3.70 सुट् | सुट् before कृ in the listed senses: संस्स्करोति / सँस्स्करोति / संस्करोति / सँस्करोति, परिष्करोति, उपस्करोति | `SutKaratauTest` |
+| 6.1.136 अडभ्यासव्यवायेऽपि, 8.3.71, vārttikas on 7.2.13 and 7.4.10 | सुट् across अट् or the abhyāsa: समस्करोत्, पर्यष्करोत् / पर्यस्करोत्, संचस्कार, परिचस्कार. The लिट् of कृ is asked for with `SASUTKA`, which gives संचस्करतुः, संचस्करिथ, संचस्करिव | `SutAcrossAugmentTest` |
+| 6.1.134 सोऽचि लोपे चेत् पादपूरणम् | with `PADAPURANA`, stated for a verse: सैष दाशरथी रामः | same |
+| 8.3.44 इसुसोः सामर्थ्ये | optional ष् after a word marked `ISI` or `USI` when the two words are construed (`SAMARTHYA`): सर्पिष्करोति / सर्पिः करोति, यजुष्करोति | same |
 | 6.1.92 वा सुप्यापिशलेः | before a nāmadhātu (marked by the caller) 6.1.91's vṛddhi is optional: प्रार्षभीयति / प्रर्षभीयति | `VaSupyApishalehTest` |
 | 8.2.107, 8.2.108 | a non-pragṛhya pluta एच् splits into आ३ + इ/उ, which becomes य्/व् before a vowel: अग्ना३यिन्द्रम्, पटा३वुदकम्; ३ is written after the pluta vowel | `PlutaEcTest` |
 | 8.2.83, 8.2.84 | the last word of a sentence becomes pluta when answering a greeting or calling from afar (the caller names the situation); in calling from afar 8.2.107 does not split it: …देवदत्त३, …अग्निभूता३इ, …अग्निभूते३ | `PlutaSituationTest` |
