@@ -13,7 +13,7 @@ internal object LibraryUse {
         val loaded = linkedSetOf<File>()
         var reading = words(entrySource)
         while (true) {
-            val next = libraries.filter { it !in loaded && declared.getValue(it)?.any(reading::contains) != false }
+            val next = libraries.filter { it !in loaded && declared.getValue(it)?.any { name -> name.split('-').all(reading::contains) } != false }
             if (next.isEmpty()) return libraries.filter(loaded::contains)
             loaded += next
             reading = reading + next.flatMap { words(sources.getValue(it)) }
@@ -40,6 +40,6 @@ internal object LibraryUse {
     private val GOVERNING = Regex("""अधिकार|अधि\s*\+\s*(डु)?कृ""")
     private val PLUS = Regex("""\s*\+\s*""")
     private val SPACE = Regex("""\s+""")
-    // A compound names each of its members: वृद्धि-द्विगुण uses वृद्धि and द्विगुण.
+    // A compound names each of its members: वृद्धि-द्विगुण uses वृद्धि and द्विगुण, and may itself be the name of one procedure (सारणी-करण).
     private val SEPARATOR = Regex("""[\s+।॥-]+""")
 }

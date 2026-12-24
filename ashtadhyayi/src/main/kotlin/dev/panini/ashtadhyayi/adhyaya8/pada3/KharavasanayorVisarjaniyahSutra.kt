@@ -1,6 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada3
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
+import dev.panini.derivation.areNumeralMembers
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
@@ -83,12 +84,15 @@ object KharavasanayorVisarjaniyahSutra : Sutra<DerivationState, DerivationChange
         // internal r without the established designation still does not qualify.
         val isCompletedPadaRepha = term.varnas.lastOrNull() == Vyanjana.RA &&
             context.samjnas.any { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.PADA }
+        // A member of a numeral compound is a pada, its सुप् dropped (1.1.62): चतुर् + शत → चतुःशत.
+        val isNumeralMemberRepha = term.varnas.lastOrNull() == Vyanjana.RA && context.terms.getOrNull(context.terms.indexOf(term) + 1)
+            ?.let { context.areNumeralMembers(term, it) } == true
         val next = context.firstVarnaAfterTerm(term.id)
         val environment = if (next == null) context.effectiveContext.finalBoundary == SpeechBoundary.AVASANA
             else Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.KHAR, next)
         // 8.3.16 रोः सुपि restricts the lexical repha before सुप् (चतुर्षु), recorded as a boundary block.
         val nextTerm = context.terms.dropWhile { it.id != term.id }.drop(1).firstOrNull { it.varnas.isNotEmpty() }
         val restricted = nextTerm != null && context.isBlockedAtBoundary(number, term.id, nextTerm.id)
-        (isRutva || isCompletedPadaRepha || isSuffixalSha) && environment && !restricted
+        (isRutva || isCompletedPadaRepha || isNumeralMemberRepha || isSuffixalSha) && environment && !restricted
     }
 }

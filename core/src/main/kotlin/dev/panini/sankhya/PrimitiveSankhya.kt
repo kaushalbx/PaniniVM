@@ -3,18 +3,11 @@ package dev.panini.sankhya
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.toVarnas
 
+/** The numerals that are given, not derived: the units, दशन्, the tens (5.1.59) and the names of the powers of ten. */
 enum class PrimitiveSankhya(
     val value: Long,
     val pratipadika: String,
-    /** Form supplied as a पूर्वपद before numeral-internal sandhi. */
-    val purvapada: String = pratipadika,
-    /** Form supplied as an उत्तरपद before numeral-internal sandhi. */
-    val uttarapada: String = pratipadika,
     val inflectionClass: SankhyaInflectionClass = SankhyaInflectionClass.SPECIAL,
-    /** Canonical identities retained when the conventional surface is lexicalized. */
-    val derivationalComponents: List<String> = listOf(pratipadika),
-    /** Underlying stem supplied to sup derivation, before pada-final n-lopa. */
-    val inflectionPratipadika: String = pratipadika,
 ) {
     SHUNYA(0L, "शून्य"),
 
@@ -22,20 +15,13 @@ enum class PrimitiveSankhya(
     DVI(2L, "द्वि"),
     TRI(3L, "त्रि"),
     CHATUR(4L, "चतुर्"),
-    PANCHAN(5L, "पञ्चन्", purvapada = "पञ्च", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
+    PANCHAN(5L, "पञ्चन्", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
     SHASH(6L, "षष्", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
-    SAPTAN(7L, "सप्तन्", purvapada = "सप्त", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
+    SAPTAN(7L, "सप्तन्", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
     ASHTAN(8L, "अष्टन्", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
-    NAVAN(9L, "नवन्", purvapada = "नव", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
+    NAVAN(9L, "नवन्", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
 
-    DASHAN(10L, "दशन्", uttarapada = "दश", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
-    SHODASHA(
-        16L,
-        "षोडश",
-        inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN,
-        derivationalComponents = listOf("षष्", "दशन्"),
-        inflectionPratipadika = "षोडशन्",
-    ),
+    DASHAN(10L, "दशन्", inflectionClass = SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN),
 
     VIMSHATI(20L, "विंशति", inflectionClass = SankhyaInflectionClass.FEMININE_I),
     TRIMSHAT(30L, "त्रिंशत्", inflectionClass = SankhyaInflectionClass.FEMININE_T),
@@ -56,9 +42,10 @@ enum class PrimitiveSankhya(
     companion object {
         private val byValue = entries.associateBy(PrimitiveSankhya::value)
         private val byPratipadika = entries.associateBy(PrimitiveSankhya::pratipadika)
+        /** A numeral may be written without the न् that 8.2.7 drops (पञ्च), and षष् as षट्. */
         private val annotatedPratipadikas = (entries.flatMap { sankhya ->
-            setOf(sankhya.pratipadika, sankhya.purvapada, sankhya.uttarapada).map { it to sankhya }
-        } + listOf("अष्ट" to ASHTAN, "षट्" to SHASH)).toMap()
+            setOf(sankhya.pratipadika, sankhya.pratipadika.removeSuffix("न्")).map { it to sankhya }
+        } + ("षट्" to SHASH)).toMap()
 
         fun fromValue(value: Long): PrimitiveSankhya? = byValue[value]
 

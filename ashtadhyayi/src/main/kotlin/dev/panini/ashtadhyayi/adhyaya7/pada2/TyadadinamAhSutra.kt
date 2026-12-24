@@ -47,10 +47,10 @@ object TyadadinamAhSutra : Sutra<DerivationState, DerivationChange>(
             stem.varnas.lastOrNull() == stem.upadeshaVarnas.lastOrNull() || stem.varnas in setOf(idam, dvi)
         return isTyadadi && hasConsonantEnding &&
             (affix.sourceSupAffix != null ||
-                affix.sourceTaddhitaAffix in setOf(TaddhitaAffix.TASIL, TaddhitaAffix.TRAL) ||
+                affix.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA ||
                 context.droppedTerms.any {
                     it.sourceSupAffix != null ||
-                        it.sourceTaddhitaAffix in setOf(TaddhitaAffix.TASIL, TaddhitaAffix.TRAL)
+                        it.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA
                 })
     }
 

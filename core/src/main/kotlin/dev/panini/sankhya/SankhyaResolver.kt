@@ -18,7 +18,7 @@ object SankhyaResolver {
         if (stem in tatiQuantifiers || stem.endsWith("वत्")) return true
 
         return PrimitiveSankhya.entries.any { prim ->
-            stem.endsWith(prim.pratipadika) || stem.endsWith(prim.purvapada) || stem.endsWith(prim.uttarapada)
-        }
+            stem.endsWith(prim.pratipadika) || stem.endsWith(prim.pratipadika.removeSuffix("न्"))
+        } || stem.removeSuffix("न्") == "षोडश" // its दशन् has ड (vārttika on 6.3.109)
     }
 }

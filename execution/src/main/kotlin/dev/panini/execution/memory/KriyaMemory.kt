@@ -5,6 +5,7 @@ import dev.panini.analysis.KriyaId
 import dev.panini.analysis.FrameKarakaResolution
 import dev.panini.analysis.KarakaRelation
 import dev.panini.core.Karaka
+import dev.panini.execution.PastValues
 import dev.panini.execution.SanskritValue
 import dev.panini.execution.appendedPersistently
 import dev.panini.shiksha.Samjna
@@ -20,14 +21,16 @@ data class RememberedKriya(
 /** Chronological, kriyā-centred discourse memory for one VM session. */
 data class KriyaMemory(
     val entries: List<RememberedKriya> = emptyList(),
-    private val knownIds: Set<KriyaId> = entries.mapTo(mutableSetOf()) { it.frame.id },
 ) {
     fun remember(values: List<RememberedKriya>): KriyaMemory {
         if (values.isEmpty()) return this
-        val updatedIds = knownIds.toMutableSet()
-        val additions = values.filter { updatedIds.add(it.frame.id) }
-        return if (additions.isEmpty()) this else KriyaMemory(entries.appendedPersistently(additions), updatedIds)
+        val known = results
+        val additions = values.distinctBy { it.frame.id }.filterNot { known.holds(it.frame.id.value) }
+        return if (additions.isEmpty()) this else KriyaMemory(entries.appendedPersistently(additions))
     }
+
+    /** The result of each remembered action by its id. */
+    internal val results: PastValues get() = PastValues.of(entries) { listed -> listed.associate { it.frame.id.value to it.phala } }
 
     fun frame(id: KriyaId): KriyaFrame? = entries.lastOrNull { it.frame.id == id }?.frame
 

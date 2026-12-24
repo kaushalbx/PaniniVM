@@ -199,6 +199,10 @@ or none). Left until an error appears whose choices are single endings.
 
 - Reasons for failure (§19.8): more causes as codes need them.
 
+A larger program, the [account book](../../projects/aya-vyaya/) (2026-12-24), was written to find what the language still lacked. It
+turned up, and these are now built: taking chosen members out of a list (§7.10.1), an empty list of kośas (§6.1), `अन्यथा` after a
+`ततः` chain (§9.4), a cause written `X + त्व + ङसिँ` (§19.8), and a procedure that returns a value worked out in the sentence.
+
 ## Done
 
 Checked on 2026-12-14 by `LanguageFeaturesTest` (both backends) and the full suite.

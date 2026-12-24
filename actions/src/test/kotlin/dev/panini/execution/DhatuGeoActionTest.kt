@@ -24,8 +24,8 @@ class DhatuGeoActionTest {
         val res = TrigonometryAction.execute(ctx, op)
         val success = assertIs<ExecutionResult.Success>(res)
         val value = assertIs<SanskritValue.Rational>(success.typedValue)
-        assertEquals(1L, value.numerator)
-        assertEquals(1L, value.denominator)
+        assertEquals(1L, value.numerator.toLong())
+        assertEquals(1L, value.denominator.toLong())
     }
 
     @Test
@@ -40,7 +40,7 @@ class DhatuGeoActionTest {
         val res = CircumferenceAction.execute(ctx, op)
         val success = assertIs<ExecutionResult.Success>(res)
         val value = assertIs<SanskritValue.Rational>(success.typedValue)
-        assertTrue(kotlin.math.abs(value.numerator.toDouble() / value.denominator - 20.0 * Math.PI) < 1e-8)
+        assertTrue(kotlin.math.abs(value.numerator.toDouble() / value.denominator.toDouble() - 20.0 * Math.PI) < 1e-8)
     }
 
     @Test
@@ -75,6 +75,6 @@ class DhatuGeoActionTest {
         val res = AreaAction.execute(ctx, op)
         val success = assertIs<ExecutionResult.Success>(res)
         val value = assertIs<SanskritValue.Rational>(success.typedValue)
-        assertTrue(kotlin.math.abs(value.numerator.toDouble() / value.denominator - 100.0 * Math.PI) < 1e-8)
+        assertTrue(kotlin.math.abs(value.numerator.toDouble() / value.denominator.toDouble() - 100.0 * Math.PI) < 1e-8)
     }
 }

@@ -67,5 +67,7 @@ object NaVibhaktauTusmahSutra : Sutra<DerivationState, DerivationChange>(
         term.kind == dev.panini.derivation.TermKind.PRATYAYA && (
         context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.PRATYAYA } ||
             TingAffix.entries.any { it.upadesha == term.upadesha } ||
-            SupAffix.entries.any { it.upadesha == term.upadesha })
+            SupAffix.entries.any { it.upadesha == term.upadesha } ||
+            // 5.3.1 makes these vibhakti too (इदानीम् keeps its म्). The prohibition is not constant (Kāśikā): किमोऽत् loses its त्.
+            term.sourceTaddhitaAffix in dev.panini.core.TaddhitaAffix.PRAGDISIYA && term.sourceTaddhitaAffix != dev.panini.core.TaddhitaAffix.AT)
 }

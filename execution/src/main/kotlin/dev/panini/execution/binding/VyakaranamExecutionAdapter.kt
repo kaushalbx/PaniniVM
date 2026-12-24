@@ -409,7 +409,7 @@ object VyakaranamExecutionAdapter {
     ): AnalyzedExecutionBinding {
         try {
             val context = dev.panini.execution.ExecutionContext(variables = environment.values)
-            dev.panini.execution.validateAcyclicValues(environment.values.values +
+            dev.panini.execution.validateAcyclicValues(environment.values.entries.map { it.value } +
                 injectedBindings.values.flatMap(context::resolveValues))
         } catch (failure: IllegalArgumentException) {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(failure.message ?: "Invalid structured value.", failure.languageDiagnostic("Invalid structured value.", input.text)))

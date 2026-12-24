@@ -20,7 +20,7 @@ class SankhyaGeneratorTest {
         assertEquals(listOf("त्रि", "विंशति"), twentyThree.map { it.upadesha })
         assertEquals("त्रयोविंशति", generator.cardinal(23).final.surface)
 
-        assertEquals(listOf("षष्", "दशन्"), PrimitiveSankhya.SHODASHA.derivationalComponents)
+        assertEquals(listOf("षष्", "दशन्"), generator.cardinal(16).initial.terms.map { it.surface })
         assertEquals("षोडश", generator.cardinal(16).final.surface)
     }
 
@@ -55,10 +55,10 @@ class SankhyaGeneratorTest {
     }
 
     @Test
-    fun `generates lexicalized shodasha without a fabricated Sutra trace`() {
+    fun `derives shodasha by the varttika on 6_3_109 and nalopa`() {
         val result = generator.cardinal(16L)
         assertEquals("षोडश", result.final.surface)
-        assertTrue(result.applications.none { it.sutra == "6.3.49" })
+        assertTrue(result.applications.map { it.sutra }.containsAll(listOf("6.3.109-v1", "8.2.7", "6.1.87")))
     }
 
     @Test

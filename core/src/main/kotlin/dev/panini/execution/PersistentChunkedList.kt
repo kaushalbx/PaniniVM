@@ -9,34 +9,45 @@ import java.util.RandomAccess
  * older snapshots continue to observe exactly their original elements.
  */
 class PersistentChunkedList<out T> private constructor(
-    private val chunks: List<List<T>>,
+    private val chunks: List<Chunk<T>>,
     override val size: Int,
 ) : AbstractList<T>(), RandomAccess {
 
     override fun get(index: Int): T {
         checkElementIndex(index, size)
-        return chunks[index / CHUNK_SIZE][index % CHUNK_SIZE]
+        return chunks[index / CHUNK_SIZE].items[index % CHUNK_SIZE]
     }
 
     fun appended(values: Collection<@UnsafeVariance T>): PersistentChunkedList<T> {
         if (values.isEmpty()) return this
         val updated = chunks.toMutableList()
         var remaining = values.toList()
-        if (updated.isNotEmpty() && updated.last().size < CHUNK_SIZE) {
-            val available = CHUNK_SIZE - updated.last().size
+        if (updated.isNotEmpty() && updated.last().items.size < CHUNK_SIZE) {
+            val available = CHUNK_SIZE - updated.last().items.size
             val tail = remaining.take(available)
-            updated[updated.lastIndex] = updated.last() + tail
+            updated[updated.lastIndex] = Chunk(updated.last().items + tail)
             remaining = remaining.drop(tail.size)
         }
-        remaining.chunked(CHUNK_SIZE).forEach(updated::add)
+        remaining.chunked(CHUNK_SIZE).forEach { updated.add(Chunk(it)) }
         return PersistentChunkedList(updated, size + values.size)
+    }
+
+    /**
+     * What [make] gives for each chunk, in order. A chunk never changes, so its index is made once and shared by every
+     * later list. A list has one kind of index: always the same [make].
+     */
+    fun <R : Any> indexes(make: (List<T>) -> R): List<R> = chunks.map { it.index(make) }
+
+    private class Chunk<out T>(val items: List<T>) {
+        @Volatile private var held: Any? = null
+        fun <R : Any> index(make: (List<T>) -> R): R = held as R? ?: make(items).also { held = it }
     }
 
     companion object {
         private const val CHUNK_SIZE = 128
 
         fun <T> from(values: Collection<T>): PersistentChunkedList<T> =
-            PersistentChunkedList(values.chunked(CHUNK_SIZE), values.size)
+            PersistentChunkedList(values.chunked(CHUNK_SIZE).map { Chunk(it) }, values.size)
 
         private fun checkElementIndex(index: Int, size: Int) {
             if (index < 0 || index >= size) {

@@ -14,7 +14,7 @@ class NumericContractTest {
         val large = SanskritValue.Rational(Long.MAX_VALUE, 2, "large")
         assertEquals(Long.MAX_VALUE, assertIs<SanskritValue.Sankhya>(sum(large, large)).value)
         assertEquals(Fractions.of(-1, 2), sum(SanskritValue.Rational(1, -2, "negative")))
-        assertNull(sum(large, large, large))
+        assertEquals(java.math.BigInteger.valueOf(Long.MAX_VALUE) * java.math.BigInteger.valueOf(3), (sum(large, large, large) as SanskritValue.Rational).numerator)
         assertNull(sum(SanskritValue.Rational(1, 0, "undefined")))
         assertNull(sum(SanskritValue.Suchi(emptyList())))
     }

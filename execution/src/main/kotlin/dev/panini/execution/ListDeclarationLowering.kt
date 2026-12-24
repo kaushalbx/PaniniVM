@@ -128,7 +128,7 @@ object ListDeclarationLowering {
             "A singular list declaration requires the present third-person singular अस्ति."
         }
         val qualifiers = sentence.padas.filterIsInstance<SubantaPada>().filter {
-            (it.pratipadika as? MulaPratipadika)?.lexicalIdentity in MEMBER_TYPES.keys &&
+            (it.pratipadika as? MulaPratipadika)?.text in MEMBER_TYPES.keys &&
                 it.sup.affixCandidates == listOf(SupAffix.AM_6)
         }
         requireDeclaration(qualifiers.size <= 1, "LIST_DECLARATION_AMBIGUOUS_MEMBER_TYPE") {
@@ -172,7 +172,7 @@ object ListDeclarationLowering {
                 "Unsupported list declaration member.")
         }
         val head = (collect.vakya as AkhyataVakya).tinganta.copy(
-            listMemberType = qualifier?.let { MEMBER_TYPES[(it.pratipadika as MulaPratipadika).lexicalIdentity] })
+            listMemberType = qualifier?.let { MEMBER_TYPES[(it.pratipadika as MulaPratipadika).text] })
             .inheritLocation((collect.vakya as AkhyataVakya).tinganta)
         val gathering = Invocation(AkhyataVakya(node.sourceText, members.map(::project) + head, head))
         val declaration = Sequence(node.sourceText, listOf(gathering, place), listOf("ततः"))
@@ -180,7 +180,9 @@ object ListDeclarationLowering {
     }
 
     private val MEMBER_TYPES = mapOf(
-        MulaPratipadikaIdentity.SANKHYA to ListMemberType.NUMBER,
-        MulaPratipadikaIdentity.SHABDA to ListMemberType.TEXT,
+        "सङ्ख्या" to ListMemberType.NUMBER,
+        "शब्द" to ListMemberType.TEXT,
+        Kosha.NAME to ListMemberType.KOSHA,
+        "सूची" to ListMemberType.LIST,
     )
 }

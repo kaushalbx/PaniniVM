@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
+import dev.panini.derivation.areNumeralMembers
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
@@ -58,8 +59,11 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
             context.replaceTermVarna(target.id, target.varnas.lastIndex, listOf(Vyanjana.DA), "8.2.72"),
             "8.2.72 वस्रंसुध्वंस्वनडुहां दः: the pada-final स् of a वसु stem, स्रंस् or ध्वंस् becomes द्, not रुँ: विद्वद्भ्याम्, उखास्रद्भ्याम्.")
         val source = if (target.varnas.takeLast(sajus.size) == sajus) Vyanjana.SSA else Vyanjana.SA
+        // A long numeral may have त्रयस् more than once (त्रयोदशाधिक…त्रयोविंशति…); one application serves every such place.
+        val others = if (internalIndex < 0) emptyList() else
+            context.terms.zipWithNext().filter { (left, right) -> left.id != target.id && left.varnas.lastOrNull() == Vyanjana.SA && context.areNumeralMembers(left, right) }
         return DerivationChange(
-            context.substituteFinalVarnaWithRutva(target.id, number),
+            others.fold(context.substituteFinalVarnaWithRutva(target.id, number)) { state, (left, _) -> state.substituteFinalVarnaWithRutva(left.id, number) },
             "8.2.66 substitutes रुँ for पद-final ${source}्.",
         )
     }
@@ -111,7 +115,7 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
         val rightId = context.terms[index + 1].id
         val bothPadas = context.terms.all { it.kind == TermKind.PRATIPADIKA } &&
             listOf(leftId, rightId).all { id -> context.samjnas.any { it.targetId == id && it.samjna == Samjna.PADA } }
-        val bothSankhya = listOf(leftId, rightId).all { id -> context.samjnas.any { it.targetId == id && it.samjna == Samjna.SANKHYA } }
+        val bothSankhya = context.areNumeralMembers(context.terms[index], context.terms[index + 1])
         val internalSvadiPada = context.terms[index + 1].isSvadiAffix() &&
             context.samjnas.any { it.targetId == leftId && it.samjna == Samjna.PADA }
         // An upasarga is a pada, its सुप् dropped by 2.4.82 (1.4.14 with 1.1.62): निस् + गत gives निर्गत, दुस् + गत दुर्गत.

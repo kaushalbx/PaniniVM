@@ -27,7 +27,9 @@ object SaptamyasTralSutra : Sutra<DerivationState, DerivationChange>(
         context.context.requestedMeaning == DerivationalMeaning.TATRA_BHAVA &&
         "5.3.1" in context.activeAdhikaras && "5.3.2" in context.activeAdhikaras &&
         context.allEffectiveTerms.any { it.kind == TermKind.PRATIPADIKA } &&
-        context.allEffectiveTerms.none { it.sourceTaddhitaAffix == TaddhitaAffix.TRAL }
+        context.allEffectiveTerms.none { it.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA } &&
+        // 5.3.11 sets it aside for इदम्: इह, never इत्र.
+        context.allEffectiveTerms.none { it.kind == TermKind.PRATIPADIKA && it.upadesha == "इदम्" }
 
     override fun apply(context: DerivationState): DerivationChange {
         val tralTerm = DerivationTerm("tral", "त्रल्", TermKind.PRATYAYA, upadesha = "त्रल्",

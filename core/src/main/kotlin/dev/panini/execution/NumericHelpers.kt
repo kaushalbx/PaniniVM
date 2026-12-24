@@ -15,6 +15,12 @@ fun interface SankhyaResultRenderer {
     /** The word of a number past the range of Long; null when this renderer has none. */
     fun render(value: java.math.BigInteger): String? = null
 
+    /** The ordinal stem of a number (तृतीय); null when this renderer has none. */
+    fun ordinal(value: Long): String? = null
+
+    /** The number counting something masculine (त्रयः); null when this renderer has none. */
+    fun masculine(value: Long): String? = null
+
     companion object {
         var defaultRenderer: SankhyaResultRenderer = SankhyaResultRenderer { null }
     }

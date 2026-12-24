@@ -30,26 +30,26 @@ object PancamyasTasilSutra : Sutra<DerivationState, DerivationChange>(
         context.context.requestedMeaning == DerivationalMeaning.APADANA &&
         "5.3.1" in context.activeAdhikaras && "5.3.2" in context.activeAdhikaras &&
         context.allEffectiveTerms.any { it.kind == TermKind.PRATIPADIKA } &&
-        context.allEffectiveTerms.none { it.sourceTaddhitaAffix == TaddhitaAffix.TASIL }
+        context.allEffectiveTerms.none { it.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA }
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val tasilTerm = DerivationTerm(
+    override fun apply(context: DerivationState): DerivationChange = DerivationChange(
+        state = context.addTerm(tasil(number)),
+        explanation = "5.3.7 prescribes तसिल्; its written इ is uccāraṇārtha and the operative raw affix is तस्+ल्.",
+    )
+
+    /** The affix as [sutra] (5.3.7 or 5.3.9) introduces it. */
+    internal fun tasil(sutra: String): DerivationTerm = DerivationTerm(
             id = "tasil",
             // The written इ is uccāraṇārtha. It belongs to the recorded
             // upadeśa, not to the material on which grammatical operations act.
             surface = "तस्ल्",
             kind = TermKind.PRATYAYA,
             upadesha = "तसिल्",
-            createdBySutra = number,
+            createdBySutra = sutra,
             nonOperativeUpadeshaSegments = listOf(
                 NonOperativeUpadeshaSegment(2, 3, "ि", NonOperativeUpadeshaFunction.UCCARANARTHA),
             ),
             itProcessingPhase = ItProcessingPhase.RAW_UPADESHA,
             sourceTaddhitaAffix = TaddhitaAffix.TASIL,
         )
-        return DerivationChange(
-            state = context.addTerm(tasilTerm),
-            explanation = "5.3.7 prescribes तसिल्; its written इ is uccāraṇārtha and the operative raw affix is तस्+ल्.",
-        )
-    }
 }

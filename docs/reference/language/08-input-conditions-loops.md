@@ -388,7 +388,7 @@ the failure:
 जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् अन्यथा दोष + अम् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
-Several actions joined by `च` or `अथ` may stand before `अन्यथा`. A failure in any
+Several actions joined by `च`, `अथ` or `ततः` may stand before `अन्यथा`. A failure in any
 of them sends the program to the alternate; what the earlier ones did stands (a
 print is not taken back).
 

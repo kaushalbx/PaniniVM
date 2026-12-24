@@ -55,7 +55,7 @@ object ValuePhrases {
         data class Field(val owner: Source, val key: Source, val many: Boolean) : Phrase
         // [container] with [value] in the place [key] ([NestedData]).
         data class Placed(val container: Source, val key: Source, val value: Source) : Phrase
-        // [kosha] without the key [key] ([NestedData.removal]).
+        // [kosha] without the key [key], or a list without its members [key] ([NestedData.removal]).
         data class Without(val kosha: Source, val key: Source) : Phrase
     }
 
@@ -146,7 +146,7 @@ object ValuePhrases {
                 true -> Unit
             }
             val held = containers(path)
-            val inner = removal.keys.fold<SubantaPada, Source>(add(Phrase.Member(held.last(), path.steps.last().key))) { rest, key -> add(Phrase.Without(rest, source(key)!!)) }
+            val inner = removal.keys.fold<Pada, Source>(add(Phrase.Member(held.last(), path.steps.last().key))) { rest, key -> add(Phrase.Without(rest, source(key)!!)) }
             val whole = path.steps.indices.reversed().fold(inner) { value, at -> add(Phrase.Placed(held[at], path.steps[at].key, value)) } as Source.Name
             return Projection(current.withPadas(listOf(nominative(whole.key), GIVES), GIVES), operands)
         }
@@ -154,11 +154,6 @@ object ValuePhrases {
             val match = find(current, knownOperationStems, owners, certain) ?: run {
                 val removal = owners?.let { NestedData.removal(current, knownOperationStems) }?.takeIf { it.path == null } ?: return Projection(current, operands)
                 val of = source(removal.owner)!!
-                when (owners[of] ?: (true.takeIf { of in certain })) {
-                    null -> return Projection(current, operands, of)
-                    false -> return Projection(current, operands)
-                    true -> Unit
-                }
                 val left = removal.keys.fold(of) { rest, key -> add(Phrase.Without(rest, source(key)!!)) } as Source.Name
                 return Projection(current.withPadas(listOf(nominative(left.key), GIVES), GIVES), operands)
             }
@@ -311,6 +306,7 @@ object ValuePhrases {
         val head = padas.getOrNull(index + 2) as? SubantaPada ?: return null
         if (stem(head) != "सदस्य" || head.sup.affixCandidates.none { it in singular }) return null
         // सूच्याः प्रथमं सदस्यं गृहाण / उद्धर are the retrieval frames themselves, and सूच्याः प्रथमे सदस्यं स्थापय places one.
+        // कोशस्य मासे सूच्याः प्रथमं सदस्यं स्थापय puts the member itself somewhere: it is read like any other object.
         // So is any other verb that puts a member in a place (प्रथमे सदस्यं निक्षिप्य): only printing, which takes no place, reads one there.
         val frame = verb?.canonicalDhatuIdentity() in setOf(CanonicalDhatuIdentity.GRAH, CanonicalDhatuIdentity.STHA) ||
             verb?.dhatu?.mulaDhatu in setOf("हृ", "हृञ्")
@@ -320,7 +316,8 @@ object ValuePhrases {
         val inPlace = sup.affixCandidates == listOf(SupAffix.NGI) && head.sup.affixCandidates != listOf(SupAffix.NGI)
         if (!agrees && !inPlace) return null
         val accusative = head.sup.affixCandidates == listOf(SupAffix.AM)
-        if (accusative && (frame || inPlace && verb?.canonicalDhatuIdentity() != CanonicalDhatuIdentity.MUDR)) return null
+        val placed = agrees && verb?.canonicalDhatuIdentity() == CanonicalDhatuIdentity.STHA
+        if (accusative && (frame && !placed || inPlace && verb?.canonicalDhatuIdentity() != CanonicalDhatuIdentity.MUDR)) return null
         val position: Source? = when {
             stem(selector) == "अन्तिम" -> if (agrees) null else return null
             else -> PuranaPratyayaResolver.ordinalValue(selector)?.let { Source.Literal(number(it)) }
@@ -503,7 +500,7 @@ object ValuePhrases {
                 Kosha.of(container)?.let { Kosha.place(it, place, named(phrase.value)!!) } ?: replaceListMember(container, place, named(phrase.value)!!)
             } catch (error: PersistentListOperationException) { return error.failure() }
             is Phrase.Without -> try {
-                Kosha.without(value(phrase.kosha) as? SanskritValue.Rupa ?: return failed(CollectionDiagnostics.notACollection()), named(phrase.key)!!)
+                withoutMember(value(phrase.kosha) ?: return failed(CollectionDiagnostics.notACollection()), named(phrase.key)!!)
             } catch (error: PersistentListOperationException) { return error.failure() }
             is Phrase.Asked -> return AskedValue.answer(phrase.what, value(phrase.of) ?: (phrase.of as? Source.Name)?.let { SanskritValue.Shabda(it.key) })
             is Phrase.Total -> {

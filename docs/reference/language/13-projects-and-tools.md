@@ -40,7 +40,8 @@ imports the same way. An import in the entry file may also bring a value:
 the file runs. A name the file sets more than once has no one value to bring, so it too is `IMPORT_NOT_FOUND`. An entry-file `अपवाद` can override a library default. Examples:
 [multifile](../../../projects/multifile/), [private scope](../../../projects/private_scope/),
 [adhikāra domain](../../../projects/adhikara_domain/),
-[taddhita inheritance](../../../projects/taddhita_inheritance/).
+[taddhita inheritance](../../../projects/taddhita_inheritance/), and the largest,
+an [account book](../../../projects/aya-vyaya/) in three files.
 
 **The standard library.** An import whose file the project does not have is looked for among the files that ship
 with PVM, so a program run on its own can use them too. A project file of the same name comes first.
@@ -84,7 +85,7 @@ start with the classes and methods that run needed, about a fifth faster. `--tes
 chose, its value, and the engine's account of it, including the kāraka sūtras that assigned each role (1.4.49 कर्तुरीप्सिततमं
 कर्म, 2.3.2 कर्मणि द्वितीया, …). Use it to see why a sentence did what it did.
 
-**Errors point to their explanation.** A coded error is followed by a line naming it and its section, such as
+**Errors point to their explanation.** An error in the file that was run begins with its line there (`Line 12 Error: …`), and one in another file of the project names that file. A coded error is followed by a line naming it and its section, such as
 `(SHOULD_HOLD: cli --explain SHOULD_HOLD; §9.5 in docs/reference/language/08-input-conditions-loops.md)`. `cli --explain
 CODE` prints the code's entry from the [error reference](../error-codes.md). Where the fix is mechanical, the message itself
 gives the form to write (`Write दशन् + शस्.`).

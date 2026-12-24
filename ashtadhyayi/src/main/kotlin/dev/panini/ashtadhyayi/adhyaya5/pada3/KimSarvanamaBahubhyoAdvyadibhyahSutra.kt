@@ -25,6 +25,10 @@ object KimSarvanamaBahubhyoAdvyadibhyahSutra : Sutra<DerivationState, Derivation
         if ("5.3.1" !in context.activeAdhikaras || number in context.activeAdhikaras) return false
         val stem = context.allEffectiveTerms.singleOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
         if (stem.upadesha == "किम्" || stem.upadesha == "बहु") return true
+        // 5.3.9 and 5.3.22 name their own stems.
+        val meaning = context.context.requestedMeaning
+        if (meaning == dev.panini.derivation.DerivationalMeaning.SARVOBHAYA && stem.upadesha in setOf("परि", "अभि") ||
+            SadyahparutPararyaishamahSutra.names(meaning, stem.upadesha)) return true
         val member = SarvadiGana.eligibleMember(stem.upadesha, stem.lexicalUses) ?: return false
         return member.text !in dvyadiMembers
     }

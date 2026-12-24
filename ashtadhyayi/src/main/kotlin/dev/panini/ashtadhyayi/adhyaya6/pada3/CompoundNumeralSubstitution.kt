@@ -19,15 +19,23 @@ internal fun DerivationTerm.compoundNumeralStem(): CompoundNumeralStem? =
 
 /** Lexical inventory parsed once at declaration, never from a rule's surface. */
 internal enum class CompoundNumeralUttara(val upadesha: String, val optional: Boolean) {
-    DASHA("दश", false), VIMSHATI("विंशति", false), TRIMSHAT("त्रिंशत्", false),
+    DASHA("दशन्", false), VIMSHATI("विंशति", false), TRIMSHAT("त्रिंशत्", false),
     CATVARIMSHAT("चत्वारिंशत्", true), PANCASHAT("पञ्चाशत्", true),
     SASTI("षष्टि", true), SAPTATI("सप्तति", true), NAVATI("नवति", true);
 
     val varnas: List<Varna> = upadesha.toVarnas()
 }
 
+/** दशन् is the same member before and after 8.2.7 drops its न्. */
 internal fun DerivationTerm.compoundNumeralUttara(): CompoundNumeralUttara? =
-    CompoundNumeralUttara.entries.singleOrNull { varnas == it.varnas }
+    CompoundNumeralUttara.entries.singleOrNull { varnas == it.varnas } ?: CompoundNumeralUttara.DASHA.takeIf { varnas == it.varnas.dropLast(1) }
+
+/** The first unit and the ten after it for which [fits] holds. A long numeral has several: एकाधिक-एकादश-कोटि. */
+internal fun DerivationState.unitBeforeTen(fits: (CompoundNumeralUttara, DerivationTerm) -> Boolean): Pair<DerivationTerm, DerivationTerm>? =
+    terms.zipWithNext().firstOrNull { (unit, ten) ->
+        ten.compoundNumeralUttara()?.let { fits(it, unit) } == true &&
+            samjnas.any { it.targetId == ten.id && it.samjna == dev.panini.shiksha.Samjna.SANKHYA }
+    }
 
 /** 6.3.47's ā replacement and 6.3.48's trayas, reused by optional 6.3.49. */
 internal fun DerivationState.substituteCompoundNumeral(term: DerivationTerm, sutra: String): DerivationState =

@@ -15,14 +15,14 @@ internal object PuranaNumeralClasses {
         PrimitiveSankhya.ASHITI, PrimitiveSankhya.NAVATI
     )
     val vimshatyadiHeads: Set<String> by lazy {
-        decadePrimitives.flatMap { listOf(it.pratipadika, it.purvapada, it.uttarapada) }.toSet()
+        decadePrimitives.map { it.pratipadika }.toSet()
     }
     val shashtyadiHeads = setOf("षष्टि", "सप्तति", "अशीति", "नवति")
     val shatadiHeads: Set<String> by lazy {
         setOf(
             PrimitiveSankhya.SHATA, PrimitiveSankhya.SAHASRA, PrimitiveSankhya.AYUTA,
             PrimitiveSankhya.LAKSHA, PrimitiveSankhya.PRAYUTA, PrimitiveSankhya.KOTI
-        ).flatMap { listOf(it.pratipadika, it.purvapada, it.uttarapada) }.toSet() + setOf("मास", "अर्धमास", "संवत्सर")
+        ).map { it.pratipadika }.toSet() + setOf("मास", "अर्धमास", "संवत्सर")
     }
 }
 

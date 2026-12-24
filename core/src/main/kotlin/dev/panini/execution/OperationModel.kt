@@ -71,7 +71,7 @@ enum class OperationValueType {
 
     fun accepts(value: SanskritValue): Boolean = when (this) {
         NUMBER -> value is SanskritValue.Sankhya || value is SanskritValue.MahaSankhya ||
-            (value is SanskritValue.Rational && value.denominator != 0L)
+            (value is SanskritValue.Rational && value.denominator.signum() != 0)
         INTEGER -> value is SanskritValue.Sankhya
         ORDINAL -> value is SanskritValue.Purana
         TEXT -> value is SanskritValue.Shabda

@@ -116,7 +116,8 @@ data class SamasaSvara(
     val secondVowels get() = vowels(second)
     val firstEndsLong get() = first.toVarnas().last() in setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.E, Svara.AI, Svara.O, Svara.AU)
     val secondEndsInIk get() = second.toVarnas().last() in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L)
-    val firstIsNumber get() = first in numbers
+    val firstIsNumber get() = dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(first) != null ||
+        dev.panini.sankhya.ShatNumeralIdentity.contains(first.toVarnas())
     val karmadharaya get() = type == dev.panini.core.SamasaType.KARMADHARAYA
     val dvigu get() = type == dev.panini.core.SamasaType.DVIGU
     val tatpurusha get() = karmadharaya || dvigu || type in setOf(dev.panini.core.SamasaType.TATPURUSA, dev.panini.core.SamasaType.UPAPADA_TATPURUSA,
@@ -126,7 +127,6 @@ data class SamasaSvara(
     val dvandva get() = type == dev.panini.core.SamasaType.DVANDVA
 
     companion object {
-        private val numbers = setOf("एक", "द्वि", "त्रि", "चतुर्", "पञ्चन्", "षष्", "सप्तन्", "अष्टन्", "नवन्", "दशन्")
         val upasargas = setOf("प्र", "परा", "अप", "सम्", "अनु", "अव", "निस्", "निर्", "दुस्", "दुर्", "वि", "आ", "नि", "अधि", "अपि", "अति", "सु", "उद्", "अभि", "प्रति", "परि", "उप")
     }
 }

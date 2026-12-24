@@ -30,13 +30,10 @@ object TaddhitarthaUttarapadaSamahareChaSutra : Sutra<SamasaRuleContext, SamasaR
     samasaType = SamasaType.DVIGU,
     samasaPriority = 5,
 ), SamasaSutra {
-    private val digits = setOf("द्वि", "त्रि", "चतुर्", "पञ्च", "षट्", "सप्त", "अष्ट", "नव", "दश")
-
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
-        val purva = context.purvaPada.upadesha
         return (context.samasaType == SamasaType.DVIGU || context.samasaType == SamasaType.TATPURUSA) &&
-            purva in digits
+            dev.panini.sankhya.SankhyaResolver.isSankhya(context.purvaPada.upadesha, context.purvaPada.samjnas)
     }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {

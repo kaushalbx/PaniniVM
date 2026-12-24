@@ -97,8 +97,8 @@ object PaniniRuntime {
     fun mahaSankhya(digits: String): SanskritValue = SanskritValue.MahaSankhya(java.math.BigInteger(digits))
 
     @JvmStatic
-    fun rational(numerator: Long, denominator: Long, word: String): SanskritValue =
-        SanskritValue.Rational(numerator, denominator, word)
+    fun rational(numerator: String, denominator: String, word: String): SanskritValue =
+        SanskritValue.Rational(java.math.BigInteger(numerator), java.math.BigInteger(denominator), word)
 
     @JvmStatic
     fun lopa(): SanskritValue = SanskritValue.Lopa

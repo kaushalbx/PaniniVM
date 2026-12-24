@@ -435,8 +435,7 @@ internal object CompilerValueOperations {
 
     @JvmStatic
     fun without(kosha: SanskritValue, key: SanskritValue): SanskritValue = try {
-        dev.panini.execution.Kosha.without(kosha as? SanskritValue.Rupa
-            ?: throw collectionError(dev.panini.execution.CollectionDiagnostics.notACollection()), key)
+        dev.panini.execution.withoutMember(kosha, key)
     } catch (error: dev.panini.execution.PersistentListOperationException) { throw CompiledPaniniExecutionException.from(error.failure(), "Kosha") }
 
     @JvmStatic

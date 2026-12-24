@@ -37,6 +37,18 @@ object DhatuPatha {
         return index[form]
     }
 
+    @Volatile private var writtenIndex: Pair<List<Dhatu>, Map<String, List<Dhatu>>>? = null
+
+    /** Every root listed whose upadeśa, source surface or derivational surface is [form], in the order of the list. */
+    fun writtenAs(form: String): List<Dhatu> {
+        val list = all
+        val index = writtenIndex?.takeIf { it.first === list }?.second ?: HashMap<String, MutableList<Dhatu>>().also { map ->
+            list.forEach { root -> setOf(root.upadesha, root.sourceSurface, root.derivationalSurface).forEach { map.getOrPut(it) { mutableListOf() } += root } }
+            writtenIndex = list to map
+        }
+        return index[form].orEmpty()
+    }
+
     /**
      * Entries the Dhātupāṭha numbering lists inside ghaṭādi that are gaṇasūtras, not roots: 01.0929 शमो दर्शने and
      * 01.0930 यमोऽपरिवेषणे make शम् and यम् mit in those meanings. A lookup by form never takes them for the root

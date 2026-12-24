@@ -5,6 +5,18 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 
 ## 0.3.0 — 2026-12-21
 
+- **An account book** ([`projects/aya-vyaya`](projects/aya-vyaya/)): a larger program in three files that reads a day-book, reports
+  bad lines, totals by person and month, checks itself and saves a report.
+- **Taking chosen members out of a list** (§7.10.1, 1.4.24): `क्रम + ङसिँ त्रि + शस् निस् + हृ …`.
+- **`अन्यथा` after a `ततः` chain** (§9.4), **an empty list of kośas or lists** (§6.1), a cause written **`ऊन + त्व + ङसिँ`** (§19.8), and
+  a procedure returning a value worked out in its sentence (`फल + सुँ सूची + ङस् योग + सुँ असँ …`).
+- **One written numeral and the parts of a fraction** may have up to a thousand digits (§7.16).
+- **Adverbs of place, time and manner** (5.3.4–5.3.25, 7.2.105, new): अतः, अत्र, परितः, अभितः, इह, क्व, सदा, सर्वदा, एकदा, कदा, यदा, तदा,
+  तदानीम्, इदानीम्, अधुना, एतर्हि, कर्हि, तर्हि, यथा, तथा, इत्थम्, कथम्, अद्य, सद्यः, पूर्वेद्युः, परुत्, ऐषमः and the rest of the Kāśikā's examples are derived.
+- **Faster interpreter:** a loop to 1,000 went from 8.3 s to about 6 s, and a recursion of 2,000 calls from 33.9 s to 14.4 s, both
+  with about 2.8 s of starting.
+- **Fixed:** an error at the command line names its line in the file; before, it gave the number of the sentence; `क्त्वा` after several placings
+  (`… च स्था + णिच् + क्त्वा …`) reads them all.
 - **Whole numbers up to a thousand digits** (§7.16): arithmetic, comparison and sorting are exact past
   9,223,372,036,854,775,807, where they failed before.
 - **A program's own errors** (§19.8, 2.3.25): `ऊनत्व + ङसिँ न सिध् + श्यन् + लट् + तिप्` fails with that cause, and
@@ -17,8 +29,14 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **The largest of one key** (§7.10.3): `वस्तु + ङस् अर्घ + सुप् अधिक + तमप् + अम्`. A superlative can now be stored in one
   sentence, and its group may be genitive (2.3.41).
 - **Fixed:** a change inside `फल` gives a kośa, not a word; number words join अ + ए by 6.1.88: त्र्यधिकैकाधिकशतकोटि, before
-  त्र्यधिककाधिकशतकोटि; and 8.2.39 and 6.1.101 apply at every place in a number word: 16430 is त्रिंशदधिकचतुर्शताधिकषट्सहस्राधिकायुत,
+  त्र्यधिककाधिकशतकोटि; and 8.2.39 and 6.1.101 apply at every place in a number word: 16430 is त्रिंशदधिकचतुःशताधिकषट्सहस्राधिकायुत,
   before …षष्सहस्र…. 93 and 94 keep their न (8.4.3): त्रयोनवतिः, चतुर्नवतिः. Readable text keeps the cause after `अन्यथा` and writes आनय, before आङ्नय.
+- **Number words derived in full:** षोडश comes from षष् + दशन् (vārttika on 6.3.109), पञ्च and दश in a compound lose their न् by
+  8.2.7, and 1.1.24 knows षट् by its ending; none is a stored word now. **Fixed:** 6.3.46–6.3.49 apply anywhere in a long number, so
+  110000001 is एकाधिकैकादशकोटि, before …एकदशकोटि, and 230000001 एकाधिकत्रयोविंशतिकोटि, before …त्रिविंशतिकोटि.
+- **चतुर् in number words** follows 8.3.15 and the rules after it in every form and place: 434 is चतुस्त्रिंशदधिकचतुःशतम्, before
+  …चतुर्शतम्, and the 34th चतुस्त्रिंशः. Before क and प it takes ष् (8.3.41), so 54 prints as चतुष्पञ्चाशत्, before चतुःपञ्चाशत्. 7.1.21 now gives
+  अष्टौ only to the stem with आ (7.2.84); without it the word is अष्ट.
 - **Nested data** (§7.10.3, 2.3.50): `गृह-कोश + ङस् राम + ङस् अर्घ + अम्` reads a kośa inside a kośa at any depth;
   `… अर्घ + ङि नवन् + शस् स्था + णिच् …` gives the whole outer value with that place changed; and `वृध्`, `अप + नी` and `भवतु`
   change a place inside a name. `वस्तु + ङस् अर्घ + शस्` is one key of every member of a list.

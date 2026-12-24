@@ -65,7 +65,7 @@ class ActionRobustnessTest {
         )
 
         val typed = assertIs<SanskritValue.Rational>(result.typedValue)
-        assertEquals(1L, typed.numerator)
-        assertEquals(2L, typed.denominator)
+        assertEquals(1L, typed.numerator.toLong())
+        assertEquals(2L, typed.denominator.toLong())
     }
 }

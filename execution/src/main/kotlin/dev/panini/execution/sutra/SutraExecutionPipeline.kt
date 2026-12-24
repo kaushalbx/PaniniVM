@@ -239,7 +239,7 @@ object SutraExecutionPipeline {
                     success.localBindings,
                 resultHistory = conversation.resultHistory.appendedPersistently(remembered),
                 turnNumber = nextTurn,
-                metadata = conversation.metadata + success.metadata + historyMetadata,
+                metadata = dev.panini.execution.GrowingMap.of(conversation.metadata).adding(success.metadata + historyMetadata),
             ),
         )
     }
@@ -249,21 +249,16 @@ object SutraExecutionPipeline {
         scope: ExecutionScope,
         memory: KriyaMemory = KriyaMemory(),
     ): ValueEnvironment {
-        val historicalValues = mutableMapOf<String, SanskritValue>()
-        conversation.resultHistory.forEach { result ->
-            val valObj = result.typedValue ?: SanskritValue.of(result.value, result.samjnas)
-            historicalValues[result.id] = valObj
+        val historicalValues = dev.panini.execution.PastValues.of(conversation.resultHistory) { past ->
+            past.associate { it.id to (it.typedValue ?: SanskritValue.of(it.value, it.samjnas)) }
         }
         val conversationEnvironment = ValueEnvironment.from(
             displayValues = conversation.mentionedEntities + conversation.previousResults,
             samjnas = conversation.mentionedEntitySamjnas + conversation.previousResultSamjnas,
             typedValues = conversation.previousTypedResults,
         ).mergedWith(ValueEnvironment(historicalValues))
-        val rememberedValues = memory.entries.mapNotNull { entry ->
-            entry.phala?.let { entry.frame.id.value to it }
-        }.toMap()
         return conversationEnvironment
-            .mergedWith(ValueEnvironment(rememberedValues))
+            .mergedWith(ValueEnvironment(memory.results))
             .mergedWith(scope.environment)
     }
 

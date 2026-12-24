@@ -102,26 +102,33 @@ class PaniniCli(
             vm.restoreSession(sessionKey, checkpoint)
             listOf(terminated.toFailure())
         }
-        resolvedResults.forEachIndexed { i, res ->
+        val source by lazy { file.readText() }
+        resolvedResults.forEach { res ->
             when (res) {
                 is ExecutionResult.Success -> {
                     // Successful output is streamed while the script executes.
                 }
                 is ExecutionResult.Failure -> {
-                    outputStream.println("Line ${i + 1} Error: ${res.message}")
+                    outputStream.println("${lineOf(res, source)}Error: ${res.message}")
                     dev.panini.execution.ErrorGuide.hint(res.diagnostic?.code)?.let { outputStream.println("    $it") }
                 }
                 is ExecutionResult.Ambiguous -> {
-                    outputStream.println("Line ${i + 1} Ambiguous: ${res.matchingOperations.joinToString()}")
+                    outputStream.println("Ambiguous: ${res.matchingOperations.joinToString()}")
                 }
                 is ExecutionResult.NeedsInput -> {
-                    outputStream.println("Line ${i + 1} Needs Input: ${res.missingKarakas.joinToString()}")
+                    outputStream.println("Needs Input: ${res.missingKarakas.joinToString()}")
                 }
                 is ExecutionResult.NeedsApproval -> error("Interactive approval resolution did not terminate.")
                 is ExecutionResult.NeedsAcceptance -> error("Interactive acceptance resolution did not terminate.")
             }
         }
         return resolvedResults
+    }
+
+    /** "Line 12 " where the failure is in [source]; empty when it has no place there, or its message names another file. */
+    private fun lineOf(failure: ExecutionResult.Failure, source: String): String {
+        val start = failure.diagnostic?.span?.start?.takeIf { it <= source.length && !OTHER_FILE.containsMatchIn(failure.message) } ?: return ""
+        return "Line ${source.take(start).count { it == '\n' } + 1} "
     }
 
     private fun streamResult(result: ExecutionResult) {
@@ -382,3 +389,5 @@ class PaniniCli(
         }
     }
 }
+
+private val OTHER_FILE = Regex("""^\S+\.pvm:""")

@@ -204,6 +204,9 @@ class SankhyaEvaluator {
             val standalonePurana = parseStandalonePurana(stem)
             if (standalonePurana != null) return standalonePurana
 
+            // An operand that was worked out already comes as its value.
+            stem.toLongOrNull()?.let { return SankhyaExpressionBuilder().build(it) }
+
             val prim = PrimitiveSankhya.fromAnnotatedPratipadika(stem)
                 ?: error("Unrecognized primitive numeral stem: '$stem'")
             return SankhyaExpression.Primitive(prim)
@@ -271,22 +274,11 @@ class SankhyaEvaluator {
                 val s = baseStems.single()
                 when (s) {
                     "प्रथ्" -> PrimitiveSankhya.EKA
-                    "द्वि" -> PrimitiveSankhya.DVI
-                    "त्रि" -> PrimitiveSankhya.TRI
-                    "चतुर्" -> PrimitiveSankhya.CHATUR
-                    "पञ्च", "पञ्चन्" -> PrimitiveSankhya.PANCHAN
-                    "षष्" -> PrimitiveSankhya.SHASH
-                    "सप्त", "सप्तन्" -> PrimitiveSankhya.SAPTAN
-                    "अष्ट", "अष्टन्" -> PrimitiveSankhya.ASHTAN
-                    "नव", "नवन्" -> PrimitiveSankhya.NAVAN
-                    "दश", "दशन्" -> PrimitiveSankhya.DASHAN
-                    "शत" -> PrimitiveSankhya.SHATA
-                    "सहस्र" -> PrimitiveSankhya.SAHASRA
                     else -> PrimitiveSankhya.fromAnnotatedPratipadika(s)
                 }
             } else {
                 val evaluated = try { evaluateStems(baseStems) } catch (e: Throwable) { null }
-                evaluated?.let { PrimitiveSankhya.fromValue(it.value) }
+                return evaluated?.let { SankhyaExpression.Purana(it) }
             }
             if (baseExpr != null) return SankhyaExpression.Purana(SankhyaExpression.Primitive(baseExpr))
         }

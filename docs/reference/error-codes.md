@@ -53,7 +53,7 @@ bug to report.
 | `AMBIGUOUS_COPULAR_PREDICATE` | A copular sentence has more than one possible predicate. | §9 |
 | `DERIVED_COMPARISON_PREDICATE` | A comparison word is further derived, so it is not the plain सम, न्यून or अधिक. | §9 |
 | `MISSING_NIRDHARANA_GROUP` | A superlative names no group to choose from (2.3.41). | §9 |
-| `NUMERAL_TOO_LARGE` | A numeral written as one word is past 9,223,372,036,854,775,807; write it as a product or sum. | §7.16 |
+| `NUMERAL_TOO_LARGE` | A numeral written as one word has more than a thousand digits. | §7.16 |
 | `DIVISION_STATED_TWICE` | A sentence says twice how a list is divided (`धा` or `शस्`). | §7.18 |
 | `COMPARATIVE_OF_TWO` | `तरप्` or `ईयसुन्` is said of more than two. | §19.12 |
 | `COPULAR_SUBJECT_NUMBER_AGREEMENT` | A copular subject and its verb differ in number. | §9 |

@@ -157,10 +157,11 @@ object ProgramSutraArthaCodec {
             "word" to SutraArthaValue.Text(value.word),
         )
         is SanskritValue.MahaSankhya -> record("mahasankhya", "digits" to SutraArthaValue.Text(value.value.toString()))
-        is SanskritValue.Rational -> record(
+        is SanskritValue.Rational -> if (!value.isSmall) record("maharational", "numerator" to SutraArthaValue.Text(value.numerator.toString()),
+            "denominator" to SutraArthaValue.Text(value.denominator.toString()), "word" to SutraArthaValue.Text(value.word)) else record(
             "rational",
-            "numerator" to SutraArthaValue.Number(value.numerator),
-            "denominator" to SutraArthaValue.Number(value.denominator),
+            "numerator" to SutraArthaValue.Number(value.numerator.toLong()),
+            "denominator" to SutraArthaValue.Number(value.denominator.toLong()),
             "word" to SutraArthaValue.Text(value.word),
         )
         is SanskritValue.Range -> record(
@@ -205,6 +206,7 @@ object ProgramSutraArthaCodec {
                 fields.text("word"),
             )
             "mahasankhya" -> SanskritValue.MahaSankhya(java.math.BigInteger(fields.text("digits")))
+            "maharational" -> SanskritValue.Rational(java.math.BigInteger(fields.text("numerator")), java.math.BigInteger(fields.text("denominator")), fields.text("word"))
             "rational" -> SanskritValue.Rational(
                 fields.number("numerator"),
                 fields.number("denominator"),

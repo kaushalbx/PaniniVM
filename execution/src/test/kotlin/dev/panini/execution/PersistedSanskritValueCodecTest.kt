@@ -57,6 +57,7 @@ class PersistedSanskritValueCodecTest {
             SanskritValue.Rational(1, 2, "अर्ध"),
             SanskritValue.Suchi(listOf(SanskritValue.Rational(1, -2, "negative half")), ListMemberType.NUMBER),
             SanskritValue.Rupa("record", mapOf("field" to SanskritValue.Rational(1, 2, "अर्ध"))),
+            SanskritValue.Rational(java.math.BigInteger.TEN.pow(30), java.math.BigInteger.valueOf(7), "large"),
             SanskritValue.Range(SanskritValue.Sankhya(1, "एक"), SanskritValue.Sankhya(2, "द्वि")),
             SanskritValue.Shabda("विशेष", setOf(Samjna.Rudhi("विशेष"))),
             SanskritValue.Gana(listOf(SanskritValue.Satya(true))),

@@ -49,8 +49,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
         // Before चङ् the root is doubled first (6.1.11, 1.1.59): अदधत्, not अधत्.
         if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
-        val rutvaFollowUp = context.substitutions.lastOrNull()?.takeIf { it.sutra in utvaSources }
-        if (rutvaFollowUp != null && context.terms.any { it.id == rutvaFollowUp.targetId && it.varnas.takeLast(2) == listOf(Svara.A, Svara.U) }) return true
+        if (utvaTarget(context) != null) return true
         if (context.terms.size < 2) return false
         if (context.effectiveContext.rupa.lakara == Lakara.LOT && context.terms.last().hasCurrentAffix(TingAffix.JHI)) return false
         val engine = Ashtadhyayi.pratyaharaEngine
@@ -109,11 +108,19 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
     /** Rules that leave an उ right after अ inside one term: रुँ → उ (6.1.113, 6.1.114) and षष् → षउ (6.3.109-v1). */
     private val utvaSources = setOf("6.1.113", "6.1.114", "6.3.109-v1")
 
+    /** The term that holds such an अउ. In a long numeral it may wait while the other members (another त्रयस्, 8.2.7) take their turn. */
+    private fun utvaTarget(context: DerivationState): dev.panini.derivation.DerivationTerm? {
+        val last = context.substitutions.lastOrNull()?.takeIf { it.sutra in utvaSources }?.targetId
+        return context.terms.firstOrNull { term ->
+            term.varnas.takeLast(2) == listOf(Svara.A, Svara.U) && (term.id == last ||
+                context.samjnas.any { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.SANKHYA } &&
+                context.substitutions.any { it.targetId == term.id && it.sutra in utvaSources })
+        }
+    }
+
     override fun apply(context: DerivationState): DerivationChange {
-        if (context.substitutions.lastOrNull()?.sutra in utvaSources) {
-            val targetId = context.substitutions.last().targetId
-            val target = context.terms.firstOrNull { it.id == targetId && it.varnas.takeLast(2) == listOf(Svara.A, Svara.U) }
-            if (target != null) return DerivationChange(
+        utvaTarget(context)?.let { target ->
+            return DerivationChange(
                 state = context.replaceTermVarnaRange(target.id, target.varnas.size - 2, 2,
                     listOf(Svara.O), annotationSources = mapOf(0 to 0), sutra = sutra)
                     .copy(stage = DerivationStage.PADA_FORMED),

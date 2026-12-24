@@ -8,6 +8,32 @@ options {
 package dev.panini.parser;
 }
 
+@members {
+/** Whether प्रत्येक or एकैक stands before the sentence's first gerund: only then is collection, member and gerund a loop. */
+private fun distributes(): Boolean {
+    var at = 1
+    while (true) {
+        val type = tokenStream.LA(at)
+        if (type == Tokens.KTVA || type == Tokens.LYAP || type == Tokens.DANDA || type == Tokens.DOUBLE_DANDA || type == -1) return false
+        val text = tokenStream.LT(at)?.text
+        if (text == "प्रत्येक" || text == "एकैक") return true
+        at++
+    }
+}
+
+/** Whether a word before the sentence's end distributes it (प्रत्येक) or relates back to each member (तद्-उत्तर). */
+private fun relates(): Boolean {
+    if (distributes()) return true
+    var at = 1
+    while (true) {
+        val type = tokenStream.LA(at)
+        if (type == Tokens.DANDA || type == Tokens.DOUBLE_DANDA || type == -1) return false
+        if (tokenStream.LT(at)?.text == "तद्") return true
+        at++
+    }
+}
+}
+
 // ============================================================================
 // उक्तिः
 // ============================================================================
@@ -111,7 +137,8 @@ utterance
 // Direct pairwise collection action: “add each number to the numbers after it”.
 // The relative compound is interpreted structurally; it is not a lexical variable.
 naturalRelativeActionClause
-    : collection=subantaPada quantifier=subantaPada member=subantaPada
+    // सूच्याः मूल्यानां योगम् उत्तर-फले स्थापय has the same words but nothing distributive or relative.
+    : { relates() }? collection=subantaPada quantifier=subantaPada member=subantaPada
       relative=compoundSubantaPada relativeType=subantaPada? action=tingantaPada
       (TATAH continuation=relativeActionContinuation)?
     ;
@@ -175,7 +202,8 @@ reductionClause
 // as unsegmented keywords: सूची + ङस् प्रत्येक + अम् सदस्य + अम्
 // तद् + ङस् क्रम + अम् च ग्रह् + क्त्वा ...
 naturalIndexedDistributiveClause
-    : collection=subantaPada quantifier=subantaPada member=subantaPada
+    // कोशस्य लाभे त्रीणि व्यये एकं च स्थापयित्वा … has the same words but no प्रत्येक: it is an action and the next one.
+    : { distributes() }? collection=subantaPada quantifier=subantaPada member=subantaPada
       (relations+=subantaPada selections+=subantaPada)+
       CHA acquisition=avyayaKridanta
       sequential=KRAMASHAH?
@@ -247,13 +275,13 @@ pipelineResult
 // गृहाण, अन्यथा शून्यं मुद्रय: an action, and what to do instead if it fails. Without यदि, अन्यथा after a finite
 // action is "otherwise", i.e. if that action does not succeed. The failure is read in the alternate as दोष.
 fallbackClause
-    // The attempt may be several actions joined by च or अथ: a failure in any of them is the failure.
-    : (attemptSequence=conditionalActionSequence | attempt=vakya) ANYATHA alternate=conditionalArm
+    // The attempt may be several actions joined by च, अथ or ततः: a failure in any of them is the failure.
+    : (attemptSequence=conditionalActionSequence | attemptChain=conditionalResultChain | attempt=vakya) ANYATHA alternate=conditionalArm
     ;
 
 // न चेत् ("if not, then"): the same fallback, but never the else of a यदि, so it may stand inside a branch too.
 guardedAction
-    : (attemptSequence=conditionalActionSequence | attempt=vakya) NA CHET alternate=conditionalArm
+    : (attemptSequence=conditionalActionSequence | attemptChain=conditionalResultChain | attempt=vakya) NA CHET alternate=conditionalArm
     ;
 
 conditionalClause

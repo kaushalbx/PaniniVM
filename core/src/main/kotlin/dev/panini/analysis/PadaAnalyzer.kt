@@ -174,7 +174,7 @@ class PadaAnalyzer(
                 sup.affixCandidates.takeIf { it.isNotEmpty() }
                     ?: error("सुप्प्रत्ययस्य विवरणं न प्राप्तम्: ${sup.text}"), emptySet()))
         }
-        require(semanticValue is SanskritValue.Sankhya) { "Numeral analysis requires cardinal or ordinal value evidence." }
+        require(semanticValue is SanskritValue.Sankhya || semanticValue is SanskritValue.MahaSankhya) { "Numeral analysis requires cardinal or ordinal value evidence." }
         require(pada is dev.panini.vyakaranam.ast.SupBearingPada)
         return AnalyzedSubanta(
             pada = pada,

@@ -49,7 +49,10 @@ object ExecutionRuntime {
     }
 
     fun resume(continuation: ExecutionContinuation, scope: ExecutionScope): Phala {
-        val values = scope.environment.mergedWith(continuation.environment).values.toMutableMap()
+        // The values it starts with, and over them those its own actions give.
+        val held = scope.environment.mergedWith(continuation.environment).frozen()
+        val values = linkedMapOf<String, SanskritValue>()
+        fun current() = held.mergedWith(ValueEnvironment(values.toMap()))
         val localBindings = continuation.localBindings.toMutableMap()
         val participantValues = continuation.participantValues.toMutableMap()
         val trace = continuation.trace.toMutableList()
@@ -63,10 +66,10 @@ object ExecutionRuntime {
                 return Phala.Asiddha(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
                     "A procedure return requires an active procedure frame."), trace)
             }
-            val paused = ExecutionContinuation(
+            fun paused() = ExecutionContinuation(
                 continuation.planning,
                 index,
-                ValueEnvironment(values.toMap()),
+                current(),
                 trace.toList(),
                 lastOutputKind,
                 localBindings.toMap(),
@@ -77,18 +80,18 @@ object ExecutionRuntime {
                 is AuthorityDecision.NeedsApproval -> return Phala.AnumatiApekshita(
                     plan.invocationId,
                     authority.effects,
-                    paused,
+                    paused(),
                 )
                 AuthorityDecision.NeedsAcceptance -> return Phala.SvikaraApekshita(
                     plan.invocationId,
                     plan.speaker,
                     plan.listener,
-                    paused,
+                    paused(),
                 )
                 is AuthorityDecision.Denied -> return Phala.Nirasta(plan.invocationId, authority.reason)
             }
             val refreshedContext = plan.resolved.context.copy(
-                variables = values.filterKeys { it != plan.invocationId },
+                variables = current().without(setOf(plan.invocationId)).values,
                 stateStore = scope.stateStore,
                 externalDispatcher = scope.externalDispatcher,
                 sutraRegistry = scope.sutraRegistry,
@@ -124,7 +127,7 @@ object ExecutionRuntime {
                     val sankhyaVals = karmanExpr?.let { plan.resolved.context.resolveSankhyaValues(it) }
                     val secondVal = if (sankhyaVals != null && sankhyaVals.size >= 2 && karmanExpr is dev.panini.execution.ExecutionExpression.Coordination) sankhyaVals[1] else null
 
-                    val oldPhala = values[PhalaReference.KEY]
+                    val oldPhala = values[PhalaReference.KEY] ?: held.values[PhalaReference.KEY]
                     if (secondVal != null) {
                         val surf = scope.sankhyaRenderer.render(secondVal) ?: secondVal.toString()
                         values["पूर्वफल"] = dev.panini.execution.SanskritValue.Sankhya(secondVal, surf)
@@ -151,7 +154,7 @@ object ExecutionRuntime {
             }
         }
         val invocationIds = continuation.planning.resolvedProgram.plans.mapTo(mutableSetOf()) { it.invocationId }
-        val results = ValueEnvironment(values.filterKeys { it in invocationIds })
+        val results = ValueEnvironment(buildMap { invocationIds.forEach { id -> (values[id] ?: held.values[id])?.let { put(id, it) } } })
         return Phala.Siddha(
             results.displayValues(),
             results.samjnas(),

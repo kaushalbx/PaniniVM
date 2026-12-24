@@ -27,8 +27,9 @@ class SankhyaMathEvaluatorTest {
 
     @Test
     fun `evaluates segmented square root Moola Shodasha to 4`() {
-        val expr = evaluator.evaluateStems(listOf("मूल", "षोडश"))
+        val expr = evaluator.evaluateStems(listOf("मूल", "षष्", "दशन्"))
         assertEquals(4L, expr.value)
+        assertEquals(625L, evaluator.evaluateStems(listOf("वर्ग", "25")).value)
     }
 
     @Test

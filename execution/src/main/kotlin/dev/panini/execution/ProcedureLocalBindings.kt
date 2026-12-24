@@ -63,8 +63,18 @@ class ProcedureLocalBindings private constructor(
 
     /** Exact source names exclude internal positional aliases such as एक, द्वि, … . */
     fun declaredIdentity(name: String): LocalReferentIdentity? =
-        slots.values.firstOrNull { it.declaration?.pratipadika?.semanticKey() == name }?.identity
-            ?: parent?.declaredIdentity(name)
+        if (name !in declaredNames) null else declared[name] ?: parent?.declaredIdentity(name)
+
+    /** The names declared in this scope itself, each with its first slot. */
+    private val declared: Map<String, LocalReferentIdentity> by lazy(LazyThreadSafetyMode.PUBLICATION) { buildMap {
+        slots.values.forEach { slot -> slot.declaration?.pratipadika?.semanticKey()?.let { putIfAbsent(it, slot.identity) } }
+    } }
+
+    /** The names declared here or in a caller. A procedure that calls itself declares the same ones again. */
+    private val declaredNames: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val above = parent?.declaredNames.orEmpty()
+        if (above.containsAll(declared.keys)) above else above + declared.keys
+    }
 
     fun referent(name: String): LocalReferent? = slots[name]?.referent() ?: parent?.referent(name)
 

@@ -48,10 +48,8 @@ object HrasvanadyapoNutSutra : Sutra<DerivationState, DerivationChange>(
             it.createdBySutra == "7.1.52" && it.augmentTargetId == affix.id
         }) return false
 
-        val governedBySatCatur = stem.upadesha in
-            setOf("चतुर्", "षट्", "पञ्चन्", "सप्तन्", "अष्टन्", "नवन्", "दशन्") ||
-            stem.varnas in setOf(listOf(Vyanjana.CA, Svara.A, Vyanjana.TA, Svara.U, Vyanjana.RA),
-                listOf(Vyanjana.SSA, Svara.A, Vyanjana.TTA)) ||
+        val governedBySatCatur = listOf(stem.upadeshaVarnas, stem.varnas).any {
+            it == dev.panini.sankhya.PrimitiveSankhya.CHATUR.pratipadikaVarnas || dev.panini.sankhya.ShatNumeralIdentity.contains(it) } ||
             context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SHAT }
         if (governedBySatCatur) return false
 

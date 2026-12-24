@@ -373,9 +373,12 @@ class SamasaEngine(
             val nextVarnas = next.toVarnas()
             // Preserve vowel/s-final processing; expand consonant boundaries
             // only where the member's grammatical numeral designation licenses it.
-            if (nextVarnas.firstOrNull() is Svara || resultVarnas.lastOrNull() == Vyanjana.SA) {
+            // A final र् has work to do only before खर् (8.3.15): चतुष्कपाल, but चतुर्युग.
+            val visarga = resultVarnas.lastOrNull() == Vyanjana.SA || resultVarnas.lastOrNull() == Vyanjana.RA &&
+                nextVarnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(dev.panini.pratyahara.Pratyahara.KHAR, it) } == true
+            if (nextVarnas.firstOrNull() is Svara || visarga) {
                 // After the first boundary the left member is the uttarapada of the members before it.
-                val joined = if (resultVarnas.lastOrNull() == Vyanjana.SA)
+                val joined = if (visarga)
                     sandhiEngine.joinSamasaMembers(result, next, leftIsUttarapada = index > 0)
                 else sandhiEngine.join(result, next)
                 result = joined.final.surface
@@ -404,6 +407,8 @@ class SamasaEngine(
         hasSamasantaKap: Boolean = false,
     ): String {
         val rawPadasConcat=padas.joinToString(""){it.upadesha}
+        // A given numeral is सङ्ख्या without being named so: षट्कपालम्.
+        val numerals=padas.indices.filter { Samjna.SANKHYA in padas[it].samjnas || dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(padas[it].upadesha)!=null }.toSet()
         val members=(effectiveMembers ?: padas.map { it.upadesha }).mapIndexed { index,surface ->
             val varnas=surface.toVarnas()
             if(index<padas.lastIndex && type!=SamasaType.ALUK_TATPURUSA && varnas.lastOrNull()==Vyanjana.NA)
@@ -415,10 +420,10 @@ class SamasaEngine(
                 if(index<padas.lastIndex && type!=SamasaType.ALUK_TATPURUSA && varnas.lastOrNull()==Vyanjana.NA)
                     varnas.dropLast(1).toDevanagari() else part
             }
-            joinCompoundMembers(parts,applications, padas.indices.filter { Samjna.SANKHYA in padas[it].samjnas }.toSet())
+            joinCompoundMembers(parts,applications, numerals)
         } else if(hasSamasantaKap && hasPriorStemTransformation) rawStem
         else if(rawStem==rawPadasConcat || hasSamasantaKap){
-            val res=joinCompoundMembers(members,applications, padas.indices.filter { Samjna.SANKHYA in padas[it].samjnas }.toSet())
+            val res=joinCompoundMembers(members,applications, numerals)
             if(hasSamasantaKap){
                 val varnas=res.toVarnas()
                 (if(varnas.lastOrNull()==Ayogavaha.VISARGA)

@@ -9,7 +9,6 @@ import dev.panini.execution.AmbiguousKarakaBinding
 import dev.panini.execution.ExecutionExpression
 import dev.panini.analysis.FrameKarakaResolution
 import dev.panini.analysis.KarakaInference
-import dev.panini.sankhya.PrimitiveSankhya
 import dev.panini.sankhya.SankhyaOperationMarkers
 import dev.panini.shiksha.Karmatva
 import dev.panini.vyakaranam.ast.AryabhatiyaPada
@@ -301,6 +300,10 @@ internal object KarakaExtractor {
                         NumeralPadaBinder.bindOrdinal(pada, ::inferKarakas, numericBinding(pada))
                         return@forEachIndexed
                     }
+                    NumeralPadaBinder.largeValue(pada)?.let { large ->
+                        numericBinding(pada)(ExecutionExpression.Pada(pada.sourceText, large.samjnas, large), inferKarakas(pada))
+                        return@forEachIndexed
+                    }
                     // Op-stems (गुणित, वर्ग, …) consume the following numeral pada as their operand.
                     var targetIdx = -1
                     var nextVal: Long? = null
@@ -313,9 +316,7 @@ internal object KarakaExtractor {
                     val fullStems = if (
                         nextVal != null && SankhyaOperationMarkers.acceptsFollowingOperand(pada.stems)
                     ) {
-                        val stemStr = PrimitiveSankhya.fromValue(nextVal)?.let {
-                            if (it.purvapada.isNotEmpty()) it.purvapada else it.pratipadika
-                        } ?: "शत"
+                        val stemStr = nextVal.toString()
                         consumedPadaIndices.add(targetIdx)
                         if (SankhyaOperationMarkers.isBindingPrefix(pada.stems[0])) {
                             listOf(pada.stems[0]) +

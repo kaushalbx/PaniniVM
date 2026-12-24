@@ -4,11 +4,13 @@ import dev.panini.shiksha.Samjna
 
 /** An explicit constraint on list members, independent of their rendered words. */
 enum class ListMemberType {
-    NUMBER, TEXT;
+    NUMBER, TEXT, KOSHA, LIST;
 
     fun accepts(value: SanskritValue): Boolean = when (this) {
         NUMBER -> OperationValueType.NUMBER.accepts(value)
         TEXT -> value is SanskritValue.Shabda
+        KOSHA -> value is SanskritValue.Rupa
+        LIST -> value is SanskritValue.Suchi
     }
 }
 
@@ -54,15 +56,19 @@ sealed interface SanskritValue {
     }
 
     data class Rational(
-        val numerator: Long,
-        val denominator: Long,
+        val numerator: java.math.BigInteger,
+        val denominator: java.math.BigInteger,
         val word: String,
     ) : SanskritValue {
+        constructor(numerator: Long, denominator: Long, word: String) :
+            this(java.math.BigInteger.valueOf(numerator), java.math.BigInteger.valueOf(denominator), word)
+        /** Whether both parts are in the ordinary range. */
+        val isSmall: Boolean get() = numerator.bitLength() <= 63 && denominator.bitLength() <= 63
         override val samjnas: Set<Samjna> = setOf(Samjna.SANKHYA, Samjna.SHABDA)
         override fun toDisplayText(): String {
             val fraction = "$numerator/$denominator"
             // A fraction said in words by Fractions.words is shown as said; any other word keeps its numeric label.
-            if (denominator != 0L && word == Fractions.words(numerator, denominator)) return word
+            if (denominator.signum() != 0 && word == Fractions.words(numerator, denominator)) return word
             return if (word.isBlank() || word == fraction) fraction else "$fraction ($word)"
         }
     }

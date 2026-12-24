@@ -45,7 +45,7 @@ class SankhyaGenerator(
      */
     fun pratipadika(expression: SankhyaExpression): String {
         val head = expression.headPrimitive()
-        return (expression as? SankhyaExpression.Primitive)?.sankhya?.inflectionPratipadika
+        return (expression as? SankhyaExpression.Primitive)?.sankhya?.pratipadika
             ?: derivationEngine.derive(derivationFactory.create(expression)).final.surface.let { surface ->
                 // Numeral-internal composition uses the surface दश, but sup
                 // derivation must start from the lexical n-final head दशन्.
@@ -53,11 +53,7 @@ class SankhyaGenerator(
                 // by twenty must not be replaced by a same-value teen numeral.
                 // The head's own surface may have changed (षोडश: ष्टुत्व of 6.3.109-v1), so only the
                 // न् that composition dropped is restored: दश → दशन्, डश → डशन्.
-                if (head == PrimitiveSankhya.DASHAN) {
-                    val dropped = head.inflectionPratipadika.removePrefix(head.uttarapada)
-                    require(dropped.isNotEmpty() && head.inflectionPratipadika.startsWith(head.uttarapada))
-                    surface + dropped
-                } else surface
+                if (head == PrimitiveSankhya.DASHAN) surface + "न्" else surface
             }
     }
 
@@ -99,7 +95,7 @@ class SankhyaGenerator(
 
     private fun deriveTaddhita(value: Long, samjna: Samjna): DerivationResult {
         require(value >= 0L) { "Negative numbers are not supported: $value" }
-        val initial = derivationFactory.createTaddhitaBase(expressionBuilder.build(value))
+        val initial = derivationFactory.create(expressionBuilder.build(value))
         val target = initial.terms.firstOrNull() ?: error("Numeral derivation requires a term")
         val requested = initial.withSamjnas(setOf(SamjnaAssignment(target.id, samjna)))
         val stem = derivationEngine.deriveStem(requested)

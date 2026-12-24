@@ -31,7 +31,7 @@ object IdamaIshSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms.singleOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
         val affix = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         return stem.upadesha == "इदम्" && stem.varnas == idam &&
-            affix.sourceTaddhitaAffix in setOf(TaddhitaAffix.TASIL, TaddhitaAffix.TRAL)
+            affix.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA && affix.varnas.firstOrNull() !in setOf(Vyanjana.RA, Vyanjana.THA)
     }
 
     override fun apply(context: DerivationState): DerivationChange {

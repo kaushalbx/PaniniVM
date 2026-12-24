@@ -31,10 +31,8 @@ object TatpurusasyangulehSankhyavyayadehSutra : Sutra<SamasaRuleContext, SamasaR
     samasaType = SamasaType.TATPURUSA,
     samasaPriority = 10,
 ), SamasaSutra {
-    private val numerals = setOf("द्वि", "त्रि", "चतुर्", "पञ्च", "षट्", "सप्त", "अष्ट", "नव", "दश")
-
     override fun matches(context: SamasaRuleContext) = context.padas.size >= 2 && context.uttaraPada.upadesha == "अङ्गुलि" &&
-        (context.purvaPada.upadesha in numerals || Samjna.AVYAYA in context.purvaPada.samjnas)
+        (dev.panini.sankhya.SankhyaResolver.isSankhya(context.purvaPada.upadesha, context.purvaPada.samjnas) || Samjna.AVYAYA in context.purvaPada.samjnas)
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {
         return formedWithFinalMember(context, context.uttaraPada.varnas.dropLast(1) + Svara.A)

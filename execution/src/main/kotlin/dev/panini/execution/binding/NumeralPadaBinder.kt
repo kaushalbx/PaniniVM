@@ -34,8 +34,9 @@ internal object NumeralPadaBinder {
     private val aryabhatiyaDecoder = AryabhatiyaDecoder()
     private val bhutasamkhyaDecoder = BhutasamkhyaDecoder()
 
-    internal fun resolveSemanticValue(pada: Pada): SanskritValue.Sankhya? {
+    internal fun resolveSemanticValue(pada: Pada): SanskritValue? {
         if (dev.panini.execution.PuranaPratyayaResolver.ordinalValue(pada) != null) return null
+        largeValue(pada)?.let { return it }
         val value = extractNumeralValue(pada) ?: return null
         requireIntrinsicVacana(pada, value)
         val word = when (pada) {
@@ -48,6 +49,15 @@ internal object NumeralPadaBinder {
             else -> return null
         }
         return SanskritValue.Sankhya(value, word)
+    }
+
+    /** The value of a numeral past the range of Long (दशन् + कोटि + कोटि + कोटि); null for any smaller one. */
+    internal fun largeValue(pada: Pada): SanskritValue? {
+        if (pada !is SankhyaPada || pada.value != null) return null
+        val exact = runCatching { sharedSankhyaEvaluator.evaluateStems(pada.stems) }.getOrNull()?.exact?.takeIf { it.bitLength() > 63 } ?: return null
+        requireIntrinsicVacana(pada, Long.MAX_VALUE)
+        return dev.panini.execution.requirePadaNotNull(dev.panini.execution.Fractions.whole(exact), pada, dev.panini.execution.PadaConstraintCode.NUMERAL_TOO_LARGE) {
+            "सङ्ख्यापदम् अतिमहत्। (A number may have ${dev.panini.execution.Fractions.MAX_DIGITS} digits)" }
     }
 
     /**
@@ -87,7 +97,7 @@ internal object NumeralPadaBinder {
         is SankhyaPada -> pada.value ?: runCatching { sharedSankhyaEvaluator.evaluateStems(pada.stems) }.getOrNull()
             ?.takeUnless { it is dev.panini.sankhya.SankhyaExpression.RationalFraction && it.denominator > 1L }
             ?.also { dev.panini.execution.requirePada(it.exact.bitLength() <= 63, pada, dev.panini.execution.PadaConstraintCode.NUMERAL_TOO_LARGE) {
-                "सङ्ख्यापदम् अतिमहत्। (One written numeral reaches ${Long.MAX_VALUE}; write a larger number as a product or sum of two.)" } }?.value
+                "सङ्ख्यापदम् अतिमहत्। (The operand of such a numeral reaches ${Long.MAX_VALUE}.)" } }?.value
         is SubantaPada -> if (NumeralAstNormalizer.hasNonGenderDerivation(pada.pratipadika)) null
             else NumeralAstNormalizer.resolve(pada.pratipadika)?.semanticValue?.value
                 ?: PrimitiveSankhya.fromAnnotatedPratipadika(pada.pratipadika.sourceText)?.value

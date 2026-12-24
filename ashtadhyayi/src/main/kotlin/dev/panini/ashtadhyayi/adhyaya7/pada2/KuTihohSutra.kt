@@ -27,7 +27,7 @@ object KuTihohSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.size < 2 || context.substitutions.any { it.sutra == number }) return false
         val stem = context.terms[context.terms.lastIndex - 1]
         val affix = context.terms.last()
-        val isPragdisiyaVibhakti = affix.sourceTaddhitaAffix in setOf(TaddhitaAffix.TASIL, TaddhitaAffix.TRAL)
+        val isPragdisiyaVibhakti = affix.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA
         return stem.kind == TermKind.PRATIPADIKA && stem.upadesha == "किम्" &&
             stem.varnas == listOf(Vyanjana.KA, Svara.I, Vyanjana.MA) && isPragdisiyaVibhakti &&
             affix.varnas.firstOrNull() in setOf(Vyanjana.TA, Vyanjana.HA)

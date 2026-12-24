@@ -105,7 +105,17 @@ class LargeProgramFeaturesTest {
         val square = "विशाल + ङस् विशाल + ङस् च घात + अम् विशाल + ङि $place ।\n"
         gives("सङ्ख्या अतिमहती। (The number is too large.)", large + square.repeat(5) +
             "विशाल + ङस् विशाल + ङस् च घात + अम् $print अन्यथा दोष + अम् $print ।\n")
-        fails("NUMERAL_TOO_LARGE", "दशन् + शत + कोटि + कोटि + कोटि + अम् $print ।\n")
+        fails("NUMERAL_TOO_LARGE", "कोटि + ".repeat(144) + "अम् $print ।\n")
+    }
+
+    @Test fun `one written numeral and the parts of a fraction may be as large as any number`() {
+        val written = "दशन् + शत + कोटि + कोटि + कोटि + "
+        gives("सहस्रकोटिकोटिकोटिः", "$written अम् $print ।\n")
+        gives("एकाधिकसहस्रकोटिकोटिकोटिः", "$written अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।\n")
+        val part = "एक + ङस् $written ङस् च भिन्न + अम् लव + ङि $place ।\n"
+        gives("अंशाः एकम् हरः सहस्रकोटिकोटिकोटिः", part + "लव + अम् $print ।\n")
+        gives("एकम्", part + "लव + अम् $written अम् च गुण + णिच् + लोट् + सिप् ।\n")
+        gives("राम", part + "लव + अम् अङ्क + ङि $place ।\nयदि अङ्क + सुँ एक + ङसिँ न्यून + सुँ असँ + लट् + तिप् तर्हि राम + अम् $print ।\n")
     }
 
     private val low = "ऊनत्व + ङसिँ न सिध् + श्यन् + लट् + तिप्"

@@ -337,6 +337,10 @@ name to keep it.
 निष्कासन + मतुप् + ङस् निष्कासितमूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
 ```
 
+To take out chosen members, say what they are taken from in the ablative (1.4.24), as with a kośa's key (§7.10.3):
+`क्रम + ङसिँ त्रि + शस् निस् + हृ + लोट् + सिप्` (क्रमात् त्रीणि निर्हर) gives the list without any member equal to 3;
+several are joined with `च`, and one that is not there is `ITEM_NOT_FOUND`. The source stays.
+
 An empty list fails. See
 [`persistent_updates.pvm`](../../../examples/collections/persistent_updates.pvm).
 
@@ -662,9 +666,9 @@ One object for several places is taken apart: a list or group into its members, 
 Only equal numbers correspond (समानाम्), so anything else is `UNEQUAL_CORRESPONDENCE`.
 
 **How large a number may be.** A whole number may have a thousand digits: sums, products, quotients, remainders, powers,
-comparison and sorting are exact at any size up to that, and past it they fail with a reason `अन्यथा` can catch. A numeral
-written as one word reaches 9,223,372,036,854,775,807 (`NUMERAL_TOO_LARGE`), and so do the two parts of a fraction, a place in
-a list and a count of times.
+comparison and sorting are exact at any size up to that, and past it they fail with a reason `अन्यथा` can catch. The two
+parts of a fraction may be as large, and so may a numeral written as one word (`दशन् + शत + कोटि + कोटि + कोटि + अम्`); a longer
+one is `NUMERAL_TOO_LARGE`. A place in a list and a count of times reach 9,223,372,036,854,775,807.
 
 ### 7.17 Fractions: भिन्न
 

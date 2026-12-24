@@ -25,6 +25,18 @@ enum class DerivationalMeaning {
     SHAKYA,
     /** 6.1.82 क्रय्यस्तदर्थे: क्री + यत् means "set out for purchase" (क्रय्यो गौः). */
     KRAYARTHA,
+    /** 5.3.15 काले: the time at which (यदा, सर्वदा). */
+    KALA,
+    /** 5.3.21 अनद्यतने: a time not of today (कर्हि, यर्हि, तर्हि). */
+    ANADYATANA,
+    /** 5.3.23 प्रकारवचने: the manner in which (यथा, इत्थम्, कथम्). */
+    PRAKARA,
+    /** 5.3.9 (Kāśikā): परि and अभि in the sense of "all" and "both" (परितः, अभितः). */
+    SARVOBHAYA,
+    /** 5.3.22: the day on which (अद्य, पूर्वेद्युः). */
+    AHAN,
+    /** 5.3.22: the year in which (परुत्, ऐषमः). */
+    SAMVATSARA,
 }
 
 /** Non-semantic derivational circumstances that govern rule applicability. */

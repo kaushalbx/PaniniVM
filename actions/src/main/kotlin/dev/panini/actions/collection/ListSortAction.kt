@@ -66,8 +66,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
         is SanskritValue.Purana -> left.value.compareTo((right as SanskritValue.Purana).value)
         is SanskritValue.Rational -> {
             val other = right as SanskritValue.Rational
-            BigInteger.valueOf(left.numerator).multiply(BigInteger.valueOf(other.denominator))
-                .compareTo(BigInteger.valueOf(other.numerator).multiply(BigInteger.valueOf(left.denominator)))
+            (left.numerator * other.denominator).compareTo(other.numerator * left.denominator)
         }
         is SanskritValue.Shabda -> left.text.compareTo((right as SanskritValue.Shabda).text)
         is SanskritValue.Satya -> left.boolean.compareTo((right as SanskritValue.Satya).boolean)

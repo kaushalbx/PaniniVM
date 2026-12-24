@@ -32,7 +32,8 @@ object KimahKahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.size < 2) return false
         val stem = context.terms[context.terms.size - 2]
-        val hasSup = context.terms.last().sourceSupAffix != null || context.droppedTerms.any { it.sourceSupAffix != null }
+        val hasSup = context.terms.last().sourceSupAffix != null || context.droppedTerms.any { it.sourceSupAffix != null } ||
+            context.terms.last().sourceTaddhitaAffix in dev.panini.core.TaddhitaAffix.PRAGDISIYA
         return hasSup && stem.upadesha == "किम्" &&
             stem.varnas == listOf(Vyanjana.KA, Svara.I, Vyanjana.MA)
     }

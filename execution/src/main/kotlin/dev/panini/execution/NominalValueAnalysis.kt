@@ -12,7 +12,7 @@ object NominalValueAnalysis {
         PuranaPratyayaResolver.semanticValue(pada) ?: numericFallback(pada)
 
     /** Numeric meaning available after a contextual reference fails to resolve. */
-    fun numericFallback(pada: Pada): SanskritValue.Sankhya? = NumeralPadaBinder.resolveSemanticValue(pada)
+    fun numericFallback(pada: Pada): SanskritValue? = NumeralPadaBinder.resolveSemanticValue(pada)
 
     /** Intrinsic literals precede lookup; lexical ordinal names remain contextual. */
     fun literalValue(pada: Pada): SanskritValue? {

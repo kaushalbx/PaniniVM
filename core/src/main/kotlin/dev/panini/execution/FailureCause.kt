@@ -20,6 +20,16 @@ object FailureCause {
     /** Whether [word] in the ablative names a cause: one of [causes], or any other quality in -त्व (5.1.119 तस्य भावस्त्वतलौ). */
     fun names(word: String): Boolean = word in causes || word.length > 3 && word.endsWith("त्व")
 
+    /** The cause [stem] names, written whole (ऊनत्व) or with its त्व apart (ऊन + त्व, राजन् + त्व: the न् goes by 8.2.7). */
+    fun named(stem: dev.panini.vyakaranam.ast.Pratipadika?): String? {
+        val noun = stem as? dev.panini.vyakaranam.ast.MulaPratipadika ?: return null
+        return when {
+            noun.vikaras.isEmpty() -> noun.text.takeIf(::names)
+            (noun.vikaras.singleOrNull() as? dev.panini.vyakaranam.ast.TaddhitaVikara)?.pratyaya == "त्व" -> noun.text.removeSuffix("न्") + "त्व"
+            else -> null
+        }
+    }
+
     fun matches(cause: String, diagnostic: ExecutionDiagnostic?): Boolean = diagnostic != null &&
         (diagnostic.code in causes[cause].orEmpty() || diagnostic.code == STATED && diagnostic.cause == cause)
 

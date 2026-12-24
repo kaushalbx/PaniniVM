@@ -3,7 +3,7 @@ package dev.panini.ashtadhyayi.adhyaya6.pada3
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
-import dev.panini.shiksha.Samjna
+import dev.panini.sankhya.PrimitiveSankhya
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.sutra.Sutra
@@ -37,19 +37,16 @@ object ShashaUtvaSutra : Sutra<DerivationState, DerivationChange>(
     private val shash = listOf(Vyanjana.SSA, Svara.A, Vyanjana.SSA)
     private val dasha = listOf(Vyanjana.DA, Svara.A, Vyanjana.SHA, Svara.A)
 
-    override fun matches(context: DerivationState): Boolean {
-        val purvapada = context.terms.getOrNull(0) ?: return false
-        val uttarapada = context.terms.getOrNull(1) ?: return false
-        return purvapada.varnas == shash && uttarapada.varnas == dasha &&
-            context.samjnas.any { it.targetId == uttarapada.id && it.samjna == Samjna.SANKHYA }
-    }
+    private fun members(context: DerivationState) = context.unitBeforeTen { ten, unit ->
+        ten == CompoundNumeralUttara.DASHA && unit.varnas == PrimitiveSankhya.SHASH.pratipadikaVarnas }
+
+    override fun matches(context: DerivationState): Boolean = members(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
-        val purvapada = context.terms[0]
-        val uttarapada = context.terms[1]
+        val (purvapada, uttarapada) = requireNotNull(members(context))
         // ड first, then उ: the उ is the latest substitution, which 6.1.87 joins with the preceding अ (षो).
         val withDda = context.replaceTermVarna(uttarapada.id, 0, listOf(Vyanjana.DDA), sutra)
         val withU = withDda.replaceTermVarna(purvapada.id, purvapada.varnas.lastIndex, listOf(Svara.U), sutra)
-        return DerivationChange(withU, "$text: षष् + दश → षउ + डश")
+        return DerivationChange(withU, "$text: षष् + दशन् → षउ + डशन्")
     }
 }

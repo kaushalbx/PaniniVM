@@ -27,6 +27,17 @@ class PaniniCliProcessTest {
     }
 
     @Test
+    fun `an error names its own line`() {
+        val script = File.createTempFile("line", ".pvm").apply {
+            deleteOnExit()
+            writeText("# a comment\n\nराम + अम् मुद्र् + णिच् + लोट् + सिप् ।\nऊनत्व + ङसिँ न सिध् + श्यन् + लट् + तिप् ।\n")
+        }
+        val result = runCli("", scriptPath = script.path)
+
+        assertTrue("Line 4 Error:" in result.output, result.output)
+    }
+
+    @Test
     fun `launcher cancellation exits unsuccessfully without a stack trace`() {
         val result = runCli("10\n:cancel\n")
 

@@ -114,9 +114,9 @@ internal object NestedData {
 
     /**
      * आम्रात् अर्घं निर्हर: the kośa is what the key is taken out of (1.4.24 ध्रुवमपायेऽपादानम्). गृहकोशस्य रामात् अर्घं निर्हर: it stands inside
-     * another, at the end of [Removal.path].
+     * another, at the end of [Removal.path]. सूच्याः फलं निर्हर, सूच्याः त्रीन् निर्हर: a list is what a member is taken out of.
      */
-    class Removal(val owner: SubantaPada, val path: Path?, val keys: List<SubantaPada>)
+    class Removal(val owner: SubantaPada, val path: Path?, val keys: List<Pada>)
 
     fun removal(invocation: Invocation, procedures: Set<String>): Removal? {
         val padas = invocation.vakya.padas
@@ -129,13 +129,16 @@ internal object NestedData {
         if (path != null) {
             val taken = words.filterIndexed { at, _ -> at !in path.indices }
             if (taken.isEmpty() || taken.any { !isKey(it, procedures) || !isAccusative(it) }) return null
-            return Removal(path.owner, path, taken.map { it as SubantaPada })
+            return Removal(path.owner, path, taken)
         }
         val from = words.singleOrNull { (it as? SupBearingPada)?.sup?.affixCandidates == listOf(SupAffix.NGASI) } as? SubantaPada ?: return null
         val keys = words.filter { it !== from }
-        if (!plain(from) || keys.isEmpty() || keys.any { !isKey(it, procedures) || !isAccusative(it) }) return null
-        return Removal(from, null, keys.map { it as SubantaPada })
+        if (!plain(from) || keys.isEmpty() || keys.any { !(isKey(it, procedures) || isCardinal(it)) || !isAccusative(it) }) return null
+        return Removal(from, null, keys)
     }
+
+    private fun isCardinal(pada: Pada): Boolean =
+        runCatching { dev.panini.execution.binding.NumeralPadaBinder.resolveSemanticValue(pada) }.getOrNull() is dev.panini.execution.SanskritValue.Sankhya
 
     private const val PLACE = "__pvm_place"
 

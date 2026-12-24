@@ -262,8 +262,13 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                     is LocalAnaphorBinding.Analysis.Resolved -> analysis.value
                     is LocalAnaphorBinding.Analysis.Invalid -> return anaphorFailure(analysis.diagnostic, context)
                 }
+                // फलं सूच्याः योगः अस्ति: a value worked out in the sentence is returned like any other.
+                val stated = if (!ProcedureResultStatement.mayState(bound.invocation)) null else try {
+                    structuredValueExecutor.resolveInvocation(bound.invocation, context.structStore, context.registry.all().mapTo(mutableSetOf()) { it.nameStem }) { name ->
+                        bound.scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name) }
+                } catch (error: ValuePhraseException) { return listOf(error.failure).also(context::publish) }
                 val relation = when (val analysis = ProcedureResultStatement.analyze(
-                    bound.invocation,
+                    stated?.invocation ?: bound.invocation,
                     roleShadowed = bound.scope.procedureBindings?.isDeclaredInProcedure("फल") == true,
                 )) {
                     ProcedureResultStatement.Analysis.NotResult -> null
@@ -276,7 +281,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 }
                 if (relation != null) {
                     val value = try { NominalResultSemantics.operand(relation.value).resolve { name ->
-                        bound.scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name)
+                        stated?.environment?.values?.get(name) ?: bound.scope.environment.values[name] ?: vm.runtimeValue(context.sessionKey, name)
                     } } catch (failure: IllegalArgumentException) {
                         return listOf(failure.toFailure("Invalid procedure result value.")).also(context::publish)
                     }

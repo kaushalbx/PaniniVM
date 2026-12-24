@@ -10,8 +10,11 @@ class NumeralSupIdentityTest {
         DerivationState(listOf(DerivationTerm("stem", word, TermKind.PRATIPADIKA, upadesha = "अन्य"), suffix),
             activeAdhikaras = setOf("6.4.1"))
 
+    @Test fun `eight without its long vowel is left to luk`() {
+        for (word in listOf("अष्टन्", "अष्ट")) assertFalse(AstabhyahAushSutra.matches(state(word)), word)
+    }
     @Test fun `annotated eight shapes select aush with renamed typed sup`() {
-        for (word in listOf("अँष्टन्", "अँष्ट", "अँष्टा")) for (suffix in listOf(SupAffix.JAS, SupAffix.SAS)) {
+        for (word in listOf("अँष्टा", "अँष्टआ")) for (suffix in listOf(SupAffix.JAS, SupAffix.SAS)) {
             val original = state(word, suffix.term("renamed"))
             assertTrue(AstabhyahAushSutra.matches(original), word)
             val changed = AstabhyahAushSutra.apply(original).state

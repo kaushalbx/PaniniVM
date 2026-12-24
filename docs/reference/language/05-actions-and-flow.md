@@ -92,7 +92,8 @@ are errors. With a type and no members, the list is empty:
 रिक्तक्रम + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।
 ```
 
-An empty list without a type is rejected, since its constraint cannot be inferred.
+An empty list without a type is rejected, since its constraint cannot be inferred. The members may also be kośas or lists:
+`वस्तु + सुँ नाम कोश + आम् सूची + सुँ असँ + लट् + तिप्` is an empty list of kośas, and `… सूची + आम् सूची …` one of lists.
 
 **Naming.** Give the list a name with `नाम` after `इति`:
 

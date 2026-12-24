@@ -8,7 +8,6 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.core.SupAffix
 import dev.panini.derivation.hasCurrentAffix
-import dev.panini.sankhya.PrimitiveSankhya
 import dev.panini.sutra.NimittaScope
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -36,9 +35,10 @@ object AstabhyahAushSutra : Sutra<DerivationState, DerivationChange>(
     dependencies = setOf("6.4.1"),
     blocks = setOf("7.1.22"),
 ), DerivationSutra {
-    private val astaShapes = setOf(PrimitiveSankhya.ASHTAN.pratipadikaVarnas,
-        listOf(Svara.A, Vyanjana.SSA, Vyanjana.TTA, Svara.A),
-        listOf(Svara.A, Vyanjana.SSA, Vyanjana.TTA, Svara.AA))
+    /** अष्टाभ्यः: अष्टन् once 7.2.84 has given it आ, before or after 6.1.101 joins the vowels. Without the आ it is अष्ट, by 7.1.22 (Kāśikā). */
+    private val ashta = listOf(Svara.A, Vyanjana.SSA, Vyanjana.TTA, Svara.AA)
+    private val astaShapes = setOf(ashta, ashta.dropLast(1) + listOf(Svara.A, Svara.AA))
+
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
@@ -47,7 +47,7 @@ object AstabhyahAushSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
         if (affix.upadesha == "औश्") return false
 
-        val isAsta = stem.upadesha in setOf("अष्टन्", "अष्ट") || stem.varnas in astaShapes
+        val isAsta = stem.varnas in astaShapes
         if (!isAsta) return false
 
         val isJasOrSas = affix.sourceSupAffix in setOf(SupAffix.JAS, SupAffix.SAS) &&

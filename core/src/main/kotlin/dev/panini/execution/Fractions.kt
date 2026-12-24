@@ -11,7 +11,7 @@ object Fractions {
     fun parts(value: SanskritValue?): Pair<BigInteger, BigInteger>? = when (value) {
         is SanskritValue.Sankhya -> BigInteger.valueOf(value.value) to BigInteger.ONE
         is SanskritValue.MahaSankhya -> value.value to BigInteger.ONE
-        is SanskritValue.Rational -> BigInteger.valueOf(value.numerator) to BigInteger.valueOf(value.denominator)
+        is SanskritValue.Rational -> value.numerator to value.denominator
         else -> null
     }
 
@@ -23,9 +23,8 @@ object Fractions {
         var d = denominator / gcd
         if (d.signum() < 0) { n = -n; d = -d }
         if (d == BigInteger.ONE) return whole(n)
-        val top = runCatching { n.longValueExact() }.getOrNull() ?: return null
-        val bottom = runCatching { d.longValueExact() }.getOrNull() ?: return null
-        return SanskritValue.Rational(top, bottom, words(top, bottom))
+        if (n.abs() >= bound || d >= bound) return null
+        return SanskritValue.Rational(n, d, words(n, d))
     }
 
     /** The most digits a number may have; past them a program would sooner run out of time than of numbers. */
@@ -85,29 +84,28 @@ object Fractions {
      * The fraction said in words. अर्धम् is ½ and पादः ¼; otherwise the हर names the part by its ordinal with भाग, and the अंश counts the parts in
      * agreement with it, as two words: तृतीयः भागः (⅓), त्रयः चतुर्थाः भागाः (¾). A whole number before it is joined with च: त्रीणि अर्धं च (3½).
      */
-    fun words(numerator: Long, denominator: Long): String {
-        if (numerator < 0) return NEGATIVE_PREFIX + words(-numerator, denominator)
+    fun words(numerator: BigInteger, denominator: BigInteger): String {
+        if (numerator.signum() < 0) return NEGATIVE_PREFIX + words(-numerator, denominator)
         val whole = numerator / denominator
         val rest = numerator % denominator
         val part = when {
-            rest == 1L && denominator == 2L -> "अर्धम्"
-            rest == 1L && denominator == 4L -> "पादः"
+            rest == BigInteger.ONE && denominator == BigInteger.TWO -> "अर्धम्"
+            rest == BigInteger.ONE && denominator == BigInteger.valueOf(4) -> "पादः"
             else -> ordinal(denominator)?.let { stem ->
-                when (rest) { 1L -> "${stem}ः भागः"; 2L -> "द्वौ ${stem}ौ भागौ"; else -> "${count(rest)} ${stem}ाः भागाः" }
+                when (val counted = rest.toLong()) { 1L -> "${stem}ः भागः"; 2L -> "${count(counted)} ${stem}ौ भागौ"; else -> "${count(counted)} ${stem}ाः भागाः" }
             } ?: "अंशाः ${renderSankhyaResult(rest) ?: rest} हरः ${renderSankhyaResult(denominator) ?: denominator}"
         }
-        return if (whole == 0L) part else "${renderSankhyaResult(whole) ?: whole} $part च"
+        return if (whole.signum() == 0) part else "${renderSankhyaResult(whole) ?: whole} $part च"
     }
 
-    /** The ordinal that names the part, agreeing with भाग: तृतीयः भागः. */
-    private fun ordinal(denominator: Long): String? = when (denominator) {
-        2L -> "द्वितीय"; 3L -> "तृतीय"; 4L -> "चतुर्थ"; 5L -> "पञ्चम"; 6L -> "षष्ठ"; 7L -> "सप्तम"; 8L -> "अष्टम"; 9L -> "नवम"; 10L -> "दशम"
-        else -> null
-    }
+    private val ordinals = java.util.concurrent.ConcurrentHashMap<Long, String>()
+
+    /** The ordinal that names the part, agreeing with भाग: तृतीयः भागः. A हर above ten is said as अंशाः … हरः …. */
+    private fun ordinal(whole: BigInteger): String? = whole.takeIf { it.bitLength() < 32 }?.toLong()?.takeIf { it in 2L..10L }?.let { denominator -> ordinals[denominator] ?: run {
+        renderSankhyaResult(1L) // sets the renderer
+        SankhyaResultRenderer.defaultRenderer.ordinal(denominator)?.also { ordinals[denominator] = it }
+    } }
 
     /** The count of parts, masculine with भाग. */
-    private fun count(value: Long): String = when (value) {
-        2L -> "द्वौ"; 3L -> "त्रयः"; 4L -> "चत्वारः"
-        else -> renderSankhyaResult(value) ?: value.toString()
-    }
+    private fun count(value: Long): String = SankhyaResultRenderer.defaultRenderer.masculine(value) ?: renderSankhyaResult(value) ?: value.toString()
 }

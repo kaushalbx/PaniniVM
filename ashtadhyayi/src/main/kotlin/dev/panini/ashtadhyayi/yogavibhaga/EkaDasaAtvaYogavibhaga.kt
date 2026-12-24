@@ -16,19 +16,18 @@ object EkaDasaAtvaYogavibhaga : Sutra<DerivationState, DerivationChange>(
     override val source = SutraSource.Yogavibhaga("6.3.46", text, "काशिकाविवरणपञ्जिका (न्यास)",
         "https://sa.wikisource.org/wiki/काशिकाविवरणपञ्जिका/षष्ठोऽध्यायः/तृतीयः_पादः")
 
-    override fun matches(context: DerivationState): Boolean {
-        val left = context.terms.getOrNull(0) ?: return false
-        val right = context.terms.getOrNull(1) ?: return false
-        return left.compositionDomain == TermCompositionDomain.SANKHYA &&
-            right.compositionDomain == TermCompositionDomain.SANKHYA &&
-            left.varnas == listOf(Svara.E, Vyanjana.KA, Svara.A) &&
-            right.varnas == listOf(Vyanjana.DA, Svara.A, Vyanjana.SHA, Svara.A)
-    }
+    private val eka = listOf(Svara.E, Vyanjana.KA, Svara.A)
+    private val dashan = listOf(Vyanjana.DA, Svara.A, Vyanjana.SHA, Svara.A, Vyanjana.NA)
 
-    override fun apply(context: DerivationState): DerivationChange {
-        require(matches(context))
-        val left = context.terms.first()
-        return DerivationChange(context.replaceTermVarna(left.id, 2, listOf(Svara.AA), sutra),
-            "Nyāsa's 6.3.46 yogavibhāga substitutes ā for the final a of eka before daśa in numeral composition.")
-    }
+    /** एक before दशन्, whose न् 8.2.7 may have dropped, anywhere in a numeral: एकाधिक-एकादश-कोटि. */
+    private fun eka(context: DerivationState): DerivationTerm? = context.terms.zipWithNext().firstOrNull { (left, right) ->
+        left.compositionDomain == TermCompositionDomain.SANKHYA && right.compositionDomain == TermCompositionDomain.SANKHYA &&
+            left.varnas == eka && (right.varnas == dashan || right.varnas == dashan.dropLast(1))
+    }?.first
+
+    override fun matches(context: DerivationState): Boolean = eka(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange = DerivationChange(
+        context.replaceTermVarna(requireNotNull(eka(context)).id, 2, listOf(Svara.AA), sutra),
+        "Nyāsa's 6.3.46 yogavibhāga substitutes ā for the final a of eka before daśa in numeral composition.")
 }

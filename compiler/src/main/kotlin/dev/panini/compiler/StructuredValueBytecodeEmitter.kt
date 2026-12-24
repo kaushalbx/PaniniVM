@@ -35,10 +35,10 @@ internal object StructuredValueBytecodeEmitter {
                 call(mv, "mahaSankhya", "(Ljava/lang/String;)Ldev/panini/execution/SanskritValue;")
             }
             is SanskritValue.Rational -> {
-                mv.visitLdcInsn(value.numerator)
-                mv.visitLdcInsn(value.denominator)
+                mv.visitLdcInsn(value.numerator.toString())
+                mv.visitLdcInsn(value.denominator.toString())
                 mv.visitLdcInsn(value.word)
-                call(mv, "rational", "(JJLjava/lang/String;)Ldev/panini/execution/SanskritValue;")
+                call(mv, "rational", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ldev/panini/execution/SanskritValue;")
             }
             is SanskritValue.Shabda -> {
                 mv.visitLdcInsn(value.text)

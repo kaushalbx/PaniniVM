@@ -16,8 +16,12 @@ object PratyaharaMembership {
     /** 1.1.69 अणुदित्सवर्णस्य चाप्रत्ययः: a short अण् vowel also stands for its long savarṇa. ऌ has none. */
     private val dirgha = mapOf(Svara.A to Svara.AA, Svara.I to Svara.II, Svara.U to Svara.UU, Svara.R to Svara.RR)
 
+    private val named = java.util.concurrent.ConcurrentHashMap<String, List<Varna>>()
+
     /** The varṇas named [name], in Māheśvara order with each long savarṇa after its short vowel. */
-    fun sounds(name: String): List<Varna>? {
+    fun sounds(name: String): List<Varna>? = named[name] ?: derived(name)?.also { named[name] = it }
+
+    private fun derived(name: String): List<Varna>? {
         val pratyahara = engine.named(name) ?: return null
         return engine.derive(pratyahara).flatMap { listOfNotNull(it, dirgha[it]) }.distinct()
     }

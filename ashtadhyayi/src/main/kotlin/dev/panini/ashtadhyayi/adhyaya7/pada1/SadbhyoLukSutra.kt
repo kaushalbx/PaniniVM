@@ -5,11 +5,9 @@ import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.shiksha.Samjna
-import dev.panini.shiksha.Vyanjana
-import dev.panini.shiksha.Svara
 import dev.panini.core.SupAffix
 import dev.panini.derivation.hasCurrentAffix
-import dev.panini.sankhya.PrimitiveSankhya
+import dev.panini.sankhya.ShatNumeralIdentity
 import dev.panini.sutra.NimittaScope
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -36,11 +34,6 @@ object SadbhyoLukSutra : Sutra<DerivationState, DerivationChange>(
     nimittaScope = NimittaScope.BOTH,
     dependencies = setOf("6.4.1", "1.1.24")
 ), DerivationSutra {
-    private val SHAT_NUMERALS = setOf("पञ्चन्", "षष्", "षट्", "सप्तन्", "अष्टन्", "नवन्", "दशन्")
-    private val shatShapes = listOf(PrimitiveSankhya.PANCHAN, PrimitiveSankhya.SHASH,
-        PrimitiveSankhya.SAPTAN, PrimitiveSankhya.ASHTAN, PrimitiveSankhya.NAVAN,
-        PrimitiveSankhya.DASHAN).map { it.pratipadikaVarnas }.toSet() + setOf(listOf(Vyanjana.SSA, Svara.A, Vyanjana.TTA))
-
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
@@ -49,7 +42,7 @@ object SadbhyoLukSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
 
         val isShat = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SHAT } ||
-            stem.upadesha in SHAT_NUMERALS || stem.varnas in shatShapes
+            ShatNumeralIdentity.contains(stem.upadeshaVarnas) || ShatNumeralIdentity.contains(stem.varnas)
 
         if (!isShat) return false
 

@@ -71,7 +71,7 @@ internal object LocalAnaphorBinding {
         }
         var prefix = "__pvm_anaphor_"
         while (scope.procedureBindings?.names.orEmpty().any { it.startsWith(prefix) } ||
-            scope.environment.values.keys.any { it.startsWith(prefix) }) prefix += "_"
+            scope.environment.names().any { it.startsWith(prefix) }) prefix += "_"
         val aliases = linkedMapOf<LocalReferentIdentity, String>()
         scope.procedureBindings?.visibleReferents().orEmpty().forEach { referent ->
             aliases.getOrPut(referent.identity) { "$prefix${aliases.size}" }
@@ -145,7 +145,7 @@ internal object LocalAnaphorBinding {
         val referents = scope.procedureBindings?.anaphoricReferents().orEmpty()
         var prefix = "__pvm_anaphor_"
         while (scope.procedureBindings?.names.orEmpty().any { it.startsWith(prefix) } ||
-            scope.environment.values.keys.any { it.startsWith(prefix) }) prefix += "_"
+            scope.environment.names().any { it.startsWith(prefix) }) prefix += "_"
         val aliases = linkedMapOf<LocalReferentIdentity, String>()
         scope.procedureBindings?.visibleReferents().orEmpty().forEach { referent ->
             aliases.getOrPut(referent.identity) { "$prefix${aliases.size}" }

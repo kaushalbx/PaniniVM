@@ -3,7 +3,6 @@ package dev.panini.ashtadhyayi.adhyaya6.pada3
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
-import dev.panini.shiksha.Samjna
 import dev.panini.core.SamasaType
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -27,24 +26,13 @@ object DvyashtanahSankhyayamSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
 
-    override fun matches(context: DerivationState): Boolean {
-        if (context.terms.size < 2) return false
-        if (context.effectiveContext.samasaType == SamasaType.BAHUVRIHI) return false
-        val purvapada = context.terms.firstOrNull() ?: return false
-        val uttarapada = context.terms.getOrNull(1) ?: return false
+    private fun unit(context: DerivationState) = if (context.effectiveContext.samasaType == SamasaType.BAHUVRIHI) null else
+        context.unitBeforeTen { ten, unit -> !ten.optional && unit.compoundNumeralStem() in setOf(CompoundNumeralStem.DVI, CompoundNumeralStem.ASTAN) }?.first
 
-        val purvaMatch = purvapada.compoundNumeralStem() in setOf(CompoundNumeralStem.DVI, CompoundNumeralStem.ASTAN)
-        val isUttaraSankhya = context.samjnas.any { it.targetId == uttarapada.id && it.samjna == Samjna.SANKHYA } &&
-            uttarapada.compoundNumeralUttara()?.optional == false
+    override fun matches(context: DerivationState): Boolean = unit(context) != null
 
-        return purvaMatch && isUttaraSankhya
-    }
-
-    override fun apply(context: DerivationState): DerivationChange {
-        val purvapada = context.terms.first()
-        return DerivationChange(
-            state = context.substituteCompoundNumeral(purvapada, sutra),
-            explanation = "6.3.47 replaces the specified numeral's ending with ā."
-        )
-    }
+    override fun apply(context: DerivationState): DerivationChange = DerivationChange(
+        state = context.substituteCompoundNumeral(requireNotNull(unit(context)), sutra),
+        explanation = "6.3.47 replaces the specified numeral's ending with ā."
+    )
 }

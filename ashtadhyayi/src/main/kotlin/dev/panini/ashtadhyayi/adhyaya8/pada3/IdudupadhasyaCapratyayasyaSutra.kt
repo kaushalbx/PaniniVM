@@ -18,12 +18,17 @@ object IdudupadhasyaCapratyayasyaSutra : Sutra<DerivationState, DerivationChange
     role = SutraRole.Apavada, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.SIBILANT_SANDHI, blocks = setOf("8.3.34", "8.3.37"),
 ), DerivationSutra {
+    /** निर्दुर्बहिराविश्चतुर्प्रादुस् (Kāśikā): beside the upasargas निस् and दुस् these, as the first member: बहिष्कृतम्, चतुष्कपालम्, चतुष्पञ्चाशत्. */
+    private val listed = setOf("बहिस्", "आविस्", "चतुर्", "प्रादुस्")
+
     private fun target(context: DerivationState): VisargaBoundary? = visargaBoundaries(context).firstOrNull { boundary ->
         val upadha = boundary.left.varnas.getOrNull(boundary.left.varnas.lastIndex - 1)
         !context.isBlockedAtBoundary(sutra, boundary.left.id, boundary.right.id) &&
             upadha in setOf(Svara.I, Svara.U) &&
             kupuVisargaAllophone(boundary.following.first()) != null &&
-            SamjnaAssignment(boundary.left.id, Samjna.UPASARGA) in context.samjnas
+            (SamjnaAssignment(boundary.left.id, Samjna.UPASARGA) in context.samjnas ||
+                boundary.left.upadesha == "चतुर्" && context.areNumeralMembers(boundary.left, boundary.right) ||
+                boundary.left.upadesha in listed && context.context.has(DerivationalEnvironment.SAMASA_PURVAPADA))
     }
 
     override fun matches(context: DerivationState): Boolean = target(context) != null

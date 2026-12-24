@@ -28,6 +28,7 @@ object TaddhitasCasarvavibhaktihSutra : Sutra<DerivationState, DerivationChange>
         val affix = context.terms.last()
         return stem.kind == TermKind.PRATIPADIKA &&
             (affix.sourceTaddhitaAffix in asarvavibhaktiAffixes ||
+                affix.id == dev.panini.ashtadhyayi.adhyaya5.pada3.SadyahparutPararyaishamahSutra.AFFIX_ID ||
                 affix.kind == TermKind.PRATYAYA && affix.upadesha in numeralAsarvavibhaktiAffixes &&
                     // शस् is also the accusative plural sup; only the taddhita of 5.4.43 is meant.
                     (affix.upadesha != "शस्" || affix.id == "taddhita_shas")) &&
@@ -42,7 +43,7 @@ object TaddhitasCasarvavibhaktihSutra : Sutra<DerivationState, DerivationChange>
         )
     }
 
-    private val asarvavibhaktiAffixes = setOf(TaddhitaAffix.TASIL, TaddhitaAffix.TRAL)
+    private val asarvavibhaktiAffixes = TaddhitaAffix.PRAGDISIYA
 
     /**
      * Kāśikā on 1.1.38 lists the asarvavibhakti taddhitas: तसिलादयः प्राक् पाशपः (5.3.7–47, which includes

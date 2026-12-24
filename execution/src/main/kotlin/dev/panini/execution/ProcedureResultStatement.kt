@@ -23,6 +23,11 @@ object ProcedureResultStatement {
         data class Invalid(val diagnostic: Diagnostic) : Analysis
     }
 
+    /** Whether [node] may say what the result is by a phrase still to be worked out: फल in the nominative beside a genitive. */
+    internal fun mayState(node: Invocation): Boolean = node.vakya.padas.let { padas ->
+        padas.any { it is SubantaPada && PhalaReference.isReference(it) && it.sup.supports(Vibhakti.PRATHAMA, Vacana.EKAVACANA) } &&
+            padas.any { it is SupBearingPada && it.sup.supports(Vibhakti.SASTHI) } }
+
     fun analyze(node: Invocation, roleShadowed: Boolean = false): Analysis {
         if (roleShadowed) return Analysis.NotResult
         val sentence = node.vakya as? AkhyataVakya ?: return Analysis.NotResult

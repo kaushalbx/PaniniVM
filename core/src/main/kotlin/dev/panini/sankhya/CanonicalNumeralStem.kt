@@ -1,6 +1,8 @@
 package dev.panini.sankhya
 
+import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
+import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.toVarnas
 
 data class CanonicalNumeralStemSuggestion(
@@ -40,12 +42,29 @@ object CanonicalNumeralStem {
     }
 }
 
-/** Canonical phonological identities governed by 1.1.24. */
+/**
+ * The numerals 1.1.24 (ष्णान्ता षट्) names, told by their ending: a numeral that ends in ष् or न्. A stem that arrives without the
+ * designation सङ्ख्या is a numeral if it is a given one, or a unit compounded with दशन्.
+ */
 object ShatNumeralIdentity {
-    private val identities: Set<List<Varna>> =
-        setOf("पञ्चन्", "षष्", "षट्", "सप्तन्", "अष्टन्", "नवन्", "दशन्",
-            "एकादशन्", "द्वादशन्", "त्रयोदशन्", "चतुर्दशन्", "पञ्चदशन्",
-            "षोडशन्", "सप्तदशन्", "अष्टादशन्", "नवदशन्").mapTo(mutableSetOf()) { it.toVarnas() }
+    private val finals = setOf(Vyanjana.SSA, Vyanjana.NA)
+    private val given = PrimitiveSankhya.entries.map { it.pratipadikaVarnas }.filter(::endsAsShat).toSet() + setOf("षट्".toVarnas())
+    private val units = PrimitiveSankhya.entries.filter { it.value in 1L..9L }.map { it.pratipadikaVarnas }
+    private val dashan = PrimitiveSankhya.DASHAN.pratipadikaVarnas
 
-    fun contains(varnas: List<Varna>): Boolean = varnas in identities
+    fun endsAsShat(varnas: List<Varna>): Boolean = varnas.lastOrNull() in finals
+
+    fun contains(varnas: List<Varna>): Boolean = varnas in given || isUnitWithDashan(varnas)
+
+    private fun isUnitWithDashan(varnas: List<Varna>): Boolean {
+        if (varnas.size <= dashan.size || varnas.takeLast(dashan.size - 1) != dashan.drop(1)) return false
+        val unit = varnas.dropLast(dashan.size)
+        return when (varnas[unit.size]) {
+            // The rules of 6.3 change only the end of the unit: एका, द्वा, त्रयो, अष्टा.
+            Vyanjana.DA -> units.any { given -> given.take(2) == unit.take(2) }
+            // The ड of दशन् stands only after षष्, whose end is then उ (vārttika on 6.3.109).
+            Vyanjana.DDA -> unit == listOf(Vyanjana.SSA, Svara.O)
+            else -> false
+        }
+    }
 }

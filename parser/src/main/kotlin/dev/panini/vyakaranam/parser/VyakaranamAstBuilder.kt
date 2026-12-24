@@ -357,14 +357,14 @@ class VyakaranamAstBuilder {
     ): Ukti = context.block()?.let { Ukti(sourceText = it.text, body = buildBlock(it)) }
         ?: context.utterance()?.let(::build) ?: context.guardedAction()?.let { guarded ->
         locatedConstraints(guarded) {
-            Ukti(sourceText = guarded.text, body = fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
+            Ukti(sourceText = guarded.text, body = fallback(guarded.text, (guarded.attemptSequence?.let(::buildActionSequence) ?: guarded.attemptChain?.let(::buildResultChain))
                 ?: written(Invocation(buildVakya(requireNotNull(guarded.attempt))), guarded), requireNotNull(guarded.alternate)))
         }
     } ?: requireNotNull(context.fallbackClause()).let { clause ->
         locatedConstraints(clause) {
             // अन्यथा without यदि: run the attempt; only if it fails, the alternate. The attempt stands as condition and
             // consequent alike, so tree walks see one clause; the executors run it once.
-            Ukti(sourceText = clause.text, body = fallback(clause.text, clause.attemptSequence?.let(::buildActionSequence)
+            Ukti(sourceText = clause.text, body = fallback(clause.text, (clause.attemptSequence?.let(::buildActionSequence) ?: clause.attemptChain?.let(::buildResultChain))
                 ?: written(Invocation(buildVakya(requireNotNull(clause.attempt))), clause), requireNotNull(clause.alternate)))
         }
     }
@@ -808,13 +808,7 @@ class VyakaranamAstBuilder {
     private fun buildConditional(
         context: PaniniyaVyakaranamParser.ConditionalExpressionContext,
     ): Conditional {
-        val firstConsequent = context.consequentChain?.let { chain ->
-            Sequence(
-                sourceText = chain.text,
-                statements = chain.stages.map { Invocation(buildAkhyataVakya(it)) },
-                connectors = List(chain.stages.size - 1) { "ततः" },
-            )
-        } ?: buildConditionalArm(context.consequent!!)
+        val firstConsequent = context.consequentChain?.let(::buildResultChain) ?: buildConditionalArm(context.consequent!!)
         val consequent = if (context.continuations.isEmpty()) firstConsequent else Sequence(
             sourceText = context.text,
             statements = listOf(firstConsequent) + context.continuations.map { build(it).body },
@@ -1310,9 +1304,7 @@ class VyakaranamAstBuilder {
         // अन्यथा रिक्तत्वात् …: a cause in the ablative first in the alternate limits it to failures with that cause.
         val invocation = built as? Invocation
         val first = invocation?.vakya?.padas?.firstOrNull() as? SubantaPada
-        val cause = (first?.pratipadika as? MulaPratipadika)?.text?.takeIf {
-            dev.panini.execution.FailureCause.names(it) && first.sup.affixCandidates.any { s -> s == SupAffix.NGASI }
-        }
+        val cause = first?.takeIf { it.sup.affixCandidates.any { s -> s == SupAffix.NGASI } }?.let { dev.panini.execution.FailureCause.named(it.pratipadika) }
         val rest = if (cause == null) built else invocation!!.vakya.padas.drop(1).let { padas ->
             invocation.copy(vakya = when (val vakya = invocation.vakya) {
                 is AkhyataVakya -> vakya.copy(sourceText = padas.joinToString(" ") { it.sourceText }, padas = padas)
@@ -1335,13 +1327,19 @@ class VyakaranamAstBuilder {
         ?: context.temporalConditionalExpression()?.let(::buildTemporalConditional)
         ?: context.conditionalActionSequence()?.let(::buildActionSequence)
         ?: context.guardedAction()?.let { guarded ->
-            fallback(guarded.text, guarded.attemptSequence?.let(::buildActionSequence)
+            fallback(guarded.text, (guarded.attemptSequence?.let(::buildActionSequence) ?: guarded.attemptChain?.let(::buildResultChain))
                 ?: written(Invocation(buildVakya(requireNotNull(guarded.attempt))), guarded), requireNotNull(guarded.alternate))
         }
         ?: context.vakya()?.let {
         val vakya = buildVakya(it)
         writtenValueReturn(vakya) ?: Invocation(vakya)
     } ?: error("A conditional arm requires a sentence.")
+
+    private fun buildResultChain(chain: PaniniyaVyakaranamParser.ConditionalResultChainContext): Sequence = Sequence(
+        sourceText = chain.text,
+        statements = chain.stages.map { Invocation(buildAkhyataVakya(it)) },
+        connectors = List(chain.stages.size - 1) { "ततः" },
+    )
 
     private fun buildActionSequence(
         sequence: PaniniyaVyakaranamParser.ConditionalActionSequenceContext,

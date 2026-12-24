@@ -6,7 +6,6 @@ import dev.panini.core.SupAffix
 import dev.panini.vyakaranam.ast.AkhyataVakya
 import dev.panini.vyakaranam.ast.AvyayaPada
 import dev.panini.vyakaranam.ast.Invocation
-import dev.panini.vyakaranam.ast.MulaPratipadika
 import dev.panini.vyakaranam.ast.SubantaPada
 import dev.panini.vyakaranam.ast.Vikarana
 
@@ -24,6 +23,6 @@ object StatedFailure {
         val words = sentence.padas.filter { it !== verb }
         if (words.size != 2 || words.none { (it as? AvyayaPada)?.form == "न" }) return null
         val quality = words.filterIsInstance<SubantaPada>().singleOrNull()?.takeIf { SupAffix.NGASI in it.sup.affixCandidates } ?: return null
-        return (quality.pratipadika as? MulaPratipadika)?.takeIf { it.vikaras.isEmpty() }?.text?.takeIf(FailureCause::names)
+        return FailureCause.named(quality.pratipadika)
     }
 }

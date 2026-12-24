@@ -228,7 +228,7 @@ class PrakriyaMultiFileTest {
         assertEquals(listOf("नेत्र + वेद"), invocation.arguments.map(PrakriyaArgument::term))
         assertEquals(42L, invocation.arguments.single().pada
             ?.let(dev.panini.execution.binding.NumeralPadaBinder::resolveSemanticValue)
-            ?.value)
+            ?.let { (it as SanskritValue.Sankhya).value })
     }
 
     @Test

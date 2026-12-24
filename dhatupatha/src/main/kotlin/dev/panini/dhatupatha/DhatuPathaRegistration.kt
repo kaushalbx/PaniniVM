@@ -27,8 +27,9 @@ object DhatuPathaRegistration {
         ).flatten()
     }
 
-    fun resolve(upadesha: String): List<Dhatu> =
-        allDhatus.filter { it.upadesha == upadesha }
+    private val byUpadesha: Map<String, List<Dhatu>> by lazy { allDhatus.groupBy { it.upadesha } }
+
+    fun resolve(upadesha: String): List<Dhatu> = byUpadesha[upadesha].orEmpty()
 
     fun resolveOperations(upadesha: String): List<dev.panini.execution.DhatuOperation> =
         resolve(upadesha).flatMap(Dhatu::operations).distinct()

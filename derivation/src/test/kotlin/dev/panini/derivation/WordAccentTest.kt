@@ -6,6 +6,7 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.toVarnas
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Accents worked out from the root, the affixes and the members, against the accented examples of the Kāśikā. */
 class WordAccentTest {
@@ -243,5 +244,15 @@ class WordAccentTest {
         assertEquals("पच॑ति", marked(name to other, verb to tin, yad = true).last())
         assertEquals("दे॒व॒द॒त्त॒", marked(verb to tin, AccentedWord.of("देवदत्त", 0) to address).last())
         assertEquals(listOf("8.1.28"), accent.sentence(listOf(name to other, verb to tin)).last().applications.map { it.sutra })
+    }
+
+    /** 6.1.179, 6.1.180 hold after every षट्, not only up to दशन्: एकाद॒शभिः as पञ्चभिः. */
+    @Test
+    fun `the numerals from eleven to nineteen follow the shat accents`() {
+        for (stem in listOf("पञ्चन्", "एकादशन्", "पञ्चदशन्")) {
+            val forms = WordAccent().inflect(AccentedWord.of(stem, 0), Vibhakti.TRTIYA, Vacana.BAHUVACANA)
+            assertTrue(forms.any { form -> form.applications.any { it.sutra == "6.1.180" } &&
+                form.word.accents.indexOf(AccentType.UDATTA) == form.word.accents.size - 2 }, stem)
+        }
     }
 }

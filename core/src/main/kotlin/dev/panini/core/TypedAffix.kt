@@ -30,12 +30,17 @@ enum class TaddhitaAffix(override val upadesha: String) : TypedAffix {
     VAT("वत्"), TASIL("तसिल्"), TRAL("त्रल्"), ATASUC("अतसुच्"), ASTATI("अस्ताति"), ASI("असि"), RIL("रिल्"), RISTATIL("रिष्टातिल्"), ENAP("एनप्"),
     MATUP("मतुप्"), VATUP("वतुप्"), TVA("त्व"), TAL("तल्"), TARAP("तरप्"), TAMAP("तमप्"),
     /** 5.3.53, 5.2.42. */
-    CARAT("चरट्"), TAYAP("तयप्");
+    CARAT("चरट्"), TAYAP("तयप्"),
+    /** 5.3.11–5.3.25: इह, क्व, यदा, तर्हि, अधुना, इदानीम्, यथा, इत्थम्. */
+    HA("ह"), AT("अत्"), DA("दा"), RHIL("र्हिल्"), DHUNA("धुना"), DANIM("दानीम्"), THAL("थाल्"), THAMU("थमुँ");
 
     override val initialSurface: String get() = upadesha
     override val itMarkers: Set<ItMarker> get() = emptySet()
 
     companion object {
+        /** The affixes of 5.3.7–5.3.26, which 5.3.1 प्राग्दिशो विभक्तिः calls vibhakti. */
+        val PRAGDISIYA: Set<TaddhitaAffix> = setOf(TASIL, TRAL, HA, AT, DA, RHIL, DHUNA, DANIM, THAL, THAMU)
+
         fun fromUpadesha(text: String): TaddhitaAffix? = when (val normalized = text.trim()) {
             // Legacy source notation, not an additional original affix.
             "मत्" -> MATUP

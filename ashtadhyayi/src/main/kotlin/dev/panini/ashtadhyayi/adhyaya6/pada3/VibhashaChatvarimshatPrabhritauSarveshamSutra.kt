@@ -3,7 +3,6 @@ package dev.panini.ashtadhyayi.adhyaya6.pada3
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
-import dev.panini.shiksha.Samjna
 import dev.panini.core.SamasaType
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -20,21 +19,13 @@ object VibhashaChatvarimshatPrabhritauSarveshamSutra : Sutra<DerivationState, De
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
 
-    override fun matches(context: DerivationState): Boolean {
-        if (context.terms.size < 2) return false
-        if (context.effectiveContext.samasaType == SamasaType.BAHUVRIHI) return false
-        val purvapada = context.terms[0]
-        val uttarapada = context.terms[1]
-        return purvapada.compoundNumeralStem() != null &&
-            uttarapada.compoundNumeralUttara()?.optional == true &&
-            context.samjnas.any { it.targetId == uttarapada.id && it.samjna == Samjna.SANKHYA }
-    }
+    private fun unit(context: DerivationState) = if (context.effectiveContext.samasaType == SamasaType.BAHUVRIHI) null else
+        context.unitBeforeTen { ten, unit -> ten.optional && unit.compoundNumeralStem() != null }?.first
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val purvapada = context.terms[0]
-        return DerivationChange(
-            context.substituteCompoundNumeral(purvapada, sutra),
-            "6.3.49 optionally applies the numeral substitutions of 6.3.47–48."
-        )
-    }
+    override fun matches(context: DerivationState): Boolean = unit(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange = DerivationChange(
+        context.substituteCompoundNumeral(requireNotNull(unit(context)), sutra),
+        "6.3.49 optionally applies the numeral substitutions of 6.3.47–48."
+    )
 }

@@ -50,6 +50,7 @@ object SnantaSatSutra : Sutra<DerivationState, DerivationChange>(
         if (term.kind != TermKind.PRATIPADIKA) return false
         if (context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.SHAT }) return false
 
-        return ShatNumeralIdentity.contains(term.upadeshaVarnas) || ShatNumeralIdentity.contains(term.varnas)
+        val named = context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.SANKHYA }
+        return named && ShatNumeralIdentity.endsAsShat(term.varnas) || ShatNumeralIdentity.contains(term.upadeshaVarnas) || ShatNumeralIdentity.contains(term.varnas)
     }
 }

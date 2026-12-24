@@ -228,7 +228,7 @@ class KashikaExamplesTest {
 
     @Test fun `demos print what they claim`() {
         assertEquals(listOf("रामः", "नदी", "ज्ञानम्"), printed("examples/linguistic/subanta.pvm"))
-        assertEquals(listOf("चतुःपञ्चाशत्"), printed("examples/arithmetic/geometric_progression.pvm"))
+        assertEquals(listOf("चतुष्पञ्चाशत्"), printed("examples/arithmetic/geometric_progression.pvm"))
         assertEquals(listOf("दशन्"), printed("examples/taddhita_structs/struct_mukhya.pvm"), "The stored value, shown as its stem.")
         val faces = setOf("एकम्", "द्वे", "त्रीणि", "चत्वारि", "पञ्च", "षट्")
         repeat(10) { assertTrue(printed("examples/arithmetic/random_demo.pvm").single() in faces) }

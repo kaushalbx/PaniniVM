@@ -51,7 +51,7 @@ object NishedhaGuardEvaluator {
                 (0 until argumentCount).firstOrNull { PrakriyaAstArgumentBinder.referenceKey(it) == key }
                     ?.let { return NumericOperand.Argument(it) }
             }
-            return NumeralPadaBinder.resolveSemanticValue(pada)?.value?.let(NumericOperand::Literal)
+            return (NumeralPadaBinder.resolveSemanticValue(pada) as? SanskritValue.Sankhya)?.value?.let(NumericOperand::Literal)
         }
         return NumericProhibition(operand(operands[0]) ?: return null, operand(operands[1]) ?: return null)
     }

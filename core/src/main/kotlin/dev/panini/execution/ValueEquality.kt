@@ -9,7 +9,7 @@ fun SanskritValue.semanticallyEquals(other: SanskritValue): Boolean = when (this
     is SanskritValue.Range -> other is SanskritValue.Range &&
         minimum.semanticallyEquals(other.minimum) && maximum.semanticallyEquals(other.maximum)
     is SanskritValue.Rational -> if (other is SanskritValue.Rational &&
-        (denominator == 0L || other.denominator == 0L)) {
+        (denominator.signum() == 0 || other.denominator.signum() == 0)) {
         numerator == other.numerator && denominator == other.denominator
     } else compareNumericValues(this, other) == 0
     is SanskritValue.Suchi -> other is SanskritValue.Suchi && items.sameValues(other.items)

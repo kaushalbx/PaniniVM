@@ -40,6 +40,22 @@ class DviguSamasaTest {
         assertTrue(result.applications.any { it.sutra == "2.1.52" })
     }
 
+    /** 8.3.41 (Kāśikā: चतुष्कपालम्), 8.3.15 with 8.3.36, and 8.2.39 with 8.4.55 at the end of the numeral. */
+    @Test
+    fun `the end of a numeral meets the next member by the tripadi`() {
+        for ((numeral, second, form) in listOf(Triple("चतुर्", "पथ", "चतुष्पथम्"), Triple("चतुर्", "कोण", "चतुष्कोणम्"),
+            Triple("चतुर्", "शाल", "चतुःशालम्"), Triple("षष्", "कपाल", "षट्कपालम्"), Triple("षष्", "रस", "षड्रसम्")))
+            assertEquals(form, engine.derive(listOf(SamasaPada(numeral, Vibhakti.PRATHAMA), SamasaPada(second, Vibhakti.PRATHAMA)), SamasaType.DVIGU).final.surface)
+    }
+
+    /** निर्दुर्बहिराविश्चतुर्प्रादुस् (Kāśikā on 8.3.41). */
+    @Test
+    fun `the listed words take ṣ before ku and pu`() {
+        for ((first, second, form) in listOf(Triple("बहिस्", "कृत", "बहिष्कृत"), Triple("आविस्", "कृत", "आविष्कृत"), Triple("प्रादुस्", "कृत", "प्रादुष्कृत"),
+            Triple("बहिस्", "पीत", "बहिष्पीत"), Triple("बहिस्", "गत", "बहिर्गत"), Triple("आविस्", "भूत", "आविर्भूत")))
+            assertEquals(form, SandhiEngine().joinSamasaMembers(first, second).final.surface)
+    }
+
     @Test
     fun `test caturyugam derivation`() {
         val result = engine.derive(

@@ -105,7 +105,7 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
             !sarvanamasthana && carrier == stemLast && ("शतृँ" in sourceSuffixUpadeshas || stem.surface in setOf("बृहत्", "महत्")) &&
                 // अनुमः and नद्यजादी: the ending begins with a vowel, right after the stem's own final consonant.
                 firstSound == stem.surface.toVarnas().last() -> setOf(SvaraMark.SHATR_AJADI)
-            stem.surface in shat && firstSound is Vyanjana && endingFirst > stemLast && vibhakti != Vibhakti.PRATHAMA ->
+            isShatTriCatur(stem.surface) && firstSound is Vyanjana && endingFirst > stemLast && vibhakti != Vibhakti.PRATHAMA ->
                 setOf(SvaraMark.SHAT_HALADI) + (if (total >= 3 && firstSound in jhal) setOf(SvaraMark.SHAT_JHALADI) else emptySet())
             oblique && uttarapada != null && carrier == stemLast && ekacInSu(AccentedWord.of(uttarapada, 0), uttarapada.toVarnas().last { it is Svara }) ->
                 setOf(SvaraMark.ANITYASAMASA_EKAC, SvaraMark.PIT_OR_SUP)
@@ -146,7 +146,8 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         stem.surface !in setOf("गो", "श्वन्", "राज्", "क्रुञ्च्", "कृत्") &&
         !(vowel in setOf(Svara.A, Svara.AA) && stem.surface.toVarnas().last() is Svara)
 
-    private val shat = setOf("पञ्चन्", "षष्", "सप्तन्", "अष्टन्", "नवन्", "दशन्", "त्रि", "चतुर्")
+    /** षट्त्रिचतुर्: the numerals of 1.1.24, एकादशन् and the rest included, with त्रि and चतुर्. */
+    private fun isShatTriCatur(stem: String) = stem == "त्रि" || stem == "चतुर्" || dev.panini.sankhya.ShatNumeralIdentity.contains(stem.toVarnas())
     /** The stems of 6.1.171 in this list: इदम्, अप्, पुम्स्, रै, दिव्, and पदादि up to निश्. */
     private val udidam = setOf("इदम्", "अप्", "पुम्स्", "रै", "दिव्", "पद्", "दत्", "नस्", "मास्", "हृद्", "निश्")
     private val hrasva = setOf(Svara.A, Svara.I, Svara.U, Svara.R, Svara.L)
@@ -163,7 +164,7 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         put("यक्", vowels = 1, mark = SvaraMark.TADDHITA_KIT)
         put("च्फञ्", "मात्रच्", "दघ्नच्", "द्वयसच्", "डतमच्", "डतरच्", "आमिनच्", vowels = 2, mark = SvaraMark.TADDHITA_CIT)
         put("लच्", "अच्", "टच्", vowels = 1, mark = SvaraMark.TADDHITA_CIT)
-        put("तल्", "तसिल्", "त्रल्", vowels = 1, mark = SvaraMark.LIT)
+        put("तल्", "तसिल्", "त्रल्", "र्हिल्", "थाल्", vowels = 1, mark = SvaraMark.LIT)
         put("यत्", vowels = 1, mark = SvaraMark.TIT)
         put("मतुप्", "वतुप्", vowels = 1, mark = SvaraMark.PIT_OR_SUP)
         put("तरप्", "तमप्", "कल्पप्", "रूपप्", "तयप्", vowels = 2, mark = SvaraMark.PIT_OR_SUP)

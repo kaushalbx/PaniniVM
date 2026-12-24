@@ -22,7 +22,7 @@ object Adhyaya7Pada2 {
         LingasSalopoAnantyasyaSutra, KrsrbhrvrstudrusrusruvoLitiSutra, AtoYeyahSutra,
         AtoNgitahSutra, AcoNnitiSutra, ArdhadhatukasyedValadehSutra, SmipungRanjvashamSaniSutra, VasvekajadghasamSutra, VibhashaGamahanaSutra, RddhanohSyeSutra, IdattyartivyayatinamSutra, RtoBharadvajasyaSutra, UditoVaSutra, RadhadibhyashCaSutra, RushyamatvaraSutra, VasatiKsudhorItSutra, GrahoLitiDirghahSutra, LingsicorAtmanepadesuSutra,
         GamerItParasmaipadesuSutra, SiciVrddhihParasmaipadesuSutra, AtoLrantasyaSutra, VadavrajaHalantasyacahSutra, AtoHaladerLaghohSutra, YamaramanamatamSakCaSutra, VrtoVaSutra, AtaUpadhayahSutra,
-        TyadadinamAhSutra, KimahKahSutra, KuTihohSutra, TadohSahSauAnantyayohSutra, IdoAyamSutra, TisrCatasruSutra, AciRaRtahSutra,
+        TyadadinamAhSutra, KimahKahSutra, KvatiSutra, KuTihohSutra, TadohSahSauAnantyayohSutra, IdoAyamSutra, TisrCatasruSutra, AciRaRtahSutra,
         AstanAaVibhaktuSutra, AaneMukSutra,
         AdasAuSuLopahSutra, IdamoMahSutra, DasCaSutra, YahSauSutra, AnapyakahSutra, HaliLopahSutra,
         MaparyantasyaSutra, TvahauSauSutra, YuyavayauJasiSutra, SheseLopahSutra,

@@ -139,10 +139,7 @@ internal object DhatuCache {
         if (requiredGana != null) {
             // A written vikaraṇa is one the form keeps. शप् deleted by 2.4.72 (adādi) or replaced by ślu by 2.4.75
             // (juhotyādi) is not written, so a written शप् names bhvādi: सृ + शप् is अनुसरति, not juhotyādi ससर्ति.
-            val candidates = DhatuPatha.all.filter { candidate ->
-                candidate.gana == requiredGana &&
-                    (candidate.upadesha == text || candidate.sourceSurface == text || candidate.derivationalSurface == text)
-            }
+            val candidates = DhatuPatha.writtenAs(text).filter { it.gana == requiredGana }
             // A gaṇapāṭha row and its executable specialization may share one
             // lexical identity. Explicit vikaraṇa resolves the gaṇa; execution
             // then prefers the single operation-bearing entry within that gaṇa.
@@ -160,7 +157,7 @@ internal object DhatuCache {
     private fun defaultVikaranaRoot(tinganta: TingantaPada, text: String): Dhatu? {
         val pada = tinganta.ting.affix?.pada
         val active = !tinganta.isKarmani && tinganta.dhatu.sanadiAffixes.isEmpty()
-        val candidates = DhatuPatha.all.filter { it.upadesha == text || it.sourceSurface == text || it.derivationalSurface == text }
+        val candidates = DhatuPatha.writtenAs(text)
             // A curādi root requires ṇic (3.1.25), so a form without it cannot be curādi.
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || tinganta.dhatu.sanadiAffixes.isNotEmpty() }
             .filter { !active || pada == null || it.pada == dev.panini.core.PadaType.UBHAYAPADA || it.pada == pada }
@@ -187,7 +184,7 @@ internal object DhatuCache {
         if (executable.isNotEmpty()) return executable.singleOrNull()
         lexicalUpadeshas[text]?.singleOrNull()?.let { return it }
         // गम् names गमॢँ when the Dhātupāṭha has one such root; homonyms stay unresolved.
-        val written = DhatuPatha.all.filter { it.sourceSurface == text || it.derivationalSurface == text }.distinctBy { it.id }
+        val written = DhatuPatha.writtenAs(text).filter { it.sourceSurface == text || it.derivationalSurface == text }.distinctBy { it.id }
         // जन् names जनीँ: the Dhātupāṭha marks which homonym a bare surface means.
         return written.singleOrNull() ?: written.singleOrNull { it.preferredForSourceDerivation }
     }

@@ -61,7 +61,7 @@ internal object CaseFormConstruction {
                         nominals.indices.none { stem(it) in setOf("तुल्य", "सम", "समान", "सदृश", "न्यून", "अधिक") } && frame.prayoga == dev.panini.core.Prayoga.KARTARI ->
                         put(index, setOf(SemanticRelation.CAUSE_HETU))
                     // 2.3.25 ऊनत्वान्न सिध्यति: a quality in the ablative with "succeed" is the reason, not a place left.
-                    onlyCase(index, Vibhakti.PANCHAMI) && rooted("सिध्", "षिधुँ") && stem(index)?.let(dev.panini.execution.FailureCause::names) == true ->
+                    onlyCase(index, Vibhakti.PANCHAMI) && rooted("सिध्", "षिधुँ") && dev.panini.execution.FailureCause.named(pratipadika(index)) != null ->
                         put(index, setOf(SemanticRelation.CAUSE_HETU, SemanticRelation.NON_FEMININE_QUALITY_CAUSE))
                     // 1.4.24 with repetition, वृक्षाद् वृक्षं कूर्दन्ति: the place left in each leap.
                     fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { it != index && stem(it) == stem(index) && onlyCase(it, Vibhakti.DVITIYA) } ->

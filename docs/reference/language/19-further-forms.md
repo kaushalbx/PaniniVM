@@ -216,7 +216,7 @@ something does not succeed, and why, as the grammarians say न सिध्य�
 (The first clause: `ऊनत्वात् न सिध्यति`, "it does not succeed, for being too little".) The program or procedure fails there with
 `DOES_NOT_SUCCEED`; `दोष` holds the sentence, and `… अन्यथा ऊनत्व + ङसिँ …` handles this cause and no other. The cause is a
 quality of the program's choosing, a noun in `-त्व` (5.1.119 तस्य भावस्त्वतलौ), or one of the three above. In an alternate, a
-first word in `-त्व + ङसिँ` is always read as the cause. See
+first word in `-त्व + ङसिँ` is always read as the cause. The affix may be written apart, `ऊन + त्व + ङसिँ`, with the same meaning. See
 [`named_failure.pvm`](../../../examples/control_flow/named_failure.pvm).
 
 ### 19.9 Addressing a domain: the vocative

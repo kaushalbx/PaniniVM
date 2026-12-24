@@ -40,8 +40,21 @@ object Kosha {
     fun hasKey(kosha: SanskritValue.Rupa, key: SanskritValue): Boolean = key(key) in kosha.fields
 }
 
-/** Whether a genitive of [value] may own a key: a kośa or record, or a list or group of nothing else. */
-fun hasFields(value: SanskritValue?): Boolean = value is SanskritValue.Rupa ||
+/**
+ * What is left of [container] once [taken] is taken out of it: a kośa loses that key, a list every member equal to it, for the word names the
+ * kind and not one of its places (1.2.58 जात्याख्यायाम्). What is not there cannot be taken out.
+ */
+fun withoutMember(container: SanskritValue, taken: SanskritValue): SanskritValue = when (container) {
+    is SanskritValue.Rupa -> Kosha.without(container, taken)
+    is SanskritValue.Suchi -> container.copy(items = container.items.filterNot { it.semanticallyEquals(taken) }).also {
+        if (it.items.size == container.items.size) throw PersistentListOperationException(CollectionDiagnostics.itemNotFound(taken)) }
+    is SanskritValue.Gana -> container.copy(elements = container.elements.filterNot { it.semanticallyEquals(taken) }).also {
+        if (it.elements.size == container.elements.size) throw PersistentListOperationException(CollectionDiagnostics.itemNotFound(taken)) }
+    else -> throw PersistentListOperationException(CollectionDiagnostics.notACollection())
+}
+
+/** Whether a genitive of [value] may own a key: a kośa or record, or a list or group of nothing else, even an empty list declared to be of kośas. */
+fun hasFields(value: SanskritValue?): Boolean = value is SanskritValue.Rupa || (value as? SanskritValue.Suchi)?.memberType == ListMemberType.KOSHA ||
     (value is SanskritValue.Suchi || value is SanskritValue.Gana) && membersOf(value)?.items.orEmpty().let { items ->
         items.isNotEmpty() && items.all { it is SanskritValue.Rupa } }
 
