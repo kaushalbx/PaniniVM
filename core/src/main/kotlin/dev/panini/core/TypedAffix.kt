@@ -28,7 +28,9 @@ enum class MitAugment(override val upadesha: String, override val pronunciationO
 enum class TaddhitaAffix(override val upadesha: String) : TypedAffix {
     AN("अण्"), INY("इञ्"), YANY("यञ्"), PHAK("फक्"), DHAK("ढक्"),
     VAT("वत्"), TASIL("तसिल्"), TRAL("त्रल्"), ATASUC("अतसुच्"), ASTATI("अस्ताति"), ASI("असि"), RIL("रिल्"), RISTATIL("रिष्टातिल्"), ENAP("एनप्"),
-    MATUP("मतुप्"), VATUP("वतुप्"), TVA("त्व"), TAL("तल्"), TARAP("तरप्"), TAMAP("तमप्");
+    MATUP("मतुप्"), VATUP("वतुप्"), TVA("त्व"), TAL("तल्"), TARAP("तरप्"), TAMAP("तमप्"),
+    /** 5.3.53, 5.2.42. */
+    CARAT("चरट्"), TAYAP("तयप्");
 
     override val initialSurface: String get() = upadesha
     override val itMarkers: Set<ItMarker> get() = emptySet()
@@ -125,6 +127,8 @@ enum class KrtAffix(
     GHAN("घञ्"),
     AP("अप्"),
     LYUT("ल्युट्"),
+    NANG("नङ्"),
+    NAN("नन्"),
     KVIP("क्विप्", pronunciationOnlyVarnaIndices = setOf(2));
 
     companion object {

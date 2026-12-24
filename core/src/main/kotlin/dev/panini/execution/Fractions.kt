@@ -10,6 +10,7 @@ object Fractions {
     /** The अंश and हर of a number, or null for anything else. */
     fun parts(value: SanskritValue?): Pair<BigInteger, BigInteger>? = when (value) {
         is SanskritValue.Sankhya -> BigInteger.valueOf(value.value) to BigInteger.ONE
+        is SanskritValue.MahaSankhya -> value.value to BigInteger.ONE
         is SanskritValue.Rational -> BigInteger.valueOf(value.numerator) to BigInteger.valueOf(value.denominator)
         else -> null
     }
@@ -21,10 +22,47 @@ object Fractions {
         var n = numerator / gcd
         var d = denominator / gcd
         if (d.signum() < 0) { n = -n; d = -d }
+        if (d == BigInteger.ONE) return whole(n)
         val top = runCatching { n.longValueExact() }.getOrNull() ?: return null
         val bottom = runCatching { d.longValueExact() }.getOrNull() ?: return null
-        if (bottom == 1L) return renderSankhyaResult(top)?.let { SanskritValue.Sankhya(top, it) }
         return SanskritValue.Rational(top, bottom, words(top, bottom))
+    }
+
+    /** The most digits a number may have; past them a program would sooner run out of time than of numbers. */
+    const val MAX_DIGITS: Int = 1000
+    private val bound = BigInteger.TEN.pow(MAX_DIGITS)
+
+    /** A whole number of any size, or null past [MAX_DIGITS]. */
+    fun whole(value: BigInteger): SanskritValue? = when {
+        value.bitLength() <= 63 && value != BigInteger.valueOf(Long.MIN_VALUE) -> value.toLong().let { small ->
+            renderSankhyaResult(small)?.let { SanskritValue.Sankhya(small, it) } }
+        value.abs() >= bound || value.bitLength() <= 63 -> null
+        else -> SanskritValue.MahaSankhya(value)
+    }
+
+    /** The whole number [value] is, or null for a fraction or another kind. */
+    fun wholeOf(value: SanskritValue?): BigInteger? = when (value) {
+        is SanskritValue.Sankhya -> BigInteger.valueOf(value.value)
+        is SanskritValue.MahaSankhya -> value.value
+        else -> null
+    }
+
+    /** The whole quotient, or with [remainder] what is left; null when either is not whole or the divisor is zero. */
+    fun divide(left: SanskritValue?, right: SanskritValue?, remainder: Boolean): SanskritValue? {
+        val a = wholeOf(left) ?: return null
+        val b = wholeOf(right)?.takeIf { it.signum() != 0 } ?: return null
+        return whole(if (remainder) a.rem(b) else a.divide(b))
+    }
+
+    /** [base] taken [exponent] times, or null when it is not whole or too large. */
+    fun power(base: SanskritValue?, exponent: Long): SanskritValue? {
+        val number = wholeOf(base) ?: return null
+        // The size is known before the work is done.
+        if (number.abs() > BigInteger.ONE && exponent * (number.bitLength() - 1).toDouble() > bound.bitLength()) return null
+        return whole(when {
+            number.abs() <= BigInteger.ONE -> if (number.signum() < 0 && exponent % 2 != 0L) number else if (exponent == 0L) BigInteger.ONE else number.abs()
+            else -> number.pow(exponent.toInt())
+        })
     }
 
     fun of(numerator: Long, denominator: Long): SanskritValue? = of(BigInteger.valueOf(numerator), BigInteger.valueOf(denominator))

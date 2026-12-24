@@ -5,6 +5,43 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 
 ## 0.3.0 — 2026-12-21
 
+- **Whole numbers up to a thousand digits** (§7.16): arithmetic, comparison and sorting are exact past
+  9,223,372,036,854,775,807, where they failed before.
+- **A program's own errors** (§19.8, 2.3.25): `ऊनत्व + ङसिँ न सिध् + श्यन् + लट् + तिप्` fails with that cause, and
+  `… अन्यथा ऊनत्व + ङसिँ …` handles it alone.
+- **Values from another file** (§13): `उपकरण + ङसिँ सीमाङ्क + अम् आङ् + णीञ् …` brings a value the file sets once.
+- **Several results by name** (§11.2.2): a procedure may declare `परिणाम + सुँ कोश + सुँ …`, and one sentence places several
+  values in one owner: `कोश + ङस् लाभ + ङि त्रि + शस् व्यय + ङि एक + अम् च स्था + णिच् …` (§7.10.3).
+- **Taking a key out of a kośa** (§7.10.3, 1.4.24): `आम्र + ङसिँ अर्घ + अम् निस् + हृ …`; from a kośa inside another it gives the whole outer one.
+- **Deeper recursion:** an interpreted program has a stack of its own, so a recursion may go a thousand calls deep; it ended near a hundred.
+- **The largest of one key** (§7.10.3): `वस्तु + ङस् अर्घ + सुप् अधिक + तमप् + अम्`. A superlative can now be stored in one
+  sentence, and its group may be genitive (2.3.41).
+- **Fixed:** a change inside `फल` gives a kośa, not a word; number words join अ + ए by 6.1.88: त्र्यधिकैकाधिकशतकोटि, before
+  त्र्यधिककाधिकशतकोटि; and 8.2.39 and 6.1.101 apply at every place in a number word: 16430 is त्रिंशदधिकचतुर्शताधिकषट्सहस्राधिकायुत,
+  before …षष्सहस्र…. 93 and 94 keep their न (8.4.3): त्रयोनवतिः, चतुर्नवतिः. Readable text keeps the cause after `अन्यथा` and writes आनय, before आङ्नय.
+- **Nested data** (§7.10.3, 2.3.50): `गृह-कोश + ङस् राम + ङस् अर्घ + अम्` reads a kośa inside a kośa at any depth;
+  `… अर्घ + ङि नवन् + शस् स्था + णिच् …` gives the whole outer value with that place changed; and `वृध्`, `अप + नी` and `भवतु`
+  change a place inside a name. `वस्तु + ङस् अर्घ + शस्` is one key of every member of a list.
+- **Kośas and records as inputs** (§11.2.2): `घटक + सुँ नाम मान + सुँ कोश + सुँ …`, or a schema's name for `कोश`.
+- **Faster interpreter:** in one measurement a loop of 400 rounds took 0.6 s, before 2.6 s, and a recursion 40 deep 0.08 s,
+  before 2.6 s; its time now grows evenly with depth.
+- **Fixed:** reading inside `फल` in a later `ततः` stage works in the interpreter; `फल + अम्` given to a procedure in a `ततः`
+  stage is one input in compiled code; a number past the largest is a failure `अन्यथा` can catch in compiled code too; placing
+  into a list of lists returns the whole list, not the changed row.
+- **`वा` between conditions** (§9.3) and **`यदा यदा … तदा तदा …`** (§9.2.1): either clause may hold; and a standing rule acts
+  after each change that leaves its condition true.
+- **`राशि + सुँ सङ्ख्या + साति भू + लोट् + तिप्`** (§4.2.1, 5.4.52) reads a whole list as numbers or words, and
+  **`कोश + क्यङ्`** reads a document's `key: value` lines as a kośa, which `लिख्` now writes that way (§8.2).
+- **`अङ्क + चरट्`** (§19.16, 5.3.53) is a name's former value, in a contract the value at the call, and
+  **`अङ्क + सुँ किम् + तसिल् असँ + लट् + तिप्`** (§19.17) prints the sentence that set it.
+- **`त्रि + तयप्`** (§7.19, 5.2.42) states a list's size, and **`पिहित + च्वि डुकृञ् …`** (§19.18, 5.4.50) is a change that fails
+  where nothing would change.
+- **Asking the grammar** (§4.3): `राम + ङस् तृतीया + अम्` is रामेण, and a word's syllables, light or heavy, and mātrās can be
+  listed and counted. Before, the case form ignored राम and the mātrā count was always one.
+- **Fixed:** a range written from the larger bound stops with `REVERSED_RANGE` instead of a stack trace; in the interpreter a
+  second update in a `ततः` chain no longer takes the first one's result as a further amount; a contract's message shows an
+  input by its name.
+- **New sūtras:** 4.1.15 टिड्ढाणञ्… (पञ्चतयी, आढ्यचरी), 5.3.53 भूतपूर्वे चरट्, 5.4.50 कृभ्वस्तियोगे … च्विः, 5.4.52 विभाषा साति कार्त्स्न्ये, 7.4.26 च्वौ च, 7.4.32 अस्य च्वौ.
 - **चुरादि roots without णिच्:** the Dhātupāṭha's gaṇasūtras आस्वदः सकर्मकात् and आधृषाद्वा let the roots from ग्रस् to
   धृष् (10.0279–10.0388) also be conjugated like भ्वादि roots, so their tables list both forms: बर्हयति and बर्हति,
   वारयते and वरते, युयोज beside योजयाञ्चकार, अधावीत् beside अदूधवत्. वृञ्, धूञ्, अर्द, वद and मृष् take both padas then; the
@@ -68,6 +105,12 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Warnings for every older form that still runs** (§16.1): `OLDER_LAST_MEMBER` and `OLDER_ARGUMENT_LABEL` (each with its one-ending fix) and
   `OLDER_SLICE`, read from the parsed cases, not the spelling. Membership in the older frame, joining with सृज् and the bare ल्युट् declaration
   no longer run and are listed as retired.
+- **Reading a value as another kind** (§4.2, 3.1.11 कर्तुः क्यङ्, new): `पद + सुँ शब्द + क्यङ् + लोट् + त` (पदं शब्दायताम्) gives a number's word
+  and `फल + सुँ सङ्ख्या + क्यङ् + लोट् + त` (फलं सङ्ख्यायताम्) reads a word as its number, in both backends; a word that is no number is
+  `NOT_A_NUMBER`. `सूची + क्यङ्` reads a group or range as a list and `गण + क्यङ्` a list as a group. The engine derives the denominative (श्येनायते, सङ्ख्यायताम्) through 3.1.11, 7.4.25 and 3.1.32; 7.2.118 no longer gives
+  vṛddhi before a sanādi affix.
+- **Printed output compared in both backends**: every example now prints the same lines in the interpreter and the compiled program, checked
+  by `ExampleParityTest` beside its last result.
 - **A loop step with a present participle** (§19.1.1): `अङ्क + ङि वृधुँ + शानच् + ङि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप्` (अङ्के वर्धमाने
   अङ्कं मुद्रय) runs in each loop step in which अङ्क grew, in both backends; outside a loop it is `WHILE_OUTSIDE_LOOP` (2.3.37).
 - **A wish with सन्** (§19.7.1): `… युज् + णिच् + सन् + लट् + तिप्` (योजयिषति) states that an action is wished and runs nothing, in both backends
@@ -83,7 +126,16 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Stems that are roots** (stated with the root and क्विप्, विच् or क्विन्) decline as roots: ग्रामणीः, ग्रामण्यौ, ग्रामण्याम्; स्वभुवौ and सुधियौ (6.4.85,
   new); खलप्वौ (6.4.83, new); गोपाः, गोपौ, गोपः, गोपा (6.4.140, new); श्रियै or श्रिये, श्रियाम् or श्रीणाम् (1.4.5, new, with 1.4.4 and 1.4.6).
 - **भाषितपुंस्क neuters** (7.1.74, new): with `BHASHITAPUMSKA`, शुचये beside शुचिने and मधवे beside मधुने.
-- **खल्** (3.3.126, new): सुकर, दुष्कर, सुलभ, दुर्लभ, with सु or दुस् stated as the upasarga. ईषत् is not modelled yet.
+- **क्विप्** (3.2.76, new; 3.2.178 with its vārttikas): प्राट्, द्यूः, जूः, धूः, स्रत्, भृट्, भुत्, ध्रुक् or ध्रुट्, शान्, गत्, and joined to a word before it, परीतत्, उपानह्,
+  मर्माविध्, उखास्रस्; दिद्युत्, जगत्, धी where the habit is stated. **नङ्** and **नन्** (3.3.90, 3.3.91, new): यज्ञ, यत्न, प्रश्न, स्वप्न.
+- **मोक्षते** beside मुमुक्षते (7.4.57, new) where मुच् is stated to have no object (`AKARMAKA`); **ऋतीययति** beside अर्तयति; **विष्वद्र्यङ्**, देवद्र्यङ्, तद्र्यङ् (6.3.92, new).
+- **Verbs with माङ्** (6.4.74, new): with `MANG_YOGA` stated the engine leaves out the अट् or आट्: कार्षीत्, भूत्, ईहिष्ट.
+- **More accents** (new): 6.1.169 (प॒र॒म॒वा॒चा), 6.1.170 and 6.1.222 (द॒धी॒चः, द॒धीचः॑), 6.1.187 (कार्ष्टा॑म् or का॒र्ष्टाम्), 6.1.195 (लूय॑ते or लू॒यते॑), and words with two or three
+  accents: कर्त॒वै (6.1.200), अन्वे॑त॒वै (6.2.51), वन॒स्पतिः॑ (6.2.140), इन्द्रा॒वरु॑णौ but इ॒न्द्रा॒ग्नी (6.2.141, 6.2.142).
+- **Prohibitions inside one sentence** (§19.14): `मा … भू + लुङ्` is now checked after every `ततः` stage, in both backends. A declared `सीमा` in a conversion
+  is read as its range by the compiled program too.
+- **खल्** (3.3.126, new): सुकर, दुष्कर, सुलभ, दुर्लभ with सु or दुस्; ईषत्कर and ईषल्लभ with ईषत् as an upapada compound (2.2.19); and
+  सुप्रलम्भ, दुष्प्रलम्भ with सु or दुस् outside प्र (7.1.67 gives the नुम्).
 - **निर्गत, दुर्गत**: the स् of निस् and दुस् before a root is रु (8.2.66), not द् (was *निद्गत*).
 - **SandhiKosh lexicon**: kṛt words with two upasargas (समागत, समुत्थित, व्यापृत) and words in खल् are derived forward and recognised.
 - **Participles, gerunds and action nouns** compared with published tables for every root: शमक, तमक and क्रमक (7.3.34, new), जनक (7.3.35, new),

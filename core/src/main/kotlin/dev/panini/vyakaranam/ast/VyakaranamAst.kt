@@ -106,6 +106,8 @@ data class Sequence(
     val isBlock: Boolean = false,
     /** A deferred procedure call (कर्तव्य): the place its result fills; see Deferral. */
     val deferredPlace: String? = null,
+    /** Checks of standing prohibitions (मा … भूत्) and rules (यदा यदा), run after the stage of each index. They are no part of the sentence itself. */
+    val stageChecks: Map<Int, List<ProgramNode>> = emptyMap(),
 ) : ProgramNode {
     val connectorKinds: List<SequenceConnector> = connectors.map(SequenceConnector::fromSurface)
     /** Typed statement boundaries; consumers must not reinterpret connector text themselves. */
@@ -170,13 +172,33 @@ data class Conditional(
     val conjuncts: List<Invocation> = emptyList(),
     /** For [ConditionalRelation.FALLBACK]: the cause, in the ablative, that the alternate alone handles (2.3.25). */
     val cause: String? = null,
+    /** The clauses are joined by वा: one of them must hold, read left to right. */
+    val disjunctive: Boolean = false,
+    /** A standing यदा यदा rule: judged only when one of its names has changed. */
+    val watch: StandingWatch? = null,
 ) : ProgramNode
+
+/** The names a यदा यदा rule watches. [declares] marks the rule's own sentence, which only notes what they are now. */
+data class StandingWatch(val id: String, val names: List<String>, val declares: Boolean,
+    /** Set when the watch only keeps what its names were and what changed them (चरट्, कुतः). */
+    val note: ChangeNote? = null)
+
+/** What is kept about names: the [sentence] just done, or, when it [begins], what they are at the start. [inside] a procedure it is the call's own. */
+data class ChangeNote(val sentence: String, val begins: Boolean, val inside: Boolean)
+
+/** This sentence with other words, and its finite verb changed when [verb] is given. */
+fun Invocation.withPadas(padas: List<Pada>, verb: TingantaPada? = null): Invocation = copy(vakya = when (val sentence = vakya) {
+    is AkhyataVakya -> sentence.copy(padas = padas, tinganta = verb ?: sentence.tinganta)
+    is NamaVakya -> sentence.copy(padas = padas)
+})
 
 enum class ConditionalRelation {
     /** यदि … तर्हि — a decision based on a proposition. */
     HYPOTHETICAL,
     /** यदा … तदा — an action selected when an event/state obtains now. */
     TEMPORAL,
+    /** यदा यदा … तदा तदा — the action each time the state comes about (वीप्सा, 8.1.4). */
+    WHENEVER,
     /** A … अन्यथा B: the action A, and B in its place only if A fails. The failure is read in B as दोष. */
     FALLBACK,
 }
@@ -216,6 +238,8 @@ data class WhileLoop(
     val resultTarget: ProgramNode? = null,
     /** Further clauses joined to [condition] by च after its finite verb; all must hold, read left to right. */
     val conjuncts: List<Invocation> = emptyList(),
+    /** The clauses are joined by वा: one of them must hold. */
+    val disjunctive: Boolean = false,
 ) : ProgramNode
 
 /** A distributive प्रति clause; the member referent is scoped to its body. */
@@ -320,6 +344,8 @@ data class RelativeSelection(
     val keys: List<String?> = emptyList(),
     /** जिज्ञासा (सन्, 3.1.7): the first member that fits, not the only one. */
     val first: Boolean = false,
+    /** The tests are joined by वा: a member fits when one of them holds. */
+    val disjunctive: Boolean = false,
 ) : ProgramNode {
     val member: SubantaPada get() = predicates.first().vakya.padas.first() as SubantaPada
     val number: dev.panini.core.Vacana get() = (relative.sup.affixCandidates.firstOrNull { it.vibhakti == dev.panini.core.Vibhakti.PRATHAMA }
@@ -510,14 +536,16 @@ data class TingantaPada(
     val isKarmani: Boolean get() = vikarana == Vikarana.YAK || karmani
 }
 
+/** Where the word, or each word of a group, is written. Equal words may be written in different places. */
+fun Pada.spans(): List<DocumentSourceSpan> = when (this) {
+    is SourceLocatedNode -> listOfNotNull(sourceSpan)
+    is SamuccitaSubanta -> members.flatMap { (it as Pada).spans() }
+    is ParyantaRangePada -> lowerLimit.spans() + upperLimit.spans() + marker.spans()
+    else -> emptyList()
+}
+
 /** Smallest source interval covering the written semantic relation. */
 fun Invocation.relationSpan(): DocumentSourceSpan? {
-    fun Pada.spans(): List<DocumentSourceSpan> = when (this) {
-        is SourceLocatedNode -> listOfNotNull(sourceSpan)
-        is SamuccitaSubanta -> members.flatMap { (it as Pada).spans() }
-        is ParyantaRangePada -> lowerLimit.spans() + upperLimit.spans() + marker.spans()
-        else -> emptyList()
-    }
     val spans = vakya.padas.flatMap(Pada::spans)
     return if (spans.isEmpty()) null else DocumentSourceSpan(
         spans.minOf(DocumentSourceSpan::start),

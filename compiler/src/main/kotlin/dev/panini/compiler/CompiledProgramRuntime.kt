@@ -161,6 +161,14 @@ class CompiledProgramRuntime private constructor(
         CompilerValueOperations.requireResultKind(loadValue("LastResult"), kind)
     }
 
+    fun requireParameterSchema(name: String, schema: String, fields: Array<String>) {
+        if (dev.panini.execution.PrakriyaValueClassifier.fitsSchema(loadValue(name), schema, fields.toList())) return
+        val message = dev.panini.execution.PrakriyaDiagnostics.parameterType(
+            dev.panini.execution.PrakriyaParameter(name, dev.panini.execution.PrakriyaValueType.RUPA, schema = schema))
+        throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, message, diagnostic =
+            dev.panini.execution.ExecutionDiagnostic("PROCEDURE_ARGUMENT_TYPE_MISMATCH", message))
+    }
+
     fun requireProcedureResultSchema(schema: String, fields: Array<String>) {
         requireProcedureResult("RECORD")
         val result = loadValue("LastResult") as SanskritValue.Rupa
@@ -174,7 +182,8 @@ class CompiledProgramRuntime private constructor(
     private val faultStack = ArrayDeque<SanskritValue?>()
 
     /** `A … अन्यथा B`: A failed with [failure]; its message is दोष while B runs. */
-    fun bindFault(failure: Throwable) {
+    fun bindFault(thrown: Throwable) {
+        val failure = if (thrown is StackOverflowError) PaniniRuntime.callStackExhausted() else thrown
         caught = failure
         faultStack.addLast(values[dev.panini.execution.FAULT_NAME])
         values[dev.panini.execution.FAULT_NAME] = SanskritValue.Shabda(failure.message.orEmpty())
@@ -185,8 +194,8 @@ class CompiledProgramRuntime private constructor(
     /** अन्यथा रिक्तत्वात्: a failure of another cause is not this handler's; it is thrown on, with दोष restored. */
     fun requireFaultCause(cause: String) {
         val failure = caught ?: return
-        val code = generateSequence(failure) { it.cause }.filterIsInstance<CompiledPaniniExecutionException>().firstOrNull()?.diagnostic?.code
-        if (!dev.panini.execution.FailureCause.matches(cause, code)) { clearFault(); throw failure }
+        val diagnostic = generateSequence(failure) { it.cause }.filterIsInstance<CompiledPaniniExecutionException>().firstOrNull()?.diagnostic
+        if (!dev.panini.execution.FailureCause.matches(cause, diagnostic)) { clearFault(); throw failure }
     }
 
     /** B has run: दोष is what it was before. */
@@ -284,8 +293,9 @@ class CompiledProgramRuntime private constructor(
         nominalBindings: Map<dev.panini.execution.NominalOperandRole, ExecutionExpression>,
         copularPredicate: dev.panini.execution.CopularPredicate?,
     ): SanskritValue {
+        val conversion = dev.panini.execution.DenominativeConversion.operation(dhatuUpadesha, operationName) != null
         val runtimeBindings = bindings.mapValues { (_, expression) ->
-            expression.resolveCompiledReferences()
+            (if (conversion) expression.declaredValue() else expression).resolveCompiledReferences()
         }
         val value = PaniniRuntime.execute(
             dhatuUpadesha,
@@ -314,6 +324,12 @@ class CompiledProgramRuntime private constructor(
         is ExecutionExpression.TypedOperand -> referenceName?.let(::runtimeValue)?.let { copy(value = it) } ?: this
         is ExecutionExpression.Superlative -> copy(group = group.resolveCompiledReferences())
     }
+
+    /** What a conversion (§4.2) converts: a word that names a stored value, such as a declared सीमा, is that value, as the interpreter reads it. */
+    private fun ExecutionExpression.declaredValue(): ExecutionExpression =
+        if (this !is ExecutionExpression.Pada || dev.panini.shiksha.Samjna.REFERENCE in samjnas || memberSelection != null ||
+            value != null && (value as? SanskritValue.Shabda)?.text != prakriti) this
+        else runtimeValue(prakriti)?.let { stored -> ExecutionExpression.Pada(prakriti, stored.samjnas, stored) } ?: this
 
     private fun runtimeValue(name: String): SanskritValue? =
         parameterFrames.reversed().firstNotNullOfOrNull { it.parameterValues[name] }
@@ -380,6 +396,36 @@ class CompiledProgramRuntime private constructor(
             dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.UntilUnchanged.unsettled()), "UntilUnchanged")
         settling.addLast(now to count + 1)
         return false
+    }
+
+    private val watched = HashMap<String, List<SanskritValue?>>()
+    private val keptResults = ArrayDeque<SanskritValue?>()
+
+    private fun now(names: String) = names.split(' ').map(::runtimeValue)
+
+    /** चरट्, कुतः: keeps what [names], parted by spaces, were and what changed them. */
+    fun noteChanges(names: String, sentence: String, begins: Boolean, inside: Boolean) = dev.panini.execution.FormerValue.note(
+        dev.panini.vyakaranam.ast.ChangeNote(sentence, begins, inside), names.split(' '), ::runtimeValue) { name, value ->
+            if (value == null) values.remove(name) else values[name] = value }
+
+    fun asked(value: SanskritValue, what: String): SanskritValue = when (val answer = dev.panini.execution.AskedValue.answer(what, value)) {
+        is dev.panini.execution.ExecutionResult.Success -> requireNotNull(answer.typedValue)
+        else -> throw CompiledPaniniExecutionException.from(answer, what)
+    }
+
+    /** यदा यदा: [names], parted by spaces, are what rule [id] watches. */
+    fun noteWatched(id: String, names: String) { watched[id] = now(names) }
+
+    fun isWatchedChanged(id: String, names: String): Boolean =
+        dev.panini.execution.Whenever.changed(watched[id].orEmpty(), now(names)).also { noteWatched(id, names) }
+
+    fun beginWatched() { keptResults.addLast(values["LastResult"]) }
+
+    /** What the rule's own action changed does not start it again. */
+    fun endWatched(id: String, names: String) {
+        val kept = keptResults.removeLast()
+        if (kept == null) values.remove("LastResult") else values["LastResult"] = kept
+        noteWatched(id, names)
     }
 
     fun beginTrial() { trials.addLast(LinkedHashMap(values)) }

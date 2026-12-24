@@ -16,6 +16,9 @@ object Documents {
         try { return block() } finally { folder.set(previous) }
     }
 
+    /** The folder [within] set on this thread, for a thread that carries on its work. */
+    fun current(): File? = folder.get()
+
     @Volatile private var programFolder: File? = null
 
     /** A compiled program's main: documents are beside its source file, as when the interpreter runs that file. */
@@ -50,6 +53,8 @@ object Documents {
         val lines = when (content) {
             is SanskritValue.Suchi -> content.items.map { it.toDisplayText() }
             is SanskritValue.Gana -> content.elements.map { it.toDisplayText() }
+            // A kośa: one line for each key, which `कोश + क्यङ्` reads back.
+            is SanskritValue.Rupa -> content.fields.map { (key, value) -> "$key: ${value.toDisplayText()}" }
             else -> listOf(content.toDisplayText())
         }
         val text = lines.joinToString("") { it + "\n" }

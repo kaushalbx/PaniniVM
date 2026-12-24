@@ -53,6 +53,7 @@ bug to report.
 | `AMBIGUOUS_COPULAR_PREDICATE` | A copular sentence has more than one possible predicate. | §9 |
 | `DERIVED_COMPARISON_PREDICATE` | A comparison word is further derived, so it is not the plain सम, न्यून or अधिक. | §9 |
 | `MISSING_NIRDHARANA_GROUP` | A superlative names no group to choose from (2.3.41). | §9 |
+| `NUMERAL_TOO_LARGE` | A numeral written as one word is past 9,223,372,036,854,775,807; write it as a product or sum. | §7.16 |
 | `DIVISION_STATED_TWICE` | A sentence says twice how a list is divided (`धा` or `शस्`). | §7.18 |
 | `COMPARATIVE_OF_TWO` | `तरप्` or `ईयसुन्` is said of more than two. | §19.12 |
 | `COPULAR_SUBJECT_NUMBER_AGREEMENT` | A copular subject and its verb differ in number. | §9 |
@@ -83,6 +84,12 @@ bug to report.
 | `WHILE_OUTSIDE_LOOP` | A present participle in the locative absolute (`अङ्के वर्धमाने`) outside a loop; it marks a loop step (§19.1.1). | §19.1.1 |
 | `INTENT_COMMAND` | सन् in a command (लोट्, लिङ्): a wish cannot be commanded; write the action without सन्. | §19.7.1 |
 | `INTENT_NOT_DONE` | *Warning.* A wish stated with सन् in लट् that no later sentence carries out. | §19.7.1 |
+| `NOT_A_NUMBER` | A word read as a number with `सङ्ख्या + क्यङ्` is no number word. | §4.2 |
+| `WHOLE_KIND` | साति after a stem other than `सङ्ख्या` or `शब्द`. | §4.2.1 |
+| `NOT_AN_ENTRY` | A line read into a kośa with `कोश + क्यङ्` is not `key: value`, or its key stands twice. | §4.2 |
+| `NOT_A_WORD` | A case form, syllable or mātrā is asked of a value that is no single word. | §4.3 |
+| `REVERSED_RANGE` | A range starts above its end; write the smaller bound first. | §8.1 |
+| `WHENEVER_PLACE` | `यदा यदा … तदा तदा` stands inside a procedure, branch or loop. | §9.2.1 |
 | `RESULT_MAY_BE_MISSING` | *Warning.* A procedure that declares a result ends in a `यदि` without `अन्यथा`. | §15 |
 
 ## Lists, kośas and collections
@@ -94,7 +101,9 @@ bug to report.
 | `MEMBER_TYPE`, `MEMBER_TYPE_MISMATCH` | A member the list's type does not allow. | §6.1, §7.15 |
 | `MIXED_MEMBERS` | Sorting members of different kinds. | §7.15 |
 | `POSITION_OUT_OF_RANGE` | A position is not in the list. | §7.10 |
+| `MEMBER_NOT_CHOSEN` | A key asked, in the singular, of a list of several kośas or records. | §7.10.3 |
 | `ITEM_NOT_FOUND`, `KEY_NOT_FOUND` | The place of an item the list does not hold, or a kośa without that key. | §7.12, §7.15 |
+| `WHOLE_SIZE` | A list declared with `तयप्` has another number of members. | §7.19 |
 | `SELECTION_COUNT` | A singular or dual `यद्` found a different number of members. | §7.6.1 |
 | `UNEQUAL_CORRESPONDENCE` | Lists visited together have different lengths. | §17 |
 | `PLACEMENT_ORDER` | One verb places several objects, and an earlier pair has just changed a later object. | §7.16 |
@@ -114,6 +123,7 @@ bug to report.
 |---|---|---|
 | `AMBIGUOUS_PROCEDURE`, `AMBIGUOUS_PROCEDURE_OVERLOAD` | Several procedures fit a call; in a project, an import chooses (§13). | §11.5, §13 |
 | `PROCEDURE_ARITY_MISMATCH` | A call gives a different number of inputs than the procedure takes. | §11.2 |
+| `UNKNOWN_SCHEMA` | An input is declared with a schema that no sentence gives fields to. | §11.2.2 |
 | `PROCEDURE_ARGUMENT_TYPE_MISMATCH`, `PROCEDURE_PARTICIPANT_TYPE_MISMATCH` | An input is not of its declared type. | §11.2.1 |
 | `INVALID_PROCEDURE_NUMBER`, `INVALID_PARAMETER_NUMBER` | A procedure name or parameter slot is not singular. | §11.3 |
 | `INVALID_PROCEDURE_SIGNATURE`, `INVALID_ARGUMENT_MORPHOLOGY`, `UNSUPPORTED_ARGUMENT_MORPHOLOGY` | A parameter or argument has an ending a procedure cannot take. | §11.2 |
@@ -138,7 +148,10 @@ bug to report.
 | Code | Meaning | Guide |
 |---|---|---|
 | `SHOULD_HOLD` | A `भवेत्` test does not hold. | §9.5 |
+| `DOES_NOT_SUCCEED` | The program states its own failure (`… न सिध्यति`), with its cause. | §19.8 |
 | `PROHIBITED` | A sentence made true what `मा` forbids. | §19.14 |
+| `NO_FORMER_VALUE` | `चरट्` or `कुतः` of a name that has not changed, or that nothing has set. | §19.16 |
+| `ALREADY_SO` | च्वि of something that is so already. | §19.18 |
 | `TRIAL_OUTPUT` | A लृङ् trial prints. | §19.5 |
 | `UNSETTLED` | A `यङ्` call still changed after 1000 applications. | §19.6 |
 | `REPEATED_PUNAH_MARKER`, `REPETITION_MARKER_CONFLICT` | `पुनः` is written twice on one action, or with a count; use `कृत्वसुच्` for a count. | §10.1 |
@@ -154,4 +167,4 @@ bug to report.
 |---|---|---|
 | `PROGRAM_NOT_FOUND`, `PROGRAM_UNREADABLE` | The `.pvm` file cannot be found or read. | §14 |
 | `PROJECT_TOO_LARGE` | The program's folder has too many entries to be a project; the program runs on its own. | §13 |
-| `IMPORT_NOT_FOUND` | An import names a file or procedure that neither the project nor the standard library has. | §13 |
+| `IMPORT_NOT_FOUND` | An import names a file, procedure or value that neither the project nor the standard library has, or a value its file sets more than once. | §13 |

@@ -147,7 +147,7 @@ object PvmScript {
     fun parseWritten(source: String): List<PvmScriptStatement> = fromDocument(parser.parseDocument(source))
 
     fun parse(source: String): List<PvmScriptStatement> {
-        return Deferral.reorder(Prohibitions.lower(Composition.lower(Comparative.lower(SetForms.lower(Measures.lower(Imports.strip(fromDocument(parser.parseDocument(source)))))))))
+        return FormerValue.lower(Deferral.reorder(Whenever.lower(Prohibitions.lower(Becoming.lower(Composition.lower(Comparative.lower(SetForms.lower(Measures.lower(Imports.strip(fromDocument(parser.parseDocument(source))))))))))))
     }
 
     private fun nativeSentence(original: dev.panini.vyakaranam.ast.Ukti): PvmScriptStatement.Sentence {
@@ -163,6 +163,7 @@ object PvmScript {
         // Negation inside a condition or loop belongs to that clause, not to
         // the whole procedure as a declaration-level prohibition.
         val invocation = ukti.body as? dev.panini.vyakaranam.ast.Invocation ?: return false
+        if (StatedFailure.cause(invocation) != null) return false
         return invocation.vakya.padas.filterIsInstance<dev.panini.vyakaranam.ast.AvyayaPada>()
             .any { it.function == dev.panini.vyakaranam.ast.AvyayaFunction.NISHEDHA }
     }

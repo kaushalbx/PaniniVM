@@ -27,7 +27,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
             else -> return failure("Sort cannot use a scalar collection operand.")
         }
         // Whole numbers and fractions (भिन्न) are one kind: both are numbers.
-        fun kindOf(value: SanskritValue): Any = if (value is SanskritValue.Rational) SanskritValue.Sankhya::class.java else value.javaClass
+        fun kindOf(value: SanskritValue): Any = if (value is SanskritValue.Rational || value is SanskritValue.MahaSankhya) SanskritValue.Sankhya::class.java else value.javaClass
         val kind = members.firstOrNull()?.let(::kindOf)
         if (members.any { kindOf(it) != kind } || members.any { orderKey(it) == null }) {
             return dev.panini.execution.CollectionDiagnostics.run { failure(mixedMembers()) }
@@ -45,7 +45,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
     internal fun orderKey(value: SanskritValue): Any? = when (value) {
         is SanskritValue.Sankhya -> value.value
         is SanskritValue.Purana -> value.value
-        is SanskritValue.Rational -> value
+        is SanskritValue.Rational, is SanskritValue.MahaSankhya -> value
         is SanskritValue.Shabda -> value.text
         is SanskritValue.Satya -> value.boolean
         else -> null
@@ -55,7 +55,7 @@ sealed class ListSortAction(name: String, private val descending: Boolean) :
 
     /** Two numbers, whole or fractional, compared exactly. */
     private fun numeric(left: SanskritValue, right: SanskritValue): Int? {
-        if (left !is SanskritValue.Rational && right !is SanskritValue.Rational) return null
+        if (left is SanskritValue.Sankhya && right is SanskritValue.Sankhya) return null
         val (a, b) = dev.panini.execution.Fractions.parts(left) ?: return null
         val (c, d) = dev.panini.execution.Fractions.parts(right) ?: return null
         return (a * d).compareTo(c * b)

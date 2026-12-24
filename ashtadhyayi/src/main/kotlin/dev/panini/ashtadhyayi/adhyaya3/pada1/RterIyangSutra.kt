@@ -31,7 +31,9 @@ object RterIyangSutra : Sutra<DerivationState, DerivationChange>(
     override val appliesByDefault = false
 
     /** 3.1.31 आयादय आर्धधातुके वा: before an ārdhadhātuka the affix is optional; the form without it is given first. */
-    override fun applyAll(state: DerivationState): List<DerivationChange> = listOfNotNull(apply(state),
+    override fun applyAll(state: DerivationState): List<DerivationChange> = if (beforeNic(state))
+        listOf(apply(state), DerivationChange(state.withoutAyadi("01.1166"), "3.1.31: the affix is left out before णिच्."))
+    else listOfNotNull(apply(state),
         DerivationChange(state, "3.1.31: the affix is optional before an ārdhadhātuka.", applied = false).takeIf { state.ayadiOptional() })
 
     private fun root(context: DerivationState): DerivationTerm? =
@@ -45,7 +47,16 @@ object RterIyangSutra : Sutra<DerivationState, DerivationChange>(
             // Beside a tiṅ it comes in before the doubling or the आम् of लिट्, as आय and णिङ् do.
             if (context.effectiveContext.rupa.lakara == null || root(context)?.sourceDhatuId == null) root(context) != null else context.rootForAyadi("01.1166", atLakara = context.ayadiOptional() && context.effectiveContext.rupa.lakara != dev.panini.core.Lakara.LUNG) != null
 
+    private fun beforeNic(state: DerivationState) = state.effectiveContext.rupa.lakara != null && state.effectiveContext.requestedSanadi == setOf("णिच्")
+
     override fun apply(context: DerivationState): DerivationChange {
+        // णिच् goes on the finished stem, as ऋतीय has lost its अ before it (6.4.48): ऋतीययति.
+        if (beforeNic(context)) {
+            val root = requireNotNull(root(context))
+            val stem = listOf(Svara.R, Vyanjana.TA, Svara.II, Vyanjana.YA)
+            return DerivationChange(context.replaceTermVarnaRange(root.id, 0, root.varnas.size, stem, emptyMap(), sutra).withoutAyadi("01.1166"),
+                "3.1.29 gives the root ईयङ्; without its अ before णिच् (6.4.48) the stem is ऋतीय्.")
+        }
         val iyang = SanadiAffix.IYANG.term("iyang").copy(
             createdBySutra = sutra, itProcessingPhase = ItProcessingPhase.RAW_UPADESHA)
         return DerivationChange(

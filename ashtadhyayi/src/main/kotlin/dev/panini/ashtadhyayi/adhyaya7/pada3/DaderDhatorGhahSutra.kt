@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya8.pada2.daIsInitial
+import dev.panini.ashtadhyayi.adhyaya8.pada2.kvibantaHa
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -28,6 +30,7 @@ object DaderDhatorGhahSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (context.kvibantaHa()?.daIsInitial() == true) return true
         val root = context.verbalRoot() ?: return false
         val next = context.terms.getOrNull(context.terms.indexOf(root) + 1) ?: return false
         return root.varnas.firstOrNull() == Vyanjana.DA && root.varnas.lastOrNull() == Vyanjana.HA &&
@@ -40,7 +43,7 @@ object DaderDhatorGhahSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange = applyAll(context).first()
 
     override fun applyAll(state: DerivationState): List<DerivationChange> {
-        val root = requireNotNull(state.verbalRoot())
+        val root = state.kvibantaHa() ?: requireNotNull(state.verbalRoot())
         val gha = DerivationChange(state.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.GHA), sutra),
             "8.2.32 replaces the final ह् of a द-initial root with घ् before झल्.")
         val upadesha = root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: root.upadesha

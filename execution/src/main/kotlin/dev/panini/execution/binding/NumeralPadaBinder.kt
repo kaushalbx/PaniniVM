@@ -85,7 +85,9 @@ internal object NumeralPadaBinder {
         return when (pada) {
         // A fraction word (त्रि + तीय + अंश) has no whole-number value.
         is SankhyaPada -> pada.value ?: runCatching { sharedSankhyaEvaluator.evaluateStems(pada.stems) }.getOrNull()
-            ?.takeUnless { it is dev.panini.sankhya.SankhyaExpression.RationalFraction && it.denominator > 1L }?.value
+            ?.takeUnless { it is dev.panini.sankhya.SankhyaExpression.RationalFraction && it.denominator > 1L }
+            ?.also { dev.panini.execution.requirePada(it.exact.bitLength() <= 63, pada, dev.panini.execution.PadaConstraintCode.NUMERAL_TOO_LARGE) {
+                "सङ्ख्यापदम् अतिमहत्। (One written numeral reaches ${Long.MAX_VALUE}; write a larger number as a product or sum of two.)" } }?.value
         is SubantaPada -> if (NumeralAstNormalizer.hasNonGenderDerivation(pada.pratipadika)) null
             else NumeralAstNormalizer.resolve(pada.pratipadika)?.semanticValue?.value
                 ?: PrimitiveSankhya.fromAnnotatedPratipadika(pada.pratipadika.sourceText)?.value
@@ -191,6 +193,14 @@ internal object NumeralPadaBinder {
      * constructions (वर्ग, गुणित, …) do not name a numeral stem and keep their source text.
      */
     internal fun writtenCardinalStem(pada: SankhyaPada): String? {
+        stems[pada.stems]?.let { return it }
+        return deriveCardinalStem(pada)?.also { if (stems.size >= HELD_STEMS) stems.clear(); stems[pada.stems] = it }
+    }
+
+    private const val HELD_STEMS = 4096
+    private val stems = java.util.concurrent.ConcurrentHashMap<List<String>, String>()
+
+    private fun deriveCardinalStem(pada: SankhyaPada): String? {
         val markers = dev.panini.sankhya.SankhyaOperationMarkers
         if (pada.stems.any { markers.isMultiplication(it) || markers.isDivision(it) || markers.isSquare(it) ||
                 markers.isCube(it) || markers.isSquareRoot(it) || markers.isConstruction(it) }) return null

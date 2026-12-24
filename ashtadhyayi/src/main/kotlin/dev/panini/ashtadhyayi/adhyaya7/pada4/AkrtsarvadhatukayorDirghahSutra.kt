@@ -27,9 +27,16 @@ object AkrtsarvadhatukayorDirghahSutra : Sutra<DerivationState, DerivationChange
 ), DerivationSutra {
     private val long: Map<Varna, Varna> = mapOf(Svara.I to Svara.II, Svara.U to Svara.UU)
     // The रि of 7.4.28 (रिङ्, not 7.4.27 रीङ्) stays short: क्रियात्.
+    /** A nominal stem before क्यङ्, also a यादि ṅit affix that is neither kṛt nor sārvadhātuka: श्येनायते (Kāśikā on 3.1.11). */
+    private fun stemBeforeKyang(context: DerivationState): dev.panini.derivation.DerivationTerm? {
+        val index = context.terms.indexOfFirst { it.kind == dev.panini.derivation.TermKind.PRATIPADIKA }
+        val next = context.terms.getOrNull(index + 1) ?: return null
+        return context.terms.getOrNull(index)?.takeIf { next.upadesha == "क्यङ्" && !next.itProcessingPending && next.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA }
+    }
+
     private fun root(context: DerivationState) = (rootBeforeKitYasut(context) ?: rootBeforeYang(context))?.takeIf {
         it.varnas.lastOrNull() in long && RingShayaglingkshuSutra.sutra !in context.appliedSutras
-    }
+    } ?: stemBeforeKyang(context)?.takeIf { it.varnas.lastOrNull() in long || it.varnas.lastOrNull() == Svara.A }
 
     /** यङ् is a यादि ṅit affix, neither kṛt nor sārvadhātuka: कोकूयते, चेचीयते. */
     private fun rootBeforeYang(context: DerivationState): dev.panini.derivation.DerivationTerm? {
@@ -40,7 +47,7 @@ object AkrtsarvadhatukayorDirghahSutra : Sutra<DerivationState, DerivationChange
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
-        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(long.getValue(root.varnas.last())), sutra),
+        return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(long[root.varnas.last()] ?: Svara.AA), sutra),
             "7.4.25 lengthens the final vowel of the aṅga before a यादि kit or ṅit affix.")
     }
 }

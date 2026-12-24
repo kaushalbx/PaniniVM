@@ -54,6 +54,7 @@ import dev.panini.vyakaranam.ast.Scope
 import dev.panini.vyakaranam.ast.SubantaPada
 import dev.panini.vyakaranam.ast.TingantaPada
 import dev.panini.vyakaranam.ast.Ukti
+import dev.panini.vyakaranam.ast.spans
 import dev.panini.vyakaranam.ast.Vakya
 import dev.panini.vyakaranam.ast.WhileLoop
 import dev.panini.vyakaranam.ast.expandedInvocations
@@ -162,6 +163,22 @@ object VyakaranamExecutionAdapter {
             return null
         }
         return analyze(ukti)
+    }
+
+    private data class Written(val ukti: Ukti, val spans: List<List<dev.panini.vyakaranam.ast.DocumentSourceSpan>>)
+
+    private const val HELD_SENTENCES = 1024
+    private val sentences = object : LinkedHashMap<Written, Ukti>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Written, Ukti>) = size > HELD_SENTENCES
+    }
+
+    /**
+     * A loop builds its sentences anew in each round. The one with the same words in the same places is used again, so that its
+     * grammar, which no value changes, is worked out once.
+     */
+    private fun sameSentence(ukti: Ukti): Ukti {
+        val written = Written(ukti, ukti.grammaticalVakyas().map { vakya -> vakya.padas.flatMap { it.spans() } })
+        return synchronized(sentences) { sentences.getOrPut(written) { ukti } }
     }
 
     private fun analyze(ukti: Ukti): UktiAnalysis = analysisCache.getOrPut(ukti) {
@@ -480,7 +497,7 @@ object VyakaranamExecutionAdapter {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid prior-action construction.", error.languageDiagnostic("Invalid prior-action construction.", input.text)))
         }
         val executableUkti = when (val frequency = analyzeFrequencyAst(loweredUkti)) {
-            is FrequencyAnalysis.Resolved -> frequency.ukti
+            is FrequencyAnalysis.Resolved -> sameSentence(frequency.ukti)
             is FrequencyAnalysis.Invalid -> return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
                 frequency.diagnostic.message,
                 dev.panini.execution.ExecutionDiagnostic.from(frequency.diagnostic),

@@ -165,14 +165,14 @@ Open from this phase:
   found for the optional णिच् the tables give to चुरादि roots outside the two gaṇasūtras.
 - Done since: सन् after णिच्, आय and णिङ् (चुचोरयिषति, जुगोपायिषति, चिकामयिषते), every root of 7.2.49 with 7.4.55, 7.4.56 and 6.4.17, 7.2.41, 7.4.81,
   and यङ् of अट्, ऋ, अश् and ऊर्णु. A root in उ, ऊ or ऋ that is वेट् by 7.2.44 takes no इट् before सन् (सुसूषते): 7.2.12 withholds it, and
-  7.2.49 would not need to name स्वृ otherwise. Still open: 7.4.57 (मोक्षते, in the
-  karmakartari); the क्शा of चक्ष् before सन्; सन् of उङ्, ईङ्, ऋक्षि and अक्षूँ, which end in an error.
+  7.2.49 would not need to name स्वृ otherwise. Done since: 7.4.57 (मोक्षते, where the
+  speaker states that मुच् has no object). Still open: the क्शा of चक्ष् before सन्; सन् of उङ्, ईङ्, ऋक्षि and अक्षूँ, which end in an error.
 - Done since: the pada of सन् stems (1.3.57–62), 7.2.59–60, and यङ् of सूच्, सूत्र् and मूत्र्. सन् compared for the remaining 1,800 roots.
 - Done since: the kṛdantas of every root compared with the published tables (तृच्, तुमुन्, क्त्वा, ल्यप्, क्त, क्तिन्, घञ् and the rest). Still different on
   purpose: गुप्, तिज्, मान् and their like without सन् unless the sense is stated; ष्वक्क्, whose ष् stays; क्तिन् after ल्वादि (रीणि), by the vārttika on 8.2.44.
 - Done since: a stem stated with its affix: तृच् (कर्तारौ), मतुप् (धीमान्), ईयसुन् (गरीयान्), क्विन् (दिक्, दिग्भिः), and क्विप् of राज् (सम्राट्). Done since: root-final stems
   before a vowel ending (6.4.77, 6.4.82, 6.4.83, 6.4.85, 6.4.140, 1.4.4–1.4.6), 7.1.74 with a stated sense, खल् with सु and दुस्, and two upasargas in
-  the kṛt lexicon. Open: खल् with ईषत्, and with a second upasarga (सुप्रलम्भ). The noun list the lexicon is drawn from
+  the kṛt lexicon. Done since: खल् with ईषत् (ईषत्कर, ईषल्लभ) and with a second upasarga (सुप्रलम्भ). The noun list the lexicon is drawn from
   names no affix, so such stems join the lexicon only once a source gives their formation.
 - Declension: compared for samples of a published noun list. Right for stems in अ, इ, उ, इन् and अन् and feminines in आ and ई. Open: root nouns
   (सुधी, स्वभू, गोपा), agent nouns given only as a stem (कर्तारौ), stems in मत्, वत् and ईयस् given only as a stem, दिश् and दृश् (8.2.62), सम्राज् (8.2.36),
@@ -180,12 +180,12 @@ Open from this phase:
 - Done since: causative and यङ् compared for the remaining 1,814 roots, with 6.1.21, 6.1.31, 6.1.32, 6.1.49, 6.4.90, 6.4.91, 7.3.41, 7.4.96 and
   7.4.97 added. Still different on purpose: the stem of 3.1.5–3.1.6 roots (गोपयति without a stated sense), ष्वक्क्, a मित् root's long vowel only where
   the Dhātupāṭha's gaṇasūtras allow it (फणयति, ध्वनयति), the abhyāsa of जागृ-like stems (अददरिद्रत्), and the anusvāra spelling of the नुक् of 7.4.87.
-  Open: ईयङ् before णिच् (ऋतीययति), and the ऋक्षि and अट्ट् groups.
-- Done since: 7.3.39, 6.1.55 and 7.1.65–7.1.67. Open: खल् in the kṛdanta engine (ईषत्प्रलम्भः), and सन् of उङ्, ईङ्, ऋक्षि and अक्षूँ, whose published forms
+  Done since: ईयङ् before णिच् (ऋतीययति beside अर्तयति). Open: the ऋक्षि and अट्ट् groups.
+- Done since: 7.3.39, 6.1.55 and 7.1.65–7.1.67. Open: सन् of उङ्, ईङ्, ऋक्षि and अक्षूँ, whose published forms
   (ऊषिषते, ऋचिक्षयिषति) need a source before they are modelled.
 - The लुङ् of a यङ्लुक् stem of भू, and यङ्लुक् of aniṭ roots before वलादि affixes.
-- Accents: underived stems need theirs stated (the Uṇādi and Phiṭsūtra accents are not here). Not modelled: 6.1.169, 170, 187, 195, stems in आय, ईयङ् and णिङ्, words with two accents (6.2.51,
-  140, 141), and the sūtras of 6.2 not named above.
+- Accents: underived stems need theirs stated (the Uṇādi and Phiṭsūtra accents are not here). Done since: 6.1.169, 170, 187 (with 6.4.74), 195, 200 and 222, and
+  words with two or three accents (6.2.51, 140–142). Not modelled: stems in आय, ईयङ् and णिङ्, and the sūtras of 6.2 not named above.
 - 6.4.14's bha stems for 8.2.79 (धुर्यः).
 
 ## Still open
@@ -214,7 +214,7 @@ Open from this phase:
 - 6.4.19 (पृष्ट, द्यूत), 6.4.20 (स्रूत), 6.4.21 (तूर्ण, मूर्त); 6.1.16 for ज्या, व्यध्, व्यच्, वश्, प्रच्छ्, व्रश्च् (now stored as व्रस्च्, its
   upadeśa); 8.2.36 for छ-final roots and व्रश्च् (प्रष्टा, वृक्ण); 7.3.80 (पुनाति, लुनाति, जिनाति); 8.2.77 for every
   र्/व्-final root (सीव्यति); seṭ क्त्वा is not kit for 7.3.86 (देवित्वा, वर्तित्वा).
-  Open: 6.4.19–21 before क्वि and nasals; व्यच् as कुटादि (विचिता).
+  Done since: 6.4.19–21 before क्वि and nasals. Open: व्यच् as कुटादि (विचिता).
 - 7.3.86 now acts before शप् (बोधति, वर्तते; it had been missing for every भ्वादि root), giving way to 7.3.75 and 7.3.78.
   7.3.82 (मेद्यति), 6.4.89 (गूहति), 8.2.18 (कल्पते), 6.4.109 (कुर्यात्, inside 6.4.108), 7.4.77 (पिपर्ति), 7.4.12 (शश्रुः/शशरुः), and
   in लुट्/लृट् the णिच् of चुरादि before इट् (चोरयिता) and guṇa for जुहोत्यादि (होता). `VerbStemGunaTest`.
@@ -224,7 +224,8 @@ Open from this phase:
 - 1.2.26 (लिखित्वा/लेखित्वा) and 7.2.28 (रुष्ट/रुषित, तूर्ण/त्वरित) are optional branches. The sup ids read by 6.4.134, 6.4.138–139
   and 7.1.53 were misspelt, so राज्ञोः and राज्ञाम् were missed.
 - `AncuStems` recognises an अञ्चु stem from a list of first members, so प्राच् and प्रत्यच् need no provenance from the caller; तिरश्चः too.
-  Open: 6.4.19–21 before क्वि (the kṛt engine offers no क्विप्); पिपॄयात् for पिपूर्यात्; विष्वद्र्यच् (6.3.92).
+  Done since: क्विप् (3.2.76, 3.2.178 with its vārttikas) with 6.4.15, 6.4.19–21, 6.4.40 and 6.3.116 before it and the pada-final changes of 8.2
+  after it; विष्वद्र्यच् (6.3.92). पिपूर्यात् stands: 7.1.102 gives पॄ its उर् before the ङित् यासुट्. Open: अमुमुयङ् (8.2.80 after 6.3.92). `KvipFormsTest`.
 - 8.2.33 वा द्रुहमुहष्णुहष्णिहाम् (मूढ/मुग्ध, मोढृ/मोग्धृ, द्रोग्धृ/द्रोढृ) is a second branch of 8.2.31 and 8.2.32;
   `KrdantaEngine.deriveAll` now branches the final-consonant stage too.
 - 8.3.63 प्राक्सितादड्व्यवायेऽपि and 8.3.71 सिवादीनां वाड्व्यवायेऽपि: the upasarga ṣatva across अट् (न्यषिञ्चत्,

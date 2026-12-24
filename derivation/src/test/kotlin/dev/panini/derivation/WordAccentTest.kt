@@ -94,6 +94,68 @@ class WordAccentTest {
             sanadiPratyayas = listOf(c[4]).filter(String::isNotEmpty), prayoga = if (c[5] == "KARMANI") Prayoga.KARMANI else Prayoga.KARTARI, yangLuk = c[5] == "LUK"))
     }
 
+    /** 6.1.187 without the अट् (6.4.74), and 6.1.195 where the object is spoken of as the agent. */
+    @Test fun `aorists with माङ् and objects spoken of as agents`() = check("""
+        08.0010|LUNG|TAS|MANG_YOGA|कार्ष्टा॑म् का॒र्ष्टाम्
+        09.0016|LUNG|TAS|MANG_YOGA|लावि॑ष्टाम् ला॒विष्टा॑म्
+        08.0010|LUNG|MIP|MANG_YOGA|कार्ष॑म् का॒र्षम्
+        09.0016|LUNG|MIP|MANG_YOGA|लावि॑षम् ला॒विष॑म्
+        09.0016|LAT|TA|KARMAKARTR|लूय॑ते लू॒यते॑
+        09.0017|LAT|TA|KARMAKARTR|स्तीर्य॑ते स्ती॒र्यते॑
+        07.0002|LAT|TA|KARMAKARTR|भि॒द्यते॑
+        09.0016|LAT|TA||लू॒यते॑
+    """) { c ->
+        val a = TingAffix.valueOf(c[2])
+        accent.tinanta(TingantaDerivationRequest(c[0], a.vacana, a.purusha, Lakara.valueOf(c[1]), pada = a.pada,
+            prayoga = if (c[1] == "LAT") Prayoga.KARMANI else Prayoga.KARTARI, environments = setOfNotNull(c[3].takeIf(String::isNotEmpty)?.let(DerivationalEnvironment::valueOf))))
+    }
+
+    @Test fun `no augment with माङ्`() {
+        fun form(root: String, affix: TingAffix, lakara: Lakara) = TingantaEngine().deriveAll(TingantaDerivationRequest(root, affix.vacana, affix.purusha, lakara, pada = affix.pada,
+            environments = setOf(DerivationalEnvironment.MANG_YOGA))).map { it.final.surface }
+        assertEquals(listOf("भूत्", "भूद्"), form("01.0001", TingAffix.TIP, Lakara.LUNG))
+        assertEquals(listOf("कार्षीत्", "कार्षीद्"), form("08.0010", TingAffix.TIP, Lakara.LUNG))
+        assertEquals(listOf("करोत्", "करोद्"), form("08.0010", TingAffix.TIP, Lakara.LANG))
+        assertEquals(listOf("ईहिष्ट"), form("01.0719", TingAffix.TA, Lakara.LUNG))
+        assertEquals(listOf("ईहत"), form("01.0719", TingAffix.TA, Lakara.LANG))
+    }
+
+    /** 6.1.169, 6.1.170 and 6.1.222. */
+    @Test fun `case endings after a compound and after अञ्च्`() {
+        fun forms(stem: String, udatta: Int, vibhakti: Vibhakti, vacana: Vacana, uttarapada: String? = null, chandas: Boolean = false) =
+            accent.inflect(AccentedWord.of(stem, udatta), vibhakti, vacana, uttarapada = uttarapada, chandas = chandas).map { signs(it.marked()) }
+        val eka = Vacana.EKAVACANA; val bahu = Vacana.BAHUVACANA
+        assertEquals(listOf("प॒र॒म॒वा॒चा", "प॒र॒म॒वाचा॑").map(::signs), forms("परमवाच्", 3, Vibhakti.TRTIYA, eka, "वाच्"))
+        assertEquals(listOf(signs("अ॒ग्नि॒चिता॑")), forms("अग्निचित्", 2, Vibhakti.TRTIYA, eka))
+        assertEquals(listOf(signs("सु॒गुना॑")), forms("सुगु", 1, Vibhakti.TRTIYA, eka, "गो"))
+        assertEquals(listOf(signs("द॒धीचः॑")), forms("दध्यच्", 1, Vibhakti.DVITIYA, bahu))
+        assertEquals(listOf(signs("म॒धूचा॑")), forms("मध्वच्", 1, Vibhakti.TRTIYA, eka))
+        assertEquals(listOf(signs("द॒धी॒चः")), forms("दध्यच्", 1, Vibhakti.DVITIYA, bahu, chandas = true))
+        assertEquals(listOf(signs("प्र॒ती॒चः")), forms("प्रत्यच्", 1, Vibhakti.DVITIYA, bahu, chandas = true))
+    }
+
+    /** 6.1.200, 6.2.51 and 6.2.140–6.2.142: accents that one rule gives together. */
+    @Test fun `words with two or three accents`() {
+        assertEquals(listOf("कर्त॒वै", "अन्वे॑त॒वै", "परि॑स्तरित॒वै", "अ॒भिच॑रित॒वै").map(::signs),
+            listOf("कर्तवै" to null, "अन्वेतवै" to "अनु", "परिस्तरितवै" to "परि", "अभिचरितवै" to "अभि").map { (word, gati) -> signs(accent.tavai(word, gati).marked()) })
+        fun word(text: String, vararg udattas: Int) = AccentedWord.of(text, null).let { it.copy(accents = it.accents.mapIndexed { i, a -> if (i in udattas) AccentType.UDATTA else a }) }
+        fun nominative(stem: String, first: AccentedWord, second: AccentedWord, type: SamasaType, vacana: Vacana, vararg senses: SamasaSense) =
+            signs(accent.compound(stem, first, second.surface, type, senses = senses.toSet(), secondAccent = second).single()
+                .let { accent.inflect(it.word, Vibhakti.PRATHAMA, vacana).single() }.marked())
+        val gods = SamasaSense.DEVATA; val dvandva = SamasaType.DVANDVA; val dual = Vacana.DVIVACANA; val one = Vacana.EKAVACANA
+        val indra = word("इन्द्र", 0)
+        assertEquals(signs("वन॒स्पतिः॑"), nominative("वनस्पति", word("वन", 0), word("पति", 0), SamasaType.TATPURUSA, one))
+        assertEquals(signs("बृह॒स्पतिः॑"), nominative("बृहस्पति", word("बृहत्", 0), word("पति", 0), SamasaType.TATPURUSA, one))
+        assertEquals(signs("नरा॒शंसः॑"), nominative("नराशंस", word("नर", 0), word("शंस", 0), SamasaType.TATPURUSA, one))
+        assertEquals(signs("इन्द्रा॒सोमौ॑"), nominative("इन्द्रासोम", indra, word("सोम", 0), dvandva, dual, gods))
+        assertEquals(signs("इन्द्रा॒वरु॑णौ"), nominative("इन्द्रावरुण", indra, word("वरुण", 0), dvandva, dual, gods))
+        assertEquals(signs("इन्द्रा॒बृह॒स्पती॑"), nominative("इन्द्राबृहस्पति", indra, word("बृहस्पति", 0, 2), dvandva, dual, gods))
+        assertEquals(signs("इ॒न्द्रा॒ग्नी"), nominative("इन्द्राग्नि", indra, word("अग्नि", 1), dvandva, dual, gods))
+        assertEquals(signs("इ॒न्द्र॒वा॒यू"), nominative("इन्द्रवायु", indra, word("वायु", 1), dvandva, dual, gods))
+        assertEquals(signs("सोमा॑रु॒द्रौ"), nominative("सोमारुद्र", word("सोम", 0), word("रुद्र", 1), dvandva, dual, gods))
+        assertEquals(signs("प्ल॒क्ष॒न्य॒ग्रो॒धौ"), nominative("प्लक्षन्यग्रोध", word("प्लक्ष", 0), word("न्यग्रोध", 0), dvandva, dual))
+    }
+
     @Test fun `krt words`() = check("""
         डुपचँष्|GHAN||पा॒कः
         त्यजँ|GHAN||त्या॒गः

@@ -144,7 +144,7 @@ object PaniniModuleMetadataCodec {
         appendLine("class=${encoded(metadata.className)}")
         metadata.procedures.sortedBy(PaniniExportedProcedure::symbol).forEach { procedure ->
             val parameters = procedure.parameters.joinToString(",") {
-                "${encoded(it.nameStem)}:${it.type.name}:${it.participantOrdinal ?: ""}"
+                "${encoded(it.nameStem)}:${it.type.name}:${it.participantOrdinal ?: ""}${it.schema?.let { name -> ":" + encoded(name) }.orEmpty()}"
             }
             appendLine(listOf(
                 "procedure", encoded(procedure.symbol), encoded(procedure.methodName),
@@ -176,9 +176,9 @@ object PaniniModuleMetadataCodec {
             val parts = line.split('|')
             val parameters = parts[4].takeIf(String::isNotEmpty)?.split(',')?.map { parameter ->
                 val pair = parameter.split(':')
-                require(pair.size == 3) { "Invalid procedure parameter metadata." }
+                require(pair.size in 3..4) { "Invalid procedure parameter metadata." }
                 PrakriyaParameter(decoded(pair[0]), PrakriyaValueType.valueOf(pair[1]),
-                    pair[2].takeIf(String::isNotEmpty)?.toLong())
+                    pair[2].takeIf(String::isNotEmpty)?.toLong(), schema = pair.getOrNull(3)?.let(::decoded))
             }.orEmpty()
             PaniniExportedProcedure(
                 decoded(parts[1]), decoded(parts[2]), decoded(parts[3]).ifBlank { null }, parameters,
@@ -240,7 +240,8 @@ internal object PaniniModuleAnalyzer {
             .mapNotNull { stem -> dev.panini.execution.StandardLibrary.file(stem)?.let { file ->
                 PaniniModuleSource(dev.panini.execution.StandardLibrary.PREFIX + file.name, file.readText(), isEntryPoint = false) } }
         val descriptor = if (library.isEmpty()) module else module.copy(sources = module.sources + library)
-        val parsed = descriptor.sources.associateWith { parseSource(it.content) }
+        val parsed = descriptor.sources.associateWith { parseSource(it.content) }.toMutableMap()
+        val brought = mutableMapOf<PaniniModuleSource, List<PvmScriptStatement>>()
         // An import names another file of the module and procedures it declares.
         descriptor.sources.forEach { source ->
             dev.panini.execution.Imports.all(source.content).forEach { import ->
@@ -250,12 +251,15 @@ internal object PaniniModuleAnalyzer {
                         "No file ${import.file} is in the module."))
                 val declared = parsed.getValue(from).filterIsInstance<PvmScriptStatement.PrakriyaDefinition>()
                     .mapTo(mutableSetOf()) { it.prakriya.nameIdentity.substringBefore("+").trim() }
-                import.procedures.firstOrNull { it !in declared }?.let { missing ->
-                    throw dev.panini.execution.PvmSemanticException(dev.panini.execution.Imports.failure(import,
-                        "${from.name} has no procedure $missing."))
+                import.procedures.filter { it !in declared }.takeIf { it.isNotEmpty() }?.let { values ->
+                    val setting = dev.panini.execution.SharedValues.bring(parsed.getValue(from), values, from.name) {
+                        throw dev.panini.execution.PvmSemanticException(dev.panini.execution.Imports.failure(import, it)) }
+                    if (source.isEntryPoint) brought.merge(source, setting) { held, new -> held + new.filter { it !in held } }
                 }
             }
         }
+        // What the program brings is set before its own first sentence.
+        brought.forEach { (source, setting) -> parsed[source] = setting + parsed.getValue(source) }
         // A compound may name procedures of the module's other files.
         val projectNames = parsed.values.flatten().filterIsInstance<PvmScriptStatement.PrakriyaDefinition>()
             .mapTo(mutableSetOf()) { it.prakriya.nameIdentity.substringBefore("+").trim() }

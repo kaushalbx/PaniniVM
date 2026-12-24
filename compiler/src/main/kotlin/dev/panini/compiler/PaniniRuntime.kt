@@ -94,6 +94,9 @@ object PaniniRuntime {
     }
 
     @JvmStatic
+    fun mahaSankhya(digits: String): SanskritValue = SanskritValue.MahaSankhya(java.math.BigInteger(digits))
+
+    @JvmStatic
     fun rational(numerator: Long, denominator: Long, word: String): SanskritValue =
         SanskritValue.Rational(numerator, denominator, word)
 
@@ -143,6 +146,8 @@ object PaniniRuntime {
         requiredSanadi: String,
     ): DhatuOperation {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
+        // A stem with क्यङ् is a root by 3.1.32, not an entry of the Dhātupāṭha (§4.2).
+        dev.panini.execution.DenominativeConversion.operation(dhatuUpadesha, operationName)?.let { return it }
         val sanadi = requiredSanadi.split(',').filter(String::isNotEmpty).toSet()
         if (sanadi.isEmpty()) return DhatuPatha.resolveOperation(dhatuUpadesha, operationName)
         return DhatuPatha.all.asSequence()
@@ -199,6 +204,11 @@ object PaniniRuntime {
     @JvmStatic
     fun failContract(code: String, message: String): Unit = throw CompiledPaniniExecutionException.from(
         dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.ExecutionDiagnostic(code, message)), "Contract")
+
+    /** ऊनत्वात् न सिध्यति: the program's own failure, with its cause. */
+    @JvmStatic
+    fun failStated(cause: String): Unit = throw CompiledPaniniExecutionException.from(
+        dev.panini.execution.CollectionDiagnostics.failure(dev.panini.execution.FailureCause.stated(cause)), "Statement")
 
     /** Recursion has no language-level bound; exhausting the host stack is an ordinary failure. */
     @JvmStatic

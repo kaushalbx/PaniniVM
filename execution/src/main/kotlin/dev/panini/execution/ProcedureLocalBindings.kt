@@ -25,12 +25,14 @@ class ProcedureLocalBindings private constructor(
     val scopeIdentity: LocalScopeIdentity,
     private val parent: ProcedureLocalBindings? = null,
     private val procedureBoundary: Boolean = false,
+    /** These bindings without the names one invocation gave its antecedents ([withReferentAliases]). */
+    private val unaliased: ProcedureLocalBindings? = null,
 ) {
     private class Slot(var value: SanskritValue, val owner: LocalScopeIdentity,
         val declaration: dev.panini.vyakaranam.ast.SubantaPada?,
         val identity: LocalReferentIdentity = LocalReferentIdentity()) {
+        private val agreement by lazy(LazyThreadSafetyMode.PUBLICATION) { ReferentAgreement.fromDeclaration(declaration) }
         fun referent(): LocalReferent {
-            val agreement = ReferentAgreement.fromDeclaration(declaration)
             return LocalReferent(identity, owner, declaration, agreement.numbers, agreement.genders, value)
         }
     }
@@ -40,7 +42,16 @@ class ProcedureLocalBindings private constructor(
         override val entries: Set<Map.Entry<String, SanskritValue>>
             get() = slots.mapValues { it.value.value }.entries
     }
-    val names: Set<String> get() = parent?.names.orEmpty() + slots.keys
+    // The slots of a scope are fixed when it is made; only the values in them change.
+    val names: Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) { parent?.names.orEmpty() + slots.keys }
+    private val visibleSlots: List<Slot> by lazy(LazyThreadSafetyMode.PUBLICATION) { names.mapNotNull(::slot).distinctBy { it.identity } }
+    private val visibleIdentities: Set<LocalReferentIdentity> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        visibleSlots.mapTo(mutableSetOf()) { it.identity } }
+    private fun slot(name: String): Slot? = slots[name] ?: parent?.slot(name)
+
+    /** What a called procedure may see of its caller: a caller's own names for its antecedents are not among them. */
+    fun forCall(): ProcedureLocalBindings = unaliased ?: this
+    val invocationAliases: Set<String> get() = unaliased?.let { slots.keys - it.slots.keys }.orEmpty()
     val hasProcedureOwner: Boolean get() = procedureBoundary || parent?.hasProcedureOwner == true
 
     /** Lexical children may shadow a role; an unrelated dynamic caller must not. */
@@ -58,13 +69,12 @@ class ProcedureLocalBindings private constructor(
     fun referent(name: String): LocalReferent? = slots[name]?.referent() ?: parent?.referent(name)
 
     /** Visible bindings, deduplicated by identity rather than alias spelling or value equality. */
-    fun visibleReferents(): List<LocalReferent> = names.mapNotNull(::referent).distinctBy { it.identity }
+    fun visibleReferents(): List<LocalReferent> = visibleSlots.map { it.referent() }
 
     /** A procedure's pronouns cannot acquire antecedents from its dynamic caller. */
     fun anaphoricReferents(): List<LocalReferent> {
         val inherited = if (procedureBoundary) emptyList() else parent?.anaphoricReferents().orEmpty()
         val local = slots.values.map { it.referent() }.distinctBy { it.identity }
-        val visibleIdentities = visibleReferents().mapTo(mutableSetOf()) { it.identity }
         return (local + inherited).distinctBy { it.identity }.filter { it.identity in visibleIdentities }
     }
 
@@ -75,7 +85,7 @@ class ProcedureLocalBindings private constructor(
 
     /** Invocation-owned aliases address existing visible cells, never copied values. */
     fun withReferentAliases(aliases: Map<String, LocalReferentIdentity>): ProcedureLocalBindings {
-        val visible = visibleReferents().mapTo(mutableSetOf()) { it.identity }
+        val visible = visibleIdentities
         fun cell(identity: LocalReferentIdentity): Slot? =
             slots.values.firstOrNull { it.identity === identity } ?: parent?.findCell(identity)
         val additions = aliases.mapValues { (name, identity) ->
@@ -83,7 +93,7 @@ class ProcedureLocalBindings private constructor(
             require(identity in visible) { "Referent alias requires a visible antecedent." }
             requireNotNull(cell(identity))
         }
-        return ProcedureLocalBindings(slots + additions, scopeIdentity, parent, procedureBoundary)
+        return ProcedureLocalBindings(slots + additions, scopeIdentity, parent, procedureBoundary, unaliased = forCall())
     }
 
     private fun findCell(identity: LocalReferentIdentity): Slot? =

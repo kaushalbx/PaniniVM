@@ -29,6 +29,16 @@ enum class SvaraMark {
     UDATTA_LOPA,
     /** A third or later case ending after a stem of one vowel in सु (6.1.168). */
     EKAC_VIBHAKTI,
+    /** The same after a compound, not one formed by a नित्य rule, whose last member has one vowel, the accented one (6.1.169). */
+    ANITYASAMASA_EKAC,
+    /** A weak case ending after अञ्च् in the Veda (6.1.170), and one before which अञ्च् is only च् (6.1.222). */
+    ANC_VIBHAKTI, CAU,
+    /** The ending of a stem in सिच्, said without अट् (6.1.187). */
+    SIJANTA,
+    /** यक् after a vowel-final root whose object is spoken of as the agent (6.1.195). */
+    KARTRYAK,
+    /** A word in तवै (6.1.200), and one with a gati right before it (6.2.51). */
+    TAVAI, GATI_TAVAI,
     /** नाम् after an antodātta stem whose vowel is short before मतुप् (6.1.177). */
     NAM,
     /** A consonant-initial ending after षट्, त्रि, चतुर् (6.1.179), and one beginning with a झल् in a word of three vowels or more (6.1.180). */
@@ -81,6 +91,8 @@ enum class SamasaSense {
     NISHTHANTA_PURVA, HINA, KARMANI, HIRANYA_PARIMANA, SHILPI, PRASHAMSA, YUKTA, ANGA,
     BHAKTA_TADARTHA, UPAMANA, NINI, NIVASANTAH, UDICYA_NAGARA, GUNA_KARTSNYA, VAYAS, MISHRA,
     NAPUMSAKA, PRACAM_DESHA, SAMJNA, KSHEPA, LAKSHANA, AUPAMYA, AVASTHA, GARHA,
+    /** The members name gods (6.2.141). */
+    DEVATA,
     PUM_PURVA, ACARYADI, VANA, SANDHI_SAMAYA, RSHI, SVANGA, DIKSHABDA, AVAYAVA,
 }
 
@@ -95,6 +107,9 @@ data class SamasaSvara(
     /** What the first member is: TULYARTHA, TRTIYA, SAPTAMI, UPAMANA, AVYAYA, DVITIYA, KRTYA or CATURTHI. */
     val purvapada: String? = null,
     val senses: Set<SamasaSense> = emptySet(),
+    /** Where the members' own accents stand in the finished word, for the compounds that keep both (6.2.140, 6.2.141). */
+    val firstAccents: List<Int> = emptyList(),
+    val secondAccents: List<Int> = emptyList(),
 ) {
     private fun vowels(text: String) = text.toVarnas().count { it is Svara }
     val firstVowels get() = vowels(first)
@@ -119,3 +134,7 @@ data class SamasaSvara(
 /** The vowel that carries the word's udātta or independent svarita, with the rest left to 6.1.158. */
 fun DerivationState.placeSvara(vowelIndex: Int, sutra: String, accent: AccentType = AccentType.UDATTA): DerivationState =
     copy(svaraAssignments = listOf(SvaraAssignment(vowelIndex, accent, SvaraAssignmentSource.Sutra(sutra))))
+
+/** The vowels that one sūtra makes udātta together (युगपत्): कर्त॒वै, इन्द्रा॒वरु॑णौ. */
+fun DerivationState.placeSvaras(vowels: List<Int>, sutra: String): DerivationState =
+    copy(svaraAssignments = vowels.distinct().sorted().map { SvaraAssignment(it, AccentType.UDATTA, SvaraAssignmentSource.Sutra(sutra)) })

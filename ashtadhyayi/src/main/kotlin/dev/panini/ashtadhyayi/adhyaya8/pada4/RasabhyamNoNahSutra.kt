@@ -63,6 +63,7 @@ object RasabhyamNoNahSutra : Sutra<DerivationState, DerivationChange>(
             val (triggerTerm, triggerIndex) = positions[i]
             val trigger = triggerTerm.varnas[triggerIndex]
             if (trigger !in triggers) continue
+            if (AtkupvangnumvyavayePiSutra.acrossNumerals(triggerTerm, positions[i + 1].first)) continue
             val (targetTerm, targetIndex) = positions[i + 1]
             if (!context.areInSameCompletedPada(triggerTerm, triggerIndex, targetTerm, targetIndex)) continue
             if (targetTerm.varnas[targetIndex] == Vyanjana.NA) return Target(targetTerm, targetIndex, trigger)

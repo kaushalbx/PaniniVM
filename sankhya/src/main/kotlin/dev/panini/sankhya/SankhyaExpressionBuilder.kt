@@ -1,6 +1,18 @@
 package dev.panini.sankhya
 
+import java.math.BigInteger
+
 class SankhyaExpressionBuilder {
+
+    /** Past the range of Long the coefficient of कोटि is itself such a number: कोटिकोटि. */
+    fun build(value: BigInteger): SankhyaExpression {
+        require(value.signum() >= 0) { "Negative numbers are not supported: $value" }
+        if (value.bitLength() <= 63) return build(value.toLong())
+        val koti = SankhyaExpression.Primitive(PrimitiveSankhya.KOTI)
+        val (coefficient, remainder) = value.divideAndRemainder(BigInteger.valueOf(PrimitiveSankhya.KOTI.value))
+        val whole = SankhyaExpression.Multiply(build(coefficient), koti)
+        return if (remainder.signum() == 0) whole else SankhyaExpression.Adhika(remainder = build(remainder.toLong()), base = whole)
+    }
 
     fun build(value: Long): SankhyaExpression {
         require(value >= 0L) { "Negative numbers are not supported: $value" }

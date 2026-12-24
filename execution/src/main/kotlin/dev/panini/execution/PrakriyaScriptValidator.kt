@@ -210,6 +210,10 @@ object PrakriyaScriptValidator {
             parameters.groupBy(PrakriyaParameter::nameStem).filterValues { it.size > 1 }.keys.forEach { name ->
                 diagnostics += diagnostic(source, name, "The parameter '$name' is declared more than once.")
             }
+            parameters.mapNotNull(PrakriyaParameter::schema).filter { registry.resolveSchema(it) == null }.forEach { schema ->
+                diagnostics += diagnostic(source, schema, PrakriyaDiagnostics.unknownSchema(schema))
+                    .copy(code = PrakriyaDiagnostics.UNKNOWN_SCHEMA, offendingText = schema)
+            }
             val results = definition.body.mapNotNull(PrakriyaSignatureDeclarationParser::result)
             if (results.size > 1) {
                 diagnostics += diagnostic(source, "परिणाम", "A प्रक्रिया may declare only one result.")

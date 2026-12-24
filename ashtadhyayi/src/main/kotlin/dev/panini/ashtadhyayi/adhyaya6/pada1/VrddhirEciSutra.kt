@@ -7,6 +7,8 @@ import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.TermCompositionDomain
 import dev.panini.derivation.TermKind
 import dev.panini.derivation.findInternalVowelJunction
 import dev.panini.derivation.matchesAffix
@@ -42,7 +44,7 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         if (internalPair(context) != null) return true
         if (context.terms.size < 2) return false
-        if (augmentRootPair(context) != null) return true
+        if (augmentRootPair(context) != null || numeralPair(context) != null) return true
         val leftTerm = context.terms[context.terms.size - 2]
         if (leftTerm.id == "shap" && context.terms.size > 2) {
             val previous = context.terms[context.terms.size - 3]
@@ -83,8 +85,9 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
                 explanation = "6.1.88: Vṛddhi substitution (${substitute.toDevanagari()}) for augment अ + ${rootVowel.devanagari}.",
             )
         }
-        val leftTerm = terms[terms.size - 2]
-        val rightTerm = terms.last()
+        val at = numeralPair(context) ?: (terms.size - 2)
+        val leftTerm = terms[at]
+        val rightTerm = terms[at + 1]
 
         val leftVarnas = leftTerm.varnas
         val rightVarnas = rightTerm.varnas
@@ -106,6 +109,15 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
     private fun internalPair(context: DerivationState) = context.findInternalVowelJunction { left, right ->
         left in setOf(Svara.A, Svara.AA) && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, right)
     }
+
+    /** Two members anywhere in a numeral compound: त्र्यधिक + एकाधिक + शत, त्र्यधिकैकाधिकशत. 6.1.87 leaves them to this rule. */
+    private fun numeralPair(context: DerivationState): Int? =
+        (0 until context.terms.lastIndex).firstOrNull { isNumeralPair(context.terms[it], context.terms[it + 1]) }
+
+    internal fun isNumeralPair(left: DerivationTerm, right: DerivationTerm): Boolean =
+        left.compositionDomain == TermCompositionDomain.SANKHYA && right.compositionDomain == TermCompositionDomain.SANKHYA &&
+            left.varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
+            right.varnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, it) } == true
 
     private fun augmentRootPair(context: DerivationState): Int? {
         val engine = Ashtadhyayi.pratyaharaEngine

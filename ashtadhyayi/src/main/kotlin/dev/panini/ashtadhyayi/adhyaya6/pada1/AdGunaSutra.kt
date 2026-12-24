@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.saidWithMang
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
@@ -59,9 +60,10 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val rightTerm = context.terms[index + 1]
             if (rightTerm.upadesha == "इट्" && rightTerm.varnas.lastOrNull() == Vyanjana.TTA) return@any false
             if (abhyasaWaits(context, leftTerm)) return@any false
+            if (VrddhirEciSutra.isNumeralPair(leftTerm, rightTerm)) return@any false
             if (context.upasargaWaitsForLyap(leftTerm)) return@any false
             // The अट् or आट् of लङ् comes before यक् joins the ending: ऐज्येताम्.
-            if (leftTerm.upadesha == "यक्" && context.effectiveContext.rupa.lakara == Lakara.LANG && context.allEffectiveTerms.none { it.id == "at-agama" }) return@any false
+            if (leftTerm.upadesha == "यक्" && context.effectiveContext.rupa.lakara == Lakara.LANG && !context.saidWithMang() && context.allEffectiveTerms.none { it.id == "at-agama" }) return@any false
             // An upasarga with a root in अ or आ is 6.1.101: प्रात्य.
             if (leftTerm.id == "upasarga_1" && rightTerm.varnas.firstOrNull() in setOf(Svara.A, Svara.AA)) return@any false
             // 6.1.90 is the rule for आट्: ऐरिरत्.
@@ -124,6 +126,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                 terms[position].varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
                 !(terms[position].id == "upasarga_1" && terms[position + 1].varnas.firstOrNull() in setOf(Svara.A, Svara.AA)) &&
                 !abhyasaWaits(context, terms[position]) &&
+                !VrddhirEciSutra.isNumeralPair(terms[position], terms[position + 1]) &&
                 !(terms[position].upadesha == "आट्" && terms[position].createdBySutra == "6.4.72") &&
                 !(terms[position + 1].upadesha == "आम्" && position + 1 != terms.lastIndex) &&
                 !(terms[position].id == "shap" && terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) &&

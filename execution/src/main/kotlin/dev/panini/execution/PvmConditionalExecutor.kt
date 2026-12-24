@@ -86,7 +86,10 @@ internal class PvmConditionalExecutor(
             )
         }
         // च conjoins clauses left to right: when this one holds, the next decides; a false one selects the alternate.
-        if (condition && node.conjuncts.isNotEmpty()) return conditionResults + execute(request.copy(conditional =
+        if (condition && !node.disjunctive && node.conjuncts.isNotEmpty()) return conditionResults + execute(request.copy(conditional =
+            node.copy(condition = node.conjuncts.first(), conjuncts = node.conjuncts.drop(1))))
+        // वा: when this one fails, the next decides.
+        if (!condition && node.disjunctive && node.conjuncts.isNotEmpty()) return conditionResults + execute(request.copy(conditional =
             node.copy(condition = node.conjuncts.first(), conjuncts = node.conjuncts.drop(1))))
         val branch = if (condition) node.consequent else node.alternate
         // With no branch to run the conditional has the condition's own value, असत्य, as its result.

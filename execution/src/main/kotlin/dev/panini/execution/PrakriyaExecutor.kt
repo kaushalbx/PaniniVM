@@ -55,7 +55,7 @@ internal class PrakriyaExecutor {
             return listOf(failure.toFailure("Invalid procedure inputs.", invocation.fullText))
         }
 
-        validateArguments(invocation, signature, argTerms, callFrame)?.let { return listOf(it) }
+        validateArguments(request.registry, invocation, signature, argTerms, callFrame)?.let { return listOf(it) }
         validateGuards(invocation, argTerms, callFrame)?.let { return listOf(it) }
 
         val results = mutableListOf<ExecutionResult>()
@@ -114,6 +114,7 @@ internal class PrakriyaExecutor {
     }
 
     private fun validateArguments(
+        registry: PrakriyaRegistry,
         invocation: PrakriyaInvocation,
         signature: PrakriyaSignature,
         terms: List<String>,
@@ -133,7 +134,13 @@ internal class PrakriyaExecutor {
         }
         val mismatch = signature.parameters.zip(terms).withIndex().firstOrNull { (index, pair) ->
             val value = frame.arguments.getOrNull(index)
-            if (value != null) !PrakriyaValueClassifier.accepts(pair.first.type, value)
+            val schema = pair.first.schema
+            if (value != null && schema != null) {
+                val declared = registry.resolveSchema(schema) ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
+                    PrakriyaDiagnostics.unknownSchema(schema),
+                    diagnostic = ExecutionDiagnostic(PrakriyaDiagnostics.UNKNOWN_SCHEMA, PrakriyaDiagnostics.unknownSchema(schema)))
+                !PrakriyaValueClassifier.fitsSchema(value, schema, declared.fields)
+            } else if (value != null) !PrakriyaValueClassifier.accepts(pair.first.type, value)
             else pair.first.type != PrakriyaValueType.UNCONSTRAINED &&
                 PrakriyaValueClassifier.classifyTerm(pair.second) != pair.first.type
         } ?: return null

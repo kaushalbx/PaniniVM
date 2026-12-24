@@ -132,6 +132,8 @@ internal object DhatuCache {
     internal fun resolve(tinganta: TingantaPada): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
         if (tinganta.hasContradictorySanadiVikarana()) return null
+        // A stem with क्यङ् is a root by 3.1.32, not an entry of the Dhātupāṭha (§4.2).
+        dev.panini.execution.DenominativeConversion.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)?.let { return it }
         val text = tinganta.dhatu.mulaDhatu
         val requiredGana = tinganta.lexicalGanaConstraint()
         if (requiredGana != null) {

@@ -303,6 +303,15 @@ internal class SessionRuntime(
         if (persistSession) kriyaMemoryStore.save(sessionKey, memory)
     }
 
+    fun keepValue(sessionKey: String, name: String, value: SanskritValue?, speaker: String, listener: String, persistSession: Boolean) {
+        val context = sessions[sessionKey] ?: SambhashanaContext(speaker, listener)
+        recordSuccessfulTurn(sessionKey, context.copy(
+            previousResults = if (value == null) context.previousResults - name else context.previousResults + (name to value.toDisplayText()),
+            previousResultSamjnas = if (value == null) context.previousResultSamjnas - name else context.previousResultSamjnas + (name to value.samjnas),
+            previousTypedResults = if (value == null) context.previousTypedResults - name else context.previousTypedResults + (name to value),
+        ), persistSession)
+    }
+
     fun retainStructuredResult(sessionKey: String, value: SanskritValue, speaker: String, listener: String,
         persistSession: Boolean) {
         val context = sessions[sessionKey] ?: SambhashanaContext(speaker, listener)

@@ -172,6 +172,7 @@ class PvmLexerAdapter : LexerBase() {
             "PRATYAYA_MA", "PRATYAYA_TAMA", "PRATYAYA_TIYA", "PRATYAYA_AMACH", "TASIL",
             "AN", "INJ", "DHAK", "THAJ", "CHHA", "KAN", "AYANA", "IYA", "INA", "TYAP",
             "TYA", "HA", "DAA", "THAAL", "THAMU", "VAT", "DHAA",
+            "CARAT", "TAYAP", "SAATI", "CVI",
         )
         val STRI_TOKEN_NAMES = setOf("TAAP", "DAAP", "CHAAP", "NEEP", "NEESH", "NEEN", "UUNG", "TICH")
     }

@@ -3,7 +3,8 @@ package dev.panini.execution
 /**
  * The cause of a failure, named as a quality in the ablative (2.3.25 विभाषा गुणेऽस्त्रियाम्): `… अन्यथा रिक्तत्व + ङसिँ …`
  * (रिक्तत्वात्, "because of emptiness"). An अन्यथा that names a cause handles only failures with that cause; any
- * other failure goes on as if there were no अन्यथा. Each noun stands for the failure codes that are that cause.
+ * other failure goes on as if there were no अन्यथा. Each noun in [causes] stands for the
+ * failure codes that are that cause; any other is a cause the program gives itself.
  */
 object FailureCause {
     val causes: Map<String, Set<String>> = mapOf(
@@ -13,5 +14,15 @@ object FailureCause {
         "असिद्धत्व" to setOf("SHOULD_HOLD", "PRECONDITION", "POSTCONDITION"),
     )
 
-    fun matches(cause: String, code: String?): Boolean = code != null && code in causes[cause].orEmpty()
+    /** A failure the program itself states, with its cause: ऊनत्वात् न सिध्यति. */
+    const val STATED: String = "DOES_NOT_SUCCEED"
+
+    /** Whether [word] in the ablative names a cause: one of [causes], or any other quality in -त्व (5.1.119 तस्य भावस्त्वतलौ). */
+    fun names(word: String): Boolean = word in causes || word.length > 3 && word.endsWith("त्व")
+
+    fun matches(cause: String, diagnostic: ExecutionDiagnostic?): Boolean = diagnostic != null &&
+        (diagnostic.code in causes[cause].orEmpty() || diagnostic.code == STATED && diagnostic.cause == cause)
+
+    fun stated(cause: String): ExecutionDiagnostic = ExecutionDiagnostic(STATED,
+        "${cause}ात् न सिध्यति। (This does not succeed, because of $cause.)", cause = cause)
 }

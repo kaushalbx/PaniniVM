@@ -281,6 +281,9 @@ internal sealed interface CompilerInstruction {
     /** Normal-return contract for a procedure's declared structured result. */
     data class CheckProcedureResultSchema(val schema: String, val fields: List<String>) : CompilerInstruction
 
+    /** The input [name] must be a record of [schema]. */
+    data class CheckParameterSchema(val name: String, val schema: String, val fields: List<String>) : CompilerInstruction
+
     data class BuildList(val size: Int, val memberType: dev.panini.execution.ListMemberType? = null) : CompilerInstruction
 
     /** Expand only marked grammatical participant groups, not collection values. */
@@ -388,6 +391,17 @@ internal sealed interface CompilerInstruction {
     data object EndUntilUnchanged : CompilerInstruction
     /** Pushes whether फल equals the kept value; otherwise keeps फल and counts, failing past the bound. */
     data object IsUnchanged : CompilerInstruction
+    /** यदा यदा: what the names of rule [id] hold now, kept to tell a later change. */
+    data class NoteWatched(val id: String, val names: List<String>) : CompilerInstruction
+    /** Keeps what [names] were and which sentence changed them (चरट्, कुतः; FormerValue). */
+    data class NoteChanges(val names: List<String>, val note: dev.panini.vyakaranam.ast.ChangeNote) : CompilerInstruction
+    /** Replaces the value on the stack with what [what] asks of it (AskedValue). */
+    data class Asked(val what: String) : CompilerInstruction
+    /** Pushes whether one of the names of rule [id] has changed since it was last noted. */
+    data class IsWatchedChanged(val id: String, val names: List<String>) : CompilerInstruction
+    /** The rule's action is no part of the sentence before it: फल is kept, and put back by [EndWatched]. */
+    data object BeginWatched : CompilerInstruction
+    data class EndWatched(val id: String, val names: List<String>) : CompilerInstruction
     data object BeginTrial : CompilerInstruction
     data object EndTrial : CompilerInstruction
     /** At a trial's handler: the state before the trial is put back and the failure goes on. */
@@ -396,7 +410,8 @@ internal sealed interface CompilerInstruction {
     data class RequireFaultCause(val cause: String) : CompilerInstruction
 
     /** A sentence no operation fits, under अन्यथा: it fails when reached, as in the interpreter, so the alternate runs. */
-    data class FailAction(val message: String, /** विधिलिङ्: what should hold does not. */ val should: Boolean = false, /** A procedure contract's code. */ val code: String? = null) : CompilerInstruction
+    data class FailAction(val message: String, /** विधिलिङ्: what should hold does not. */ val should: Boolean = false, /** A procedure contract's code. */ val code: String? = null,
+        /** The cause the program states for its own failure. */ val cause: String? = null) : CompilerInstruction
 
     data object ConsumeBreak : CompilerInstruction
     /** Inspect control state without consuming the enclosing loop's break. */
@@ -479,6 +494,13 @@ internal enum class CollectionOperator {
     MEMBER_VALUE,
     /** यस्य मूल्यं …: the value a member holds under a key word. */
     VALUE_UNDER_KEY,
+    /** आम्रस्य अर्घः: the value under a key, of one owner; FIELDS, of each owner in a list. */
+    FIELD,
+    FIELDS,
+    /** A list or kośa with one place changed, inside another value. */
+    PLACED,
+    /** A kośa without one key. */
+    WITHOUT,
     INDEX,
     INDEX_OF,
     CONTAINS,
@@ -1331,7 +1353,7 @@ internal object CompilerIrVerifier {
         return when (instruction) {
             is CompilerInstruction.Constant -> before + when (instruction.value) {
                 is SanskritValue.Purana -> ValueKind.ORDINAL
-                is SanskritValue.Sankhya, is SanskritValue.Rational -> ValueKind.NUMBER
+                is SanskritValue.Sankhya, is SanskritValue.MahaSankhya, is SanskritValue.Rational -> ValueKind.NUMBER
                 is SanskritValue.Satya -> ValueKind.BOOLEAN
                 is SanskritValue.Shabda -> ValueKind.TEXT
                 is SanskritValue.Suchi, is SanskritValue.Gana -> ValueKind.LIST
@@ -1376,6 +1398,7 @@ internal object CompilerIrVerifier {
                 require(before.size >= 2) { "IR numeric prohibition stack underflow at instruction $index" }
                 before.dropLast(2)
             }
+            is CompilerInstruction.CheckParameterSchema -> before
             is CompilerInstruction.CheckProcedureResultSchema -> {
                 require(instruction.schema.isNotBlank()) { "IR result schema must not be blank" }
                 require(instruction.fields.all { it.isNotBlank() } &&
@@ -1423,6 +1446,7 @@ internal object CompilerIrVerifier {
             }
             is CompilerInstruction.LoadField,
             is CompilerInstruction.LoadFieldOrLopa,
+            is CompilerInstruction.Asked,
             -> pop().first + ValueKind.UNKNOWN
             CompilerInstruction.ResolveRecordReference -> pop().first + ValueKind.RECORD
             is CompilerInstruction.RenderText -> {
@@ -1457,15 +1481,19 @@ internal object CompilerIrVerifier {
                     CollectionOperator.CONCAT,
                     CollectionOperator.MEMBER_VALUE,
                     CollectionOperator.VALUE_UNDER_KEY,
+                    CollectionOperator.FIELD,
+                    CollectionOperator.FIELDS,
                     CollectionOperator.INDEX,
                     CollectionOperator.INDEX_OF,
                     CollectionOperator.CONTAINS,
                     CollectionOperator.APPEND,
                     CollectionOperator.CORRESPONDING,
                     CollectionOperator.REMOVE_AT,
+                    CollectionOperator.WITHOUT,
                     -> 2
                     CollectionOperator.SLICE,
                     CollectionOperator.PART,
+                    CollectionOperator.PLACED,
                     CollectionOperator.REPLACE,
                     CollectionOperator.EXCHANGE,
                     CollectionOperator.INSERT_AT,
@@ -1505,7 +1533,8 @@ internal object CompilerIrVerifier {
                 val isRecord = keyed && operands[0] == ValueKind.RECORD
                 when {
                     instruction.operator == CollectionOperator.VARNAS -> requireKind(0, ValueKind.TEXT)
-                    instruction.operator == CollectionOperator.MEMBER_VALUE || instruction.operator == CollectionOperator.VALUE_UNDER_KEY -> Unit
+                    instruction.operator == CollectionOperator.MEMBER_VALUE || instruction.operator == CollectionOperator.VALUE_UNDER_KEY ||
+                        instruction.operator in setOf(CollectionOperator.FIELD, CollectionOperator.FIELDS, CollectionOperator.PLACED, CollectionOperator.WITHOUT) -> Unit
                     !isRecord -> requireKind(0, ValueKind.LIST)
                 }
                 // A key is a word; a list position is a number.
@@ -1539,7 +1568,8 @@ internal object CompilerIrVerifier {
                     // Member type is determined by the collection's runtime
                     // payload, not an opaque scalar type or an integer guess.
                     // A superlative chooses one member, so it is typed like an indexed read.
-                    CollectionOperator.MEMBER_VALUE, CollectionOperator.VALUE_UNDER_KEY, CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
+                    CollectionOperator.MEMBER_VALUE, CollectionOperator.VALUE_UNDER_KEY, CollectionOperator.FIELD, CollectionOperator.FIELDS,
+                    CollectionOperator.PLACED, CollectionOperator.WITHOUT, CollectionOperator.INDEX, CollectionOperator.POP, CollectionOperator.ONLY_MEMBER,
                     CollectionOperator.LEAST, CollectionOperator.GREATEST, CollectionOperator.PART -> ValueKind.UNKNOWN
                     CollectionOperator.POP_PAIR -> ValueKind.RECORD
                     CollectionOperator.SAMHITA -> ValueKind.TEXT
@@ -1621,6 +1651,7 @@ internal object CompilerIrVerifier {
             CompilerInstruction.IsBreakRequested,
             CompilerInstruction.IsCalledInLoop,
             CompilerInstruction.IsUnchanged,
+            is CompilerInstruction.IsWatchedChanged,
             CompilerInstruction.IsProcedureReturnRequested,
             CompilerInstruction.IsProcedureExitRequested,
             is CompilerInstruction.TestLoopCondition,

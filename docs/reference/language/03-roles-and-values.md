@@ -109,3 +109,63 @@ Use numeral stems directly:
   whole quotient toward zero, and a remainder (`शिष्`) takes the dividend's sign:
   ऋण-सप्तन् divided by द्वि gives ऋण-त्रीणि with remainder ऋण-एकम्. A debt is never a
   list position, because positions count from एक. See [`max_subarray.pvm`](../../../examples/algorithms/max_subarray.pvm).
+
+### 4.2 Reading a value as another kind: क्यङ्
+
+A stem with क्यङ् is "behaves as" (3.1.11 कर्तुः क्यङ् सलोपश्च, with आचारे from 3.1.10; श्येनायते, "acts as a hawk"). The value in the
+nominative acts as the kind the stem names:
+
+```pvm
+पद + सुँ सप्तन् + जस् भू + लोट् + तिप् ।
+पद + सुँ शब्द + क्यङ् + लोट् + त ।
+फल + सुँ सङ्ख्या + क्यङ् + लोट् + त ।
+```
+
+(`पदं शब्दायताम्। फलं सङ्ख्यायताम्।`, "let the word act as a word; let the result act as a number".) `शब्द` gives the number's
+word, and `सङ्ख्या` reads a word as its number: a numeral stem as PVM writes it (`पञ्चन्`) or a number's word as PVM prints it
+(`पञ्च`). `सूची` reads a group, a range or a kośa's keys as a list, and `गण` a list as a group; a single value fails with
+`NOT_A_COLLECTION`. A word that is no number word fails with `NOT_A_NUMBER`, which `अन्यथा` catches (§9.4); nothing is guessed. The stem
+takes क्यङ्, is a root by 3.1.32 and is ātmanepada by its ङ् (1.3.12), so the command is the third-person `लोट् + त`: the value
+acts, not the listener.
+
+`कोश` reads lines of the form `key: value`, one per key, as a kośa; a kośa written into a document has that form (§8.2). A
+line that is not so, or a key that stands twice, fails with `NOT_AN_ENTRY`.
+
+#### 4.2.1 A whole list as another kind: साति
+
+`साति` says that something becomes another thing wholly (5.4.52 विभाषा साति कार्त्स्न्ये; अग्निसात् भवति, "it turns wholly to
+fire"). With `सङ्ख्या` or `शब्द` it reads every member of a list, or every value of a kośa, as a number or a word, and the
+name keeps the result:
+
+```pvm
+पञ्चन् + जस् दशन् + जस् इति राशि + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+राशि + सुँ शब्द + साति भू + लोट् + तिप् ।
+राशि + अम् सङ्ख्या + साति डुकृञ् + उ + लोट् + सिप् ।
+```
+
+(`राशिः शब्दसाद् भवतु। राशिं सङ्ख्यासात् कुरु।`) It is wholly or not at all: a member that is no number word fails with
+`NOT_A_NUMBER` and its place, and the list stays as it was. Another stem before `साति` fails with `WHOLE_KIND`.
+
+### 4.3 Asking the grammar about a word
+
+A word in the genitive with one of these is its form or its parts, wherever a value may stand:
+
+```pvm
+राम + ङस् तृतीया + अम् मुद्र् + णिच् + लोट् + सिप् ।
+राम + ङस् षष्ठी + ङस् बहुवचन + अम् मुद्र् + णिच् + लोट् + सिप् ।
+रामायण + ङस् अक्षर + शस् मुद्र् + णिच् + लोट् + सिप् ।
+रामायण + ङस् लघु + शस् अक्षर + शस् गण + णिच् + लोट् + सिप् ।
+रामायण + ङस् द्वितीय + ङस् अक्षर + ङस् मात्रा + शस् गण + णिच् + लोट् + सिप् ।
+```
+
+(`रामस्य तृतीयां मुद्रय`, `रामस्य षष्ठ्याः बहुवचनं मुद्रय`, `रामायणस्य अक्षराणि मुद्रय`, `रामायणस्य लघूनि अक्षराणि गणय`,
+`रामायणस्य द्वितीयस्य अक्षरस्य मात्राः गणय`.) They give `रामेण`, `रामाणाम्`, `[रा, मा, य, ण]`, `द्वे` and `द्वे`.
+
+- **Case forms.** `प्रथमा` to `सप्तमी`, singular unless `द्विवचन` or `बहुवचन` follows. The form is derived by the sūtras.
+- **Syllables** are counted by their vowels. A short vowel is light (1.4.10 ह्रस्वं लघु) unless a conjunct follows
+  (1.4.11 संयोगे गुरु), and a long one is heavy (1.4.12 दीर्घं च): `लघु + शस्` and `गुरु + शस्` choose them. A final short
+  syllable that ends in one consonant stays light; the anusvāra and visarga count as consonants.
+- **Mātrās** are counted by syllable: one for a light syllable, two for a heavy one. `मात्रा + शस्` with `गण्` counts
+  them; which syllable is said with an ordinal (`चतुर् + थ + ङस्`).
+- A name that holds a word is asked about that word. A value that is no single word fails with `NOT_A_WORD`, and a
+  syllable the word does not have with `POSITION_OUT_OF_RANGE`.

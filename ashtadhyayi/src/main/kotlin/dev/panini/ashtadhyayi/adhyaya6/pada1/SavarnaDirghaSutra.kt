@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.saidWithMang
 import dev.panini.ashtadhyayi.adhyaya6.pada4.upasargaWaitsForLyap
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.DhatuGana
@@ -46,7 +47,7 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         // The अट् or आट् of लङ् comes before यक् joins the ending: ऐज्यन्त.
-        if (context.terms.any { it.upadesha == "यक्" } && context.effectiveContext.rupa.lakara == Lakara.LANG && context.allEffectiveTerms.none { it.id == "at-agama" }) return false
+        if (context.terms.any { it.upadesha == "यक्" } && context.effectiveContext.rupa.lakara == Lakara.LANG && !context.saidWithMang() && context.allEffectiveTerms.none { it.id == "at-agama" }) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         // Before चङ् the root is doubled first (6.1.11): अदधन्.
         if (context.terms.any { it.upadesha == "चङ्" } && context.terms.none { it.id == "abhyasa" }) return false
@@ -175,7 +176,8 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
         }?.let { return it to it + 1 }
         if (context.terms.size > 2 && context.terms.all { it.compositionDomain == TermCompositionDomain.SANKHYA }) {
             return (0 until context.terms.lastIndex).firstOrNull { index ->
-                val left = context.terms[index].varnas.lastOrNull() ?: return@firstOrNull false
+                // Vowels only: the ष् ष of षष् + षष्टि are savarṇa too, but not अक्.
+                val left = context.terms[index].varnas.lastOrNull() as? Svara ?: return@firstOrNull false
                 val right = context.terms[index + 1].varnas.firstOrNull() ?: return@firstOrNull false
                 Varnamala.areSavarna(left, right)
             }?.let { it to it + 1 }

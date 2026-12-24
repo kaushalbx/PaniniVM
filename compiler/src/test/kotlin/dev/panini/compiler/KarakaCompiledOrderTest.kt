@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The compiled backend takes roles from kārakas too: word order and voice change nothing it does. */
+@org.junit.jupiter.api.parallel.Isolated("captures System.out")
 class KarakaCompiledOrderTest {
     private var counter = 0
     private fun run(source: String): Pair<String, Map<String, SanskritValue>> {

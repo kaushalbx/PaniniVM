@@ -17,7 +17,7 @@ import dev.panini.vyakaranam.ast.SubantaPada
 
 /**
  * Relations that the case together with the stem's class decides, for any root.
- * Reason (2.3.23, 2.3.25) is absent on purpose: दण्डेन and अध्ययनेन differ only in meaning.
+ * Reason (2.3.23) is mostly absent on purpose: दण्डेन and अध्ययनेन differ only in meaning.
  */
 internal object CaseFormConstruction {
     private val accusativeGovernors = setOf("परितः", "अभितः", "सर्वतः", "उभयतः")
@@ -60,6 +60,9 @@ internal object CaseFormConstruction {
                             (root.hasArtha(DhatuArthaClass.BEING) && !deformed && stem(index) != null && nominals.indices.none { it != index && onlyCase(it, Vibhakti.TRTIYA) })) &&
                         nominals.indices.none { stem(it) in setOf("तुल्य", "सम", "समान", "सदृश", "न्यून", "अधिक") } && frame.prayoga == dev.panini.core.Prayoga.KARTARI ->
                         put(index, setOf(SemanticRelation.CAUSE_HETU))
+                    // 2.3.25 ऊनत्वान्न सिध्यति: a quality in the ablative with "succeed" is the reason, not a place left.
+                    onlyCase(index, Vibhakti.PANCHAMI) && rooted("सिध्", "षिधुँ") && stem(index)?.let(dev.panini.execution.FailureCause::names) == true ->
+                        put(index, setOf(SemanticRelation.CAUSE_HETU, SemanticRelation.NON_FEMININE_QUALITY_CAUSE))
                     // 1.4.24 with repetition, वृक्षाद् वृक्षं कूर्दन्ति: the place left in each leap.
                     fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { it != index && stem(it) == stem(index) && onlyCase(it, Vibhakti.DVITIYA) } ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))

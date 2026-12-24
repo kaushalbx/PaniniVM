@@ -159,10 +159,10 @@ class PaniniVM(
         listener: String = "यन्त्रम्",
         prakriyaRegistry: PrakriyaRegistry? = null,
         onResult: ((ExecutionResult) -> Unit)? = null,
-    ): List<ExecutionResult> = scriptExecutor.evalScript(
+    ): List<ExecutionResult> = ProgramStack.run { scriptExecutor.evalScript(
         scriptContent, sessionKey = sessionKey, scope = scope, speaker = speaker, listener = listener,
         prakriyaRegistry = prakriyaRegistry, onResult = onResult,
-    )
+    ) }
 
     fun evalProject(
         entryFile: File,
@@ -171,7 +171,8 @@ class PaniniVM(
         speaker: String = "प्रयोक्ता",
         listener: String = "यन्त्रम्",
         onResult: ((ExecutionResult) -> Unit)? = null,
-    ): List<ExecutionResult> = scriptExecutor.evalProject(entryFile, sessionKey, scope, speaker, listener, onResult)
+    ): List<ExecutionResult> = ProgramStack.run {
+        scriptExecutor.evalProject(entryFile, sessionKey, scope, speaker, listener, onResult) }
 
     internal fun executePrakriyaInvocation(
         invocation: PrakriyaInvocation,
@@ -218,7 +219,7 @@ class PaniniVM(
         persistSession: Boolean = sessionKey != null,
     ): List<ExecutionResult> = Documents.within(file.absoluteFile.parentFile) {
         // लेख: a program reads and writes documents beside itself.
-        scriptExecutor.evalFile(file, sessionKey, scope, speaker, listener, onResult, persistSession)
+        ProgramStack.run { scriptExecutor.evalFile(file, sessionKey, scope, speaker, listener, onResult, persistSession) }
     }
 
     fun loadSession(sessionKey: String): SambhashanaContext? = sessionRuntime.load(sessionKey)
@@ -241,6 +242,10 @@ class PaniniVM(
     internal fun retainActionResult(sessionKey: String, ukti: dev.panini.vyakaranam.ast.Ukti, value: SanskritValue,
         speaker: String, listener: String, persistSession: Boolean) =
         sessionRuntime.retainActionResult(sessionKey, ukti, value, speaker, listener, persistSession)
+
+    /** Keeps [value] under a private name, or forgets the name when it is null. */
+    internal fun keepValue(sessionKey: String, name: String, value: SanskritValue?, speaker: String, listener: String, persistSession: Boolean) =
+        sessionRuntime.keepValue(sessionKey, name, value, speaker, listener, persistSession)
 
     internal fun retainStructuredResult(sessionKey: String, value: SanskritValue, speaker: String,
         listener: String, persistSession: Boolean) =

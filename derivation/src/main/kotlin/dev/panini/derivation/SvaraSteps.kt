@@ -60,7 +60,8 @@ internal object SvaraSteps {
     private fun tinanta(state: DerivationState, entry: Dhatu, total: Int): List<SvaraStep>? {
         val rupa = state.effectiveContext.rupa
         val lakara = rupa.lakara ?: return null
-        if (lakara in setOf(Lakara.LANG, Lakara.LUNG, Lakara.LRNG, Lakara.LET)) return null // अट् and आट् are udātta (6.4.71–6.4.72).
+        // अट् and आट् are udātta (6.4.71–6.4.72); without them (6.4.74) only a stem in सिच् is worked out.
+        if (lakara in setOf(Lakara.LANG, Lakara.LUNG, Lakara.LRNG, Lakara.LET)) return if (lakara == Lakara.LUNG && "6.4.74" in state.appliedSutras) sijanta(state, entry, total) else null
         // Endings that are not the tiṅ asked for (वेद, आह) or have an ईट् before them (स्तवीति) are not worked out.
         if (state.appliedSutras.any { it in setOf("3.4.83", "3.4.84", "7.4.65", "7.3.95") }) return null
         val affix = TingAffix.select(rupa.purusha ?: return null, rupa.vacana ?: return null, rupa.pada?.takeIf { it != PadaType.UBHAYAPADA } ?: return null) ?: return null
@@ -91,7 +92,12 @@ internal object SvaraSteps {
         // The stem is taught ending in अ: शप्, श्यन्, श, or यक्.
         val adupadesha = passive || derived || gana in setOf(DhatuGana.BHVADI, DhatuGana.DIVADI, DhatuGana.TUDADI)
         when {
-            passive -> { stem = (rootLast + 1).coerceAtMost(total - 1); steps += step("यक्", 0, stem) }
+            passive -> {
+                stem = (rootLast + 1).coerceAtMost(total - 1)
+                // उपदेशे: लू, and जन्, सन्, खन् with the आ of 6.4.43. The speaker states that the object is spoken of as the agent.
+                val ajanta = entry.derivationalSurface.toVarnas().last() is Svara || "6.4.43" in state.appliedSutras
+                steps += if (ajanta && !derived && DerivationalEnvironment.KARMAKARTR in state.effectiveContext.environments) step("यक्", 0, stem, marks = arrayOf(SvaraMark.KARTRYAK)) else step("यक्", 0, stem)
+            }
             derived || gana == DhatuGana.BHVADI -> steps += step("शप्", 0, (stem + 1).coerceAtMost(total - 1), marks = arrayOf(SvaraMark.PIT_OR_SUP))
             gana == DhatuGana.DIVADI -> steps += step("श्यन्", 0, (rootLast + 1).coerceAtMost(total - 1), marks = arrayOf(SvaraMark.NNIT))
             gana == DhatuGana.TUDADI -> steps += step("श", 0, (rootLast + 1).coerceAtMost(total - 1))
@@ -124,6 +130,20 @@ internal object SvaraSteps {
             nighata -> step(name, 0, first, total - 1, first - 1, SvaraMark.LASARVADHATUKA_ANUDATTA)
             else -> step(name, 0, first, total - 1)
         }
+    }
+
+    /** A stem in सिच् (6.1.187): the accent is on its first vowel, or else on the इट्, or on the ending where there is none. */
+    private fun sijanta(state: DerivationState, entry: Dhatu, total: Int): List<SvaraStep>? {
+        val terms = state.allEffectiveTerms + state.droppedTerms
+        // अगात्, अकृत by 2.4.77–2.4.79: the सिच् that luk takes away leaves no stem in सिच्.
+        if (terms.none { it.upadesha == "सिँच्" && it.droppedBySutra?.startsWith("2.4.") != true }) return null
+        val rupa = state.effectiveContext.rupa
+        val affix = TingAffix.select(rupa.purusha ?: return null, rupa.vacana ?: return null, rupa.pada?.takeIf { it != PadaType.UBHAYAPADA } ?: return null) ?: return null
+        val ending = if (affix in setOf(TingAffix.ATAM, TingAffix.ATHAM, TingAffix.JHA, TingAffix.VAHI, TingAffix.MAHING)) 2 else 1
+        // Before the ईट् of लावीत् the इट् has become one vowel with it.
+        val it = if (terms.any { term -> term.upadesha == "इट्" } && affix != TingAffix.TIP && affix != TingAffix.SIP) 1 else 0
+        val first = (total - ending - it).coerceAtLeast(0)
+        return listOf(step(entry.upadesha, 0, first, marks = arrayOf(SvaraMark.DHATU)), step("सिच्", 0, first, total - 1, marks = arrayOf(SvaraMark.SIJANTA)))
     }
 
     /** How many vowels a sārvadhātuka ending has after a stem not in अ. */

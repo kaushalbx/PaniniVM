@@ -6,6 +6,7 @@ import dev.panini.execution.DhatuOperation
 import dev.panini.execution.ExecutionContext
 import dev.panini.execution.ExecutionError
 import dev.panini.execution.ExecutionResult
+import dev.panini.execution.Fractions
 import dev.panini.execution.SanskritValue
 import dev.panini.execution.numericOverflow
 import dev.panini.execution.renderSankhyaResult
@@ -17,6 +18,12 @@ object ExponentiationAction : DhatuAction("सङ्ख्याघातः", "
         val expression = context.bindings[Karaka.KARMAN]
             ?: return dev.panini.actions.missingKaraka(operation, Karaka.KARMAN)
         val operands = context.resolve(expression)
+        val written = context.resolveValues(expression)
+        if (written.any { it is SanskritValue.MahaSankhya } && written.size >= 2) {
+            val exponent = (written[1] as? SanskritValue.Sankhya)?.value?.takeIf { it in 0..Int.MAX_VALUE.toLong() } ?: return numericOverflow(operation)
+            val power = Fractions.power(written[0], exponent) ?: return numericOverflow(operation)
+            return ExecutionResult.Success(power.toDisplayText(), operation.name, listOf("Selected operation ${operation.name}."), power)
+        }
         val values = context.resolveSankhyaValues(expression) ?: return ExecutionResult.Failure(
             ExecutionError.INVALID_VALUE, "The operand is not an annotated saṅkhyā value."
         )
@@ -32,11 +39,10 @@ object ExponentiationAction : DhatuAction("सङ्ख्याघातः", "
         if (exp < 0 || exp > Int.MAX_VALUE) {
             return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Exponent $exp is unsupported.")
         }
-        val pow = runCatching {
-            var value = 1L
-            repeat(exp.toInt()) { value = Math.multiplyExact(value, base) }
-            value
-        }.getOrElse { return numericOverflow(operation) }
+        val power = Fractions.power(written[0], exp) ?: return numericOverflow(operation)
+        if (power is SanskritValue.MahaSankhya) return ExecutionResult.Success(power.toDisplayText(), operation.name,
+            listOf("Selected operation ${operation.name}."), power)
+        val pow = (power as SanskritValue.Sankhya).value
         val result = context.renderSankhyaResult(pow) ?: return ExecutionResult.Failure(
             ExecutionError.INVALID_VALUE,
             "The result $pow ($base^$exp) is outside the supported Sanskrit number vocabulary.",

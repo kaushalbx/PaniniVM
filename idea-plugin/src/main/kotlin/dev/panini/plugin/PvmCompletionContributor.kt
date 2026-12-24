@@ -125,7 +125,7 @@ class PvmCompletionContributor : CompletionContributor() {
 
         private val parserSanadi by lazy { parserAccepted(sanadiAffixes, setOf("SAN", "NIC", "YAN", "YUK_SAN", "KYACH", "KAAMYACH", "KYASH", "KYANG")) }
         private val parserVikaranas by lazy { parserAccepted(vikaranas, setOf("SHAP", "SHYAN", "SHNU", "SHNAM", "SHNA", "U_VIKARANA", "YAK", "SHAH", "SYA", "TAS_VIKARANA", "CLI", "SIC", "ANG", "CHANG", "KSA")) }
-        private val parserTaddhitas by lazy { parserAccepted(taddhitaAffixes, setOf("MATUP", "VATUP", "MAT", "VAT", "INI", "TVA", "TAL", "TARAP", "TAMAP", "MAYAT", "TASIL", "AN", "INJ", "DHAK", "THAJ", "CHHA", "KA", "KAN", "YAT", "AYANA", "IYA", "INA", "DAA", "DHAA", "TYAP", "TYA")) }
+        private val parserTaddhitas by lazy { parserAccepted(taddhitaAffixes, setOf("MATUP", "VATUP", "MAT", "VAT", "INI", "TVA", "TAL", "TARAP", "TAMAP", "MAYAT", "TASIL", "AN", "INJ", "DHAK", "THAJ", "CHHA", "KA", "KAN", "YAT", "AYANA", "IYA", "INA", "DAA", "DHAA", "TYAP", "TYA", "CARAT", "TAYAP", "SAATI", "CVI")) }
         private val upasargaSurfaces = Upasarga.entries.mapTo(mutableSetOf()) { it.upadesha }
         private val numberSurfaces = numbers.mapTo(mutableSetOf()) { it.first }
 

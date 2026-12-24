@@ -53,6 +53,8 @@ object AtvasantasyaCadhatohSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
         if (stem.kind != TermKind.PRATIPADIKA || affix.sourceSupAffix != SupAffix.SU) return null
+        // अधातोः: a root's own अस् stays short: पिण्डग्रः, चर्मवः, उखास्रत्.
+        if (stem.sourceDhatuId != null && dev.panini.core.KrtAffix.KVIP.upadesha in stem.sourceSuffixUpadeshas) return null
         if (context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SAMBUDDHI }) return null
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == sutra }) return null
         // An avyaya loses its सु (2.4.82 अव्ययादाप्सुपः): भूयः, not *भूयाः.

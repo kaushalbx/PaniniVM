@@ -14,6 +14,9 @@ import dev.panini.core.Vibhakti
 
 /** एकस्मात् पञ्चपर्यन्तम् इति सीमा अस्ति: one reading of a सीमा declaration for documents and procedure bodies. */
 object RangeDeclarationReading {
+    /** A सीमा whose first bound is above its last. */
+    const val REVERSED: String = "REVERSED_RANGE"
+
     /** The bounds of a written सीमा declaration, or null when [node] declares no range. */
     fun boundary(node: ProgramNode): ParyantaRangePada? {
         val quotation = node as? Quotation ?: return null
@@ -35,6 +38,11 @@ object RangeDeclarationReading {
             }
             return SanskritValue.Sankhya(numericValue, generator.cardinal(numericValue).final.surface.removeSuffix("न्"))
         }
-        return SanskritValue.Range(value(explicitRange.lowerLimit), value(explicitRange.upperLimit))
+        val lower = value(explicitRange.lowerLimit)
+        val upper = value(explicitRange.upperLimit)
+        if (lower.value > upper.value) throw PvmSemanticException(ExecutionDiagnostic(REVERSED,
+            "सीमायाः आदिः अन्तात् अधिकः। (The range starts at ${lower.value} and ends at ${upper.value}; write the smaller bound first, " +
+                "and reverse the list for a falling order.)", offendingText = explicitRange.sourceText))
+        return SanskritValue.Range(lower, upper)
     }
 }

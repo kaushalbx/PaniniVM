@@ -37,13 +37,13 @@ data class PrakriyaCallFrame(
                 .zip(values)
                 .associate { (parameter, value) -> parameter.nameStem to value }
             val localBindings = ProcedureLocalBindings.create(invocation.kriya.signature.parameters, values,
-                callerScope.procedureBindings,
+                callerScope.procedureBindings?.forCall(),
                 analysis.parameterDeclarations)
             return PrakriyaCallFrame(
                 parameterBindings = bindings,
                 arguments = values,
                 localScope = callerScope.copy(
-                    environment = callerScope.environment.mergedWith(ValueEnvironment.live(localBindings.values)),
+                    environment = callerScope.environment.without(callerScope.procedureBindings?.invocationAliases.orEmpty()).mergedWith(ValueEnvironment.live(localBindings.values)),
                     procedureBindings = localBindings,
                 ),
             )

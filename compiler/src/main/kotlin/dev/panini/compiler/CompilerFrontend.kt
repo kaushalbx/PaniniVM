@@ -180,7 +180,11 @@ internal object CompilerFrontend {
             val executable = definition.body.filterNot { sentence ->
                 sentence.isNishedha || PrakriyaSignatureDeclarationParser.isDeclaration(sentence)
             }
-            val instructions = executable.flatMapIndexed { index, sentence ->
+            val inputs = signature.parameters.mapNotNull { parameter -> parameter.schema?.let { schema ->
+                if (schema !in resultSchemas) throw dev.panini.execution.PvmSemanticException(dev.panini.execution.ExecutionDiagnostic(
+                    dev.panini.execution.PrakriyaDiagnostics.UNKNOWN_SCHEMA, dev.panini.execution.PrakriyaDiagnostics.unknownSchema(schema)))
+                CompilerInstruction.CheckParameterSchema(parameter.nameStem, schema, resultSchemas.getValue(schema)) } }
+            val instructions = inputs + executable.flatMapIndexed { index, sentence ->
                 lowering.contractCode = dev.panini.execution.ShouldStatement.contractCode(executable.map { it.program }, index)
                 sentence.program?.let {
                     lowering.lowerProcedureSentence(it, sentence.text, signature.parameters) +
@@ -400,9 +404,13 @@ internal object CompilerFrontend {
                     lower(statement)
                 }
                 instructions + listOf(CompilerInstruction.IsProcedureExitRequested,
-                    CompilerInstruction.Branch(exit, whenTrue = true))
+                    CompilerInstruction.Branch(exit, whenTrue = true)) + stageChecks(node, index)
             } + CompilerInstruction.Label(exit)
         }
+
+        /** मा … भूत्: the prohibitions checked after stage [index] of [node]; one that holds leaves फल for the next stage. */
+        private fun stageChecks(node: Sequence, index: Int): List<CompilerInstruction> =
+            node.stageChecks[index].orEmpty().flatMap { if (it is Invocation) lowerInvocation(it, exactSource = null) else lower(it) }
 
         private fun lowerFieldAccess(access: dev.panini.execution.TaddhitaAttributeAccess): List<CompilerInstruction> = buildList {
             // परिणामवतः … reads the loop record (§12.3), kept apart from a value named परिणाम.
@@ -436,11 +444,18 @@ internal object CompilerFrontend {
             }
         }
 
-        /** The sentence with its value phrases named, and the code that works them out first. */
-        private fun valuePhrases(node: Invocation): Pair<Invocation, List<CompilerInstruction>>? {
+        /** What the sentence being lowered has found out about its genitives (ValuePhrases.Projection.undecided). */
+        private var owners: Map<dev.panini.execution.ValuePhrases.Source, Boolean> = emptyMap()
+
+        /**
+         * The code that works out the sentence's value phrases, then [rest] of the sentence with them named. Whether a genitive owns a
+         * key is known only as the program runs, so the sentence is lowered both ways; [condition] says that [rest] leaves a truth value.
+         */
+        private fun valuePhrases(node: Invocation, condition: Boolean = false,
+            rest: (Invocation) -> List<CompilerInstruction>?): List<CompilerInstruction>? {
             val projection = dev.panini.execution.ValuePhrases.project(
-                node, "__pvm_value_${nextLabel++}_", registry.all().mapTo(mutableSetOf()) { it.nameStem })
-            if (projection.operands.isEmpty()) return null
+                node, "__pvm_value_${nextLabel++}_", registry.all().mapTo(mutableSetOf()) { it.nameStem }, owners)
+            if (projection.operands.isEmpty() && projection.undecided == null && projection.invocation === node) return null
             fun load(source: dev.panini.execution.ValuePhrases.Source, orWord: Boolean = false) = when (source) {
                 is dev.panini.execution.ValuePhrases.Source.Literal -> CompilerInstruction.Constant(source.value)
                 is dev.panini.execution.ValuePhrases.Source.Name -> CompilerInstruction.Load(source.key, orWord = orWord)
@@ -448,7 +463,8 @@ internal object CompilerFrontend {
             }
             fun fold(operands: List<dev.panini.execution.ValuePhrases.Source>, operator: ArithmeticOperator) =
                 listOf(load(operands.first())) + operands.drop(1).flatMap { listOf(load(it), CompilerInstruction.Arithmetic(operator)) }
-            return projection.invocation to projection.operands.flatMap { operand ->
+            fun ask(source: dev.panini.execution.ValuePhrases.Source) = load(source, orWord = true)
+            val code = projection.operands.flatMap { operand ->
                 when (val phrase = operand.phrase) {
                     is dev.panini.execution.ValuePhrases.Phrase.Member -> listOf(load(phrase.list)) +
                         (phrase.position?.let { listOf(load(it, orWord = true), CompilerInstruction.Collection(CollectionOperator.INDEX)) }
@@ -467,11 +483,36 @@ internal object CompilerFrontend {
                         load(phrase.divisor), CompilerInstruction.Arithmetic(ArithmeticOperator.DIVIDE))
                     is dev.panini.execution.ValuePhrases.Phrase.Fraction ->
                         fold(listOf(phrase.dividend, phrase.divisor), ArithmeticOperator.FRACTION)
+                    is dev.panini.execution.ValuePhrases.Phrase.Field -> listOf(load(phrase.owner), ask(phrase.key),
+                        CompilerInstruction.Collection(if (phrase.many) CollectionOperator.FIELDS else CollectionOperator.FIELD))
+                    is dev.panini.execution.ValuePhrases.Phrase.Placed -> listOf(ask(phrase.container), ask(phrase.key), ask(phrase.value),
+                        CompilerInstruction.Collection(CollectionOperator.PLACED))
+                    is dev.panini.execution.ValuePhrases.Phrase.Without -> listOf(load(phrase.kosha), ask(phrase.key),
+                        CompilerInstruction.Collection(CollectionOperator.WITHOUT))
+                    is dev.panini.execution.ValuePhrases.Phrase.Asked -> listOf(load(phrase.of, orWord = true), CompilerInstruction.Asked(phrase.what))
                     is dev.panini.execution.ValuePhrases.Phrase.Total -> listOf(load(phrase.collection),
                         CompilerInstruction.Collection(if (phrase.product) CollectionOperator.PRODUCT else CollectionOperator.SUM_NUMBER_MEMBERS))
                     is dev.panini.execution.ValuePhrases.Phrase.Product -> fold(phrase.operands, ArithmeticOperator.MULTIPLY)
                 } + CompilerInstruction.Store(operand.name)
             }
+            val undecided = projection.undecided ?: return code + (rest(projection.invocation) ?: return null)
+            val before = owners
+            fun lowered(owns: Boolean): Result<List<CompilerInstruction>?> = runCatching {
+                owners = before + (undecided to owns)
+                try { valuePhrases(projection.invocation, condition, rest) ?: rest(projection.invocation) } finally { owners = before } }
+            val keyed = lowered(true)
+            val plain = lowered(false)
+            if (keyed.getOrNull() == null && plain.getOrNull() == null) return code + (plain.getOrThrow() ?: return null)
+            // A reading the sentence cannot have fails only if the program comes to it, as in the interpreter.
+            fun orFail(result: Result<List<CompilerInstruction>?>): List<CompilerInstruction> = result.getOrNull() ?: (result.exceptionOrNull()
+                .let { error -> if (error != null && error !is IllegalArgumentException) throw error
+                    listOf(CompilerInstruction.FailAction(error?.message ?: "वाक्यं न अवगतम्। (The sentence has no operation that fits it.)",
+                        code = (error as? CompilerUnsupportedException)?.diagnostic?.code ?: "NO_MATCHING_OPERATION")) } +
+                if (condition) listOf(CompilerInstruction.Constant(SanskritValue.Satya(false)), CompilerInstruction.Booleanize) else emptyList())
+            val label = "genitive_owner_${nextLabel++}"
+            return code + listOf(ask(undecided), CompilerInstruction.Asked(dev.panini.execution.AskedValue.HAS_KEYS), CompilerInstruction.Booleanize,
+                CompilerInstruction.Branch("${label}_plain")) + orFail(keyed) + listOf(CompilerInstruction.Jump("${label}_end"),
+                CompilerInstruction.Label("${label}_plain")) + orFail(plain) + CompilerInstruction.Label("${label}_end")
         }
 
         private fun lowerInvocation(
@@ -502,6 +543,8 @@ internal object CompilerFrontend {
             }
             dev.panini.execution.Question.selection(node)?.let { return lower(it) }
             procedureInput(node, exactSource, piped, allowDirectStore)?.let { return it }
+            dev.panini.execution.StatedFailure.cause(node)?.let { cause ->
+                return listOf(CompilerInstruction.FailAction(dev.panini.execution.FailureCause.stated(cause).message, cause = cause)) }
             dev.panini.execution.ShouldStatement.condition(node)?.let { test ->
                 val truth = (NaturalSemanticNormalizer.normalize(test) as? NaturalSemanticNormalizer.Operation.TruthTest)?.let {
                     listOf(CompilerInstruction.Load(it.stateName), CompilerInstruction.Constant(SanskritValue.Satya(!it.negated)),
@@ -510,7 +553,7 @@ internal object CompilerFrontend {
                 val done = "should_${nextLabel++}"
                 return truth + listOf(CompilerInstruction.Branch(done, whenTrue = true),
                     if (dev.panini.execution.Prohibitions.isCheck(node.sourceText)) CompilerInstruction.FailAction(
-                        dev.panini.execution.Prohibitions.message(node.sourceText), should = true, code = dev.panini.execution.Prohibitions.CODE)
+                        dev.panini.execution.Prohibitions.failure(node.sourceText).message, should = true, code = dev.panini.execution.Prohibitions.failure(node.sourceText).code)
                     else CompilerInstruction.FailAction(contractCode?.let { dev.panini.execution.ShouldStatement.contractMessage(it, node) } ?: dev.panini.execution.ShouldStatement.message(node), should = true, code = contractCode),
                     CompilerInstruction.Label(done))
             }
@@ -626,9 +669,7 @@ internal object CompilerFrontend {
                         dev.panini.execution.ExecutionDiagnostic.from(analysis.diagnostic),
                     )
             }
-            valuePhrases(node)?.let { (projected, code) ->
-                return code + lowerInvocation(projected, null, piped, allowDirectStore)
-            }
+            valuePhrases(node) { lowerInvocation(it, null, piped, allowDirectStore) }?.let { return it }
             dev.panini.execution.NaturalUpdate.placing(node)?.let { return lowerInvocation(it, null, piped, allowDirectStore) }
             lowerKarakaHistoryInvocation(node)?.let { return withActionIdentity(it, node) }
             rejectUnsupportedKarakaHistory(node)
@@ -794,7 +835,10 @@ internal object CompilerFrontend {
         /** Lowers an already parsed call without rendering and reparsing its Sanskrit. */
         private fun lowerProcedureCall(node: Invocation, piped: Boolean): List<CompilerInstruction>? {
             val ukti = Ukti(node.sourceText, body = node)
-            val injected = if (piped) InjectedKarmanBinding("LastResult", null) else null
+            // ततः फलम् … कुरु names the result it is given, so it is not given it twice.
+            val named = node.vakya.padas.flatMap { if (it is dev.panini.vyakaranam.ast.SamuccitaSubanta) it.members else listOf(it) }
+                .any { it is SubantaPada && NaturalSemanticNormalizer.isPriorResult(it) }
+            val injected = if (piped && !named) InjectedKarmanBinding("LastResult", null) else null
             val invocation = registry.detectInvocation(ukti, callerSourceFile = callerSourceFile,
                 injectedKarman = injected, staticAnalysis = true) ?: return null
             return lowerProcedureInvocation(invocation)
@@ -1274,10 +1318,18 @@ internal object CompilerFrontend {
         /** Lowers branches and their invocation/frame semantics into compiler IR. */
         private fun lowerConditionalIr(node: Conditional): List<CompilerInstruction>? {
             if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.FALLBACK) return lowerFallbackIr(node)
+            node.watch?.let { watch ->
+                watch.note?.let { return listOf(CompilerInstruction.NoteChanges(watch.names, it)) }
+                if (watch.declares) return listOf(CompilerInstruction.NoteWatched(watch.id, watch.names))
+                val done = "whenever_${nextLabel++}"
+                return listOf(CompilerInstruction.IsWatchedChanged(watch.id, watch.names), CompilerInstruction.Branch(done),
+                    CompilerInstruction.BeginWatched) + requireNotNull(lowerConditionalIr(node.copy(watch = null))) +
+                    listOf(CompilerInstruction.EndWatched(watch.id, watch.names), CompilerInstruction.Label(done))
+            }
             val truthTest = (node.condition as? Invocation)?.let(NaturalSemanticNormalizer::normalize)
                 as? NaturalSemanticNormalizer.Operation.TruthTest
             val condition = if (node.conjuncts.isNotEmpty()) {
-                lowerConjoinedCondition(listOf(node.condition as Invocation) + node.conjuncts)
+                lowerConjoinedCondition(listOf(node.condition as Invocation) + node.conjuncts, node.disjunctive)
             } else if (truthTest != null) {
                 listOf(
                     CompilerInstruction.Load(truthTest.stateName),
@@ -1337,7 +1389,8 @@ internal object CompilerFrontend {
          * च-conjoined clauses, read left to right: a false clause skips the rest, as in the interpreter, so a later
          * clause may rely on an earlier one (a member before स्थान is read only once स्थान is past the first).
          */
-        private fun lowerConjoinedCondition(clauses: List<Invocation>): List<CompilerInstruction> {
+        private fun lowerConjoinedCondition(clauses: List<Invocation>, disjunctive: Boolean = false): List<CompilerInstruction> {
+            // च stops at the first clause that fails, वा at the first that holds.
             val falseLabel = "conjoined_false_${nextLabel++}"
             val endLabel = "conjoined_end_${nextLabel++}"
             val lowered = clauses.map { clause ->
@@ -1345,11 +1398,11 @@ internal object CompilerFrontend {
                     CompilerUnsupportedKind.CONDITIONAL, render(clause), "Cannot lower a च-conjoined condition clause.")
             }
             return buildList {
-                lowered.dropLast(1).forEach { addAll(it); add(CompilerInstruction.Branch(falseLabel)) }
+                lowered.dropLast(1).forEach { addAll(it); add(CompilerInstruction.Branch(falseLabel, whenTrue = disjunctive)) }
                 addAll(lowered.last())
                 add(CompilerInstruction.Jump(endLabel))
                 add(CompilerInstruction.Label(falseLabel))
-                add(CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Satya(false)))
+                add(CompilerInstruction.Constant(dev.panini.execution.SanskritValue.Satya(disjunctive)))
                 add(CompilerInstruction.Booleanize)
                 add(CompilerInstruction.Label(endLabel))
             }
@@ -1396,7 +1449,7 @@ internal object CompilerFrontend {
                     addAll(condition)
                 }
             }
-            valuePhrases(node)?.let { (projected, code) -> return code + (lowerResolvedCondition(projected) ?: return null) }
+            valuePhrases(node, condition = true) { lowerResolvedCondition(it) }?.let { return it }
             (NaturalSemanticNormalizer.normalize(node) as? NaturalSemanticNormalizer.Operation.TruthTest)?.let { test ->
                 return listOf(CompilerInstruction.Load(test.stateName), CompilerInstruction.Duplicate,
                     CompilerInstruction.Booleanize, CompilerInstruction.Pop,
@@ -1459,7 +1512,7 @@ internal object CompilerFrontend {
                 lowerSequence(node, exactSource = null)
             } else buildList {
                 val exit = "branch_result_${nextLabel++}"
-                for (statement in node.statements) {
+                for ((index, statement) in node.statements.withIndex()) {
                     addAll(lowerPrimitiveBranchIr(statement) ?: throw CompilerUnsupportedException(
                         CompilerUnsupportedKind.CONDITIONAL,
                         render(statement),
@@ -1467,6 +1520,7 @@ internal object CompilerFrontend {
                     ))
                     add(CompilerInstruction.IsProcedureExitRequested)
                     add(CompilerInstruction.Branch(exit, whenTrue = true))
+                    addAll(stageChecks(node, index))
                 }
                 add(CompilerInstruction.Label(exit))
             }
@@ -1554,7 +1608,7 @@ internal object CompilerFrontend {
                         CompilerInstruction.Compare(ComparisonOperator.EQUAL),
                     )
                 } else if (node.conjuncts.isNotEmpty()) {
-                    lowerConjoinedCondition(listOf(node.condition) + node.conjuncts)
+                    lowerConjoinedCondition(listOf(node.condition) + node.conjuncts, node.disjunctive)
                 } else {
                     lowerNegatableCondition(node.condition)
                         ?: normalizedTruth?.let { truth ->
@@ -1928,8 +1982,10 @@ internal object CompilerFrontend {
                 add(CompilerInstruction.EnterFrame(listOf(name), scopedBinding = true))
                 addAll(predicate)
                 add(CompilerInstruction.ExitFrame)
-                add(CompilerInstruction.Branch("${prefix}_next"))
+                if (node.disjunctive && test < predicates.lastIndex) add(CompilerInstruction.Branch("${prefix}_fits", whenTrue = true))
+                else add(CompilerInstruction.Branch("${prefix}_next"))
                 }
+                if (node.disjunctive) add(CompilerInstruction.Label("${prefix}_fits"))
                 if (node.distributive) {
                     // यः यः … तं तम्: the main clause is done for this member before the next is tested.
                     add(CompilerInstruction.LoadLocal("${prefix}_collection"))

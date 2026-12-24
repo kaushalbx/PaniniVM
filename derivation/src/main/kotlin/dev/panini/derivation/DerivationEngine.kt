@@ -914,11 +914,11 @@ fun DerivationResult.verifyDerivation(
         "$selectionSutra selected $selectedAffix, but $expectedAffixUpadesha was required. Recent rules: $recent."
     }
     val appliedSutras = applications.mapTo(mutableSetOf()) { it.sutra }
-    // The vowel-initial apavāda legitimately replaces the plan's general aṭ requirement.
+    // The vowel-initial apavāda legitimately replaces the plan's general aṭ requirement.  With माङ् 6.4.74 bars it.
     val completedAat = "6.4.72" in appliedSutras && "6.1.90" in appliedSutras &&
         final.allEffectiveTerms.any { it.kind == TermKind.AGAMA && it.upadesha == "आट्" &&
             it.createdBySutra == "6.4.72" && it.droppedBySutra == "6.1.90" }
-    require(requiredSutras.all { it in appliedSutras || (it == "6.4.71" && completedAat) }) {
+    require(requiredSutras.all { it in appliedSutras || (it == "6.4.71" && (completedAat || "6.4.74" in appliedSutras)) }) {
         val recentApplications = applications.takeLast(15).joinToString { "${it.sutra} (${it.before} -> ${it.after})" }
         "Incomplete derivation for $expectedAffixUpadesha; missing ${requiredSutras - appliedSutras}. Recent rules: $recentApplications."
     }

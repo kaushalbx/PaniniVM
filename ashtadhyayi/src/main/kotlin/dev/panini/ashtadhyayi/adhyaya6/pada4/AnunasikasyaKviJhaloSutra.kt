@@ -44,7 +44,7 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
     /** The Kāśikā: अनुनासिकान्तस्याङ्गस्योपधाया दीर्घो भवति क्वौ झलादौ च क्ङिति (उपधायाः 6.4.7, दीर्घः 6.3.111). */
     override val vakya = Vakya(
         sthani = Sthani(Sthana.UPADHA, antya = nasals, upadha = lengthened.keys),
-        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true, kvi = true),
         karya = Karya.DIRGHA,
         anuvrtti = "अङ्गस्य (6.4.1) अनुनासिकान्तस्य उपधायाः (6.4.7) दीर्घः (6.3.111) क्विझलोः क्ङिति",
     )
@@ -56,6 +56,8 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
         if (AnudattopadeshaAnunasikaLopaSutra.matches(context) || JanaSanaKhanamSanjhaloSutra.matches(context)) return false
         // 6.4.18 क्रमश्च क्त्वि makes this optional for क्रम् before a झलादि क्त्वा (that sūtra gives both).
         if (isKramKtva(context)) return false
+        // क्वौ: प्रशान्, प्रतान् (शम्, तम् + क्विप्). The roots of 6.4.40 lose the nasal instead.
+        if (context.rootBeforeKvi() != null) return !GamahKvauSutra.matches(context)
         val following = context.followingAffix(root) ?: return false
         return isJhal(following.firstVarna) && context.isKngit(following.affix)
     }

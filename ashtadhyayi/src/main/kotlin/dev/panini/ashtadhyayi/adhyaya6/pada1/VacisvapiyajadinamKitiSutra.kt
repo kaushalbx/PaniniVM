@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.rootBeforeKvi
 import dev.panini.ashtadhyayi.adhyaya6.pada4.yasutAfter
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.core.ItMarker
@@ -59,7 +60,9 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         // The kit kṛt affixes: क्त, क्तवतु, क्तिन्, क्त्वा and its ल्यप्. A seṭ क्त्वा would not be kit (1.2.18 न क्त्वा
         // सेट्): श्वयित्वा. For वद् and वस् 1.2.7 मृडमृदगुधकुषक्लिशवदवसः क्त्वा keeps it kit: उदित्वा, उषित्वा.
         val affix = context.terms.drop(rootIndex + 1).firstOrNull { it.kind != TermKind.AGAMA }
-        val kitKrt = affix != null && !context.effectiveContext.isAshirling &&
+        // Before क्विप् too, except where the vārttika on 3.2.178 withholds it with its long vowel (वाक्).
+        val kvi = context.rootBeforeKvi() != null && "vartika:3.2.178:dirgha" !in context.appliedSutras
+        val kitKrt = kvi || affix != null && !context.effectiveContext.isAshirling &&
             affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTIN, KrtAffix.KTVA, KrtAffix.LYAP) &&
             (!affix.matchesAnyAffix(KrtAffix.KTVA) || context.isKngit(affix))
         // 1.2.5 असंयोगाल्लिट् कित्: the apit लिट् endings are kit: ऊदतुः, ऊचुः.

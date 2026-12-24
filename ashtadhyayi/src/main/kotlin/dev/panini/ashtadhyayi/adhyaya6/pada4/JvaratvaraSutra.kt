@@ -27,7 +27,7 @@ object JvaratvaraSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
     stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
-    private fun root(context: DerivationState) = context.rootBeforeJhaladiKngit()?.takeIf { it.isJvaradi() && Vyanjana.VA in it.varnas }
+    private fun root(context: DerivationState) = context.rootBeforeAnunasikaKviJhal()?.takeIf { it.isJvaradi() && Vyanjana.VA in it.varnas }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))

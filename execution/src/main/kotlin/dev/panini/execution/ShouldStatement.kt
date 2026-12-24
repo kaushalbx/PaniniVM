@@ -52,7 +52,7 @@ object ShouldStatement {
         if (!test(body.getOrNull(index))) return null
         // A prohibition's check is not part of the procedure's contract.
         if (Prohibitions.isCheck((body[index] as Invocation).sourceText)) return null
-        val actions = body.indices.filterNot { test(body[it]) }
+        val actions = body.indices.filterNot { test(body[it]) || FormerValue.isNote(body[it]) }
         return when {
             actions.isEmpty() || index < actions.first() -> PRECONDITION
             index > actions.last() -> POSTCONDITION

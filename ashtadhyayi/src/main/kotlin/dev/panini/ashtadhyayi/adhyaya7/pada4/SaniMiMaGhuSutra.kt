@@ -24,8 +24,8 @@ object SaniMiMaGhuSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
     stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
-    /** 7.4.58 अत्र लोपोऽभ्यासस्य: a stem of 7.4.54–7.4.56 has no abhyāsa. */
-    internal fun DerivationState.withoutAbhyasa(): Boolean = appliedSutras.any { it == "7.4.54" || it == "7.4.55" || it == "7.4.56" }
+    /** 7.4.58 अत्र लोपोऽभ्यासस्य: a stem of 7.4.54–7.4.57 has no abhyāsa. */
+    internal fun DerivationState.withoutAbhyasa(): Boolean = appliedSutras.any { it == "7.4.54" || it == "7.4.55" || it == "7.4.56" || it == "7.4.57" }
 
     private val roots = setOf("09.0004", "05.0004", "02.0057", "03.0007", "04.0037", "01.1116", // मी, मा
         "01.1079", "01.1117", "03.0010", "04.0043", "03.0011", "01.1050", // घु

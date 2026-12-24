@@ -32,8 +32,16 @@ class SankhyaCountingFormRenderer(
     override fun render(value: Long): String {
         // ऋण-त्रीणि: a debt (ऋण) of three is shown as the compound before its magnitude.
         if (value < 0L && value != Long.MIN_VALUE) return "ऋण-" + render(-value)
+        return counted(expressionBuilder.build(value), cardinalDeriver.derive(value).final.surface, value)
+    }
+
+    override fun render(value: java.math.BigInteger): String {
         val expression = expressionBuilder.build(value)
-        val stem = chaturBeforeKhar(cardinalDeriver.derive(value).final.surface)
+        return counted(expression, cardinalDeriver.surface(expression), expression.value)
+    }
+
+    private fun counted(expression: SankhyaExpression, surface: String, value: Long): String {
+        val stem = chaturBeforeKhar(surface)
         return when (expression.headPrimitive().inflectionClass) {
             SankhyaInflectionClass.COUNT_FIVE_TO_NINETEEN -> when {
                 stem.endsWith("न्") -> stem.dropLast(2)

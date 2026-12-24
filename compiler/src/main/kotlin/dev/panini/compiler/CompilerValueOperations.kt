@@ -17,39 +17,20 @@ internal object CompilerValueOperations {
         val operands = values.flatMapIndexed { index, value -> expandParticipant(value, groups[index] == '1') }
         if (operands.size < minimumOperands) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
             "Numeric folding requires at least $minimumOperands number operands.")
-        if (operands.any { it is SanskritValue.Rational }) {
-            val exact = when (ArithmeticOperator.valueOf(operator)) {
-                ArithmeticOperator.ADD -> dev.panini.execution.Fractions.Operation.ADD
-                ArithmeticOperator.SUBTRACT -> dev.panini.execution.Fractions.Operation.SUBTRACT
-                ArithmeticOperator.MULTIPLY -> dev.panini.execution.Fractions.Operation.MULTIPLY
-                ArithmeticOperator.DIVIDE -> dev.panini.execution.Fractions.Operation.DIVIDE
-                else -> throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "शेषः पूर्णसङ्ख्यानाम् एव। (A remainder is of whole numbers.)")
-            }
-            return operands.drop(1).fold(operands.first()) { acc, value -> fraction(exact, acc, value) }
-        }
-        // Validate every input, including a single remembered participant.
-        val numbers = operands.map(::number)
         val operation = ArithmeticOperator.valueOf(operator)
-        require(operation in setOf(ArithmeticOperator.ADD, ArithmeticOperator.SUBTRACT,
-            ArithmeticOperator.MULTIPLY, ArithmeticOperator.DIVIDE, ArithmeticOperator.REMAINDER)) {
-            "Unsupported numeric-fold operator: $operation"
-        }
-        val result = try {
-            numbers.drop(1).fold(numbers.first()) { left, right ->
-                when (operation) {
-                    ArithmeticOperator.ADD -> Math.addExact(left, right)
-                    ArithmeticOperator.SUBTRACT -> Math.subtractExact(left, right)
-                    ArithmeticOperator.MULTIPLY -> Math.multiplyExact(left, right)
-                    ArithmeticOperator.DIVIDE -> left / nonZero(right, "Division by zero (शून्य) is undefined.")
-                    ArithmeticOperator.REMAINDER -> left % nonZero(right, "Modulo by zero (शून्य) is undefined.")
-                    else -> error("Unsupported numeric-fold operator: $operation")
-                }
+        // Every input is a number, a single remembered participant too.
+        operands.forEach { if (it !is SanskritValue.Rational) wholeNumber(it) }
+        return operands.drop(1).fold(operands.first()) { left, right ->
+            when (operation) {
+                ArithmeticOperator.ADD -> add(left, right)
+                ArithmeticOperator.SUBTRACT -> subtract(left, right)
+                ArithmeticOperator.MULTIPLY -> multiply(left, right)
+                // One fraction among the operands makes every division exact.
+                ArithmeticOperator.DIVIDE -> if (operands.any { it is SanskritValue.Rational }) divideExactly(left, right) else divide(left, right)
+                ArithmeticOperator.REMAINDER -> remainder(left, right)
+                else -> throw IllegalArgumentException("Unsupported numeric-fold operator: $operation")
             }
-        } catch (_: ArithmeticException) {
-            throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
-                "Numeric folding overflow or division by zero.")
         }
-        return numeric(result)
     }
 
     @JvmStatic
@@ -164,9 +145,7 @@ internal object CompilerValueOperations {
     @JvmStatic
     fun listProduct(value: SanskritValue): SanskritValue {
         val items = dev.panini.execution.membersOf(value)?.items ?: throw collectionError(dev.panini.execution.CollectionDiagnostics.notACollection())
-        val total = items.fold(1L) { acc, item -> Math.multiplyExact(acc, (item as? SanskritValue.Sankhya)?.value
-            ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)")) }
-        return SanskritValue.Sankhya(total, dev.panini.execution.renderSankhyaResult(total) ?: total.toString())
+        return items.fold(numeric(1L) as SanskritValue) { acc, item -> multiply(acc, item) }
     }
 
     @JvmStatic
@@ -198,12 +177,6 @@ internal object CompilerValueOperations {
         return SanskritValue.Sankhya(number, word)
     }
 
-    /** With a fraction on either side the operation is exact (भिन्न); null for two whole numbers, which keep their own path. */
-    private fun exactly(operation: dev.panini.execution.Fractions.Operation, left: SanskritValue, right: SanskritValue): SanskritValue? {
-        if (left !is SanskritValue.Rational && right !is SanskritValue.Rational) return null
-        return fraction(operation, left, right)
-    }
-
     private fun fraction(operation: dev.panini.execution.Fractions.Operation, left: SanskritValue, right: SanskritValue): SanskritValue {
         if (dev.panini.execution.Fractions.parts(left) == null || dev.panini.execution.Fractions.parts(right) == null)
             throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)")
@@ -219,44 +192,70 @@ internal object CompilerValueOperations {
         fraction(dev.panini.execution.Fractions.Operation.DIVIDE, left, right)
 
     @JvmStatic
-    fun add(left: SanskritValue, right: SanskritValue): SanskritValue =
-        exactly(dev.panini.execution.Fractions.Operation.ADD, left, right) ?: numeric(Math.addExact(number(left), number(right)))
+    fun add(left: SanskritValue, right: SanskritValue): SanskritValue = combined(dev.panini.execution.Fractions.Operation.ADD, left, right)
 
     @JvmStatic
-    fun subtract(left: SanskritValue, right: SanskritValue): SanskritValue =
-        exactly(dev.panini.execution.Fractions.Operation.SUBTRACT, left, right) ?: numeric(Math.subtractExact(number(left), number(right)))
+    fun subtract(left: SanskritValue, right: SanskritValue): SanskritValue = combined(dev.panini.execution.Fractions.Operation.SUBTRACT, left, right)
 
     @JvmStatic
-    fun multiply(left: SanskritValue, right: SanskritValue): SanskritValue =
-        exactly(dev.panini.execution.Fractions.Operation.MULTIPLY, left, right) ?: numeric(Math.multiplyExact(number(left), number(right)))
+    fun multiply(left: SanskritValue, right: SanskritValue): SanskritValue = combined(dev.panini.execution.Fractions.Operation.MULTIPLY, left, right)
+
+    /** Small whole numbers, nearly all there are, in machine arithmetic; past its range, and for a fraction (भिन्न), exactly. */
+    private fun combined(operation: dev.panini.execution.Fractions.Operation, left: SanskritValue, right: SanskritValue): SanskritValue {
+        if (left is SanskritValue.Sankhya && right is SanskritValue.Sankhya) {
+            val small = try {
+                when (operation) {
+                    dev.panini.execution.Fractions.Operation.ADD -> Math.addExact(left.value, right.value)
+                    dev.panini.execution.Fractions.Operation.SUBTRACT -> Math.subtractExact(left.value, right.value)
+                    else -> Math.multiplyExact(left.value, right.value)
+                }.takeIf { it != Long.MIN_VALUE }
+            } catch (_: ArithmeticException) { null }
+            if (small != null) return numeric(small)
+        }
+        return fraction(operation, left, right)
+    }
 
     @JvmStatic
     fun divide(left: SanskritValue, right: SanskritValue): SanskritValue =
-        exactly(dev.panini.execution.Fractions.Operation.DIVIDE, left, right) ?: numeric(number(left) / nonZero(number(right), "Division by zero (शून्य) is undefined."))
+        if (left is SanskritValue.Rational || right is SanskritValue.Rational) divideExactly(left, right)
+        else wholeDivision(left, right, remainder = false)
 
     @JvmStatic
-    fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue =
-        numeric(number(left) % nonZero(number(right), "Modulo by zero (शून्य) is undefined."))
+    fun remainder(left: SanskritValue, right: SanskritValue): SanskritValue {
+        if (left is SanskritValue.Rational || right is SanskritValue.Rational)
+            throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "शेषः पूर्णसङ्ख्यानाम् एव। (A remainder is of whole numbers.)")
+        return wholeDivision(left, right, remainder = true)
+    }
 
-    /** The same failure the interpreter reports, not the host's ArithmeticException. */
-    private fun nonZero(value: Long, message: String): Long =
-        if (value == 0L) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, message) else value
+    private fun wholeDivision(left: SanskritValue, right: SanskritValue, remainder: Boolean): SanskritValue {
+        wholeNumber(left)
+        if (wholeNumber(right).signum() == 0) throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
+            if (remainder) "Modulo by zero (शून्य) is undefined." else "Division by zero (शून्य) is undefined.")
+        return dev.panini.execution.Fractions.divide(left, right, remainder) ?: throw tooLarge()
+    }
+
+    private fun wholeNumber(value: SanskritValue): java.math.BigInteger = dev.panini.execution.Fractions.wholeOf(value)
+        ?: throw CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE,
+            "Numeric operation requires an integer value, but received ${value::class.simpleName}.")
+
+    private fun tooLarge() = CompiledPaniniExecutionException(ExecutionError.INVALID_VALUE, "सङ्ख्या अतिमहती। (The number is too large.)")
+
+    /** A whole number past the range of an operation that has no larger form is a failure a program can catch. */
+    private inline fun whole(work: () -> Long): Long = try { work() } catch (_: ArithmeticException) { throw tooLarge() }
 
     @JvmStatic
     fun minimum(left: SanskritValue, right: SanskritValue): SanskritValue = numeric(minOf(number(left), number(right)))
 
     @JvmStatic
     fun power(left: SanskritValue, right: SanskritValue): SanskritValue {
-        val base = number(left)
+        wholeNumber(left)
         val exponent = number(right)
         require(exponent in 0..Int.MAX_VALUE.toLong()) { "Compiler exponent is unsupported: $exponent" }
-        var result = 1L
-        repeat(exponent.toInt()) { result = Math.multiplyExact(result, base) }
-        return numeric(result)
+        return dev.panini.execution.Fractions.power(left, exponent) ?: throw tooLarge()
     }
 
     @JvmStatic
-    fun scaleDouble(value: SanskritValue): SanskritValue = numeric(number(value) * 2L)
+    fun scaleDouble(value: SanskritValue): SanskritValue = add(value, value)
 
     @JvmStatic
     fun exactSquareRoot(value: SanskritValue): SanskritValue {
@@ -281,7 +280,7 @@ internal object CompilerValueOperations {
     fun hypotenuse(left: SanskritValue, right: SanskritValue): SanskritValue {
         val first = number(left)
         val second = number(right)
-        val squared = Math.addExact(Math.multiplyExact(first, first), Math.multiplyExact(second, second))
+        val squared = whole { Math.addExact(Math.multiplyExact(first, first), Math.multiplyExact(second, second)) }
         return exactSquareRoot(numeric(squared))
     }
 
@@ -433,6 +432,21 @@ internal object CompilerValueOperations {
             dev.panini.execution.Kosha.of(list)?.let { dev.panini.execution.Kosha.place(it, index, replacement) }
                 ?: dev.panini.execution.replaceListMember(list, index, replacement)
         }
+
+    @JvmStatic
+    fun without(kosha: SanskritValue, key: SanskritValue): SanskritValue = try {
+        dev.panini.execution.Kosha.without(kosha as? SanskritValue.Rupa
+            ?: throw collectionError(dev.panini.execution.CollectionDiagnostics.notACollection()), key)
+    } catch (error: dev.panini.execution.PersistentListOperationException) { throw CompiledPaniniExecutionException.from(error.failure(), "Kosha") }
+
+    @JvmStatic
+    fun placed(container: SanskritValue, key: SanskritValue, value: SanskritValue): SanskritValue = listReplace(container, key, value)
+
+    @JvmStatic
+    fun field(owner: SanskritValue, key: SanskritValue): SanskritValue = persistentListOperation { dev.panini.execution.fieldOf(owner, key, many = false) }
+
+    @JvmStatic
+    fun fields(owner: SanskritValue, key: SanskritValue): SanskritValue = persistentListOperation { dev.panini.execution.fieldOf(owner, key, many = true) }
 
     @JvmStatic
     fun listExchange(list: SanskritValue, first: SanskritValue, second: SanskritValue): SanskritValue =

@@ -15,6 +15,10 @@ enum class DerivationalMeaning {
     APATYA, GOTRA, ANANTARA_APATYA, TADRAJA, SAMUHA, VISHAYA_DESE, NIVASA,
     TATRA_BHAVA, JATA, VYAKHYANA, TATAH_AGATA, ABHIJANA, ADHYAYANA_VEDANA,
     KARTR_VEDANA, APADANA, BHAVA, BHAVISYAT, CARATI, JIVATI,
+    /** 3.1.11 कर्तुः क्यङ् सलोपश्च: the agent behaves like the standard named by the stem (श्येनायते); stated by the speaker. */
+    ACARA,
+    /** 3.2.134 तच्छीलतद्धर्मतत्साधुकारिषु: the agent's habit, duty or skill (3.2.178: दिद्युत्, जगत्); stated by the speaker. */
+    TACCHILYA,
     /** 3.3.173 आशिषि लिङ्लोटौ: the benedictive sense of liṅ (āśīrliṅ). */
     ASHIS,
     /** 6.1.81 क्षय्यजय्यौ शक्यार्थे: the kṛtya means "able to be" (क्षेतुं शक्यम्). */
@@ -55,10 +59,20 @@ enum class DerivationalEnvironment {
     APARALAUKIKA,
     /** 7.3.39 (Kāśikā): ली or ला means melting fat (घृतं विलीनयति); stated by the speaker. */
     SNEHAVIPATANA,
+    /** 7.4.57 (Kāśikā): मुच् has no object (मोक्षते वत्सः स्वयमेव); stated by the speaker. */
+    AKARMAKA,
+    /** 6.4.74: the verb is said with माङ् (मा भवान् कार्षीत्); stated by the speaker. */
+    MANG_YOGA,
+    /** 3.1.87: the object is spoken of as the agent of its own action (लूयते केदारः स्वयमेव); stated by the speaker. */
+    KARMAKARTR,
     /** 7.1.66 (Kāśikā): उप + लभ् is said in praise (उपलम्भ्या विद्या); stated by the speaker. */
     PRASHAMSA,
     /** 7.1.74 (Kāśikā): a neuter stem also used in the masculine with the same sense (ग्रामणि ब्राह्मणकुलम्); stated by the speaker. */
     BHASHITAPUMSKA,
+    /** 3.3.126: ईषत्, दुस् or सु stands before the root as its upapada, outside any upasarga next to it (ईषत्कर, सुप्रलम्भ). */
+    KHAL_UPAPADA,
+    /** The vārttika on 3.2.178: आयत stands before स्तु, or कट before प्रु, as its upapada (आयतस्तू, कटप्रू). */
+    KVIP_DIRGHA_UPAPADA,
     /** 6.1.55 (Kāśikā): वी means making conceive (गाः प्रवापयति); stated by the speaker. */
     PRAJANA,
     /** 6.4.91 (Kāśikā): दुष् means spoiling a mind (चित्तं दूषयति or दोषयति); stated by the speaker. */

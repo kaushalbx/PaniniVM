@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.rootBeforeKvi
+import dev.panini.derivation.matchesAffix
 import dev.panini.ashtadhyayi.adhyaya6.pada4.yasutAfter
 import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.adhyaya6.pada4.followingAffix
@@ -53,6 +55,8 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.51" in context.appliedSutras) return false
         if (NaVashahSutra.forbids(context)) return false
         if (JyashCaSutra.forbids(context, context.terms[index])) return false
+        // प्रश्ने चासन्नकाले (3.2.117) shows that प्रच्छ् keeps its र् before नङ् (Kāśikā on 3.3.90).
+        if (context.terms.any { it.matchesAffix(KrtAffix.NANG) }) return false
         val following = context.terms.getOrNull(index + 1)
         // The other roots before any kit or ṅit affix: विध्यति, उष्टः, भृज्जति, पृष्ट. 1.2.5 leaves a लिट् ending after a cluster
         // non-kit (बभ्रज्जतुः). वय् stands only for वे in लिट् and is not modelled.
@@ -60,7 +64,7 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         val kitYasut = context.yasutAfter(context.terms[index]) != null
         if (context.terms[index].varnas in samprasarana && kitYasut) return true
         if (context.terms[index].varnas in samprasarana)
-            return context.followingAffix(context.terms[index])?.let { context.isKngit(it.affix) } == true
+            return (context.rootBeforeKvi() != null) || context.followingAffix(context.terms[index])?.let { context.isKngit(it.affix) } == true
         if (context.terms[index].varnas != listOf(Vyanjana.GA, Vyanjana.RA, Svara.A, Vyanjana.HA)) return false
         if (kitYasut) return true
         // क्त, क्तवतु, क्त्वा (kit even with iṭ by 1.2.8) and its substitute ल्यप्: गृहीत, गृहीत्वा, सङ्गृह्य.

@@ -15,6 +15,8 @@ data class ExecutionDiagnostic(
     val span: DocumentSourceSpan? = null,
     val offendingText: String = "",
     val corrections: List<SourceCorrection> = emptyList(),
+    /** The cause a program gave for a failure of its own ([FailureCause.STATED]). */
+    val cause: String? = null,
 ) {
     companion object {
         fun from(diagnostic: SemanticDiagnostic<*>): ExecutionDiagnostic = ExecutionDiagnostic(

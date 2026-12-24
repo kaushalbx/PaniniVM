@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya8.pada2.isNah
+import dev.panini.ashtadhyayi.adhyaya8.pada2.kvibantaHa
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -30,6 +32,7 @@ object NahoDhahSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (context.kvibantaHa()?.isNah() == true) return true
         val root = context.verbalRoot() ?: return false
         // नाह् is नह् with the vṛddhi of 7.2.3: अनात्सीत्.
         if (root.varnas.size != 3 || root.varnas[0] != Vyanjana.NA || root.varnas[1] !in setOf(Svara.A, Svara.AA) || root.varnas[2] != Vyanjana.HA) return false
@@ -39,7 +42,7 @@ object NahoDhahSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val root = requireNotNull(context.verbalRoot())
+        val root = context.kvibantaHa() ?: requireNotNull(context.verbalRoot())
         return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.DHA), sutra),
             "8.2.34 replaces the final ह् of नह् with ध्.")
     }

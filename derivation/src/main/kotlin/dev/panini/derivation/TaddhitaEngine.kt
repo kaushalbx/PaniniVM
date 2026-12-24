@@ -1,5 +1,10 @@
 package dev.panini.derivation
 
+import dev.panini.ashtadhyayi.adhyaya5.pada2.SankhyayaAvayaveTayapSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada3.KharavasanayorVisarjaniyahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada3.VisarjaniyasyaSahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada3.Adhyaya8Pada3
+import dev.panini.ashtadhyayi.adhyaya8.pada4.StunaShtuhSutra
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya5.pada1.TasyaBhavasTvatalauSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada2.TadasyastyasminnitiMatupSutra
@@ -13,6 +18,11 @@ import dev.panini.ashtadhyayi.adhyaya8.pada2.RvorUpadhayaDirghaIkahSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.RasabhyamNoNahSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.AtkupvangnumvyavayePiSutra
 import dev.panini.ashtadhyayi.adhyaya1.pada4.SvadisvAsarvanamasthaneSutra
+import dev.panini.ashtadhyayi.adhyaya5.pada3.BhutapurveCaratSutra
+import dev.panini.ashtadhyayi.adhyaya5.pada4.KrbhvastiyogeCvihSutra
+import dev.panini.ashtadhyayi.adhyaya5.pada4.VibhashaSatiKartsnyeSutra
+import dev.panini.ashtadhyayi.adhyaya7.pada4.AsyaCvauSutra
+import dev.panini.ashtadhyayi.adhyaya7.pada4.CvauCaSutra
 import dev.panini.core.Linga
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
@@ -140,9 +150,40 @@ class TaddhitaEngine(
                 val (final, later) = padaBeforeGha(processed.final)
                 buildResult(state, final, listOf(app(TamabisthanauSutra, state, change.state, change.explanation)) + processed.applications + later)
             }
+            // त्रितयः, पञ्चतयः, and चतुष्टयः by 8.3.15, 8.3.34, 8.3.101 and 8.4.41 (Kāśikā on 8.3.101).
+            Samjna.AVAYAVA -> {
+                val change = SankhyayaAvayaveTayapSutra.takeIf { it.matches(state) }?.apply(state)
+                    ?: throw IllegalArgumentException("तयप् follows a number (5.2.42), and this stem is none.")
+                val processed = processIt(change.state)
+                val later = inOrder(processed.final, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, KharavasanayorVisarjaniyahSutra,
+                    VisarjaniyasyaSahSutra, hrasvatTadau, StunaShtuhSutra)
+                buildResult(state, later.final, listOf(app(SankhyayaAvayaveTayapSutra, state, change.state, change.explanation)) +
+                    processed.applications + later.applications)
+            }
+            // Before चरट्, साति and च्वि the stem is a pada (1.4.17), so its final न् drops (8.2.7): राजचरः, राजसात्, राजीकरोति.
+            Samjna.CARAT -> inOrder(state, BhutapurveCaratSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra)
+            Samjna.SATI -> inOrder(state, VibhashaSatiKartsnyeSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra)
+            Samjna.CVI -> inOrder(state, KrbhvastiyogeCvihSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, AsyaCvauSutra, CvauCaSutra)
             else -> derivationEngine.derive(state)
         }
     }
+
+    /** The rules that apply, one after another. */
+    private fun inOrder(initial: DerivationState, vararg rules: DerivationSutra): DerivationResult {
+        var current = initial
+        val applications = mutableListOf<DerivationApplication>()
+        rules.forEach { rule ->
+            if (rule.matches(current)) rule.apply(current).let { change ->
+                val after = change.state.copy(appliedSutras = change.state.appliedSutras + rule.sutra)
+                applications += app(rule, current, after, change.explanation)
+                current = after
+            }
+        }
+        return buildResult(initial, current, applications)
+    }
+
+    /** 8.3.101 ह्रस्वात्तादौ तद्धिते, the only ṣatva rule needed here. */
+    private val hrasvatTadau by lazy { Adhyaya8Pada3.sutras.first { it.number == "8.3.101" } as DerivationSutra }
 
     private val statedStems = setOf("8.2.12", "8.2.13", "8.2.14")
 

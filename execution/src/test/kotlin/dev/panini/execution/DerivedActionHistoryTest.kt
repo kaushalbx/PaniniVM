@@ -13,7 +13,7 @@ class DerivedActionHistoryTest {
         assertIs<ExecutionResult.Success>(vm.eval(first, sessionKey = key))
         val identity = assertNotNull(vm.kriyaMemory(key).entries.single().frame.kriya?.actionIdentity)
         val scope = ExecutionScope(environment = ValueEnvironment(mapOf(
-            "पूर्व" to SanskritValue.Sankhya(Long.MAX_VALUE, "maximum"),
+            "पूर्व" to SanskritValue.MahaSankhya(java.math.BigInteger.TEN.pow(1000) - java.math.BigInteger.ONE),
             "उत्तर" to SanskritValue.Sankhya(1L, "one"))))
         assertIs<ExecutionResult.Failure>(vm.eval(
             "पूर्व + अम् उत्तर + अम् च युज् + णिच् + लोट् + सिप् ।", sessionKey = key, scope = scope))

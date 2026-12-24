@@ -35,6 +35,7 @@ object SkohSamyogadyorAnteCaSutra : Sutra<DerivationState, DerivationChange>(
     private fun site(context: DerivationState): Pair<String, Int>? {
         if (context.angaWorkPending()) return null
         jhaliSite(context)?.let { return it }
+        kvibantaSite(context)?.let { return it }
         if (!context.effectiveContext.isAshirling) return null
         // Flatten the word's final cluster, remembering each varṇa's term.
         val flat = context.terms.flatMap { t -> t.varnas.indices.map { t.id to it } }
@@ -60,6 +61,14 @@ object SkohSamyogadyorAnteCaSutra : Sutra<DerivationState, DerivationChange>(
         while (start > 0 && root.varnas[start - 1] is Vyanjana) start--
         if (root.varnas.size - start < 2) return null
         return (root.id to start).takeIf { root.varnas[start] == Vyanjana.SA || root.varnas[start] == Vyanjana.KA }
+    }
+
+    /** अन्ते च: a क्विबन्त root's cluster at the pada's end loses its first स् or क्: धानाभृट्, मूलवृट्, साधुलक् (Kāśikā). */
+    fun kvibantaSite(context: DerivationState): Pair<String, Int>? {
+        val stem = context.kvibantaRoot()?.takeIf { context.endsPadaBeforeSup(it) } ?: return null
+        val start = stem.varnas.indexOfLast { it !is Vyanjana } + 1
+        if (stem.varnas.size - start < 2) return null
+        return (stem.id to start).takeIf { stem.varnas[start] == Vyanjana.SA || stem.varnas[start] == Vyanjana.KA }
     }
 
     override fun matches(context: DerivationState) = site(context) != null

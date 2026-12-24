@@ -4,9 +4,14 @@
 Examples on this page that use a name without declaring it assume these, and their shown output is checked with them:
 
 ```pvm setup
-द्वि + औ पञ्चन् + जस् इति दत्तसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+कोश + ङस् अर्घ + ङि दशन् + शस् स्था + णिच् + क्त्वा आम्र + ङि स्था + णिच् + लोट् + सिप् ।
+कोश + ङस् अर्घ + ङि पञ्चन् + शस् स्था + णिच् + क्त्वा पनस + ङि स्था + णिच् + लोट् + सिप् ।
+कोश + ङस् राम + ङि आम्र + अम् स्था + णिच् + क्त्वा गृह-कोश + ङि स्था + णिच् + लोट् + सिप् ।
+आम्र + सुँ पनस + सुँ इति वस्तु + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
 एक + सुँ द्वि + औ इति पूर्वसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
 त्रि + जस् चतुर् + जस् इति उत्तरसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+पूर्वसूची + सुँ उत्तरसूची + सुँ इति सारणी + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
+द्वि + औ पञ्चन् + जस् इति दत्तसूची + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
 चतुर् + जस् सप्तन् + जस् द्वि + औ इति क्रम + सुँ नाम सूची + सुँ असँ + लट् + तिप् ।
 अष्टन् + शस् लक्ष्य + ङि स्था + णिच् + लोट् + सिप् ।
 त्रि + जस् अष्टन् + जस् एक + सुँ षष् + जस् इति सूची + सुँ असँ + लट् + तिप् ।
@@ -366,6 +371,47 @@ A kośa holds its keys, so the collection forms read it by key:
 
 Inside the loop a value is read by its key: `मूल्यकोश + ङसिँ पद + ङि मूल्य + अम् ग्रहँ …`.
 
+#### 7.10.3 Values inside values
+
+A key in the genitive's company needs no verb of taking: `आम्र + ङस् अर्घ` (आम्रस्य अर्घः) is what the kośa or record आम्र holds
+under अर्घ. Each genitive owns the next (षष्ठी शेषे, 2.3.50), so a chain goes to any depth, in any case of any sentence:
+
+```pvm
+आम्र + ङस् अर्घ + अम् मुद्र् + णिच् + लोट् + सिप् ।
+गृह-कोश + ङस् राम + ङस् अर्घ + अम् मुद्र् + णिच् + लोट् + सिप् ।                 # गृहकोशस्य रामस्य अर्घम्
+यदि आम्र + ङस् अर्घ + सुँ दशन् + भिस् सम + सुँ असँ + लट् + तिप् तर्हि …
+वस्तु + ङस् द्वि + तीय + ङस् सदस्य + ङस् अर्घ + अम् मुद्र् + णिच् + लोट् + सिप् ।   # of the second member
+```
+
+Placing follows the same chain and returns the whole outer value, changed at that one place; the source stays:
+
+```pvm
+गृह-कोश + ङस् राम + ङस् अर्घ + ङि नवन् + शस् स्था + णिच् + क्त्वा गृह-कोश + ङि स्था + णिच् + लोट् + सिप् ।
+सारणी + ङस् द्वि + तीय + ङस् सदस्य + ङस् प्रथम + ङि नवन् + शस् स्था + णिच् + लोट् + सिप् ।      # a cell of a list of lists
+```
+
+The verbs that change a name change a place inside it, and the name keeps the new value:
+
+```pvm
+आम्र + ङस् अर्घ + अम् एक + टा वृधुँ + णिच् + लोट् + सिप् ।
+आम्र + ङस् अर्घ + सुँ नवन् + जस् भू + लोट् + तिप् ।
+```
+
+- **A list of kośas or records.** The plural takes one value from each: `वस्तु + ङस् अर्घ + शस्` is their list, and
+  `वस्तु + ङस् अर्घ + आम् योग + अम्` its sum. As a group (2.3.41) it gives the largest or smallest:
+  `वस्तु + ङस् अर्घ + सुप् अधिक + तमप् + अम्`, `… न्यून + तमप् + अम्` (§9). The singular does not say whose, so it fails with `MEMBER_NOT_CHOSEN`.
+- **Several places at once.** After one owner, each place stands beside what goes in it, with a closing `च`; the sentence
+  gives the owner with all of them placed: `कोश + ङस् लाभ + ङि त्रि + शस् व्यय + ङि एक + अम् च स्था + णिच् + लोट् + सिप्`
+  (कोशस्य लाभे त्रीणि व्यये एकं च स्थापय).
+- **Taking a key out.** The kośa is what the key is taken from (1.4.24 ध्रुवमपायेऽपादानम्), and the sentence gives the kośa
+  without it; the source stays. Several keys are joined with `च`, and a key that is not there is `KEY_NOT_FOUND`:
+  `आम्र + ङसिँ अर्घ + अम् निस् + हृ + लोट् + सिप्` (आम्रात् अर्घं निर्हर). With owners before it the sentence gives the whole outer
+  value, as placing does: `गृह-कोश + ङस् राम + ङसिँ अर्घ + अम् निस् + हृ + लोट् + सिप्` (गृहकोशस्य रामात् अर्घं निर्हर).
+- **Errors.** A key missing on the way is `KEY_NOT_FOUND`. See [`nested_data.pvm`](../../../examples/collections/nested_data.pvm).
+- **Which nouns are keys.** The reading applies only where the genitive holds a kośa or record as the program runs. Numerals,
+  ordinals and the words of §7.16 (`योग`, `सदस्य`, …) keep their own meaning; a key with such a name is read with
+  `X + ङसिँ K + ङि मूल्य + अम् ग्रहँ …`. In free word order the sentence may hold only the owner, the key and the verb.
+
 ### 7.11 Taking out a member
 
 ```pvm
@@ -580,6 +626,7 @@ A noun phrase may name a value to be worked out, in any case of a sentence, so i
 |---|---|
 | `सूची + ङस् प्रथम + सुँ सदस्य + सुँ` (सूच्याः प्रथमः सदस्यः) | the member at that place; `अन्तिम` is the last |
 | `सूची + ङस् क्रम + ङि सदस्य + सुँ` (सूच्याः क्रमे सदस्यः) | the member at the place held by `क्रम`, or a kośa's value under that key |
+| `आम्र + ङस् अर्घ + अम्` (आम्रस्य अर्घम्) | what a kośa or record holds under that key; genitives may nest (§7.10.3) |
 | `द्वि + ओस् त्रि + आम् च योग + अम्` (द्वयोः त्रयाणां च योगम्) | the sum; `घात` is the product |
 | `अङ्क + ङस् द्वि-गुण + अम्` (अङ्कस्य द्विगुणम्) | that many times the genitive |
 | `सीमा + ङस् योग + अम्` (सीमायाः योगम्) | the sum of every member of one list, group or range; `घात` is their product |
@@ -613,6 +660,11 @@ One object for several places is taken apart: a list or group into its members, 
 ```
 
 Only equal numbers correspond (समानाम्), so anything else is `UNEQUAL_CORRESPONDENCE`.
+
+**How large a number may be.** A whole number may have a thousand digits: sums, products, quotients, remainders, powers,
+comparison and sorting are exact at any size up to that, and past it they fail with a reason `अन्यथा` can catch. A numeral
+written as one word reaches 9,223,372,036,854,775,807 (`NUMERAL_TOO_LARGE`), and so do the two parts of a fraction, a place in
+a list and a count of times.
 
 ### 7.17 Fractions: भिन्न
 
@@ -680,3 +732,16 @@ twin and is written alone, as `कृत्वसुच्` is.
 - **Not a count of times.** `त्रि + धा` divides; it does not run the action three times. That is `त्रि + कृत्वसुच्` (§10.1).
 - **A list of lists** is used like any list: counted (§7.8), a member taken out (§7.10), or visited member by member.
 - Saying the division twice in one sentence is `DIVISION_STATED_TWICE`.
+
+### 7.19 A list of a stated size: तयप्
+
+A number with `तयप्` is a whole of that many parts (5.2.42 सङ्ख्याया अवयवे तयप्; त्रितय, "threefold"). As a predicate it
+tests a list's size, in a condition or with `भवेत्` (§9.5); in a list's declaration it is checked there, with `WHOLE_SIZE`:
+
+```pvm
+एक + सुँ द्वि + औ त्रि + जस् इति राशि + सुँ नाम त्रि + तयप् + ङीप् + सुँ सूची + सुँ असँ + लट् + तिप् ।
+राशि + सुँ त्रि + तयप् + सुँ भू + लिङ् + तिप् ।
+```
+
+(`एकः द्वौ त्रयः इति राशिः नाम त्रितयी सूची अस्ति। राशिः त्रितयः भवेत्।`) The declaration speaks of the list as it is made; a
+later change of size is not checked.

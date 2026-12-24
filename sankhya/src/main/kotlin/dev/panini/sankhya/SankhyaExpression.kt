@@ -1,8 +1,17 @@
 package dev.panini.sankhya
 
+import java.math.BigInteger
+
+private val largest = BigInteger.valueOf(Long.MAX_VALUE)
+private fun BigInteger.held(): Long = min(largest).toLong()
+
 sealed interface SankhyaExpression {
 
+    /** The number, or the largest Long for one past it; [exact] is then the number itself. */
     val value: Long
+
+    /** The number, of any size. */
+    val exact: BigInteger get() = BigInteger.valueOf(value)
 
     data class Primitive(
         val sankhya: PrimitiveSankhya
@@ -14,7 +23,8 @@ sealed interface SankhyaExpression {
         val lower: SankhyaExpression,
         val higher: SankhyaExpression
     ) : SankhyaExpression {
-        override val value: Long = lower.value + higher.value
+        override val exact: BigInteger = lower.exact + higher.exact
+        override val value: Long = exact.held()
     }
 
     /** A remainder stated as being अधिक than a completed higher magnitude. */
@@ -24,16 +34,18 @@ sealed interface SankhyaExpression {
     ) : SankhyaExpression {
         init {
             require(remainder.value > 0L) { "Adhika requires a positive remainder" }
-            require(remainder.value < base.value) { "Adhika remainder must be below its base" }
+            require(remainder.exact < base.exact) { "Adhika remainder must be below its base" }
         }
-        override val value: Long = remainder.value + base.value
+        override val exact: BigInteger = remainder.exact + base.exact
+        override val value: Long = exact.held()
     }
 
     data class Multiply(
         val coefficient: SankhyaExpression,
         val magnitude: SankhyaExpression
     ) : SankhyaExpression {
-        override val value: Long = coefficient.value * magnitude.value
+        override val exact: BigInteger = coefficient.exact * magnitude.exact
+        override val value: Long = exact.held()
     }
 
     /** A subtrahend stated as being ऊन (defective/less) than a higher base magnitude. */

@@ -34,8 +34,10 @@ internal class CompilerIrJvmEmitter(
         // The JVM tries handlers in the order they are registered; an inner region comes later in the
         // instructions, so registering in reverse lets the innermost handler catch first.
         instructions.filterIsInstance<CompilerInstruction.TryFault>().asReversed().forEach { instruction ->
-            mv.visitTryCatchBlock(requireNotNull(labels[instruction.start]), requireNotNull(labels[instruction.end]),
-                requireNotNull(labels[instruction.handler]), "dev/panini/compiler/CompiledPaniniExecutionException")
+            // A recursion that used up the stack is a failure too, as in the interpreter.
+            for (type in listOf("dev/panini/compiler/CompiledPaniniExecutionException", "java/lang/StackOverflowError"))
+                mv.visitTryCatchBlock(requireNotNull(labels[instruction.start]), requireNotNull(labels[instruction.end]),
+                    requireNotNull(labels[instruction.handler]), type)
         }
 
         instructions.forEach { instruction ->
@@ -149,6 +151,14 @@ internal class CompilerIrJvmEmitter(
                 CompilerInstruction.CheckNumericProhibition -> mv.visitMethodInsn(INVOKESTATIC,
                     "dev/panini/compiler/CompilerValueOperations", "checkNumericProhibition",
                     "(Ldev/panini/execution/SanskritValue;Ldev/panini/execution/SanskritValue;)V", false)
+                is CompilerInstruction.CheckParameterSchema -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitLdcInsn(instruction.name)
+                    mv.visitLdcInsn(instruction.schema)
+                    emitStringArray(instruction.fields)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "requireParameterSchema",
+                        "(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;)V", false)
+                }
                 is CompilerInstruction.CheckProcedureResultSchema -> {
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitLdcInsn(instruction.schema)
@@ -164,6 +174,21 @@ internal class CompilerIrJvmEmitter(
                 is CompilerInstruction.BuildRecord -> emitBuildRecord(instruction.schema, instruction.fields)
                 is CompilerInstruction.LoadField -> emitLoadField(instruction.name)
                 is CompilerInstruction.LoadFieldOrLopa -> emitLoadFieldOrLopa(instruction.name)
+                is CompilerInstruction.Asked -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitInsn(SWAP)
+                    mv.visitLdcInsn(instruction.what)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "asked",
+                        "(Ldev/panini/execution/SanskritValue;Ljava/lang/String;)Ldev/panini/execution/SanskritValue;", false)
+                }
+                is CompilerInstruction.NoteChanges -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitLdcInsn(instruction.names.joinToString(" "))
+                    mv.visitLdcInsn(instruction.note.sentence)
+                    mv.visitInsn(if (instruction.note.begins) ICONST_1 else ICONST_0)
+                    mv.visitInsn(if (instruction.note.inside) ICONST_1 else ICONST_0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "noteChanges", "(Ljava/lang/String;Ljava/lang/String;ZZ)V", false)
+                }
                 CompilerInstruction.ResolveRecordReference -> {
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitInsn(SWAP)
@@ -287,6 +312,13 @@ internal class CompilerIrJvmEmitter(
                     mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "endUntilUnchanged", "()V", false)
                 }
                 CompilerInstruction.IsUnchanged -> emitRuntimeBoolean("isUnchanged")
+                is CompilerInstruction.NoteWatched -> emitWatched("noteWatched", instruction.id, instruction.names, "V")
+                is CompilerInstruction.IsWatchedChanged -> emitWatched("isWatchedChanged", instruction.id, instruction.names, "Z")
+                CompilerInstruction.BeginWatched -> {
+                    mv.visitVarInsn(ALOAD, 0)
+                    mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "beginWatched", "()V", false)
+                }
+                is CompilerInstruction.EndWatched -> emitWatched("endWatched", instruction.id, instruction.names, "V")
                 CompilerInstruction.BeginTrial -> {
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "beginTrial", "()V", false)
@@ -305,7 +337,10 @@ internal class CompilerIrJvmEmitter(
                     mv.visitVarInsn(ALOAD, 0)
                     mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, "clearFault", "()V", false)
                 }
-                is CompilerInstruction.FailAction -> if (instruction.code != null) {
+                is CompilerInstruction.FailAction -> if (instruction.cause != null) {
+                    mv.visitLdcInsn(instruction.cause)
+                    mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "failStated", "(Ljava/lang/String;)V", false)
+                } else if (instruction.code != null) {
                     mv.visitLdcInsn(instruction.code)
                     mv.visitLdcInsn(instruction.message)
                     mv.visitMethodInsn(INVOKESTATIC, "dev/panini/compiler/PaniniRuntime", "failContract", "(Ljava/lang/String;Ljava/lang/String;)V", false)
@@ -487,6 +522,10 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.INDEX -> "listIndex"
             CollectionOperator.MEMBER_VALUE -> "memberValue"
             CollectionOperator.VALUE_UNDER_KEY -> "valueUnderKey"
+            CollectionOperator.FIELD -> "field"
+            CollectionOperator.FIELDS -> "fields"
+            CollectionOperator.PLACED -> "placed"
+            CollectionOperator.WITHOUT -> "without"
             CollectionOperator.INDEX_OF -> "listIndexOf"
             CollectionOperator.CONTAINS -> "listContains"
             CollectionOperator.APPEND -> "listAppend"
@@ -508,15 +547,19 @@ internal class CompilerIrJvmEmitter(
             CollectionOperator.CONCAT,
             CollectionOperator.MEMBER_VALUE,
             CollectionOperator.VALUE_UNDER_KEY,
+            CollectionOperator.FIELD,
+            CollectionOperator.FIELDS,
             CollectionOperator.INDEX,
             CollectionOperator.INDEX_OF,
             CollectionOperator.CONTAINS,
             CollectionOperator.APPEND,
             CollectionOperator.CORRESPONDING,
             CollectionOperator.REMOVE_AT,
+            CollectionOperator.WITHOUT,
             -> "($value$value)$value"
             CollectionOperator.SLICE,
             CollectionOperator.PART,
+            CollectionOperator.PLACED,
             CollectionOperator.REPLACE,
             CollectionOperator.EXCHANGE,
             CollectionOperator.INSERT_AT,
@@ -647,6 +690,13 @@ internal class CompilerIrJvmEmitter(
     private fun emitRuntimeVoid(method: String) {
         mv.visitVarInsn(ALOAD, 0)
         mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, method, "()V", false)
+    }
+
+    private fun emitWatched(method: String, id: String, names: List<String>, returns: String) {
+        mv.visitVarInsn(ALOAD, 0)
+        mv.visitLdcInsn(id)
+        mv.visitLdcInsn(names.joinToString(" "))
+        mv.visitMethodInsn(INVOKEVIRTUAL, RUNTIME, method, "(Ljava/lang/String;Ljava/lang/String;)$returns", false)
     }
 
     private fun emitRuntimeBoolean(method: String) {

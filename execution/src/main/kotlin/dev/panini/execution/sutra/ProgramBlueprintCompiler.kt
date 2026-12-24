@@ -83,6 +83,7 @@ object ProgramBlueprintCompiler {
         val candidates = upadesha
             ?.let(dev.panini.dhatupatha.DhatuPathaRegistration::resolve)
             .orEmpty()
+            .plus(listOfNotNull(dev.panini.execution.DenominativeConversion.byId(dhatuId)?.takeIf { it.upadesha == upadesha }))
             .filter { dhatu -> dhatuId == null || dhatu.id == dhatuId }
         when {
             upadesha == null -> diagnostics += ProgramBlueprintDiagnostic(

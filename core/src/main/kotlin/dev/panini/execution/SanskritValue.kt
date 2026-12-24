@@ -32,6 +32,14 @@ sealed interface SanskritValue {
         override fun toDisplayText(): String = word
     }
 
+    /** A whole number past the range of [Sankhya]. Arithmetic gives one only there, so a number has one form. */
+    data class MahaSankhya(val value: java.math.BigInteger) : SanskritValue {
+        init { require(value.bitLength() > 63) { "A number in the ordinary range is a Sankhya." } }
+        override val samjnas: Set<Samjna> get() = setOf(Samjna.SANKHYA, Samjna.SHABDA)
+        val word: String by lazy(LazyThreadSafetyMode.PUBLICATION) { renderSankhyaResult(value) ?: value.toString() }
+        override fun toDisplayText(): String = word
+    }
+
     /** An inclusive numeric interval carried as one semantic value. */
     data class Range(
         val minimum: Sankhya,

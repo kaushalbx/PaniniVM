@@ -45,10 +45,10 @@ internal class PvmProjectLoader(private val metrics: ExecutionMetrics? = null,
             }
         imports.forEach { (import, file) ->
             val path = path(file)
-            import.procedures.firstOrNull { registry.resolve(it)?.sourceFile != path }?.let { missing ->
-                throw HostException(Imports.failure(import, "${file.name} has no procedure $missing."))
-            }
-            import.procedures.forEach { registry.keepOnly(it, path) }
+            val (procedures, values) = import.procedures.partition { registry.resolve(it)?.sourceFile == path }
+            if (values.isNotEmpty()) registry.brought += SharedValues.bring(parsedLibrary(file), values, file.name) {
+                throw HostException(Imports.failure(import, it)) }.filter { it !in registry.brought }
+            procedures.forEach { registry.keepOnly(it, path) }
         }
         return registry
     }

@@ -29,7 +29,15 @@ accusative:
 file's procedure a name calls when two files have one of that name (without
 it the call is ambiguous), and a file or procedure that is not there is
 `IMPORT_NOT_FOUND` before anything runs. The compiler checks a module's
-imports the same way. An entry-file `अपवाद` can override a library default. Examples:
+imports the same way. An import in the entry file may also bring a value:
+
+```pvm
+उपकरण + ङसिँ सीमाङ्क + अम् आङ् + णीञ् + लोट् + सिप् ।
+```
+
+(`उपकरणात् सीमाङ्कम् आनय`.) The top-level sentence of that file that sets `सीमाङ्क` (with `भवतु`, `इति … नाम सूची`, or
+`… + ङि स्थापय`) runs before the program's own first sentence, after those that set what it is worked out from; nothing else of
+the file runs. A name the file sets more than once has no one value to bring, so it too is `IMPORT_NOT_FOUND`. An entry-file `अपवाद` can override a library default. Examples:
 [multifile](../../../projects/multifile/), [private scope](../../../projects/private_scope/),
 [adhikāra domain](../../../projects/adhikara_domain/),
 [taddhita inheritance](../../../projects/taddhita_inheritance/).

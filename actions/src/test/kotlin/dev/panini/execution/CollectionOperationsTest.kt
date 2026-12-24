@@ -23,7 +23,7 @@ class CollectionOperationsTest {
         for (value in listOf(
             SanskritValue.Suchi(emptyList(), ListMemberType.TEXT),
             SanskritValue.Suchi(listOf(SanskritValue.Suchi(emptyList()))),
-            SanskritValue.Suchi(listOf(SanskritValue.Sankhya(Long.MAX_VALUE, "maximum"), SanskritValue.Sankhya(1, "एक"))),
+            SanskritValue.Suchi(listOf(SanskritValue.MahaSankhya(java.math.BigInteger.TEN.pow(1000) - java.math.BigInteger.ONE), SanskritValue.Sankhya(1, "एक"))),
         )) assertEquals(ExecutionError.INVALID_VALUE, assertIs<ExecutionResult.Failure>(execute(value)).error)
     }
 

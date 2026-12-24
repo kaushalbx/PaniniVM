@@ -10,6 +10,7 @@ internal object PersistedSanskritValueCodec {
             when (value) {
                 is SanskritValue.Purana -> { writeByte(11); writeLong(value.value); writeUTF(value.word) }
                 is SanskritValue.Sankhya -> { writeByte(1); writeLong(value.value); writeUTF(value.word) }
+                is SanskritValue.MahaSankhya -> { writeByte(12); writeUTF(value.value.toString()) }
                 is SanskritValue.Rational -> {
                     writeByte(2); writeLong(value.numerator); writeLong(value.denominator); writeUTF(value.word)
                 }
@@ -42,6 +43,7 @@ internal object PersistedSanskritValueCodec {
         when (val tag = readByte().toInt()) {
             11 -> SanskritValue.Purana(readLong(), readUTF())
             1 -> SanskritValue.Sankhya(readLong(), readUTF())
+            12 -> SanskritValue.MahaSankhya(java.math.BigInteger(readUTF()))
             2 -> SanskritValue.Rational(readLong(), readLong(), readUTF())
             3 -> SanskritValue.Shabda(
                 readUTF(),

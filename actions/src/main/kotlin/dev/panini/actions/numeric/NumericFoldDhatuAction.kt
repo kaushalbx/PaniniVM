@@ -75,25 +75,13 @@ abstract class NumericFoldDhatuAction(
         val operands = context.resolve(expression)
         val memberFrame = dev.panini.execution.NaturalOperationResolver.resolve(operation, context)
             as? dev.panini.execution.NaturalOperation.CollectionSummation
-        // भिन्न: with a fraction among the operands every step is exact, and division keeps its remainder as a fraction.
-        if (memberFrame == null) context.resolveValues(expression).takeIf { values -> values.any { it is SanskritValue.Rational } &&
-            values.all { dev.panini.execution.Fractions.parts(it) != null } }?.let { values ->
-            val exact = when (NumericFoldOperator.valueOf((blueprint.artha.fields["operator"] as SutraArthaValue.Symbol).name)) {
-                NumericFoldOperator.ADD -> dev.panini.execution.Fractions.Operation.ADD
-                NumericFoldOperator.SUBTRACT -> dev.panini.execution.Fractions.Operation.SUBTRACT
-                NumericFoldOperator.MULTIPLY -> dev.panini.execution.Fractions.Operation.MULTIPLY
-                NumericFoldOperator.DIVIDE -> dev.panini.execution.Fractions.Operation.DIVIDE
-                NumericFoldOperator.MODULO -> return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
-                    "शेषः पूर्णसङ्ख्यानाम् एव। (A remainder is of whole numbers.)")
-            }
-            val result = values.drop(1).fold(values.first()) { acc, value -> dev.panini.execution.Fractions.combine(exact, acc, value)
-                ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Division by zero (शून्य) is undefined, or the result is too large.") }
-            return ExecutionResult.Success(result.toDisplayText(), operation.name, listOf("Selected action sūtra ${blueprint.id}.", "Combined exactly."), result)
-        }
+        // With a fraction or a number past the ordinary range every step is exact; whole numbers divide as whole numbers do.
+        if (memberFrame == null) context.resolveValues(expression).takeIf { values -> values.any { it !is SanskritValue.Sankhya } &&
+            values.all { dev.panini.execution.Fractions.parts(it) != null } }?.let { return exactly(it, operation) }
         val values = if (memberFrame != null) {
             val collection = context.resolveValues(memberFrame.collection).singleOrNull().let { (it as? SanskritValue.Range)?.let{ r -> dev.panini.execution.membersOf(r) } ?: it as? SanskritValue.Suchi }
                 ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "Member summation requires one list as its genitive whole.")
-            if (collection.items.any { it is SanskritValue.Rational }) {
+            if (collection.items.any { it is SanskritValue.Rational || it is SanskritValue.MahaSankhya }) {
                 val result = dev.panini.execution.sumNumericCollection(collection) { context.renderSankhyaResult(it) }
                     ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
                         "Member summation requires valid numeric members and a representable result.")
@@ -148,7 +136,9 @@ abstract class NumericFoldDhatuAction(
                 }
             }
         }.getOrElse {
-            return numericOverflow(operation)
+            // Past the ordinary range the same work is done with numbers of any size.
+            val written = context.resolveValues(expression)
+            return exactly(if (memberFrame != null) written.flatMap { dev.panini.execution.membersOf(it)?.items.orEmpty() } else written, operation)
         }
         val result = context.renderSankhyaResult(resultValue) ?: return ExecutionResult.Failure(
             ExecutionError.INVALID_VALUE,
@@ -165,5 +155,25 @@ abstract class NumericFoldDhatuAction(
             ),
             SanskritValue.Sankhya(resultValue, result),
         )
+    }
+
+    private fun exactly(values: List<SanskritValue>, operation: DhatuOperation): ExecutionResult {
+        val numbers = dev.panini.execution.Fractions
+        fun failure(message: String) = ExecutionResult.Failure(ExecutionError.INVALID_VALUE, message, listOf("Selected action sūtra ${blueprint.id}."))
+        val operator = NumericFoldOperator.valueOf((blueprint.artha.fields["operator"] as SutraArthaValue.Symbol).name)
+        val whole = values.all { numbers.wholeOf(it) != null }
+        if (operator == NumericFoldOperator.MODULO && !whole) return failure("शेषः पूर्णसङ्ख्यानाम् एव। (A remainder is of whole numbers.)")
+        val divides = operator == NumericFoldOperator.DIVIDE || operator == NumericFoldOperator.MODULO
+        if (divides && values.drop(1).any { numbers.parts(it)?.first?.signum() == 0 })
+            return failure(if (operator == NumericFoldOperator.MODULO) "Modulo by zero (शून्य) is undefined." else "Division by zero (शून्य) is undefined.")
+        val result = values.drop(1).fold(values.first()) { acc, value -> when (operator) {
+            NumericFoldOperator.ADD -> numbers.combine(dev.panini.execution.Fractions.Operation.ADD, acc, value)
+            NumericFoldOperator.SUBTRACT -> numbers.combine(dev.panini.execution.Fractions.Operation.SUBTRACT, acc, value)
+            NumericFoldOperator.MULTIPLY -> numbers.combine(dev.panini.execution.Fractions.Operation.MULTIPLY, acc, value)
+            NumericFoldOperator.MODULO -> numbers.divide(acc, value, remainder = true)
+            NumericFoldOperator.DIVIDE -> if (whole) numbers.divide(acc, value, remainder = false)
+                else numbers.combine(dev.panini.execution.Fractions.Operation.DIVIDE, acc, value)
+        } ?: return numericOverflow(operation) }
+        return ExecutionResult.Success(result.toDisplayText(), operation.name, listOf("Selected action sūtra ${blueprint.id}.", "Combined exactly."), result)
     }
 }

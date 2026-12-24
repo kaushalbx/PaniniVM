@@ -84,6 +84,7 @@ object SmritiSaveAction : DhatuAction("स्मृतिरक्षणम्",
                 when (v) {
                     is SanskritValue.Purana -> v.toDisplayText()
                     is SanskritValue.Sankhya -> v.word
+                    is SanskritValue.MahaSankhya -> v.toDisplayText()
                     is SanskritValue.Rational -> v.toDisplayText()
                     is SanskritValue.Shabda -> v.text
                     is SanskritValue.Satya -> if (v.boolean) "सत्यम्" else "असत्यम्"

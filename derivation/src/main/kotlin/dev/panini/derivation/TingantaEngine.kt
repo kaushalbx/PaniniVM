@@ -22,7 +22,24 @@ class TingantaEngine(
     }
 
     fun derive(request: TingantaDerivationRequest): DerivationResult =
-        vedicNipatana(request)?.first() ?: deriveInternal(request, allowExplicitPlan = false)
+        vedicNipatana(request)?.first() ?: denominative(request)?.first() ?: deriveInternal(request, allowExplicitPlan = false)
+
+    /**
+     * A nominal stem with क्यङ् (3.1.11 कर्तुः क्यङ्, "behaves as"): the stem takes क्यङ् and becomes a root by 3.1.32 (सङ्ख्याय, शब्दाय by
+     * 7.4.25), then that root is conjugated like any root, in the ātmanepada by the ङ् of क्यङ् (1.3.12): सङ्ख्यायताम्, श्येनायते. The two
+     * phases keep their applications in order.
+     */
+    private fun denominative(request: TingantaDerivationRequest): List<DerivationResult>? {
+        if (request.sanadiPratyayas != listOf("क्यङ्")) return null
+        val stemState = DerivationState(listOf(DerivationTerm("stem", request.dhatu, TermKind.PRATIPADIKA)),
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.ACARA))
+        val stem = engine.deriveAll(stemState, config).first { result -> result.applications.none { it.sutra in phoneticOptions } }
+        val root = stem.final.terms.joinToString("") { it.surface }
+        val verb = TingantaDerivationRequest(root, request.vacana, request.purusha, request.lakara, pada = dev.panini.core.PadaType.ATMANEPADA,
+            gana = dev.panini.core.DhatuGana.BHVADI).initialState().copy(appliedSutras = stem.final.appliedSutras)
+        return engine.deriveAll(verb, config).filter { result -> result.applications.none { it.sutra in phoneticOptions } }
+            .map { DerivationResult(stem.initial, it.final, stem.applications + it.applications, stem.events + it.events) }
+    }
 
     /** 7.4.65: the Vedic यङ्लुक् verb forms that are given ready-made (दाधर्ति, बोभूतु, तेतिक्ते, अलर्षि). */
     private fun vedicNipatana(request: TingantaDerivationRequest): List<DerivationResult>? {
@@ -64,6 +81,7 @@ class TingantaEngine(
      */
     fun deriveAll(request: TingantaDerivationRequest, phoneticVariants: Boolean = false): List<DerivationResult> {
         vedicNipatana(request)?.let { return it }
+        denominative(request)?.let { return it }
         val (initial, plan, targetPada) = prepare(request, allowExplicitPlan = false)
         // The first of the alternatives is the form [derive] gives; it is derived by itself only for a recorded derivation.
         val default = if (DerivationRecorder.isRecording) listOf(derive(request)) else emptyList()

@@ -37,6 +37,8 @@ object KitiCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val pratyaya = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        // A sanādi affix (क्यङ् of 3.1.11) is no taddhita: श्येनायते, not *श्यैनायते.
+        if (dev.panini.derivation.SanadiAffixes.contains(pratyaya.upadesha ?: "")) return false
         val isTaddhita = "4.1.76" in context.activeAdhikaras ||
             initialVrddhiTaddhitaIdentities.any(pratyaya::hasCurrentAffix)
         if (!isTaddhita) return false

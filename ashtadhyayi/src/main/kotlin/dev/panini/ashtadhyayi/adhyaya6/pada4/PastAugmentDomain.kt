@@ -3,7 +3,12 @@ package dev.panini.ashtadhyayi.adhyaya6.pada4
 import dev.panini.core.Lakara
 import dev.panini.derivation.*
 
-internal fun pastAugmentEnvironment(state: DerivationState): Boolean =
+/** 6.4.74 न माङ्योगे: the verb is said with माङ्, so no अट् or आट् is to be waited for. */
+internal fun DerivationState.saidWithMang(): Boolean = DerivationalEnvironment.MANG_YOGA in effectiveContext.environments
+
+internal fun pastAugmentEnvironment(state: DerivationState): Boolean = !state.saidWithMang() && pastLakaraEnvironment(state)
+
+internal fun pastLakaraEnvironment(state: DerivationState): Boolean =
     state.stage !in setOf(DerivationStage.INITIAL, DerivationStage.PRATYAYA_SELECTED) &&
         state.terms.lastOrNull()?.let { last ->
             listOf(Lakara.LANG, Lakara.LUNG, Lakara.LRNG).any { last.matchesUpadesha(it.upadesha) }

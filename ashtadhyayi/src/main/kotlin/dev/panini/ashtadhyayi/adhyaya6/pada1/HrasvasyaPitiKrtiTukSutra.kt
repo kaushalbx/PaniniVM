@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.rootBeforeKvi
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -18,7 +19,7 @@ import dev.panini.sutra.SutraType
 
 /**
  * 6.1.71: ह्रस्वस्य पिति कृति तुक्.
- * Inserts the augment 'तुक्' (t) after a short vowel ending root before a P-it Kṛt suffix (like ल्यप्).
+ * Inserts the augment 'तुक्' (t) after a short vowel ending root before a P-it Kṛt suffix (ल्यप्, and क्विप्: अग्निचित्, सोमसुत्).
  */
 object HrasvasyaPitiKrtiTukSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.71",
@@ -41,7 +42,7 @@ object HrasvasyaPitiKrtiTukSutra : Sutra<DerivationState, DerivationChange>(
         val suffix = context.terms.lastOrNull {
             it.kind == TermKind.PRATYAYA &&
                 (it.itMarkers.contains(ItMarker.P) || it.sthaniProps?.itMarkers?.contains(ItMarker.P) == true) &&
-                it.upadesha in setOf("ल्यप्", "ल्पँ")
+                (it.upadesha in setOf("ल्यप्", "ल्पँ") || context.rootBeforeKvi() === stem)
         } ?: return false
 
         val isShortVowelEnding = (stem.varnas.lastOrNull() as? Svara)?.isHrasva == true

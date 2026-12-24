@@ -63,10 +63,12 @@ class DerivationPipeline(
             branches = branches.flatMap { accumulated ->
                 if (!isStageEnabled(phase.stage, initial, accumulated.state)) return@flatMap listOf(accumulated)
                 val prepared = prepareStage(phase.stage, accumulated.state)
+                // A long compound (a number of hundreds of digits) has more joins to make than a word has.
+                val maxSteps = maxOf(100, prepared.terms.size * 10)
                 val results = if (phase.stage in branchingStages) {
-                    phase.engine.deriveAll(prepared, configForStage(phase.stage).copy(validateFinalItProcessing = false, computeSvara = false))
+                    phase.engine.deriveAll(prepared, configForStage(phase.stage).copy(validateFinalItProcessing = false, computeSvara = false), maxSteps)
                 } else {
-                    listOf(phase.engine.derive(prepared, configForStage(phase.stage).copy(validateFinalItProcessing = false, computeSvara = false)))
+                    listOf(phase.engine.derive(prepared, configForStage(phase.stage).copy(validateFinalItProcessing = false, computeSvara = false), maxSteps))
                 }
                 results.map { accumulated.append(it) }
             }

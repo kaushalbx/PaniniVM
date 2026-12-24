@@ -258,6 +258,7 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         val triggerOwned = positions[triggerPosition]
         val targetOwned = positions[targetPosition]
         if (!context.areInSameCompletedPada(triggerOwned.term, triggerOwned.varnaIndex, targetOwned.term, targetOwned.varnaIndex)) return null
+        if (acrossNumerals(triggerOwned.term, targetOwned.term)) return null
 
         // Guard: if the r/ṣ trigger is inside a DHATU term but the target न is in a
         // *different* (non-DHATU / suffix) term, the dhātu's internal r/ṣ cannot serve
@@ -276,6 +277,15 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         }
         return Target(targetOwned.term, targetOwned.varnaIndex, triggerPosition, targetPosition)
     }
+
+    /**
+     * The न of one member of a numeral compound after the र्/ष् of another. 8.4.3 पूर्वपदात् संज्ञायामगः gives ṇatva there only in a
+     * name (शूर्पणखा, but चर्मनासिकः), and a number is none: त्रयोनवति, चतुर्नवति. षण्णवति is by 8.4.41.
+     */
+    internal fun acrossNumerals(trigger: dev.panini.derivation.DerivationTerm, target: dev.panini.derivation.DerivationTerm): Boolean =
+        trigger.id != target.id && trigger.kind == TermKind.PRATIPADIKA && target.kind == TermKind.PRATIPADIKA &&
+            trigger.compositionDomain == dev.panini.derivation.TermCompositionDomain.SANKHYA &&
+            target.compositionDomain == dev.panini.derivation.TermCompositionDomain.SANKHYA
 
     private fun phonologicalPositions(context: DerivationState): List<OwnedVarna> = context.terms.flatMap { term ->
         term.varnas.mapIndexed { index, varna -> OwnedVarna(term, index, varna) }

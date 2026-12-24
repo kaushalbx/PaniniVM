@@ -156,6 +156,7 @@ object ProgramSutraArthaCodec {
             "number" to SutraArthaValue.Number(value.value),
             "word" to SutraArthaValue.Text(value.word),
         )
+        is SanskritValue.MahaSankhya -> record("mahasankhya", "digits" to SutraArthaValue.Text(value.value.toString()))
         is SanskritValue.Rational -> record(
             "rational",
             "numerator" to SutraArthaValue.Number(value.numerator),
@@ -203,6 +204,7 @@ object ProgramSutraArthaCodec {
                 fields.number("number"),
                 fields.text("word"),
             )
+            "mahasankhya" -> SanskritValue.MahaSankhya(java.math.BigInteger(fields.text("digits")))
             "rational" -> SanskritValue.Rational(
                 fields.number("numerator"),
                 fields.number("denominator"),

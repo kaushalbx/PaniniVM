@@ -106,9 +106,12 @@ object JhalamJashonteSutra : Sutra<DerivationState, DerivationChange>(
             Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, final) &&
             right.varnas.isNotEmpty()
     }?.first
+
+    /** The first member of a numeral compound still to be changed, so त्रिंशदधिकषट्सहस्र has both: a done or an unfit one is passed. */
     private fun internalSankhyaTerm(context: DerivationState) = context.terms.firstOrNull { term ->
+        val final = getFinalConsonant(term)
         term != context.terms.last() && context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.SANKHYA } &&
-            getFinalConsonant(term) != null
+            final != null && final != Vyanjana.SA && final !in jash && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, final)
     }
 
     private fun isSankhyaCompound(context: DerivationState): Boolean = context.terms.size > 1 &&

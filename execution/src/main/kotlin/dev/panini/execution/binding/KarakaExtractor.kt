@@ -153,10 +153,16 @@ internal object KarakaExtractor {
 
         // उत्तरेषु न्यूनतमः (5.3.55, 2.3.41): the superlative is chosen from the locative group beside it.
         val superlative = subantas.singleOrNull { superlativeOrder(it) != null }
+        fun inCase(pada: SubantaPada, case: Vibhakti) = pada.sup.affixCandidates.any { it.vibhakti == case }
+        val locatives = if (superlative == null) emptyList() else subantas.filter { it !== superlative && inCase(it, Vibhakti.SAPTAMI) }
         val superlativeGroup = superlative?.let { chosen ->
-            // उत्तरेषु, or a collective in the singular as सूच्याम्.
-            dev.panini.execution.requirePadaNotNull(subantas.singleOrNull { it !== chosen && it.sup.affixCandidates.any { a -> a.vibhakti == Vibhakti.SAPTAMI } }, chosen, dev.panini.execution.PadaConstraintCode.MISSING_NIRDHARANA_GROUP) {
-                "A superlative names the one group it is chosen from in the locative (2.3.41 यतश्च निर्धारणम्)."
+            // उत्तरेषु, or a collective in the singular as सूच्याम्; the sixth case serves as well (षष्ठीसप्तम्यौ, 2.3.41): उत्तराणाम्.
+            // Beside a second locative, the place something is put in, the group is the one said next to the superlative.
+            val at = padas.indexOf(chosen)
+            val beside = listOf(at - 1, at - 2, at + 1).mapNotNull { padas.getOrNull(it) as? SubantaPada }
+            dev.panini.execution.requirePadaNotNull(locatives.singleOrNull() ?: beside.firstOrNull { it in locatives } ?:
+                beside.firstOrNull { locatives.isEmpty() && inCase(it, Vibhakti.SASTHI) }, chosen, dev.panini.execution.PadaConstraintCode.MISSING_NIRDHARANA_GROUP) {
+                "A superlative names the one group it is chosen from in the locative or genitive (2.3.41 यतश्च निर्धारणम्)."
             }
         }
         // मूल्येन अधिकतमः: an instrumental of a plain word right before the superlative names what it exceeds in, a key
@@ -168,8 +174,8 @@ internal object KarakaExtractor {
             }
         }
         // That locative is a kāraka only when the action also takes it, as अन्विच्छ takes the place searched.
-        val groupIsOnlyNirdharana = superlativeGroup != null &&
-            (ctx.relationFor(superlativeGroup)?.resolution as? FrameKarakaResolution.Resolved)?.karaka != Karaka.ADHIKARANA
+        val groupIsOnlyNirdharana = superlativeGroup != null && (locatives.size != 1 ||
+            (ctx.relationFor(superlativeGroup)?.resolution as? FrameKarakaResolution.Resolved)?.karaka != Karaka.ADHIKARANA)
 
         // ---- main pada dispatch -----------------------------------------------------
 

@@ -520,6 +520,7 @@ object ResolvedLeafPlanner {
         is SanskritValue.Sankhya,
         is SanskritValue.Range,
         is SanskritValue.Rational,
+        is SanskritValue.MahaSankhya,
         is SanskritValue.Shabda,
         is SanskritValue.Gana,
         is SanskritValue.Suchi,

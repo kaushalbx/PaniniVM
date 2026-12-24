@@ -30,6 +30,10 @@ internal object StructuredValueBytecodeEmitter {
                 mv.visitTypeInsn(org.objectweb.asm.Opcodes.CHECKCAST, "dev/panini/execution/SanskritValue\$Sankhya")
                 call(mv, "range", "(Ldev/panini/execution/SanskritValue\$Sankhya;Ldev/panini/execution/SanskritValue\$Sankhya;)Ldev/panini/execution/SanskritValue;")
             }
+            is SanskritValue.MahaSankhya -> {
+                mv.visitLdcInsn(value.value.toString())
+                call(mv, "mahaSankhya", "(Ljava/lang/String;)Ldev/panini/execution/SanskritValue;")
+            }
             is SanskritValue.Rational -> {
                 mv.visitLdcInsn(value.numerator)
                 mv.visitLdcInsn(value.denominator)

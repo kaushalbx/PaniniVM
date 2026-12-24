@@ -57,6 +57,9 @@ class PrakriyaRegistry {
 
     private val registry = linkedMapOf<String, MutableList<Prakriya>>()
     private val inheritanceMap = mutableMapOf<String, String>() // childStem -> parentStem
+
+    /** The sentences that set the values the program brings from other files ([SharedValues]); they run before its own. */
+    internal val brought = mutableListOf<PvmScriptStatement.Sentence>()
     private val schemas = linkedMapOf<String, TaddhitaStructSchema>()
 
     fun registerSchema(schema: TaddhitaStructSchema) {

@@ -14,8 +14,11 @@ object AnudattamPadamEkavarjamSutra : Sutra<DerivationState, DerivationChange>(
             context.context.svaraStep == null && context.svaraAssignments.map { it.vowelIndex }.distinct().size < context.vowelCount()
 
     override fun apply(context: DerivationState): DerivationChange {
-        val udatta = context.svaraAssignments.single { it.accent in carriers }.vowelIndex
-        val additions = (0 until context.vowelCount()).filter { it != udatta }
+        // One sūtra may prescribe two or three together (युगपत्, 6.1.200, 6.2.140–6.2.141); those are all left out.
+        val kept = context.svaraAssignments.filter { it.accent in carriers }
+        require(kept.map { it.source }.distinct().size == 1) { "Only one rule may place the accent of a word." }
+        val udatta = kept.map { it.vowelIndex }
+        val additions = (0 until context.vowelCount()).filter { it !in udatta }
             .map { SvaraAssignment(it, AccentType.ANUDATTA, SvaraAssignmentSource.Sutra(number)) }
         return DerivationChange(context.copy(svaraAssignments = context.svaraAssignments + additions), "$text assigns anudātta to every vowel except the established udātta.")
     }

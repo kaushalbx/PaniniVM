@@ -67,6 +67,7 @@ object Adhyaya6Pada3 {
         DrgDrsVatusuSutra,
         IdamKimorIskiSutra,
         AaSarvanamnahSutra,
+        VishvagdevayoshCaSutra,
         SamahSamiSutra,
         TirasasTiryAlopeSutra,
         SahasyaSadhrihSutra,

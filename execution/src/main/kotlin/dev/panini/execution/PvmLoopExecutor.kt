@@ -113,10 +113,11 @@ internal class PvmLoopExecutor {
             } else {
                 // च conjoins clauses left to right, and a false clause ends the test: in स्थानम् एकाद् अधिकम् अस्ति च
                 // पूर्वाङ्कः अङ्काद् अधिकः अस्ति the second clause is read only when a member before स्थान exists.
-                var holds = true
+                // वा: the first clause that holds ends the test.
+                var holds = !loop.disjunctive
                 for (clause in listOf(loop.condition) + loop.conjuncts) {
                     when (val truth = clauseTruth(clause, request)) {
-                        is ClauseTruth.Value -> if (!truth.holds) { holds = false; break }
+                        is ClauseTruth.Value -> if (truth.holds == loop.disjunctive) { holds = loop.disjunctive; break }
                         is ClauseTruth.Stop -> return results + truth.result
                     }
                 }

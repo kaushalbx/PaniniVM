@@ -18,7 +18,7 @@ internal fun DerivationState.rootForAyadi(vararg ids: String, atLakara: Boolean 
     if (krt != null && effectiveContext.requestedSanadi.isEmpty() && samjnas.none { it.samjna == dev.panini.shiksha.Samjna.NIC }) return terms.firstOrNull { it.kind == TermKind.DHATU && it.sourceDhatuId in ids }
         ?.takeIf { allEffectiveTerms.none { term -> term.kind == TermKind.PRATYAYA && term.id != krt.id || term.id == "it-agama" } }
     // Before णिच् the stem is made while the root still stands alone.
-    if (effectiveContext.requestedSanadi == setOf("णिच्") && effectiveContext.rupa.lakara != null && ids.all { it in ayaRoots }) return terms.singleOrNull()
+    if (effectiveContext.requestedSanadi == setOf("णिच्") && effectiveContext.rupa.lakara != null && ids.all { it in ayaRoots || it == "01.1166" }) return terms.singleOrNull()
         ?.takeIf { it.kind == TermKind.DHATU && it.sourceDhatuId in ids && AYADI_DECLINED !in it.establishedBySutras }
     if (effectiveContext.rupa.lakara == null || (effectiveContext.requestedSanadi - "सन्").isNotEmpty()) return null
     // Before the lakāra or its tiṅ, whichever stands there: in लुट् and लृट् the इट् already looks at the lakāra.
@@ -34,11 +34,12 @@ private const val AYADI_DECLINED = "3.1.31:na"
 /** 3.1.28's roots, whose आय may also stand before णिच्: गोपाययति, गोपयति. */
 internal val ayaRoots = setOf("01.0461", "01.0462", "01.0507", "01.0508", "06.0159")
 
-/** The stem that 3.1.28 has made for णिच्: गोपाय्. Its lost अ keeps 7.4.1 and 7.4.93 away. */
-internal fun DerivationState.hasAyaStem(): Boolean = "3.1.28" in appliedSutras && terms.any { it.sourceDhatuId in ayaRoots && it.id != "abhyasa" && it.varnas.takeLast(2) == listOf(dev.panini.shiksha.Svara.AA, dev.panini.shiksha.Vyanjana.YA) }
+/** The stem that 3.1.28 or 3.1.29 has made for णिच्: गोपाय्, ऋतीय्. Its lost अ keeps 7.4.1 and 7.4.93 away. */
+internal fun DerivationState.hasAyaStem(): Boolean = "3.1.29" in appliedSutras && terms.any { it.sourceDhatuId == "01.1166" && it.id != "abhyasa" && it.varnas.takeLast(2) == listOf(dev.panini.shiksha.Svara.II, dev.panini.shiksha.Vyanjana.YA) } ||
+    "3.1.28" in appliedSutras && terms.any { it.sourceDhatuId in ayaRoots && it.id != "abhyasa" && it.varnas.takeLast(2) == listOf(dev.panini.shiksha.Svara.AA, dev.panini.shiksha.Vyanjana.YA) }
 
 /** Before सन् or णिच्, which is ārdhadhātuka, आय and णिङ् are chosen or left (3.1.31) while the root still stands alone. */
-internal fun DerivationState.ayadiBeforeSanPending(): Boolean = effectiveContext.requestedSanadi == setOf("णिच्") && GupDhoopVichchhiPaniPanibhyOyaSutra.matches(this) || "सन्" in effectiveContext.requestedSanadi &&
+internal fun DerivationState.ayadiBeforeSanPending(): Boolean = effectiveContext.requestedSanadi == setOf("णिच्") && (GupDhoopVichchhiPaniPanibhyOyaSutra.matches(this) || RterIyangSutra.matches(this)) || "सन्" in effectiveContext.requestedSanadi &&
     (GupDhoopVichchhiPaniPanibhyOyaSutra.matches(this) || KamerNingSutra.matches(this))
 
 /** Leaving the affix out before सन् is a step of its own, recorded on the root [ids]. */

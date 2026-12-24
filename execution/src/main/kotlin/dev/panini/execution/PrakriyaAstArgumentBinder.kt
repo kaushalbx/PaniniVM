@@ -123,6 +123,10 @@ object PrakriyaAstArgumentBinder {
         return protected
     }
 
+    /** A bound pada in a bound sentence's source; its own source stays as written, which is what messages show. */
+    private fun boundSource(pada: Pada): String = (pada as? SubantaPada)?.let(::parameterReferenceIndex)
+        ?.let { "${referenceKey(it)} + ${pada.sup.text}" } ?: pada.sourceText
+
     fun bind(node: ProgramNode, parameters: List<PrakriyaParameter>, argumentCount: Int,
         knownOperationStems: Set<String> = emptySet()): ProgramNode {
         val names = parameters.mapIndexed { index, parameter -> parameter.nameStem to index }.toMap()
@@ -139,14 +143,14 @@ object PrakriyaAstArgumentBinder {
         fun reference(pada: SubantaPada, index: Int): SubantaPada {
             val key = referenceKey(index)
             return pada.copy(
-                sourceText = "$key + ${pada.sup.text}",
+                sourceText = pada.sourceText,
                 pratipadika = MulaPratipadika(key, key),
             ).inheritLocation(pada)
         }
         fun reference(pada: SankhyaPuranaPada, index: Int): SubantaPada {
             val key = referenceKey(index)
             return SubantaPada(
-                sourceText = "$key + ${pada.sup.text}",
+                sourceText = pada.sourceText,
                 pratipadika = MulaPratipadika(key, key),
                 sup = pada.sup,
             )
@@ -154,7 +158,7 @@ object PrakriyaAstArgumentBinder {
         fun reference(pada: SankhyaPada, index: Int): SubantaPada {
             val key = referenceKey(index)
             return SubantaPada(
-                sourceText = "$key + ${pada.sup.text}",
+                sourceText = pada.sourceText,
                 pratipadika = MulaPratipadika(key, key),
                 sup = pada.sup,
             )
@@ -175,7 +179,7 @@ object PrakriyaAstArgumentBinder {
                 val members = pada.members.map { member ->
                     bindPada(member) as dev.panini.vyakaranam.ast.SupBearingPada
                 }
-                pada.copy(sourceText = members.joinToString(" ") { it.sourceText }, members = members)
+                pada.copy(sourceText = members.joinToString(" ", transform = ::boundSource), members = members)
             }
             else -> pada
         }
@@ -195,7 +199,7 @@ object PrakriyaAstArgumentBinder {
                     } ?: if (pada is SamuccitaSubanta) {
                         val conjuncts = pada.conjuncts().map { group -> bindPadas(group).map { it as dev.panini.vyakaranam.ast.SupBearingPada } }
                         val members = conjuncts.flatten()
-                        val source = conjuncts.joinToString(" ") { group -> group.joinToString(" ") { it.sourceText } + " च" }
+                        val source = conjuncts.joinToString(" ") { group -> group.joinToString(" ", transform = ::boundSource) + " च" }
                         pada.copy(members = members, sourceText = source,
                             conjunctSizes = if (pada.conjunctSizes.isEmpty()) emptyList() else conjuncts.map { it.size })
                     } else pada
@@ -208,7 +212,7 @@ object PrakriyaAstArgumentBinder {
         }
         fun bindInvocation(node: Invocation): Invocation {
             val padas = bindPadas(node.vakya.padas)
-            val source = padas.joinToString(" ") { it.sourceText }
+            val source = padas.joinToString(" ", transform = ::boundSource)
             val vakya = when (val original = node.vakya) {
                 is AkhyataVakya -> original.copy(sourceText = source, padas = padas)
                 is NamaVakya -> original.copy(sourceText = source, padas = padas)

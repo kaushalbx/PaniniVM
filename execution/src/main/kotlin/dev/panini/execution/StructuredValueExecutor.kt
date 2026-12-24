@@ -21,15 +21,27 @@ internal class StructuredValueExecutor {
         val resolved = replaceAttributeReferences(
             invocation, structStore, operands, knownOperationStems, resolveRuntimeValue,
         ) ?: return null
-        val phrases = ValuePhrases.project(resolved, "__pvm_value_", knownOperationStems)
-        phrases.operands.forEach { operand ->
-            when (val value = ValuePhrases.evaluate(operand.phrase) { name -> operands[name] ?: resolveRuntimeValue(name) }) {
-                is ExecutionResult.Success -> operands[operand.name] = requireNotNull(value.typedValue)
-                is ExecutionResult.Failure -> throw ValuePhraseException(value)
-                else -> return null
+        val owners = mutableMapOf<ValuePhrases.Source, Boolean>()
+        var current = resolved
+        var round = 0
+        while (true) {
+            val phrases = ValuePhrases.project(current, if (round == 0) "__pvm_value_" else "__pvm_value_${round}_", knownOperationStems, owners)
+            phrases.operands.forEach { operand ->
+                when (val value = ValuePhrases.evaluate(operand.phrase) { name -> operands[name] ?: resolveRuntimeValue(name) }) {
+                    is ExecutionResult.Success -> operands[operand.name] = requireNotNull(value.typedValue)
+                    is ExecutionResult.Failure -> throw ValuePhraseException(value)
+                    else -> return null
+                }
             }
+            current = phrases.invocation
+            round++
+            val undecided = phrases.undecided ?: return ResolvedInvocation(current, ValueEnvironment(operands))
+            owners[undecided] = hasFields(when (undecided) {
+                is ValuePhrases.Source.Name -> operands[undecided.key] ?: resolveRuntimeValue(undecided.key)
+                ValuePhrases.Source.PriorResult -> resolveRuntimeValue(dev.panini.execution.binding.PhalaReference.RUNTIME_KEY)
+                is ValuePhrases.Source.Literal -> undecided.value
+            })
         }
-        return ResolvedInvocation(phrases.invocation, ValueEnvironment(operands))
     }
 
     fun resolve(

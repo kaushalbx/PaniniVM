@@ -34,4 +34,19 @@ class ExampleParityTest {
         }
         assertEquals(emptyList(), differences)
     }
+
+    /** What an example prints, line by line: the interpreter's console results and the compiled program's standard output. */
+    @Test fun `examples print the same lines in both backends`() {
+        val files = File("examples").walkTopDown().filter { it.extension == "pvm" && it.nameWithoutExtension !in apart }.sorted().toList()
+        val differences = files.mapIndexedNotNull { index, file ->
+            val source = file.readText(Charsets.UTF_8)
+            val interpreted = PaniniVM().evalScript(source).filterIsInstance<ExecutionResult.Success>()
+                .filter { it.outputKind == dev.panini.execution.OutputKind.CONSOLE }.flatMap { it.value.lines() }.map(String::trim).filter(String::isNotEmpty)
+            val compiled = PaniniRuntime.captureConsole {
+                runCatching { BytecodeCompiler.compileAndLoad(source, "ExamplePrints$index").getMethod("execute").invoke(null) }
+            }.second.flatMap { it.lines() }.map(String::trim).filter(String::isNotEmpty)
+            "${file.path}: $interpreted ≠ $compiled".takeIf { interpreted != compiled }
+        }
+        assertEquals(emptyList(), differences)
+    }
 }

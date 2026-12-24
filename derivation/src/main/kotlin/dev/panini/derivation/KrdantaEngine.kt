@@ -1,5 +1,6 @@
 package dev.panini.derivation
 
+import dev.panini.shiksha.toDevanagari
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.dhatupatha.Dhatu
 import dev.panini.dhatupatha.DhatuPatha
@@ -51,6 +52,10 @@ class KrdantaEngine(
         pratyaya: String,
         sanadiPratyayas: List<String> = emptyList(),
         upasargas: List<String> = emptyList(),
+        /** A word before the root that is no upasarga: ईषत् for खल् (3.3.126, ईषत्कर), उखा for क्विप् (3.2.76, उखास्रस्). */
+        upapada: String? = null,
+        /** A stated sense, such as TACCHILYA for क्विप् (3.2.178, जगत्). */
+        meaning: DerivationalMeaning? = null,
     ): KrdantaSourceStem {
         // ल्यप् is the contextual replacement of क्त्वा, not an independently
         // selected suffix. Use the existing 3.4.21 -> 7.1.37 derivation path.
@@ -65,12 +70,20 @@ class KrdantaEngine(
         // The upasarga next to the root goes through the derivation (ṇatva 8.4.14, 6.1.91 act there);
         // each outer one then joins the result as a prefix: उद् + आहरण → उदाहरण.
         val inner = upasargas.lastOrNull()
+        // 3.3.126 looks at ईषत्, दुस्, सु wherever they stand before the root: सु + प्र + लभ् is सुप्रलम्भ.
+        val khalUpapada = samjna == Samjna.KHAL && (upapada == "ईषत्" || upasargas.dropLast(1).any { it in setOf("सु", "दुस्", "दुर्") })
         val result = derive(
             KrdantaDerivationRequest(
                 dhatu = dhatu,
                 samjna = samjna,
                 upasarga = inner,
                 sanadiPratyayas = sanadiPratyayas,
+                meaning = meaning,
+                environments = when {
+                    khalUpapada -> setOf(DerivationalEnvironment.KHAL_UPAPADA)
+                    samjna == Samjna.KVIP && upapada in setOf("आयत", "कट") -> setOf(DerivationalEnvironment.KVIP_DIRGHA_UPAPADA)
+                    else -> emptySet()
+                },
             ),
         )
         if (result.final.terms.any { it.matchesAffix(KrtAffix.LYAP) } &&
@@ -81,11 +94,16 @@ class KrdantaEngine(
             // Do not advertise mechanical sandhi as a form.
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INCOMPLETE_DERIVATION)
         }
+        if (samjna == Samjna.KVIP) return KrdantaSourceStem.Productive(
+            surface = kvipJoined(upasargas + listOfNotNull(upapada).takeIf { upasargas.isEmpty() }.orEmpty(), result.final, findDhatu(dhatu)),
+            supportsAStemDeclension = false, derivation = result)
+        val prefixed = upasargas.dropLast(1).foldRight(joinedPrefixes(listOfNotNull(inner), result.final, findDhatu(dhatu))) {
+            outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
+        }
         return KrdantaSourceStem.Productive(
-            surface = upasargas.dropLast(1).foldRight(joinedPrefixes(listOfNotNull(inner), result.final, findDhatu(dhatu))) {
-                outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
-            },
-            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT, Samjna.KHAL),
+            // ईषत् and the kṛt word make an upapada compound (2.2.19 उपपदमतिङ्): ईषल्लभ, by 8.4.60 तोर्लि.
+            surface = upapada?.let { word -> SandhiEngine().let { it.render(it.joinSamasaMembers(word, prefixed)) } } ?: prefixed,
+            supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT, Samjna.KHAL, Samjna.NANG_PRATYAYA, Samjna.NAN_PRATYAYA),
             derivation = result,
         )
     }
@@ -102,6 +120,33 @@ class KrdantaEngine(
         if (rest.isEmpty()) return final.surface
         return SandhiEngine().joinPrefix(prefix.surface, rest, dhatu)
     }
+
+    /**
+     * The words before a क्विप् stem joined to it. The stem is no pada, so it is joined as it stands before a vowel ending (विद्युतौ,
+     * उखास्रसौ), and the ending is taken off. 6.3.116 नहिवृतिवृषिव्यधिरुचिसहितनिषु क्वौ lengthens the vowel before these roots: नीवृत्, परीतत्.
+     */
+    private fun kvipJoined(before: List<String>, final: DerivationState, dhatu: Dhatu): String {
+        val stem = final.terms.filter { it.id != "upasarga_1" }.joinToString("") { it.surface }.let { it.toVarnas().toDevanagari() }
+        val ending = dev.panini.shiksha.Svara.AU
+        val consonantal = stem.toVarnas().last() is dev.panini.shiksha.Vyanjana
+        val open = if (consonantal) (stem.toVarnas() + ending).toDevanagari() else stem
+        val joined = before.withIndex().toList().foldRight(open) { (index, word), right ->
+            val left = upasargaSurface(word)
+            val plain = if (dev.panini.core.Upasarga.fromUpadesha(word) != null) SandhiEngine().joinPrefix(left, right, dhatu)
+                else SandhiEngine().let { it.render(it.joinSamasaMembers(left, right)) }
+            // The join keeps the word's sounds before a consonant, so its last vowel is still where it was: परि + नह् → परीणह्.
+            val at = left.toVarnas().lastIndex
+            val sounds = plain.toVarnas()
+            val long = shortVowels[sounds.getOrNull(at)]
+            if (index == before.lastIndex && long != null && dhatu.upadesha in dirghaBeforeKvi && left.toVarnas().last() == sounds[at])
+                (sounds.take(at) + long + sounds.drop(at + 1)).toDevanagari() else plain
+        }
+        return if (consonantal) joined.toVarnas().dropLast(1).toDevanagari() else joined
+    }
+
+    private val shortVowels = mapOf<dev.panini.shiksha.Varna, dev.panini.shiksha.Varna>(dev.panini.shiksha.Svara.A to dev.panini.shiksha.Svara.AA, dev.panini.shiksha.Svara.I to dev.panini.shiksha.Svara.II,
+        dev.panini.shiksha.Svara.U to dev.panini.shiksha.Svara.UU, dev.panini.shiksha.Svara.R to dev.panini.shiksha.Svara.RR)
+    private val dirghaBeforeKvi = setOf("णहँ", "वृतुँ", "वृषुँ", "व्यधँ", "रुचँ", "षहँ", "तनुँ")
 
     /** आङ्'s ङ् is an it (1.3.3 हलन्त्यम्, 1.3.9 तस्य लोपः); the term keeps आङ् as its upadeśa, as 6.1.95 reads it. */
     private fun upasargaSurface(upadesha: String): String =
@@ -126,6 +171,8 @@ class KrdantaEngine(
         KrtAffix.KVIP -> Samjna.KVIP
         KrtAffix.KVASU -> Samjna.KVASU
         KrtAffix.KHAL -> Samjna.KHAL
+        KrtAffix.NANG -> Samjna.NANG_PRATYAYA
+        KrtAffix.NAN -> Samjna.NAN_PRATYAYA
         else -> null
     }
 
@@ -158,6 +205,9 @@ class KrdantaEngine(
                 add(canonicalSutra("6.1.45")); add(canonicalSutra("7.3.36")); add(canonicalSutra("7.3.37"))
             }
             add(selection)
+            if (request.samjna == Samjna.KVIP) {
+                add(canonicalSutra("vartika:3.2.178:dve")); add(canonicalSutra("vartika:3.2.178:dirgha"))
+            }
             if (request.samjna == Samjna.KTA || request.samjna == Samjna.KTAVATU) {
                 add(canonicalSutra("1.1.26"))
             }
@@ -188,13 +238,23 @@ class KrdantaEngine(
         val meant = applications.flatMap { it.delta.addedTerms }.filter { it.kind == TermKind.PRATYAYA }.map { it.upadesha }.toSet()
         state = state.copy(context = state.context.copy(requestedKrt = meant))
         val config = DerivationConfig(validateFinalItProcessing = false)
+        val kvip = initial.samjnas.any { it.samjna == Samjna.KVIP }
         val results = if (branching) engine.deriveAll(state, config).filter { result ->
             result.applications.none { it.sutra in phoneticOptions }
         } else listOf(engine.derive(state, config))
-        return results.map { result ->
+        return results.map { if (kvip) beforeTripadi(it) else it }.map { result ->
             val final = result.final.copy(stage = DerivationStage.FINAL).requireCompleteItProcessing()
             DerivationResult(initial, final, applications + result.applications, result.events, svaraResult = result.svaraResult)
         }.distinctBy { it.final.surface to it.applications.map(DerivationApplication::sutra) }
+    }
+
+    /**
+     * A क्विप् stem is no pada yet, and nothing stands after it: युज्, विश्, प्राश्, as युजौ and विशौ show. The word-final changes of the
+     * tripādī (युक्, विट्) come only with its सुप्, so the stem is taken before them.
+     */
+    private fun beforeTripadi(result: DerivationResult): DerivationResult {
+        val at = result.applications.indexOfFirst { application -> listOf("8.2.", "8.3.", "8.4.").any(application.sutra::startsWith) }
+        return if (at < 0) result else result.copy(final = result.applications[at].before, applications = result.applications.take(at))
     }
 
     private val phoneticOptions = setOf("8.4.46", "8.4.47", "8.4.57")
@@ -216,7 +276,10 @@ class KrdantaEngine(
         Samjna.NAMUL -> "3.4.22"
         Samjna.KHAL -> "3.3.126"
         Samjna.IK_PRATYAYA -> "vartika:3.3.108:ik-shtipau"
-        Samjna.KVIP -> "3.2.178"
+        // 3.2.178 is for a stated habit; otherwise any root takes क्विप् by 3.2.76.
+        Samjna.KVIP -> if (request.meaning == DerivationalMeaning.TACCHILYA) "3.2.178" else "3.2.76"
+        Samjna.NANG_PRATYAYA -> "3.3.90"
+        Samjna.NAN_PRATYAYA -> "3.3.91"
         Samjna.KVASU -> "3.2.107"
         else -> error("Unsupported Kṛdanta request: ${request.samjna}")
     })

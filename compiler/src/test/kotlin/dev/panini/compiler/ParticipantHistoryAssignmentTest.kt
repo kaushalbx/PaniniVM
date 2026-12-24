@@ -38,19 +38,21 @@ class ParticipantHistoryAssignmentTest {
     }
 
     @Test fun `numeric fold converts zero divisors and overflow into execution failures`() {
+        fun number(value: Long): SanskritValue = SanskritValue.Sankhya(value, value.toString())
+        val largest = SanskritValue.MahaSankhya(java.math.BigInteger.TEN.pow(1000) - java.math.BigInteger.ONE)
         for ((operator, operands) in listOf(
-            ArithmeticOperator.DIVIDE to listOf(1L, 0L),
-            ArithmeticOperator.REMAINDER to listOf(1L, 0L),
-            ArithmeticOperator.ADD to listOf(Long.MAX_VALUE, 1L),
-            ArithmeticOperator.MULTIPLY to listOf(Long.MAX_VALUE, 2L)
+            ArithmeticOperator.DIVIDE to listOf(number(1L), number(0L)),
+            ArithmeticOperator.REMAINDER to listOf(number(1L), number(0L)),
+            ArithmeticOperator.ADD to listOf(largest, number(1L)),
+            ArithmeticOperator.MULTIPLY to listOf(largest, number(2L))
         )) {
             val failure = assertFailsWith<CompiledPaniniExecutionException> {
                 CompilerValueOperations.foldNumericOperands(
-                    arrayOf(SanskritValue.Gana(operands.map { SanskritValue.Sankhya(it, it.toString()) })),
+                    arrayOf(SanskritValue.Gana(operands)),
                     "1", operator.name, 2)
             }
             // A zero divisor reports what the interpreter reports; overflow keeps the fold's own message.
-            val expected = if (operands.last() == 0L) "(शून्य) is undefined" else "overflow"
+            val expected = if (operands.last() == number(0L)) "(शून्य) is undefined" else "अतिमहती"
             assertTrue(failure.message!!.contains(expected), failure.message)
         }
     }

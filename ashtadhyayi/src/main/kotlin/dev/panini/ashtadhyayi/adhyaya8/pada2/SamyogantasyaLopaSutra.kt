@@ -48,6 +48,8 @@ object SamyogantasyaLopaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(context: DerivationState): DerivationTerm? {
         val last = context.terms.lastOrNull() ?: return null
+        // 8.2.29 is the apavāda at the pada's end, once सु is gone: धानाभृट्.
+        if (last.varnas.isEmpty() && SkohSamyogadyorAnteCaSutra.kvibantaSite(context) != null) return null
         if (context.isPada(last) && endsInSamyoga(context.padaFinalVarnas())) return last
         // A non-final pada (1.4.17 before सुप्) is deleted once; the deletion is not repeated.
         return context.terms.dropLast(1).firstOrNull { term ->

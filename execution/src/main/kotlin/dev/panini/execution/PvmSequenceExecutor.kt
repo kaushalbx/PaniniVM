@@ -24,10 +24,13 @@ internal class PvmSequenceExecutor {
         )
         if (node.independentActions ||
             (node.statements.size > 1 && node.connectorKinds.all { it in independentConnectors })) return buildList {
-            for (statement in node.statements) {
+            for ((index, statement) in node.statements.withIndex()) {
                 val produced = executeNode(statement)
                 addAll(produced)
                 if (produced.endsEarly) break
+                val broken = brokenProhibition(node, index, executeNode)
+                addAll(broken)
+                if (broken.endsEarly) break
             }
         }
         val hasNamedStage = try { node.statements.withIndex().any { (index, stage) ->
@@ -47,7 +50,11 @@ internal class PvmSequenceExecutor {
         // the staged path's scope sees; the whole-sentence evaluator reads session values alone.
         val hasStructuredStage = node.statements.any { it !is Invocation } ||
             node.statements.any { it is Invocation && (TaddhitaStructEngine.detectAttributeAccess(it.vakya) != null || ValuePhrases.present(it) ||
-                PairedPlacement.analyze(it) != PairedPlacement.Analysis.NotPaired || NaturalUpdate.placing(it) != null) }
+                PairedPlacement.analyze(it) != PairedPlacement.Analysis.NotPaired || NaturalUpdate.placing(it) != null ||
+                it.vakya.padas.indices.any { at -> NestedData.isOwner(it.vakya.padas[at]) && NestedData.isKey(it.vakya.padas.getOrNull(at + 1), emptySet()) }) } ||
+            // … ततः फलात् प्रथमे मूल्यं गृहाण: only a stage run on its own finds what फल names.
+            node.statements.drop(1).any { it is Invocation && it.vakya.padas.any { pada -> pada is dev.panini.vyakaranam.ast.SubantaPada &&
+                pada.sup.affixCandidates == listOf(dev.panini.core.SupAffix.NGASI) && NaturalSemanticNormalizer.isPriorResult(pada) } }
         val hasAnaphor = node.statements.filterIsInstance<Invocation>().any { invocation ->
             invocation.vakya.padas.any { pada -> when (pada) {
                 is dev.panini.vyakaranam.ast.SubantaPada -> AnaphoricOperandProjection.agreement(pada) != null
@@ -69,9 +76,10 @@ internal class PvmSequenceExecutor {
         // क्त्वा/ल्यप् lowering has already established explicit prior completion.
         // Execute those AST stages directly even when they need no result injection.
         val hasPriorAction = node.connectorKinds.any { it == SequenceConnector.PURVAKALA }
-        if (node.statements.size < 2 ||
+        // Standing prohibitions are checked between the stages, so the stages are run one at a time.
+        if (node.stageChecks.isEmpty() && (node.statements.size < 2 ||
             node.connectorKinds.any { it !in setOf(SequenceConnector.ANANTARYA, SequenceConnector.PURVAKALA) } ||
-            (!hasPriorAction && !hasNamedStage && !startsWithImplicitValue && !hasAnaphor && !hasReturnStage && !hasStructuredStage)
+            (!hasPriorAction && !hasNamedStage && !startsWithImplicitValue && !hasAnaphor && !hasReturnStage && !hasStructuredStage))
         ) return evaluateWhole()
 
         val results = mutableListOf<ExecutionResult>()
@@ -84,8 +92,13 @@ internal class PvmSequenceExecutor {
         var pipedValue = resultValue(stageResults)
         for ((index, stage) in node.statements.drop(1).withIndex()) {
             if (stageResults.endsEarly) break
+            val broken = brokenProhibition(node, index, executeNode)
+            results += broken
+            if (broken.endsEarly) return results
             val invocation = stage as? Invocation
-            stageResults = if (invocation != null && pipedValue != null &&
+            // अङ्कं द्वाभ्यां वर्धय writes the object it changes, so it takes no second one from the stage before.
+            stageResults = if (invocation != null && pipedValue != null && NaturalUpdate.placing(invocation) == null &&
+                NestedData.change(invocation, emptySet()) == null && NestedData.placing(invocation, emptySet()) == null &&
                 node.boundaries.getOrNull(index)?.resultFlow == SequenceResultFlow.PREVIOUS_RESULT) {
                 val stageScope = scope.copy(
                     environment = scope.environment.mergedWith(
@@ -97,6 +110,21 @@ internal class PvmSequenceExecutor {
             results += stageResults
             pipedValue = resultValue(stageResults)
         }
+        if (!stageResults.endsEarly) results += brokenProhibition(node, node.statements.lastIndex, executeNode)
         return results
+    }
+
+    /** मा … भूत् after stage [index]: the failure of the first prohibition it broke; one that holds gives nothing. */
+    private fun brokenProhibition(
+        node: Sequence,
+        index: Int,
+        executeNode: (dev.panini.vyakaranam.ast.ProgramNode) -> List<ExecutionResult>,
+    ): List<ExecutionResult> = buildList {
+        for (check in node.stageChecks[index].orEmpty()) {
+            val produced = executeNode(check)
+            // What a यदा यदा rule did is kept; a prohibition that holds says nothing.
+            if (check !is Invocation || produced.endsEarly) addAll(produced)
+            if (produced.endsEarly) return@buildList
+        }
     }
 }

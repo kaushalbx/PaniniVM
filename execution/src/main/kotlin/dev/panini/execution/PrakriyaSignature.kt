@@ -37,7 +37,7 @@ enum class PrakriyaValueType {
             SHABDA -> "शब्द"
             SUCHI -> "सूची"
             SIMA -> "सीमा"
-            RUPA -> "रूप"
+            RUPA -> "कोश"
             SATYA -> "सत्य"
             LOPA -> "लोप"
         }
@@ -49,15 +49,22 @@ object PrakriyaDiagnostics {
         "प्रक्रिया-मानसङ्ख्यादोषः: '$procedure' इत्यस्याः प्रक्रियायाः " +
             "$expected मानानि अपेक्षितानि, $actual प्राप्तानि।"
 
+    const val UNKNOWN_SCHEMA: String = "UNKNOWN_SCHEMA"
+
+    fun unknownSchema(schema: String): String = "'$schema' इति रूपं न विहितम्। (No schema named '$schema' is declared; name its fields, " +
+        "or write कोश for any कोश or record.)"
+
     fun parameterType(parameter: PrakriyaParameter): String =
         "प्रक्रिया-मानप्रकारदोषः: '${parameter.nameStem}' इति मानं " +
-            "${parameter.type.sanskritName}-प्रकारम् अपेक्षते।"
+            "${parameter.schema ?: parameter.type.sanskritName}-प्रकारम् अपेक्षते।"
 }
 
 data class PrakriyaParameter(
     val nameStem: String,
     val type: PrakriyaValueType,
     val participantOrdinal: Long? = null,
+    /** घटकः नाम मानं वस्तु अस्ति: the schema whose fields the record given must have. */
+    val schema: String? = null,
     /** What it is when the call does not say: मूल्ये अनुक्ते मूल्यं दश अस्ति. */
     val default: SanskritValue? = null,
 ) {
@@ -247,7 +254,10 @@ object PrakriyaSignatureDeclarationParser {
         val (declared, marker) = declarationPadas(sentence) ?: return null
         if (marker.lexicalIdentity() != MulaPratipadikaIdentity.MANA || declared.size != 2) return null
         val parameterName = declared[0].pratipadika.referenceKey()
-        val parameterType = declared[1].lexicalIdentity()?.let(::typeOrNull) ?: return null
+        val parameterType = declared[1].lexicalIdentity()?.let(::typeOrNull)
+        // मानं कोशः अस्ति takes any kośa or record; any other noun names the schema of a record.
+        if (parameterType == null) return PrakriyaParameter(parameterName, PrakriyaValueType.RUPA,
+            schema = declared[1].pratipadika.referenceKey().takeIf { it != Kosha.NAME })
         return PrakriyaParameter(parameterName, parameterType)
     }
 
@@ -259,6 +269,7 @@ object PrakriyaSignatureDeclarationParser {
 
     fun result(pada: SubantaPada): ResultDeclaration =
         pada.lexicalIdentity()?.let(::typeOrNull)?.let { ResultDeclaration(type = it) }
+            ?: ResultDeclaration(type = PrakriyaValueType.RUPA).takeIf { pada.pratipadika.referenceKey() == Kosha.NAME }
             ?: ResultDeclaration(schema = pada.pratipadika.referenceKey())
 
     fun resultType(sentence: PvmScriptStatement.Sentence): PrakriyaValueType? = result(sentence)?.type
@@ -287,8 +298,9 @@ object PrakriyaSignatureDeclarationParser {
         if (nouns.size != words.size || nouns.size < 2) return null
         val type = nouns.last()
         val marker = nouns[nouns.size - 2]
-        // परिणामः फलरूपम् अस्ति: a result may name a schema; a value must name a type.
-        if (type.lexicalIdentity()?.let(::typeOrNull) == null && marker.lexicalIdentity() != MulaPratipadikaIdentity.PARINAMA) return null
+        // परिणामः फलरूपम् अस्ति, घटकः नाम मानं वस्तु अस्ति: a result or a named input may name a schema.
+        if (type.lexicalIdentity()?.let(::typeOrNull) == null && marker.lexicalIdentity() != MulaPratipadikaIdentity.PARINAMA &&
+            !(nouns.size == 3 && words.size < vakya.padas.size - 1 && isTypeName(type))) return null
         return when (marker.lexicalIdentity()) {
             MulaPratipadikaIdentity.PARINAMA -> if (nouns.size == 2) listOf(type) to marker else null
             MulaPratipadikaIdentity.MANA -> when (nouns.size) {
@@ -299,6 +311,9 @@ object PrakriyaSignatureDeclarationParser {
             else -> null
         }
     }
+
+    private fun isTypeName(pada: SubantaPada): Boolean = (pada.pratipadika as? MulaPratipadika)?.vikaras?.isEmpty() ?:
+        (pada.pratipadika is dev.panini.vyakaranam.ast.SamasaPratipadika)
 
     private fun declarationPadas(
         sentence: PvmScriptStatement.Sentence,
@@ -341,6 +356,10 @@ object PrakriyaValueClassifier {
     fun literalValue(pada: dev.panini.vyakaranam.ast.Pada): SanskritValue? =
         NominalValueAnalysis.literalValue(pada)
 
+    /** Whether [value] is a record of [schema] with exactly its [fields]. */
+    fun fitsSchema(value: SanskritValue, schema: String, fields: Collection<String>): Boolean =
+        value is SanskritValue.Rupa && value.schema == schema && value.fields.keys == fields.toSet()
+
     /** Classification names a payload kind; acceptance additionally checks its validity. */
     fun accepts(expected: PrakriyaValueType, value: SanskritValue): Boolean = when (expected) {
         PrakriyaValueType.UNCONSTRAINED -> true
@@ -364,7 +383,7 @@ object PrakriyaValueClassifier {
 
     fun classifyValue(value: SanskritValue): PrakriyaValueType = when (value) {
         is SanskritValue.Purana -> PrakriyaValueType.PURANA
-        is SanskritValue.Sankhya, is SanskritValue.Rational -> PrakriyaValueType.SANKHYA
+        is SanskritValue.Sankhya, is SanskritValue.MahaSankhya, is SanskritValue.Rational -> PrakriyaValueType.SANKHYA
         is SanskritValue.Suchi, is SanskritValue.Gana -> PrakriyaValueType.SUCHI
         is SanskritValue.Shabda -> PrakriyaValueType.SHABDA
         is SanskritValue.Range -> PrakriyaValueType.SIMA

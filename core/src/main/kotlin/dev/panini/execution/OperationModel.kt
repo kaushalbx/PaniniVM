@@ -70,7 +70,7 @@ enum class OperationValueType {
     DIVISION_PLACE;
 
     fun accepts(value: SanskritValue): Boolean = when (this) {
-        NUMBER -> value is SanskritValue.Sankhya ||
+        NUMBER -> value is SanskritValue.Sankhya || value is SanskritValue.MahaSankhya ||
             (value is SanskritValue.Rational && value.denominator != 0L)
         INTEGER -> value is SanskritValue.Sankhya
         ORDINAL -> value is SanskritValue.Purana

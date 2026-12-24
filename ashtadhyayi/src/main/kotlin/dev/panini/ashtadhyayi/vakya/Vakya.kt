@@ -64,6 +64,8 @@ data class ParaNimitta(
     val nnit: Boolean = false,
     /** क्वि also suffices (6.4.15 क्विझलोः, read on into 6.4.19–21): the zero affix क्विप् right after the aṅga. */
     val kvi: Boolean = false,
+    /** A nasal-initial kit or ṅit affix also suffices (अनुनासिके, 6.4.19 and 6.4.20). */
+    val anunasika: Boolean = false,
 )
 
 enum class Karya { LOPA, DIRGHA, GUNA, VRDDHI, ADESHA }
@@ -144,6 +146,9 @@ object VakyaReader {
         }?.value
     }
 
+    private val nasals = setOf<Varna>(dev.panini.shiksha.Vyanjana.NA, dev.panini.shiksha.Vyanjana.NNA, dev.panini.shiksha.Vyanjana.NYA,
+        dev.panini.shiksha.Vyanjana.NGA, dev.panini.shiksha.Vyanjana.MA)
+
     /** Whether the sentence holds: the sthānī is present and the nimitta follows it. */
     fun admits(vakya: Vakya, state: DerivationState): Boolean {
         if (vakya.sthani.anga == AngaScope.PURVA) return sthaniTerm(vakya, state) != null
@@ -162,6 +167,7 @@ object VakyaReader {
         if (!para.kngit && state.effectiveContext.isAshirling && state.terms.any { it.id == "siyut" && it.varnas.isNotEmpty() }) return true
         val following = state.followingAffix(root) ?: return false
         if (following.affix.upadesha in para.notAffixes) return false
+        if (para.anunasika && following.firstVarna in nasals && state.isKngit(following.affix)) return true
         val named = para.orAffixes.isNotEmpty() && para.orAffixes.any(following.affix::matchesUpadesha)
         if (para.adi != null && !Ashtadhyayi.pratyaharaEngine.contains(para.adi, following.firstVarna)) return false
         if (para.notKngit && !named && state.isKngit(following.affix)) return false

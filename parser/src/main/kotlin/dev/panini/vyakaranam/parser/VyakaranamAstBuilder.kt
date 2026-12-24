@@ -434,6 +434,7 @@ class VyakaranamAstBuilder {
                 sourceText = loop.text,
                 condition = loop.conjoined?.let { conjoinedClauses(it).first() } ?: Invocation(buildVakya(loop.condition!!)),
                 conjuncts = loop.conjoined?.let { conjoinedClauses(it).drop(1) }.orEmpty(),
+                disjunctive = loop.conjoined?.let { disjunctive(it, it.clauseJoiner()) } ?: false,
                 body = stepStarts(inLoop { loop.block()?.let(::buildBlock) ?: Invocation(buildVakya(loop.body!!)) }),
                 maximumFrequency = limit,
                 maximumIterationStems = limit?.stems?.dropLast(1)
@@ -824,6 +825,7 @@ class VyakaranamAstBuilder {
             sourceText = context.text,
             condition = buildConditionClause(requireNotNull(context.condition)),
             conjuncts = context.condition?.conjoinedCondition()?.let { conjoinedClauses(it).drop(1) }.orEmpty(),
+            disjunctive = context.condition?.conjoinedCondition()?.let { disjunctive(it, it.clauseJoiner()) } ?: false,
             consequent = consequent,
             alternate = context.nested?.let(::buildConditional)
                 ?: context.alternate?.let(::buildConditionalArm),
@@ -844,8 +846,9 @@ class VyakaranamAstBuilder {
             sourceText = context.text,
             condition = buildConditionClause(requireNotNull(context.condition)),
             conjuncts = context.condition?.conjoinedCondition()?.let { conjoinedClauses(it).drop(1) }.orEmpty(),
+            disjunctive = context.condition?.conjoinedCondition()?.let { disjunctive(it, it.clauseJoiner()) } ?: false,
             consequent = consequent,
-            relation = ConditionalRelation.TEMPORAL,
+            relation = if (context.repeated != null) ConditionalRelation.WHENEVER else ConditionalRelation.TEMPORAL,
         )
     }
 
@@ -854,6 +857,14 @@ class VyakaranamAstBuilder {
     ): ProgramNode = context.quantifiedCollectionClause()?.let(::buildQuantifiedCollectionClause)
         ?: context.conjoinedCondition()?.let { conjoinedClauses(it).first() }
         ?: Invocation(buildVakya(requireNotNull(context.vakya())))
+
+    /** Whether the clauses are joined by वा. च and वा in one condition leave two readings, and no sūtra groups them, so that is refused. */
+    private fun disjunctive(context: org.antlr.v4.kotlinruntime.ParserRuleContext,
+        joiners: List<PaniniyaVyakaranamParser.ClauseJoinerContext>): Boolean {
+        semanticRequire(joiners.map { it.text }.distinct().size < 2, context, PaniniSemanticDiagnosticCode.GRAMMAR_CONSTRAINT,
+            "च and वा join the clauses of one condition in two possible ways. Use one of them, or put the second test in a condition of its own.")
+        return joiners.firstOrNull()?.VAA() != null
+    }
 
     /** Each clause of a च-conjoined condition, in written order; [Conditional.conjuncts] holds all after the first. */
     private fun conjoinedClauses(context: PaniniyaVyakaranamParser.ConjoinedConditionContext): List<Invocation> =
@@ -965,6 +976,7 @@ class VyakaranamAstBuilder {
             main = main,
             distributive = distributive,
             keys = keys,
+            disjunctive = disjunctive(clause, clause.clauseJoiner()),
         )
     }
 
@@ -1299,7 +1311,7 @@ class VyakaranamAstBuilder {
         val invocation = built as? Invocation
         val first = invocation?.vakya?.padas?.firstOrNull() as? SubantaPada
         val cause = (first?.pratipadika as? MulaPratipadika)?.text?.takeIf {
-            it in dev.panini.execution.FailureCause.causes && first.sup.affixCandidates.any { s -> s == SupAffix.NGASI }
+            dev.panini.execution.FailureCause.names(it) && first.sup.affixCandidates.any { s -> s == SupAffix.NGASI }
         }
         val rest = if (cause == null) built else invocation!!.vakya.padas.drop(1).let { padas ->
             invocation.copy(vakya = when (val vakya = invocation.vakya) {

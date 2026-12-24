@@ -204,6 +204,20 @@ cause; any other failure goes on as if there were no `अन्यथा`:
 | `रिक्तत्व + ङसिँ` (रिक्तत्वात्) | `EMPTY_LIST` |
 | `अभाव + ङसिँ` (अभावात्) | `ITEM_NOT_FOUND`, `KEY_NOT_FOUND`, `POSITION_OUT_OF_RANGE`, `SELECTION_COUNT` |
 | `असिद्धत्व + ङसिँ` (असिद्धत्वात्) | `SHOULD_HOLD`, `PRECONDITION`, `POSTCONDITION` |
+| any other quality in `-त्व` | a failure the program states with that cause |
+
+**A failure of the program's own.** `सिध् + श्यन्` (षिधुँ संराद्धौ, to succeed) with `न` and the cause in the ablative says that
+something does not succeed, and why, as the grammarians say न सिध्यति of a form:
+
+```pvm
+ऊनत्व + ङसिँ न सिध् + श्यन् + लट् + तिप् अन्यथा ऊनत्व + ङसिँ शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(The first clause: `ऊनत्वात् न सिध्यति`, "it does not succeed, for being too little".) The program or procedure fails there with
+`DOES_NOT_SUCCEED`; `दोष` holds the sentence, and `… अन्यथा ऊनत्व + ङसिँ …` handles this cause and no other. The cause is a
+quality of the program's choosing, a noun in `-त्व` (5.1.119 तस्य भावस्त्वतलौ), or one of the three above. In an alternate, a
+first word in `-त्व + ङसिँ` is always read as the cause. See
+[`named_failure.pvm`](../../../examples/control_flow/named_failure.pvm).
 
 ### 19.9 Addressing a domain: the vocative
 
@@ -346,8 +360,8 @@ every later sentence that names its subject, at the top level and in every proce
 with `PROHIBITED`, so the program stops there; `अन्यथा` does not catch it. Where it holds nothing happens, and `फल`
 keeps the sentence's result. A procedure's body is checked against every prohibition of its file, since it may be
 called after any of them, and these checks are not part of its contract (§19.2). Printing sentences are not checked,
-since they change nothing. A check stands after a whole sentence, so a value broken and mended within one sentence is
-not seen.
+since they change nothing. A sentence of several stages (`ततः`) is checked after each stage, from the first that names
+the subject, so a value broken by one stage and mended by the next is caught too.
 
 ### 19.15 Pairs: action on each other
 
@@ -362,3 +376,54 @@ procedure, it runs the procedure on every pair of members, each with every later
 kept as `युग्म-फल`; the next sentence reads it with `फल`, and a part after `ततः` takes it. The
 results may be of any kind: a procedure that gathers its two inputs gives the list of all pairs,
 `[[1, 2], [1, 3], [2, 3]]`.
+
+### 19.16 The former value: चरट्
+
+`चरट्` says what something formerly was (5.3.53 भूतपूर्वे चरट्; आढ्यचर, "formerly rich"). `अङ्क + चरट्` is the value `अङ्क`
+had before its last change:
+
+```pvm
+अङ्क + सुँ पञ्चन् + जस् भू + लोट् + तिप् ।
+अङ्क + अम् त्रि + भिस् वृधुँ + णिच् + लोट् + सिप् ।
+अङ्क + चरट् + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+```text
+पञ्चन्
+```
+
+(`अङ्कचरं मुद्रय`.) Stages of a chain, rounds of a loop and branches each count as changes; a sentence that leaves the
+value as it was does not. In a procedure's closing test (§19.2) it is the value when the call began, so
+`मूल्य + सुँ मूल्य + चरट् + ङसिँ अधिक + सुँ भू + लिङ् + तिप्` promises that `मूल्य` has grown. A name that has not changed yet fails
+with `NO_FORMER_VALUE`. Former values belong to one program: one entry at the prompt does not see those of an earlier
+entry, and `अङ्क + चरट्` cannot be the collection a `प्रति` iteration visits.
+
+### 19.17 Where a value comes from: कुतः
+
+`किम् + तसिल्` asks "from where" (5.3.7 पञ्चम्यास्तसिल्). It prints the sentence that last set the name:
+
+```pvm
+अङ्क + सुँ पञ्चन् + जस् भू + लोट् + तिप् ।
+अङ्क + अम् त्रि + भिस् वृधुँ + णिच् + लोट् + सिप् ।
+अङ्क + सुँ किम् + तसिल् असँ + लट् + तिप् ।
+```
+
+```text
+अङ्कं त्रिभिः वर्धय
+```
+
+(`अङ्कः कुतः अस्ति`.) In a branch or a loop it is the inner sentence that did it. A name no sentence of the program has set fails with
+`NO_FORMER_VALUE`, and the limit to one program is that of §19.16.
+
+### 19.18 A change that must be a change: च्वि
+
+`च्वि` is said of what comes to be so and was not so before (5.4.50, with the vārttika अभूततद्भावे; शुक्लीकरोति, "makes white
+what was not white"):
+
+```pvm
+द्वार + अम् पिहित + च्वि डुकृञ् + उ + लोट् + सिप् ।
+```
+
+(`द्वारं पिहितीकुरु`; with `भू`, `द्वार + सुँ पिहित + च्वि भू + लोट् + तिप्`, `द्वारं पिहितीभवतु`.) `द्वार` becomes `पिहित`. If it is `पिहित`
+already, the sentence fails with `ALREADY_SO`, which `अन्यथा` catches. Without च्वि the plain `भवतु` and `स्थापय` set a value
+whatever it was.

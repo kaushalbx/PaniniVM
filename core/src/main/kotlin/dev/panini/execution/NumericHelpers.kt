@@ -2,19 +2,18 @@ package dev.panini.execution
 
 /** Exact scalar ordering; null denotes a nonnumber or an undefined fraction. */
 fun compareNumericValues(left: SanskritValue, right: SanskritValue): Int? {
-    fun fraction(value: SanskritValue): Pair<java.math.BigInteger, java.math.BigInteger>? = when (value) {
-        is SanskritValue.Sankhya -> java.math.BigInteger.valueOf(value.value) to java.math.BigInteger.ONE
-        is SanskritValue.Rational -> if (value.denominator == 0L) null else
-            java.math.BigInteger.valueOf(value.numerator) to java.math.BigInteger.valueOf(value.denominator)
-        else -> null
-    }
-    val (ln, ld) = fraction(left) ?: return null
-    val (rn, rd) = fraction(right) ?: return null
+    val (ln, ld) = defined(left) ?: return null
+    val (rn, rd) = defined(right) ?: return null
     return (ln * rd).compareTo(rn * ld) * ld.signum() * rd.signum()
 }
 
+private fun defined(value: SanskritValue) = Fractions.parts(value)?.takeIf { it.second.signum() != 0 }
+
 fun interface SankhyaResultRenderer {
     fun render(value: Long): String?
+
+    /** The word of a number past the range of Long; null when this renderer has none. */
+    fun render(value: java.math.BigInteger): String? = null
 
     companion object {
         var defaultRenderer: SankhyaResultRenderer = SankhyaResultRenderer { null }
@@ -28,11 +27,32 @@ fun interface SankhyaResultRenderer {
 fun renderSankhyaResult(value: Long): String? =
     if (value < 0L && value != Long.MIN_VALUE) renderDefaultSankhyaResult(-value)?.let { NEGATIVE_PREFIX + it } else if (value < 0L) null else renderDefaultSankhyaResult(value)
 
+fun renderSankhyaResult(value: java.math.BigInteger): String? {
+    renderSankhyaResult(1L)
+    return SankhyaResultRenderer.defaultRenderer.render(value.abs())?.let { if (value.signum() < 0) NEGATIVE_PREFIX + it else it }
+}
+
 /** The written prefix of a negative quantity, in source and in output. */
 const val NEGATIVE_PREFIX: String = "ऋण-"
 
+/** Number words already derived: a loop names the same few numbers in every round. The word of a number never changes. */
+private const val HELD_WORDS = 4096
+private val words = java.util.concurrent.ConcurrentHashMap<Long, String>()
+
 private fun renderDefaultSankhyaResult(value: Long): String? {
     if (value < 0L) return null
+    val renderer = SankhyaResultRenderer.defaultRenderer
+    if (renderer !== wordsBy) { words.clear(); wordsBy = renderer }
+    return words[value] ?: deriveSankhyaResult(value)?.also {
+        if (words.size >= HELD_WORDS) words.clear()
+        if (SankhyaResultRenderer.defaultRenderer === wordsBy) words[value] = it
+    }
+}
+
+/** The renderer that gave [words]; another one may name numbers otherwise. */
+@Volatile private var wordsBy: SankhyaResultRenderer? = null
+
+private fun deriveSankhyaResult(value: Long): String? {
     val result = SankhyaResultRenderer.defaultRenderer.render(value)
     if (result != null) return result
 
@@ -80,36 +100,23 @@ fun sumNumericCollection(value: SanskritValue, render: (Long) -> String?): Sansk
         else -> return null
     }
     if (items.any { !OperationValueType.NUMBER.accepts(it) }) return null
-    return runCatching {
-        if (items.none { it is SanskritValue.Rational }) {
-            val sum = items.fold(0L) { acc, item -> Math.addExact(acc, (item as SanskritValue.Sankhya).value) }
-            return render(sum)?.let { SanskritValue.Sankhya(sum, it) }
-        }
-        var numerator = java.math.BigInteger.ZERO
-        var denominator = java.math.BigInteger.ONE
-        for (item in items) {
-            val n = java.math.BigInteger.valueOf(when (item) {
-                is SanskritValue.Sankhya -> item.value
-                is SanskritValue.Rational -> item.numerator
-                else -> error("Validated numeric member")
-            })
-            val d = java.math.BigInteger.valueOf((item as? SanskritValue.Rational)?.denominator ?: 1L)
-            numerator = numerator * d + n * denominator
-            denominator *= d
-            val gcd = numerator.gcd(denominator)
-            numerator /= gcd
-            denominator /= gcd
-            if (denominator.signum() < 0) { numerator = -numerator; denominator = -denominator }
-        }
-        val n = numerator.longValueExact()
-        val d = denominator.longValueExact()
-        if (d == 1L) render(n)?.let { SanskritValue.Sankhya(n, it) }
-        else Fractions.of(n, d)
-    }.getOrNull()
+    if (items.isEmpty()) return render(0L)?.let { SanskritValue.Sankhya(0L, it) }
+    var top = java.math.BigInteger.ZERO
+    var bottom = java.math.BigInteger.ONE
+    for (item in items) {
+        val (n, d) = Fractions.parts(item) ?: return null
+        top = top * d + n * bottom
+        bottom *= d
+        val gcd = top.gcd(bottom)
+        if (gcd.signum() != 0) { top /= gcd; bottom /= gcd }
+    }
+    if (bottom.signum() < 0) { top = -top; bottom = -bottom }
+    if (bottom == java.math.BigInteger.ONE && top.bitLength() <= 63) return top.toLong().let { small -> render(small)?.let { SanskritValue.Sankhya(small, it) } }
+    return Fractions.of(top, bottom)
 }
 
 fun numericOverflow(operation: DhatuOperation): ExecutionResult.Failure = ExecutionResult.Failure(
     ExecutionError.INVALID_VALUE,
-    "Numeric overflow while executing ${operation.name}.",
+    "सङ्ख्या अतिमहती। (The number is too large.)",
     listOf("Selected operation ${operation.name}."),
 )

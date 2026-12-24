@@ -141,7 +141,7 @@ quantifiedCollectionClause
 // locative or genitive (2.3.41 यतश्च निर्धारणम्), and तद् in the main clause takes them up.
 relativeClause
     : (collection=subantaPada relative=relativePada repeated=relativePada? | relative=relativePada repeated=relativePada? collection=subantaPada)
-      (tests+=relativeTest CHA)* tests+=relativeTest
+      (tests+=relativeTest clauseJoiner)* tests+=relativeTest
       (mainSequence=conditionalActionSequence | main=vakya)
     ;
 
@@ -277,7 +277,9 @@ conditionalResultChain
     ;
 
 temporalConditionalExpression
-    : YADA condition=conditionClause TADA consequent=conditionalArm
+    // यदा यदा … तदा: वीप्सा (8.1.4), "whenever"; तदा may be doubled with it.
+    : YADA repeated=YADA condition=conditionClause TADA TADA? consequent=conditionalArm
+    | YADA condition=conditionClause TADA consequent=conditionalArm
       (DANDA TADA continuations+=utterance)*
     ;
 
@@ -287,10 +289,16 @@ conditionClause
     | vakya
     ;
 
-// Clauses that must all hold. As with action-level च, the coordinator immediately follows a finite head, so it
+// Clauses joined by च or by वा. As with action-level च, the coordinator immediately follows a finite head, so it
 // joins whole clauses; च before that head coordinates nominal operands.
 conjoinedCondition
-    : clauses+=coordinatedActionVakya CHA (clauses+=coordinatedActionVakya CHA)* last=vakya
+    : clauses+=coordinatedActionVakya clauseJoiner (clauses+=coordinatedActionVakya clauseJoiner)* last=vakya
+    ;
+
+// च: all hold. वा: one holds (विकल्प). The two are not mixed; the AST builder says so.
+clauseJoiner
+    : CHA
+    | VAA
     ;
 
 conditionalArm
@@ -619,6 +627,8 @@ taddhitaPratyaya
     | TAL
     | TARAP
     | TAMAP
+    | CARAT
+    | TAYAP
     | MAYAT
     | TASIL
     | AN
@@ -1094,6 +1104,8 @@ avyayaTaddhitaPratyaya
     | DAA
     | THAAL
     | THAMU
+    | SAATI
+    | CVI
     | VAT
     | DHAA
     ;

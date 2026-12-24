@@ -38,7 +38,7 @@ object ShnasorAllopahSutra : Sutra<DerivationState, DerivationChange>(
         } ?: return false
         val ending = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         // This lopa is asiddha for 6.4.72 (6.4.22), so अस् first takes its आट्: आस्ताम्, आसन्.
-        if (isAs(stem) && context.effectiveContext.rupa.lakara == Lakara.LANG && context.allEffectiveTerms.none { it.id == "at-agama" }) return false
+        if (isAs(stem) && context.effectiveContext.rupa.lakara == Lakara.LANG && !context.saidWithMang() && context.allEffectiveTerms.none { it.id == "at-agama" }) return false
         val rupa = context.effectiveContext.rupa
         if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA &&
             context.allEffectiveTerms.none { "3.4.92" in it.establishedBySutras }

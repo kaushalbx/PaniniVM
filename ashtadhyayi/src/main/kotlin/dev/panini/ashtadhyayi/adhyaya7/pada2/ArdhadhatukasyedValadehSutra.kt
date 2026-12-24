@@ -87,6 +87,8 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         // The apṛkta व् of क्विप् is deleted by 6.1.67 before 7.2.35 can see a valādi affix: वेरपृक्तलोप wins over
         // the इट् of वलादि by pūrvavipratiṣedha (Mahābhāṣya on 1.4.2). गिः, पूः, not गिरिः.
         if (ending.matchesAffix(KrtAffix.KVIP)) return false
+        // 7.2.8 नेड् वशि कृति: no इट् before a kṛt affix beginning with a वश् sound: याच्ञा, यत्न.
+        if (ending.matchesAnyAffix(KrtAffix.NANG, KrtAffix.NAN)) return false
         // 7.2.9 तितुत्रतथसिसुसरकसेषु च: no इट् before the kṛt affix क्तिन् (ति): वृत्तिः, not वृतितिः. The vārttika
         // तितुत्रेष्वग्रहादीनाम् keeps इट् for the ग्रहादि roots (निगृहीतिः), which this guard leaves to the general rule.
         if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false

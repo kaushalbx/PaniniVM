@@ -6,6 +6,8 @@ site_description: The segmented Sanskrit programming language and its Pāṇinia
 repo_url: https://github.com/kaushalbx/PaniniVM
 edit_uri: edit/master/docs/
 docs_dir: docs
+# Links to files outside docs/ (examples, projects) open on GitHub on the site.
+hooks: [scripts/mkdocs_repo_links.py]
 
 theme:
   name: material
@@ -72,8 +74,3 @@ markdown_extensions:
   - toc: { permalink: true }
   - pymdownx.highlight
   - pymdownx.superfences
-
-validation:
-  links:
-    # Pages link to example programs outside docs/; on the site those stay plain text links.
-    not_found: info

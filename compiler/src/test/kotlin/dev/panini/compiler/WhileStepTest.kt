@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** A present participle in the locative absolute (2.3.37) marks a loop step: the action runs in each step in which the name grew. */
+@org.junit.jupiter.api.parallel.Isolated("captures System.out")
 class WhileStepTest {
     private val loop = "अङ्क + सुँ एक + सुँ भू + लोट् + तिप् ।\nगणन + सुँ शून्य + सुँ भू + लोट् + तिप् ।\n" +
         "यावत् गणन + सुँ पञ्चन् + भ्यस् न्यून + सुँ असँ + लट् + तिप् तावत् अथ\n" +

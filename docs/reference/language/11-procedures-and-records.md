@@ -136,11 +136,24 @@ Declarations open the body and are not executed:
 वाम + अम् दक्षिण + अम् च युज् + णिच् + लोट् + सिप् ॥
 ```
 
-- **Types.** They are `सङ्ख्या`, `शब्द`, `सूची`, `पूरण` (an ordinal) and `सीमा`
-  (a range), or a schema for the result. A `पूरण` parameter takes `द्वितीयम्`
+- **Types.** They are `सङ्ख्या`, `शब्द`, `सूची`, `पूरण` (an ordinal), `सीमा`
+  (a range) and `कोश` (any kośa or record), or a schema's name (§12.2). An input
+  with a schema takes only a record of that name with exactly its fields; a schema
+  that is not declared is `UNKNOWN_SCHEMA`. A `पूरण` parameter takes `द्वितीयम्`
   but not `द्वे`.
   Every argument is checked before the body runs, by its value and not its
   spelling; a scalar never becomes a list.
+- **Several results by name.** `परिणाम + सुँ कोश + सुँ असँ + लट् + तिप्` declares a kośa as the result, with no schema. The body
+  ends by placing each result under its name, and the caller reads them from `फल`:
+
+  ```pvm
+  गणन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
+  घटक + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
+  परिणाम + सुँ कोश + सुँ असँ + लट् + तिप् ।
+  कोश + ङस् लाभ + ङि घटक + अम् व्यय + ङि एक + अम् च स्था + णिच् + लोट् + सिप् ॥
+  सप्तन् + शस् गणन + टा डुकृञ् + उ + लोट् + सिप् ततः फल + ङस् लाभ + अम् मुद्र् + णिच् + लोट् + सिप् ।
+  ```
+
 - **Uniqueness.** Parameter names must be unique, and there is at most one result.
 - **Underived nouns.** `मान`, `परिणाम` and the type nouns mean this only when
   underived and singular, so `सङ्ख्या + त्व` declares nothing.
@@ -218,13 +231,12 @@ validator, interpreter and compiler.
   - **Values first set inside the call** belong to it. They vanish on return, and
     nested or recursive calls cannot overwrite them. Pass them back as the result
     (`फल`).
+- **Depth.** The language sets no bound, but the host stack does: an interpreted recursion may go about a thousand calls
+  deep. One that never ends fails with `ACTION_FAILED` ("Procedure calls exhausted the host stack") in both backends, and
+  `अन्यथा` can catch it. An embedder may set a lower cap with `ExecutionLimits(maxCallDepth = n)`.
 
 Recursion therefore keeps working values per level. Output and other effects are
 not undone, and the interpreter and compiler apply the same rule.
-
-Recursion has no depth bound in the language. A call chain that exhausts the host
-stack fails with `ACTION_FAILED` in both backends instead of crashing, and an
-embedder may cap the depth of active calls with `ExecutionLimits(maxCallDepth = n)`.
 
 `अन्तरङ्गा` makes a definition file-private:
 

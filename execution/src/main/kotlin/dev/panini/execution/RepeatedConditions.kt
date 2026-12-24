@@ -49,6 +49,6 @@ internal object RepeatedConditions {
             val sentence = (test as? Invocation)?.vakya as? AkhyataVakya ?: return null
             if (sentence.tinganta.canonicalDhatuIdentity() != CanonicalDhatuIdentity.AS) return null
             sentence.padas.map { it.sourceText.filterNot(Char::isWhitespace) }
-        }
+        } + if (node.disjunctive) listOf(listOf("वा")) else emptyList()
     }
 }

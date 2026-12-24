@@ -31,6 +31,7 @@ internal object PadaConstraintCode {
     /** Guard: one sup upadeśa has at most one vibhakti per case or kāraka, so source cannot reach this. */
     const val AMBIGUOUS_SUP_SLOT = "AMBIGUOUS_SUP_SLOT"
     const val MISSING_NIRDHARANA_GROUP = "MISSING_NIRDHARANA_GROUP"
+    const val NUMERAL_TOO_LARGE = "NUMERAL_TOO_LARGE"
     const val AMBIGUOUS_COMPARISON_STANDARD = "AMBIGUOUS_COMPARISON_STANDARD"
     const val AMBIGUOUS_COPULAR_PREDICATE = "AMBIGUOUS_COPULAR_PREDICATE"
     const val DERIVED_COMPARISON_PREDICATE = "DERIVED_COMPARISON_PREDICATE"

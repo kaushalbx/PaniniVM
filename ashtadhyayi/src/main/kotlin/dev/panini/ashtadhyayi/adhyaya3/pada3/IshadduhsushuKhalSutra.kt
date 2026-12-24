@@ -8,7 +8,7 @@ import dev.panini.sutra.*
 
 /**
  * 3.3.126 ईषद्दुःसुषु कृच्छ्राकृच्छ्रार्थेषु खल्: with ईषत्, दुस् or सु before it, meaning hard or easy, a root takes खल्: ईषत्करः, दुष्करः, सुकरः (Kāśikā).
- * Here the upapada is सु or दुस् given as the upasarga of the request; ईषत् is not modelled yet.
+ * The upapada is सु or दुस् as the upasarga of the request, or, outside an inner upasarga or as ईषत्, stated as `KHAL_UPAPADA`.
  */
 object IshadduhsushuKhalSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.3.126",
@@ -28,7 +28,8 @@ object IshadduhsushuKhalSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         if (context.samjnas.none { it.samjna == Samjna.KHAL }) return false
-        if (context.terms.none { term -> term.upadesha in upapadas && context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.UPASARGA } }) return false
+        val written = context.terms.any { term -> term.upadesha in upapadas && context.samjnas.any { it.targetId == term.id && it.samjna == Samjna.UPASARGA } }
+        if (!written && DerivationalEnvironment.KHAL_UPAPADA !in context.effectiveContext.environments) return false
         return context.terms.none { it.kind == TermKind.PRATYAYA && !SanadiAffixes.contains(it.upadesha) }
     }
 

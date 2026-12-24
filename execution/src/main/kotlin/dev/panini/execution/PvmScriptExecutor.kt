@@ -59,7 +59,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 .also { failures -> failures.forEach { onResult?.invoke(it) } }
         }
         val effectiveSessionKey = sessionKey ?: "script-${System.identityHashCode(scriptContent)}"
-        val parsed = try {
+        val written = try {
             parsedStatements ?: PvmScript.parse(scriptContent).let { statements ->
                 // A compound may name procedures of the project's other files.
                 prakriyaRegistry?.all()?.mapTo(mutableSetOf()) { it.nameStem.substringBefore("+").trim() }?.takeIf { it.isNotEmpty() }
@@ -69,6 +69,8 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             val diagnostic = sourceDiagnostic(error, scriptContent) ?: throw error
             return listOf(HostDiagnostics.failure(diagnostic)).also { failures -> failures.forEach { onResult?.invoke(it) } }
         }
+        // What the program brings is set before its own first sentence.
+        val parsed = prakriyaRegistry?.brought.orEmpty() + written
         if (sourceFile != null) vm.executionMetrics.recordParsedFile()
         vm.executionMetrics.recordParsedSentences(parsed.sentenceCount())
 
@@ -252,6 +254,8 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             if (node.intent) return listOf(ExecutionResult.Success(value = "", operation = "pvm.intent")).also(context::publish)
             node.repeatUntilUnchanged?.let { if (!context.conditionEvaluation) return executeUntilUnchanged(node, it, context) }
             if (node.trial && !context.conditionEvaluation) return executeTrial(node, context)
+            StatedFailure.cause(node)?.let { cause ->
+                return listOf(CollectionDiagnostics.failure(FailureCause.stated(cause))).also(context::publish) }
             if (!context.conditionEvaluation) ShouldStatement.condition(node)?.let { return executeShould(node, it, context) }
             if (!context.conditionEvaluation && context.scope.procedureBindings?.hasProcedureOwner == true) {
                 val bound = when (val analysis = LocalAnaphorBinding.analyze(node, context.scope)) {
@@ -477,6 +481,9 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             is PairedPlacement.Analysis.Invalid -> return listOf(ExecutionResult.Failure(ExecutionError.INVALID_VALUE,
                 paired.diagnostic.message, diagnostic = ExecutionDiagnostic.from(paired.diagnostic))).also(context::publish)
         }
+        // सारण्याः द्वितीयस्य सदस्यस्य प्रथमं सदस्यं गृहाण: the row is found, so its member is taken as from any list.
+        if (resolved.invocation !== bound.invocation) (OrdinalObjectLowering.analyze(resolved.invocation) as? OrdinalObjectLowering.Analysis.Resolved)
+            ?.let { return executeSequenceNode(it.sequence, operandContext) }
         NaturalUpdate.placing(resolved.invocation)?.let { return executeInvocationNode(it, operandContext) }
         return invocationExecutor.execute(
         PvmInvocationExecutor.Request(
@@ -532,7 +539,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 child === holds -> if (Prohibitions.isCheck(node.sourceText)) emptyList()
                     else listOf(ExecutionResult.Success("सिद्धम्", "pvm.should"))
                 child === fails -> listOf(CollectionDiagnostics.failure(if (Prohibitions.isCheck(node.sourceText))
-                    ExecutionDiagnostic(Prohibitions.CODE, Prohibitions.message(node.sourceText)) else ShouldStatement.failure(node)))
+                    Prohibitions.failure(node.sourceText) else ShouldStatement.failure(node)))
                 else -> executeProgramNode(child, quiet)
             } },
             sessionKey = context.sessionKey,
@@ -550,11 +557,32 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         return listOf(results.last()).also(context::publish)
     }
 
+    private val watched = java.util.concurrent.ConcurrentHashMap<String, List<SanskritValue?>>()
+
+    /** यदा यदा: the rule is judged where one of its names has changed; फल stays what the sentence before it made. */
+    private fun executeWhenever(node: Conditional, watch: dev.panini.vyakaranam.ast.StandingWatch,
+        context: ExecutionContext): List<ExecutionResult> {
+        watch.note?.let { note ->
+            FormerValue.note(note, watch.names, { context.scope.environment.values[it] ?: vm.runtimeValue(context.sessionKey, it) }) { name, value ->
+                vm.keepValue(context.sessionKey, name, value, context.speaker, context.listener, context.persistSession) }
+            return emptyList()
+        }
+        val key = "${context.sessionKey}\n${watch.id}"
+        fun now() = watch.names.map { context.scope.environment.values[it] ?: vm.runtimeValue(context.sessionKey, it) }
+        val before = watched.put(key, now()).orEmpty()
+        if (watch.declares || !Whenever.changed(before, watched.getValue(key))) return emptyList()
+        val result = dev.panini.execution.binding.PhalaReference.RUNTIME_KEY
+        return vm.withRestoredBinding(context.sessionKey, result, context.persistSession) {
+            executeConditionalNode(node.copy(watch = null), context)
+        }.also { watched[key] = now() }
+    }
+
     private fun executeConditionalNode(
         node: Conditional,
         context: ExecutionContext,
     ): List<ExecutionResult> {
         if (node.relation == dev.panini.vyakaranam.ast.ConditionalRelation.FALLBACK) return executeFallback(node, context)
+        node.watch?.let { return executeWhenever(node, it, context) }
         val condition = node.condition as? Invocation
         val bound = condition?.let {
             when (val analysis = LocalAnaphorBinding.analyze(it, context.scope,
@@ -598,7 +626,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             ?: return attempt.also(context::publish)
         // अन्यथा रिक्तत्वात्: only a failure with that cause is handled; any other goes on unhandled.
         val cause = node.cause
-        if (cause != null && !FailureCause.matches(cause, (failure as? ExecutionResult.Failure)?.diagnostic?.code))
+        if (cause != null && !FailureCause.matches(cause, (failure as? ExecutionResult.Failure)?.diagnostic))
             return attempt.also(context::publish)
         val alternate = requireNotNull(node.alternate) { "अन्यथा needs an alternate action." }
         val done = attempt.takeWhile { it.completion != Completion.FAILED }.also(context::publish)
@@ -889,7 +917,8 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             val budget = vm.executionLimits.maxConditionIterations
             if (budget != null && index.toLong() >= budget)
                 return done + failed(ExecutionError.ACTION_FAILED, "A यद् clause exhausted its host execution budget.")
-            var fits = true
+            // वा: a member fits by the first test that holds.
+            var fits = !node.disjunctive
             for ((test, predicate) in node.predicates.withIndex()) {
             val tested = testedMember(sourceValue, item).let { value ->
                 val key = node.keys.getOrNull(test) ?: return@let value
@@ -906,7 +935,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             val holds = (result as? ExecutionResult.Success)?.let {
                 it.conditionValue ?: (it.typedValue as? SanskritValue.Satya)?.boolean
             } ?: return done + failed(ExecutionError.INVALID_VALUE, "A यद् clause must state something true or false.")
-            if (!holds) { fits = false; break }
+            if (holds == node.disjunctive) { fits = node.disjunctive; break }
             }
             if (!fits) continue
             if (!node.distributive) { selected += item; if (node.first) break; continue }

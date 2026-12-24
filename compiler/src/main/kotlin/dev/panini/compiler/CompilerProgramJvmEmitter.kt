@@ -103,11 +103,12 @@ internal object CompilerProgramJvmEmitter {
         val end = org.objectweb.asm.Label()
         val handler = org.objectweb.asm.Label()
         val after = org.objectweb.asm.Label()
-        method.visitTryCatchBlock(start, end, handler, "java/lang/StackOverflowError")
         method.visitLabel(start)
         method.visitInsn(NOP) // the guarded range is never empty
         body()
         method.visitLabel(end)
+        // Handlers are tried in the order they are registered: after those of the body's own अन्यथा, which come first.
+        method.visitTryCatchBlock(start, end, handler, "java/lang/StackOverflowError")
         method.visitJumpInsn(GOTO, after)
         method.visitLabel(handler)
         method.visitInsn(POP)

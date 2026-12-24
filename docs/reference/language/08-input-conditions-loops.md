@@ -133,7 +133,9 @@ locative, where the writing goes), and `अनु + लिख्` adds after its
   `Documents.within`, or else the working directory is used. A name with a
   folder in it (`/`, `\`, `..`) is an error, so a program cannot read or write
   anywhere else.
-- **What is written.** A list is written one member per line; any other value is
+- **What is written.** A list is written one member per line, a kośa one
+  `key: value` per line (`फल + सुँ कोश + क्यङ् + लोट् + त` reads those lines back
+  as a kośa, §4.2), and any other value on
   one line. Failures are coded, and `अन्यथा` can catch them: `DOCUMENT_NOT_FOUND`,
   `DOCUMENT_UNREADABLE`, `DOCUMENT_UNWRITABLE`, and `DOCUMENT_NAME` for a name
   that is not one word.
@@ -210,7 +212,9 @@ ending is rejected. See
 **Superlatives.** `न्यून + तमप्` is the least and `अधिक + तमप्` the greatest member
 of a locative group (5.3.55 अतिशायने तमबिष्ठनौ, 2.3.41 यतश्च निर्धारणम्); the first
 of equal members wins. The group is a plural locative (`उत्तर + सुप्`, "among the
-following") or a collective singular (`सूची + ङि`). When the action also takes
+following") or a collective singular (`सूची + ङि`); the genitive serves as well (षष्ठीसप्तम्यौ, 2.3.41): `उत्तर + आम्`.
+Where another locative is the place something is put in, the group is the word beside the superlative:
+`राशि + ङि अधिक + तमप् + अम् सीमाङ्क + ङि स्था + णिच् …`. When the action also takes
 that locative, as `अनु + इष्` does, one word serves as both:
 
 ```pvm
@@ -313,6 +317,24 @@ A `तिष्ठ` or a return leaves the rest of the block. See [block.pvm](..
 After a result, `ततः यदा … तदा …` means "from that result, when this holds, do
 this". See [yada_tada.pvm](../../../examples/control_flow/yada_tada.pvm).
 
+#### 9.2.1 Whenever: यदा यदा … तदा तदा
+
+Said twice, `यदा` means every time (8.1.4 नित्यवीप्सयोः): after any later sentence, stage of a `ततः` chain or round of a loop
+that changes a name in the condition and leaves the condition true, the action is done:
+
+```pvm
+अङ्क + सुँ पञ्चन् + जस् भू + लोट् + तिप् ।
+यदा यदा अङ्क + सुँ सप्तन् + भ्यस् अधिक + सुँ असँ + लट् + तिप् तदा तदा शून्य + अम् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।
+अङ्क + अम् त्रि + भिस् वृधुँ + णिच् + लोट् + सिप् ।
+```
+
+(`यदा यदा अङ्कः सप्तभ्यः अधिकः अस्ति तदा तदा शून्यम् अङ्के स्थापय`.) After the last sentence `अङ्क` is zero.
+
+- **Once for each change.** If the condition still holds after the next change, it acts again. A sentence that changes none
+  of its names does not set it off, nor does what the action itself changes.
+- **`फल` stays** the result of the sentence that brought it about.
+- **Place.** It is said at the top level; inside a procedure, a branch or a loop it is refused with `WHENEVER_PLACE`.
+
 ### 9.3 Negated and conjoined conditions
 
 `न` before the verb negates a `यदि` or `यावत्` condition:
@@ -335,6 +357,17 @@ a later clause may rely on an earlier one:
 ```text
 त्रि
 ```
+
+`वा` in the same place asks for at least one of the clauses. They too are tested left to right, and the first true one ends
+the test:
+
+```pvm
+यदि अङ्क + सुँ त्रि + भ्यस् न्यून + सुँ असँ + लट् + तिप् वा अङ्क + सुँ दशन् + भ्यस् अधिक + सुँ असँ + लट् + तिप्
+तर्हि अङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।
+```
+
+(`यदि अङ्कः त्रिभ्यः न्यूनः अस्ति वा अङ्कः दशभ्यः अधिकः अस्ति तर्हि …`.) It works in `यदि`, `यावत्` and `यद्`
+clauses alike. A condition with both `च` and `वा` could be read two ways, so it is refused with `GRAMMAR_CONSTRAINT`.
 
 ### 9.4 When an action fails: अन्यथा
 

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.derivation.matchesAffix
 import dev.panini.ashtadhyayi.vakya.Karya
 import dev.panini.ashtadhyayi.vakya.ParaNimitta
 import dev.panini.ashtadhyayi.vakya.Sthana
@@ -36,10 +37,10 @@ object ChchhvohShudSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
     stage = SutraStage.ANGAKARYA,
 ), DerivationSutra, VakyaSutra {
-    /** The Kāśikā: च्छ्वोः स्थाने यथासङ्ख्यं शूठ् ऊठ् इत्येतावादेशौ भवतः अनुनासिके क्वौ झलादौ च क्ङिति. Only the झलादि क्ङित् case is modelled. */
+    /** The Kāśikā: च्छ्वोः स्थाने यथासङ्ख्यं शूठ् ऊठ् इत्येतावादेशौ भवतः अनुनासिके क्वौ झलादौ च क्ङिति. A nasal-initial affix is read by [rootBeforeAnunasikaKviJhal]: प्रश्न, विश्न. */
     override val vakya = Vakya(
         sthani = Sthani(Sthana.ANTYA, antya = chhVa),
-        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true, kvi = true),
+        para = ParaNimitta(adi = Pratyahara.JHAL, kngit = true, kvi = true, anunasika = true),
         karya = Karya.ADESHA,
         anuvrtti = "अङ्गस्य (6.4.1) च्छ्वोः शूठ् ऊठ् क्विझलोः क्ङिति (6.4.15)",
     )
@@ -47,10 +48,10 @@ object ChchhvohShudSutra : Sutra<DerivationState, DerivationChange>(
     /** तेव् + ति is तयूति, पिन्व् + ति पिनूति: the ऊठ् stands also after ए (6.1.78) or a consonant; after र् 6.4.21 drops the व्. */
     private fun other(before: Varna?) = before == Svara.E || before is Vyanjana && before != Vyanjana.RA
     private val aVowels = setOf<Varna>(Svara.A, Svara.AA)
-    private fun root(context: DerivationState) = context.rootBeforeJhaladiKngit()?.takeIf {
+    private fun root(context: DerivationState) = context.rootBeforeAnunasikaKviJhal()?.takeIf {
         val before = it.varnas.getOrNull(it.varnas.lastIndex - 1)
-        // प्रच्छ् first takes the samprasāraṇa of 6.1.16, which must still see its च्छ्.
-        !it.isJvaradi() && it.varnas != "प्रच्छ्".toVarnas() && ((it.varnas.last() == Vyanjana.CHA && before == Vyanjana.CA) ||
+        // प्रच्छ् first takes the samprasāraṇa of 6.1.16, which must still see its च्छ्; before नङ् it takes none.
+        !it.isJvaradi() && (it.varnas != "प्रच्छ्".toVarnas() || context.terms.any { term -> term.matchesAffix(dev.panini.core.KrtAffix.NANG) }) && ((it.varnas.last() == Vyanjana.CHA && before == Vyanjana.CA) ||
             (it.varnas.last() == Vyanjana.VA && (before in yan || before in aVowels || other(before)))) }
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {

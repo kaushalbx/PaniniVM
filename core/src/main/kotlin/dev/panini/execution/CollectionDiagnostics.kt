@@ -35,6 +35,11 @@ object CollectionDiagnostics {
     fun itemNotFound(item: SanskritValue): ExecutionDiagnostic = ExecutionDiagnostic(ITEM_NOT_FOUND,
         "'${item.toDisplayText()}' सूच्यां नास्ति। ('${item.toDisplayText()}' is not present in the collection.)")
 
+    const val MEMBER_NOT_CHOSEN: String = "MEMBER_NOT_CHOSEN"
+
+    fun memberNotChosen(count: Int, key: String): ExecutionDiagnostic = ExecutionDiagnostic(MEMBER_NOT_CHOSEN,
+        "$count सन्ति, कस्य '$key' इति न उक्तम्। (There are $count of them; say whose '$key', or use the plural for all of them.)")
+
     fun keyNotFound(kosha: SanskritValue.Rupa, key: String): ExecutionDiagnostic = ExecutionDiagnostic(KEY_NOT_FOUND,
         "'$key' इति कुञ्जी नास्ति। (${kosha.schema} has no key $key" +
             (if (kosha.fields.isEmpty()) "; it is empty.)" else "; its keys are ${kosha.fields.keys.joinToString()}.)"))

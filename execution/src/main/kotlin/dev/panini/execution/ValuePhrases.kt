@@ -19,6 +19,7 @@ import dev.panini.vyakaranam.ast.SubantaPada
 import dev.panini.vyakaranam.ast.SupBearingPada
 import dev.panini.vyakaranam.ast.SupPratyaya
 import dev.panini.vyakaranam.ast.TingantaPada
+import dev.panini.vyakaranam.ast.withPadas
 
 /**
  * A noun phrase that names a value to be worked out, standing in any case of a sentence (षष्ठी शेषे 2.3.50):
@@ -48,45 +49,183 @@ object ValuePhrases {
         data class Total(val collection: Source, val product: Boolean) : Phrase
         // भिन्न: [dividend] over [divisor], kept as an exact fraction.
         data class Fraction(val dividend: Source, val divisor: Source) : Phrase
+        // रामस्य तृतीया, रामस्य अक्षराणि: what AskedValue answers of one value.
+        data class Asked(val of: Source, val what: String) : Phrase
+        // आम्रस्य अर्घः: what [owner] holds under [key]; [many] for the plural, one value from each of several owners.
+        data class Field(val owner: Source, val key: Source, val many: Boolean) : Phrase
+        // [container] with [value] in the place [key] ([NestedData]).
+        data class Placed(val container: Source, val key: Source, val value: Source) : Phrase
+        // [kosha] without the key [key] ([NestedData.removal]).
+        data class Without(val kosha: Source, val key: Source) : Phrase
     }
 
     data class Operand(val name: String, val phrase: Phrase)
-    data class Projection(val invocation: Invocation, val operands: List<Operand>)
+    /**
+     * [undecided] is a name whose genitive owns a key only when its value has keys, which is known as the program runs. The caller
+     * finds out and projects [invocation] again, with the answer in `owners`.
+     */
+    data class Projection(val invocation: Invocation, val operands: List<Operand>, val undecided: Source? = null)
 
     private data class Match(val indices: List<Int>, val phrase: Phrase, val sup: SupPratyaya,
         /** The coordination whose first member is the phrase's head. */
         val joined: SamuccitaSubanta? = null,
         /** How many of [joined]'s leading members the phrase takes. */
-        val taken: Int = 1)
+        val taken: Int = 1,
+        /** The phrase stands only if this has keys. */
+        val undecided: Source? = null)
 
-    fun present(invocation: Invocation): Boolean = find(invocation, emptySet()) != null
+    fun present(invocation: Invocation): Boolean = find(invocation, emptySet(), emptyMap()) != null ||
+        NestedData.placing(invocation, emptySet()) != null || NestedData.removal(invocation, emptySet()) != null ||
+        NestedData.placings(invocation, emptySet()) != null
 
-    fun project(invocation: Invocation, prefix: String, knownOperationStems: Set<String> = emptySet()): Projection {
+    /** Without [owners] no genitive is asked whether it owns a key. */
+    fun project(invocation: Invocation, prefix: String, knownOperationStems: Set<String> = emptySet(),
+        owners: Map<Source, Boolean>? = null): Projection {
         var current = invocation
         val operands = mutableListOf<Operand>()
+        val certain = mutableSetOf<Source>()
+        var stopped: Source? = null
+        fun add(phrase: Phrase): Source.Name = "$prefix${operands.size}".let { operands += Operand(it, phrase); Source.Name(it) }
+        /** The value [words] name, worked out before the placing it is for. */
+        fun value(words: List<Pada>): Source? {
+            val inner = project(current.withPadas(words + GIVES, GIVES), "$prefix${operands.size}_", knownOperationStems, owners)
+            if (inner.undecided != null) { stopped = inner.undecided; return null }
+            val word = inner.invocation.vakya.padas.singleOrNull { it !is TingantaPada } ?: return null
+            if (!NestedData.isAccusative(word)) return null
+            return source(word)?.also { operands += inner.operands }
+        }
+        /** The owners along [path], outermost first, each taken out of the one before it. */
+        fun containers(path: NestedData.Path): List<Source> = path.steps.dropLast(1).runningFold(source(path.owner)!!) { owner, step ->
+            add(Phrase.Member(owner, step.key)) }
+        if (owners != null) {
+            NestedData.placings(current, knownOperationStems)?.let { (owner, placed) ->
+                if (placed.any { source(it.second) == null }) return@let
+                val whole = placed.fold(source(owner)!!) { held, (place, value) -> add(Phrase.Placed(held, place.key, source(value)!!)) } as Source.Name
+                return Projection(current.withPadas(listOf(nominative(whole.key), GIVES), GIVES), operands)
+            }
+            NestedData.placing(current, knownOperationStems)?.let { placing ->
+                stopped = null
+                val value = value(placing.rest)
+                stopped?.let { return Projection(invocation, emptyList(), it) }
+                if (value != null) {
+                    val steps = placing.path.steps
+                    val held = containers(placing.path)
+                    val whole = (steps.lastIndex downTo 1).fold(value) { inner, at -> add(Phrase.Placed(held[at], steps[at].key, inner)) }
+                    return Projection(current.withPadas(listOf(placing.path.owner, NestedData.inPlace(steps.first().pada),
+                        accusative((whole as Source.Name).key), current.vakya.padas.first { it is TingantaPada })), operands)
+                }
+            }
+            NestedData.change(current, knownOperationStems)?.let { change ->
+                val steps = change.path.steps
+                val owner = source(change.path.owner)!!
+                if (steps.first().key is Source.Name) when (owners[owner]) {
+                    null -> return Projection(invocation, emptyList(), owner)
+                    false -> return@let
+                    true -> Unit
+                }
+                val held = containers(change.path)
+                val old = if (change.value.any(NestedData::isPlace)) add(Phrase.Member(held.last(), steps.last().key)).key else ""
+                stopped = null
+                val value = value(change.value.map { NestedData.rename(it, old) })
+                stopped?.let { return Projection(invocation, emptyList(), it) }
+                if (value == null) { operands.clear(); return@let }
+                val whole = accusative((steps.indices.reversed().fold(value) { inner, at -> add(Phrase.Placed(held[at], steps[at].key, inner)) } as Source.Name).key)
+                // What फल holds is a value, not a name to keep it under.
+                return if (owner == Source.PriorResult) Projection(current.withPadas(listOf(nominative(whole.pratipadika.referenceKey()), GIVES), GIVES), operands)
+                    else (change.sentence.vakya.padas.last() as TingantaPada).let { verb ->
+                        Projection(current.withPadas(listOf(whole, NestedData.inPlace(change.path.owner), verb), verb), operands) }
+            }
+        }
+        // गृहकोशस्य रामात् अर्घं निर्हर gives the whole गृहकोश, as a placing inside it does.
+        owners?.let { NestedData.removal(current, knownOperationStems) }?.let { removal ->
+            val path = removal.path ?: return@let
+            val owner = source(path.owner)!!
+            when (owners[owner]) {
+                null -> return Projection(invocation, emptyList(), owner)
+                false -> return@let
+                true -> Unit
+            }
+            val held = containers(path)
+            val inner = removal.keys.fold<SubantaPada, Source>(add(Phrase.Member(held.last(), path.steps.last().key))) { rest, key -> add(Phrase.Without(rest, source(key)!!)) }
+            val whole = path.steps.indices.reversed().fold(inner) { value, at -> add(Phrase.Placed(held[at], path.steps[at].key, value)) } as Source.Name
+            return Projection(current.withPadas(listOf(nominative(whole.key), GIVES), GIVES), operands)
+        }
         while (true) {
-            val match = find(current, knownOperationStems) ?: return Projection(current, operands)
+            val match = find(current, knownOperationStems, owners, certain) ?: run {
+                val removal = owners?.let { NestedData.removal(current, knownOperationStems) }?.takeIf { it.path == null } ?: return Projection(current, operands)
+                val of = source(removal.owner)!!
+                when (owners[of] ?: (true.takeIf { of in certain })) {
+                    null -> return Projection(current, operands, of)
+                    false -> return Projection(current, operands)
+                    true -> Unit
+                }
+                val left = removal.keys.fold(of) { rest, key -> add(Phrase.Without(rest, source(key)!!)) } as Source.Name
+                return Projection(current.withPadas(listOf(nominative(left.key), GIVES), GIVES), operands)
+            }
+            if (match.undecided != null) return Projection(current, operands, match.undecided)
+            taking(current, match)?.let { return Projection(it, operands) }
             val name = "$prefix${operands.size}"
+            if (match.phrase is Phrase.Field) certain += Source.Name(name)
             operands += Operand(name, match.phrase)
             val replacement = SubantaPada("$name + ${match.sup.text}", MulaPratipadika(name, name), match.sup)
             // The head is the last of its words; the phrase's other words go with it.
             val padas = current.vakya.padas.mapIndexedNotNull { at, pada ->
                 if (at == match.indices.last()) match.joined?.copy(members = listOf(replacement) + match.joined.members.drop(match.taken)) ?: replacement
                 else pada.takeIf { at !in match.indices } }
-            current = current.copy(vakya = when (val vakya = current.vakya) {
-                is AkhyataVakya -> vakya.copy(padas = padas)
-                is NamaVakya -> vakya.copy(padas = padas)
-            })
+            // रामस्य तृतीयां कारय: the form is what is made, so the sentence only gives it.
+            val made = (match.phrase as? Phrase.Field)?.takeIf { padas.size == 2 &&
+                padas.filterIsInstance<TingantaPada>().singleOrNull()?.let(::takes) == true } ?: (match.phrase as? Phrase.Asked)?.takeIf { AskedValue.isForm(it.what) && padas.size == 2 &&
+                padas.filterIsInstance<TingantaPada>().singleOrNull()?.canonicalDhatuIdentity() == CanonicalDhatuIdentity.KRU }
+            current = if (made == null) current.withPadas(padas)
+                else current.withPadas(listOf(replacement.copy(sourceText = "$name + सुँ", sup = SupPratyaya("सुँ", "सुँ")), GIVES), GIVES)
         }
     }
 
-    private fun find(invocation: Invocation, procedures: Set<String>): Match? {
+    private fun accusative(name: String) = SubantaPada("$name + अम्", MulaPratipadika(name, name), SupPratyaya("अम्", "अम्"))
+
+    private fun nominative(name: String) = SubantaPada("$name + सुँ", MulaPratipadika(name, name), SupPratyaya("सुँ", "सुँ"))
+
+    private fun takes(verb: TingantaPada) = verb.canonicalDhatuIdentity() == CanonicalDhatuIdentity.GRAH && verb.upasargas.isEmpty() &&
+        verb.dhatu.sanadiPratyayas.isEmpty() && verb.lakara.commands
+
+    /** आम्रस्य अर्घं गृहाण is आम्रात् अर्घे मूल्यं गृहाण, a ग्रहण like any other. */
+    private fun taking(invocation: Invocation, match: Match): Invocation? {
+        val field = match.phrase as? Phrase.Field ?: return null
+        val padas = invocation.vakya.padas
+        if (field.many || padas.size != 3 || padas.filterIsInstance<TingantaPada>().singleOrNull()?.let(::takes) != true ||
+            match.sup.affixCandidates != listOf(SupAffix.AM)) return null
+        val owner = padas[match.indices.first()] as SubantaPada
+        val from = SupPratyaya("ङसिँ", "ङसिँ")
+        return invocation.withPadas(listOf(owner.copy(sourceText = "${owner.pratipadika.sourceText} + ङसिँ", sup = from),
+            NestedData.inPlace(padas[match.indices.last()]), SubantaPada("मूल्य + अम्", MulaPratipadika("मूल्य", "मूल्य"), SupPratyaya("अम्", "अम्")),
+            padas.first { it is TingantaPada }))
+    }
+
+    /** आम्रस्य अर्घः: the genitive's own key, where the genitive has keys. */
+    private fun field(padas: List<Pada>, index: Int, procedures: Set<String>, owners: Map<Source, Boolean>, certain: Set<Source>): Match? {
+        val owner = padas[index] as? SubantaPada ?: return null
+        val key = padas.getOrNull(index + 1) as? SubantaPada ?: return null
+        if (!NestedData.isOwner(owner) || !NestedData.isKey(key, procedures) || key.sup.affixCandidates == listOf(SupAffix.NGI) ||
+            index > 0 && NestedData.isOwner(padas[index - 1])) return null
+        val of = source(owner) ?: return null
+        // गृहकोशस्य रामस्य अर्घः: what is read has keys too. Before च the next genitive may be another thing to add.
+        val joined = padas.drop(index).dropWhile(::genitive).firstOrNull().let { it is AvyayaPada && it.form == "च" }
+        val decided = owners[of] ?: if (of in certain && !joined) true else null
+        if (decided == false) return null
+        val many = key.sup.affixCandidates.all { it.vacana == dev.panini.core.Vacana.BAHUVACANA }
+        // अर्घाणां योगः: the values read are one list.
+        val sup = if (many && key.sup.supports(Vibhakti.SASTHI)) SupPratyaya("ङस्", "ङस्") else key.sup
+        return Match(listOf(index, index + 1), Phrase.Field(of, Source.Name(key.pratipadika.referenceKey()), many), sup, undecided = of.takeIf { decided == null })
+    }
+
+    private fun find(invocation: Invocation, procedures: Set<String>, owners: Map<Source, Boolean>?, certain: Set<Source> = emptySet()): Match? {
         val padas = invocation.vakya.padas
         val verb = padas.filterIsInstance<TingantaPada>().singleOrNull()
         fun within(order: List<Int>): Match? {
             val arranged = order.map(padas::get)
             return arranged.indices.firstNotNullOfOrNull { index ->
-                part(arranged, index) ?: member(arranged, index, verb) ?: total(arranged, index, procedures) ?: arithmetic(arranged, index, verb, procedures) ?: multiple(arranged, index, procedures) ?: fraction(arranged, index)
+                asked(arranged, index, verb) ?: part(arranged, index) ?: member(arranged, index, verb) ?:
+                    owners?.let { field(arranged, index, procedures, it, certain) } ?: total(arranged, index, procedures) ?: arithmetic(arranged, index, verb, procedures) ?: multiple(arranged, index, procedures) ?: fraction(arranged, index)
             }?.let { it.copy(indices = it.indices.map(order::get)) }
         }
         within(padas.indices.toList())?.let { return it }
@@ -95,7 +234,7 @@ object ValuePhrases {
             val first = (pada as? SamuccitaSubanta)?.members?.firstOrNull() as? SubantaPada ?: return@forEach
             val written = padas.toMutableList().also { it[at] = first }
             written.indices.firstNotNullOfOrNull { index ->
-                member(written, index, verb) ?: arithmetic(written, index, verb, procedures) ?: multiple(written, index, procedures) ?: fraction(written, index)
+                asked(written, index, verb) ?: member(written, index, verb) ?: arithmetic(written, index, verb, procedures) ?: multiple(written, index, procedures) ?: fraction(written, index)
             }?.takeIf { it.indices.last() == at }?.let { return it.copy(joined = pada) }
         }
         // तृतीयं भागं त्रीणि च गुणय: a fraction may be the first members of a coordination; it replaces just those members.
@@ -110,8 +249,9 @@ object ValuePhrases {
         val genitive = padas.indices.filter { genitive(padas[it]) }.singleOrNull() ?: return null
         val rest = padas.indices - genitive
         rest.forEach { head ->
-            within(listOf(genitive, head))?.let { return it }
-            rest.forEach { selector -> if (selector != head) within(listOf(genitive, selector, head))?.let { return it } }
+            // With more words than the owner, its key and the verb, the key stands beside its owner.
+            within(listOf(genitive, head))?.takeIf { it.phrase !is Phrase.Field || padas.size == 3 }?.let { return it }
+            rest.forEach { selector -> if (selector != head) within(listOf(genitive, selector, head))?.takeIf { it.phrase !is Phrase.Field }?.let { return it } }
         }
         return null
     }
@@ -124,6 +264,40 @@ object ValuePhrases {
     internal const val DIFFERENCE = "__pvm_difference"
 
     private const val PART = "__pvm_part_"
+
+    /** Gives the value as it stands, a word, a number or a kośa. */
+    private val GIVES: TingantaPada by lazy {
+        ((dev.panini.vyakaranam.parser.PaniniParser().parse("एक + सुँ शब्द + क्यङ् + लोट् + त ।").body as Invocation).vakya as AkhyataVakya).tinganta.copy(
+            dhatu = dev.panini.vyakaranam.ast.DhatuPrakriti("${DenominativeConversion.AS_IT_IS} + क्यङ्", DenominativeConversion.AS_IT_IS, listOf("क्यङ्"))) }
+
+    /** रामस्य तृतीया, रामस्य तृतीयायाः बहुवचनम्, रामस्य (लघूनि) अक्षराणि, रामस्य (प्रथमस्य अक्षरस्य) मात्राः; and the words a lowering wrote. */
+    private fun asked(padas: List<Pada>, index: Int, verb: TingantaPada?): Match? {
+        AskedValue.read(padas[index])?.let { (what, name) ->
+            return Match(listOf(index), Phrase.Asked(if (name == PhalaReference.KEY) Source.PriorResult else Source.Name(name), what), (padas[index] as SubantaPada).sup) }
+        val word = (singularGenitive(padas, index) as? SubantaPada)?.takeIf { stem(it) != null } ?: return null
+        val next = padas.getOrNull(index + 1) as? SupBearingPada ?: return null
+        val after = padas.getOrNull(index + 2) as? SupBearingPada
+        fun of(length: Int, what: String?, head: SupBearingPada): Match? =
+            what?.let { Match((index until index + length).toList(), Phrase.Asked(source(word) ?: return null, it), head.sup) }
+        val written = stem(next)
+        if (AskedValue.isCase(written)) {
+            stem(after ?: next)?.takeIf { after != null && SupAffix.NGAS in next.sup.affixCandidates }?.let { number ->
+                AskedValue.form(written!!, number)?.let { return of(3, it, after!!) } }
+            // सूच्याः तृतीयां गृहाण, उद्धर and सूच्याः तृतीयायां स्थापय are the retrieval and placing frames of a list.
+            if (verb?.canonicalDhatuIdentity() == CanonicalDhatuIdentity.GRAH || verb?.dhatu?.mulaDhatu in setOf("हृ", "हृञ्") ||
+                verb?.canonicalDhatuIdentity() == CanonicalDhatuIdentity.STHA && next.sup.affixCandidates == listOf(SupAffix.NGI)) return null
+            // सूच्याः तृतीयां सङ्ख्याम्: an ordinal beside its noun names no case.
+            return if (padas.any { it !== next && it !== word && (it as? SupBearingPada)?.sup?.text == next.sup.text && !AskedValue.isCase(stem(it)) }) null else of(2, AskedValue.form(written!!), next)
+        }
+        if (written != null) AskedValue.syllables(written)?.let { return of(2, it, next) }
+        val head = after?.let(::stem) ?: return null
+        if (AskedValue.isWeight(written) && next.sup.text == after.sup.text) return of(3, AskedValue.syllables(head, written), after)
+        val place = PuranaPratyayaResolver.ordinalValue(next) ?: 0L // an unknown place is no place: said, not counted as one word
+        val last = padas.getOrNull(index + 3) as? SupBearingPada
+        if (head == "अक्षर" && last != null && stem(last) == "मात्रा" && SupAffix.NGAS in next.sup.affixCandidates && SupAffix.NGAS in after.sup.affixCandidates)
+            return of(4, AskedValue.syllables("मात्रा", position = place), last)
+        return if (head == "अक्षर" && next.sup.sharesSlotWith(after.sup)) of(3, AskedValue.syllables(head, position = place), after) else null
+    }
 
     private fun part(padas: List<Pada>, index: Int): Match? {
         val pada = padas[index] as? SubantaPada ?: return null
@@ -297,6 +471,8 @@ object ValuePhrases {
             is Source.Name -> resolve(source.key)
             Source.PriorResult -> resolve(PhalaReference.RUNTIME_KEY)
         }
+        /** A word that names no value is itself the value (1.1.68). */
+        fun named(source: Source) = value(source) ?: (source as? Source.Name)?.let { SanskritValue.Shabda(it.key) }
         fun failed(diagnostic: ExecutionDiagnostic) = CollectionDiagnostics.failure(diagnostic)
         val result = when (phrase) {
             is Phrase.Member -> {
@@ -319,6 +495,17 @@ object ValuePhrases {
             }
             is Phrase.Part -> try { correspondingPart(value(phrase.whole), phrase.part, phrase.count) }
                 catch (error: PersistentListOperationException) { return error.failure() }
+            is Phrase.Field -> try { fieldOf(value(phrase.owner) ?: return failed(CollectionDiagnostics.notACollection()), named(phrase.key)!!, phrase.many) }
+                catch (error: PersistentListOperationException) { return error.failure() }
+            is Phrase.Placed -> try {
+                val container = named(phrase.container) ?: return failed(CollectionDiagnostics.notACollection())
+                val place = named(phrase.key)!!
+                Kosha.of(container)?.let { Kosha.place(it, place, named(phrase.value)!!) } ?: replaceListMember(container, place, named(phrase.value)!!)
+            } catch (error: PersistentListOperationException) { return error.failure() }
+            is Phrase.Without -> try {
+                Kosha.without(value(phrase.kosha) as? SanskritValue.Rupa ?: return failed(CollectionDiagnostics.notACollection()), named(phrase.key)!!)
+            } catch (error: PersistentListOperationException) { return error.failure() }
+            is Phrase.Asked -> return AskedValue.answer(phrase.what, value(phrase.of) ?: (phrase.of as? Source.Name)?.let { SanskritValue.Shabda(it.key) })
             is Phrase.Total -> {
                 val items = membersOf(value(phrase.collection))?.items ?: return failed(CollectionDiagnostics.notACollection())
                 if (items.any { Fractions.parts(it) == null }) return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)")
@@ -342,30 +529,15 @@ object ValuePhrases {
                     ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "सङ्ख्या अतिमहती। (The number is too large.)") }
             }
             is Phrase.Remainder, is Phrase.Quotient -> {
-                val operands = when (phrase) {
-                    is Phrase.Sum -> phrase.operands
-                    is Phrase.Product -> phrase.operands
-                    is Phrase.Difference -> listOf(phrase.from, phrase.taken)
-                    is Phrase.Remainder -> listOf(phrase.dividend, phrase.divisor)
-                    is Phrase.Quotient -> listOf(phrase.dividend, phrase.divisor)
-                    else -> emptyList()
-                }
-                val numbers = operands.map { (value(it) as? SanskritValue.Sankhya)?.value
-                    ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)") }
-                val total = try {
-                    when (phrase) {
-                        is Phrase.Sum -> numbers.reduce(Math::addExact)
-                        is Phrase.Difference -> numbers.reduce(Math::subtractExact)
-                        is Phrase.Remainder, is Phrase.Quotient -> {
-                            if (numbers[1] == 0L) return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "शून्येन भागः न सम्भवति। (Division by zero.)")
-                            if (phrase is Phrase.Remainder) numbers[0] % numbers[1] else numbers[0] / numbers[1]
-                        }
-                        else -> numbers.reduce(Math::multiplyExact)
-                    }
-                } catch (overflow: ArithmeticException) {
-                    return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "सङ्ख्या अतिमहती। (The number is too large.)")
-                }
-                number(total)
+                val (dividend, divisor) = when (phrase) {
+                    is Phrase.Remainder -> phrase.dividend to phrase.divisor
+                    is Phrase.Quotient -> phrase.dividend to phrase.divisor
+                    else -> error("unreachable")
+                }.let { (a, b) -> value(a) to value(b) }
+                if (Fractions.wholeOf(dividend) == null || Fractions.wholeOf(divisor) == null)
+                    return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "सङ्ख्या अपेक्षिता। (A sum or product is of numbers.)")
+                Fractions.divide(dividend, divisor, remainder = phrase is Phrase.Remainder)
+                    ?: return ExecutionResult.Failure(ExecutionError.INVALID_VALUE, "शून्येन भागः न सम्भवति। (Division by zero.)")
             }
         }
         return success(result)

@@ -308,6 +308,8 @@ TVA             : 'त्व';
 TAL             : 'तल्';
 TARAP           : 'तरप्';
 TAMAP           : 'तमप्';
+CARAT           : 'चरट्';
+TAYAP           : 'तयप्';
 MAYAT           : 'मयट्';
 PRATYAYA_MA     : 'म';
 PRATYAYA_TAMA   : 'तम';
@@ -334,6 +336,8 @@ HA           : 'ह';
 DAA          : 'दा';
 THAAL        : 'थाल्';
 THAMU        : 'थमु';
+SAATI        : 'साति';
+CVI          : 'च्वि';
 VAT          : 'वत्';
 DHAA         : 'धा';
 

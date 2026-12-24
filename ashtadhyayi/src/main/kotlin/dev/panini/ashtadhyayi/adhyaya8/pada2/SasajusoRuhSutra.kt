@@ -54,9 +54,9 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val internalIndex = internalPadaIndex(context)
         val target = context.terms[internalIndex.takeIf { it >= 0 } ?: context.terms.lastIndex]
-        if (isVasu(target)) return DerivationChange(
+        if (isVasu(target) || isSramsuDhvamsu(target)) return DerivationChange(
             context.replaceTermVarna(target.id, target.varnas.lastIndex, listOf(Vyanjana.DA), "8.2.72"),
-            "8.2.72 वस्रंसुध्वंस्वनडुहां दः: the pada-final स् of a वसु stem becomes द्, not रुँ: विद्वद्भ्याम्, जग्मिवद्भ्याम्.")
+            "8.2.72 वस्रंसुध्वंस्वनडुहां दः: the pada-final स् of a वसु stem, स्रंस् or ध्वंस् becomes द्, not रुँ: विद्वद्भ्याम्, उखास्रद्भ्याम्.")
         val source = if (target.varnas.takeLast(sajus.size) == sajus) Vyanjana.SSA else Vyanjana.SA
         return DerivationChange(
             context.substituteFinalVarnaWithRutva(target.id, number),
@@ -96,6 +96,11 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     /** A stem in क्वसु or वसु; [VasransudhvasvanaduhamDahSutra] is 8.2.72 inside a compound. */
+    /** उखास्रत्, पर्णध्वत्: the क्विप् stem of स्रंस् or ध्वंस्. */
+    private fun isSramsuDhvamsu(term: DerivationTerm) = term.kind == TermKind.PRATIPADIKA &&
+        dev.panini.core.KrtAffix.KVIP.upadesha in term.sourceSuffixUpadeshas &&
+        term.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } in setOf("स्रन्सुँ", "ध्वन्सुँ")
+
     private fun isVasu(term: DerivationTerm) = term.kind == TermKind.PRATIPADIKA &&
         term.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.SA) &&
         ("क्वसुँ" in term.sourceSuffixUpadeshas || term.upadesha == "विद्वस्")
