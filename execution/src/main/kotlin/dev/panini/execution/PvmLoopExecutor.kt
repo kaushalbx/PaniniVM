@@ -29,6 +29,9 @@ internal class PvmLoopExecutor {
         val resolveCondition: (dev.panini.vyakaranam.ast.Invocation) -> ConditionResolution,
         val resolveValue: (String) -> SanskritValue? = { null },
         val onResult: ((ExecutionResult) -> Unit)?,
+        /** Called before the condition is judged again, from the second turn on. */
+        val beforeNextTurn: () -> Unit = {},
+        val onJudged: (Boolean) -> Unit = {},
     )
 
     fun execute(request: Request): List<ExecutionResult> {
@@ -108,6 +111,7 @@ internal class PvmLoopExecutor {
                     "Condition-controlled loop exhausted its host execution budget of ${request.hostBudget} iterations.",
                 )
             }
+            if (iterationCount > 0) request.beforeNextTurn()
             val conditionHolds = if (usesLatestResult) {
                 if (isNegated) !latestConditionValue else latestConditionValue
             } else {
@@ -123,6 +127,7 @@ internal class PvmLoopExecutor {
                 }
                 holds
             }
+            request.onJudged(conditionHolds)
             if (!conditionHolds) return complete(ExecutionResult.LoopOutcome.VIJAYA)
 
             val iterationResults = request.executeNode(loop.body, request.scope, usesLatestResult)

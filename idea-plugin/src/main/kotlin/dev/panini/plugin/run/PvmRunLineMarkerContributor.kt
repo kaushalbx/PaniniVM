@@ -1,72 +1,61 @@
 package dev.panini.plugin.run
 
+import com.intellij.execution.Executor
+import com.intellij.execution.executors.DefaultDebugExecutor
+import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.execution.lineMarker.RunLineMarkerContributor
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.psi.PsiElement
+import com.intellij.psi.util.CachedValueProvider
+import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
+import dev.panini.execution.ShouldStatement
 import dev.panini.plugin.PvmFile
-import com.intellij.execution.RunManager
-import com.intellij.execution.executors.DefaultRunExecutor
-import com.intellij.execution.runners.ExecutionUtil
+import dev.panini.vyakaranam.ast.Invocation
+import dev.panini.vyakaranam.ast.Ukti
+import dev.panini.vyakaranam.ast.relationSpan
+import java.io.File
+import javax.swing.Icon
 
+/** Run at the top of a program, and a test mark beside each of its भवेत् checks. */
 class PvmRunLineMarkerContributor : RunLineMarkerContributor() {
     override fun getInfo(element: PsiElement): Info? {
-        val psiFile = element.containingFile ?: return null
-        if (psiFile !is PvmFile) return null
-
-        // LineMarkerProvider is invoked for both leaves and their parents; markers
-        // must be anchored to a leaf to avoid duplicate work and daemon warnings.
+        // Markers belong to leaves, so each stands once.
         if (element.firstChild != null) return null
-        // Restrict to the absolute first leaf in the document to prevent duplicate markers.
-        if (element.textRange.startOffset != 0) return null
-        if (PsiTreeUtil.prevLeaf(element) != null) return null
+        val file = element.containingFile as? PvmFile ?: return null
+        val start = element.textRange.startOffset
+        val checks = checkStarts(file)
+        if (start == 0 && PsiTreeUtil.prevLeaf(element) == null) return Info(AllIcons.Actions.Execute, listOfNotNull(
+            Launch("Run", AllIcons.Actions.Execute, file, PvmRunMode.VM),
+            Launch("Debug", AllIcons.Actions.StartDebugger, file, PvmRunMode.VM, DefaultDebugExecutor.getDebugExecutorInstance()),
+            Launch("Run in a Separate Process", AllIcons.Actions.Execute, file, PvmRunMode.CLI),
+            Launch("Run Compiled", AllIcons.Actions.Compile, file, PvmRunMode.COMPILED),
+            if (checks.isEmpty()) null else Launch("Run Tests", AllIcons.RunConfigurations.TestState.Run, file, PvmRunMode.TEST),
+        ).toTypedArray()) { "Run program" }
+        if (start !in checks) return null
+        val path = file.virtualFile?.path ?: return null
+        val line = file.viewProvider.document?.getLineNumber(start)?.plus(1) ?: return null
+        // The mark shows how the check went the last time it was run.
+        return Info(getTestStateIcon(PvmTestReport.url(File(path), line), file.project, false),
+            arrayOf(Launch("Run This Program's Tests", AllIcons.RunConfigurations.TestState.Run, file, PvmRunMode.TEST))) { "Run tests" }
+    }
 
-        val runVmAction = object : AnAction("Run via VM", "Run script via in-process VM", AllIcons.Actions.Execute) {
-            override fun actionPerformed(e: AnActionEvent) {
-                val project = e.project ?: return
-                val virtualFile = psiFile.virtualFile ?: return
-                val runManager = RunManager.getInstance(project)
-                val type = PvmRunConfigurationType()
-                val factory = PvmRunConfigurationFactory(type)
-
-                val settings = runManager.createConfiguration("Run ${virtualFile.name} (VM)", factory)
-                val pvmConfig = settings.configuration as PvmRunConfiguration
-                pvmConfig.scriptPath = virtualFile.path
-                pvmConfig.runViaVm = true
-
-                runManager.addConfiguration(settings)
-                runManager.selectedConfiguration = settings
-
-                ExecutionUtil.runConfiguration(settings, DefaultRunExecutor.getRunExecutorInstance())
-            }
+    private class Launch(text: String, icon: Icon, private val file: PvmFile, private val mode: PvmRunMode,
+        private val executor: Executor = DefaultRunExecutor.getRunExecutorInstance()) : AnAction(text, null, icon) {
+        override fun actionPerformed(event: AnActionEvent) {
+            val project = event.project ?: return
+            file.virtualFile?.let { PvmLauncher.launch(project, it.path, mode, executor) }
         }
+    }
 
-        val runCompileAction = object : AnAction("Run via CLI Process", "Run script in an isolated PaniniVM CLI process", AllIcons.Actions.Execute) {
-            override fun actionPerformed(e: AnActionEvent) {
-                val project = e.project ?: return
-                val virtualFile = psiFile.virtualFile ?: return
-                val runManager = RunManager.getInstance(project)
-                val type = PvmRunConfigurationType()
-                val factory = PvmRunConfigurationFactory(type)
-
-                val settings = runManager.createConfiguration("Run ${virtualFile.name} (CLI Process)", factory)
-                val pvmConfig = settings.configuration as PvmRunConfiguration
-                pvmConfig.scriptPath = virtualFile.path
-                pvmConfig.runViaVm = false
-
-                runManager.addConfiguration(settings)
-                runManager.selectedConfiguration = settings
-
-                ExecutionUtil.runConfiguration(settings, DefaultRunExecutor.getRunExecutorInstance())
-            }
+    internal companion object {
+        /** Where each check of the program itself begins. */
+        fun checkStarts(file: PvmFile): Set<Int> = CachedValuesManager.getCachedValue(file) {
+            CachedValueProvider.Result.create(file.canonicalDocument()?.items.orEmpty().mapNotNullTo(mutableSetOf()) { item ->
+                ((item as? Ukti)?.body as? Invocation)?.takeIf { ShouldStatement.condition(it) != null }?.relationSpan()?.start
+            }, file)
         }
-
-        return Info(
-            AllIcons.Actions.Execute,
-            arrayOf(runVmAction, runCompileAction),
-            { "Run script" }
-        )
     }
 }

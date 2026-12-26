@@ -429,7 +429,8 @@ A comparison (`सम`, `न्यून`, `अधिक`) with `भू` or `अ
 with `SHOULD_HOLD`, which `अन्यथा` may catch. `न` negates it.
 
 **Running the checks: `--test`.** `--test file.pvm` or `--test directory` runs each program without showing what it
-prints and reports how many checks held, or the first that did not. The command exits with 1 when any program fails.
+prints and reports how many checks held. A check of the program itself that does not hold is named with its line and does not
+stop the others. The command exits with 1 when any program fails.
 
 ### 9.6 Questions: कति, कः, के
 

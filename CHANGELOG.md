@@ -16,6 +16,19 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Sandhi sūtras 6.1.134, 6.1.136 and 8.3.44** (new), the last three for ordinary Sanskrit: सैष दाशरथी रामः; समस्करोत्, पर्यष्करोत्, संचस्कार,
   and with the vārttikas on 7.2.13 and 7.4.10 संचस्करतुः, संचस्करिथ; सर्पिष्करोति beside सर्पिः करोति. **Fixed:** joining an upasarga to a
   form with अट् (सम् + अकरोत्) no longer fails, and अकृत and अकुरुत can be joined.
+- **IDEA plugin** (§15): debugging with breakpoints and steps; `भवेत्` checks in the test panel; running a program compiled; a tool window with the
+  derivation, kārakas, forms and reading of what is at the caret, and a sūtra search; typing Devanāgarī with Roman letters; templates;
+  errors that explain their code; warnings that can be settled in a comment; Go to Symbol; a settings page. Checks and hints are worked out
+  in the background. *Reformat Code* now gives what `cli --format` gives, so sentences that share a line stay together.
+  Alt+Enter changes a word's case, number, person or lakāra, turns a sentence passive or active, adds a kāraka its verb can take and
+  imports a called procedure; *Extract Method*, *Inline* (also of a procedure with inputs, defaults or a stated result) and *Rename* work on sentences, procedures and values; breakpoints take
+  conditions, values can be changed while a program is held and are shown beside the code; a test run marks the sentences it did
+  not reach; a sūtra's number in a comment or in output is a link.
+- **Passive sentences** (§6.3): अङ्कः एकेन वर्ध्यताम् and अङ्कात् एकम् अपनीयताम् change a name as the active does. Where an instruction
+  declares its means, an instrumental beside it is the करण in the passive and the causative too, not the agent (1.4.42, 2.3.18). Agents joined by
+  च are read as agents in the passive. Where nothing else tells an instrument from the agent the sentence may say it: रामेण यन्त्रेण करणेन फलं खाद्यते,
+  or रामेण कर्त्रा (1.4.42, 1.4.54). An instruction may name its means the same way: अङ्कम् एकेन करणेन वर्धय.
+- **`cli --test`** (§9.5) names every check that does not hold, with its line; before, it stopped at the first.
 - **Faster derivations:** a sūtra that did not apply is asked again only when something it looked at has changed. In one measurement
   from a cold start verbs were derived 1.9 times and participles 2.8 times as fast, with the same steps.
 - **Faster interpreter:** a loop to 1,000 went from 8.3 s to about 6 s, and a recursion of 2,000 calls from 33.9 s to 14.4 s, both

@@ -242,7 +242,14 @@ nominative, and the verb agrees with it:
 ```
 
 (`द्वे त्रीणि च योज्यन्ताम्`; `द्वे गणनेन क्रियेताम्`, a procedure call; also
-`द्वयोः गणनः क्रियताम्`.) The impersonal (भावे) `वि + रमुँ + यक् + लोट् + त`
+`द्वयोः गणनः क्रियताम्`.) A name changes in the passive too: `अङ्क + सुँ एक + टा वृधुँ + णिच् + यक् + लोट् + त`
+(अङ्कः एकेन वर्ध्यताम्), `अङ्क + ङसिँ एक + सुँ अप + णीञ् + यक् + लोट् + त` (अङ्कात् एकम् अपनीयताम्). The instrumental
+of a passive may be the agent or the means (2.3.18); beside an instruction that takes a means it is the means. With
+an agent and an instrument in one passive sentence, the sentence says which is which: `करण` after the instrument, or `कर्तृ` after the
+agent, in the same case and number. `राम + टा फल + सुँ यन्त्र + टा करण + टा खाद् + यक् + लट् + त` (रामेण फलं यन्त्रेण करणेन खाद्यते).
+`मया`, `त्वया`, an agent noun in ण्वुल् or तृच् and an instrument noun such as दात्र (3.2.182) need no such word. An
+instruction that has a means may say so too, in the active or the passive: `अङ्क + अम् एक + टा करण + टा वृधुँ + णिच् + लोट् + सिप्`
+(अङ्कम् एकेन करणेन वर्धय) does what it does without the word. The impersonal (भावे) `वि + रमुँ + यक् + लोट् + त`
 (विरम्यताम्) stops the script and `स्था + यक् + लोट् + त` (स्थीयताम्) a loop. Passive
 forms are derived in लट्, लोट्, लङ् and विधिलिङ् with `यक्`, and without it in लिट्, लुट्,
 लृट्, लृङ् and लुङ् (चक्रे, कर्ता, करिष्यते, अकरिष्यत, अकारि), and in the benedictive, which is ārdhadhātuka

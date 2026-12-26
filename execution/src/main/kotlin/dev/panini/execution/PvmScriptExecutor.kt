@@ -20,6 +20,8 @@ import dev.panini.vyakaranam.ast.CollectionRelativeDirection
 import dev.panini.vyakaranam.ast.QuantifiedCollectionPredicate
 import dev.panini.execution.binding.referenceKey
 import dev.panini.vyakaranam.ast.Ukti
+import dev.panini.vyakaranam.ast.grammaticalInvocations
+import dev.panini.vyakaranam.ast.relationSpan
 import java.io.File
 
 /** Executes PVM scripts and projects behind the stable [PaniniVM] facade. */
@@ -164,7 +166,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                 is PvmSentenceSemantics.StructuredConditional ->
                     executeProgramNode(semantics.conditional, context).also(results::addAll)
                 PvmSentenceSemantics.Executable -> if (program != null) {
-                    executeProgramNode(program, context).also(results::addAll)
+                    executeProgramNode(program, context.copy(statement = program)).also(results::addAll)
                 } else {
                     val result = vm.evalScriptUtterance(
                         statement.text,
@@ -217,7 +219,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         nodeContext: ExecutionContext,
     ): List<ExecutionResult> {
         vm.executionMetrics.recordAstNode()
-        val context = withProcedureCallbacks(nodeContext)
+        val context = observed(node, withProcedureCallbacks(nodeContext))
         return when (node) {
         is Invocation -> {
             if (NaturalScriptStop.matches(node)) {
@@ -392,6 +394,36 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         }
     }
 
+    /** Tells the scope's observer that [node] is about to run. What a sentence is worked out through is not announced again. */
+    private fun observed(node: ProgramNode, context: ExecutionContext): ExecutionContext {
+        val observer = context.scope.observer ?: return context
+        if (context.conditionEvaluation || context.announced || node is Sequence || node is Prakriya || node is Scope) return context
+        val span = node.grammaticalInvocations().mapNotNull { it.relationSpan() }.minByOrNull { it.start } ?: return context
+        observer.beforeSentence(stopAt(span, context))
+        return if (node is Invocation || node is Pipeline || node is Quotation) context.copy(announced = true) else context
+    }
+
+    private fun stopAt(span: dev.panini.vyakaranam.ast.DocumentSourceSpan, context: ExecutionContext) =
+        SentenceStop(context.sourceFile, span, { visibleValues(context) }) { name, value ->
+            val changes = name != "फल" && name in vm.sessionNames(context.sessionKey) && name !in context.scope.environment.values
+            if (changes) vm.keepValue(context.sessionKey, name, value, context.speaker, context.listener, context.persistSession)
+            changes
+        }
+
+    private fun judged(condition: ProgramNode, conjuncts: List<Invocation>, context: ExecutionContext, held: Boolean) {
+        val observer = context.scope.observer ?: return
+        val clauses = listOf(condition) + conjuncts
+        observer.conditionJudged(JudgedCondition(context.sourceFile, condition.grammaticalInvocations().firstNotNullOfOrNull { it.relationSpan() },
+            clauses.joinToString(" ") { it.sourceText }, held))
+    }
+
+    private fun visibleValues(context: ExecutionContext): Map<String, SanskritValue> {
+        val phala = dev.panini.execution.binding.PhalaReference.RUNTIME_KEY
+        val known = vm.sessionNames(context.sessionKey).mapNotNull { name -> vm.runtimeValue(context.sessionKey, name)?.let { name to it } }.toMap() +
+            context.scope.environment.values
+        return known.filterKeys { it != phala && it != ACTIVE_RANGE_NAME && !it.startsWith("__") } + listOfNotNull(known[phala]?.let { "फल" to it })
+    }
+
     private fun executeRecurrence(node: Recurrence, context: ExecutionContext): List<ExecutionResult> {
         val analysis = dev.panini.execution.binding.VyakaranamExecutionAdapter.analyzeForMemory(
             Ukti(node.body.sourceText, body = node.body),
@@ -556,6 +588,12 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             resolveValue = { vm.runtimeValue(context.sessionKey, it) },
             onResult = null,
         ))
+        val observer = context.scope.observer
+        if (observer != null && results.isNotEmpty() && node === context.statement && !Prohibitions.isCheck(node.sourceText)) {
+            val failure = (results.last() as? ExecutionResult.Failure)?.message
+            val goOn = observer.checked(ProgramCheck(context.sourceFile, node.relationSpan(), ProgramChecks.text(node), failure))
+            if (failure != null && goOn) return emptyList()
+        }
         // A prohibition that holds leaves the last result as it was.
         if (results.isEmpty() || (Prohibitions.isCheck(node.sourceText) && results.last() is ExecutionResult.Success &&
                 (results.last() as ExecutionResult.Success).operation != "pvm.should")) return emptyList()
@@ -616,6 +654,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             structStore = context.structStore,
             resolveValue = { vm.runtimeValue(context.sessionKey, it) },
             onResult = context.onResult,
+            onJudged = { held -> judged(node.condition, node.conjuncts, context, held) },
         ),
     )
     }
@@ -1086,6 +1125,10 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
         val loopDepth: Int = 0,
         /** The catalog before this executor added its declared procedures, so they are added once. */
         val dhatuCatalog: OperationCatalog? = null,
+        /** The observer was told of the sentence this context works out. */
+        val announced: Boolean = false,
+        /** The program's own sentence being run. A check that is one is judged by the observer; one within a chain is not. */
+        val statement: ProgramNode? = null,
     ) {
         fun publish(result: ExecutionResult) {
             onResult?.invoke(result)
@@ -1158,6 +1201,10 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             },
             resolveValue = { vm.runtimeValue(context.sessionKey, it) },
             onResult = context.onResult,
+            beforeNextTurn = {
+                context.scope.observer?.let { observer -> loop.condition.relationSpan()?.let { observer.beforeCondition(stopAt(it, context)) } }
+            },
+            onJudged = { held -> judged(loop.condition, loop.conjuncts, context, held) },
         ),
     )
 
@@ -1257,6 +1304,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             ?: (vm.sessionNames(context.sessionKey) + context.scope.environment.values.keys)
         if (ownsCall) programNames[callKey] = program
         callDepth++
+        context.scope.observer?.procedureEntered(invocation.kriya.nameStem)
         val results = try {
             prakriyaExecutor.execute(
             PrakriyaExecutor.Request(
@@ -1276,6 +1324,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
                             structStore = localStructStore,
                             structSchemas = context.structSchemas,
                             injectedKarman = null,
+                            announced = false,
                         ),
                     )
                 },
@@ -1285,6 +1334,7 @@ internal class PvmScriptExecutor(private val vm: PaniniVM) {
             listOf(callDepthFailure("Procedure calls exhausted the host stack at depth $callDepth."))
         } finally {
             callDepth--
+            context.scope.observer?.procedureLeft(invocation.kriya.nameStem)
             if (ownsCall) {
                 vm.returnFromCall(callKey, context.sessionKey, program)
                 vm.discardSession(callKey)

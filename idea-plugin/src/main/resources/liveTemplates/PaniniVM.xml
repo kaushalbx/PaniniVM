@@ -1,0 +1,94 @@
+<templateSet group="PaniniVM">
+    <template name="print" value="$NAME$ + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$" description="Print a value" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="मुद्रय" value="$NAME$ + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$" description="Print a value" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="set" value="$VALUE$ $NAME$ + ङि स्था + णिच् + लोट् + सिप् ।$END$" description="Place a value in a name" toReformat="false" toShortenFQNames="false">
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + शस्&quot;" alwaysStopAt="true"/>
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="स्थापय" value="$VALUE$ $NAME$ + ङि स्था + णिच् + लोट् + सिप् ।$END$" description="Place a value in a name" toReformat="false" toShortenFQNames="false">
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + शस्&quot;" alwaysStopAt="true"/>
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="add" value="$NAME$ + अम् $AMOUNT$ वृधुँ + णिच् + लोट् + सिप् ।$END$" description="Increase a value" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="AMOUNT" expression="" defaultValue="&quot;एक + टा&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="वर्धय" value="$NAME$ + अम् $AMOUNT$ वृधुँ + णिच् + लोट् + सिप् ।$END$" description="Increase a value" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="AMOUNT" expression="" defaultValue="&quot;एक + टा&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="list" value="एक + सुँ द्वि + औ त्रि + जस् इति $NAME$ + सुँ असँ + लट् + तिप् ।$END$" description="Declare a list" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;सूची&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="सूची" value="एक + सुँ द्वि + औ त्रि + जस् इति $NAME$ + सुँ असँ + लट् + तिप् ।$END$" description="Declare a list" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;सूची&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="if" value="यदि $NAME$ + सुँ $VALUE$ सम + सुँ असँ + लट् + तिप् तर्हि $NAME$ + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$" description="यदि … तर्हि …" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + भिस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="यदि" value="यदि $NAME$ + सुँ $VALUE$ सम + सुँ असँ + लट् + तिप् तर्हि $NAME$ + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$" description="यदि … तर्हि …" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + भिस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="ifelse" value="यदि $NAME$ + सुँ $VALUE$ सम + सुँ असँ + लट् + तिप्&#10;    तर्हि $NAME$ + अम् मुद्र् + णिच् + लोट् + सिप्&#10;    अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$" description="यदि … तर्हि … अन्यथा …" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + भिस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="अन्यथा" value="यदि $NAME$ + सुँ $VALUE$ सम + सुँ असँ + लट् + तिप्&#10;    तर्हि $NAME$ + अम् मुद्र् + णिच् + लोट् + सिप्&#10;    अन्यथा शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$" description="यदि … तर्हि … अन्यथा …" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + भिस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="while" value="यावत् $NAME$ + सुँ $LIMIT$ न्यून + सुँ असँ + लट् + तिप् तावत् अथ&#10;    $NAME$ + अम् एक + टा वृधुँ + णिच् + लोट् + सिप् ।$END$&#10;इति ।" description="यावत् … तावत् अथ … इति" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="LIMIT" expression="" defaultValue="&quot;दशन् + भ्यस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="यावत्" value="यावत् $NAME$ + सुँ $LIMIT$ न्यून + सुँ असँ + लट् + तिप् तावत् अथ&#10;    $NAME$ + अम् एक + टा वृधुँ + णिच् + लोट् + सिप् ।$END$&#10;इति ।" description="यावत् … तावत् अथ … इति" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="LIMIT" expression="" defaultValue="&quot;दशन् + भ्यस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="each" value="$LIST$ + ङस् एकैक + अम् सदस्य + अम् ग्रह् + क्त्वा अथ&#10;    सदस्य + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$&#10;इति ।" description="Each member of a list" toReformat="false" toShortenFQNames="false">
+        <variable name="LIST" expression="" defaultValue="&quot;सूची&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="एकैकम्" value="$LIST$ + ङस् एकैक + अम् सदस्य + अम् ग्रह् + क्त्वा अथ&#10;    सदस्य + अम् मुद्र् + णिच् + लोट् + सिप् ।$END$&#10;इति ।" description="Each member of a list" toReformat="false" toShortenFQNames="false">
+        <variable name="LIST" expression="" defaultValue="&quot;सूची&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="proc" value="$NAME$ + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।&#10;    मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।&#10;    मान + अम् एक + टा वृधुँ + णिच् + लोट् + सिप् ॥$END$" description="Declare a procedure with one input" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;परीक्षण&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="प्रक्रिया" value="$NAME$ + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।&#10;    मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।&#10;    मान + अम् एक + टा वृधुँ + णिच् + लोट् + सिप् ॥$END$" description="Declare a procedure with one input" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;परीक्षण&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="check" value="$NAME$ + सुँ $VALUE$ सम + सुँ भू + लिङ् + तिप् ।$END$" description="Test: a value should be as said" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + भिस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+    <template name="भवेत्" value="$NAME$ + सुँ $VALUE$ सम + सुँ भू + लिङ् + तिप् ।$END$" description="Test: a value should be as said" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;अङ्क&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;पञ्चन् + भिस्&quot;" alwaysStopAt="true"/>
+        <context><option name="PVM" value="true"/></context>
+    </template>
+</templateSet>

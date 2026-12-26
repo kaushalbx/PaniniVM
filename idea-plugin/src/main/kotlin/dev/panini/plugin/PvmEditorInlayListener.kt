@@ -2,14 +2,17 @@ package dev.panini.plugin
 
 import dev.panini.analysis.karakaLabel
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.runReadAction
+import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.event.DocumentEvent
 import com.intellij.openapi.editor.event.DocumentListener
 import com.intellij.openapi.editor.event.EditorFactoryEvent
 import com.intellij.openapi.editor.event.EditorFactoryListener
 import com.intellij.openapi.editor.event.EditorMouseEvent
 import com.intellij.openapi.editor.event.EditorMouseListener
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Key
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.ui.awt.RelativePoint
@@ -17,6 +20,7 @@ import com.intellij.ui.components.JBTextArea
 import com.intellij.util.concurrency.AppExecutorUtil
 import com.intellij.util.ui.JBUI
 import dev.panini.execution.PvmUktiSadhaka
+import dev.panini.plugin.settings.PvmSettings
 import dev.panini.execution.PrakriyaArgumentBindingKind
 import dev.panini.execution.PrakriyaArgumentResolution
 import dev.panini.execution.PrakriyaInvocationArgumentResolver
@@ -41,8 +45,15 @@ import java.util.concurrent.TimeUnit
  */
 class PvmEditorInlayListener : EditorFactoryListener {
 
-    private companion object {
-        const val UPDATE_DELAY_MS = 300L
+    companion object {
+        private const val UPDATE_DELAY_MS = 300L
+
+        /** Works the hints of every open editor out again, after a setting changed. */
+        fun refreshAll() {
+            EditorFactory.getInstance().allEditors.forEach { it.getUserData(REFRESH)?.invoke() }
+        }
+
+        private val REFRESH = Key.create<() -> Unit>("dev.panini.plugin.inlay.refresh")
     }
 
     private val documentListeners = ConcurrentHashMap<Editor, DocumentListener>()
@@ -50,17 +61,15 @@ class PvmEditorInlayListener : EditorFactoryListener {
     private val pendingComputations = ConcurrentHashMap<Editor, Future<*>>()
 
     private data class InlaySnapshot(
-        val isPvmFile: Boolean,
         val document: ProgramDocument?,
         val text: String,
-        val modificationStamp: Long,
         val sourceFile: String?,
         val projectDocuments: List<Pair<String?, ProgramDocument>>,
-        val grammarAnalyses: List<UktiAnalysis>,
     )
 
     override fun editorCreated(event: EditorFactoryEvent) {
         val editor = event.editor
+        editor.putUserData(REFRESH) { scheduleInlayUpdate(editor) }
 
         ApplicationManager.getApplication().invokeLater {
             if (!editor.isDisposed) {
@@ -127,32 +136,15 @@ class PvmEditorInlayListener : EditorFactoryListener {
         // Debounce rapid edits and interrupt work that has not yet completed.
         pendingComputations.remove(editor)?.cancel(true)
 
-        val snapshot = runReadAction {
-            val psiFile = if (project.isDisposed) null
-            else PsiDocumentManager.getInstance(project).getPsiFile(editor.document)
-            val pvmFile = psiFile as? PvmFile
-            InlaySnapshot(
-                isPvmFile = pvmFile != null,
-                document = pvmFile?.canonicalDocument(),
-                text = editor.document.text,
-                modificationStamp = editor.document.modificationStamp,
-                sourceFile = pvmFile?.virtualFile?.url,
-                projectDocuments = pvmFile?.let { anchor ->
-                    PvmProjectFileIndex.documents(anchor).map { (file, document) ->
-                        file.virtualFile?.url to document
-                    }
-                }.orEmpty(),
-                grammarAnalyses = pvmFile?.canonicalGrammarAnalyses().orEmpty(),
-            )
-        }
-        if (!snapshot.isPvmFile) return
-
-        val text = snapshot.text
-        val modificationStamp = snapshot.modificationStamp
-
+        val modificationStamp = editor.document.modificationStamp
         val future = AppExecutorUtil.getAppScheduledExecutorService().schedule({
+            // Reading the program and working its hints out both happen here, never on the editor's own thread.
+            val snapshot = runCatching { ReadAction.nonBlocking<InlaySnapshot?> { snapshot(editor, project) }
+                .expireWhen { project.isDisposed || editor.isDisposed || editor.document.modificationStamp != modificationStamp }
+                .withDocumentsCommitted(project).executeSynchronously() }.getOrNull() ?: return@schedule
             if (Thread.currentThread().isInterrupted) return@schedule
 
+            val settings = PvmSettings.current()
             val inlineInlayEntries = snapshot.document?.let { canonicalDocument ->
                 val registry = PrakriyaRegistry().also { registry ->
                     snapshot.projectDocuments.forEach { (sourceFile, document) ->
@@ -160,13 +152,13 @@ class PvmEditorInlayListener : EditorFactoryListener {
                     }
                 }
                 PvmInlayHints.compute(
-                    text,
+                    snapshot.text,
                     canonicalDocument,
                     registry,
                     snapshot.sourceFile,
-                    snapshot.grammarAnalyses,
+                    PvmGrammarAnalyses.of(canonicalDocument),
                 ) { Thread.currentThread().isInterrupted }
-            }.orEmpty()
+            }.orEmpty().filter { if (it.attributesKey == PvmSyntaxHighlighter.INLAY_SURFACE) settings.surfaceHints else settings.roleHints }
 
             // Once background computations are complete, schedule visual rendering on EDT
             ApplicationManager.getApplication().invokeLater {
@@ -196,6 +188,17 @@ class PvmEditorInlayListener : EditorFactoryListener {
         }, UPDATE_DELAY_MS, TimeUnit.MILLISECONDS)
 
         pendingComputations[editor] = future
+    }
+
+    /** Under a read action: the program as it stands, or null where the editor holds no PVM file. */
+    private fun snapshot(editor: Editor, project: Project): InlaySnapshot? {
+        val file = PsiDocumentManager.getInstance(project).getPsiFile(editor.document) as? PvmFile ?: return null
+        return InlaySnapshot(
+            document = file.canonicalDocument(),
+            text = editor.document.text,
+            sourceFile = file.virtualFile?.url,
+            projectDocuments = PvmProjectFileIndex.documents(file).map { (file, document) -> file.virtualFile?.url to document },
+        )
     }
 }
 

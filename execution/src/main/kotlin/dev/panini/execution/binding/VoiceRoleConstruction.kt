@@ -224,8 +224,34 @@ internal object VoiceRoleConstruction {
         fun isDoerNoun(index: Int) = ((nominals[index].pada as? SubantaPada)?.pratipadika as? KridantaPratipadika)?.krtPratyaya in setOf("ण्वुल्", "तृच्")
         val instrumentals = inCase(Vibhakti.TRTIYA) - upapada
         // With a क्त्वा or ल्यप् action in the clause, the instrumental may belong to either action, so it stays open.
-        val passiveAgent = instrumentals.singleOrNull()?.takeIf { !priorAction }?.takeIf { index -> isDoerNoun(index) || stem(index).let { it != null && !namesMeans(it) && it !in timeWords && it !in distanceWords &&
-            CaseFormConstruction.infer(frame)[index] == null } }
+        // रामेण सीतया च खाद्यते: agents joined by one च share the role one agent has.
+        fun joined(found: List<Int>): List<Int>? = found.takeIf {
+            val positions = found.map { index -> sentence.padas.indexOfFirst { it === nominals[index].pada } }
+            found.size > 1 && positions.none { it < 0 } && positions.zipWithNext().all { (a, b) -> b == a + 1 } &&
+                (sentence.padas.getOrNull(positions.last() + 1) as? AvyayaPada)?.form == "च"
+        }
+        // रामेण यन्त्रेण करणेन: the speaker says which instrumental is the means and which the agent (1.4.42, 1.4.54).
+        // The dual भ्याम् is also dative and ablative, and there the statement shows the case as well.
+        fun stated(karaka: Karaka) = nominals.indices.filter { index -> index > 0 && sentence.padas.indexOfFirst { it === nominals[index].pada }.let { at ->
+            at > 0 && sentence.padas[at - 1] === nominals[index - 1].pada && StatedRole.of(sentence.padas[at - 1], sentence.padas[at]) == karaka } }
+            .flatMap { listOf(it - 1, it) }.toSet()
+        val statedMeans = stated(Karaka.KARANA)
+        val statedAgents = stated(Karaka.KARTR)
+        val unstated = instrumentals.filter { it !in statedMeans && it !in statedAgents }
+        fun ordinary(index: Int) = stem(index) !in timeWords && stem(index) !in distanceWords && CaseFormConstruction.infer(frame)[index] == null
+        fun together(found: List<Int>) = (if (found.size == 1) found else joined(found)).orEmpty()
+        // मया, कारकेण are agents beside another instrumental; दात्रेण (3.2.182 करणे) and लेखन्या (3.3.117) are means beside another.
+        val doers = unstated.filter { isDoerNoun(it) || stem(it) in setOf("अस्मद्", "युष्मद्") }
+        val taught = if (unstated.size > 1) unstated.filter { stem(it) in karanaDerived || isFeminineLyut(it) } else emptyList()
+        val passiveAgents = (when {
+            priorAction -> emptyList()
+            statedAgents.isNotEmpty() -> statedAgents.toList()
+            doers.isNotEmpty() -> together(doers)
+            else -> together(unstated - taught.toSet())
+        }).takeIf { found -> found.all { index -> index in statedAgents || isDoerNoun(index) ||
+            stem(index).let { it != null && !namesMeans(it) } && ordinary(index) } }.orEmpty()
+        // Once the agent is known, another instrumental is by default the means, as it is in the active.
+        val passiveMeans = if (passiveAgents.isEmpty()) emptyList() else (unstated - passiveAgents.toSet()).filter { stem(it) != null && ordinary(it) }
         val plainNominatives = inCase(Vibhakti.PRATHAMA).filterNot { isAgreeingParticiple(nominals[it]) || it == name || it in nominalQualifiers }
         val namedSubject = plainNominatives.singleOrNull().takeIf { name != null }
         val sameNumber = plainNominatives.size == 2 && nominals[plainNominatives[0]].supCandidates.any { one ->
@@ -243,14 +269,10 @@ internal object VoiceRoleConstruction {
         // 1.4.52 शाययति: an akarmaka base makes its sole accusative the causee. पाचयति: a causee stays instrumental.
         // One च-coordinated group of instrumentals (मूल्येन भारेण च) is one participant, read as a single one is.
         // Written as adjacent instrumentals closed by one च, and no other instrumental in the clause.
-        val causativeInstrumentals = inCase(Vibhakti.TRTIYA).takeIf { frame.prayoga == Prayoga.CAUSATIVE &&
+        val causativeInstrumentals = (inCase(Vibhakti.TRTIYA) - statedMeans).takeIf { frame.prayoga == Prayoga.CAUSATIVE &&
             // पदगणनम् एकेन वर्धय: an akarmaka base has its causee in the accusative by 1.4.52, so an instrumental beside it is no causee.
             !(dhatu.karmatva == Karmatva.AKARMAKA && accusative != null) }?.let { found ->
-            found.singleOrNull()?.let(::listOf) ?: found.takeIf {
-                val positions = found.map { index -> sentence.padas.indexOfFirst { it === nominals[index].pada } }
-                found.size > 1 && positions.none { it < 0 } && positions.zipWithNext().all { (a, b) -> b == a + 1 } &&
-                    (sentence.padas.getOrNull(positions.last() + 1) as? AvyayaPada)?.form == "च"
-            }
+            found.singleOrNull()?.let(::listOf) ?: joined(found)
         }.orEmpty()
         val causativeInstrumental = causativeInstrumentals.firstOrNull()
         val roles = buildMap<Int, Pair<SemanticRelation, Karaka>> {
@@ -283,7 +305,9 @@ internal object VoiceRoleConstruction {
             // ल्युट् of 3.3.115, which 3.3.114 नपुंसके भावे keeps neuter, so it names karaṇa or adhikaraṇa; its instrumental
             // is the karaṇa in either voice (2.3.18). Neuter पठनेन stays open, since it may be the action itself (2.3.23).
             instrumentals.filter(::isFeminineLyut).forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
-            if (frame.prayoga == Prayoga.KARMANI || frame.prayoga == Prayoga.BHAVE) passiveAgent?.let { put(it, (if (causative) SemanticRelation.PROMPTER_CAUSE else SemanticRelation.INDEPENDENT_AGENT) to Karaka.KARTR) }
+            statedMeans.forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
+            if (frame.prayoga == Prayoga.KARMANI || frame.prayoga == Prayoga.BHAVE) passiveMeans.forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
+            if (frame.prayoga == Prayoga.KARMANI || frame.prayoga == Prayoga.BHAVE) passiveAgents.forEach { put(it, (if (causative) SemanticRelation.PROMPTER_CAUSE else SemanticRelation.INDEPENDENT_AGENT) to Karaka.KARTR) }
             extents.forEach { put(it, SemanticRelation.CONTINUOUS_TIME_DISTANCE_EXTENT to Karaka.KARMAN) }
             when (frame.prayoga) {
                 Prayoga.KARTARI -> {

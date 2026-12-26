@@ -20,6 +20,8 @@ internal class PvmConditionalExecutor(
         val structStore: Map<String, TaddhitaStruct>,
         val resolveValue: (String) -> SanskritValue? = { null },
         val onResult: ((ExecutionResult) -> Unit)?,
+        /** Hears whether the whole condition held, before its branch runs. */
+        val onJudged: (Boolean) -> Unit = {},
     )
 
     fun execute(request: Request): List<ExecutionResult> {
@@ -91,6 +93,7 @@ internal class PvmConditionalExecutor(
         // वा: when this one fails, the next decides.
         if (!condition && node.disjunctive && node.conjuncts.isNotEmpty()) return conditionResults + execute(request.copy(conditional =
             node.copy(condition = node.conjuncts.first(), conjuncts = node.conjuncts.drop(1))))
+        request.onJudged(condition)
         val branch = if (condition) node.consequent else node.alternate
         // With no branch to run the conditional has the condition's own value, असत्य, as its result.
         if (branch == null) vm.retainStructuredResult(request.sessionKey, SanskritValue.Satya(false),

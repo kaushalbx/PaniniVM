@@ -219,7 +219,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         }
 
         assertEquals(
-            "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ।\nद्वि + औट् वद् + लोट् + सिप् ।",
+            "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् । द्वि + औट् वद् + लोट् + सिप् ।",
             file.text,
         )
         val canonical = requireNotNull(file.canonicalDocument())

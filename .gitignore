@@ -1,7 +1,7 @@
 .gradle/
 .intellijPlatform/
 build/
-src/main/gen/
+**/src/main/gen/
 out/
 .idea/
 *.iml

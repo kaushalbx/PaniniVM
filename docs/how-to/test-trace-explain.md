@@ -1,7 +1,7 @@
 # Test, trace and explain
 
 **Test.** A sentence in the optative (लिङ्) says what should hold (`… समः भवेत्`). `cli --test` runs a program or
-a folder of them, hides their output, and reports how many held; it exits with 1 if any did not, so it fits in CI:
+a folder of them, hides their output, and reports how many held, naming each that did not with its line; it exits with 1 if any did not, so it fits in CI:
 
 ```sh
 cli --test examples/

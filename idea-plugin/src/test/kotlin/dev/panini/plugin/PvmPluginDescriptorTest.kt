@@ -12,7 +12,8 @@ class PvmPluginDescriptorTest {
         val descriptor = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(File("idea-plugin/src/main/resources/META-INF/plugin.xml"))
 
-        assertEquals("0.2.0", descriptor.getElementsByTagName("version").item(0).textContent.trim())
+        // The build writes the project's version, so no other can be left behind here.
+        assertEquals(0, descriptor.getElementsByTagName("version").length)
         assertEquals(
             "242",
             descriptor.getElementsByTagName("idea-version").item(0).attributes

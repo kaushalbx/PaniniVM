@@ -10,7 +10,7 @@ import java.io.File
  * only if it reads as the same statements before and after; with `--check` nothing is written and each file that
  * would change is listed.
  */
-internal object Formatter {
+object Formatter {
     /** The lines to print and whether `--check` found nothing to change. */
     fun run(args: List<String>): Pair<List<String>, Boolean> {
         val path = args.firstOrNull { it != "--check" } ?: error("Usage: --format file.pvm|directory [--check]")
@@ -50,7 +50,7 @@ internal object Formatter {
     }
 
     /** Statement by statement, the same text apart from spacing. A file that does not parse is only respaced. */
-    private fun sameStatements(before: String, after: String): Boolean {
+    fun sameStatements(before: String, after: String): Boolean {
         fun key(text: String) = PvmScript.parseWritten(text).map { it.text.replace(Regex("\\s+"), "") }
         val original = runCatching { key(before) }.getOrNull() ?: return true
         return runCatching { key(after) }.getOrNull() == original

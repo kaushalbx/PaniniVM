@@ -33,6 +33,8 @@ class PaniniCli(
     private val vm: PaniniVM = PaniniVM(),
     private val inputStream: InputStream = System.`in`,
     private val outputStream: PrintStream = System.out,
+    /** Watches each program file as it runs. */
+    private val observer: dev.panini.execution.ExecutionObserver? = null,
 ) {
     private var showTrace = false
     private var sessionKey = "cli_session"
@@ -94,7 +96,7 @@ class PaniniCli(
             vm.evalFile(
                 file,
                 sessionKey = sessionKey,
-                scope = vm.defaultScope.copy(requestAuthority = ::askAuthority),
+                scope = vm.defaultScope.copy(requestAuthority = ::askAuthority, observer = observer),
                 onResult = ::streamResult,
                 persistSession = false,
             )

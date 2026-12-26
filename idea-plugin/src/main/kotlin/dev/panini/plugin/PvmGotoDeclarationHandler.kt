@@ -11,6 +11,7 @@ class PvmGotoDeclarationHandler : GotoDeclarationHandler {
         editor: Editor,
     ): Array<PsiElement>? {
         val file = sourceElement?.containingFile as? PvmFile ?: return null
+        PvmSutraLinks.at(sourceElement, offset)?.let { return arrayOf(it) }
         val targets = resolvePrakriyaTargets(file, offset)
         return targets.takeIf(List<PsiElement>::isNotEmpty)?.toTypedArray()
     }

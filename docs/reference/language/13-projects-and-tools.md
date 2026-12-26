@@ -164,6 +164,72 @@ It also offers quick fixes:
 - a `क्रिया + ल्युट् + ङस् फल + अम्` lookup right after `ततः` becomes direct
   assignment (§6.2).
 
+Each message carries its code. The link under it, or the action *Explain …*, opens what the code means and names the section
+that explains it. A warning that is meant to stay is settled by a comment above its sentence, `# noinspection CODE`, which the
+action *Suppress …* writes. A call of a procedure that is nowhere declared can be given a declaration to fill in.
+
+**Running.** The mark at the top of a program runs it inside the IDE, in a process of its own, or compiled to bytecode.
+*Stop* also ends a program that would never end by itself. `Line 12` in an error is a link to that line.
+
+**Testing.** A mark stands beside each `भवेत्` check (§9.5) and shows how it went last time. A file's checks, or those of every
+program in a folder, are shown one by one in the test panel, as `cli --test` lists them. A check that the program did not
+reach is shown as ignored. After a run the editors show beside each sentence whether the tests ran it, green or red, and the
+panel says how many did and which lines were not reached. The marks of a file go when it is edited; *Hide Test Coverage*
+takes them all away.
+
+**Debugging.** A breakpoint holds the program before the sentence on its line. From there it can step over a call, into it or
+out of it, or run to the caret. The names in reach are shown with their values, lists and kośas opened, for each call that is under
+way, and beside the code. Pointing at a name shows its value. Debugging always uses the interpreter.
+
+- **A breakpoint's condition** is written as after `यदि`: `अङ्क + सुँ दशन् + भ्यस् अधिक + सुँ असँ + लट् + तिप्`. One that cannot be
+  judged holds the program and says why.
+- **Conditions.** At the sentence after a `यदि` or `यावत्` the debugger shows whether the condition held. A `यावत्` line is
+  reached again at every turn.
+- **Another value.** *Set Value* takes a number, a word or a sentence that works one out. `फल`, a loop's member and a
+  procedure's input keep what they were given.
+- *Evaluate Expression* takes the same, and a condition. It works on a copy, so the program is not changed.
+
+**Writing.** With *Type Devanāgarī with Roman Letters* (Ctrl+Alt+Shift+R, or Settings → Languages & Frameworks → PaniniVM) `rAma`
+becomes `राम` as it is typed, in the Harvard-Kyoto scheme: `su~` gives `सुँ`, `|` gives `।` and `||` gives `॥`. Comments stay as typed. A selection can be converted, or copied
+in IAST. Templates such as `if`, `while`, `each`, `proc` and `check` (or `यदि`, `यावत्`, `एकैकम्`, `प्रक्रिया`, `भवेत्`) write a whole sentence;
+*New → PaniniVM Program* starts a file. *Reformat Code* writes what `cli --format` writes. *Go to Symbol* finds
+a procedure by its name, also in plain Latin letters.
+
+**Changing sentences.** With the caret on a word, Alt+Enter offers:
+
+- *Change the form of this word*: every case and number of a noun, or person and lakāra of a verb, with its spoken form.
+- *Make this sentence passive* or *active* (Passive sentences, §6.3). Where the passive would not tell an instrument
+  from the agent it adds `करण` after the instrument, and the active drops it again. It is refused, with the reason, where a word would
+  still become something else to the action.
+- *Add what this verb takes*: the kārakas the verb can still have, each put in with its ending. A root without an operation is
+  offered an agent, and an object where the Dhātupāṭha marks it सकर्मक. A causative is offered the one made to act, in the accusative or the
+  instrumental as 1.4.52 and 1.4.53 say; with हृ and कृ, and दृश् in the ātmanepada, both are offered. A root with an upasarga is offered an object where a sūtra teaches it (1.4.38, 1.4.46–1.4.48:
+  ग्राममधिशेते).
+- *Import this procedure* (§13), where it is declared in another file.
+
+**Refactoring.** *Extract Method* moves whole sentences into a procedure and leaves a call. Without inputs the procedure shares its
+caller's values (§11.4). Values the sentences use can be made its inputs, each with its kind (`अङ्क सङ्ख्या, दत्त सूची`), so that it
+can be called with others; then a name the sentences set may not be used after them. *Inline*
+puts the sentences back in place of a call, or of every call when used on the declaration. An input becomes the name the call gives.
+Where the call gives a number or another value, or the sentences change the input, the input is first given its value by a sentence of
+its own, and so is an input the call leaves to its default. Where the procedure ends by saying its result (`फल + सुँ राशि + सुँ …`),
+each `फल` that reads it after the call becomes `राशि`. It is refused where a name of the procedure would then meet another use of that name
+in the program, where a later `फल` may not be this result or nothing reads it, and for a procedure that makes a `कोश` as its last value
+or calls itself. Sentences that would mean something else
+there, such as `विरम` or a `भवेत्` check, are refused. *Rename* also renames a value, throughout its file.
+
+**Seeing the grammar.** The *PaniniVM* tool window follows the caret:
+
+| Tab | Shows |
+|---|---|
+| Derivation | The word's derived form, the forms also allowed, and each sūtra that changed it, or every sūtra that applied |
+| Kāraka | The sentence as an action with its कर्ता, कर्म and the rest; pointing at one gives its sūtras |
+| Forms | A noun in all its cases, or a verb in the chosen lakāra |
+| Reading | The whole program as it is spoken |
+| Sūtras | A search by number, by word or by meaning |
+
+The number of a sūtra in a comment or in a program's output, `6.1.77` or `६.१.७७`, is a link to it.
+
 ### 15.1 Other editors
 
 `cli --lsp` is a language server over standard input and output. An editor that speaks the Language Server Protocol

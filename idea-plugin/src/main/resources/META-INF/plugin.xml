@@ -1,14 +1,14 @@
 <idea-plugin>
     <id>dev.panini.idea-plugin</id>
     <name>PaniniVM Language Support</name>
-    <version>0.2.0</version>
+    <!-- The build writes the version, from the project's own. -->
     <vendor email="support@panini.dev" url="https://github.com/kaushalbx/PaniniVM">Pāṇini Team</vendor>
     <!-- PaniniVM targets JVM 21; IntelliJ Platform branch 242 is the first JVM 21 baseline. -->
     <idea-version since-build="242"/>
 
     <description><![CDATA[
       JetBrains IntelliJ IDEA plugin for PaniniVM (.pvm) Sanskrit programming script files.
-      Features include file type recognition, custom file icons, AST parsing, syntax highlighting, autocompletion, live error annotations, quick documentation popups, code commenter, structure view, and live script execution run configurations.
+      Features include file type recognition, custom file icons, AST parsing, syntax highlighting, autocompletion, live checks with explained errors, quick documentation, structure view, run and debug with breakpoints, a test panel for भवेत् checks, typing Devanāgarī with Roman letters, live templates, and a tool window that shows how each word is derived, which kāraka it is, and its forms.
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
@@ -40,6 +40,19 @@
         <annotator
                 language="PaniniVM"
                 implementationClass="dev.panini.plugin.PvmAnnotator"/>
+        <externalAnnotator
+                language="PaniniVM"
+                implementationClass="dev.panini.plugin.PvmExternalAnnotator"/>
+        <codeInsight.linkHandler
+                prefix="#pvm-error/"
+                handlerClass="dev.panini.plugin.PvmErrorLinkHandler"/>
+        <applicationService
+                serviceImplementation="dev.panini.plugin.settings.PvmSettings"/>
+        <applicationConfigurable
+                parentId="language"
+                id="dev.panini.settings"
+                displayName="PaniniVM"
+                instance="dev.panini.plugin.settings.PvmSettingsConfigurable"/>
         <psi.structureViewFactory
                 language="PaniniVM"
                 implementationClass="dev.panini.plugin.PvmStructureViewFactory"/>
@@ -79,6 +92,59 @@
                 implementationClass="dev.panini.plugin.run.PvmRunLineMarkerContributor"/>
         <editorFactoryListener
                 implementation="dev.panini.plugin.PvmEditorInlayListener"/>
+        <formattingService
+                implementation="dev.panini.plugin.PvmFormattingService"/>
+        <gotoSymbolContributor
+                implementation="dev.panini.plugin.PvmGotoSymbolContributor"/>
+        <typedHandler
+                implementation="dev.panini.plugin.typing.PvmRomanTypedHandler"
+                order="first"/>
+        <liveTemplateContext
+                contextId="PVM"
+                implementation="dev.panini.plugin.PvmTemplateContext"/>
+        <defaultLiveTemplates
+                file="/liveTemplates/PaniniVM.xml"/>
+        <internalFileTemplate name="PVM Program"/>
+        <internalFileTemplate name="PVM Procedure"/>
+        <toolWindow
+                id="PaniniVM"
+                anchor="bottom"
+                secondary="true"
+                icon="/icons/pvm_file.svg"
+                factoryClass="dev.panini.plugin.view.PvmToolWindowFactory"/>
+        <programRunner
+                implementation="dev.panini.plugin.debug.PvmDebugRunner"
+                order="first"/>
+        <programRunner
+                implementation="dev.panini.plugin.debug.PvmProgramRunner"
+                order="first"/>
+        <xdebugger.breakpointType
+                implementation="dev.panini.plugin.debug.PvmLineBreakpointType"/>
+        <intentionAction>
+            <className>dev.panini.plugin.edit.PvmChangeFormIntention</className>
+            <category>PaniniVM</category>
+        </intentionAction>
+        <intentionAction>
+            <className>dev.panini.plugin.edit.PvmChangeVoiceIntention</className>
+            <category>PaniniVM</category>
+        </intentionAction>
+        <intentionAction>
+            <className>dev.panini.plugin.edit.PvmVerbNeedsIntention</className>
+            <category>PaniniVM</category>
+        </intentionAction>
+        <intentionAction>
+            <className>dev.panini.plugin.edit.PvmImportProcedureIntention</className>
+            <category>PaniniVM</category>
+        </intentionAction>
+        <lang.refactoringSupport
+                language="PaniniVM"
+                implementationClass="dev.panini.plugin.edit.PvmRefactoringSupport"/>
+        <inlineActionHandler
+                implementation="dev.panini.plugin.edit.PvmInlineProcedureHandler"/>
+        <renameHandler
+                implementation="dev.panini.plugin.edit.PvmRenameValueHandler"/>
+        <projectService
+                serviceImplementation="dev.panini.plugin.run.PvmCoverage"/>
         <intentionAction>
             <className>dev.panini.plugin.PvmConvertToKatapayadiIntention</className>
             <category>PaniniVM</category>
@@ -92,4 +158,25 @@
             <category>PaniniVM</category>
         </intentionAction>
     </extensions>
+
+    <actions>
+        <action id="PaniniVM.NewProgram" class="dev.panini.plugin.PvmCreateFileAction"
+                text="PaniniVM Program" description="Create a .pvm program" icon="/icons/pvm_file.svg">
+            <add-to-group group-id="NewGroup" anchor="last"/>
+        </action>
+        <group id="PaniniVM.Editor" text="PaniniVM" popup="true" icon="/icons/pvm_file.svg">
+            <action id="PaniniVM.RomanTyping" class="dev.panini.plugin.typing.PvmToggleRomanTypingAction"
+                    text="Type Devanāgarī with Roman Letters" description="rAma gives राम">
+                <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift R"/>
+            </action>
+            <action id="PaniniVM.ToDevanagari" class="dev.panini.plugin.typing.PvmRomanToDevanagariAction"
+                    text="Convert Roman Letters to Devanāgarī" description="Convert the selection, or the word at the caret"/>
+            <action id="PaniniVM.CopyIast" class="dev.panini.plugin.typing.PvmCopyAsIastAction"
+                    text="Copy in Roman Letters (IAST)" description="Copy the selection, or the word at the caret, in IAST"/>
+            <action id="PaniniVM.HideCoverage" class="dev.panini.plugin.run.PvmHideCoverageAction"
+                    text="Hide Test Coverage" description="Take away the marks that show which sentences the last tests ran"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </group>
+    </actions>
 </idea-plugin>

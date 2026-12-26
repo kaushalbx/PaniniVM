@@ -39,6 +39,47 @@ class PassiveSentenceTest {
         }
     }
 
+    @Test fun `a name grows and shrinks in the passive`() {
+        val five = "पञ्चन् + शस् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        for ((index, case) in listOf("अङ्क + सुँ एक + टा वृधुँ + णिच् + यक् + लोट् + त ।" to 6L, "अङ्क + सुँ त्रि + भिस् वृधुँ + णिच् + यक् + लिङ् + त ।" to 8L,
+            "अङ्क + ङसिँ एक + सुँ अप + णीञ् + यक् + लोट् + त ।" to 4L).withIndex()) {
+            val source = five + case.first
+            assertEquals(case.second, assertIs<SanskritValue.Sankhya>(compiled(source, "PassiveChange$index")["अङ्क"]).value, case.first)
+            assertEquals(case.second, assertIs<SanskritValue.Sankhya>(assertIs<ExecutionResult.Success>(PaniniVM().evalScript("$source\nअङ्क + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।").last { it is ExecutionResult.Success }, case.first).typedValue).value - 1, case.first)
+        }
+    }
+
+    @Test fun `an instruction keeps its means in the passive`() {
+        val list = "पञ्चन् + जस् एक + सुँ चतुर् + जस् इति दत्त + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
+        val before = "बृहत्तर + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\nप्रथम + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +
+            "द्वितीय + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\nयदि प्रथम + सुँ द्वितीय + ङसिँ अधिक + सुँ असँ + लट् + तिप् तर्हि फल + सुँ सत्य + सुँ असँ + लट् + तिप्\n" +
+            "अन्यथा फल + सुँ असत्य + सुँ असँ + लट् + तिप् ॥\n"
+        val active = "दत्त + अम् बृहत्तर + टा अनु + क्रमुँ + णिच् + लोट् + सिप् ।"
+        val passive = "दत्त + सुँ बृहत्तर + टा अनु + क्रमुँ + णिच् + यक् + लोट् + त ।"
+        fun last(sentence: String) = assertIs<ExecutionResult.Success>(PaniniVM().evalScript(before + list + sentence).last(), sentence).typedValue
+        assertEquals(last(active), last(passive))
+        for ((index, sentence) in listOf(active, passive).withIndex()) {
+            val stated = sentence.replace("बृहत्तर + टा", "बृहत्तर + टा करण + टा")
+            assertEquals(last(active), last(stated), stated)
+            assertEquals(compiled(before + list + active, "StatedOrder$index")["LastResult"], compiled(before + list + stated, "StatedOrderSaid$index")["LastResult"], stated)
+        }
+        assertEquals(compiled(before + list + active, "PassiveMeansActive")["LastResult"], compiled(before + list + passive, "PassiveMeans")["LastResult"])
+    }
+
+    @Test fun `an instruction may be told which word is its means`() {
+        val five = "पञ्चन् + शस् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        for ((index, case) in listOf("एक + टा करण + टा अङ्क + अम् वृधुँ + णिच् + लोट् + सिप् ।" to 6L, "अङ्क + अम् द्वि + भ्याम् करण + भ्याम् वृधुँ + णिच् + लोट् + सिप् ।" to 7L,
+            "अङ्क + सुँ त्रि + भिस् कृ + ल्युट् + भिस् वृधुँ + णिच् + यक् + लोट् + त ।" to 8L).withIndex()) {
+            val source = five + case.first
+            assertEquals(case.second, assertIs<SanskritValue.Sankhya>(compiled(source, "StatedMeans$index")["अङ्क"]).value, case.first)
+            assertEquals(listOf(listOf("षट्", "सप्त", "अष्ट")[index]), printed("$source\nअङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।"), case.first)
+        }
+        // A value of that name is still a value.
+        val named = "त्रि + शस् करण + ङि स्था + णिच् + लोट् + सिप् ।\n${five}अङ्क + अम् करण + टा वृधुँ + णिच् + लोट् + सिप् ।"
+        assertEquals(8L, assertIs<SanskritValue.Sankhya>(compiled(named, "NamedKarana")["अङ्क"]).value)
+        assertEquals(listOf("अष्ट"), printed("$named\nअङ्क + अम् मुद्र् + णिच् + लोट् + सिप् ।"))
+    }
+
     @Test fun `viramyatam stops the script`() {
         val source = "एक + अम् मुद्र् + णिच् + लोट् + सिप् ।\nवि + रमुँ + यक् + लोट् + त ।\nद्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।"
         assertEquals(listOf("एक"), printed(source))

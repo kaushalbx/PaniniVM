@@ -1007,6 +1007,22 @@ class PvmUktiSadhaka(
         }
     }
 
+    private fun matchingDhatus(written: String) = DhatuPatha.all.filter { candidate ->
+        sameDhatuSurface(candidate.upadesha, written) ||
+            sameDhatuSurface(candidate.derivationalSurface, written) ||
+            sameDhatuSurface(candidate.sourceSurface, written)
+    }
+
+    private fun chosenDhatu(matching: List<dev.panini.dhatupatha.Dhatu>, gana: DhatuGana?): dev.panini.dhatupatha.Dhatu? =
+        gana?.let { asked -> matching.firstOrNull { it.gana == asked } }
+            ?: matching.firstOrNull { it.preferredForSourceDerivation }
+            ?: matching.firstOrNull { it.operations.isNotEmpty() }
+            ?: matching.singleOrNull()
+
+    /** The root of the Dhātupāṭha that [tinganta] is derived from, or null where what is written does not settle it. */
+    fun dhatuOf(tinganta: TingantaPada): dev.panini.dhatupatha.Dhatu? =
+        chosenDhatu(matchingDhatus(tinganta.dhatu.mulaDhatu), tinganta.lexicalGanaConstraint())
+
     fun sadhayaTinganta(tinganta: TingantaPada): String {
         if (NaturalScriptStop.matchesHead(tinganta) && !tinganta.isBhaveImperative()) return "विरम"
         if (tinganta.hasContradictorySanadiVikarana()) return tinganta.sourceText
@@ -1017,20 +1033,11 @@ class PvmUktiSadhaka(
         }
         val rawDhatu = tinganta.dhatu.mulaDhatu
         val explicitGana = tinganta.lexicalGanaConstraint()
-        val matchingDhatus = DhatuPatha.all.filter { candidate ->
-            sameDhatuSurface(candidate.upadesha, rawDhatu) ||
-                sameDhatuSurface(candidate.derivationalSurface, rawDhatu) ||
-                sameDhatuSurface(candidate.sourceSurface, rawDhatu)
-        }
+        val matchingDhatus = matchingDhatus(rawDhatu)
         if (explicitGana != null && matchingDhatus.none { it.gana == explicitGana }) {
             return tinganta.sourceText
         }
-        val derivationEntry = (
-            explicitGana?.let { gana -> matchingDhatus.firstOrNull { it.gana == gana } }
-                ?: matchingDhatus.firstOrNull { it.preferredForSourceDerivation }
-                ?: matchingDhatus.firstOrNull { it.operations.isNotEmpty() }
-                ?: matchingDhatus.singleOrNull()
-            )
+        val derivationEntry = chosenDhatu(matchingDhatus, explicitGana)
         // With क्यङ् the "root" is a nominal stem (3.1.11), written as it is: शब्द is not the curādi root शब्दँ.
         val derivationDhatu = if (tinganta.dhatu.sanadiPratyayas == listOf("क्यङ्")) rawDhatu else derivationEntry?.upadesha ?: rawDhatu
         // The upasarga joins read only the root's upadeśa as the Dhātupāṭha teaches it (6.1.89, 8.2.19, 8.3.64–8.3.102):

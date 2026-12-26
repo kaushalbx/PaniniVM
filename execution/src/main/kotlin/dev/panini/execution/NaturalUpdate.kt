@@ -21,16 +21,25 @@ import dev.panini.vyakaranam.ast.SupBearingPada
 import dev.panini.vyakaranam.ast.SupPratyaya
 import dev.panini.vyakaranam.ast.TingPratyaya
 import dev.panini.vyakaranam.ast.TingantaPada
+import dev.panini.execution.binding.referenceKey
 
 /**
  * Giving a name its value without saying that it is placed anywhere:
  * अङ्कः पञ्च भवतु, "let अङ्क be five" (लोट् 3.3.162); अङ्कम् एकेन वर्धय, "increase it by one"; अङ्कात् एकम् अपनय, "take one
- * from it" (1.4.24 ध्रुवमपायेऽपादानम्). Each does what अङ्के … स्थापय does.
+ * from it" (1.4.24 ध्रुवमपायेऽपादानम्). Each does what अङ्के … स्थापय does. In the passive the verb expresses the object, which then
+ * stands in the nominative (3.4.69, 2.3.46): अङ्कः एकेन वर्ध्यताम्, अङ्कात् एकम् अपनीयताम्.
  */
 object NaturalUpdate {
+    /** The names whose value [node] changes without a plain placing: by भवतु, वर्धय or अपनय, or by a change inside what they hold. */
+    fun changedNames(node: Invocation, procedures: Set<String> = emptySet()): Set<String> = listOfNotNull(
+        placing(node)?.vakya?.padas?.filterIsInstance<SubantaPada>()?.firstOrNull { it.sup.affixCandidates == listOf(SupAffix.NGI) },
+        NestedData.change(node, procedures)?.path?.owner, NestedData.placing(node, procedures)?.path?.owner,
+        NestedData.placings(node, procedures)?.first,
+    ).map { it.pratipadika.referenceKey() }.toSet()
+
     /** The same change as a placing, or null when [node] makes none. */
     fun placing(node: Invocation): Invocation? {
-        val sentence = node.vakya as? AkhyataVakya ?: return null
+        val sentence = dev.panini.execution.binding.StatedMeans.unsaid(node).vakya as? AkhyataVakya ?: return null
         val verb = sentence.tinganta
         val words = sentence.padas.filterNot { it === verb }
         val nominals = words.map { it as? SupBearingPada ?: return null }
@@ -51,18 +60,23 @@ object NaturalUpdate {
     }
 
     private fun changing(verb: TingantaPada, nominals: List<SupBearingPada>): List<Pada>? {
-        if (!verb.lakara.commands || verb.isKarmani) return null
+        if (!verb.lakara.commands) return null
         val root = verb.dhatu.mulaDhatu
-        val grows = root in setOf("वृध्", "वृधुँ") && verb.dhatu.sanadiAffixes == listOf(SanadiAffix.NIC) && verb.upasargas.isEmpty()
+        val grows = growsBy(verb)
         val takes = root in setOf("नी", "णीञ्") && verb.dhatu.sanadiAffixes.isEmpty() && verb.upasargaIdentities == listOf(Upasarga.APA)
         if (!grows && !takes) return null
-        val (nameCase, byCase) = if (grows) Vibhakti.DVITIYA to Vibhakti.TRTIYA else Vibhakti.PANCHAMI to Vibhakti.DVITIYA
+        val objectCase = if (verb.isKarmani) Vibhakti.PRATHAMA else Vibhakti.DVITIYA
+        val (nameCase, byCase) = if (grows) objectCase to Vibhakti.TRTIYA else Vibhakti.PANCHAMI to objectCase
         val name = nominals.singleOrNull { isName(it) && it.sup.supports(nameCase) } as? SubantaPada ?: return null
         val by = nominals.single { it !== name }.takeIf { it.sup.supports(byCase) } ?: return null
         val head = if (grows) "योग" else ValuePhrases.DIFFERENCE
         return listOf(name.inCase(Vibhakti.SASTHI) ?: return null, by.inCase(Vibhakti.SASTHI) ?: return null, AvyayaPada("च", "च"),
             SubantaPada("$head + अम्", MulaPratipadika(head, head), SupPratyaya("अम्", "अम्")), name.place(), placingVerb(verb))
     }
+
+    /** Whether [verb] is वर्धय, whose instrumental says by how much; it is a means, also where its operation declares no such slot. */
+    internal fun growsBy(verb: TingantaPada): Boolean = verb.dhatu.mulaDhatu in setOf("वृध्", "वृधुँ") &&
+        verb.dhatu.sanadiAffixes == listOf(SanadiAffix.NIC) && verb.upasargas.isEmpty()
 
     private val comparisons = setOf("सम", "न्यून", "अधिक")
 

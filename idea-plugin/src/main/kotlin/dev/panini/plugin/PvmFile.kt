@@ -6,8 +6,6 @@ import com.intellij.psi.FileViewProvider
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.openapi.util.ModificationTracker
-import com.intellij.openapi.util.Key
-import com.intellij.psi.util.CachedValue
 import dev.panini.vyakaranam.ast.ProgramDocument
 import dev.panini.vyakaranam.ast.Pada
 import dev.panini.vyakaranam.ast.Invocation
@@ -19,9 +17,6 @@ import dev.panini.vyakaranam.parser.PaniniParser
 import dev.panini.analysis.UktiAnalysis
 import dev.panini.analysis.KarakaRelation
 import dev.panini.analysis.KriyaFrame
-import dev.panini.execution.PvmScript
-import dev.panini.execution.PvmScriptStatement
-import dev.panini.execution.binding.VyakaranamExecutionAdapter
 
 class PvmFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, PvmLanguage.INSTANCE) {
     private val sourceModificationTracker = ModificationTracker { this.viewProvider.modificationStamp }
@@ -41,27 +36,7 @@ class PvmFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, PvmLan
     }
 
     /** Shared canonical sentence analysis for annotations, docs, and navigation. */
-    fun canonicalGrammarAnalyses(): List<UktiAnalysis> = CachedValuesManager.getManager(project).getCachedValue(
-        this,
-        GRAMMAR_ANALYSES_KEY,
-        {
-            val analyses = canonicalDocument()?.let { document ->
-                PvmScript.fromDocument(document).flatMap { statement ->
-                    when (statement) {
-                        is PvmScriptStatement.Sentence -> listOf(statement)
-                        is PvmScriptStatement.PrakriyaDefinition -> statement.body
-                        else -> emptyList()
-                    }
-                }.mapNotNull { sentence ->
-                    sentence.ukti?.let {
-                        runCatching { VyakaranamExecutionAdapter.analyzeAsWritten(it) }.getOrNull()
-                    }
-                }
-            }.orEmpty()
-            CachedValueProvider.Result.create(analyses, sourceModificationTracker)
-        },
-        false,
-    )
+    fun canonicalGrammarAnalyses(): List<UktiAnalysis> = canonicalDocument()?.let(PvmGrammarAnalyses::of).orEmpty()
 
     /** Resolve an editor offset to its analyzed kriyā frame and optional kāraka relation. */
     fun canonicalSemanticFrameAt(offset: Int): Pair<KriyaFrame, KarakaRelation?>? {
@@ -112,10 +87,4 @@ class PvmFile(viewProvider: FileViewProvider) : PsiFileBase(viewProvider, PvmLan
             val span = invocation.relationSpan()!!
             span.endExclusive - span.start
         }
-
-    private companion object {
-        val GRAMMAR_ANALYSES_KEY = Key.create<CachedValue<List<UktiAnalysis>>>(
-            "dev.panini.plugin.canonicalGrammarAnalyses",
-        )
-    }
 }

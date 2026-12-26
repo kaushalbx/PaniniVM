@@ -164,6 +164,24 @@ class VoiceRoleConstructionTest {
         assertTrue(analysis("तद् + सुँ गम् + तुमुँन् मन् + लट् + इट्").frames.single().infinitiveRoles.isEmpty())
     }
 
+    @Test fun `the speaker may say which instrumental is the means and which the agent`() {
+        val means = roles("राम + टा यन्त्र + टा करण + टा फल + सुँ खाद् + यक् + लट् + त")
+        assertEquals(listOf(Karaka.KARTR, Karaka.KARANA, Karaka.KARANA, Karaka.KARMAN), means.values.toList())
+        assertEquals(Karaka.KARANA, roles("यन्त्र + टा डुकृञ् + ल्युट् + टा फल + सुँ खाद् + यक् + लट् + त")["यन्त्र+टा"])
+        val agent = roles("यन्त्र + टा राम + टा कर्तृ + टा फल + सुँ खाद् + यक् + लट् + त")
+        assertEquals(listOf(Karaka.KARANA, Karaka.KARTR, Karaka.KARTR, Karaka.KARMAN), agent.values.toList())
+        val joined = roles("राम + टा सीता + टा च यन्त्र + टा करण + टा फल + सुँ खाद् + यक् + लट् + त")
+        assertEquals(listOf(Karaka.KARTR, Karaka.KARTR, Karaka.KARANA), joined.values.take(3))
+        assertEquals(null, roles("राम + टा यन्त्र + टा फल + सुँ खाद् + यक् + लट् + त")["राम+टा"], "Unsaid, it stays open.")
+    }
+
+    @Test fun `a word whose form shows an agent or a means settles the other instrumental`() {
+        val mine = roles("अस्मद् + टा यन्त्र + टा फल + सुँ खाद् + यक् + लट् + त")
+        assertEquals(Karaka.KARTR to Karaka.KARANA, mine["अस्मद्+टा"] to mine["यन्त्र+टा"])
+        val sickle = roles("राम + टा दात्र + टा फल + सुँ लूञ् + यक् + लट् + त")
+        assertEquals(Karaka.KARTR to Karaka.KARANA, sickle["राम+टा"] to sickle["दात्र+टा"])
+    }
+
     @Test fun `passive instrumental defaults to karta unless it names a tool`() {
         assertEquals(Karaka.KARTR, roles("राम + टा गम् + यक् + लट् + त")["राम+टा"])
         val passive = roles("राम + टा ग्राम + सुँ गम् + यक् + लट् + त")

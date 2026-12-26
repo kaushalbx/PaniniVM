@@ -33,6 +33,8 @@ data class ExecutionScope(
      * suspension is returned as a result.
      */
     val requestAuthority: ((ExecutionResult) -> ExecutionScope?)? = null,
+    /** Watches the program run, for a debugger or a test runner. */
+    val observer: ExecutionObserver? = null,
 )
 
 sealed interface AuthorityDecision {

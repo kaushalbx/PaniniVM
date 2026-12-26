@@ -1,5 +1,6 @@
 package dev.panini.plugin.run
 
+import dev.panini.compiler.BytecodeCompiler
 import java.io.File
 import java.net.URI
 
@@ -23,7 +24,17 @@ internal class PvmCliProcessLauncher(
         .redirectErrorStream(true)
         .start()
 
+    /** Compiles [script] into [classes] and starts the class it became; its own mistakes are thrown as the compiler says them. */
+    fun startCompiled(script: File, classes: File, workingDirectory: File): Process {
+        File(classes, "$COMPILED_CLASS.class").writeBytes(BytecodeCompiler.compileFile(script, COMPILED_CLASS))
+        return ProcessBuilder(File(javaHome, "bin/java").absolutePath, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp",
+            classpathProvider() + File.pathSeparator + classes.absolutePath, COMPILED_CLASS)
+            .directory(workingDirectory).redirectErrorStream(true).start()
+    }
+
     private companion object {
+        const val COMPILED_CLASS = "PvmProgram"
+
         fun pluginRuntimeClasspath(): String {
             val entries = linkedSetOf<String>()
             System.getProperty("java.class.path")

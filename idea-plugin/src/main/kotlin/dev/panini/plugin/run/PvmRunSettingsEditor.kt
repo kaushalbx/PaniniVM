@@ -1,33 +1,35 @@
 package dev.panini.plugin.run
 
+import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.options.SettingsEditor
+import com.intellij.openapi.ui.ComboBox
+import com.intellij.openapi.ui.TextBrowseFolderListener
+import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.util.ui.FormBuilder
-import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JPanel
-import javax.swing.JTextField
 
 class PvmRunSettingsEditor : SettingsEditor<PvmRunConfiguration>() {
-    private val myPanel: JPanel
-    private val scriptPathField = JTextField()
-    private val executionModeComboBox = JComboBox(arrayOf("Direct VM (In-Process)", "CLI Process (Isolated)"))
+    private val scriptPathField = TextFieldWithBrowseButton().apply {
+        val descriptor = FileChooserDescriptor(true, true, false, false, false, false).withFileFilter { it.extension == "pvm" }
+        descriptor.title = "PaniniVM Program or Test Folder"
+        addBrowseFolderListener(TextBrowseFolderListener(descriptor))
+    }
+    private val modeComboBox = ComboBox(PvmRunMode.entries.toTypedArray())
+    private val panel: JPanel = FormBuilder.createFormBuilder()
+        .addLabeledComponent("Script or folder:", scriptPathField)
+        .addLabeledComponent("Run with:", modeComboBox)
+        .panel
 
-    init {
-        myPanel = FormBuilder.createFormBuilder()
-            .addLabeledComponent("Script path:", scriptPathField)
-            .addLabeledComponent("Execution mode:", executionModeComboBox)
-            .panel
+    override fun resetEditorFrom(configuration: PvmRunConfiguration) {
+        scriptPathField.text = configuration.scriptPath.orEmpty()
+        modeComboBox.selectedItem = configuration.mode
     }
 
-    override fun resetEditorFrom(s: PvmRunConfiguration) {
-        scriptPathField.text = s.scriptPath ?: ""
-        executionModeComboBox.selectedIndex = if (s.runViaVm) 0 else 1
+    override fun applyEditorTo(configuration: PvmRunConfiguration) {
+        configuration.scriptPath = scriptPathField.text
+        configuration.mode = modeComboBox.selectedItem as PvmRunMode
     }
 
-    override fun applyEditorTo(s: PvmRunConfiguration) {
-        s.scriptPath = scriptPathField.text
-        s.runViaVm = (executionModeComboBox.selectedIndex == 0)
-    }
-
-    override fun createEditor(): JComponent = myPanel
+    override fun createEditor(): JComponent = panel
 }

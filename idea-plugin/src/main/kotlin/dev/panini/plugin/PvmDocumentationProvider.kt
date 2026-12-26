@@ -39,8 +39,11 @@ import dev.panini.vyakaranam.ast.semanticKey
 import dev.panini.vyakaranam.ast.PrakriyaVisibility
 
 class PvmDocumentationProvider : AbstractDocumentationProvider() {
+    override fun getCustomDocumentationElement(editor: com.intellij.openapi.editor.Editor, file: com.intellij.psi.PsiFile,
+        contextElement: PsiElement?, targetOffset: Int): PsiElement? = PvmSutraLinks.at(contextElement, targetOffset)
 
     override fun generateDoc(element: PsiElement?, originalElement: PsiElement?): String? {
+        if (element is PvmSutraElement) return PvmSutraLinks.html(element.number)
         val target = originalElement ?: element ?: return null
         val text = target.text.trim()
         if (text.isEmpty()) return null

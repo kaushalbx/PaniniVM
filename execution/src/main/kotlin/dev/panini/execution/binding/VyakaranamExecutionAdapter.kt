@@ -497,7 +497,7 @@ object VyakaranamExecutionAdapter {
             return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(error.message ?: "Invalid prior-action construction.", error.languageDiagnostic("Invalid prior-action construction.", input.text)))
         }
         val executableUkti = when (val frequency = analyzeFrequencyAst(loweredUkti)) {
-            is FrequencyAnalysis.Resolved -> sameSentence(frequency.ukti)
+            is FrequencyAnalysis.Resolved -> sameSentence(StatedMeans.lower(frequency.ukti.body).let { body -> if (body === frequency.ukti.body) frequency.ukti else frequency.ukti.copy(body = body) })
             is FrequencyAnalysis.Invalid -> return AnalyzedExecutionBinding(ExecutionBindingResult.Invalid(
                 frequency.diagnostic.message,
                 dev.panini.execution.ExecutionDiagnostic.from(frequency.diagnostic),

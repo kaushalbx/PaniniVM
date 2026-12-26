@@ -1,6 +1,11 @@
 package dev.panini.plugin.run
 
 import com.intellij.execution.DefaultExecutionResult
+import com.intellij.execution.ui.ConsoleView
+import dev.panini.execution.ExecutionObserver
+import dev.panini.execution.ProgramStopped
+import dev.panini.execution.SentenceStop
+import java.nio.file.Files
 import com.intellij.execution.Executor
 import com.intellij.execution.configurations.LocatableConfigurationBase
 import com.intellij.execution.configurations.LocatableRunConfigurationOptions
@@ -80,6 +85,7 @@ internal class PvmProcessHandler : ProcessHandler() {
 class PvmRunConfigurationOptions : LocatableRunConfigurationOptions() {
     var scriptPath: String? by string("")
     var runViaVm: Boolean by property(true)
+    var runMode: String? by string("")
 }
 
 /**
@@ -111,6 +117,14 @@ class PvmRunConfiguration(
             options.runViaVm = value
         }
 
+    /** A configuration saved before there were modes says only whether it runs inside the IDE. */
+    var mode: PvmRunMode
+        get() = PvmRunMode.entries.firstOrNull { it.name == options.runMode } ?: if (runViaVm) PvmRunMode.VM else PvmRunMode.CLI
+        set(value) {
+            options.runMode = value.name
+            options.runViaVm = value == PvmRunMode.VM
+        }
+
     override fun getConfigurationEditor(): SettingsEditor<out RunConfiguration> {
         return PvmRunSettingsEditor()
     }
@@ -124,6 +138,7 @@ class PvmRunConfiguration(
 
     override fun checkConfiguration() {
         val file = resolvedScriptFile() ?: throw RuntimeConfigurationError("Script path is not specified.")
+        if (mode == PvmRunMode.TEST && file.isDirectory) return
         if (!file.extension.equals("pvm", ignoreCase = true)) {
             throw RuntimeConfigurationError("PaniniVM run configurations require a .pvm script.")
         }
@@ -131,88 +146,64 @@ class PvmRunConfiguration(
         if (!file.isFile) throw RuntimeConfigurationError("Script path is not a file: ${file.path}")
     }
 
-    override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState {
-        return RunProfileState { _, _ ->
-            val project = environment.project
-            val consoleView = TextConsoleBuilderFactory.getInstance().createBuilder(project).console
-
+    override fun getState(executor: Executor, environment: ExecutionEnvironment): RunProfileState =
+        if (mode == PvmRunMode.TEST) PvmTestRunState(this, environment) else RunProfileState { _, _ ->
             val processHandler = PvmProcessHandler()
+            val consoleView = console()
             consoleView.attachToProcess(processHandler)
             processHandler.startNotify()
-
-            ApplicationManager.getApplication().executeOnPooledThread {
-                if (processHandler.cancellationRequested) return@executeOnPooledThread
-                val file = resolvedScriptFile()
-                if (file == null) {
-                    processHandler.notifyTextAvailable("Error: Script path is not specified\n", ProcessOutputTypes.STDERR)
-                    processHandler.terminate(1)
-                    return@executeOnPooledThread
-                }
-                if (!file.isFile || !file.extension.equals("pvm", ignoreCase = true)) {
-                    processHandler.notifyTextAvailable("Error: Invalid PaniniVM script file: ${file.path}\n", ProcessOutputTypes.STDERR)
-                    processHandler.terminate(1)
-                    return@executeOnPooledThread
-                }
-
-                if (runViaVm) {
-                    try {
-                        val exitCode = PvmRunExecutor().execute(
-                            file = file,
-                            input = processHandler.input,
-                            output = processHandler.consoleStream(ProcessOutputTypes.STDOUT),
-                        )
-                        processHandler.terminate(
-                            if (processHandler.cancellationRequested) PvmProcessHandler.CANCELLED_EXIT_CODE
-                            else exitCode,
-                        )
-                    } catch (failure: Throwable) {
-                        if (!processHandler.cancellationRequested) {
-                            processHandler.notifyTextAvailable(
-                                "Error during execution: ${failure.message ?: failure::class.java.simpleName}\n",
-                                ProcessOutputTypes.STDERR,
-                            )
-                        }
-                        processHandler.terminate(
-                            if (processHandler.cancellationRequested) PvmProcessHandler.CANCELLED_EXIT_CODE else 1,
-                        )
-                    }
-                } else {
-                    val basePath = project.basePath ?: ""
-
-                    try {
-                        processHandler.notifyTextAvailable("=== PaniniVM Script Execution (CLI Process): ${file.name} ===\n", ProcessOutputTypes.STDOUT)
-                        val workingDirectory = basePath.takeIf(String::isNotBlank)?.let(::File)
-                            ?.takeIf(File::isDirectory) ?: file.parentFile ?: File(".").absoluteFile
-                        val process = PvmCliProcessLauncher().start(file, workingDirectory)
-                        if (!processHandler.bind(process)) return@executeOnPooledThread
-
-                        ApplicationManager.getApplication().executeOnPooledThread {
-                            runCatching {
-                                processHandler.input.copyTo(process.outputStream)
-                                process.outputStream.close()
-                            }
-                        }
-
-                        process.inputStream.bufferedReader().use { reader ->
-                            var line = reader.readLine()
-                            while (line != null) {
-                                processHandler.notifyTextAvailable(line + "\n", ProcessOutputTypes.STDOUT)
-                                line = reader.readLine()
-                            }
-                        }
-
-                        val exitCode = process.waitFor()
-                        processHandler.terminate(exitCode)
-                    } catch (e: Throwable) {
-                        val stackTrace = java.io.StringWriter().also { e.printStackTrace(java.io.PrintWriter(it)) }.toString()
-                        processHandler.notifyTextAvailable("Error during execution:\n$stackTrace\n", ProcessOutputTypes.STDERR)
-                        processHandler.terminate(1)
-                    }
-                }
-            }
-
+            ApplicationManager.getApplication().executeOnPooledThread { run(processHandler) }
             DefaultExecutionResult(consoleView, processHandler)
+        }
+
+    /** A console whose errors link to their lines. */
+    internal fun console(): ConsoleView = TextConsoleBuilderFactory.getInstance().createBuilder(project).also { builder ->
+        resolvedScriptFile()?.let { builder.addFilter(PvmErrorLineFilter(project, it)) }
+        builder.addFilter(dev.panini.plugin.PvmSutraConsoleFilter(project))
+    }.console
+
+    /** Runs the program to its end on this thread. [observer] watches it where it runs inside the IDE. */
+    internal fun run(processHandler: PvmProcessHandler, observer: ExecutionObserver = StopWhenCancelled(processHandler),
+        mode: PvmRunMode = this.mode) {
+        if (processHandler.cancellationRequested) return
+        fun fail(message: String) {
+            processHandler.notifyTextAvailable("$message\n", ProcessOutputTypes.STDERR)
+            processHandler.terminate(1)
+        }
+        val file = resolvedScriptFile() ?: return fail("Error: Script path is not specified")
+        if (!file.isFile || !file.extension.equals("pvm", ignoreCase = true)) return fail("Error: Invalid PaniniVM script file: ${file.path}")
+        try {
+            val exitCode = if (mode == PvmRunMode.VM) PvmRunExecutor(observer).execute(file, processHandler.input,
+                processHandler.consoleStream(ProcessOutputTypes.STDOUT)) else runProcess(file, processHandler)
+            processHandler.terminate(if (processHandler.cancellationRequested) PvmProcessHandler.CANCELLED_EXIT_CODE else exitCode ?: return)
+        } catch (failure: Throwable) {
+            if (processHandler.cancellationRequested) processHandler.terminate(PvmProcessHandler.CANCELLED_EXIT_CODE)
+            else fail("Error during execution: ${failure.message ?: failure::class.java.simpleName}")
         }
     }
 
+    /** The exit code, or null where the run was stopped before its process began. */
+    private fun runProcess(file: File, processHandler: PvmProcessHandler): Int? {
+        val workingDirectory = project.basePath?.let(::File)?.takeIf(File::isDirectory) ?: file.absoluteFile.parentFile
+        val launcher = PvmCliProcessLauncher()
+        val classes = if (mode == PvmRunMode.COMPILED) Files.createTempDirectory("pvm-compiled").toFile() else null
+        try {
+            val process = if (classes == null) launcher.start(file, workingDirectory) else launcher.startCompiled(file, classes, workingDirectory)
+            if (!processHandler.bind(process)) return null
+            ApplicationManager.getApplication().executeOnPooledThread {
+                runCatching { process.outputStream.use { processHandler.input.copyTo(it) } }
+            }
+            process.inputStream.bufferedReader().forEachLine { processHandler.notifyTextAvailable("$it\n", ProcessOutputTypes.STDOUT) }
+            return process.waitFor()
+        } finally {
+            classes?.deleteRecursively()
+        }
+    }
+}
+
+/** Ends a program that runs inside the IDE when Stop is pressed, even one that would never end by itself. */
+internal open class StopWhenCancelled(private val processHandler: PvmProcessHandler) : ExecutionObserver {
+    override fun beforeSentence(stop: SentenceStop) {
+        if (processHandler.cancellationRequested) throw ProgramStopped()
+    }
 }
