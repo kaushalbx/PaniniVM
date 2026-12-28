@@ -25,6 +25,7 @@ object MitamHrasvahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun site(context: DerivationState): DerivationTerm? {
         val nic = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) }
+        if (context.terms.lastOrNull()?.let { it.id == "krt" && it.upadesha == "खच्" } == true) return null // 6.4.94
         if (nic < 1 || context.terms.any { it.itProcessingPending }) return null
         // With चङ् 7.4.1 shortens the same vowel: अचीचयत्, अचीचपत्.
         if (context.effectiveContext.rupa.lakara == Lakara.LUNG && context.terms.none { it.upadesha == "सन्" } && context.effectiveContext.rupa.prayoga !in setOf(Prayoga.KARMANI, Prayoga.BHAVE)) return null

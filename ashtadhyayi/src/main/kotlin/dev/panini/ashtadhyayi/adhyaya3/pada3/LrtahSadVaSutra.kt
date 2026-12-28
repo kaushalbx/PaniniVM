@@ -30,13 +30,13 @@ object LrtahSadVaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         return context.effectiveContext.rupa.lakara == Lakara.LRT &&
             context.samjnas.any { it.samjna == Samjna.SATR || it.samjna == Samjna.SANAC } &&
-            context.terms.any { it.kind == TermKind.DHATU } && context.terms.none { it.kind == TermKind.PRATYAYA }
+            context.terms.any { it.kind == TermKind.DHATU } && context.terms.none { it.kind == TermKind.PRATYAYA && it.upadesha !in setOf("णिच्", "सन्", "यङ्") }
     }
 
     override fun apply(context: DerivationState): DerivationChange {
         val sanac = context.samjnas.any { it.samjna == Samjna.SANAC }
         val upadesha = if (sanac) "शानच्" else "शतृँ"
-        val affix = DerivationTerm(if (sanac) "sanac_pratyaya" else "satr_pratyaya", upadesha, TermKind.PRATYAYA,
+        val affix = DerivationTerm("krt", upadesha, TermKind.PRATYAYA,
             upadesha = upadesha, createdBySutra = sutra, itProcessingPhase = ItProcessingPhase.RAW_UPADESHA)
         return DerivationChange(context.copy(terms = context.terms + affix, stage = DerivationStage.PRATYAYA_SELECTED),
             "3.3.14 puts the sat affix $upadesha in place of लृट्.")

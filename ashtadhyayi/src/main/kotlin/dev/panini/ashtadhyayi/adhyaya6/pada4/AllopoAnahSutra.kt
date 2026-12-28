@@ -46,17 +46,20 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
         if (stem.varnas.takeLast(2) != an) return false
 
         // 6.4.137: na saṃyogād vamantāt - Elision of 'a' is blocked after conjuncts ending in v/m (ātmanā, brahmaṇā, karmaṇā)
-        val isConjunctOrVamanta = stem.varnas.takeLast(4).let { it.size == 4 && it[0] is Vyanjana && it[1] in setOf(Vyanjana.VA, Vyanjana.MA) } ||
-            stem.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.NA)
-        if (isConjunctOrVamanta) return false
+        if (afterClusterInVaOrMa(stem)) return false
 
         // 2. Affix must start with a vowel (ac-adi bha affix)
         val isVowelAffix = affix.varnas.firstOrNull() is Svara
         val isBhaVowelAffix = isVowelAffix && affix.id in setOf(
-            "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-ngi", "sup-sas"
+            "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-sas" // ङि: 6.4.136
         )
-        return isBhaVowelAffix
+        // आह्निक: 6.4.145 keeps the ṭi of अहन् before a taddhita, and its अ goes by this sūtra.
+        return isBhaVowelAffix || isVowelAffix && context.isBlockedAtBoundary("6.4.144", stem.id, affix.id) && stem.upadesha == "अहन्"
     }
+
+    /** 6.4.137 न संयोगाद्वमन्तात्: आत्मना, यज्वना. */
+    internal fun afterClusterInVaOrMa(stem: dev.panini.derivation.DerivationTerm) = stem.varnas.takeLast(4).let { it.size == 4 && it[0] is Vyanjana && it[1] in setOf(Vyanjana.VA, Vyanjana.MA) } ||
+        stem.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.NA)
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = context.terms[context.terms.size - 2]

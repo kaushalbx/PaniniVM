@@ -11,6 +11,14 @@ import dev.panini.shiksha.renderWithOrthographicSigns
  */
 internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = SandhiEngine(),
     private val lexicon: DerivedVisargaLexicon? = null) {
+    /** The words asked for last, so that both modes of a row look each of them up once. */
+    private val recent = object : LinkedHashMap<String, List<DerivedVisargaLexicon.PadaCandidate>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, List<DerivedVisargaLexicon.PadaCandidate>>) = size > 64
+    }
+
+    fun candidates(word: String): List<DerivedVisargaLexicon.PadaCandidate> =
+        if (lexicon == null) emptyList() else synchronized(recent) { recent[word] } ?: lexicon.padaCandidates(word).also { synchronized(recent) { recent[word] = it } }
+
     class InvalidPadaInput(val wordIndex: Int, val word: String, cause: Exception) :
         IllegalArgumentException("Input pada ${wordIndex + 1} '$word' cannot be parsed: ${cause.message}", cause)
 
@@ -35,8 +43,7 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
                 var offset = 0
                 val signs = group.flatMap { pada ->
                     val term = pada.term
-                    val projected = (term.orthographicSigns + term.phonologicalText.sourceOrthographicSigns)
-                        .distinct().map { it.copy(afterVarnaCount = it.afterVarnaCount + offset) }
+                    val projected = term.sourceAndCurrentSigns().map { it.copy(afterVarnaCount = it.afterVarnaCount + offset) }
                     offset += term.varnas.size
                     projected
                 }
@@ -61,14 +68,25 @@ internal class SandhiSequenceEvaluator(private val engine: SandhiEngine = Sandhi
                 throw InvalidPadaInput(index, word, failure)
             }
             val id = "corpus_pada_$index"
-            val candidates = lexicon?.padaCandidates(word).orEmpty()
+            val candidates = candidates(word)
             val plain = SandhiEngine.Pada(DerivationTerm(id, word, TermKind.PRATIPADIKA, upadesha = word))
             // A plain reading infers nothing when the word does not end in visarga, so a proven
             // analysis (a dual name मृगी, pragṛhya by 1.1.11) adds to it and never hides the ordinary word.
             val keepsPlain = plain.term.varnas.lastOrNull() !is dev.panini.shiksha.Ayogavaha
-            if (candidates.isEmpty()) listOf(plain)
+            // After a vowel other than अ and आ a visarga from स् and one from र् meet every following sound alike (मुनिः, गीः), so nothing need be known
+            // of the word: both sources are taken, and neither is claimed. After अ and आ they differ (रामः, पुनः), and the word waits for its proof.
+            // 1.1.15: a particle of the cādi gaṇa in ओ (आहो, अहो, अथो) is pragṛhya. The same letters may be another word before its sandhi, so the plain reading stays.
+            if (candidates.isEmpty() && plain.term.varnas.lastOrNull() == dev.panini.shiksha.Svara.O && dev.panini.ganapatha.ChadiGana.contains(word))
+                listOf(plain, plain.copy(samjnas = setOf(dev.panini.shiksha.Samjna.NIPATA)))
+            else if (candidates.isEmpty() && plain.term.varnas.lastOrNull() == dev.panini.shiksha.Ayogavaha.VISARGA &&
+                plain.term.varnas.getOrNull(plain.term.varnas.lastIndex - 1).let { it is dev.panini.shiksha.Svara && it != dev.panini.shiksha.Svara.A && it != dev.panini.shiksha.Svara.AA })
+                listOf(plain.copy(visargaSource = VisargaSource.S), plain.copy(visargaSource = VisargaSource.R))
+            else if (candidates.isEmpty()) listOf(plain)
             else (if (keepsPlain) listOf(plain) else emptyList()) + candidates.map { candidate ->
-                engine.padaFromDerivation(candidate.derivation, id).copy(visargaSource = candidate.pada.visargaSource)
+                val derived = engine.padaFromDerivation(candidate.derivation, id).copy(visargaSource = candidate.pada.visargaSource)
+                // The written word keeps its own sounds, which carry no mark of the रु; its proof says that the visarga is from स्.
+                if (candidate.respelled) plain.copy(rupa = derived.rupa, samjnas = derived.samjnas,
+                    visargaSource = if (derived.visargaSource == VisargaSource.ESTABLISHED_RU) VisargaSource.S else derived.visargaSource, sourceDerivation = candidate.derivation) else derived
             // Analyses with the same varṇas, rūpa, saṃjñās and visarga source meet every boundary
             // rule alike; one stands for all, so ambiguity does not multiply branches.
             }.distinctBy { listOf(it.term.varnas, it.rupa, it.samjnas, it.visargaSource) }

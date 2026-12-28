@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya6Pada1 {
     val sutras: List<Sutra<*, *>> = listOf(
-        AntashCaTavaiYugapatSutra, AcahKartryakiSutra, AdihSicoNyatarasyamSutra, CauSvaraSutra, AncesChandasySutra, AntodattadUttarapadadSutra, PrajaneViyatehSutra, SidhyaterAparalaukikeSutra, HvahSamprasaranamSutra, NauCaSamshcangohShvehSutra, CayahKiSutra, SphuratiSphulatyorGhaniSutra, JyashCaSutra, LyapiCaSutra, SvapiSyamiVyenamYangiSutra, NaVashahSutra, BibheterHetubhayeSutra, NityamSmayatehSutra, SvapeshCangiSutra, CisphurorNauSutra,
+        DhatosTannimittasyaivaSutra, SutKatPurvahSutra, AntashCaTavaiYugapatSutra, AcahKartryakiSutra, AdihSicoNyatarasyamSutra, CauSvaraSutra, AncesChandasySutra, AntodattadUttarapadadSutra, PrajaneViyatehSutra, SidhyaterAparalaukikeSutra, HvahSamprasaranamSutra, NauCaSamshcangohShvehSutra, CayahKiSutra, SphuratiSphulatyorGhaniSutra, JyashCaSutra, LyapiCaSutra, SvapiSyamiVyenamYangiSutra, NaVashahSutra, BibheterHetubhayeSutra, NityamSmayatehSutra, SvapeshCangiSutra, CisphurorNauSutra,
         SvapadihimsamAcyanitiSutra,
         HrasvanudbhyamMatupSutra,
         ShaturanumoNadyajadiSutra,
@@ -78,11 +78,13 @@ object Adhyaya6Pada1 {
         UsyApadantatSutra,
         AtoGuneSutra,
         EngahPadantadatiSutra,
+        PrakrtyaantahpadamAvyapareSutra, AvyadAvadyadSutra, YajushyUrahSutra, ApoJushanoSutra, AngaItyadauCaSutra,
+        AnudatteCaKudhapareSutra, AvapathasiCaSutra, AngoAnunasikashChandasiSutra, SyashChandasiBahulamSutra,
         AtoRorAplutadSutra,
         HashiCaSutra,
         PrathamayohPurvaSavarnahSutra,
         NadiciSutra,
-        DirghajJasiCaSutra,
+        DirghajJasiCaSutra, VaChandasiSutra,
         DivaUtSutra,
         AmiPurvahSutra,
         TasmacChasoNahPumsiSutra,
@@ -93,7 +95,7 @@ object Adhyaya6Pada1 {
         IkoSavarneShakalyasyaSutra,
         OmangoshcaSutra,
         KshayyaJayyauShakyartheSutra,
-        KrayyastadartheSutra,
+        KrayyastadartheSutra, BhayyapravayyeCaChandasiSutra,
                 AvyaktanukaranasyaAtaItauSutra,
         NamreditasyaAntyasyaTuVaSutra,
         NityamAmrediteDaciSutra,

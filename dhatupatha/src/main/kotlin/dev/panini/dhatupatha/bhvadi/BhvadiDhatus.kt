@@ -8763,6 +8763,7 @@ object BhvadiDhatus {
                 PadaType.ATMANEPADA, ItStatus.SET, Karmatva.AKARMAKA, Accent.UDATTA,
             )
             dhatu(SthaDhatu())
+            dhatu(JuDhatu())
             dhatu(NiDhatu())
             dhatu(PaaDhatu())
             dhatu(BhuDhatu())

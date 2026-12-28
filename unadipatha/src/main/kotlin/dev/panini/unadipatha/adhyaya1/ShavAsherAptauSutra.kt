@@ -18,7 +18,7 @@ object ShavAsherAptauSutra : UnadiSutra(
     roots = setOf(SvadiDhatus.all.single { it.id == "05.0020" }),
     pratyaya = "उरन्",
     pratyayaSurface = "उर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("अशूँ" to Samjna.Rudhi("श्वशुर")),
     rootMeaningMap = mapOf("अशूँ" to Artha.Rudhi("श्वशुर", "father of one's husband or wife")),
     applicationMeaning = Artha.Explanation("आप्त अर्थात् वैवाहिक सम्बन्धी"),

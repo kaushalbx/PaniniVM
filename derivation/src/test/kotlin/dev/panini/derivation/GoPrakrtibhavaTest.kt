@@ -35,15 +35,14 @@ class GoPrakrtibhavaTest {
         assertFalse(SarvatraVibhashaGohSutra.matches(state("गो", "अग्रम्").copy(samjnas = emptySet())))
     }
 
-    @Test fun `preserved short a prevents purvarupa but not unrelated internal nasal rules`() {
+    @Test fun `preserved short a prevents purvarupa and the finished word keeps its nasal`() {
         val result = SandhiEngine().join("गो", "अन्तः", DerivationConfig(
             optionalRulePolicy = OptionalRulePolicy.CUSTOM,
             optionalRuleSelector = { it != "6.1.123" },
         ))
         assertEquals("गोअन्तः", result.final.surface)
         assertTrue(result.applications.any { it.sutra == "6.1.122" })
-        assertTrue(result.applications.any { it.sutra == "8.3.24" })
-        assertTrue(result.applications.any { it.sutra == "8.4.58" })
+        assertTrue(result.applications.none { it.sutra == "8.3.24" || it.sutra == "8.4.58" })
         assertFalse(result.applications.any { it.sutra == "6.1.109" || it.sutra == "6.1.78" })
     }
 }

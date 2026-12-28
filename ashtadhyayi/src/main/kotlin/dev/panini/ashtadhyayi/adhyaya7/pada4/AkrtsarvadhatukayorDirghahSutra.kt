@@ -34,9 +34,14 @@ object AkrtsarvadhatukayorDirghahSutra : Sutra<DerivationState, DerivationChange
         return context.terms.getOrNull(index)?.takeIf { next.upadesha == "क्यङ्" && !next.itProcessingPending && next.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA }
     }
 
+    /** Before क्यच् an अ is ई by 7.4.33; इ and उ are long here (कवीयति), but not in the Veda (7.4.35). */
+    private fun stemBeforeKyac(context: DerivationState) = context.terms.zipWithNext().firstOrNull { (stem, affix) ->
+        affix.upadesha == "क्यच्" && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA && stem.varnas.lastOrNull() in long && !NaChandasyaputrasyaSutra.governs(context, stem)
+    }?.first
+
     private fun root(context: DerivationState) = (rootBeforeKitYasut(context) ?: rootBeforeYang(context))?.takeIf {
         it.varnas.lastOrNull() in long && RingShayaglingkshuSutra.sutra !in context.appliedSutras
-    } ?: stemBeforeKyang(context)?.takeIf { it.varnas.lastOrNull() in long || it.varnas.lastOrNull() == Svara.A }
+    } ?: stemBeforeKyac(context) ?: stemBeforeKyang(context)?.takeIf { it.varnas.lastOrNull() in long || it.varnas.lastOrNull() == Svara.A }
 
     /** यङ् is a यादि ṅit affix, neither kṛt nor sārvadhātuka: कोकूयते, चेचीयते. */
     private fun rootBeforeYang(context: DerivationState): dev.panini.derivation.DerivationTerm? {

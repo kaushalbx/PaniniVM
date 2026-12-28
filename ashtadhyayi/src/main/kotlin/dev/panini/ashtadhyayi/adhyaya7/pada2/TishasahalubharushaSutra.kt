@@ -29,7 +29,7 @@ object TishasahalubharushaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
         val at = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" } + 1
         val affix = context.terms.getOrNull(at)?.takeIf { at > 0 && context.terms[at - 1].sourceDhatuId in named && context.terms[at - 1].itStatus != ItStatus.ANIT } ?: return null
-        val tadi = affix.upadesha in setOf("तासि", "लुट्") || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT)
+        val tadi = affix.upadesha in setOf("तासि", "लुट्") || affix.matchesAnyAffix(KrtAffix.TUMUN, KrtAffix.TRC, KrtAffix.TAVYAT, KrtAffix.KTVA)
         return at.takeIf { tadi && sutra !in affix.establishedBySutras }
     }
 

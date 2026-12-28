@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.isShitKrt
 import dev.panini.core.Lakara
 import dev.panini.core.DhatuGana
 import dev.panini.core.TingAffix
@@ -33,7 +34,7 @@ object KryadibhyahShnaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() && dhatu.gana == DhatuGana.KRYADI &&
-            context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
+            (context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } || context.terms.lastOrNull()?.isShitKrt() == true) &&
             context.allEffectiveTerms.none { it.matchesUpadesha("श्ना") || it.createdBySutra == sutra } &&
             sutra !in context.appliedSutras && "3.1.82" !in context.appliedSutras
     }

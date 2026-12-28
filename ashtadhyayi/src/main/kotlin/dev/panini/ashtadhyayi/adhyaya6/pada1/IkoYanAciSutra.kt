@@ -51,7 +51,7 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
         if (dev.panini.ashtadhyayi.adhyaya3.pada1.IjashChaSutra.matches(context)) return false
         if (internalTarget(context) != null) return true
         // The root before a सन् with इट् is doubled and takes guṇa first: सिस्वरिषाञ्चकार.
-        if (context.terms.any { it.upadesha == "सन्" } && context.terms.none { it.id == "abhyasa" } &&
+        if (context.terms.any { it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA } && context.terms.none { it.id == "abhyasa" } &&
             context.terms.firstOrNull { it.kind == TermKind.DHATU }?.varnas?.firstOrNull() is dev.panini.shiksha.Vyanjana) return false
 
         val terms = context.terms
@@ -125,6 +125,9 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun internalTarget(context: DerivationState) = context.findInternalVowelJunction { left, right ->
         left in yan && right is Svara && !Varnamala.areSavarna(left, right)
+    }?.takeIf { (term, _) ->
+        // The उ of 8.2.80 is not there yet for this rule (8.2.1): अमुमुईचः.
+        term.purvapadaUpadesha !in dev.panini.ashtadhyayi.adhyaya8.pada2.AdoAserAsiDoMahSutra.mutvaBeforeAncu
     }
 
     private fun targetPair(context: DerivationState): Pair<Int, Int>? {

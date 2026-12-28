@@ -17,7 +17,7 @@ object KrterAdyantaViparyayashCaSutra : UnadiSutra(
     roots = setOf(RudhadiDhatus.all.single { it.id == "07.0010" }),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("कृतीँ" to Samjna.Rudhi("तर्कु")),
     rootMeaningMap = mapOf("कृतीँ" to Artha.Rudhi("तर्कु", "spindle for winding thread")),
     varnaViparyayas = listOf(

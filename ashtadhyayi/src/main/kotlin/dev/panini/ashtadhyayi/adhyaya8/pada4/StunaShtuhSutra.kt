@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya8.pada4
 
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.settledTogether
 import dev.panini.derivation.DerivationSutra
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
@@ -65,6 +66,7 @@ object StunaShtuhSutra : Sutra<DerivationState, DerivationChange>(
         for (i in 0 until positions.lastIndex) {
             val curr = positions[i]
             val next = positions[i + 1]
+            if (curr.termIndex == next.termIndex && context.settledTogether(context.terms[curr.termIndex], curr.varnaIndex, next.varnaIndex)) continue
             // Inside one finished word a ण् beside a dental is a pada's own final or initial (दाण् in दाण्दृश्यर्ति…, ण्वुल् in तुमुन्ण्वुलौ), where
             // 8.4.42 न पदान्ताट्टोरनाम् or the speaker's pause keeps the two apart; the word's own ष्टुत्व was done when it was made.
             if (curr.termIndex == next.termIndex && context.terms[curr.termIndex].kind == dev.panini.derivation.TermKind.PRATIPADIKA &&

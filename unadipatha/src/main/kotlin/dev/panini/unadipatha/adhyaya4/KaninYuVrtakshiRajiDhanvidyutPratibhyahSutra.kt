@@ -14,7 +14,7 @@ object KaninYuVrtakshiRajiDhanvidyutPratibhyahSutra : UnadiSutra(
     roots = setOf(YuDhatu(), VrDhatu()),
     pratyaya = "कनिन्",
     pratyayaSurface = "इन्",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.NIT),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.N),
     rootSamjnaMap = mapOf(
         "यु" to Samjna.Rudhi("युवन्"),
         "वृ" to Samjna.Rudhi("वर्णि"),

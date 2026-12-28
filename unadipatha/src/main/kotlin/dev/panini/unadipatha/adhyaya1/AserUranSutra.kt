@@ -15,7 +15,7 @@ object AserUranSutra : UnadiSutra(
     roots = setOf(DivadiDhatus.all.single { it.id == "04.0106" }),
     pratyaya = "उरन्",
     pratyayaSurface = "उर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("असुँ" to Samjna.Rudhi("असुर")),
     rootMeaningMap = mapOf("असुँ" to Artha.Rudhi("असुर")),
     secondaryDerivatives = listOf(

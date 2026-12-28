@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada4
 
+import dev.panini.ashtadhyayi.taddhitaJunction
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -21,11 +22,16 @@ object RingRtahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
-    private fun root(context: DerivationState) = context.rtBeforeYang()?.takeIf { !takesArtiGuna(it) }
+    private fun root(context: DerivationState) = context.rtBeforeYang()?.takeIf { !takesArtiGuna(it) } ?: beforeTaddhita(context)
+
+    /** पित्र्य: before a taddhita in य् as well (Kāśikā). */
+    private fun beforeTaddhita(context: DerivationState) = context.taddhitaJunction()?.takeIf {
+        it.stem.varnas.last() == Svara.R && it.affix.varnas.firstOrNull() == Vyanjana.YA }?.stem
+
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
         return DerivationChange(context.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.RA, Svara.II), sutra),
-            "7.4.27 replaces the final ऋ with री before यङ्.")
+            "7.4.27 replaces the final ऋ with री.")
     }
 }

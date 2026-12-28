@@ -16,6 +16,52 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Sandhi sūtras 6.1.134, 6.1.136 and 8.3.44** (new), the last three for ordinary Sanskrit: सैष दाशरथी रामः; समस्करोत्, पर्यष्करोत्, संचस्कार,
   and with the vārttikas on 7.2.13 and 7.4.10 संचस्करतुः, संचस्करिथ; सर्पिष्करोति beside सर्पिः करोति. **Fixed:** joining an upasarga to a
   form with अट् (सम् + अकरोत्) no longer fails, and अकृत and अकुरुत can be joined.
+- **The Vedic sandhi sūtras of 6.1 and 8.3** (23 new, with 4.4.110): शिरो अपश्यम्, उरो अन्तरिक्षम्, महाँ असि, हरिवः, वाचस्पतिम्, दिवस्परि,
+  न्यसीदत् beside न्यषीदत्. They act only where the text is said to be Vedic, a ṛk or a yajus. In ordinary speech too, the address of
+  भवत्, भगवत् and अघवत् may now be भोः, भगोः, अघोः (8.3.1, vārttika), and त्यद् gives स्यः (7.2.106). **Fixed:** the न् of नॄन् no longer
+  becomes ण् (8.4.37).
+- **Taddhita affixes** of 4.2–5.2 (new): the affix follows from the sense the speaker states, and `TaddhitaEngine.deriveAll` gives every form: माथुर, दाधिक, दन्त्य, पञ्चम.
+- **Kṛt affixes** of 3.2 and 3.3 (new): words with a noun before the root (कुम्भकार, कर्मकर, वृत्रहन्, स्तनंधय, प्रियंवद), habitual agents (अलंकरिष्णु, भिक्षु, घातुक, भास्वर) and
+  nouns of action and result (पाक, यज्ञ, इच्छा, निहव, नीवार, संघ). `KrtSenseEngine` takes the root, the sense and the words said with it.
+- **Kṛt affixes on made stems** (new): a root with सन् or यङ्, or a noun with क्यच्, काम्यच् or यक्: चिकीर्षु, चिकीर्षा, यायजूक, यायावर, पुत्रीया, पुत्रकाम्या, कण्डूया.
+- **Vedic kṛt affixes** (new), when the speaker says the word is Vedic: गोसनि, तुरासाह्, हव्यवाहन, अब्जा, सुदामन्, पपि, ततुरि, मित्रयु, सूपसदन.
+- **More kṛt words** (new): participles by sense (पवमान, अधीयत्, द्विषत्, अर्हत्), क्त for the present (मत, इष्ट, पूजित), words from जु (जवन, प्रजविन्, जूति), words taught
+  ready-made (उपेयिवस्, अनूचान, उष्णिह्, कीर्ति), and व्यावक्रोशी, सांराविण, कामदुघ, ईषदाढ्यंकर.
+- **Kṛt words that usage decides** (3.2.75, 3.3.2, 3.3.113, new): वर्त्मन्, चर्मन्, दानीय, प्रपतन, पादहारक, and any other root when the speaker states the affix (यज्वन्).
+- **उन्नाय and उच्छ्राय** now come first, before the rarer उद्नाय and उच्श्राय (8.4.45, 8.4.63).
+- **Finished words** keep their inside when they are joined: आप्रपदम् + प्राप्नोति no longer gives प्राप्णोति. An anusvāra inside one may stay (संगतिः or सङ्गतिः), and
+  संयोग declines as संयोगः.
+- **तसि after a noun** (5.4.45, new): ग्रामतः, चोरतः, अध्ययनतः. **सदृश, अन्यादृश, ईदृश, कीदृश** join तादृश under 3.2.60.
+- **SandhiKosh**: more rows pass in every run and none is lost: Aṣṭādhyāyī 1,916 (2,331 with alternatives) of 2,700, UoH 7,500 (8,418) of 9,368. Compounds and negations of known stems are
+  recognised. Up to 50 of the added rows per run come from comparing तद् अपि and तदपि as one.
+- **The sandhi sūtras that were still missing** (new): long vowels in close contact in a ṛk (तू नः, अत्रा गौः, विद्मा हि, एवा ते; 6.3.133–6.3.136) and before मतुप् and वलच्
+  (अमरावती, शरावती, अश्वावती, कृषीवल, दन्तावल; 6.3.118–6.3.120, 6.3.131, 5.2.112, 5.2.113), ओषधीभिः (6.3.132), साढ्वा and साढ्यै (6.3.113), द्व्यह्नि and द्व्यहनि beside द्व्यह्ने (6.3.110),
+  पृषोदर and its like (6.3.109), and राजनि beside राज्ञि (6.4.136). मुनि before मतुप् in a name is now मुनीवत्. 6.1.80, 8.4.48, 8.4.49 and 8.4.67 are sūtras of their own.
+- **Participles in शतृ and शानच्** (3.2.124) for every class of root and for the thing done: भवत्, सुन्वत्, रुन्धत्, चोरयत्, कुर्वाण, भुञ्जान, आसीन (7.2.83), शयान (7.4.21), क्रियमाण, कथ्यमान, कारयत्.
+  A program may write `भू + शतृ + सुँ` (भवन्) and `डुदाञ् + शतृ + सुँ` (ददत्, 7.1.78).
+  Their feminines and neuters are derived too (7.1.79–7.1.81): भवन्ती, तुदन्ती or तुदती, कुर्वती, ददती, कुर्वाणा; भवन्ति, ददति or ददन्ति. In a program: `भू + शतृ + ङीप् + सुँ` (भवन्ती).
+- **Future participles** (3.3.14): करिष्यत्, गमिष्यत्, दास्यत्, करिष्यमाण; the feminine is करिष्यन्ती or करिष्यती. A program writes `डुकृञ् + लृट् + शतृ + सुँ` (करिष्यन्). **Fixed:** the लृट्
+  was ignored when such a word was shown, so it came out as the present कुर्वन्.
+- **Both forms of a noun**: where the grammar allows two, a derivation certificate and the plugin's tool window name the other one (तुदन्ती, also तुदती), as they already did for verbs.
+- **More words found by the sandhi analysis**: neuters in अस् (यशः, शिरः), सन्तः, feminines in a stop (समिधः, सरितः), संस्कार and परिष्कार with सुट् (6.1.137), स्वीकार with च्वि, पुरस्कार and नमस्कार (8.3.40),
+  एकाच् and other compounds that end in a stop, प्रागभाव, and the habit words of 3.2.134–3.2.177 (विदुर, नश्वर). **Fixed:** लुब्ध and रिष्ट take no इट् (7.2.15, 7.2.48), and Uṇādi affixes in न् are no
+  longer read as having ण् (कठोर, not काठोर).
+- **अस्थि, दधि, सक्थि and अक्षि** (7.1.75, new): दध्ना, अस्थ्ने, अक्ष्णः, and दध्नि or दधनि. They had been declined like वारि (दधिना).
+- **Words that are spoken of** (1.1.68): a pronoun named as a word declines as any stem, so the sandhi analysis reads the sūtras' इदमः, अदसः, किमः, अस्मदः; a root named in ई or ऊ keeps its इयङ् and
+  उवङ् (भियः, ब्रुवः). The pronouns themselves keep their own forms (अस्य, अमुष्य).
+- **More compounds in the sandhi analysis**: with a prefix (विमल, निर्धन, स्वल्प; 2.2.18), of another thing's gender (प्रियदर्शनः, महातेजाः, दशग्रीवः; 2.2.24, 1.2.48), names by a mute letter (टित्, ट्वित्), and words
+  the sūtras give ready made (कारस्कर, हरिश्चन्द्र, क्षुब्ध). **Fixed:** two avagrahas written together (ऽऽ) stay two when a final स् becomes रु.
+- **Faster word lists**: the derived participle lists are kept on disk by the tests and the benchmark, and derived again only when the engine or its data changes.
+- **Also new:** बहुशः, अल्पशः, पादशः (5.4.42, 5.4.43), त्याज्य (7.3.66, vārttika), and सोढ्वा, लुब्ध्वा beside सहित्वा, लोभित्वा (7.2.48). **Fixed:** हविषा and धनुषा have their ष्, and a
+  न् before ल् inside a sentence keeps its chandrabindu on the vowel (ताँल्लोकान्, 8.4.60).
+- **Stems made in two ways**: `SubantaEngine.readings` gives धावन् and धावान् for धावत्, भूयान् and भूयः for भूयस्.
+- **Words said twice** (8.1.1–8.1.15, new): पचतिपचति, ग्रामोग्रामः, उपर्युपरि, एकैकम्, पटुपटुः, अन्योऽन्यम्, with their accent (`DvirvacanaEngine`).
+  An address said twice may end in a pluta vowel (चौरचौर३, 8.2.95; माणवक३माणवक, 8.2.103).
+- **Feminine stems in ङी** lose their last अ, and सूर्य, अगस्त्य and मत्स्य their य too: सौरी, आगस्ती, मत्सी (6.4.149, 6.4.148).
+- **The accent of a sentence** (8.1.17–8.1.74, new): `SentenceAccent` says where a verb or a vocative loses its accent and where it keeps it, and gives वाम्, नौ, वः, नः, ते, मे,
+  त्वा, मा for युष्मद् and अस्मद्. It replaces `WordAccent.sentence`. 6.1.120 and 6.1.121 take their accent from it: रुद्रेभ्यो अवपथाः, but यद्रुद्रेभ्योऽवपथाः.
+- **Stems known by name**: सुधी, स्वभू, गोपा, दिश्, सम्राज्, गिर्, पुर्, अप् (अद्भिः, 7.4.48), stems in तृ and ईयस् now decline as they should without being told their affix;
+  अमुमुयङ्, अदमुयङ्, अदद्र्यङ्. New desideratives: ऊषिषते, ईषिषते, अचिक्षिषति, ऋचिक्षयिषति. **Fixed:** ऋक्षि keeps its इ (ऋक्षिणोति).
 - **IDEA plugin** (§15): debugging with breakpoints and steps; `भवेत्` checks in the test panel; running a program compiled; a tool window with the
   derivation, kārakas, forms and reading of what is at the caret, and a sūtra search; typing Devanāgarī with Roman letters; templates;
   errors that explain their code; warnings that can be settled in a comment; Go to Symbol; a settings page. Checks and hints are worked out

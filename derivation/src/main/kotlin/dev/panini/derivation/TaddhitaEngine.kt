@@ -22,6 +22,9 @@ import dev.panini.ashtadhyayi.adhyaya5.pada3.BhutapurveCaratSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.KrbhvastiyogeCvihSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.VibhashaSatiKartsnyeSutra
 import dev.panini.ashtadhyayi.adhyaya7.pada4.AsyaCvauSutra
+import dev.panini.ashtadhyayi.adhyaya6.pada3.MantreSomashvendriyaSutra
+import dev.panini.ashtadhyayi.adhyaya6.pada3.MatauBahvacoSutra
+import dev.panini.ashtadhyayi.adhyaya6.pada3.SharadinamCaSutra
 import dev.panini.ashtadhyayi.adhyaya7.pada4.CvauCaSutra
 import dev.panini.core.Linga
 import dev.panini.core.Vacana
@@ -36,6 +39,23 @@ class TaddhitaEngine(
     private val itProcessingEngine = DerivationEngine(Ashtadhyayi.executableSutrasAt(dev.panini.sutra.SutraStage.IT_PROCESSING))
     fun derive(request: TaddhitaDerivationRequest): DerivationResult =
         derivationEngine.derive(request.initialState())
+
+    /** Every form the sūtras allow in the sense stated: ग्राम्य, ग्रामीण. The options of 8.4.46, 8.4.47, 8.4.57 and 8.4.65 are spelling variants and are left out. */
+    fun deriveAll(request: TaddhitaDerivationRequest): List<DerivationResult> = derivationEngine.deriveAll(request.initialState())
+        .filter { result -> result.applications.none { it.sutra in phoneticOptions } }.distinctBy { it.final.surface }
+        .let { all -> all.filterNot { result -> all.any { it.final.surface == asBeforePause(result.final.surface) } } }
+
+    private val phoneticOptions = setOf("8.4.46", "8.4.47", "8.4.57", "8.4.65")
+
+    /** 8.4.56 वावसाने: the stem is cited as यावत्, not यावद्. */
+    private fun asBeforePause(surface: String) = if (surface.endsWith("द्")) surface.dropLast(2) + "त्" else null
+
+    /** 5.4.42, 5.4.43: the adverb in शस् as a word (बहुशः). It is an avyaya (1.1.38), so 2.4.82 takes its सुँ away and the Tripādī completes it. */
+    fun deriveShas(pratipadika: String): DerivationResult {
+        val stem = derive(pratipadika, Samjna.SHAS)
+        val word = derivationEngine.derive(stem.final.copy(terms = stem.final.terms + dev.panini.core.SupAffix.SU.term(), stage = DerivationStage.PADA_FORMED))
+        return word.copy(initial = stem.initial, applications = stem.applications + word.applications, events = stem.events + word.events)
+    }
 
     fun derive(pratipadika: String, meaning: DerivationalMeaning): DerivationResult =
         derive(TaddhitaDerivationRequest(pratipadika, meaning))
@@ -110,10 +130,14 @@ class TaddhitaEngine(
         return when (samjna) {
             Samjna.MATUP -> {
                 val change1 = TadasyastyasminnitiMatupSutra.apply(state)
+                // 6.3.119, 6.3.120, 6.3.131: in a name or a mantra the stem ends long before मतुप्.
                 val processed = processIt(change1.state)
-                val vatva = vatvaSutras.firstOrNull { it.matches(processed.final) }
+                val long = listOf(MatauBahvacoSutra, SharadinamCaSutra, MantreSomashvendriyaSutra).firstOrNull { it.matches(processed.final) }?.let { it to it.apply(processed.final) }
+                val ready = long?.second?.state ?: processed.final
+                val before = processed.applications + listOfNotNull(long?.let { (rule, change) -> app(rule, processed.final, change.state, change.explanation) })
+                val vatva = vatvaSutras.firstOrNull { it.matches(ready) }
                 if (vatva != null) {
-                    val change2 = vatva.apply(processed.final)
+                    val change2 = vatva.apply(ready)
                     // A stem before मतुप् is a pada (1.4.17): its final न् drops (8.2.7) and a dhātu's र्/व् lengthens the इक् before it (8.2.76), except where 8.2.12–8.2.14
                     // state the stem as it stands (राजन्वत्).
                     var current = change2.state
@@ -127,11 +151,11 @@ class TaddhitaEngine(
                     }
                     buildResult(state, current, listOf(
                         app(TadasyastyasminnitiMatupSutra, state, change1.state, change1.explanation)
-                    ) + processed.applications + app(vatva, processed.final, change2.state, change2.explanation) + later)
+                    ) + before + app(vatva, ready, change2.state, change2.explanation) + later)
                 } else {
-                    buildResult(state, processed.final, listOf(
+                    buildResult(state, ready, listOf(
                         app(TadasyastyasminnitiMatupSutra, state, change1.state, change1.explanation)
-                    ) + processed.applications)
+                    ) + before)
                 }
             }
             Samjna.TVA, Samjna.TAL -> {

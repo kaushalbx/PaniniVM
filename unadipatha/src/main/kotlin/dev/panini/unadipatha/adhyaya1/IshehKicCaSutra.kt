@@ -16,7 +16,7 @@ object IshehKicCaSutra : UnadiSutra(
     roots = setOf(BhvadiDhatus.all.single { it.id == "01.0695" }),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.NIT),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.N),
     assignedAccent = dev.panini.shiksha.Accent.UDATTA,
     accentVowelIndex = 0,
     rootSamjnaMap = mapOf("ईषँ" to Samjna.Rudhi("इषु")),

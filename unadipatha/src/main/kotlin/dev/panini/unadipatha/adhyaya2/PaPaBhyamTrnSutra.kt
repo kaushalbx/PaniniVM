@@ -13,7 +13,7 @@ object PaPaBhyamTrnSutra : UnadiSutra(
     roots = setOf(PaaDhatu()),
     pratyaya = "तृन्",
     pratyayaSurface = "तृ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf(
         "पा" to Samjna.Rudhi("पितृ"),
         "पाँ" to Samjna.Rudhi("पितृ")

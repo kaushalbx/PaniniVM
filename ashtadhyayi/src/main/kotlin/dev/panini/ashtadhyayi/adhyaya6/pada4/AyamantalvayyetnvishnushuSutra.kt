@@ -30,7 +30,7 @@ object AyamantalvayyetnvishnushuSutra : Sutra<DerivationState, DerivationChange>
         val index = context.terms.indexOfFirst { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) }
         if (index < 0) return null
         val following = context.terms.getOrNull(index + 1) ?: return null
-        return context.terms[index].id.takeIf { following.kind == TermKind.PRATYAYA && following.upadesha == "आम्" }
+        return context.terms[index].id.takeIf { following.kind == TermKind.PRATYAYA && (following.upadesha == "आम्" || following.id == "krt" && following.upadesha in setOf("आलुच्", "इष्णुच्")) }
     }
 
     override fun apply(context: DerivationState): DerivationChange {

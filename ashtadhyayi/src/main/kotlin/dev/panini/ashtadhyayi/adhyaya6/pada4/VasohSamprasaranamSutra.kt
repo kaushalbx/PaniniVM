@@ -46,6 +46,8 @@ object VasohSamprasaranamSutra : Sutra<DerivationState, DerivationChange>(
         val isVasStem = stem.upadesha == "विद्वस्" || stem.compoundHeadUpadesha == "विद्वस्" ||
             stem.varnas.takeLast(3) == vas
         if (!isVasStem) return false
+        // वसु is the affix; the वस् of a root is not (श्वसः, वसः).
+        if (stem.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }?.derivationalSurface?.toVarnas() == stem.varnas) return false
 
         val isBhaVowelAffix = affix.id in setOf(
             "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-ngi", "sup-sas"

@@ -12,7 +12,37 @@ import dev.panini.core.Vibhakti
 
 /** The requested taddhita/kṛt meaning; distinct from grammatical facts established by rules. */
 enum class DerivationalMeaning {
+    /** 3.3.43 कर्मव्यतिहारे: the act done by each to the other (व्यावक्रोशी). */
+    KARMA_VYATIHARA,
+    /** 3.3.44 अभिविधौ: the act done by all and throughout (सांराविण). */
+    ABHIVIDHI_BHAVA,
+    /** 3.2.187, 3.2.188 वर्तमाने: what is wished, known or honoured now, or the state one is in (राज्ञां मतः). */
+    VARTAMANA_KTA,
+    /** 3.4.67 कर्तरि कृत्: the agent (कुम्भकार). */
+    KARTR,
+    /** 3.2.84 भूते: the agent of a past act (ब्रह्महन्, अग्निचित्). */
+    KARTR_BHUTA,
+    /** 3.3.19 अकर्तरि च कारके संज्ञायाम्: a name for a kāraka other than the agent (प्रास). */
+    KARAKA_SAMJNA,
+    /** 3.3.94 स्त्रियाम्: the act, or a kāraka other than the agent, said with a feminine (क्रिया, इच्छा). */
+    STRI_BHAVA,
+    /** 3.2.182, 3.3.117 करणे: that by which the act is done (दात्र, नेत्र). */
+    KARANA_ARTHA,
+    /** 3.3.93, 3.3.117 अधिकरणे: that in which the act is done (जलधि). */
+    ADHIKARANA_ARTHA,
+    /** 3.2.181 कर्मणि: what the act is done to (धात्र). */
+    KARMAN_ARTHA,
+    /** 3.3.113 बहुलम्: the one to whom (दानीय), and that from which (प्रपतन). */
+    SAMPRADANA_ARTHA, APADANA_ARTHA,
+    /** 3.3.2 भूतेऽपि दृश्यन्ते: a name, with an uṇādi affix, from what has been (वर्त्मन्, चर्मन्). */
+    UNADI_BHUTA,
+    /** 3.3.88 with 4.4.20: brought about by the act (पक्त्रिम, कृत्रिम). */
+    NIRVRTTI,
+    /** 3.3.126 कृच्छ्राकृच्छ्रार्थेषु: hard or easy to do (सुपान, ईषत्पान). */
+    KRCCHRAKRCCHRA,
     APATYA, GOTRA, ANANTARA_APATYA, TADRAJA, SAMUHA, VISHAYA_DESE, NIVASA,
+    /** 5.3.10 सप्तम्याः: the sense of the locative itself, "in that" (तत्र, इह, क्व); TATRA_BHAVA is what is found there (ग्राम्य). */
+    SAPTAMI_ARTHA,
     TATRA_BHAVA, JATA, VYAKHYANA, TATAH_AGATA, ABHIJANA, ADHYAYANA_VEDANA,
     KARTR_VEDANA, APADANA, BHAVA, BHAVISYAT, CARATI, JIVATI,
     /** 3.1.11 कर्तुः क्यङ् सलोपश्च: the agent behaves like the standard named by the stem (श्येनायते); stated by the speaker. */
@@ -37,10 +67,228 @@ enum class DerivationalMeaning {
     AHAN,
     /** 5.3.22: the year in which (परुत्, ऐषमः). */
     SAMVATSARA,
+    /** 4.2.1: dyed with it (काषाय). */
+    RAKTA,
+    /** 4.2.3: a time the moon spends with that asterism (पौष). */
+    NAKSHATRA_KALA,
+    /** 4.2.7: a sāman that sage saw (वासिष्ठ). */
+    DRSHTA_SAMA,
+    /** 4.2.10: a chariot covered with it (वास्त्र). */
+    PARIVRTA,
+    /** 4.2.14: food taken up in that vessel (शाराव). */
+    UDDHRTA,
+    /** 4.2.16: food prepared in it (भ्राष्ट्र). */
+    SAMSKRTA_BHAKSHA,
+    /** 4.2.21: the month or half-month that has that full moon (पौष). */
+    PAURNAMASI,
+    /** 4.2.24: that is its deity (ऐन्द्र). */
+    DEVATA,
+    /** 4.3.83: arises from there (हैमवत). */
+    PRABHAVATI,
+    /** 4.3.85: a road or messenger that goes there (स्रौघ्न). */
+    GACCHATI,
+    /** 4.3.86: a gate that opens towards it (माथुर). */
+    ABHINISHKRAMATI,
+    /** 4.3.87: a book composed about it (सौभद्र). */
+    ADHIKRTYA_KRTA,
+    /** 4.3.89: that is where one lives (माथुर). */
+    SO_ASYA_NIVASA,
+    /** 4.3.101: taught by that person (पाणिनीय). */
+    PROKTA,
+    /** 4.3.115: first known by that person (पाणिनीय). */
+    UPAJNATA,
+    /** 4.3.116: a book made by that person (वाररुच). */
+    KRTA_GRANTHA,
+    /** 4.3.120: this is that one's (राष्ट्रिय). */
+    TASYEDAM,
+    /** 4.3.134: made of it (मार्त्तिक). */
+    VIKARA,
+    /** 4.4.2: plays, digs or wins with it (आक्षिक). */
+    DIVYATI,
+    /** 4.4.3: seasoned with it (दाधिक). */
+    SAMSKRTA,
+    /** 4.4.5: crosses with it (औडुपिक). */
+    TARATI,
+    /** 4.4.22: mixed with it (दाधिक). */
+    SAMSRSHTA,
+    /** 4.4.32: gleans it (बादरिक). */
+    UNCHATI,
+    /** 4.4.33: guards it (सामाजिक). */
+    RAKSHATI,
+    /** 4.4.35: kills it (मात्स्यिक). */
+    HANTI,
+    /** 4.4.41: practises it (धार्मिक). */
+    DHARMAM_CARATI,
+    /** 4.4.51: that is what one sells (आपूपिक). */
+    PANYA,
+    /** 4.4.55: that is one's craft (मार्दङ्गिक). */
+    SHILPA,
+    /** 4.4.57: that is one's weapon (धानुष्क). */
+    PRAHARANA,
+    /** 4.4.60: that is one's belief (आस्तिक). */
+    MATI,
+    /** 4.4.61: that is one's habit (आपूपिक). */
+    SHILA,
+    /** 4.4.69: appointed to it (दौवारिक). */
+    NIYUKTA,
+    /** 4.4.76: draws it (रथ्य). */
+    VAHATI,
+    /** 4.4.83: pierces it, but not with a bow (पद्य). */
+    VIDHYATI,
+    /** 4.4.84: gains it (धन्य). */
+    LABDHA,
+    /** 4.4.92: not departing from it (न्याय्य). */
+    ANAPETA,
+    /** 4.4.95: dear to it (हृद्य). */
+    PRIYA,
+    /** 4.4.98: good at it (कर्मण्य). */
+    TATRA_SADHU,
+    /** 5.1.5: good for it (वत्सीय). */
+    HITA,
+    /** 5.1.12: material meant for making it (शङ्कव्य). */
+    TADARTHA,
+    /** 5.1.37: bought for that much (नैष्किक). */
+    KRITA,
+    /** 5.1.43: known there (सार्वभौम). */
+    VIDITA,
+    /** 5.1.63: deserves it (दण्ड्य). */
+    ARHATI,
+    /** 5.1.79: finished in that time (मासिक). */
+    NIRVRTTA,
+    /** 5.1.80: asked, hired, past or to come for that time (मासिक). */
+    ADHISHTADI,
+    /** 5.1.109: that is its purpose (ऐन्द्रमहिक). */
+    PRAYOJANA,
+    /** 5.1.115: the action is like that one's (ब्राह्मणवत्). */
+    TULYA_KRIYA,
+    /** 5.1.116: as there, as of that (मथुरावत्). */
+    IVA,
+    /** 5.1.117: worthy of that (राजवत्). */
+    ARHA,
+    /** 5.1.119, 5.1.124: the state or the work of that (शौक्ल्य). */
+    TASYA_BHAVA,
+    /** 5.2.1: a field where it grows (मौद्गीन). */
+    BHAVANA_KSHETRA,
+    /** 5.2.36: it has come out on this (पुष्पित). */
+    SAMJATA,
+    /** 5.2.37: that is its measure (जानुदघ्न). */
+    PRAMANA,
+    /** 5.2.39: so much is its amount (यावत्). */
+    PARIMANA,
+    /** 5.2.94: has it, or it is in this (दण्डिन्). */
+    MATVARTHA,
 }
 
 /** Non-semantic derivational circumstances that govern rule applicability. */
 enum class DerivationalEnvironment {
+    /** 3.2.123 वर्तमाने: the act is going on (यजमान). */
+    VARTAMANA,
+    /** 3.2.130: without effort (अधीयत्). */
+    AKRCCHRIN,
+    /** 3.2.131: an enemy (द्विषत्). */
+    AMITRA,
+    /** 3.2.132: one who presses soma at a sacrifice (सुन्वत्). */
+    YAJNA_SAMYOGA,
+    /** 3.2.133: in praise (अर्हत्). */
+    STUTI_KARTR,
+    /** 3.2.186: the agent is a deity (पवित्र). */
+    DEVATA_KARTR,
+    /** 3.2.22: for wages (कर्मकर). */
+    BHRTI,
+    /** 3.2.55: the agent is a craftsman (पाणिघ). */
+    SHILPIN,
+    /** 3.2.92: the name of a fire altar (श्येनचित्). */
+    AGNI_AKHYA,
+    /** 3.2.179: one who stands between two others (प्रतिभू). */
+    ANTARA,
+    /** 3.3.32, 3.3.47: at a sacrifice (परिग्राह). */
+    YAJNA_VISHAYA,
+    /** 3.3.42: a company of living beings, none above another (भिक्षुनिकाय). */
+    SANGHA,
+    /** 3.3.46: hoping to get something (पात्रप्रग्राह). */
+    LIPSA,
+    /** 3.3.51: the rains held back (अवग्राह). */
+    VARSHA_PRATIBANDHA,
+    /** 3.3.52: what traders hold, the string of a balance (तुलाप्रग्राह). */
+    VANIJ,
+    /** 3.3.53: a rein (प्रग्राह). */
+    RASHMI,
+    /** 3.3.54: a covering (प्रावार). */
+    ACCHADANA_VISHESHA,
+    /** 3.3.55: contempt (परिभाव). */
+    AVAJNANA,
+    /** 3.3.73: battle (आहव). */
+    YUDDHA,
+    /** 3.3.74: a trough by a well (आहाव). */
+    NIPANA,
+    /** 3.3.79: a part of a house (प्रघण). */
+    AGARA_EKADESHA,
+    /** 3.3.80: the block on which wood is cut (उद्घन). */
+    ATYADHANA,
+    /** 3.3.81: a hand or a foot (अपघन). */
+    ANGA_VISHESHA,
+    /** 3.3.86: a herd, or praise (संघ, उद्घ). */
+    GANA_PRASHAMSA,
+    /** 3.3.123: not of water (तैलोदङ्क). */
+    ANUDAKA,
+    /** 3.3.124: a net (आनाय). */
+    JALA,
+    /** 3.2.9: taking without lifting (अंशहर). */
+    ANUDYAMANA,
+    /** 3.2.10: the act tells the age (कवचहर). */
+    VAYAS,
+    /** 3.2.20: the agent is the cause, has the habit, or is compliant (शोककर). */
+    HETU_SHILA_ANULOMYA,
+    /** 3.2.40, 3.2.80: a vow (वाचंयम, स्थण्डिलशायिन्). */
+    VRATA,
+    /** 3.2.52: a mark that foretells the act (जायाघ्न). */
+    LAKSHANA,
+    /** 3.2.53: the agent is no human being (पित्तघ्न). */
+    AMANUSHYA_KARTR,
+    /** 3.2.54: able to do the act (हस्तिघ्न). */
+    SHAKTI,
+    /** 3.2.56: becoming what one was not (आढ्यंकरण). */
+    CVYARTHA,
+    /** 3.2.81: again and again (क्षीरपायिन्). */
+    ABHIKSHNYA,
+    /** 3.2.83: thinking oneself so (पण्डितंमन्य). */
+    ATMAMANA,
+    /** 3.2.183: the snout of a plough or a boar (पोत्र). */
+    HALA_SUKARA,
+    /** 3.3.17: a lasting agent (सार). */
+    STHIRA,
+    /** 3.3.33: spreading, not of words (विस्तार). */
+    PRATHANA,
+    /** 3.3.36: the fist (संग्राह). */
+    MUSHTI,
+    /** 3.3.37, 3.3.70: dice (परिणाय, ग्लह). */
+    DYUTA,
+    /** 3.3.37: not straying from what is right (न्याय). */
+    ABHRESHA,
+    /** 3.3.38: due order (पर्याय). */
+    ANUPATYAYA,
+    /** 3.3.39, 3.3.111: a turn (उपशाय, शायिका). */
+    PARYAYA,
+    /** 3.3.40: taking by hand, not theft (प्रचाय). */
+    HASTADANA,
+    /** 3.3.41: a dwelling, a piled altar, a body or a heap (निकाय). */
+    NIVASA_CITI_SHARIRA,
+    /** 3.3.68: joy (प्रमद). */
+    HARSHA,
+    /** 3.3.69: cattle (समज). */
+    PASHU,
+    /** 3.3.77: solidity (घन). */
+    MURTI,
+    /** 3.3.85: nearness (उपघ्न). */
+    ASHRAYA,
+    /** 3.3.87: of equal measure all round (निघ). */
+    NIMITA,
+    /** 3.3.108: the name of an illness (प्रवाहिका). */
+    ROGA,
+    /** 3.3.110: a question or its answer (पाठि). */
+    PRASHNA_AKHYANA,
+    /** 3.3.116: bodily pleasure from touching it (पयःपान). */
+    SHARIRA_SUKHA,
     ARDHADHATUKA, PRAGDIVYATIYA, UDICYA, ASATTVA, KRIYAYOGA, SVANGA,
     KALAVRTTI, CHATURARTHIKA, UNADI_LICENSED, DHATU_LOPA,
     /** The left word of a pada boundary is a non-final compound member, not itself an uttarapada. */
@@ -187,7 +435,49 @@ enum class DerivationalEnvironment {
     VRKSHA_ASANA,
     /** 8.3.94 छन्दोनाम्नि च: the word names a metre. */
     CHANDONAMA,
-    /** 8.3.104 यजुष्येकेषाम्: the text is a Yajus. */
+    /** 4.3.11, 5.1.78 कालात्: the stem names a time (मास, संवत्सर); stated by the speaker, as are the next ones. */
+    KALA_VACANA,
+    /** 4.3.55, 5.1.6 शरीरावयवात्: the stem names a part of the body (दन्त). */
+    SHARIRAVAYAVA,
+    /** 4.3.81 हेतुमनुष्येभ्यः: the stem names a cause or a human being (देवदत्त). */
+    HETU_MANUSHYA,
+    /** 4.2.47 अचित्त: the stem names something without a mind (अपूप). */
+    ACITTA,
+    /** 4.3.77 विद्यायोनिसंबन्धेभ्यः: the stem names a tie of learning or birth (आचार्य, मातामह). */
+    VIDYA_YONI_SAMBANDHA,
+    /** 4.3.126 (Kāśikā): the stem names a Vedic school (कठ), and its law or text is meant. */
+    CARANA,
+    /** 4.3.143: what is made is food or clothing (मौद्ग सूप). */
+    BHAKSHYA_ACCHADANA,
+    /** 4.3.145 पुरीषे: dung is meant (गोमय). */
+    PURISHA,
+    /** 5.1.19: the stem names a measure (प्रस्थ). */
+    PARIMANA_VACANA,
+    /** 5.1.123 वर्ण: the stem names a colour (शुक्ल). */
+    VARNA_VACANA,
+    /** 5.1.124 गुणवचन: the stem names a quality and what has it (जड). */
+    GUNA_VACANA,
+    /** 5.2.1 धान्यानाम्: the stem names a grain (मुद्ग). */
+    DHANYA,
+    /** 5.2.96 (vārttika): the stem names a part of a living being (चूडा). */
+    PRANYANGA,
+    /** 5.2.106 उन्नत: the teeth stand out (दन्तुर). */
+    UNNATA,
+    /** 5.2.125 (vārttika): one who talks much and badly (वाचाल). */
+    KUTSITA_BAHUBHASHIN,
+    /** 7.3.3 पदान्ताभ्याम्: the य् or व् before the stem's first vowel ends a pada (व्याकरण from वि + आकरण, न्याय from नि + आय). */
+    PADANTA_YAN,
+    /** 4.3.3 एकवचने: युष्मद् or अस्मद् speaks of one (तावक, मामक). */
+    EKAVACANA_ARTHA,
+    /** 8.3.8 ऋक्षु: the text is a ṛk. */
+    RK,
+    /** 6.1.115 अन्तःपादम्, 8.3.9 समानपादे: the words stand within one quarter of a ṛk; stated by the speaker. */
+    ANTAHPADA,
+    /** 8.3.51 अध्यर्थे: परि means "above" (दिवस्परि), not "all round"; stated by the speaker. */
+    ADHYARTHA,
+    /** 6.1.83 (Kāśikā): the word is said of something feminine (वत्सतरी प्रवय्या); stated by the speaker. */
+    STRIYAM,
+    /** 6.1.117–6.1.121 यजुषि, 8.3.104 यजुष्येकेषाम्: the text is a Yajus. */
     YAJUSH,
     /** 6.1.138 समवाये: कृ in the sense of a gathering. */
     SAMAVAYA,
@@ -281,6 +571,16 @@ data class Rupa(
     val isVocative: Boolean = false,
 )
 
+/** How the word before the root is related to it (3.1.92 तत्रोपपदं सप्तमीस्थम्). SUP: any case word, or a word without case. */
+enum class UpapadaRelation { KARMAN, SUP, ADHIKARANA, KARANA, APADANA, KARTR, UPAMANA }
+
+/** The upapada, its relation to the root, and the upasargas, as the speaker states them. */
+data class KrtWords(val upapada: String? = null, val relation: UpapadaRelation? = null, val upasargas: List<String> = emptyList(),
+    /** The word before the upapada: ईषत् in ईषदाढ्यंकर (3.3.127). */
+    val outer: String? = null,
+    /** The affix usage shows in the word, where the sūtra leaves it to usage (3.2.75, 3.3.2, 3.3.113). */
+    val affix: String? = null)
+
 data class DerivationalContext(
     /** User-requested derivational meaning; rules establish grammar separately in samjnas. */
     val requestedMeaning: DerivationalMeaning? = null,
@@ -309,6 +609,12 @@ data class DerivationalContext(
     /** Standalone derivations retain their historical pause-ending convention;
      * external sandhi supplies its own explicit endpoint. */
     val finalBoundary: SpeechBoundary = SpeechBoundary.AVASANA,
+    /** The words the speaker puts before the root, while the kṛt affix is being chosen. */
+    val krtWords: KrtWords? = null,
+    /** The word of a sentence that 8.1 is judging. */
+    val vakyaStep: VakyaStep? = null,
+    /** The word that is being said twice (8.1.1). */
+    val dvirvacana: DvirvacanaStep? = null,
 ) {
     fun has(environment: DerivationalEnvironment): Boolean = environment in environments
 }

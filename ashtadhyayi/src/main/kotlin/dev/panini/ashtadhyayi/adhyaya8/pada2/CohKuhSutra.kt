@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
+import dev.panini.ashtadhyayi.hasSamjna
+import dev.panini.ashtadhyayi.taddhitaJunction
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -64,13 +66,17 @@ object CohKuhSutra : Sutra<DerivationState, DerivationChange>(
             val final = target.varnas.lastOrNull()
             val initial = following.varnas.firstOrNull()
             if (final in kuSubstitutes.keys && target.id !in abhyasaIds && !setAsideBy8236(target, context) && initial is Vyanjana &&
-                Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, initial)
+                (Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, initial) || beforeTaddhita(context, target))
             ) {
                 return Match(termIndex, target.varnas.lastIndex)
             }
         }
         return null
     }
+
+    /** The stem before a consonant-initial taddhita is a pada (1.4.17): वाङ्मय, स्रग्विन्. */
+    private fun beforeTaddhita(context: DerivationState, term: dev.panini.derivation.DerivationTerm) = context.taddhitaJunction()?.stem?.id == term.id &&
+        context.hasSamjna(term, dev.panini.shiksha.Samjna.PADA)
 
     /** 8.2.36 is the apavāda of this rule for यज्, राज्, सृज् and the rest. */
     private fun setAsideBy8236(term: dev.panini.derivation.DerivationTerm, context: DerivationState) =

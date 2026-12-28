@@ -16,7 +16,7 @@ object SyandehSamprasaranamDhashCaSutra : UnadiSutra(
     // The उ-affix continues from 1.7; this rule additionally prescribes two stem operations.
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(dev.panini.core.ItMarker.NIT),
+    itMarkers = setOf(dev.panini.core.ItMarker.N),
     assignedAccent = dev.panini.shiksha.Accent.UDATTA,
     accentVowelIndex = 0,
     rootSamjnaMap = mapOf("स्यन्दूँ" to Samjna.Rudhi("सिन्धु")),

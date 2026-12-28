@@ -19,7 +19,7 @@ object KathiCakibhyamOranSutra : UnadiSutra(
     ),
     pratyaya = "ओरन्",
     pratyayaSurface = "ओर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf(
         "कठँ" to Samjna.Rudhi("कठोर"),
         "चकँ" to Samjna.Rudhi("चकोर"),

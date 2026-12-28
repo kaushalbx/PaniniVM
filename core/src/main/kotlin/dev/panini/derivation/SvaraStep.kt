@@ -59,8 +59,6 @@ enum class SvaraMark {
     SAMASA, BAHUVRIHI, NAN_SU_BAHUVRIHI, TATPURUSHA_PRAKRTI,
     /** A gati before a kṛt word (6.2.139), before a passive क्त (6.2.49), before a त-initial nit affix (6.2.50), or before घञ्, अप् and the like (6.2.144). */
     GATI_KRT, GATI_KTA, GATI_TADI_NIT, THATHADI,
-    /** A finite verb after a word that is not one (8.1.28), and a vocative after a word (8.1.19). */
-    TIN_AFTER_ATIN, AMANTRITA_AFTER_PADA,
 }
 
 /**
@@ -93,6 +91,8 @@ enum class SamasaSense {
     NAPUMSAKA, PRACAM_DESHA, SAMJNA, KSHEPA, LAKSHANA, AUPAMYA, AVASTHA, GARHA,
     /** The members name gods (6.2.141). */
     DEVATA,
+    /** The first member praises the second (8.1.67). */
+    PUJANA,
     PUM_PURVA, ACARYADI, VANA, SANDHI_SAMAYA, RSHI, SVANGA, DIKSHABDA, AVAYAVA,
 }
 

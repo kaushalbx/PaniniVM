@@ -25,6 +25,9 @@ data class PratipadikaEntry(
     val upadesha: String = text,
     val nominalUse: dev.panini.analysis.NominalUse = dev.panini.analysis.NominalUse.ENTITY,
     val nominalMeanings: Set<dev.panini.analysis.NominalMeaning> = emptySet(),
+    /** The affixes a kṛt stem was made with, and its Dhātupāṭha root, where its case forms depend on them (भवत्, ददत्). */
+    val madeWith: Set<String> = emptySet(),
+    val madeFrom: String? = null,
 )
 
 interface PratipadikaLexicon {

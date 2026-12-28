@@ -26,13 +26,16 @@ object IshugamiyamamChahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
+    /** इषु इच्छायाम्, गम् and the three यम्, for a kṛt word, whose root is given without its marks: गच्छत्. */
+    private val roots = setOf("06.0078", "01.1137", "01.0930", "01.1031", "01.1139")
+
     override fun matches(context: DerivationState): Boolean {
         val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU }
         if (dhatuIndex < 0) return false
         val dhatu = context.terms[dhatuIndex]
         val eligible = dhatu.matchesUpadesha("इषुँ") ||
             dhatu.matchesUpadesha("गमॢँ") ||
-            dhatu.matchesUpadesha("यमँ")
+            dhatu.matchesUpadesha("यमँ") || dhatu.sourceDhatuId in roots
         val following = context.terms.getOrNull(dhatuIndex + 1)
         return eligible && dhatu.varnas.lastOrNull() is Vyanjana &&
             following?.upadesha in setOf("शप्", "श") &&

@@ -16,7 +16,7 @@ object MaseshCaSutra : UnadiSutra(
     roots = setOf(DivadiDhatus.all.single { it.id == "04.0131" }),
     pratyaya = "उरन्",
     pratyayaSurface = "उर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("मसीँ" to Samjna.Rudhi("मसुर")),
     rootMeaningMap = mapOf("मसीँ" to Artha.Explanation("वेश्या अथवा व्रीहिभेद")),
     lexicalAttestations = listOf(

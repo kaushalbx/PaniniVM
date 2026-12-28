@@ -30,7 +30,8 @@ internal fun DerivationState.visargaBeforeApadadiKupu(): DerivationTerm? = (0 un
     val left = terms[index]
     val right = terms[index + 1]
     left.takeIf {
-        right.kind == TermKind.PRATYAYA && right.upadesha in apadadiAffixes &&
+        right.kind == TermKind.PRATYAYA && (right.upadesha in apadadiAffixes || "7.3.51" in appliedSutras) && // धानुष्क: the क of 7.3.51
+
             left.varnas.lastOrNull() == Ayogavaha.VISARGA && right.varnas.firstOrNull() in kupuStops
     }
 }

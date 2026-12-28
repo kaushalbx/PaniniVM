@@ -63,7 +63,7 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         // Before क्विप् too, except where the vārttika on 3.2.178 withholds it with its long vowel (वाक्).
         val kvi = context.rootBeforeKvi() != null && "vartika:3.2.178:dirgha" !in context.appliedSutras
         val kitKrt = kvi || affix != null && !context.effectiveContext.isAshirling &&
-            affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTIN, KrtAffix.KTVA, KrtAffix.LYAP) &&
+            (affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTIN, KrtAffix.KTVA, KrtAffix.LYAP) || affix?.id == "krt" && affix.upadesha in setOf("क्यप्", "क्त्रि")) &&
             (!affix.matchesAnyAffix(KrtAffix.KTVA) || context.isKngit(affix))
         // 1.2.5 असंयोगाल्लिट् कित्: the apit लिट् endings are kit: ऊदतुः, ऊचुः.
         val kitLit = context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT && affix != null &&

@@ -13,7 +13,7 @@ object KaverBunSutra : UnadiSutra(
     roots = setOf(KruDhatu()),
     pratyaya = "बुन्",
     pratyayaSurface = "इ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("कृ" to Samjna.Rudhi("कवि")),
     meaning = Artha.Dispositional.SHILPA,
     hindiExplanation = "कृ धातु से बुन् (इ) प्रत्यय होकर कवि शब्द सिद्ध होता है।"

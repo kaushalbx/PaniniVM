@@ -42,7 +42,7 @@ object HrasvasyaPitiKrtiTukSutra : Sutra<DerivationState, DerivationChange>(
         val suffix = context.terms.lastOrNull {
             it.kind == TermKind.PRATYAYA &&
                 (it.itMarkers.contains(ItMarker.P) || it.sthaniProps?.itMarkers?.contains(ItMarker.P) == true) &&
-                (it.upadesha in setOf("ल्यप्", "ल्पँ") || context.rootBeforeKvi() === stem)
+                (it.upadesha in setOf("ल्यप्", "ल्पँ", "क्यप्", "क्वरप्", "क्वनिँप्", "ङ्वनिँप्") || context.rootBeforeKvi() === stem)
         } ?: return false
 
         val isShortVowelEnding = (stem.varnas.lastOrNull() as? Svara)?.isHrasva == true

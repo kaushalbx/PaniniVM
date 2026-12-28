@@ -61,7 +61,7 @@ class TaddhitaEngineTest {
         assertTrue(result.applications.any { it.sutra == "7.1.2" })
         assertTrue(result.applications.any { it.sutra == "7.2.118" })
         assertTrue(result.applications.any { it.sutra == "6.4.148" })
-        assertEquals("वात्सायन्", result.final.surface)
+        assertEquals("वात्सायन", result.final.surface)
     }
 
     @Test
@@ -81,14 +81,14 @@ class TaddhitaEngineTest {
         assertTrue(result.applications.any { it.sutra == "7.1.2" })
         assertTrue(result.applications.any { it.sutra == "7.2.118" || it.sutra == "7.2.117" })
         assertTrue(result.applications.any { it.sutra == "6.4.148" })
-        assertEquals("वैनतेय्", result.final.surface)
+        assertEquals("वैनतेय", result.final.surface)
     }
 
     @Test
     fun `test TenaTulyamKriyaCedVatihSutra prescribes vatih affix`() {
         val state = DerivationState(
             terms = listOf(DerivationTerm("pratipadika", "ब्राह्मण", TermKind.PRATIPADIKA, upadesha = "ब्राह्मण")),
-            context = DerivationalContext(requestedMeaning = DerivationalMeaning.BHAVA)
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.TULYA_KRIYA)
         )
         assertTrue(TenaTulyamKriyaCedVatihSutra.matches(state))
         val change = TenaTulyamKriyaCedVatihSutra.apply(state)
@@ -128,7 +128,7 @@ class TaddhitaEngineTest {
     fun `test SaptamyasTralSutra prescribes tral affix`() {
         val state = DerivationState(
             terms = listOf(DerivationTerm("pratipadika", "सर्व", TermKind.PRATIPADIKA, upadesha = "सर्व")),
-            context = DerivationalContext(requestedMeaning = DerivationalMeaning.TATRA_BHAVA),
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.SAPTAMI_ARTHA),
             activeAdhikaras = setOf("4.1.76", "5.3.1", "5.3.2"),
         )
         assertTrue(SaptamyasTralSutra.matches(state))

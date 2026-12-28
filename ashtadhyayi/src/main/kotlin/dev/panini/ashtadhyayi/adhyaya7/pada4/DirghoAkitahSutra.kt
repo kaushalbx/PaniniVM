@@ -28,7 +28,7 @@ object DirghoAkitahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
-    private fun site(context: DerivationState) = context.yangAbhyasa()?.takeIf { !context.yangAbhyasaShaped() && it.augmentSutra(context.isYangLuk) == null }
+    private fun site(context: DerivationState) = context.yangAbhyasa()?.takeIf { !context.yangAbhyasaShaped() && (it.augmentSutra(context.isYangLuk) == null || context.pata()) }
 
     override fun matches(context: DerivationState) = site(context) != null
 

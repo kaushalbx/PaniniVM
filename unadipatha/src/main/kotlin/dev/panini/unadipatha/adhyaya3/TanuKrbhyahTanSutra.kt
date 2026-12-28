@@ -13,7 +13,7 @@ object TanuKrbhyahTanSutra : UnadiSutra(
     roots = setOf(KruDhatu()),
     pratyaya = "तन्",
     pratyayaSurface = "त",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("कृ" to Samjna.Rudhi("क्रतु")),
     meaning = Artha.Karaka.KARTA,
     hindiExplanation = "तन् तथा कृ धातुओं से तन् प्रत्यय होता है।"

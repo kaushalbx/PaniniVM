@@ -36,7 +36,7 @@ object InoYanSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(context: DerivationState): DerivationTerm? {
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-        if (root.upadesha !in setOf("इण्", "इ") || root.varnas != listOf(Svara.I)) return null
+        if (root.sourceDhatuId == "02.0041" || root.upadesha !in setOf("इण्", "इ") || root.varnas != listOf(Svara.I)) return null
         // The reduplicated लिट् (ईयतुः) also needs 7.4.69 दीर्घ इणः किति, not yet given: 6.4.82 still reads it there.
         if (context.terms.any { it.id == "abhyasa" }) return null
         val following = context.followingAffix(root) ?: return null

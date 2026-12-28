@@ -13,7 +13,7 @@ object BhuvaKthunSutra : UnadiSutra(
     roots = setOf(BhuDhatu()),
     pratyaya = "क्थुन्",
     pratyayaSurface = "अन",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.NIT),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.N),
     rootSamjnaMap = mapOf("भू" to Samjna.Rudhi("भुवन")),
     meaning = Artha.Karaka.ADHIKARANA,
     hindiExplanation = "भू धातु से क्थुन् प्रत्यय होता है।"

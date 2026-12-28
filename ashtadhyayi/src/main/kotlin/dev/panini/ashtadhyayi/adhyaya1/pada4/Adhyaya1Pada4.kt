@@ -54,5 +54,6 @@ object Adhyaya1Pada4 {
         HrKrorAnyatarasyamSutra,
         SvatantrahKartaSutra,
         TatPrayojakoHetusCaSutra,
-    )
+    TasauMatvartheSutra,
+)
 }

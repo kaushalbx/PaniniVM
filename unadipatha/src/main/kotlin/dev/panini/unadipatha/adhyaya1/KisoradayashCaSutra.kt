@@ -22,7 +22,7 @@ object KisoradayashCaSutra : UnadiSutra(
     roots = setOf(ShrDhatu()),
     pratyaya = "ओरन्",
     pratyayaSurface = "ओर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("शॄ" to Samjna.Rudhi("किशोर")),
     rootMeaningMap = mapOf("शॄ" to Artha.Explanation("अश्वशाव अर्थात् घोड़े का बच्चा")),
     upapadas = setOf("किम्".toVarnas()),

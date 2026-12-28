@@ -24,7 +24,7 @@ object SaptamyasTralSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.context.requestedMeaning == DerivationalMeaning.TATRA_BHAVA &&
+        context.context.requestedMeaning == DerivationalMeaning.SAPTAMI_ARTHA &&
         "5.3.1" in context.activeAdhikaras && "5.3.2" in context.activeAdhikaras &&
         context.allEffectiveTerms.any { it.kind == TermKind.PRATIPADIKA } &&
         context.allEffectiveTerms.none { it.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA } &&

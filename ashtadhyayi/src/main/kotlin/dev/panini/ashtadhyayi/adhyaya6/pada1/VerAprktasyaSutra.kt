@@ -30,7 +30,7 @@ object VerAprktasyaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     private fun target(context: DerivationState): DerivationTerm? = context.terms.firstOrNull {
-        it.hasCurrentAffix(KrtAffix.KVIP) && it.varnas == listOf(Vyanjana.VA) &&
+        listOf(KrtAffix.KVIP, KrtAffix.KVIN, KrtAffix.NVI, KrtAffix.VIT, KrtAffix.VIC, KrtAffix.NVIN).any(it::hasCurrentAffix) && it.varnas == listOf(Vyanjana.VA) &&
             it.itProcessingPhase == ItProcessingPhase.PROCESSED &&
             it.itDesignations.isEmpty() && it.deferredItDesignations.isEmpty()
     }

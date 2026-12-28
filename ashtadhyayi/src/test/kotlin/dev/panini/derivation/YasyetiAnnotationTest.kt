@@ -19,8 +19,8 @@ class YasyetiAnnotationTest {
         for ((upadesha, surface, normalized) in listOf(
             Triple("अण्", "अँऽ", "अँ"),
             Triple("इञ्", "इँञ्ऽ", "इँ"),
-            Triple("आयन्", "आँयनऽ", "आँयन्"),
-            Triple("एय्", "एँयऽ", "एँय्"),
+            Triple("आयन्", "आँयनऽ", "आँयन"),
+            Triple("एय्", "एँयऽ", "एँय"),
             Triple("यञ्", "यँञ्ऽ", "यँ"),
         )) {
             val stem = DerivationTerm("stem", "गँर्गँऽ", TermKind.PRATIPADIKA, upadesha = "गर्ग", createdBySutra = "fixture")

@@ -43,7 +43,7 @@ object TaddhitasCasarvavibhaktihSutra : Sutra<DerivationState, DerivationChange>
         )
     }
 
-    private val asarvavibhaktiAffixes = TaddhitaAffix.PRAGDISIYA
+    private val asarvavibhaktiAffixes = TaddhitaAffix.PRAGDISIYA + TaddhitaAffix.TASI
 
     /**
      * Kāśikā on 1.1.38 lists the asarvavibhakti taddhitas: तसिलादयः प्राक् पाशपः (5.3.7–47, which includes

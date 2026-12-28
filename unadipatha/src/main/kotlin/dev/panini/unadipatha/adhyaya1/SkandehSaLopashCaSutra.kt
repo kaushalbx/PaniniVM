@@ -14,7 +14,7 @@ object SkandehSaLopashCaSutra : UnadiSutra(
     roots = setOf(BhvadiDhatus.all.single { it.id == "01.1134" }),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(dev.panini.core.ItMarker.NIT),
+    itMarkers = setOf(dev.panini.core.ItMarker.N),
     assignedAccent = dev.panini.shiksha.Accent.UDATTA,
     accentVowelIndex = 0,
     rootSamjnaMap = mapOf("स्कन्दिँर्" to Samjna.Rudhi("कन्दु")),

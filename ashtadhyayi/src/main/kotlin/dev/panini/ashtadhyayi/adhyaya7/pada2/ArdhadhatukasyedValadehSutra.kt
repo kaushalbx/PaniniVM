@@ -48,6 +48,11 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             context.terms.any { it.kind == TermKind.DHATU && it.gana == dev.panini.core.DhatuGana.CURADI } &&
             context.allEffectiveTerms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
         if (context.vrdadiAnit()) return false
+        // The markers of a kṛt affix are taken off before its first sound is looked at: शमिन्, not a वलादि घिनुण्.
+        if (ending.id == "krt" && ending.itProcessingPending) return false
+        if (NedVashiKrtiSutra.forbids(ending) || TitutratathasisusarakasesuCaSutra.forbids(ending)) return false
+        // 7.2.11 श्र्युकः किति: भूष्णु.
+        if (ending.id == "krt" && ending.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let(::shriOrUk) == true) return false
         // The stem is made first: चिकामयिषिष्यते, not an इट् before its सन्.
         if (context.effectiveContext.requestedSanadi.any { asked -> (asked == "सन्" || asked == "यङ्") && context.allEffectiveTerms.none { it.upadesha == asked } }) return false
         // In लिट् the इट् of सन् comes while the stem is made, before that of any ending: मुमुषिषाञ्चकार.
@@ -97,7 +102,9 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
         // 7.2.15 यस्य विभाषा: no इट् before a niṣṭhā for a root whose इट् is optional elsewhere — the उदित् roots
         // (7.2.56 उदितो वा before क्त्वा), the ऊदित् and स्वृ-सू-धू roots (7.2.44) and the रधादि (7.2.45): ततः, शान्तः, गुप्तः.
-        if (!context.hasSvarthaStem() && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && optionalItRoot(dhatu)) return false
+        if (!context.hasSvarthaStem() && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null &&
+            // So with 7.2.48: इष्ट, सोढ, लुब्ध, रिष्ट. रुष् keeps its option (7.2.28), and लुभ् of the sixth class its इट् (7.2.54).
+            (optionalItRoot(dhatu) || dhatu.sourceDhatuId in setOf("06.0078", "01.0988", "04.0023", "04.0153", "01.0790", "04.0144"))) return false
         // 7.2.56 उदितो वा: before क्त्वा an उदित् root takes इट् only optionally; that sūtra gives both branches.
         if (!context.hasSvarthaStem() && ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu) && context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
         // 7.2.45 रधादिभ्यश्च: the same for the रधादि roots before क्त्वा, तुमुन्, तृच्, तव्यत् (नंष्टुम्, नशितुम्).

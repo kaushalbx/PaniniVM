@@ -31,6 +31,10 @@ enum class TaddhitaAffix(override val upadesha: String) : TypedAffix {
     MATUP("मतुप्"), VATUP("वतुप्"), TVA("त्व"), TAL("तल्"), TARAP("तरप्"), TAMAP("तमप्"),
     /** 5.3.53, 5.2.42. */
     CARAT("चरट्"), TAYAP("तयप्"),
+    /** 5.4.45: ग्रामतः. */
+    TASI("तसिँ"),
+    /** 5.2.112, 5.2.113: रजस्वला, कृषीवल, दन्तावल. */
+    VALAC("वलच्"),
     /** 5.3.11–5.3.25: इह, क्व, यदा, तर्हि, अधुना, इदानीम्, यथा, इत्थम्. */
     HA("ह"), AT("अत्"), DA("दा"), RHIL("र्हिल्"), DHUNA("धुना"), DANIM("दानीम्"), THAL("थाल्"), THAMU("थमुँ");
 
@@ -134,6 +138,12 @@ enum class KrtAffix(
     LYUT("ल्युट्"),
     NANG("नङ्"),
     NAN("नन्"),
+    /** Of these too nothing is left (6.1.67): स्पृश्, भाज्, अद्. */
+    KVIN("क्विन्", pronunciationOnlyVarnaIndices = setOf(2)),
+    NVI("ण्वि", pronunciationOnlyVarnaIndices = setOf(2)),
+    VIT("विट्", pronunciationOnlyVarnaIndices = setOf(1)),
+    VIC("विच्", pronunciationOnlyVarnaIndices = setOf(1)),
+    NVIN("ण्विन्", pronunciationOnlyVarnaIndices = setOf(2)),
     KVIP("क्विप्", pronunciationOnlyVarnaIndices = setOf(2));
 
     companion object {

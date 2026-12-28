@@ -30,4 +30,4 @@ internal val ghumasthadi = setOf("मा", "माङ्", "मेङ्", "ष�
 
 /** The roots of 6.4.66 घुमास्थागापाजहातिसाम्. */
 internal fun isGhumasthadi(root: DerivationTerm, context: DerivationState) =
-    SamjnaAssignment(root.id, Samjna.GHU) in context.samjnas || upadeshaOf(root) in ghumasthadi || root.sourceDhatuId in setOf("01.1074", "03.0026")
+    SamjnaAssignment(root.id, Samjna.GHU) in context.samjnas || upadeshaOf(root) in ghumasthadi || upadeshaOf(root) in dev.panini.ashtadhyayi.adhyaya1.pada1.GhuSutra.ghuRootUpadeshas || root.sourceDhatuId in setOf("01.1074", "03.0026")

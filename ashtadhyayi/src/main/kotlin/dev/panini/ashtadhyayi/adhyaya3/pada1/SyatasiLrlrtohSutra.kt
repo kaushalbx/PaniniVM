@@ -29,7 +29,9 @@ object SyatasiLrlrtohSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val lastTerm = context.terms.lastOrNull() ?: return false
-        val isLrlr = lastTerm.matchesUpadesha("लृट्") || lastTerm.matchesUpadesha("लृङ्")
+        val isLrlr = lastTerm.matchesUpadesha("लृट्") || lastTerm.matchesUpadesha("लृङ्") ||
+            // शतृ and शानच् in place of लृट् (3.3.14) stand as it did (1.1.56): करिष्यत्.
+            context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LRT && lastTerm.upadesha in setOf("शतृँ", "शानच्")
         val isLut = lastTerm.matchesUpadesha("लुट्")
 
         return if (isLrlr) {

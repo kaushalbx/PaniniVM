@@ -36,6 +36,7 @@ object TehSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.4.50"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (beforeDa(context) != null) return true
         val ending = context.terms.lastOrNull() ?: return false
         val stem = context.terms.getOrNull(context.terms.lastIndex - 1) ?: return false
 
@@ -59,7 +60,17 @@ object TehSutra : Sutra<DerivationState, DerivationChange>(
             )
     }
 
+    /** The ड of 3.2.48–50 and 3.2.97–101 has its ड् for this alone (डित्यभस्याप्यनुबन्धकरणसामर्थ्यात्): अन्तग, तिमिह, उपसरज. */
+    private fun beforeDa(context: DerivationState): dev.panini.derivation.DerivationTerm? {
+        val affix = context.terms.lastOrNull()?.takeIf { it.id == "krt" && it.upadesha in setOf("ड", "डु") && !it.itProcessingPending } ?: return null
+        return context.terms.getOrNull(context.terms.indexOf(affix) - 1)?.takeIf { it.kind == TermKind.DHATU && sutra !in context.appliedSutras }
+    }
+
     override fun apply(context: DerivationState): DerivationChange {
+        beforeDa(context)?.let { root ->
+            val from = root.varnas.indexOfLast { it is Svara }
+            return DerivationChange(context.deleteTermVarnas(root.id, from, root.varnas.size - from, sutra), "6.4.143 drops the ṭi of ${root.surface} before a डित् affix.")
+        }
         val stemIndex = context.terms.lastIndex - 1
         val stem = context.terms[stemIndex]
 

@@ -40,7 +40,7 @@ object PaghraSthaSutra : Sutra<DerivationState, DerivationChange>(
         // सर्तेर्वेगितायां गतौ धावादेशमिच्छन्ति (Kāśikā); otherwise सरति.
         if (root.varnas == sr && dev.panini.derivation.DerivationalEnvironment.VEGA !in context.effectiveContext.environments) return false
         val following = context.terms.getOrNull(index + 1)
-        return (((root.matchesUpadesha("ष्ठा") || root.matchesUpadesha("स्थाञँ")) && root.varnas == stha) || root.varnas in others || withAt(root) || isDan(root)) &&
+        return (((root.matchesUpadesha("ष्ठा") || root.sourceDhatuId in setOf("01.1077", "01.9901") || root.matchesUpadesha("स्थाञँ")) && root.varnas == stha) || root.varnas in others || withAt(root) || isDan(root)) &&
             following?.upadesha in setOf("शप्", "श") &&
             context.substitutions.none { it.targetId == root.id && it.sutra == sutra }
     }

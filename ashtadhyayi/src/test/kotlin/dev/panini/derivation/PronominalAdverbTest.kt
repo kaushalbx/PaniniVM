@@ -22,8 +22,8 @@ class PronominalAdverbTest {
         val expected = listOf(
             Triple("एतद्", APADANA, setOf("अतः")), Triple("इदम्", APADANA, setOf("इतः")),
             Triple("परि", SARVOBHAYA, setOf("परितः")), Triple("अभि", SARVOBHAYA, setOf("अभितः")),
-            Triple("एतद्", TATRA_BHAVA, setOf("अत्र")), Triple("इदम्", TATRA_BHAVA, setOf("इह")), Triple("किम्", TATRA_BHAVA, setOf("क्व", "कुत्र")),
-            Triple("यद्", TATRA_BHAVA, setOf("यत्र")), Triple("सर्व", TATRA_BHAVA, setOf("सर्वत्र")),
+            Triple("एतद्", SAPTAMI_ARTHA, setOf("अत्र")), Triple("इदम्", SAPTAMI_ARTHA, setOf("इह")), Triple("किम्", SAPTAMI_ARTHA, setOf("क्व", "कुत्र")),
+            Triple("यद्", SAPTAMI_ARTHA, setOf("यत्र")), Triple("सर्व", SAPTAMI_ARTHA, setOf("सर्वत्र")),
             Triple("सर्व", KALA, setOf("सर्वदा", "सदा")), Triple("एक", KALA, setOf("एकदा")), Triple("अन्य", KALA, setOf("अन्यदा")),
             Triple("किम्", KALA, setOf("कदा")), Triple("यद्", KALA, setOf("यदा")), Triple("तद्", KALA, setOf("तदा", "तदानीम्")),
             Triple("इदम्", KALA, setOf("एतर्हि", "अधुना", "इदानीम्")),
@@ -44,7 +44,7 @@ class PronominalAdverbTest {
 
     @Test
     fun `an ordinary noun or an excluded pronoun takes none of them`() {
-        for (stem in listOf("वृक्ष", "द्वि", "युष्मद्")) for (meaning in listOf(KALA, ANADYATANA, PRAKARA, TATRA_BHAVA))
+        for (stem in listOf("वृक्ष", "द्वि", "युष्मद्")) for (meaning in listOf(KALA, ANADYATANA, PRAKARA, SAPTAMI_ARTHA))
             assertEquals(emptySet(), words(stem, meaning).filter { it.endsWith("दा") || it.endsWith("था") || it.endsWith("त्र") || it.endsWith("र्हि") }.toSet(), "$stem $meaning")
     }
 }

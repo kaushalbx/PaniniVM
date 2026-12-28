@@ -2,15 +2,10 @@ package dev.panini.derivation
 
 import dev.panini.ganapatha.SvaradiGana
 
-/** Selected corpus-relevant identities from the existing स्वरादि gaṇa. */
+/** The members of the स्वरादि gaṇa that end in स् or र्, whose visarga has that source: all of them, not a choice. */
 object DeclaredSvaradiAvyayas {
-    val upadeshas: List<String> = listOf(
-        "उच्चैस्", "नीचैस्", "शनैस्", "भूयस्",
-        "ह्यस्", "श्वस्", "अधस्", "तिरस्", "मिथस्", "प्रायस्", "मुहुस्", "नमस्", "अम्भस्",
-        "स्वर्", "अन्तर्", "प्रातर्", "पुनर्", "भूर्", "भुवर्",
-    ).also { entries ->
-        require(entries.all(SvaradiGana::contains))
-    }
+    val upadeshas: List<String> = SvaradiGana.members.filter { !it.isInstruction && !it.isVartika }.map { (it.upadesha ?: it.text).trim() }
+        .filter { it.endsWith("स्") || it.endsWith("र्") }.filter(SvaradiGana::contains).distinct()
 
     val source: String = SvaradiGana.sourceUrl
 }

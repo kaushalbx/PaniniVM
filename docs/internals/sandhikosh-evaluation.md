@@ -13,8 +13,9 @@ malformed input, and row identifiers.
 
 ```powershell
 .\gradlew.bat -I scripts/sandhikosh-evaluation.init.gradle `
-  -PsandhikoshEvaluationDir=build/sandhikosh-evaluation `
+  -PsandhikoshEvaluationDir=build/sandhikosh-uoh-evaluation,build/sandhikosh-evaluation `
   -PsandhikoshLexicalAnalysis=declared `
+  -PsandhikoshAlternatives=both `
   :derivation:sandhiKoshEvaluation --no-parallel
 ```
 
@@ -33,8 +34,83 @@ Use `build/sandhikosh-uoh-evaluation` for UoH and add
 - Match NFC with whitespace ignored; report exact NFC including spacing
   separately. Apply no other normalization.
 - Never infer an underlying s/r source from written visarga. Declared forms
-  require independent evidence and successful forward derivation.
+  require independent evidence and successful forward derivation. After a vowel other
+  than अ and आ both sources give the same result, so both are taken.
 - Empty/unusable records are explicit skips; exceptions remain errors.
+
+## Checkpoint — 2026-12-28, words that are spoken of, and more compounds
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,916 | 779 | 4 | 1 | 1,006 |
+| Aṣṭādhyāyī alternatives | 2,331 | 364 | 4 | 1 | 1,035 |
+| UoH default | 7,500 | 1,864 | 0 | 4 | 5,925 |
+| UoH alternatives | 8,418 | 946 | 0 | 4 | 6,005 |
+
+- Against the checkpoint below: +36 / +43 / +37 / +38 pass, and no row lost in any mode. `respelled` is 8 / 9 / 49 / 50; `without_avagraha` is 1,947 / 2,367 / 7,927 / 8,856.
+- Part of the Aṣṭādhyāyī gain is a correction of this runner, not of the engine: it printed ऽऽ as one ऽ (10 rows by default, 15 with alternatives). The expected strings are untouched.
+- `respelled` now also marks इतस्ततः, two adverbs in तसिल् said together, which keeps its written sounds.
+- A pronoun or root that a sūtra names (इदमः, अदसः, भियः, श्यः) declines as a name (`DhatuPratyayaNamePratipadikas.wordNames`). Compounds may begin with a prefix or end in another thing's gender.
+- A proof says that a word can be made with स्, not that nothing else is written like it: a string of root names (कगटः, of कग् and अट्) is proved too. A svarādi word in र् (पुनर्) is never tried as a compound.
+- Still without a proof before a visarga (with alternatives): 45 places, 36 words, in the failing UoH rows and 107 places, 105 words, in the Aṣṭādhyāyī rows. Most of the latter are long lists of roots.
+
+## Checkpoint — 2026-12-28, future participles and more words
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,880 | 815 | 4 | 1 | 995 |
+| Aṣṭādhyāyī alternatives | 2,288 | 407 | 4 | 1 | 1,024 |
+| UoH default | 7,463 | 1,901 | 0 | 4 | 5,908 |
+| UoH alternatives | 8,380 | 984 | 0 | 4 | 5,988 |
+
+- Against the checkpoint below: +19 / +20 / +24 / +25 pass, and no row lost in any mode. `respelled` is 8 / 9 / 49 / 50; `without_avagraha` is 1,921 / 2,339 / 7,888 / 8,816.
+- The misses of the checkpoint below, with alternatives, were sorted. UoH: 420 of 1,009 differ only by a written avagraha (मयाऽवगतम्), 25 by a final म् or anusvāra, 10 by a nasal; 66 have more or less text than
+  their parts. Most of the rest are misprints or repeated words in the corpus, or words with no proof. Aṣṭādhyāyī: 41 differ only by an avagraha and 29 by a nasal; most of the rest are compounds found only in the sūtras.
+- Still without a proof before a visarga (with alternatives): 85 places, 61 words, in the failing UoH rows and 132 places, 125 words, in the Aṣṭādhyāyī rows, for example इतस्ततः, दरिद्रः, अदसः, भूवादयः.
+- An input with ऽऽ comes out with one ऽ (22 Aṣṭādhyāyī rows). This is not fixed.
+- The participle and kṛt lists are kept in `derivation/build/derived-lists` for the tests and this evaluation, and derived again when any compiled engine class or data file changes.
+
+## Checkpoint — 2026-12-28, participles, taddhitas and genders
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,861 | 834 | 4 | 1 | 991 |
+| Aṣṭādhyāyī alternatives | 2,268 | 427 | 4 | 1 | 1,020 |
+| UoH default | 7,439 | 1,925 | 0 | 4 | 5,894 |
+| UoH alternatives | 8,355 | 1,009 | 0 | 4 | 5,973 |
+
+- Against 2026-12-27: +17 / +17 / +65 / +68 pass, and no row lost in any mode. `respelled` is 8 / 9 / 49 / 50, as before; `without_avagraha` is 1,902 / 2,319 / 7,862 / 8,789.
+- The four errors left are rows with parentheses in the input. The two of 8.4.60 are fixed.
+- A stem that a gaṇa lists without a gender (बाल) no longer hides the noun list that gives one.
+- New in the lexicon: participles in शतृ and शानच् (3.2.124), taddhitas in the sense of the sūtra that teaches each (`TaddhitaStems`: शाब्द, धनिक), adverbs in शस्, neuters in इस् and उस्,
+  and मुग्ध beside मूढ. A cādi particle in ओ is also read as pragṛhya (1.1.15: आहो उताहो).
+- A word before a visarga still waits for its proof in 190 places of the failing Aṣṭādhyāyī rows and 126 of the UoH rows (with alternatives), for example एकाचः, इदमः, शिरः, दरिद्रः.
+  क्रमशः is left out: the Kāśikā on 5.4.43 does not teach it.
+- The four runs took about 20 minutes. The longer word lists make the lexicon slower to build and to ask.
+
+## Checkpoint — 2026-12-27, finished words, compounds and spellings
+
+| Corpus and mode | Pass | Fail | Errors | Skipped | Exact |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aṣṭādhyāyī default | 1,844 | 850 | 5 | 1 | 986 |
+| Aṣṭādhyāyī alternatives | 2,251 | 442 | 6 | 1 | 1,015 |
+| UoH default | 7,374 | 1,990 | 0 | 4 | 5,860 |
+| UoH alternatives | 8,287 | 1,077 | 0 | 4 | 5,939 |
+
+- Against 2026-12-22: +358 / +404 / +424 / +442 pass, and no row lost in any mode.
+- **Of these, 8 / 9 / 49 / 50 come from scoring, not from the grammar** (`respelled` in the summary): तद् अपि and तदपि are now one, since a consonant with virāma
+  before a separate vowel has the same sounds. Exact matching still tells them apart.
+- The summary also gives `without_avagraha`, the passes there would be if avagraha were not compared: 1,885 / 2,302 / 7,795 / 8,719. It is not the pass count.
+- The inside of a finished word is no longer derived again by 8.3.24, 8.4.1, 8.4.2, 8.4.40 and 8.4.41 (प्राप्नोति, not प्राप्णोति); its anusvāra may stay
+  or not (8.4.59: संगतिः, सङ्गतिः). A sound the joining puts in is open to every rule (च च्छन्दसि, सुश्चन्द्र).
+- After a vowel other than अ and आ the source of a visarga makes no difference, so none is asked for (`FinishedWordSandhiTest` checks the two sources against
+  each other). After अ and आ it does, and an unproved word still waits.
+- New in the lexicon: compounds and negations of known stems (`CompoundStems`), तसि after a noun (5.4.45), ordinals, तादृश and its like (3.2.60), action nouns in अप् and
+  नङ्, neuters in अस्, Uṇādi words with an attested gender, every svarādi word in स् and र्, and the lakāras by name. A word may be written in another licensed
+  spelling than the derivation gives (संदेहः, कर्त्तव्यः).
+- Of the errors, four are rows with parentheses in the input. The others are open: सन्लिटोः+जेः and वुन्+लोपः (8.4.60).
+- Most failures left are avagraha after आ (माऽधुना), typing errors in the corpus, and words whose sense would have to be stated (शाब्द, धनिक).
+- One process now builds the lexicon once for both corpora and both modes, and rows run in parallel: about 14 minutes for the four runs, where each took 10 to 19 before.
 
 ## Verified checkpoint — 2026-10-19
 

@@ -75,7 +75,8 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             if (context.isBlockedAtBoundary(sutra, leftTerm.id, rightTerm.id)) return@any false
             val isTaddhita = "4.1.76" in context.activeAdhikaras ||
                 TaddhitaAffix.entries.any(rightTerm::hasCurrentAffix)
-            if (isTaddhita) return@any false
+            // प्र + इमन्: 6.4.163 keeps the अ of a stem of one vowel, and it joins here: प्रेमन्.
+            if (isTaddhita && !context.isBlockedAtBoundary("6.4.148", leftTerm.id, rightTerm.id)) return@any false
             val right = rightTerm.varnas.firstOrNull() ?: return@any false
             val leftVarnas = leftTerm.varnas
             val isA = leftVarnas.lastOrNull() in setOf(Svara.A, Svara.AA)
@@ -138,8 +139,8 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                 !(terms[position + 1].upadesha == "आम्" && position + 1 != terms.lastIndex) &&
                 !(terms[position].id == "shap" && terms.any { it.kind == TermKind.DHATU && it.gana == DhatuGana.ADADI }) &&
                 !(terms[position + 1].upadesha == "इट्" && terms[position + 1].varnas.lastOrNull() == Vyanjana.TTA) &&
-                !("4.1.76" in context.activeAdhikaras ||
-                    TaddhitaAffix.entries.any(terms[position + 1]::hasCurrentAffix)) &&
+                (context.isBlockedAtBoundary("6.4.148", terms[position].id, terms[position + 1].id) || !("4.1.76" in context.activeAdhikaras ||
+                    TaddhitaAffix.entries.any(terms[position + 1]::hasCurrentAffix))) &&
                 (terms[position].kind == TermKind.PRATIPADIKA ||
                     terms[position].varnas.let { it.getOrNull(it.lastIndex - 1) != Vyanjana.NA }) &&
                 (position == 0 ||

@@ -80,7 +80,7 @@ class SandhiMigrationRegistryTest {
     }
 
     @Test fun `removed output lookup and combined word shortcuts are not executable`() {
-        for (number in listOf("7.1.99", "7.2.86", "3.3.56", "6.3.76")) {
+        for (number in listOf("7.1.99", "7.2.86", "6.3.76")) {
             assertNull(Ashtadhyayi.registry.get(number), number)
         }
     }

@@ -97,6 +97,8 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     if (rupa.lakara == Lakara.LIT) return false
     // 3.4.113 तिङ्शित्सार्वधातुकम्: only a tiṅ or a śit affix is sārvadhātuka; a term that carries स्य or णिच् is not,
     // whatever it has since merged with (गमिष्यन्ति, गमयति).
+    // So with शतृ and शानच् in place of लृट्: the root meets their स्य (गमिष्यत्, हनिष्यत्).
+    if (affix.upadesha in setOf("स्य", "शतृँ", "शानच्") && allEffectiveTerms.any { it.upadesha == "स्य" }) return false
     val ownUpadesha = affix.sthaniProps?.upadesha ?: affix.upadesha
     val tinOrShit = (affix.sourceTingAffix != null && affix.upadesha !in setOf("स्य", "तास्", "सिच्", "शप्")) ||
         ownUpadesha.startsWith("श")

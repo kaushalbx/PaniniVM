@@ -31,21 +31,25 @@ object GamerItParasmaipadesuSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val parasmaipadaEndings = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "वस्", "मस्")
 
+    private fun isGam(term: DerivationTerm) = term.matchesUpadesha("गमॢँ") || term.sourceDhatuId == "01.1137"
+
     override fun matches(context: DerivationState): Boolean {
-        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.matchesUpadesha("गमॢँ") }
+        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && isGam(it) }
         if (dhatuIndex < 0 || context.allEffectiveTerms.any { it.id == "gam-it-agama" || it.id == "it-agama" }) return false
 
         val hasFutureSya = context.effectiveContext.rupa.lakara in setOf(Lakara.LRT, Lakara.LRNG) &&
             context.terms.drop(dhatuIndex + 1).any { it.kind == TermKind.PRATYAYA && it.upadesha == "स्य" }
         val isParasmaipada = context.effectiveContext.rupa.pada == PadaType.PARASMAIPADA ||
-            context.terms.lastOrNull()?.upadesha in parasmaipadaEndings
+            context.terms.lastOrNull()?.upadesha in parasmaipadaEndings ||
+            // The Kāśikā wants this इट् before a kṛt too (कृत्यपि हि भवति): गमिष्यत्.
+            context.terms.lastOrNull()?.upadesha == "शतृँ"
         // से (7.2.57): a स-initial ārdhadhātuka, so सन् too: जिगमिषति.
         val san = context.terms.getOrNull(dhatuIndex + 1)?.let { it.matchesUpadesha("सन्") && !it.itProcessingPending } == true
         return (hasFutureSya || san) && isParasmaipada
     }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.matchesUpadesha("गमॢँ") }
+        val dhatuIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && isGam(it) }
         val target = context.terms[dhatuIndex + 1]
         val itAgama = DerivationTerm(
             "gam-it-agama", "इट्", TermKind.AGAMA,

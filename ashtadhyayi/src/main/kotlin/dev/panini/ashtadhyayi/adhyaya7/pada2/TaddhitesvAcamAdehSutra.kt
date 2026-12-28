@@ -37,6 +37,7 @@ object TaddhitesvAcamAdehSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val pratyaya = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
+        if (pratyaya.id == "krt" || pratyaya.createdBySutra?.startsWith("3.") == true && context.terms.any { it.kind == TermKind.DHATU }) return false // a kṛt affix is no taddhita: प्रलापिन्
         val isTaddhita = "4.1.76" in context.activeAdhikaras ||
             initialVrddhiTaddhitaIdentities.any(pratyaya::hasCurrentAffix)
         if (!isTaddhita) return false

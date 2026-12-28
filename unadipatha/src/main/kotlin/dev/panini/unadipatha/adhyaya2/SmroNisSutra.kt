@@ -14,7 +14,7 @@ object SmroNisSutra : UnadiSutra(
     roots = setOf(SmrDhatu(), DrshDhatu()),
     pratyaya = "असुन्",
     pratyayaSurface = "अस्",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf(
         "स्मृ" to Samjna.Rudhi("स्मर"),
         "स्मृँ" to Samjna.Rudhi("स्मर"),

@@ -28,17 +28,21 @@ class SubantaEngine(
         val plan = requireNotNull(SubantaFormPlans.find(request.vibhakti, request.vacana)) {
             "No complete downstream plan exists for ${SupAffix.select(request.vibhakti, request.vacana).upadesha}."
         }
-        return engine.derive(AncuStems.identify(request).initialState()).apply {
+        return engine.derive(TaughtStems.identify(AncuStems.identify(request)).initialState()).apply {
             verifyDerivation("4.1.2", plan.affix.upadesha, plan.requiredSutras, plan.finalStage)
         }
     }
+
+    /** The case form for each way the stem may be made, by its affix (null: the stem as it stands): धावत् is धावन्, running, or धावान्, with मतुप्. */
+    fun readings(request: SubantaDerivationRequest): Map<String?, DerivationResult> =
+        TaughtStems.makings(request).associateWith { affix -> derive(if (affix == null) request else request.copy(sourceSuffixUpadeshas = setOf(affix))) }
 
     /** Preserve distinct grammatical alternatives and validate every returned derivation. */
     fun deriveAll(request: SubantaDerivationRequest): List<DerivationResult> {
         val plan = requireNotNull(SubantaFormPlans.find(request.vibhakti, request.vacana)) {
             "No complete downstream plan exists for ${SupAffix.select(request.vibhakti, request.vacana).upadesha}."
         }
-        return engine.deriveAll(AncuStems.identify(request).initialState()).onEach {
+        return engine.deriveAll(TaughtStems.identify(AncuStems.identify(request)).initialState()).onEach {
             it.verifyDerivation("4.1.2", plan.affix.upadesha, plan.requiredSutras, plan.finalStage)
         }
     }

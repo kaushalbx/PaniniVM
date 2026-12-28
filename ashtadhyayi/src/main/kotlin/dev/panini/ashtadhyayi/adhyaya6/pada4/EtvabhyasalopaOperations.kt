@@ -12,7 +12,7 @@ internal fun DerivationState.etvaAffix(): Boolean = kitLitAffix() || setThal()
 internal fun DerivationState.kitLitAffix(): Boolean {
     if (effectiveContext.rupa.lakara != Lakara.LIT) return false
     val affix = terms.lastOrNull() ?: return false
-    return "1.2.5" in affix.establishedBySutras || affix.matchesAffix(KrtAffix.KVASU) && !affix.itProcessingPending
+    return "1.2.5" in affix.establishedBySutras || (affix.matchesAffix(KrtAffix.KVASU) || affix.upadesha == "कि") && !affix.itProcessingPending
 }
 
 /** थलि सेटि: थल् with इट् before it. */

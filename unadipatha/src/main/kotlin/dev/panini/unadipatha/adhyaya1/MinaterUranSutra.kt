@@ -20,7 +20,7 @@ object MinaterUranSutra : UnadiSutra(
     roots = setOf(KryadiDhatus.all.single { it.id == "09.0004" }),
     pratyaya = "ऊरन्",
     pratyayaSurface = "ऊर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("मीञ्" to Samjna.Rudhi("मयूर")),
     rootMorphology = mapOf(
         "मीञ्" to UnadiRootMorphology(

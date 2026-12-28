@@ -16,7 +16,7 @@ object VasesTunSutra : UnadiSutra(
     roots = setOf(AdadiDhatus.all.single { it.id == "02.0013" }),
     pratyaya = "तुन्",
     pratyayaSurface = "तु",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     blocksItAgama = true,
     rootSamjnaMap = mapOf("वसँ" to Samjna.Rudhi("वस्तु")),
     lexicalAttestations = listOf(

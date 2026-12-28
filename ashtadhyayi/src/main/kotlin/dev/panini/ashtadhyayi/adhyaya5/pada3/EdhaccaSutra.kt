@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya5.pada3
 
+import dev.panini.ashtadhyayi.taddhitaIsGiven
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -35,6 +36,7 @@ object EdhaccaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
 
     override fun matches(context: DerivationState): Boolean {
+        if (context.taddhitaIsGiven()) return false
         if (context.samjnas.any { it.samjna == Samjna.PURANA || it.samjna == Samjna.DHATU }) return false
         if (context.terms.any { it.kind == TermKind.DHATU }) return false
         val requested = context.samjnas.map { it.samjna }.toSet()

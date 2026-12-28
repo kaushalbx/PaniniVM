@@ -130,7 +130,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         if (dhatu.blocksNicGuna) return false
         // ईयङ् right after the root is ṅit: ऋतीयिता.
         if (context.terms.getOrNull(context.terms.indexOf(dhatu) + 1)?.upadesha == "ईयङ्") return false
-        return ((((hasNic && !dhatu.blocksNicGuna) && (ending != null || context.terms.any { it.upadesha == "सन्" })) || isAdadiStrong || beforeArdhadhatuka)) &&
+        return ((((hasNic && !dhatu.blocksNicGuna) && (ending != null || context.terms.any { it.upadesha == "सन्" } || context.terms.last().let { it.id == "krt" && it.upadesha in dev.panini.ashtadhyayi.shitKrt })) || isAdadiStrong || beforeArdhadhatuka)) &&
             lightUpadhaIndex(dhatu.varnas) != null
     }
 

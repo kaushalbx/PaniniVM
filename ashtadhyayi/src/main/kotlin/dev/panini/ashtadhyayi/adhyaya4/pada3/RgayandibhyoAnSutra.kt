@@ -19,7 +19,7 @@ object RgayandibhyoAnSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.3.73", text = "अणृगयनादिभ्यः",
     hindiExplanation = "भव या व्याख्यान के अर्थ में ऋगयनादि प्रातिपदिकों से अण् प्रत्यय होता है।",
     type = SutraType.APAVADA, chapter = 4, pada = 3, optional = false, kramaValue = 430073,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = setOf("4.3.66", "4.3.53"),
 ), DerivationSutra {
     override fun matches(context: DerivationState) =
         (HasRequestedMeaning(DerivationalMeaning.TATRA_BHAVA).matches(context) || HasRequestedMeaning(DerivationalMeaning.VYAKHYANA).matches(context)) &&

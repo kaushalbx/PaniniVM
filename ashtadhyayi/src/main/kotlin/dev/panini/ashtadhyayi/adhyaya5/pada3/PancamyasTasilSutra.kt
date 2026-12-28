@@ -28,6 +28,8 @@ object PancamyasTasilSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         context.context.requestedMeaning == DerivationalMeaning.APADANA &&
+        // 5.3.2 किंसर्वनामबहुभ्यः: after any other word it is तसि by 5.4.45.
+        !dev.panini.ashtadhyayi.adhyaya5.pada4.ApadaneCahiyaruhohSutra.takes(context) &&
         "5.3.1" in context.activeAdhikaras && "5.3.2" in context.activeAdhikaras &&
         context.allEffectiveTerms.any { it.kind == TermKind.PRATIPADIKA } &&
         context.allEffectiveTerms.none { it.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA }

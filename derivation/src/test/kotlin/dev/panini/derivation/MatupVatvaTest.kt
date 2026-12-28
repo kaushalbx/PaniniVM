@@ -23,7 +23,7 @@ class MatupVatvaTest {
     }
 
     @Test fun `in names and stated forms (8_2_11 to 8_2_14)`() {
-        assertEquals("मुनिवत्", matup("मुनि", E.SAMJNA))
+        assertEquals("मुनीवत्", matup("मुनि", E.SAMJNA)) // long by 6.3.120: मुनीवती (Kāśikā)
         assertEquals("मुनिमत्", matup("मुनि"))
         assertEquals("अष्ठीवत्", matup("अस्थि", E.SAMJNA))
         assertEquals("चक्रीवत्", matup("चक्र", E.SAMJNA))

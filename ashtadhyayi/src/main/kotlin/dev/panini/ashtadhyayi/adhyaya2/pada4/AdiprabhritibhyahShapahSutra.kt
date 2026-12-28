@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya2.pada4
 
+import dev.panini.ashtadhyayi.adhyaya3.pada1.hasSanadyantaDhatu
 import dev.panini.core.DhatuGana
 import dev.panini.core.LopaType
 import dev.panini.derivation.DerivationChange
@@ -29,7 +30,7 @@ object AdiprabhritibhyahShapahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
-        return dhatu.gana == DhatuGana.ADADI && context.terms.any { it.upadesha == "शप्" }
+        return dhatu.gana == DhatuGana.ADADI && context.terms.any { it.upadesha == "शप्" } && !context.hasSanadyantaDhatu()
     }
 
     override fun apply(context: DerivationState): DerivationChange {

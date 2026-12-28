@@ -19,7 +19,7 @@ object DhanyeNitSutra : UnadiSutra(
     ),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("अणँ" to Samjna.Rudhi("अणु")),
     rootMeaningMap = mapOf("अणँ" to Artha.Rudhi("अणु", "a kind of grain")),
     applicationMeaning = Artha.Rudhi("धान्य", "grain"),

@@ -182,6 +182,10 @@ Added, each checked against the Kāśikā (sanskritdocuments.org vyākhyā pages
 | 8.4.48 नादिन्याक्रोशे पुत्रस्य | in abuse, no doubling of the त् of पुत्र before आदिनी | `PutraAdiniTest` |
 | 8.2.95, 8.2.97, 8.2.99, 8.2.100 | more situations that make the sentence-final ṭi pluta: a threat (चौर चौर३), weighing alternatives (…गृहा३इ), answering (…ददामि३), the end of a question (…अग्निभूता३इ); accent not modelled | `MorePlutaSituationTest` |
 | 8.2.85, 8.2.94 | in a call from afar the है/हे itself is pluta (है३ देवदत्त, देवदत्त हे३) and 8.2.84 then leaves the last word; questioning to refute makes the last word pluta (…मात्थ३) | `MorePlutaSituationTest` |
+| 6.3.133–6.3.136 | in a ṛk (6.3.134 in any mantra) the last short vowel is long before the next word: तु, नु, घ, मक्षु, कु, उरुष्य, words in त्र and the त of लोट्; इ/उ before सु (सुञ्); a verb of two vowels in अ; a particle. The caller names the text (`RK`, `MANTRA`), the verb's lakāra and the nipāta saṃjñā | `SamhitaDirghaTest` |
+| 6.3.118–6.3.120, 6.3.131, 5.2.112, 5.2.113 | the stem ends long before वलच् and, in a name or a mantra, before मतुप्: कृषीवल, अमरावत्, शरावत्, अश्वावत् | same |
+| 6.3.109, 6.3.110, 6.3.113, 6.3.132, 6.4.136 | पृषोदर; द्व्यह्नि, द्व्यहनि, द्व्यह्ने; साढ्वा, साढ्यै, साढृ in the Veda; ओषधीभिः in a mantra; राज्ञि, राजनि | same |
+| 6.1.80, 8.4.48, 8.4.49, 8.4.67 | each now has its own file; 6.1.79, 8.4.47, 8.4.46 and 8.4.66 ask it. 6.1.135 and 6.3.114 are headings and change no state | the tests of the sūtras that ask |
 | 8.2.93 | in answering a question the particle हि is optionally pluta: अकार्षं हि३ / अकार्षं हि | `PrshtaPrativacanaTest` |
 
 Fixed alongside: 7.2.35 gave iṭ before y-initial affixes (लू + यत् → लविय); वल् excludes य्, so यत् and ण्यत् now take none.
@@ -202,3 +206,34 @@ Settled without a code change:
 | 8.2.106 | settled without a code change: the written form of a pluta ऐ/औ does not change | — |
 | 8.2.107 (narrowed) | splits a pluta एच् only in the Kāśikā's five situations | `MorePlutaTest` |
 | 8.4.11–8.4.13 | ṇatva of the later member's stem-final न्, नुम् or ending न्, optional or (one vowel, k-class sound) obligatory; युवादि excepted | `StemEndingNatvaTest` |
+| 6.1.115–6.1.121 | ए and ओ stay before अ within a quarter of a ṛk (शिरो अपश्यम्, नो अव्यात्) or in a yajus (उरो अन्तरिक्षम्, अम्बे अम्बाले अम्बिके, नो अग्निः) | `VedicSandhiTest` |
+| 6.1.83, 6.1.106, 6.1.126, 6.1.133 | in the Veda: भय्य, प्रवय्य, ह्रदय्य; मारुतीः / मारुत्यः; आँ अपः; स्य वाजी | same |
+| 8.3.1 | मरुत्वः, हरिवः, मीढ्वः, प्रातरित्वः in the Veda; भोः, भगोः, अघोः as an option everywhere | same |
+| 8.3.3, 8.3.8, 8.3.9, 8.3.11 | महाँ असि, परिधीँरति, तस्मिंस्त्वा / तस्मिन्त्वा, स्वतवाँः पायुः | same |
+| 8.3.49–8.3.54 | विश्वतस्पात्रम्, सदस्कृतम्, दिवस्परि, दिवस्पातु, वाचस्पतिम्, इडायास्पदम् | same |
+| 8.3.119 | न्यषीदत् / न्यसीदत्, व्यष्टौत् / व्यस्तौत् in the Veda | same |
+| 8.4.1 with 8.4.37 | the न् that ends a finished word stays right after ॠ too: नॄन् पाहि | same |
+
+## Affixes and 8.1: what is stated and what is left out
+
+The speaker states the sense; the engines never read it from a form.
+
+- **Taddhita** (4.2–5.2, `TaddhitaEngine.deriveAll`). The feminine of 6.4.149 (सौरी, आगस्ती, मत्सी) is made by `StriPratyayaEngine` from a stem stated with its affix.
+- **Kṛt** (3.2–3.3, `KrtSenseEngine`). The request names the root, the sense, and the noun and upasargas said with it. It may also name सन् or यङ् after the root (चिकीर्षु,
+  यायजूक), or give a noun with क्यच्, काम्यच्, क्यङ् or यक् (पुत्रीया, कण्डूया), and a word before the upapada (ईषदाढ्यंकर, 3.3.127).
+  - The Vedic rules answer only when `CHANDAS` or `MANTRA` is stated. A few of them hold in ordinary speech too by a vārttika (चक्रि, दुर्योधन).
+  - Where a sūtra leaves the words to usage (3.2.75 and 3.3.2 दृश्यन्ते, 3.3.113 बहुलम्), the Kāśikā's words are known (सुशर्मन्, वर्त्मन्, दानीय, पादहारक). For any other root the
+    speaker states the affix (`KrtSenseRequest.affix`): यज् with वनिप् is यज्वन्. For 3.3.113 a stated यत् is taken only after a vowel and ण्यत् only after ऋ.
+  - Words taught ready-made are given whole, with no steps inside: उष्णिह्, इरम्मद, कीर्ति, उपेयिवस्, अनाश्वस्, अनूचान, श्वेतवाह्, उक्थशास्, पुरोडाश्, अश्वत्थामन्.
+  - 3.2.171 gives कि; किन् differs from it only in accent and is not a form of its own.
+  - जु is taught by the sūtras alone, not by the Dhātupāṭha. It has a place in the root list (01.9950) so that प्रजविन्, जवन, जू and जूति can be derived.
+  - After उद् the optional 8.4.45 and 8.4.63 give two spellings, the usual one first: उन्नाय and उद्नाय, उच्छ्राय and उच्श्राय.
+  - Not given: the participles in शतृ and शानच् of 3.2.124–3.2.126, which are sūtras of their own and not senses here.
+- **A stem that may be made in two ways.** `SubantaEngine.readings` gives each: धावत् is धावन् (शतृ) or धावान् (मतुप्), भूयस् is भूयान् (ईयसुन्) or the indeclinable भूयः. `derive`
+  still wants the affix for these, since it returns one form, and also for धीमत् and गोमत्: the spelling alone does not prove मतुप्. An indeclinable in वति (ब्राह्मणवत्) is
+  not among the readings.
+- **Words said twice** (8.1.1–8.1.15, `DvirvacanaEngine`). An address said twice in a threat is pluta in either half (8.2.95), and in envy, approval, anger or blame the first
+  may be (8.2.103). The vārttika on डाच् (पटपटा) is a rule of its own, `DaciDveSutra`.
+- **The accent of a sentence** (8.1.17–8.1.74, `SentenceAccent`). The words come before sandhi, one sentence at a time. The speaker states what each word is and what is
+  meant. A particle goes with the next verb unless said otherwise. Where the Kāśikā reports two views, one is followed: किम् goes with every verb in doubt (8.1.44), and
+  वाम्, नौ and the rest are optional only by 8.1.26, not everywhere outside an अन्वादेश. 8.1.67 is asked of a compound, by `SamasaSense.PUJANA`.

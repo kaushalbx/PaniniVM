@@ -30,7 +30,8 @@ object DirghajJasiCaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
     priority = SutraPriority.APAVADA,
 ), DerivationSutra {
-    private fun target(context: DerivationState) = purvasavarnaBoundary(context)?.takeIf { (stem, suffix) ->
+    internal fun target(context: DerivationState) = purvasavarnaBoundary(context)?.takeIf { (stem, suffix) ->
+        !context.isBlockedAtBoundary("6.1.105", stem.id, suffix.id) &&
         stem.varnas.lastOrNull() in setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR) && (suffix.hasCurrentAffix(SupAffix.JAS) ||
             suffix.varnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.IC, it) } == true)
     }

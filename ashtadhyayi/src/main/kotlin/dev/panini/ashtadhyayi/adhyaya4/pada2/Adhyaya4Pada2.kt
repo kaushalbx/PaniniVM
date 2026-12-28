@@ -9,5 +9,10 @@ object Adhyaya4Pada2 {
         SankaladibhyashCaSutra, SuvastvadibhyoAnSutra,
         VunchhankathajilasenirSutra,
         UtkaradibhyashChahSutra, KattrayadibhyoDhakanySutra, NadyadibhyoDhakSutra,
-    )
+    ShesheSutra, TenaRaktamRagatSutra, LaksharocanatThakSutra, NakshatrenaYuktahKalahSutra, DrshtamSamaSutra, ParivrtoRathahSutra,
+    TatroddhrtamAmatrebhyahSutra, SamskrtamBhakshahSutra, SasminPaurnamasiSutra, SasyaDevataSutra, SomatTyanSutra, AgnerDhakSutra,
+    TasyaSamuhahSutra, BhikshadibhyoAnSutra, GotrokshoshtraVunySutra, BrahmanamanavaYanSutra, GramajanabandhubhyasTalSutra,
+    AcittahastidhenoshThakSutra, KeshashvabhyamYanychauSutra, TadAdhiteTadVedaSutra, RashtravaraparadGhakhauSutra, GramadYakhanyauSutra,
+    DakshinapashcatpurasasTyakSutra, DyupragapagudakpraticoYatSutra, AvyayatTyapSutra, VrddhacChahSutra, GahadibhyashCaSutra,
+)
 }

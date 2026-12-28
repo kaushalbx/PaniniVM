@@ -2,7 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya3
 
 import dev.panini.ashtadhyayi.adhyaya3.pada1.EtiStuShaasVriDrJuShyahKyapSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.SatsudvisatrusadvisavahaSutra
-import dev.panini.ashtadhyayi.adhyaya3.pada3.AkartariChaKarakeSamyayamSutra
+import dev.panini.ashtadhyayi.adhyaya3.pada3.AkartariCaKarakeSamjnayamSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada3.LrtahSadVaSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.LatahSatrsanacauSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada4.ArdhadhatukamSheshahSutra
@@ -74,10 +74,10 @@ class Batch10SarvadhatukamAndKrtSutrasTest {
     }
 
     @Test
-    fun `derives ghañ affix via AkartariChaKarakeSamyayamSutra`() {
+    fun `derives ghañ affix via AkartariCaKarakeSamjnayamSutra`() {
         val state = DerivationState(terms = listOf(DerivationTerm("root", "हृ", TermKind.DHATU, upadesha = "हृ")))
-        val result = DerivationEngine(listOf(AkartariChaKarakeSamyayamSutra)).derive(state)
-        assertTrue(result.applications.any { it.sutra == "3.3.102" })
+        val result = DerivationEngine(listOf(AkartariCaKarakeSamjnayamSutra)).derive(state)
+        assertTrue(result.applications.any { it.sutra == "3.3.19" })
         assertEquals("घञ्", result.final.allEffectiveTerms.last().upadesha)
     }
 

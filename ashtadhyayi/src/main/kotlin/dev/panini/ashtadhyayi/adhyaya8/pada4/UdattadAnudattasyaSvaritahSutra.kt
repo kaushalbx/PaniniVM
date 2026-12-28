@@ -26,7 +26,7 @@ object UdattadAnudattasyaSvaritahSutra : Sutra<DerivationState, DerivationChange
         if (sutra in context.appliedSutras || !context.context.has(DerivationalEnvironment.STATED_SVARA)) return emptyList()
         val accents = context.svaraAssignments.associate { it.vowelIndex to it.accent }
         return accents.keys.filter { i -> accents[i] == AccentType.ANUDATTA && accents[i - 1] == AccentType.UDATTA &&
-            accents[i + 1] !in setOf(AccentType.UDATTA, AccentType.SVARITA) }
+            !NodattaSvaritodayamSutra.forbids(accents[i + 1]) }
     }
     override fun matches(context: DerivationState) = sites(context).isNotEmpty()
     override fun apply(context: DerivationState) = DerivationChange(

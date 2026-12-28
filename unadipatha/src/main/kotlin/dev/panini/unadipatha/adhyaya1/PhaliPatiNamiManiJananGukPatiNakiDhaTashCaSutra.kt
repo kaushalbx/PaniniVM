@@ -28,7 +28,7 @@ object PhaliPatiNamiManiJananGukPatiNakiDhaTashCaSutra : UnadiSutra(
     roots = setOf(sutra118Phali, sutra118Pati, sutra118Nami, sutra118Mani, sutra118Jani),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf(
         sutra118Phali.upadesha to Samjna.Rudhi("फल्गु"),
         sutra118Pati.upadesha to Samjna.Rudhi("पटु"),

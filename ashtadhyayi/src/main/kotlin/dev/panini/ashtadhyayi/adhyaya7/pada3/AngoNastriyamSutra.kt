@@ -46,6 +46,9 @@ object AngoNastriyamSutra : Sutra<DerivationState, DerivationChange>(
         val isFeminine = context.effectiveContext.rupa.linga == Linga.STRI
         if (isFeminine) return false
 
+        // 7.1.75 takes अस्थि, दधि, सक्थि and अक्षि: दध्ना.
+        if ("7.1.75" in context.appliedSutras || dev.panini.ashtadhyayi.adhyaya7.pada1.AsthidadhisakthyaksnamAnangUdattahSutra.named(context) != null) return false
+
         // 3. Affix must be ṭā
         return affix.upadesha == "टा"
     }

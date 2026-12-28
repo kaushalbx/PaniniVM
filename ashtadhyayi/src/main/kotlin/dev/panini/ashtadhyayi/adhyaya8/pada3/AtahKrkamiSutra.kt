@@ -49,7 +49,7 @@ object AtahKrkamiSutra : Sutra<DerivationState, DerivationChange>(
         if (left.varnas.getOrNull(left.varnas.lastIndex - 1) != Svara.A) return null
         if (GanaPatha.isEligibleMember(2, left.upadesha, left.lexicalUses)) return null
         val right = state.followingTerm(left) ?: return null
-        return left.takeIf { isUttarapada(right) }
+        return left.takeIf { isUttarapada(right) && !state.isBlockedAtBoundary(sutra, left.id, right.id) }
     }
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState): DerivationChange {

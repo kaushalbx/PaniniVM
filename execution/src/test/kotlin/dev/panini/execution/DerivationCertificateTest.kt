@@ -29,4 +29,15 @@ class DerivationCertificateTest {
         assertEquals(listOf("वरिता"), word.alternatives)
         assertEquals(emptyList(), PvmUktiSadhaka().certify("डुकृञ् + लुट् + तिप् ।").single().alternatives)
     }
+
+    @Test
+    fun `a word names the other forms its options allow`() {
+        fun alternatives(source: String) = PvmUktiSadhaka().certify(source).single().let { it.surface to it.alternatives }
+        assertEquals("तुदन्ती" to listOf("तुदती"), alternatives("तुद् + शतृ + ङीप् + सुँ ।"))
+        assertEquals("करिष्यन्ती" to listOf("करिष्यती"), alternatives("डुकृञ् + लृट् + शतृ + ङीप् + सुँ ।"))
+        assertEquals("भवन्ती" to emptyList(), alternatives("भू + शतृ + ङीप् + सुँ ।"))
+        assertEquals("भवन्" to emptyList(), alternatives("भू + शतृ + सुँ ।"))
+        assertEquals("करिष्यन्" to emptyList(), alternatives("डुकृञ् + लृट् + शतृ + सुँ ।"))
+        assertEquals("करिष्यमाणः" to emptyList(), alternatives("डुकृञ् + लृट् + शानच् + सुँ ।"))
+    }
 }

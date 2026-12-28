@@ -20,7 +20,7 @@ object KimoAtSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("5.3.10"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        PragdisiyaOperations.awaitsAffix(context, setOf(DerivationalMeaning.TATRA_BHAVA), setOf("किम्"))
+        PragdisiyaOperations.awaitsAffix(context, setOf(DerivationalMeaning.SAPTAMI_ARTHA), setOf("किम्"))
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         PragdisiyaOperations.add(context, TaddhitaAffix.AT, sutra), "5.3.12 prescribes ${TaddhitaAffix.AT.upadesha}.")

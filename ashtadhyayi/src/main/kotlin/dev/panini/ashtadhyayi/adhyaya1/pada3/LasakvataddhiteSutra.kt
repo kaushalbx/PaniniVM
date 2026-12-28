@@ -41,7 +41,7 @@ object LasakvataddhiteSutra : Sutra<DerivationState, DerivationChange>(
 
         return state.terms.any { term ->
             if (pendingIds.isNotEmpty() && term.id !in pendingIds) return@any false
-            term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() && isLaShaKu(term.varnas.first()) &&
+            term.pendingRutvaUpadeshaIndex == null && term.upadesha != "काम्यच्" && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() && isLaShaKu(term.varnas.first()) &&
                 state.samjnas.none { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.TADDHITA } &&
                 (term.itDesignations + term.deferredItDesignations).none { it.start == 0 }
         }
@@ -51,7 +51,7 @@ object LasakvataddhiteSutra : Sutra<DerivationState, DerivationChange>(
         val pendingIds = state.terms.filter { it.itProcessingPending }.mapTo(mutableSetOf()) { it.id }
         val newTerms = state.terms.map { term ->
             if (pendingIds.isNotEmpty() && term.id !in pendingIds) return@map term
-            if (term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() &&
+            if (term.pendingRutvaUpadeshaIndex == null && term.upadesha != "काम्यच्" && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() &&
                 state.samjnas.none { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.TADDHITA }) {
                 val firstVarna = term.varnas.first()
                 if (isLaShaKu(firstVarna)) {

@@ -9,7 +9,10 @@ import dev.panini.shiksha.Vyanjana
 
 /** The dhātu's guṇa ए made before यत् itself (7.3.84), with यत् directly after: the tannimitta of 6.1.80. */
 internal fun guneBeforeYat(state: DerivationState, roots: Set<String>, meaning: DerivationalMeaning): DerivationTerm? {
-    if (state.effectiveContext.requestedMeaning != meaning) return null
+    return if (state.effectiveContext.requestedMeaning != meaning) null else guneBeforeYat(state, roots)
+}
+
+internal fun guneBeforeYat(state: DerivationState, roots: Set<String>): DerivationTerm? {
     val index = state.terms.indexOfFirst { it.kind == TermKind.DHATU }
     val dhatu = state.terms.getOrNull(index) ?: return null
     val affix = state.terms.getOrNull(index + 1) ?: return null

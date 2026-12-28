@@ -34,6 +34,7 @@ object YaciBhamSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Samjna,
     action = SutraAction.SAMJNA,
     scope = SutraScope.DERIVATION,
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     blocks = setOf("1.4.17") // Overrides the preceding stem's svādi-pada status, not the complete word.
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {

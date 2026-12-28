@@ -8,6 +8,7 @@ import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.TermKind
 import dev.panini.derivation.matchesAffix
 import dev.panini.shiksha.Svara
+import dev.panini.shiksha.Varna
 import dev.panini.shiksha.toDirgha
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -39,7 +40,8 @@ object AjjhanagamamSaniSutra : Sutra<DerivationState, DerivationChange>(
         // Requiring the reduplication to exist also preserves the grammatical order 6.1.9 → 6.4.16.
         val anga = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return false
         // A root in ऋ takes its इर् or उर् (7.1.100, 7.1.102) first and is doubled with that vowel: बुभूर्षति, सुस्वूर्षति.
-        if (context.terms.none { it.id == "abhyasa" } && (anga.varnas.lastOrNull() != Svara.R || anga.varnas.count { it is Svara } != 1)) return false
+        // So does उङ्, whose second syllable is the स of सन् itself: ऊषिषते.
+        if (context.terms.none { it.id == "abhyasa" } && anga.varnas != listOf<Varna>(Svara.U) && (anga.varnas.lastOrNull() != Svara.R || anga.varnas.count { it is Svara } != 1)) return false
         return index(context, anga) != null
     }
 

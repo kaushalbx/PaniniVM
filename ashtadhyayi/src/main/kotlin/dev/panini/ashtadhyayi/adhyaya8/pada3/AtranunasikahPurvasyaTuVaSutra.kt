@@ -33,7 +33,7 @@ object AtranunasikahPurvasyaTuVaSutra : Sutra<DerivationState, DerivationChange>
     private fun target(context: DerivationState): Target? {
         val term = chaviRutvaTarget(context) ?: otherRutvaTarget(context) ?: return null
         val previous = term.phonologicalText.effectiveVarnas.getOrNull(term.varnas.lastIndex - 1) ?: return null
-        if (previous.isAnunasika()) return null
+        if (previous.isAnunasika() || atoAtiTarget(context)?.id == term.id) return null // 8.3.3 is without option.
         if (previous.varna is Svara) return Target(term, previous.varna, true)
         val replacement = previous.varna.nasalParasavarna() ?: return null
         return Target(term, replacement.varna, replacement.nasalized)

@@ -20,7 +20,7 @@ object IdamoHahSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("5.3.10"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        PragdisiyaOperations.awaitsAffix(context, setOf(DerivationalMeaning.TATRA_BHAVA), setOf("इदम्"))
+        PragdisiyaOperations.awaitsAffix(context, setOf(DerivationalMeaning.SAPTAMI_ARTHA), setOf("इदम्"))
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         PragdisiyaOperations.add(context, TaddhitaAffix.HA, sutra), "5.3.11 prescribes ${TaddhitaAffix.HA.upadesha}.")

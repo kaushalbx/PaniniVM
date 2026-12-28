@@ -10,7 +10,7 @@ import dev.panini.sutra.*
 /**
  * 8.4.46 अचो रहाभ्यां द्वे — a yar after र् or ह् that follows a vowel is optionally doubled
  * (वा from 8.4.45): कर्तरि → कर्त्तरि, अन्तर्धौ → अन्तर्द्धौ (8.4.53 then gives jaś).
- * 8.4.49 शरोऽचि: a śar before a vowel is not doubled (वर्षः). A yar already beside a savarṇa
+ * 8.4.49 keeps a śar before a vowel single (वर्षः). A yar already beside a savarṇa
  * consonant has been doubled, so the rule does not repeat on its own output.
  */
 object AchoRahabhyamDveSutra : Sutra<DerivationState, DerivationChange>(
@@ -32,7 +32,7 @@ object AchoRahabhyamDveSutra : Sutra<DerivationState, DerivationChange>(
                 engine.contains(Pratyahara.AC, sounds[i - 2].varna) &&
                 sounds[i - 1].varna in setOf(Vyanjana.RA, Vyanjana.HA) &&
                 engine.contains(Pratyahara.YAR, target) &&
-                !(engine.contains(Pratyahara.SHAR, target) && next != null && engine.contains(Pratyahara.AC, next)) &&
+                !SharoAciSutra.forbids(target, next) &&
                 (next == null || !Varnamala.areSavarna(target, next))
         }.map { sounds[it] }
     }

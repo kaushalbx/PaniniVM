@@ -32,7 +32,9 @@ sealed interface Samjna {
 
     /** Nominal & Gender Stem Attributes (अङ्ग विशेषण - Aṣṭādhyāyī 1.4.3, 1.4.7, 1.4.18) */
     enum class Stem : Samjna {
-        NADI, GHI, BHA, GHU, PRAGRHYA, SARVANAMA, APRUKTA, SAMBUDDHI, SARVANAMASTHANA, SANKHYA, PURANA, ABHYASA, SHAT
+        NADI, GHI, BHA, GHU, PRAGRHYA, SARVANAMA, APRUKTA, SAMBUDDHI, SARVANAMASTHANA, SANKHYA, PURANA, ABHYASA, SHAT,
+        /** The second of a word said twice (8.1.2). */
+        AMREDITA
     }
 
     /** Indeclinables & Particles (अव्यय/निपात/गति - Aṣṭādhyāyī 1.1.37, 1.4.56, 1.4.59) */
@@ -171,6 +173,7 @@ sealed interface Samjna {
         val SANKHYA: Samjna = Stem.SANKHYA
         val PURANA: Samjna = Stem.PURANA
         val ABHYASA: Samjna = Stem.ABHYASA
+        val AMREDITA: Samjna = Stem.AMREDITA
         val SHAT: Samjna = Stem.SHAT
 
         val AVYAYA: Samjna = Avyaya.AVYAYA

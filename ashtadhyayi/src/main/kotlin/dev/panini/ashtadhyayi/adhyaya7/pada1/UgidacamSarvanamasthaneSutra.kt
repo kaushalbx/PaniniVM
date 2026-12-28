@@ -49,7 +49,7 @@ object UgidacamSarvanamasthaneSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(context: DerivationState): DerivationTerm? {
         val stem = context.terms.getOrNull(context.terms.lastIndex - 1) ?: return null
         val affix = context.terms.last()
-        if (stem.kind != TermKind.PRATIPADIKA || !stem.isRecordedUgit()) return null
+        if (stem.kind != TermKind.PRATIPADIKA || !stem.isRecordedUgit() || NabhyastacChatuhSutra.forbids(stem)) return null
         val sarvanamasthana = context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SARVANAMASTHANA } ||
             (affix.hasSarvanamasthanaSupIdentity() && !HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context))
         if (!sarvanamasthana) return null

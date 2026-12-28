@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada3
 
+import dev.panini.ashtadhyayi.bhaJunction
 import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.core.Lakara
@@ -20,6 +21,7 @@ import dev.panini.sutra.SutraType
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toVarnas
 
 /**
  * 8.3.59: ādeśapratyayayoḥ.
@@ -55,6 +57,8 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 
+    private val unadiIsus = setOf(listOf(Svara.I, Vyanjana.SA), listOf(Svara.U, Vyanjana.SA))
+
     private fun findRetroflexTarget(context: DerivationState): RetroflexTarget? {
         val isSipLet = context.allEffectiveTerms.any { it.id == "sip-aorist" }
         val isLungSic = context.effectiveContext.rupa.lakara == Lakara.LUNG &&
@@ -66,6 +70,19 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage != DerivationStage.PADA_FORMED && context.stage != DerivationStage.FINAL &&
             !isSipLet && !isLungSic && !isLabhPerfect && !isFutureSya && !context.effectiveContext.isAshirling
         ) return null
+        // हविस्, धनुस् end in the uṇādi affixes इस् and उस्, so their स् is an affix's: हविष्य.
+        context.bhaJunction()?.stem?.takeIf { it.varnas.takeLast(2) in unadiIsus }?.let { return RetroflexTarget(it, it.varnas.lastIndex) }
+        // So before a case ending in a vowel: हविषा, धनुषः; and across the नुम् of हवींषि (8.3.58). A root's own स् is not an affix's (सुपिस्, पिस्), and its stem names the root.
+        for (i in 0 until context.terms.lastIndex) {
+            val stem = context.terms[i]
+            val sup = context.terms[i + 1]
+            if (stem.kind != TermKind.PRATIPADIKA || stem.sourceDhatuId != null || stem.formedPadaRupa != null || sup.kind != TermKind.PRATYAYA || sup.varnas.firstOrNull() !is Svara) continue
+            if (stem.varnas.lastOrNull() == Vyanjana.SA && stem.upadesha.toVarnas().takeLast(2) in unadiIsus) return RetroflexTarget(stem, stem.varnas.lastIndex)
+        }
+        // The first स of the doubled सन् after ऊ or ई is an affix's too: ऊषिषते, ईषिषते.
+        context.terms.indexOfFirst { it.id == "abhyasa" && it.createdBySutra == "6.1.2" && it.varnas.firstOrNull() == Vyanjana.SA }.takeIf { it > 0 }?.let { at ->
+            if (context.terms[at - 1].varnas.singleOrNull() in setOf<Varna?>(Svara.UU, Svara.II)) return RetroflexTarget(context.terms[at], 0)
+        }
         if (isSipLet) {
             val sipIndex = context.terms.indexOfFirst { it.id == "sip-aorist" && Vyanjana.SA in it.varnas }
             if (sipIndex > 0 && context.terms[sipIndex - 1].varnas.lastOrNull() == Svara.I) {

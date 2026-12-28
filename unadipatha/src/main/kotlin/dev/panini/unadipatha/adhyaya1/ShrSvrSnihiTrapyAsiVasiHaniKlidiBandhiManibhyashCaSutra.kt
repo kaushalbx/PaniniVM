@@ -41,7 +41,7 @@ object ShrSvrSnihiTrapyAsiVasiHaniKlidiBandhiManibhyashCaSutra : UnadiSutra(
     roots = sutra110Roots,
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(dev.panini.core.ItMarker.NIT),
+    itMarkers = setOf(dev.panini.core.ItMarker.N),
     assignedAccent = dev.panini.shiksha.Accent.UDATTA,
     accentVowelIndex = 0,
     rootSamjnaMap = sutra110OutputMap(),

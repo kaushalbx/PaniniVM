@@ -12,8 +12,8 @@ import kotlin.test.assertTrue
 class AyaneyVarnaRemapTest {
     @Test
     fun `all five substitutions remap the final it by token position`() {
-        for ((source, expected) in listOf("फक्" to "आयनक्", "ढक्" to "एय्क्",
-            "खक्" to "ईन्क्", "छक्" to "ईय्क्", "घक्" to "इय्क्")) {
+        for ((source, expected) in listOf("फक्" to "आयनक्", "ढक्" to "एयक्",
+            "खक्" to "ईनक्", "छक्" to "ईयक्", "घक्" to "इयक्")) {
             val raw = DerivationTerm("affix", source, TermKind.PRATYAYA,
                 itProcessingPhase = ItProcessingPhase.RAW_UPADESHA,
                 createdBySutra = "test")

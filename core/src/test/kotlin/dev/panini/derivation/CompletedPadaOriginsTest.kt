@@ -13,8 +13,9 @@ class CompletedPadaOriginsTest {
     @Test fun `one to many replacement and insertion project exact occurrences`() {
         val replaced = state().replaceTermVarna("term", 0, listOf(Svara.A, Vyanjana.RA), "fixture")
         assertEquals(listOf(left, left, right, right), replaced.terms.single().completedPadaOrigins)
+        // The new sound belongs to the pada, and is marked as put in by the joining.
         val inserted = state().insertTermVarnas("term", 1, listOf(Vyanjana.KA), "fixture")
-        assertEquals(listOf(left, right, right, right), inserted.terms.single().completedPadaOrigins)
+        assertEquals(listOf(left, right + "#put-in", right, right), inserted.terms.single().completedPadaOrigins)
     }
 
     @Test fun `range coalescence unions only contributing original padas`() {

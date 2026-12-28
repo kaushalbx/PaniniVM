@@ -262,6 +262,8 @@ class TingantaEngine(
 
     private fun sanItForVowelInitial(entry: dev.panini.dhatupatha.Dhatu, varnas: List<dev.panini.shiksha.Varna>): Boolean {
         if (entry.upadesha in setOf("ऋ", "अन्जूँ", "अशूँ")) return true // 7.2.74
+        // उङ्, ईङ् (ऊषिषते, ईषिषते), अक्षूँ with इट् or without (अचिक्षिषति, अचिक्षति), and ऋक्षि (ऋचिक्षयिषति).
+        if (entry.id in setOf("01.1102", "04.0038", "01.0742", "05.0038")) return true
         val uk = setOf(dev.panini.shiksha.Svara.U, dev.panini.shiksha.Svara.UU, dev.panini.shiksha.Svara.R,
             dev.panini.shiksha.Svara.RR, dev.panini.shiksha.Svara.L)
         return entry.itStatus == dev.panini.shiksha.ItStatus.SET && varnas.last() !in uk && varnas.last() is dev.panini.shiksha.Vyanjana

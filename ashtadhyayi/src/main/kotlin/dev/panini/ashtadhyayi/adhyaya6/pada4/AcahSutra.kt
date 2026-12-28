@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.ashtadhyayi.bhaJunction
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -40,7 +41,7 @@ object AcahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.size < 2 || "6.4.138" in context.appliedSutras) return null
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
-        if (affix.upadesha == "शि" || affix.id !in ancBhaVowelSups || affix.varnas.firstOrNull() !is Svara) return null
+        if (affix.upadesha == "शि" || context.bhaJunction() == null && (affix.id !in ancBhaVowelSups || affix.varnas.firstOrNull() !is Svara)) return null
         if (!stem.isFromAnc()) return null
         if (stem.purvapadaUpadesha == "तिरस्") return stem.takeIf { it.varnas == "तिर्यच्".toVarnas() }
         val purva = stem.purvapadaUpadesha?.toVarnas() ?: return null

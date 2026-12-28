@@ -30,7 +30,7 @@ object AnaciCaSutra : Sutra<DerivationState, DerivationChange>(
         val engine = Ashtadhyayi.pratyaharaEngine
         val sounds = state.terms.flatMap { term -> term.varnas.mapIndexed { index, varna -> LocatedVarna(term.id, index, varna) } }
         val atJoin = state.isJoinOfCompletedPadas()
-        val putra = putraBeforeAdini(state, sounds.map { it.varna })
+        val putra = NadinyAkroshePutrasyaSutra.forbidden(state, sounds.map { it.varna })
         return (1..sounds.lastIndex).filter { i ->
             i !in putra &&
             run {
@@ -54,14 +54,4 @@ object AnaciCaSutra : Sutra<DerivationState, DerivationChange>(
         return listOf(DerivationChange(doubled, "8.4.47 doubles each yar after a vowel and not before a vowel."),
             DerivationChange(state, "8.4.47 declined.", applied = false))
     }
-}
-
-/**
- * 8.4.48 नादिन्याक्रोशे पुत्रस्य: in abuse, the त् of पुत्र before आदिनी is not doubled: पुत्रादिनी त्वमसि पापे.
- * Returns the sound positions of such a त्.
- */
-private fun putraBeforeAdini(state: DerivationState, varnas: List<dev.panini.shiksha.Varna>): Set<Int> {
-    if (DerivationalEnvironment.AKROSHA !in state.context.environments) return emptySet()
-    val word = "पुत्रादिन्".toVarnas()
-    return varnas.indices.filter { i -> varnas.subList(i, minOf(varnas.size, i + word.size)) == word }.map { it + 2 }.toSet()
 }

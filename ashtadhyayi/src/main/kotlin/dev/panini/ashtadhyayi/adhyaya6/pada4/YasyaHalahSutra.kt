@@ -34,7 +34,7 @@ object YasyaHalahSutra : Sutra<DerivationState, DerivationChange>(
         val last = context.terms[index - 1].varnas.lastOrNull()
         if (last !is Vyanjana && !(last == Svara.A && "6.4.48" in context.appliedSutras)) return null
         val next = context.terms.getOrNull(index + 1) ?: return null
-        return context.terms[index].takeIf { next.id == "it-agama" || next.upadesha == "आम्" }
+        return context.terms[index].takeIf { next.id == "it-agama" || next.upadesha == "आम्" || next.id == "krt" && !next.itProcessingPending && next.varnas.isNotEmpty() /* यायजूक, सासहि */ }
     }
 
     override fun matches(context: DerivationState) = yang(context) != null

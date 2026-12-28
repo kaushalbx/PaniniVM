@@ -234,18 +234,6 @@ class WordAccentTest {
         assertEquals(signs("कि॒रिका॑ण"), compound("किरिकाण", "किरि", 1, SamasaType.TATPURUSA, PurvapadaKind.TRTIYA))
     }
 
-    @Test fun `words in a sentence`() {
-        val verb = accent.tinanta(TingantaDerivationRequest("पच्", gana = DhatuGana.BHVADI, pada = PadaType.PARASMAIPADA)).first().word
-        val name = AccentedWord.of("देवदत्तः", 3)
-        fun marked(vararg words: Pair<AccentedWord, WordAccent.SentenceWord>, yad: Boolean = false) = accent.sentence(words.toList(), yad).map { it.marked() }
-        val other = WordAccent.SentenceWord.OTHER; val tin = WordAccent.SentenceWord.TINANTA; val address = WordAccent.SentenceWord.AMANTRITA
-        assertEquals("प॒च॒ति॒", marked(name to other, verb to tin).last())
-        assertEquals("पच॑ति", marked(verb to tin, verb to tin).last())
-        assertEquals("पच॑ति", marked(name to other, verb to tin, yad = true).last())
-        assertEquals("दे॒व॒द॒त्त॒", marked(verb to tin, AccentedWord.of("देवदत्त", 0) to address).last())
-        assertEquals(listOf("8.1.28"), accent.sentence(listOf(name to other, verb to tin)).last().applications.map { it.sutra })
-    }
-
     /** 6.1.179, 6.1.180 hold after every षट्, not only up to दशन्: एकाद॒शभिः as पञ्चभिः. */
     @Test
     fun `the numerals from eleven to nineteen follow the shat accents`() {

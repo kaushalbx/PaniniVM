@@ -20,6 +20,7 @@ internal fun chaviRutvaTarget(context: DerivationState): DerivationTerm? {
         val right = context.terms[index + 1]
         if (left.varnas.lastOrNull() != Vyanjana.NA || left.upadeshaVarnas == prashan) continue
         if (!context.isPadaFinalVarna(left, left.varnas.lastIndex)) continue
+        if (context.isBlockedAtBoundary("8.3.7", left.id, right.id)) continue // 8.3.8: the न् may stay in a ṛk.
         val first = right.varnas.getOrNull(0) ?: continue
         val second = right.varnas.getOrNull(1) ?: continue
         if (Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.CHAV, first) &&

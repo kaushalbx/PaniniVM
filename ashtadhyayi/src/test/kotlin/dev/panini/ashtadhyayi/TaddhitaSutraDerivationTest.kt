@@ -19,7 +19,8 @@ class TaddhitaSutraDerivationTest {
     @Test
     fun `test TenaTulyamKriyaCedVatihSutra prescribes vatih affix`() {
         val state = DerivationState(
-            terms = listOf(DerivationTerm("pratipadika", "ब्राह्मण", TermKind.PRATIPADIKA, upadesha = "ब्राह्मण"))
+            terms = listOf(DerivationTerm("pratipadika", "ब्राह्मण", TermKind.PRATIPADIKA, upadesha = "ब्राह्मण")),
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.TULYA_KRIYA)
         )
         assertTrue(TenaTulyamKriyaCedVatihSutra.matches(state))
         val change = TenaTulyamKriyaCedVatihSutra.apply(state)
@@ -50,7 +51,7 @@ class TaddhitaSutraDerivationTest {
     fun `test SaptamyasTralSutra prescribes tral affix`() {
         val state = DerivationState(
             terms = listOf(DerivationTerm("pratipadika", "सर्व", TermKind.PRATIPADIKA, upadesha = "सर्व")),
-            context = DerivationalContext(requestedMeaning = DerivationalMeaning.TATRA_BHAVA),
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.SAPTAMI_ARTHA),
             activeAdhikaras = setOf("4.1.76", "5.3.1", "5.3.2"),
         )
         assertTrue(SaptamyasTralSutra.matches(state))

@@ -48,15 +48,16 @@ object GhumasthaSutra : Sutra<DerivationState, DerivationChange>(
                 it.hasEffectiveMarker(ItMarker.KIT) && it.varnas.firstOrNull() is Vyanjana
         }
         val root = context.terms.getOrNull(krt - 1)?.takeIf {
-            it.kind == TermKind.DHATU && it.id != "abhyasa" && it.varnas.lastOrNull() == Svara.AA && isGhumasthadi(it, context)
+            it.kind == TermKind.DHATU && it.id != "abhyasa" && it.varnas.lastOrNull() == Svara.AA && (isGhumasthadi(it, context) ||
+                context.terms[krt].upadesha == "क्वनिँप्" && upadeshaOf(it) in dev.panini.ashtadhyayi.adhyaya1.pada1.GhuSutra.ghuRootUpadeshas)
         } ?: return null
         val upadesha = upadeshaOf(root)
-        if (upadesha in ownKitSubstitute) return null
+        if (upadesha in ownKitSubstitute && context.terms[krt].upadesha != "क्वनिँप्") return null // सुधीवन्
         if (upadesha == "ओँहाक्" && context.terms[krt].upadesha == "क्त्वा") return null
         return root
     }
 
-    private val kitKrtAffixes = setOf("क्त", "क्तवतुँ", "क्त्वा", "क्तिन्")
+    private val kitKrtAffixes = setOf("क्त", "क्तवतुँ", "क्त्वा", "क्तिन्", "क्वनिँप्")
 
     /** Roots whose specific rule replaces them before a त-initial kit affix (7.4.40, 7.4.42, 7.4.46). */
     private val ownKitSubstitute = setOf("दो", "षो", "मा", "माङ्", "मेङ्", "ष्ठा", "स्थाञँ", "डुधाञ्", "डुदाञ्", "दाण्", "देङ्")

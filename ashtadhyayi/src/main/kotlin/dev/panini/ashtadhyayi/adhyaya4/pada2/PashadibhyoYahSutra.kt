@@ -19,7 +19,7 @@ object PashadibhyoYahSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.2.49", text = "पाशादिभ्यो यः",
     hindiExplanation = "समूह के अर्थ में पाशादि प्रातिपदिकों से य प्रत्यय होता है।",
     type = SutraType.APAVADA, chapter = 4, pada = 2, optional = false, kramaValue = 420049,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = setOf("4.2.37"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         HasRequestedMeaning(DerivationalMeaning.SAMUHA).matches(context) &&

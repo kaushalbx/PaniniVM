@@ -20,7 +20,7 @@ object SyandehSamprasaranamCaUranSutra : UnadiSutra(
     roots = setOf(BhvadiDhatus.all.single { it.id == "01.0865" }),
     pratyaya = "ऊरन्",
     pratyayaSurface = "ऊर",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("स्यन्दूँ" to Samjna.Rudhi("सिन्दूर")),
     rootMorphology = mapOf(
         "स्यन्दूँ" to UnadiRootMorphology(

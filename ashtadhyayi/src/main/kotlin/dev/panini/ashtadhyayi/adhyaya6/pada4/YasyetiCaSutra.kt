@@ -35,6 +35,7 @@ object YasyetiCaSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi,
     action = SutraAction.LOPA,
     scope = SutraScope.DHATU,
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     dependencies = setOf("6.4.1", "1.4.18")
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
@@ -45,6 +46,7 @@ object YasyetiCaSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
         if (affix.kind != TermKind.PRATYAYA) return false
+        if (context.isBlockedAtBoundary("6.4.148", stem.id, affix.id)) return false // 6.4.163
         if (context.samjnas.none { it.targetId == stem.id && it.samjna == Samjna.BHA }) return false
 
         val isTaddhita = "4.1.76" in context.activeAdhikaras ||
@@ -63,15 +65,8 @@ object YasyetiCaSutra : Sutra<DerivationState, DerivationChange>(
         val replacement = when {
             affix.hasCurrentAffix(TaddhitaAffix.AN) -> affix.varnas
             affix.hasCurrentAffix(TaddhitaAffix.INY) -> listOf(Svara.I)
-            affix.hasCurrentAffix(TaddhitaAdesha.AYAN) -> ayan
-            affix.hasCurrentAffix(TaddhitaAdesha.EY) -> eya
-            affix.hasCurrentAffix(TaddhitaAffix.YANY) -> ya
-            else -> when (affix.varnas) {
-                ayanWithInherentA -> ayan
-                eyaWithInherentA -> eya
-                yaWithInherentA -> ya
-                else -> affix.varnas
-            }
+            affix.hasCurrentAffix(TaddhitaAffix.YANY) -> listOf(Vyanjana.YA, Svara.A)
+            else -> affix.varnas
         }
         // Existing affix normalizations only retain same-position occurrences;
         // changed or removed occurrences must not donate their annotations.
@@ -95,10 +90,4 @@ object YasyetiCaSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private val deletableFinals: Set<Varna> = setOf(Svara.A, Svara.AA, Svara.I, Svara.II)
-    private val ayan: List<Varna> = listOf(Svara.AA, Vyanjana.YA, Svara.A, Vyanjana.NA)
-    private val ayanWithInherentA: List<Varna> = ayan + Svara.A
-    private val eya: List<Varna> = listOf(Svara.E, Vyanjana.YA)
-    private val eyaWithInherentA: List<Varna> = eya + Svara.A
-    private val ya: List<Varna> = listOf(Vyanjana.YA, Svara.A)
-    private val yaWithInherentA: List<Varna> = ya
 }

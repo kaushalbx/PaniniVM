@@ -3,6 +3,7 @@ package dev.panini.ashtadhyayi.adhyaya8.pada3
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.settledTogether
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.firstVarnaAfterTerm
 import dev.panini.derivation.isPadaFinalVarna
@@ -65,7 +66,8 @@ object NashcapadantasyaSutra : Sutra<DerivationState, DerivationChange>(
                     val padaFinal = context.isPadaFinalVarna(term, index)
                     val next = term.varnas.getOrNull(index + 1)
                         ?: context.firstVarnaAfterTerm(term.id)
-                    if (!padaFinal && next != null && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, next)) {
+                    // ठन्कनौ, given finished, has its न्.
+                    if (!padaFinal && next != null && !(index < term.varnas.lastIndex && context.settledTogether(term, index, index + 1)) && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.JHAL, next)) {
                         return termIndex to index
                     }
                 }

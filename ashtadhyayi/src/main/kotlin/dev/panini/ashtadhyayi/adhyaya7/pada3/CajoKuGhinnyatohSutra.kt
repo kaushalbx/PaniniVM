@@ -36,7 +36,7 @@ object CajoKuGhinnyatohSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.51" in context.appliedSutras) return false
         if (NaKvadehSutra.forbids(dhatu) || AjivrajyoshCaSutra.forbids(dhatu) || YajayacaSutra.forbids(dhatu, affix) || VacoShabdasamjnayamSutra.declined(dhatu)) return false
         return dhatu.varnas.lastOrNull() in setOf(Vyanjana.CA, Vyanjana.JA) &&
-            affix.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.NYAT)
+            (affix.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.NYAT) || affix.id == "krt" && affix.upadesha in setOf("घिनुँण्", "घुरच्", "घ")) // योगिन्, भङ्गुर
     }
 
     override fun apply(context: DerivationState): DerivationChange {

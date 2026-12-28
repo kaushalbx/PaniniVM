@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.ashtadhyayi.bhaJunction
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
@@ -41,7 +42,7 @@ object UdaItSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.size < 2) return false
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
-        if (affix.upadesha == "शि" || affix.id !in bhaVowelSups || affix.varnas.firstOrNull() !is Svara) return false
+        if (affix.upadesha == "शि" || context.bhaJunction() == null && (affix.id !in bhaVowelSups || affix.varnas.firstOrNull() !is Svara)) return false
         if (stem.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "अन्चुँ") return false
         return stem.varnas.takeLast(4) == udac
     }

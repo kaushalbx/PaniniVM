@@ -48,6 +48,7 @@ object AtaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[stemIndex]
         val affix = dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.gradingAffix(context.terms, stemIndex) ?: return false
 
+        if ("6.4.94" in context.appliedSutras) return false // परंतप
         // 6.4.92 मितां ह्रस्वः: a मित् root stays short before ṇic (गमयति, संक्रमय्य), so the net result is no lengthening.
         if (context.terms.any { it.matchesAffix(SanadiAffix.NIC) } && MitDhatus.isMitIn(context, stem)) return false
         // Nor after 6.4.92 has shortened it (ज्वलयति, ग्लपयति).

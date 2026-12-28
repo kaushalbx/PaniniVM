@@ -863,6 +863,7 @@ class PvmUktiSadhaka(
                 it.krtPratyaya,
                 it.dhatu.sanadiPratyayas,
                 it.upasargas,
+                future = it.future,
             )
         }
         val mula = normalized.pratipadika as? MulaPratipadika
@@ -889,11 +890,15 @@ class PvmUktiSadhaka(
             ?.filter { it.kind == dev.panini.derivation.TermKind.PRATYAYA }
             ?.flatMap { it.itMarkers + it.sthaniProps?.itMarkers.orEmpty() }?.toSet()
             // क्तवतुँ and क्वसुँ are उगित्, so their feminine takes ङीप् (4.1.6): कृतवती, जग्मुषी.
-            ?: if (kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KVASU)) setOf(dev.panini.core.ItMarker.U) else emptySet()
+            ?: if (kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KVASU, dev.panini.core.KrtAffix.SHATR)) setOf(dev.panini.core.ItMarker.U) else emptySet()
         val sourceDhatuId = (sourceStem as? KrdantaSourceStem.Productive)?.derivation?.final?.terms
-            ?.firstOrNull { it.kind == dev.panini.derivation.TermKind.DHATU }?.sourceDhatuId
-        fun feminine(samjna: dev.panini.shiksha.Samjna, baseText: String) = striPratyayaEngine.derive(StriPratyayaRequest(baseText, samjna, sourceAffixItMarkers,
-            setOfNotNull(kridanta?.krtPratyaya, derivedTaddhita?.first?.affix?.upadesha), sourceDhatuId)).final.surface
+            // The doubled part of ददत् stands first and names no root.
+            ?.firstNotNullOfOrNull { term -> term.sourceDhatuId.takeIf { term.kind == dev.panini.derivation.TermKind.DHATU } }
+        // शतृ with its class sign, and the root where there is none: भवन्ती, कुर्वती, ददत् (7.1.78–7.1.81).
+        val satr = (sourceStem as? KrdantaSourceStem.Productive)?.takeIf { kridanta?.krtAffix == dev.panini.core.KrtAffix.SHATR }
+        fun feminineRequest(samjna: dev.panini.shiksha.Samjna, baseText: String) = StriPratyayaRequest(baseText, samjna, sourceAffixItMarkers,
+            satr?.satrMaking ?: setOfNotNull(kridanta?.krtPratyaya, derivedTaddhita?.first?.affix?.upadesha), if (satr != null) satr.satrRoot else sourceDhatuId)
+        fun feminine(samjna: dev.panini.shiksha.Samjna, baseText: String) = striPratyayaEngine.derive(feminineRequest(samjna, baseText)).final.surface
         if (derivedTaddhita != null && taddhitaBase == null) return subanta.sourceText
         val baseText = when {
             taddhitaBase != null -> taddhitaBase
@@ -988,10 +993,11 @@ class PvmUktiSadhaka(
                 // A क्विबन्त stem is the dhātu itself (गिर् from गॄ); 8.2.76 reads its dhātu from here. A क्वसु stem needs it for
                 // its bha forms (6.4.131: जग्मुषः from जगन्वस्, निन्युषः from निनीवस्).
                 sourceDhatuId = sourceDhatuId?.takeIf { kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KVIP, dev.panini.core.KrtAffix.KVASU) && linga != Linga.STRI ||
-                    kridanta?.krtAffix == dev.panini.core.KrtAffix.KVIP },
+                    kridanta?.krtAffix == dev.panini.core.KrtAffix.KVIP ||
+                    satr != null && linga != Linga.STRI && satr.satrRoot != null },
                 sourceSuffixUpadeshas = buildSet {
                     // Once ङीप् has made the stem (जग्मुषी) it no longer ends in the उगित् affix, so 7.1.70 does not see it.
-                    kridanta?.krtPratyaya?.takeUnless { derivedFeminineAffix == dev.panini.shiksha.Samjna.NIP || explicitStri != null && kridanta.krtAffix == dev.panini.core.KrtAffix.KVASU }?.let(::add)
+                    if (satr != null) { if (linga != Linga.STRI) addAll(satr.satrMaking) } else kridanta?.krtPratyaya?.takeUnless { derivedFeminineAffix == dev.panini.shiksha.Samjna.NIP || explicitStri != null && kridanta.krtAffix == dev.panini.core.KrtAffix.KVASU }?.let(::add)
                     (mula?.vikaras ?: kridanta?.vikaras)?.forEach { vikara ->
                         when (vikara) {
                             is TaddhitaVikara -> add(vikara.pratyaya)
@@ -1001,11 +1007,27 @@ class PvmUktiSadhaka(
                     }
                 },
             )
-            subantaEngine.derive(req).final.surface
+            subantaEngine.derive(req).final.surface.also { surface ->
+                // The other forms the options of the grammar allow: तुदती beside तुदन्ती (7.1.80), ददति beside ददन्ति (7.1.79).
+                if (certificates != null) {
+                    val samjna = derivedFeminineAffix ?: dev.panini.shiksha.Samjna.NIP.takeIf { explicitStri?.pratyaya == "ङीप्" && explicitlyFeminineBase != null }
+                    val stems = if (samjna == null) listOf(derivationBase) else (listOf(derivationBase) +
+                        striPratyayaEngine.deriveAll(feminineRequest(samjna, baseText)).filter(::plainlySpelt).map { it.final.surface }).distinct()
+                    lastAlternatives = stems.flatMap { stem -> subantaEngine.deriveAll(req.copy(pratipadika = stem)) }.filter(::plainlySpelt).map { it.final.surface }
+                        .distinct().filter { devoiced(it) != devoiced(surface) }
+                }
+            }
         } catch (e: Exception) {
             subanta.sourceText
         }
     }
+
+    /** Doubling and the nasal at a pause (8.4.46, 8.4.47, 8.4.57) are ways to write a form, not other forms. */
+    private fun plainlySpelt(result: dev.panini.derivation.DerivationResult) = result.applications.none { it.sutra in setOf("8.4.46", "8.4.47", "8.4.57") }
+
+    /** So is the stop at a pause (8.4.56): भवत्, भवद्. */
+    private fun devoiced(form: String): String = if (!form.endsWith("्") || form.length < 2) form else
+        form.dropLast(2) + (mapOf('ग' to 'क', 'ज' to 'च', 'ड' to 'ट', 'द' to 'त', 'ब' to 'प')[form[form.length - 2]] ?: form[form.length - 2]) + "्"
 
     private fun matchingDhatus(written: String) = DhatuPatha.all.filter { candidate ->
         sameDhatuSurface(candidate.upadesha, written) ||
@@ -1125,6 +1147,7 @@ class PvmUktiSadhaka(
             krtPratyaya,
             dhatu.sanadiPratyayas,
             upasargas,
+            future = future,
         ).surface
         is UnadyantaPratipadika -> sourceText
         is SamasaPratipadika -> angas.joinToString("") { it.pratipadika.baseText() }

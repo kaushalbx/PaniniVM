@@ -25,7 +25,8 @@ object MaparyantasyaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState) = sutra !in context.activeAdhikaras &&
-        context.terms.any { it.kind == TermKind.PRATIPADIKA && it.personalPronounIdentity() != null } && context.terms.any { it.sourceSupAffix != null }
+        context.terms.any { it.kind == TermKind.PRATIPADIKA && it.personalPronounIdentity() != null } && context.terms.any { it.sourceSupAffix != null } ||
+        sutra !in context.activeAdhikaras && PratyayottarapadayoshCaSutra.matches(context)
     override fun apply(context: DerivationState) = DerivationChange(context.copy(activeAdhikaras = context.activeAdhikaras + sutra),
         "7.2.91 governs the exact personal-pronoun portion through m.")
 }

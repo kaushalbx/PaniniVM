@@ -147,7 +147,7 @@ class UnadiPathaTest {
     fun `sutra 1 9 restricts ana to grain meaning and assigns initial udatta`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.9" }
         assertEquals(setOf("04.0071", "01.0512"), sutra.roots.map { it.id }.toSet())
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
         assertEquals(Artha.Rudhi("धान्य", "grain"), sutra.applicationMeaning)
         assertEquals(Accent.UDATTA, sutra.assignedAccent)
         assertEquals(0, sutra.accentVowelIndex)
@@ -207,7 +207,7 @@ class UnadiPathaTest {
     fun `sutra 1 13 is kit shortens initial ii and derives isu`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.13" }
         assertEquals("01.0695", sutra.roots.single().id)
-        assertEquals(setOf(ItMarker.KIT, ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.KIT, ItMarker.N), sutra.itMarkers)
         assertEquals(UnadiVarnaSubstitution(Svara.II, Svara.I), sutra.varnaSubstitutions.single())
         assertEquals("इषु", sutra.rootOutputVarnas.getValue("ईषँ").toDevanagari())
         assertEquals(Artha.Rudhi("इषु", "arrow"), sutra.meaning)
@@ -226,7 +226,7 @@ class UnadiPathaTest {
     fun `sutra 1 15 models asum augmentation sa lopa and rajju`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.15" }
         assertEquals("04.0075", sutra.roots.single().id)
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
         assertEquals(listOf(UnadiVarnaLopa(Vyanjana.SA)), sutra.varnaLopas)
         assertEquals(
             listOf(
@@ -642,7 +642,7 @@ class UnadiPathaTest {
         val sutra = UnadiPatha.sutras.single { it.number == "1.42" }
         assertEquals("04.0106", sutra.roots.single().id)
         assertTrue("क्षेपणे" in sutra.roots.single().artha)
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
         assertEquals("उर", sutra.pratyayaSurfaceVarnas.toDevanagari())
         assertEquals("असुर", sutra.rootOutputVarnas.getValue("असुँ").toDevanagari())
         val secondary = sutra.secondaryDerivatives.single()
@@ -1076,7 +1076,7 @@ class UnadiPathaTest {
     fun `sutra 1 64 derives both oran stems without invented meanings`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.64" }
         assertEquals(setOf("01.0385", "01.0098"), sutra.roots.map { it.id }.toSet())
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
         assertEquals("ओर", sutra.pratyayaSurfaceVarnas.toDevanagari())
         assertEquals(setOf("कठोर", "चकोर"), sutra.rootOutputVarnas.values.map { it.toDevanagari() }.toSet())
         assertTrue(sutra.lexicalAttestations.all { it.meaning == null })
@@ -1144,7 +1144,7 @@ class UnadiPathaTest {
     fun `sutra 1 69 models all eight tun outputs and blocks it agama`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.69" }
         assertTrue(sutra.blocksItAgama)
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
         assertEquals("तु", sutra.pratyayaSurfaceVarnas.toDevanagari())
         assertEquals(
             setOf("सेतु", "तन्तु", "गन्तु", "मस्तु", "सक्तु", "ओतु", "धातु", "क्रोष्टु"),
@@ -1168,7 +1168,7 @@ class UnadiPathaTest {
     fun `sutra 1 70 retains inherited tun and adds kit for pitu`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.70" }
         assertEquals("01.1074", sutra.roots.single().id)
-        assertEquals(setOf(ItMarker.NIT, ItMarker.KIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N, ItMarker.KIT), sutra.itMarkers)
         assertTrue(sutra.blocksItAgama)
         assertEquals("पि", sutra.rootMorphology.getValue("पा").conditionedStem!!.toDevanagari())
         assertEquals("पितु", sutra.rootOutputVarnas.getValue("पा").toDevanagari())
@@ -1237,7 +1237,7 @@ class UnadiPathaTest {
     fun `sutra 1 75 derives vastu without invented meaning`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.75" }
         assertEquals("02.0013", sutra.roots.single().id)
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
         assertTrue(sutra.blocksItAgama)
         assertEquals("वस्तु", sutra.rootOutputVarnas.getValue("वसँ").toDevanagari())
         assertEquals(setOf(Linga.NAPUMSAKA), sutra.lexicalAttestations.single().lingas)
@@ -1701,7 +1701,7 @@ class UnadiPathaTest {
         )
 
         val sakSam = UnadiPatha.sutras.single { it.number == "1.109" }
-        assertEquals(setOf(ItMarker.KIT, ItMarker.NIT), sakSam.itMarkers)
+        assertEquals(setOf(ItMarker.KIT, ItMarker.N), sakSam.itMarkers)
         assertEquals(setOf("शकल", "शमल"), sakSam.rootOutputVarnas.values.map { it.toDevanagari() }.toSet())
 
         val cho = UnadiPatha.sutras.single { it.number == "1.110" }
@@ -2656,7 +2656,7 @@ class UnadiPathaTest {
     @Test
     fun `nit and initial udatta continue from sutra 1 9 through current range`() {
         UnadiPatha.sutras.filter { it.number.substringAfter('.').toInt() in 9..18 }.forEach { sutra ->
-            assertTrue(ItMarker.NIT in sutra.itMarkers, "${sutra.number} must retain नित्")
+            assertTrue(ItMarker.N in sutra.itMarkers, "${sutra.number} must retain नित्")
             assertEquals(Accent.UDATTA, sutra.assignedAccent, sutra.number)
             assertEquals(0, sutra.accentVowelIndex, sutra.number)
         }

@@ -21,7 +21,7 @@ object YajayacaSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
-    private val ids = setOf("01.1157", "01.1001", "01.0847", "06.0022")
+    private val ids = setOf("01.1157", "01.1001", "01.0847", "06.0022", "01.1141") // the last is त्यज्, by the vārttika: त्याज्य
 
     internal fun forbids(root: DerivationTerm, affix: DerivationTerm): Boolean = affix.matchesAffix(KrtAffix.NYAT) && root.sourceDhatuId in ids
 

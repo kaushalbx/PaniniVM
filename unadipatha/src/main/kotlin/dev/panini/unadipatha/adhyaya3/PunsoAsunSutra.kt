@@ -13,7 +13,7 @@ object PunsoAsunSutra : UnadiSutra(
     roots = setOf(PumsDhatu()),
     pratyaya = "असुन्",
     pratyayaSurface = "अस्",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf(
         "पुम्" to Samjna.Rudhi("पुमः")
     ),

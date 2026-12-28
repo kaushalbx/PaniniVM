@@ -25,7 +25,9 @@ internal fun shortFeminine(pada: SamasaPada): String =
         (pada.varnas.dropLast(1) + Svara.A).toDevanagari()
     else shortIk(pada)
 
-internal fun withMum(c: SamasaRuleContext, rule: String) = SamasaRuleResult.Formed(
-    (c.purvaPada.varnas + Vyanjana.MA + c.padas.drop(1).flatMap { it.varnas }).toDevanagari(), "$rule adds the canonical मुम् augment.",
-    memberEdits = mapOf(0 to (c.purvaPada.varnas + Vyanjana.MA).toDevanagari()),
-)
+/** मुम् stands after the last vowel (1.1.47 मिदचोऽन्त्यात्परः); a consonant then left at the end of the pada is dropped (8.2.23): अरुंतुद, द्विषंतप. */
+internal fun withMum(c: SamasaRuleContext, rule: String): SamasaRuleResult.Formed {
+    val first = c.purvaPada.varnas.dropLastWhile { it !is Svara } + Vyanjana.MA
+    return SamasaRuleResult.Formed((first + c.padas.drop(1).flatMap { it.varnas }).toDevanagari(), "$rule adds the canonical मुम् augment.",
+        memberEdits = mapOf(0 to first.toDevanagari()))
+}

@@ -13,7 +13,7 @@ object PhaleGrahirAtmambharishcaSutra : UnadiSutra(
     roots = setOf(GrahDhatu()),
     pratyaya = "इन्",
     pratyayaSurface = "इन्",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("ग्रह्" to Samjna.Rudhi("फलग्रहि")),
     meaning = Artha.Karaka.KARTA,
     hindiExplanation = "फल उपपद में ग्रह् धातु से इन् प्रत्यय होता है।"

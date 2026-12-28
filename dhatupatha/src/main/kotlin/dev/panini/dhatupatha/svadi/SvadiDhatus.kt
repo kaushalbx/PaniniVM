@@ -176,9 +176,10 @@ object SvadiDhatus {
             PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
         )
         dhatu(
-            "05.0038", 38, "ऋक्षि", "ऋक्ष्",
+            // One root of two vowels for those who read it so (ऋक्षिणोति); 7.2.10 bars इट् only after a root of one vowel.
+            "05.0038", 38, "ऋक्षि", "ऋक्षि",
             "हिंसायाम्", "", "to kill, to destroy, to damage, to hurt",
-            PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
+            PadaType.PARASMAIPADA, ItStatus.SET, Karmatva.SAKARMAKA, Accent.ANUDATTA,
         )
         dhatu(SuDhatu())
     }

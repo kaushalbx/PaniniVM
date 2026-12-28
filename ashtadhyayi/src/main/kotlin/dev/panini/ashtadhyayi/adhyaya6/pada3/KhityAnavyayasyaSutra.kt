@@ -30,7 +30,7 @@ object KhityAnavyayasyaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         context.padas.size >= 2 &&
         SamasaMorphologicalFeature.KHIT_DERIVED in context.uttaraPada.morphologicalFeatures &&
         SamasaMorphologicalFeature.INDECLINABLE !in context.purvaPada.morphologicalFeatures &&
-        longIkFinal(context.purvaPada)
+        (longIkFinal(context.purvaPada) || context.purvaPada.varnas.lastOrNull() == dev.panini.shiksha.Svara.AA)
     override fun apply(context: SamasaRuleContext): SamasaRuleResult { val first =
-        shortIk(context.purvaPada); return SamasaRuleResult.Formed(firstAndRest(context, first), "6.3.66 shortens the final before a khit-derived uttarapada.", memberEdits = mapOf(0 to first)) }
+        shortFeminine(context.purvaPada); return SamasaRuleResult.Formed(firstAndRest(context, first), "6.3.66 shortens the final before a khit-derived uttarapada.", memberEdits = mapOf(0 to first)) }
 }

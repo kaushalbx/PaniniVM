@@ -19,12 +19,12 @@ import dev.panini.sutra.SutraType
 
 /**
  * 7.2.106: tadoḥ saḥ sau anantyayoḥ.
- * Substitutes 's' for non-final 't' of tad and etad stems before nominative singular 'su'.
+ * Substitutes 's' for non-final 't' of tyad, tad, etad and adas (स्यः, सः, एषः, असौ) before nominative singular 'su'.
  */
 object TadohSahSauAnantyayohSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.2.106",
     text = "तदोः सः सौ अनन्त्ययोः",
-    hindiExplanation = "तद् और एतद् के तकार को सकार आदेश होता है सुँ-प्रत्यय परे होने पर।",
+    hindiExplanation = "त्यद्, तद्, एतद् और अदस् के अनन्त्य तकार-दकार को सकार आदेश होता है सुँ-प्रत्यय परे होने पर।",
     type = SutraType.NITYA,
     chapter = 7,
     pada = 2,
@@ -43,7 +43,7 @@ object TadohSahSauAnantyayohSutra : Sutra<DerivationState, DerivationChange>(
         else context.terms.firstOrNull { "7.2.107" in it.establishedBySutras }?.takeIf {
             context.droppedTerms.any { dropped -> dropped.sourceSupAffix == SupAffix.SU && dropped.droppedBySutra == "7.2.107" }
         }
-        if (stem == null || stem.kind != TermKind.PRATIPADIKA || stem.upadesha !in setOf("तद्", "एतद्", "अदस्")) return null
+        if (stem == null || stem.kind != TermKind.PRATIPADIKA || stem.upadesha !in setOf("त्यद्", "तद्", "एतद्", "अदस्")) return null
         val index = stem.varnas.indices.firstOrNull { it < stem.varnas.lastIndex && stem.varnas[it] in setOf(Vyanjana.TA, Vyanjana.DA) } ?: return null
         return stem to index
     }

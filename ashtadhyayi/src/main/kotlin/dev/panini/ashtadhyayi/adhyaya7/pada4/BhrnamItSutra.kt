@@ -39,7 +39,7 @@ object BhrnamItSutra : Sutra<DerivationState, DerivationChange>(
             (dhatu.varnas == listOf(Vyanjana.BHA, Svara.R) &&
                 dhatu.upadeshaVarnas.takeLast(3) == listOf(Vyanjana.BHA, Svara.R, Vyanjana.NYA) ||
                 // भृञां त्रयाणाम्: माङ् and ओहाङ् too: मिमीते, जिहीते; not जहाति (Kāśikā).
-                dhatu.sourceDhatuId in setOf("03.0007", "03.0008")) &&
+                dhatu.sourceDhatuId in setOf("03.0006", "03.0007", "03.0008")) &&
             abhyasa.varnas.any { it in replaced }
     }
 

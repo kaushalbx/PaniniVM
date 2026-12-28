@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya1.pada4
 
+import dev.panini.ashtadhyayi.taddhitaJunction
 import dev.panini.derivation.*
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
@@ -17,7 +18,9 @@ object SvadisvAsarvanamasthaneSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.PADA_FORMATION,
 ), DerivationSutra {
     private fun target(context: DerivationState) = context.terms.zipWithNext().firstOrNull { (stem, affix) ->
-        stem.kind == TermKind.PRATIPADIKA && context.isEligibleNonSarvanamasthanaSvadi(affix) &&
+        stem.kind == TermKind.PRATIPADIKA &&
+            context.taddhitaJunction()?.let { it.stem.id == stem.id && TasauMatvartheSutra.applies(it, context) } != true && // 1.4.19
+            context.isEligibleNonSarvanamasthanaSvadi(affix) &&
             context.samjnas.none { it.targetId == stem.id && it.samjna == Samjna.PADA } &&
             (context.samjnas.none { it.targetId == stem.id && it.samjna == Samjna.BHA } ||
                 affix.varnas.firstOrNull()?.let { it !is Svara && it != Vyanjana.YA } == true)

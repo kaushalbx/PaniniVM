@@ -54,6 +54,8 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() !in nasals || root.varnas.getOrNull(root.varnas.lastIndex - 1) !in lengthened.keys) return false
         if (AnudattopadeshaAnunasikaLopaSutra.matches(context) || JanaSanaKhanamSanjhaloSutra.matches(context)) return false
+        // 6.4.12 इन्हन्पूषार्यम्णां शौ keeps the length of हन् for शि, so क्वि gives none: वृत्रहन्.
+        if (context.rootBeforeKvi() != null && root.sourceDhatuId == "02.0002") return false
         // 6.4.18 क्रमश्च क्त्वि makes this optional for क्रम् before a झलादि क्त्वा (that sūtra gives both).
         if (isKramKtva(context)) return false
         // क्वौ: प्रशान्, प्रतान् (शम्, तम् + क्विप्). The roots of 6.4.40 lose the nasal instead.

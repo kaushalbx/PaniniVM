@@ -58,5 +58,5 @@ object ApTrnTrcSvasrNaptrNestrTvastrKsattrHotrPotrPrasastrnamSutra : Sutra<Deriv
         )
     }
 
-    private val explicitlyEnumerated = setOf("स्वसृ", "नप्तृ", "नेष्टृ", "त्वष्टृ", "क्षत्तृ", "होतृ", "पोतृ", "प्रशास्तृ")
+    private val explicitlyEnumerated = setOf("अप्", "स्वसृ", "नप्तृ", "नेष्टृ", "त्वष्टृ", "क्षत्तृ", "होतृ", "पोतृ", "प्रशास्तृ")
 }

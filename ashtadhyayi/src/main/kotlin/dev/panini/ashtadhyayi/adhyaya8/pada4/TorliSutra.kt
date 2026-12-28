@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya8.pada4
 
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.settledTogether
 import dev.panini.derivation.DerivationSutra
 import dev.panini.shiksha.OrthographicSign
 import dev.panini.shiksha.OrthographicSignPlacement
@@ -43,7 +44,9 @@ object TorliSutra : Sutra<DerivationState, DerivationChange>(
         val source = targetTerm.varnas[match.varnaIndex]
         val result = targetTerm.varnas.toMutableList().also { it[match.varnaIndex] = Vyanjana.LA }
         val signs = if (source == Vyanjana.NA) {
-            targetTerm.orthographicSigns + OrthographicSignPlacement(OrthographicSign.CHANDRABINDU, match.varnaIndex)
+            targetTerm.orthographicSigns.filter { it.sign != OrthographicSign.CHANDRABINDU || it.afterVarnaCount <= targetTerm.varnas.take(match.varnaIndex).indexOfLast { sound -> sound is dev.panini.shiksha.Svara } } + OrthographicSignPlacement(OrthographicSign.CHANDRABINDU,
+                // The sign is written on the vowel before the ल्, also when 8.4.47 has doubled the न्: ताँल्लोकान्.
+                targetTerm.varnas.take(match.varnaIndex).indexOfLast { it is dev.panini.shiksha.Svara }.let { if (it < 0) match.varnaIndex else it + 1 })
         } else {
             targetTerm.orthographicSigns
         }
@@ -63,6 +66,8 @@ object TorliSutra : Sutra<DerivationState, DerivationChange>(
         for (index in 0 until varnas.lastIndex) {
             val target = varnas[index]
             val trigger = varnas[index + 1]
+            // सन्लिटोः, given finished, has its न्.
+            if (target.termIndex == trigger.termIndex && context.settledTogether(context.terms[target.termIndex], target.varnaIndex, trigger.varnaIndex)) continue
             if (target.varna in tuVarga && trigger.varna == Vyanjana.LA) {
                 return Match(target.termIndex, target.varnaIndex)
             }

@@ -30,7 +30,9 @@ object KrtyacahSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState) =
-        AtkupvangnumvyavayePiSutra.eligible(context) && AtkupvangnumvyavayePiSutra.krtSutra(context) == number
+        AtkupvangnumvyavayePiSutra.eligible(context) &&
+        // 8.4.35 षात् पदान्तात्: not after the ष् of a pada: दुष्पान, निष्पान.
+        context.terms.first().varnas.lastOrNull() != dev.panini.shiksha.Vyanjana.SSA && AtkupvangnumvyavayePiSutra.krtSutra(context) == number
 
     override fun apply(context: DerivationState): DerivationChange {
         val (term, index) = requireNotNull(AtkupvangnumvyavayePiSutra.targetNasal(context))

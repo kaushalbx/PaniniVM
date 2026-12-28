@@ -19,7 +19,7 @@ object KratukthadisutrantatThakSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.2.60", text = "क्रतूक्थादिसूत्रान्ताट्ठक्",
     hindiExplanation = "तदधीते तद्वेद के अर्थ में उक्थादि प्रातिपदिकों से ठक् प्रत्यय होता है।",
     type = SutraType.APAVADA, chapter = 4, pada = 2, optional = false, kramaValue = 420060,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = setOf("4.2.59"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         HasRequestedMeaning(DerivationalMeaning.ADHYAYANA_VEDANA).matches(context) &&

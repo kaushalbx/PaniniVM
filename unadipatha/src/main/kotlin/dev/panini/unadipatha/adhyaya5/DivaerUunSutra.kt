@@ -13,7 +13,7 @@ object DivaerUunSutra : UnadiSutra(
     roots = setOf(DivDhatu()),
     pratyaya = "ऊन्",
     pratyayaSurface = "ऊ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("दिव्" to Samjna.Rudhi("दिव्य")),
     meaning = Artha.Karaka.KARTA,
     hindiExplanation = "दिव् धातु से ऊन् प्रत्यय होता है।"

@@ -36,4 +36,4 @@ object NodattopadeshasyaMantasyaSutra : Sutra<DerivationState, DerivationChange>
 }
 
 /** चिणि कृति च (7.3.33): चिण्, or a kṛt affix. */
-internal fun beforeCinOrKrt(affix: DerivationTerm) = affix.upadesha == "चिण्" || affix.matchesAnyAffix(KrtAffix.NVUL, KrtAffix.GHAN, KrtAffix.NYAT)
+internal fun beforeCinOrKrt(affix: DerivationTerm) = affix.upadesha == "चिण्" || affix.matchesAnyAffix(KrtAffix.NVUL, KrtAffix.GHAN, KrtAffix.NYAT) || affix.id == "krt" && affix.upadesha == "घिनुँण्"

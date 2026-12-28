@@ -64,9 +64,9 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
             !dev.panini.ashtadhyayi.adhyaya7.pada3.isSutiBeforeTin(root, following.affix)) return null
         val lakara = context.effectiveContext.rupa.lakara
         val sarvadhatuka = following.affix.sourceTingAffix != null && lakara != null &&
-            lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)
+            lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG) || following.affix.id == "krt" && following.affix.upadesha in dev.panini.ashtadhyayi.shitKrt // सुन्वत्
         if (term === root) {
-            if (root.upadesha in setOf("इण्", "इ") && root.varnas == listOf(Svara.I)) return null              // 6.4.81
+            if (root.sourceDhatuId != "02.0041" && root.upadesha in setOf("इण्", "इ") && root.varnas == listOf(Svara.I)) return null              // 6.4.81
             if (final in iVarna && (ErAnekacoAsamyogapurvasyaSutra.matches(context) || anekacAsamyogapurva(context, root))) return null // 6.4.82
             if (sarvadhatuka && root.varnas == listOf(Vyanjana.HA, Svara.U) &&
                 context.terms.any { it.id == "abhyasa" }) return null                                       // 6.4.87 हु

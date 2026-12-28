@@ -51,4 +51,6 @@ internal fun DerivationState.hasSanadyantaDhatu(): Boolean =
     samjnas.any { assignment ->
         assignment.samjna == Samjna.DHATU &&
             terms.any { it.id == assignment.targetId && it.kind == TermKind.PRATYAYA }
-    }
+    } ||
+        // So is the root before शतृ and शानच् once it has the णिच् or सन् asked for: कारयत्, पिपठिषत्.
+        allEffectiveTerms.any { it.upadesha == "णिच्" || it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA } && terms.lastOrNull()?.upadesha in setOf("शतृँ", "शानच्")

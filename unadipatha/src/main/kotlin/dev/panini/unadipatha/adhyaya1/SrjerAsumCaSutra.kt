@@ -19,7 +19,7 @@ object SrjerAsumCaSutra : UnadiSutra(
     roots = setOf(DivadiDhatus.all.single { it.id == "04.0075" }),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("सृजँ" to Samjna.Rudhi("रज्जु")),
     rootMeaningMap = mapOf("सृजँ" to Artha.Rudhi("रज्जु", "rope, braid, or cord")),
     // म् is the it-marker of असुम्; the operative augment is अस् and is inserted after the final root vowel.

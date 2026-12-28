@@ -13,7 +13,7 @@ object VidheshcaSutra : UnadiSutra(
     roots = setOf(VidDhatu()),
     pratyaya = "असुन्",
     pratyayaSurface = "अस्",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("विद्" to Samjna.Rudhi("वेधस्")),
     meaning = Artha.Karaka.KARTA,
     hindiExplanation = "विद् धातु से असुन् प्रत्यय होकर वेधस् शब्द सिद्ध होता है।"

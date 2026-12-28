@@ -9,7 +9,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 internal object SvaraWalk {
     /** Apavādas stand before their utsargas; where two could apply, the order here is the order of strength. */
     private val order = listOf(
-        "8.1.28", "8.1.19", "6.1.198",
+        "8.1.67", "6.1.198",
         // 6.2: the later sūtra first (1.4.2), so that a प्रतिषेध comes before the rule it bars; then the general ones.
         "6.2.197", "6.2.194", "6.2.186", "6.2.185", "6.2.178", "6.2.176", "6.2.175", "6.2.168", "6.2.167", "6.2.165", "6.2.163", "6.2.154", "6.2.153", "6.2.152",
         "6.2.145", "6.2.142", "6.2.141", "6.2.140", "6.2.136", "6.2.133", "6.2.132", "6.2.130", "6.2.129", "6.2.128", "6.2.127", "6.2.126", "6.2.123", "6.2.122", "6.2.121", "6.2.118", "6.2.117",

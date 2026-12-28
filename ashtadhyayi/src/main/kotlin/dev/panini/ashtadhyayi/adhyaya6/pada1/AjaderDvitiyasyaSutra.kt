@@ -42,7 +42,8 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.id == "abhyasa" || it.id == "ajadi" }) return null
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU }
         val root = context.terms.getOrNull(index) ?: return null
-        if (root.varnas.firstOrNull() !is Svara || root.varnas.drop(1).isEmpty()) return null
+        if (root.varnas.firstOrNull() !is Svara) return null
+        if (root.varnas.size == 1) return root.takeIf { sanAfterVowel(context, index) }
         // ऊर्णु before सन् or यङ्: ऊर्णुनूषति, ऊर्णोनूयते.
         if (root.sourceDhatuId == "02.0034" && root.varnas.size == 4) return root.takeIf {
             context.terms.getOrNull(index + 1).let { it != null && !it.itProcessingPending && (it.id == "it-agama" || it.upadesha == "सन्" || it.upadesha == "यङ्") } &&
@@ -51,7 +52,9 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
         // and before णि with सन्: ओलिलण्डयिषति.
         val stemOfTwo = root.varnas.drop(1).any { it is Svara }
         if (stemOfTwo && context.terms.none { it.upadesha == "चङ्" } &&
-            !(context.terms.any { it.upadesha == "सन्" } && context.terms.getOrNull(index + 1)?.matchesAffix(SanadiAffix.NIC) == true)) return null
+            !(context.terms.any { it.upadesha == "सन्" } && context.terms.getOrNull(index + 1)?.matchesAffix(SanadiAffix.NIC) == true) &&
+            // ऋक्षि has two syllables of its own: ऋचिक्षयिषति.
+            !(root.sourceDhatuId == "05.0038" && context.terms.any { it.upadesha == "सन्" })) return null
         val san = context.terms.drop(index + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return null
         // Before चङ् the णि that 6.4.51 has dropped still counts (1.1.59): आटिटत्, आर्चिचत्.
         if (san.upadesha == "चङ्") return root.takeIf { !san.itProcessingPending && "6.4.51" in context.appliedSutras && context.terms.none { term -> term.itProcessingPending } }
@@ -62,10 +65,18 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
         if (!san.matchesAffix(SanadiAffix.SAN) && !niStem) return null
         // The second syllable is made with the इट्; the vowel of the next sound must be इ.
         val next = context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull()
-        if (next != Svara.I || context.terms.any { it.itProcessingPending }) return null
+        // अक्षूँ may stay without इट् (7.2.44), once that is settled: अचिक्षति.
+        if (next != Svara.I && !(root.sourceDhatuId == "01.0742" && root.itStatus == dev.panini.shiksha.ItStatus.ANIT) || context.terms.any { it.itProcessingPending }) return null
         // Guṇa comes first (अर्, ओख्).
         if (SarvadhatukardhadhatukayohSutra.matches(context) || PugantalaghupadhasyaCaSutra.matches(context)) return null
         return root
+    }
+
+    /** उ and ई before सन् without इट्: the second syllable is the स of सन् itself, once 6.4.16 has lengthened the root (ऊषिषते, ईषिषते). */
+    private fun sanAfterVowel(context: DerivationState, index: Int): Boolean {
+        val root = context.terms[index]
+        return context.terms.getOrNull(index + 1)?.let { it.matchesAffix(SanadiAffix.SAN) && it.varnas.firstOrNull() == Vyanjana.SA } == true &&
+            context.terms.none { it.itProcessingPending } && root.varnas.single() in setOf(Svara.UU, Svara.II)
     }
 
     override fun matches(context: DerivationState) = root(context) != null
@@ -73,6 +84,12 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))
         if (root.sourceDhatuId == "02.0034") return ofUrnu(context, root)
+        if (root.varnas.size == 1) {
+            val at = context.terms.indexOf(root) + 1
+            val san = DerivationTerm(id = "abhyasa", surface = context.terms[at].surface, kind = TermKind.DHATU, upadesha = root.upadesha, createdBySutra = sutra)
+            return DerivationChange(context.copy(terms = context.terms.take(at) + san + context.terms.drop(at), stage = maxOf(context.stage, DerivationStage.ANGAKARYA)),
+                "6.1.2 doubles the second syllable, the ${san.surface} of सन्.")
+        }
         val rest = root.varnas.drop(1)
         val yang = context.terms.any { it.upadesha == "यङ्" && it.varnas.isNotEmpty() }
         val ownVowel = rest.indexOfFirst { it is Svara }

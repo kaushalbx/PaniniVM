@@ -42,7 +42,9 @@ object SahivahorodavarnasyaSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     /** The अ just before the ढ् that 8.3.13 elided, inside the root सह् or वह्. */
-    internal fun target(context: DerivationState): Pair<DerivationTerm, Int>? = context.substitutions.asReversed()
+    internal fun target(context: DerivationState): Pair<DerivationTerm, Int>? = site(context).takeIf { SadhyaiSadhvaSadhetiNigameSutra.target(context) == null }
+
+    internal fun site(context: DerivationState): Pair<DerivationTerm, Int>? = context.substitutions.asReversed()
         .filter { it.sutra == "8.3.13" && it.replacement.isEmpty() }
         .firstNotNullOfOrNull { deletion ->
             val index = deletion.sourceVarnaIndex ?: return@firstNotNullOfOrNull null

@@ -258,6 +258,10 @@ forms are derived in लट्, लोट्, लङ् and विधिलि�
 program gets, and `--certify` lists the others. The लुङ् of a causative
 beyond its third singular is refused.
 
+**Participles.** `शतृ` and `शानच्` (3.2.124) make a word for one who is doing the action: `भू + शतृ + सुँ` (भवन्), `भू + शतृ + ङीप् + सुँ` (भवन्ती). With `लृट्` before
+the affix it is one who will do it (3.3.14): `डुकृञ् + लृट् + शतृ + सुँ` (करिष्यन्), `डुकृञ् + लृट् + शानच् + सुँ` (करिष्यमाणः). Where the grammar allows two forms, as in
+`तुद् + शतृ + ङीप् + सुँ` (तुदन्ती or तुदती, 7.1.80), `--certify` lists the other one. The source names the stem and the affixes, so it is the same for both.
+
 **Passive recall.** A past sentence recalls an action already done (see [`past_recall.pvm`](../../../examples/control_flow/past_recall.pvm)), and so may a passive one. लिट् and लुङ् take no `यक्` (3.1.67 is for the
 sārvadhātuka), so a causative there with an ātmanepada ending, a nominative and no accusative is read as passive (3.4.69 लः
 कर्मणि, 1.3.13): `द्वि + औ त्रि + जस् च युज् + णिच् + लिट् + झ ।` (द्वे त्रीणि च योजयाञ्चक्रिरे) recalls the sum of two and three. With

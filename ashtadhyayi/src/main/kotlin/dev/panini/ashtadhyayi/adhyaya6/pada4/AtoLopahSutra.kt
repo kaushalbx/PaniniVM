@@ -38,7 +38,8 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     dependencies = setOf("6.4.1"),
     // The lopa is nitya: it applies whether or not vṛddhi of the final vowel (7.2.115) has, so it takes precedence.
-    blocks = setOf("7.2.115"),
+    // So does it over 6.4.51, for the अ of कथ goes before the णि that it needs: कथ्यमान.
+    blocks = setOf("7.2.115", "6.4.51"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
@@ -90,6 +91,6 @@ internal fun svarthaSanBeforeIt(context: DerivationState, rootIndex: Int): Int? 
     if (stem.value.varnas.lastOrNull() != Svara.A) return null
     // After a consonant 6.4.49 drops the whole य: बेभिदिता.
     if (stem.value.upadesha == "यङ्" && "6.4.43" !in context.appliedSutras && context.terms[stem.index - 1].varnas.lastOrNull() is dev.panini.shiksha.Vyanjana) return null
-    return stem.index.takeIf { context.terms.getOrNull(it + 1)?.let { next -> next.id == "it-agama" ||
+    return stem.index.takeIf { context.terms.getOrNull(it + 1)?.let { next -> next.id == "it-agama" || next.id == "krt" && !next.itProcessingPending && next.varnas.isNotEmpty() || // यायावर, लोलूया
         next.id == "yasut" && context.effectiveContext.isAshirling && !next.itProcessingPending } == true }
 }

@@ -225,11 +225,23 @@ class PvmUktiSadhakaConnectorTest {
         val renderer = PvmUktiSadhaka()
         for (source in listOf(
             "सम् + अज्ञातधातु + णिच् + ल्युट् + ङस् ।",
-            "भू + शतृ + सुँ ।",
+            "अज्ञातधातु + शतृ + सुँ ।",
         )) {
             val noun = parser.parse(source).grammaticalVakyas().single().padas
                 .filterIsInstance<dev.panini.vyakaranam.ast.SubantaPada>().single()
             assertEquals(noun.sourceText, renderer.sadhayaSubanta(noun))
+        }
+    }
+
+    @Test
+    fun `participles in satr and sanac are derived`() {
+        val parser = dev.panini.vyakaranam.parser.PaniniParser()
+        for ((source, form) in listOf("भू + शतृ + सुँ ।" to "भवन्", "भू + शतृ + जस् ।" to "भवन्तः", "प्र + भू + शतृ + जस् ।" to "प्रभवन्तः", "प्र + भू + शतृ + ङीप् + सुँ ।" to "प्रभवन्ती", "भू + शतृ + टा ।" to "भवता", "भू + शतृ + ङीप् + सुँ ।" to "भवन्ती", "भू + शतृ + ङीप् + जस् ।" to "भवन्त्यः", "डुकृञ् + शतृ + ङीप् + सुँ ।" to "कुर्वती", "डुदाञ् + शतृ + ङीप् + सुँ ।" to "ददती",
+            "डुदाञ् + णिच् + शतृ + सुँ ।" to "दापयन्", "डुकृञ् + शानच् + टाप् + सुँ ।" to "कुर्वाणा",
+            "डुदाञ् + शतृ + सुँ ।" to "ददत्", "डुदाञ् + शतृ + जस् ।" to "ददतः",
+            "डुकृञ् + शानच् + सुँ ।" to "कुर्वाणः")) {
+            val noun = parser.parse(source).grammaticalVakyas().single().padas.filterIsInstance<dev.panini.vyakaranam.ast.SubantaPada>().single()
+            assertEquals(form, PvmUktiSadhaka().sadhayaSubanta(noun))
         }
     }
 

@@ -6,6 +6,8 @@ import dev.panini.derivation.DerivationSutra
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.isHrasva
+import dev.panini.shiksha.toDevanagari
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -27,6 +29,20 @@ object AdoAserAsiDoMahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
+    /**
+     * अदद्रि (6.3.92) before अञ्च्, in the three ways the Kāśikā reports: म् and उ for both द् and what follows them (अमुमुयङ्), for the last alone
+     * (अदमुयङ्), or for neither, by those who take असेः to mean only where 7.2.102 has given अ (अदद्र्यङ्).
+     */
+    fun beforeAncu(adri: String): List<String> {
+        val sounds = adri.toVarnas()
+        val places = sounds.indices.filter { sounds[it] == Vyanjana.DA }
+        fun with(chosen: List<Int>) = sounds.mapIndexed { i, sound -> if (i in chosen) Vyanjana.MA else if (i - 1 in chosen) Svara.U else sound }.toDevanagari()
+        return listOf(with(places), with(places.takeLast(1)), adri)
+    }
+
+    /** Those of the three with म् and उ. */
+    internal val mutvaBeforeAncu: Set<String?> by lazy { beforeAncu("अदद्रि").dropLast(1).toSet() }
+
     override fun matches(context: DerivationState): Boolean = adasMutvaTarget(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {

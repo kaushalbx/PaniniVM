@@ -44,6 +44,7 @@ object NapumsakasyaJhalacahSutra : Sutra<DerivationState, DerivationChange>(
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
+        if (NabhyastacChatuhSutra.forbids(stem)) return false // 7.1.79
 
         // 1. Affix must be Sarvanāmasthāna (for neuter, this is 'śi')
         val isSarvanamasthana = affix.upadesha == "शि"

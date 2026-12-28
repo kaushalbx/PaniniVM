@@ -34,7 +34,8 @@ object LatahSatrsanacauSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         val isParticipleRequested = context.samjnas.any { it.samjna == Samjna.SATR || it.samjna == Samjna.SANAC }
         val hasDhatu = context.terms.any { it.kind == TermKind.DHATU }
-        val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA }
+        // णिच्, सन् and यङ् are part of the root (3.1.32): चोरयत्, पिपठिषत्.
+        val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA && it.upadesha !in setOf("णिच्", "सन्", "यङ्") }
         val lakara = context.effectiveContext.rupa.lakara
         return isParticipleRequested && hasDhatu && !hasPratyaya && (lakara == null || lakara == dev.panini.core.Lakara.LAT)
     }
@@ -43,7 +44,7 @@ object LatahSatrsanacauSutra : Sutra<DerivationState, DerivationChange>(
         val isSanac = context.samjnas.any { it.samjna == Samjna.SANAC }
         val pratyayaTerm = if (isSanac) {
             DerivationTerm(
-                id = "sanac_pratyaya",
+                id = "krt",
                 surface = "शानच्",
                 kind = TermKind.PRATYAYA,
                 upadesha = "शानच्",
@@ -52,7 +53,7 @@ object LatahSatrsanacauSutra : Sutra<DerivationState, DerivationChange>(
             )
         } else {
             DerivationTerm(
-                id = "satr_pratyaya",
+                id = "krt",
                 surface = "शतृँ",
                 kind = TermKind.PRATYAYA,
                 upadesha = "शतृँ",

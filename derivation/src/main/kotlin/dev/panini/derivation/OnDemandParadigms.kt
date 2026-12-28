@@ -39,7 +39,10 @@ class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCa
             SupAffix.entries.parallelStream().map { affix ->
                 val engine = engines.get()
                 val request = SubantaDerivationRequest(entry.text, affix.vibhakti, affix.vacana, linga, stemFormation = entry.stemFormation,
-                    pratipadikaUpadesha = entry.upadesha)
+                    pratipadikaUpadesha = entry.upadesha,
+                    // A participle in शतृ takes नुम् by its उक् (7.1.70): भवन्तः.
+                    sourceSuffixUpadeshas = entry.madeWith.ifEmpty { setOfNotNull(entry.lingaPratyaya?.takeIf { it == dev.panini.core.KrtAffix.SHATR.upadesha }) },
+                    sourceDhatuId = entry.madeFrom)
                 // A cell the engine cannot derive is left out; the others stand.
                 runCatching { engine.deriveAll(request) }.getOrDefault(emptyList()).map { normalized(it.final.surface) to Form(entry, request, it) }
             }.toList().flatten()
@@ -49,14 +52,18 @@ class OnDemandParadigms(entries: Collection<PratipadikaEntry>, private val maxCa
         return forms
     }
 
-    private companion object {
+    companion object {
         /** The longest stretch a case ending adds after what stays of the stem (-भ्याम्, -ानाम्). */
-        const val LONGEST_TAIL = 7
+        internal const val LONGEST_TAIL = 7
 
-        fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+        private fun normalized(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
 
         /** The stem without its last vowel sign or virāma, which case endings change: गति → गत, as in गत्या and गतेः. */
-        fun head(stem: String): String = normalized(stem).let {
+        internal fun head(stem: String): String = normalized(stem).let {
+            if (it == "चतुर्") return@let "चत" // चत्वारः, चतुरः
+            if (it.endsWith("त्") && it.length > 2) return@let it.dropLast(2) // भवन्तः, सन्तः
+            if (it.endsWith("िस्") || it.endsWith("ुस्")) return@let it.dropLast(3) // हविषा, हवींषि
+            if (it.endsWith("स्") && it.length > 3) return@let it.dropLast(2) // यशः, यशांसि
             // कर्मणा, राज्ञे, मन्त्री: the न् and the vowel before it change too.
             if (it.endsWith("न्") && it.length > 3) it.dropLast(2).let { rest -> if (rest.last() in 'ा'..'ौ') rest.dropLast(1) else rest } else if (it.last() in 'ा'..'्' || it.last() == 'ृ') it.dropLast(1) else it }
     }

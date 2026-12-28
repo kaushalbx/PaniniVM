@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.isShitKrt
 import dev.panini.derivation.isAshirling
 import dev.panini.core.Lakara
 import dev.panini.core.TingAffix
@@ -35,10 +36,10 @@ object KartariShapSutra : Sutra<DerivationState, DerivationChange>(
                 !context.effectiveContext.isAshirling && // 3.4.116: no vikaraṇa before an ārdhadhātuka ending
                 !(context.effectiveContext.rupa.lakara == Lakara.LET && context.effectiveContext.letFormation == LetFormation.SIP_AORIST) &&
                 !context.isBhavaKarman() && context.terms.lastOrNull()?.let { last -> last.upadesha in
-                    (TingAffix.entries.map { it.upadesha } + setOf("शतृँ", "शानच्")) ||
+                    (TingAffix.entries.map { it.upadesha } + setOf("शतृँ", "शानच्")) || last.isShitKrt() ||
                     // 1.1.56: a तिङ् replaced by 3.4.84 (ब्रू's णल् etc.) is still a तिङ्.
                     (last.sourceTingAffix != null && context.appliedSutras.any { number -> number == "3.4.83" || number == "3.4.84" }) } == true &&
-                context.allEffectiveTerms.none { it.upadesha in setOf("शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना", "उ", "स्य", "तासि") }
+                context.allEffectiveTerms.none { it.kind == TermKind.PRATYAYA && it.upadesha in setOf("शप्", "श्यन्", "श्नु", "श", "श्नम्", "श्ना", "उ", "स्य", "तासि") }
 
     override fun apply(context: DerivationState): DerivationChange {
         val shap = DerivationTerm(

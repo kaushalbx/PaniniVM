@@ -39,6 +39,9 @@ object SankhyaikavacanaccaVipsayamShasSutra : Sutra<DerivationState, DerivationC
         if (context.samjnas.any { it.samjna == Samjna.PURANA || it.samjna == Samjna.DHATU }) return false
         if (context.terms.any { it.kind == TermKind.DHATU || it.upadesha == "शस्" }) return false
         val lastTerm = context.terms.lastOrNull() ?: return false
+        // एकवचन: a word that speaks of one measure: कार्षापणशः, माषशः, पादशः (Kāśikā). बहु is for 5.4.42.
+        if (lastTerm.upadesha in setOf("कार्षापण", "माष", "पाद")) return true
+        if (lastTerm.upadesha == "बहु") return false
         return SankhyaResolver.isSankhya(lastTerm.upadesha, context.samjnas.map { it.samjna }.toSet())
     }
 

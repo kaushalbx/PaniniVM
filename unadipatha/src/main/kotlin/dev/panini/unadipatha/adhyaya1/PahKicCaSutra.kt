@@ -17,7 +17,7 @@ object PahKicCaSutra : UnadiSutra(
     roots = setOf(BhvadiDhatus.all.single { it.id == "01.1074" }),
     pratyaya = "तुन्",
     pratyayaSurface = "तु",
-    itMarkers = setOf(ItMarker.NIT, ItMarker.KIT),
+    itMarkers = setOf(ItMarker.N, ItMarker.KIT),
     blocksItAgama = true,
     rootSamjnaMap = mapOf("पा" to Samjna.Rudhi("पितु")),
     rootMeaningMap = mapOf("पा" to Artha.Explanation("वह्नि अथवा दिवाकर")),

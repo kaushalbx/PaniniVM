@@ -31,7 +31,7 @@ object RingShayaglingkshuSutra : Sutra<DerivationState, DerivationChange>(
         (rootBeforeKitYasut(context) ?: beforeSha(context))?.takeIf { it.varnas.lastOrNull() == Svara.R && it.sourceDhatuId != "02.0067" && !takesArtiGuna(it) }
     /** Before श too, where no 7.4.29 guṇa follows: म्रियते, द्रियते. */
     private fun beforeSha(context: DerivationState): DerivationTerm? {
-        val index = context.terms.indexOfFirst { it.upadesha == "श" && it.kind == TermKind.PRATYAYA && !it.itProcessingPending && it.varnas == listOf(Svara.A) }
+        val index = context.terms.indexOfFirst { it.upadesha == "श" && it.id != "krt" && it.kind == TermKind.PRATYAYA && !it.itProcessingPending && it.varnas == listOf(Svara.A) }
         return context.terms.getOrNull(index - 1)?.takeIf { it.kind == TermKind.DHATU }
     }
     override fun matches(context: DerivationState) = root(context) != null

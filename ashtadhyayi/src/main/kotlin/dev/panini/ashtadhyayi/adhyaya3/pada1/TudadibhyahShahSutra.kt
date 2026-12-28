@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.isShitKrt
 import dev.panini.core.DhatuGana
 import dev.panini.core.Lakara
 import dev.panini.core.TingAffix
@@ -36,8 +37,8 @@ object TudadibhyahShahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.hasArdhadhatukaTing() || context.isBhavaKarman()) return false
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         return "3.1.70" !in context.appliedSutras && !context.hasSanadyantaDhatu() && dhatu.gana == DhatuGana.TUDADI &&
-            context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } &&
-            context.allEffectiveTerms.none { it.upadesha == "श" }
+            (context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } || context.terms.lastOrNull()?.isShitKrt() == true) &&
+            context.allEffectiveTerms.none { it.upadesha == "श" && it.id != "krt" }
     }
 
     override fun apply(context: DerivationState): DerivationChange {

@@ -238,23 +238,4 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
             form(surface, settled, accented.applications)
         }
     }
-
-    enum class SentenceWord { TINANTA, AMANTRITA, OTHER }
-
-    /**
-     * The words of one sentence. A finite verb after a word that is not one loses its accent (8.1.28), and so does a vocative after any word
-     * (8.1.19). [yadvrtta] says that a form of यद् or one of यत्, यदि, चेत् and the like goes with the verb, which then keeps it (8.1.30, 8.1.66).
-     */
-    fun sentence(words: List<Pair<AccentedWord, SentenceWord>>, yadvrtta: Boolean = false): List<AccentedForm> = words.mapIndexed { i, (word, kind) ->
-        val previous = words.getOrNull(i - 1)?.second
-        val mark = when {
-            kind == SentenceWord.TINANTA && previous != null && previous != SentenceWord.TINANTA && !yadvrtta -> SvaraMark.TIN_AFTER_ATIN
-            kind == SentenceWord.AMANTRITA && previous != null -> SvaraMark.AMANTRITA_AFTER_PADA
-            else -> null
-        } ?: return@mapIndexed AccentedForm(word, emptyList())
-        val state = DerivationState(listOf(DerivationTerm("pada", word.surface, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL,
-            svaraAssignments = word.accents.mapIndexed { at, accent -> SvaraAssignment(at, accent, SvaraAssignmentSource.Lexical("word")) })
-        val applied = SvaraWalk.all(state, listOf(SvaraStep(word.surface, 0, 0, word.accents.lastIndex, -1, setOf(mark)))).single()
-        AccentedForm(AccentedWord(word.surface, word.accents.map { AccentType.ANUDATTA }), applied.applications)
-    }
 }

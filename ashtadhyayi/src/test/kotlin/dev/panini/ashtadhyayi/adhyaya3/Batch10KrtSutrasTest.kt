@@ -7,13 +7,14 @@ import dev.panini.ashtadhyayi.adhyaya3.pada1.SilpiniShvunSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.AnyaebhyopiDrshyateSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.AtoAnupasargeKahSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.LaksanaghetvohKriyahSutra
-import dev.panini.ashtadhyayi.adhyaya3.pada2.SanashamsabhikshuchSutra
+import dev.panini.ashtadhyayi.adhyaya3.pada2.SanashamsabhikshaUhSutra
 import dev.panini.core.Lakara
 import dev.panini.derivation.DerivationEngine
 import dev.panini.derivation.DerivationalContext
 import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationTerm
+import dev.panini.derivation.KrtWords
 import dev.panini.derivation.Rupa
 import dev.panini.derivation.TermKind
 import kotlin.test.Test
@@ -82,11 +83,13 @@ class Batch10KrtSutrasTest {
     }
 
     @Test
-    fun `derives uc affix via SanashamsabhikshuchSutra`() {
-        val state = DerivationState(terms = listOf(DerivationTerm("root", "भिक्ष्", TermKind.DHATU, upadesha = "भिक्ष्")))
-        val result = DerivationEngine(listOf(SanashamsabhikshuchSutra)).derive(state)
+    fun `derives u affix via SanashamsabhikshaUhSutra`() {
+        val state = DerivationState(terms = listOf(DerivationTerm("root", "भिक्ष्", TermKind.DHATU, upadesha = "भिक्ष्",
+            sourceDhatuId = dev.panini.dhatupatha.DhatuPatha.all.first { it.derivationalSurface == "भिक्ष्" }.id)),
+            context = DerivationalContext(requestedMeaning = DerivationalMeaning.TACCHILYA, krtWords = KrtWords()))
+        val result = DerivationEngine(listOf(SanashamsabhikshaUhSutra)).derive(state)
         assertTrue(result.applications.any { it.sutra == "3.2.168" })
-        assertEquals("उच्", result.final.allEffectiveTerms.last().upadesha)
+        assertEquals("उ", result.final.allEffectiveTerms.last().upadesha)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya5.pada4
 
+import dev.panini.ashtadhyayi.taddhitaIsGiven
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -43,6 +44,7 @@ object SankhyayahKriyaAbhyavrttiKrtvasucSutra : Sutra<DerivationState, Derivatio
     override fun matches(context: DerivationState): Boolean {
         if (context.samjnas.any { it.samjna == Samjna.PURANA || it.samjna == Samjna.DHATU }) return false
         if (context.terms.any { it.kind == TermKind.DHATU }) return false
+        if (context.taddhitaIsGiven() || context.context.requestedMeaning != null) return false // another taddhita was asked for: शतिक, पञ्चक.
         val requested = context.samjnas.map { it.samjna }.toSet()
         val hasTaddhitaRequest = Samjna.KRTVASUC in requested ||
             (Samjna.TADDHITA in requested && requested.none { it in specializedSankhyaTaddhitas })

@@ -48,5 +48,5 @@ object GhuSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     // Lexical upadeśa identities, not a predicate over the mutable phonological shape.
-    private val ghuRootUpadeshas = setOf("डुदाञ्", "दाण्", "दो", "देङ्", "डुधाञ्", "धेट्")
+    internal val ghuRootUpadeshas = setOf("डुदाञ्", "दाण्", "दो", "देङ्", "डुधाञ्", "धेट्")
 }

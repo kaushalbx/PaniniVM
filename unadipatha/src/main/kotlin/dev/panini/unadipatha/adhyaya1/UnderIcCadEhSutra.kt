@@ -14,7 +14,7 @@ object UnderIcCadEhSutra : UnadiSutra(
     roots = setOf(RudhadiDhatus.all.single { it.id == "07.0020" }),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(dev.panini.core.ItMarker.NIT),
+    itMarkers = setOf(dev.panini.core.ItMarker.N),
     assignedAccent = dev.panini.shiksha.Accent.UDATTA,
     accentVowelIndex = 0,
     rootSamjnaMap = mapOf("उन्दीँ" to Samjna.Rudhi("इन्दु")),

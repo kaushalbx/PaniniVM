@@ -34,7 +34,7 @@ object SiTaniGamiMasiSaciAviDhanKrusibhyasTunSutra : UnadiSutra(
     ),
     pratyaya = "तुन्",
     pratyayaSurface = "तु",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     blocksItAgama = true,
     rootSamjnaMap = mapOf(
         "षिञ्" to Samjna.Rudhi("सेतु"),

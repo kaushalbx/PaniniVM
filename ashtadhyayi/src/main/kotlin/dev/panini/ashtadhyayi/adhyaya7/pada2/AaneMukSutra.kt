@@ -32,13 +32,15 @@ object AaneMukSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun target(context: DerivationState): DerivationTerm? {
         for ((index, term) in context.terms.withIndex()) {
-            if (term.kind != TermKind.PRATYAYA || term.upadesha != "शानच्" ||
+            if (term.kind != TermKind.PRATYAYA || term.upadesha !in setOf("शानच्", "शानन्", "चानश्") ||
                 term.createdBySutra == "3.1.83" || "3.1.83" in term.establishedBySutras ||
                 term.varnas != listOf(Svara.AA, Vyanjana.NA, Svara.A) ||
                 term.itProcessingPhase != ItProcessingPhase.PROCESSED) continue
             val preceding = context.terms.getOrNull(index - 1) ?: continue
             if (preceding.kind !in setOf(TermKind.DHATU, TermKind.PRATIPADIKA, TermKind.PRATYAYA) ||
                 preceding.itProcessingPending || preceding.varnas.lastOrNull() != Svara.A) continue
+            // The शप् of द्विष् and of गाङ् is not there to take it: 2.4.72 drops the one (द्विषाण), and the आ of the root takes in the other (गान).
+            if (preceding.upadesha == "शप्" && context.terms.getOrNull(index - 2)?.let { it.gana == dev.panini.core.DhatuGana.ADADI || it.varnas.lastOrNull() == Svara.AA } == true) continue
             if (context.allEffectiveTerms.any { it.createdBySutra == sutra && it.augmentTargetId == preceding.id }) continue
             return preceding
         }

@@ -62,5 +62,8 @@ internal fun YangAbhyasa.augmentSutra(luk: Boolean = false): String? = when {
     else -> null
 }
 
+/** पापति has no नीक् (vārttika on 3.2.171), so its abhyāsa is long. */
+internal fun DerivationState.pata() = "कि" in context.requestedKrt
+
 /** The abhyāsa has had its augment already. */
 internal fun DerivationState.yangAbhyasaShaped() = listOf("7.4.83", "7.4.84", "7.4.85", "7.4.86", "7.4.87", "7.4.90", "7.4.91", "7.4.92").any { it in appliedSutras }

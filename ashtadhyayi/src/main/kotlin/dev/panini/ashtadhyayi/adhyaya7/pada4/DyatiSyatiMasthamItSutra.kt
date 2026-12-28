@@ -31,7 +31,8 @@ object DyatiSyatiMasthamItSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val roots = setOf("दो", "षो", "मा", "माङ्", "मेङ्", "ष्ठा")
 
-    override fun matches(context: DerivationState) = rootBeforeTiKit(context, roots) != null
+    override fun matches(context: DerivationState) = rootBeforeTiKit(context, roots) != null &&
+        context.terms.none { it.id == "krt" && it.createdBySutra == "3.3.97" } // साति is taught there without the इ (Kāśikā)
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(rootBeforeTiKit(context, roots))

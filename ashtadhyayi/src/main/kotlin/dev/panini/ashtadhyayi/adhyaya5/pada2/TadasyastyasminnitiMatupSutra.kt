@@ -34,7 +34,8 @@ object TadasyastyasminnitiMatupSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL) return false
         val hasPratipadika = context.terms.any { it.kind == TermKind.PRATIPADIKA }
-        val isMatupRequested = context.samjnas.any { it.samjna == Samjna.MATUP }
+        val isMatupRequested = context.samjnas.any { it.samjna == Samjna.MATUP } ||
+            context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.MATVARTHA
         val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA }
         return hasPratipadika && isMatupRequested && !hasPratyaya
     }

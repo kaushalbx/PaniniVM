@@ -21,7 +21,7 @@ object SakiSamyorNitSutra : UnadiSutra(
     ),
     pratyaya = "कल",
     pratyayaSurface = "अल",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.NIT),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.N),
     rootSamjnaMap = mapOf("शकॢँ" to Samjna.Rudhi("शकल"), "शमुँ" to Samjna.Rudhi("शमल")),
     rootMorphology = mapOf(
         "शकॢँ" to UnadiRootMorphology(conditionedStem = "शक्".toVarnas()),

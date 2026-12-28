@@ -30,7 +30,7 @@ object GupDhoopVichchhiPaniPanibhyOyaSutra : Sutra<DerivationState, DerivationCh
     }
 
     /** The bare root with आय, for a noun of action. */
-    private fun bhava(context: DerivationState) = context.effectiveContext.rupa.lakara == null &&
+    private fun bhava(context: DerivationState) = context.context.requestedKrt.isEmpty() && context.effectiveContext.rupa.lakara == null &&
         context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA &&
         context.allEffectiveTerms.any { it.upadesha in named || it.surface in named } && context.allEffectiveTerms.none { it.upadesha == "आय" }
 

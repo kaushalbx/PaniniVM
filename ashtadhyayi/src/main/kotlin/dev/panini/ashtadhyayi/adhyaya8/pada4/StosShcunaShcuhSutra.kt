@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya8.pada4
 
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.settledTogether
 import dev.panini.derivation.DerivationSutra
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
@@ -52,6 +53,7 @@ object StosShcunaShcuhSutra : Sutra<DerivationState, DerivationChange>(
         for (i in 0 until varnas.lastIndex) {
             val curr = varnas[i]
             val next = varnas[i + 1]
+            if (curr.termIndex == next.termIndex && context.settledTogether(context.terms[curr.termIndex], curr.varnaIndex, next.varnaIndex)) continue
             if (isStu(curr.varna) && isShcu(next.varna)) {
                 return Match(curr.termIndex, curr.varnaIndex, next.varna)
             }

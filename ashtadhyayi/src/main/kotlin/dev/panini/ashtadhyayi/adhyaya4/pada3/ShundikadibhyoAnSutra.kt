@@ -19,7 +19,7 @@ object ShundikadibhyoAnSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.3.76", text = "शुण्डिकादिभ्योऽण्",
     hindiExplanation = "ततः आगत के अर्थ में शुण्डिकादि प्रातिपदिकों से अण् प्रत्यय होता है।",
     type = SutraType.APAVADA, chapter = 4, pada = 3, optional = false, kramaValue = 430076,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = setOf("4.3.74"),
 ), DerivationSutra {
     override fun matches(context: DerivationState) = HasRequestedMeaning(DerivationalMeaning.TATAH_AGATA).matches(context) && context.terms.any { it.kind == TermKind.PRATIPADIKA && GanaPatha.isEligibleMember(117, it.surface, it.lexicalUses) } && context.allEffectiveTerms.none { it.upadesha == "अण्" }
     override fun apply(context: DerivationState) = DerivationChange(context.addTerm(DerivationTerm("an-suffix", "अण्", TermKind.PRATYAYA, upadesha = "अण्", createdBySutra = number, itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA)), "4.3.76 introduces अण् after an eligible शुण्डिकादि source term.")

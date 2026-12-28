@@ -12,6 +12,7 @@ import dev.panini.ashtadhyayi.adhyaya8.pada4.KhariCaSutra
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.toDevanagari
+import dev.panini.shiksha.toVarnas
 import dev.panini.shiksha.AbhyantaraPrayatna
 import dev.panini.shiksha.Vyanjana
 
@@ -39,8 +40,9 @@ class SandhiEngine(
         val rupa = state.effectiveContext.rupa
         val carriers = state.terms + state.droppedTerms
         val trace = result.applications.mapTo(mutableSetOf()) { it.sutra }
-        val isDerivedAvyayaPada = carriers.any { it.sourceTaddhitaAffix != null } &&
-            "1.1.38" in trace && "1.4.14" in trace
+        val isDerivedAvyayaPada = carriers.any { it.sourceTaddhitaAffix != null || it.upadesha == "शस्" && it.id == "taddhita_shas" } &&
+            // The शस् of 5.4.42 has its सुँ taken away (2.4.82), and by 1.1.62 is a pada still.
+            "1.1.38" in trace && ("1.4.14" in trace || "2.4.82" in trace)
         require(rupa.vibhakti != null || rupa.lakara != null || isDerivedAvyayaPada) {
             "A morphological pada is required, not an arbitrary sandhi phrase; " +
                 "carriers=${carriers.map { it.upadesha to it.sourceTaddhitaAffix }} trace=$trace"
@@ -99,7 +101,7 @@ class SandhiEngine(
 
     /** The same orthographic rendering applies to a completed step and the final result. */
     fun render(state: DerivationState): String {
-        val apartBlocks = setOf("6.1.125", "6.1.127", "6.1.128", "8.3.19", "8.3.20", "8.3.21")
+        val apartBlocks = setOf("6.1.115", "6.1.116", "6.1.117", "6.1.118", "6.1.119", "6.1.120", "6.1.121", "6.1.125", "6.1.126", "6.1.127", "6.1.128", "8.3.19", "8.3.20", "8.3.21")
         // A boundary stays apart (written with a space) when one of these sūtras blocked its sandhi.
         val apart = state.boundaryRuleBlocks.filterValues { it in apartBlocks }.keys.map { it.leftId to it.rightId }.toSet()
         // A pluta still standing is written with ३ after its vowel (सुश्लोक३).
@@ -236,6 +238,30 @@ class SandhiEngine(
         engine.derive(padaBoundaryState(unspecifiedPada("sandhi_left", left), unspecifiedPada("sandhi_right", right),
             SpeechBoundary.CONTINUATION,
             environments + (if (leftIsUttarapada) emptySet() else setOf(DerivationalEnvironment.SAMASA_PURVAPADA))), DerivationConfig())
+
+    /**
+     * An upapada and its kṛt word (2.2.19). The root goes along for 8.3.46 (यशस्कर); the न् of the upapada is dropped by 8.2.7 (राजकृत्वन्).
+     * Before य्, व् and ल् the anusvāra is kept (8.4.59 is optional): प्रियंवद.
+     */
+    /** [joined] with the optional 8.4.45 or 8.4.63 taken where its first [at] sounds, a pada, meet the rest: उद्नाय → उन्नाय, उच्श्राय → उच्छ्राय. */
+    internal fun optionalSpelling(joined: String, at: Int): Pair<String, String>? {
+        val sounds = joined.toVarnas()
+        if (sounds.size <= at || sounds[at - 1] !is Vyanjana || sounds[at] !is Vyanjana) return null
+        val state = padaBoundaryState(sounds.take(at).toDevanagari(), sounds.drop(at).toDevanagari())
+        return listOf(dev.panini.ashtadhyayi.adhyaya8.pada4.YaroAnunasikeAnunasikoVaSutra, dev.panini.ashtadhyayi.adhyaya8.pada4.ShashChoAtiSutra)
+            .firstOrNull { it.matches(state) }?.let { rule -> rule.sutra to rule.apply(state).state.terms.flatMap { it.varnas }.toDevanagari() }
+    }
+
+    internal fun joinUpapada(upapada: String, word: String, dhatu: dev.panini.dhatupatha.Dhatu, environments: Set<DerivationalEnvironment> = emptySet()): DerivationResult {
+        val right = DerivationTerm("sandhi_right", word, TermKind.PRATIPADIKA, upadesha = word, sourceDhatuId = dhatu.id)
+        val members = DerivationState(listOf(DerivationTerm("sandhi_left", upapada, TermKind.PRATIPADIKA, upadesha = upapada), right),
+            samjnas = setOf(SamjnaAssignment("sandhi_left", Samjna.SAMASA), SamjnaAssignment(right.id, Samjna.SAMASA)))
+        val nalopa = dev.panini.ashtadhyayi.adhyaya8.pada2.NaloPratipadikantasyaSutra
+        val left = if (upapada.endsWith("न्") && nalopa.matches(members)) nalopa.apply(members).state.terms.first().surface else upapada
+        val keepsAnusvara = right.varnas.first() in setOf(dev.panini.shiksha.Vyanjana.YA, dev.panini.shiksha.Vyanjana.VA, dev.panini.shiksha.Vyanjana.LA)
+        return engine.derive(padaBoundaryState(unspecifiedPada("sandhi_left", left), Pada(right), SpeechBoundary.CONTINUATION,
+            environments + DerivationalEnvironment.SAMASA_PURVAPADA), DerivationConfig(OptionalRulePolicy.CUSTOM, optionalRuleSelector = { it != "8.4.59" || !keepsAnusvara }))
+    }
 
     fun join(
         left: String,

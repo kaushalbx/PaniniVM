@@ -24,6 +24,11 @@ object DhatuPratyayaNamePratipadikas {
         listOf(dhatu.sourceSurface) + listOf(dhatu.upadesha).filter { NASALISED !in it && it.endsWith("्") }
     }.filter { it.isNotBlank() }.distinct()
 
+    /** Roots in आ, and those in ए, ऐ and ओ, which take आ where no शित् affix follows (6.1.45): श्यै as श्या in 8.2.47 श्योऽस्पर्शे, व्ये as व्या in 6.1.46 न व्यो लिटि. */
+    private val rootsInA: Map<String, dev.panini.dhatupatha.Dhatu> by lazy {
+        DhatuPatha.all.filter { root -> root.sourceSurface.none(Char::isWhitespace) && root.sourceSurface.last() in "ाेैो" }.reversed().associateBy { it.sourceSurface.dropLast(1) + "ा" }
+    }
+
     fun pratyayaNames(): List<String> = (KrtAffix.entries.map { it.upadesha } + TaddhitaAffix.entries.map { it.upadesha } +
         SanadiAffix.entries.map { it.upadesha }).filter { it.isNotBlank() && NASALISED !in it }.distinct()
 
@@ -39,8 +44,29 @@ object DhatuPratyayaNamePratipadikas {
     /** Upasargas by their upadeśa (नि → नेः, आङ् → आङः, उद् → उदः in 1.3.17, 1.3.20, 1.3.24), masculine likewise. */
     fun upasargaNames(): List<String> = dev.panini.core.Upasarga.entries.map { it.upadesha }
 
-    fun entries(): List<PratipadikaEntry> = (dhatuNames() + pratyayaNames() + ikNames() + upasargaNames()).distinct()
+    /** The lakāras (लिटः, लिङः) and the case and verb endings that close on a consonant (ङस् → ङसः), named by their upadeśa. */
+    fun lakaraNames(): List<String> = (dev.panini.core.Lakara.entries.map { it.upadesha } + dev.panini.core.SupAffix.entries.map { it.upadesha } + dev.panini.core.TingAffix.entries.map { it.upadesha })
+        .filter { NASALISED !in it && it.endsWith("्") }
+
+    fun entries(): List<PratipadikaEntry> = (dhatuNames() + rootsInA.keys + pratyayaNames() + ikNames() + upasargaNames() + lakaraNames()).distinct()
         .filterNot { dev.panini.ganapatha.SvaradiGana.contains(it) }.map { name ->
-        PratipadikaEntry(name, setOf(Linga.PUMS), categories = setOf(NominalCategory.TECHNICAL_SAMJNA))
+        // A name behaves as what it names (प्रकृतिवदनुकरणं भवति), so a root in ई or ऊ keeps its इयङ् and उवङ् (6.4.77): भियः, ब्रुवः.
+        // One in आ drops it (6.4.140): श्यः, व्यः.
+        val root = rootsInA[name] ?: if (name.last() == 'ी' || name.last() == 'ू') DhatuPatha.all.firstOrNull { it.sourceSurface == name } else null
+        PratipadikaEntry(name, setOf(Linga.PUMS), categories = setOf(NominalCategory.TECHNICAL_SAMJNA),
+            madeWith = if (root == null) emptySet() else setOf(KrtAffix.KVIP.upadesha), madeFrom = root?.id)
     }
+
+    /**
+     * Words that decline by rules of their own, named as words (1.1.68): इदमः (2.4.32), अदसः (1.1.12), किमः (5.2.41), नञः (5.4.71). A pronoun used as a
+     * name is no सर्वनामन् (Kāśikā on 1.1.27: संज्ञोपसर्जनीभूतास्तु न सर्वादयः), so the rules for the pronoun do not reach it and it declines as any stem in
+     * its last consonant. The [PratipadikaEntry.upadesha] keeps the two apart.
+     */
+    fun wordNames(): List<PratipadikaEntry> = (dev.panini.ganapatha.SarvadiGana.members.map { (it.upadesha ?: it.text).trim() }.filter { it.endsWith("द्") || it.endsWith("म्") || it.endsWith("स्") } + "नञ्").distinct()
+        .map { PratipadikaEntry(it, setOf(Linga.PUMS), categories = setOf(NominalCategory.TECHNICAL_SAMJNA), upadesha = it + NAME) } +
+        // इत् (1.3.2), the name for a mute sound: टित्, ट्वित्.
+        PratipadikaEntry("इत्", setOf(Linga.PUMS), categories = setOf(NominalCategory.TECHNICAL_SAMJNA))
+
+    /** Marks the upadeśa of a word that is spoken of. */
+    private const val NAME = "शब्द"
 }

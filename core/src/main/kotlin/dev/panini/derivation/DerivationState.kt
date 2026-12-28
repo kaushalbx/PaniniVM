@@ -1873,7 +1873,7 @@ data class SamjnaAssignment(val targetId: String, val samjna: Samjna)
  * The term's written signs together with those of its source text, each kept as often as either list has it. Two
  * avagrahas at one place (भिक्षाऽऽदिभ्यः) are two signs, not one written twice; a plain distinct() would drop one.
  */
-internal fun DerivationTerm.sourceAndCurrentSigns(): List<OrthographicSignPlacement> {
+fun DerivationTerm.sourceAndCurrentSigns(): List<OrthographicSignPlacement> {
     val result = orthographicSigns.toMutableList()
     val unmatched = orthographicSigns.toMutableList()
     for (sign in phonologicalText.sourceOrthographicSigns) if (!unmatched.remove(sign)) result += sign

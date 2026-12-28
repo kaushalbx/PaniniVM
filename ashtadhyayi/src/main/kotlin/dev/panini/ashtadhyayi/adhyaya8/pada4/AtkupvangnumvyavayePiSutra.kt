@@ -9,6 +9,7 @@ import dev.panini.derivation.matchesAnyAffix
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.settledTogether
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.HasMorphosyntax
 import dev.panini.derivation.TermKind
@@ -135,9 +136,14 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         val target = findTarget(context) ?: return null
         val positions = phonologicalPositions(context)
 
-        // A stem supplied whole has its own ṇatva settled: the न of अनुलेपनी stays after गात्र-, that of क्षिप्नु after ष्.
+        // रषाभ्यां नो णः समानपदे acts while the pada is made; one that comes finished to a joining keeps its न्: प्राप्नोति, पूर्वनिपाते.
+        val trigger = positions[target.triggerPosition]
+        if (trigger.term.id == target.term.id && context.settledTogether(target.term, trigger.varnaIndex, target.varnaIndex)) return "own"
+
+        // A stem supplied whole has its own ṇatva settled: the न of अनुलेपनी stays after गात्र-, that of क्षिप्नु after ष्, that of स्रुघ्न in स्रौघ्न.
         // The final न् is open to it before a vowel ending: कर्मणा, मन्त्रिणः.
-        if (context.effectiveContext.rupa.vibhakti != null && context.effectiveContext.samasaType == null &&
+        val inflected = context.effectiveContext.rupa.vibhakti != null || context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.TADDHITA }
+        if (inflected && context.effectiveContext.samasaType == null &&
             target.term.kind == TermKind.PRATIPADIKA && target.term.sourceDhatuId == null && target.varnaIndex != target.term.upadesha?.toVarnas()?.lastIndex &&
             target.term.upadesha?.toVarnas()?.getOrNull(target.varnaIndex) == Vyanjana.NA) return "own"
 
@@ -155,8 +161,10 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return "8.4.39"
         // क्षुभान keeps its न too.
         if (context.allEffectiveTerms.any { it.sourceDhatuId == "09.0055" } && context.effectiveContext.requestedSanadi.isEmpty() && context.effectiveContext.requestedKrt.isEmpty()) return "8.4.39"
+        // क्षिप्नु is said with न (Kāśikā on 3.2.140).
+        if (context.terms.any { it.id == "krt" && it.upadesha == "क्नु" }) return "8.4.39"
         // तृप्नु is in the gaṇa: तृप्नोति.
-        if (context.allEffectiveTerms.any { it.sourceDhatuId == "05.0028" } && context.effectiveContext.requestedKrt.isEmpty() && context.effectiveContext.requestedSanadi.isEmpty()) return "8.4.39"
+        if (context.allEffectiveTerms.any { it.sourceDhatuId == "05.0028" } && context.effectiveContext.requestedKrt.all { it == "श्नु" || it in dev.panini.ashtadhyayi.shitKrt } && context.effectiveContext.requestedSanadi.isEmpty()) return "8.4.39"
         // नृतिर्यङि प्रयोजयति (Kāśikā on 8.4.39): नरीनृत्यते, नर्नर्त्ति.
         if (nrtiYangi(context)) return "8.4.39"
 
@@ -272,6 +280,9 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                     it.samjna in setOf(dev.panini.shiksha.Samjna.ANIYAR, dev.panini.shiksha.Samjna.LYUT)
             } ||
                 // The niṣṭhā न of 8.2.42 ff. (द्राण, वृक्ण) is in the same pada as its root.
+                targetOwned.term.id == "krt" ||
+                // 6.1.77 has joined the आन of शानच् to the उ of the eighth class: कुर्वाण.
+                targetOwned.term.id == "tanadi-u" && "शानच्" in context.effectiveContext.requestedKrt ||
                 targetOwned.term.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KTIN)
             if (triggerOwned.term.kind == TermKind.DHATU && !isKrdantaNimitta && shnu < 0 && !isLotAni(context, targetOwned.term)) return null
         }

@@ -43,6 +43,8 @@ object AyaneyInIyiyahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.kind == TermKind.DHATU }) return false
         val pratyaya = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         if (pratyaya.varnas.firstOrNull() !in initialSubstitutes) return false
+        // छ, ख and घ stand without a final marker; the घ् of 5.2.40 is in वतुप्.
+        if (pratyaya.upadesha in setOf("छ", "ख", "घ") || "5.2.40" in pratyaya.establishedBySutras) return "7.1.2" !in pratyaya.establishedBySutras
         val designations = pratyaya.itDesignations + pratyaya.deferredItDesignations
         return designations.any { it.sutra == "1.3.3" && pratyaya.varnas.lastIndex in it.varnaIndices }
     }
@@ -54,7 +56,7 @@ object AyaneyInIyiyahSutra : Sutra<DerivationState, DerivationChange>(
         val first = pratyaya.varnas.first()
         val replacementVarnas = initialSubstitutes.getValue(first)
         val replacement = replacementVarnas.toDevanagari()
-        val replacedCount = if (pratyaya.varnas.getOrNull(1) == Svara.A) 2 else 1
+        val replacedCount = 1 // the अ after it stays: आग्नेय, वत्सीय.
         val remainder = pratyaya.varnas.drop(replacedCount)
         val initialDesignation = (pratyaya.itDesignations + pratyaya.deferredItDesignations).singleOrNull {
             it.varnaIndices == setOf(0) && pratyaya.varnas.getOrNull(1) == Svara.A
@@ -81,7 +83,7 @@ object AyaneyInIyiyahSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private val initialSubstitutes: Map<Varna, List<Varna>> = mapOf(
-        Vyanjana.PHA to listOf(Svara.AA, Vyanjana.YA, Svara.A, Vyanjana.NA, Svara.A),
+        Vyanjana.PHA to listOf(Svara.AA, Vyanjana.YA, Svara.A, Vyanjana.NA),
         Vyanjana.DDHA to listOf(Svara.E, Vyanjana.YA),
         Vyanjana.KHA to listOf(Svara.II, Vyanjana.NA),
         Vyanjana.CHA to listOf(Svara.II, Vyanjana.YA),

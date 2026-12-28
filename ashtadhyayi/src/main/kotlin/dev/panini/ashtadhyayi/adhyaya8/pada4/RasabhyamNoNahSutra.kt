@@ -2,9 +2,11 @@ package dev.panini.ashtadhyayi.adhyaya8.pada4
 
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
+import dev.panini.derivation.isPadaFinalVarna
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.settledTogether
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.HasMorphosyntax
 import dev.panini.derivation.DerivationTerm
@@ -66,6 +68,10 @@ object RasabhyamNoNahSutra : Sutra<DerivationState, DerivationChange>(
             if (AtkupvangnumvyavayePiSutra.acrossNumerals(triggerTerm, positions[i + 1].first)) continue
             val (targetTerm, targetIndex) = positions[i + 1]
             if (!context.areInSameCompletedPada(triggerTerm, triggerIndex, targetTerm, targetIndex)) continue
+            // वृन्दारक, given finished, has its न्.
+            if (targetTerm.id == triggerTerm.id && context.settledTogether(targetTerm, triggerIndex, targetIndex)) continue
+            // 8.4.37: the न् that ends a finished word stays: नॄन् पाहि.
+            if (targetTerm.formedPadaRupa != null && context.isPadaFinalVarna(targetTerm, targetIndex)) continue
             if (targetTerm.varnas[targetIndex] == Vyanjana.NA) return Target(targetTerm, targetIndex, trigger)
         }
         return null

@@ -19,7 +19,7 @@ object KramadibhyoVunSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.2.61", text = "क्रमादिभ्यो वुन्",
     hindiExplanation = "तदधीते तद्वेद के अर्थ में क्रमादि प्रातिपदिकों से वुन् प्रत्यय होता है।",
     type = SutraType.APAVADA, chapter = 4, pada = 2, optional = false, kramaValue = 420061,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = setOf("4.2.59"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         HasRequestedMeaning(DerivationalMeaning.ADHYAYANA_VEDANA).matches(context) &&

@@ -44,6 +44,7 @@ object Ashtadhyayi {
         Adhyaya4Pada2.sutras,
         Adhyaya4Pada3.sutras,
         Adhyaya4Pada4.sutras,
+        dev.panini.ashtadhyayi.adhyaya5.pada1.Adhyaya5Pada1.sutras,
         Adhyaya5Pada2.sutras,
         Adhyaya5Pada3.sutras,
         dev.panini.ashtadhyayi.adhyaya5.pada4.Adhyaya5Pada4.sutras,

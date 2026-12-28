@@ -40,6 +40,10 @@ class StriPratyayaEngine(
         return result.completeSvara()
     }
 
+    /** The forms the options of the aṅga sūtras give: तुदन्ती, तुदती (7.1.80). */
+    fun deriveAll(request: StriPratyayaRequest): List<DerivationResult> =
+        pipeline.deriveAll(buildInitialState(request), setOf(SutraStage.ANGAKARYA)).distinctBy { it.final.surface }
+
     private fun buildInitialState(request: StriPratyayaRequest): DerivationState {
         val stemTerm = DerivationTerm(
             id = "pratipadika_1",
@@ -58,7 +62,7 @@ class StriPratyayaEngine(
         return DerivationState(
             terms = listOf(stemTerm),
             samjnas = samjnas,
-            activeAdhikaras = setOf("4.1.1", "4.1.3"),
+            activeAdhikaras = setOf("4.1.1", "4.1.3", "6.4.1"),
             stage = DerivationStage.INITIAL,
             context = DerivationalContext(rupa = Rupa(linga = Linga.STRI)),
         )

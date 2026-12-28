@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.isShitKrt
 import dev.panini.core.*
 import dev.panini.derivation.*
 
@@ -9,12 +10,14 @@ private val ayadiOptionalLakaras = setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lak
  * 3.1.31 आयादय आर्धधातुके वा: the verb form asked for is ārdhadhātuka, so आय, ईयङ् and णिङ् are optional. In the passive that
  * holds in every lakāra, यक् (3.1.67) being ārdhadhātuka: कम्यते, काम्यते.
  */
-internal fun DerivationState.ayadiOptional(): Boolean = isBhavaKarman() || effectiveContext.requestedKrt.isNotEmpty() || "सन्" in effectiveContext.requestedSanadi || effectiveContext.rupa.lakara in ayadiOptionalLakaras || effectiveContext.isAshirling
+internal fun DerivationState.ayadiOptional(): Boolean = isBhavaKarman() || (effectiveContext.requestedKrt.isNotEmpty() && !terms.last().isShitKrt()) || "सन्" in effectiveContext.requestedSanadi || effectiveContext.rupa.lakara in ayadiOptionalLakaras || effectiveContext.isAshirling
 
 /** The root [ids] before its tiṅ, where आय or णिङ् is to come between them. */
 internal fun DerivationState.rootForAyadi(vararg ids: String, atLakara: Boolean = effectiveContext.requestedSanadi.isNotEmpty() || effectiveContext.rupa.lakara in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)): DerivationTerm? {
     // Before a kṛt affix, which is ārdhadhātuka: गोपायिता, गोपायक.
     val krt = terms.last().takeIf { effectiveContext.rupa.lakara == null && it.kind == TermKind.PRATYAYA && it.upadesha in effectiveContext.requestedKrt }
+    // पण् takes आय in the sense of praise only (Kāśikā on 3.1.28), and in no word for a trade: पण, पाण, आपण.
+    if (krt != null && "01.0507" in ids && krt.upadesha in setOf("घञ्", "अप्", "घ")) return null
     if (krt != null && effectiveContext.requestedSanadi.isEmpty() && samjnas.none { it.samjna == dev.panini.shiksha.Samjna.NIC }) return terms.firstOrNull { it.kind == TermKind.DHATU && it.sourceDhatuId in ids }
         ?.takeIf { allEffectiveTerms.none { term -> term.kind == TermKind.PRATYAYA && term.id != krt.id || term.id == "it-agama" } }
     // Before णिच् the stem is made while the root still stands alone.
@@ -22,7 +25,7 @@ internal fun DerivationState.rootForAyadi(vararg ids: String, atLakara: Boolean 
         ?.takeIf { it.kind == TermKind.DHATU && it.sourceDhatuId in ids && AYADI_DECLINED !in it.establishedBySutras }
     if (effectiveContext.rupa.lakara == null || (effectiveContext.requestedSanadi - "सन्").isNotEmpty()) return null
     // Before the lakāra or its tiṅ, whichever stands there: in लुट् and लृट् the इट् already looks at the lakāra.
-    val ending = terms.last().takeIf { it.sourceTingAffix != null || atLakara && it.upadesha == effectiveContext.rupa.lakara?.upadesha } ?: return null
+    val ending = terms.last().takeIf { it.sourceTingAffix != null || it.isShitKrt() || atLakara && it.upadesha == effectiveContext.rupa.lakara?.upadesha } ?: return null
     val root = terms.firstOrNull { it.kind == TermKind.DHATU && it.sourceDhatuId in ids } ?: return null
     if (AYADI_DECLINED in root.establishedBySutras) return null
     return root.takeIf { allEffectiveTerms.none { term -> term.kind == TermKind.PRATYAYA && term.id != ending.id } && allEffectiveTerms.none { term -> term.id == "abhyasa" } }

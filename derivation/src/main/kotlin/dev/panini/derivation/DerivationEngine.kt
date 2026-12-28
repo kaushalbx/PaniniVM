@@ -691,11 +691,11 @@ class DerivationEngine(
         // 1.1.12 specifically sees adas mutva despite pūrvatrāsiddham (Kāśikā/Nyāsa on adaso māt: vacanasāmarthya).
         "1.1.12" -> state.substitutions.any { it.sutra == "8.2.80" || it.sutra == "8.2.81" }
         "6.1.113", "6.1.114" -> state.appliedSutras.any { it == "8.2.66" || it == "8.2.68" }
-        "6.3.111", "6.3.112" -> state.substitutions.any { (it.sutra == "8.3.13" || it.sutra == "8.3.14") && it.replacement.isEmpty() }
+        "6.3.111", "6.3.112", "6.3.113" -> state.substitutions.any { (it.sutra == "8.3.13" || it.sutra == "8.3.14") && it.replacement.isEmpty() }
         "6.1.87" -> state.substitutions.lastOrNull()?.sutra.let { it == "6.1.113" || it == "6.1.114" }
         // सिज्लोप एकादेशे सिद्धो वाच्यः (vārttika on 8.2.28): the ekādeśa sees सिच्'s lopa, so इ+ईत् is ईत् (अपठीत्).
         "6.1.101" -> state.droppedTerms.any { it.droppedBySutra == "8.2.28" }
-        "6.1.109" -> state.substitutions.takeLast(2).let { changes ->
+        "6.1.109", in ENG_PRAKRTIBHAVA -> state.substitutions.takeLast(2).let { changes ->
             changes.size == 2 && changes[0].sutra == "6.1.113" && changes[1].sutra == "6.1.87" && changes[0].targetId == changes[1].targetId }
         else -> false
     }
@@ -779,7 +779,9 @@ class DerivationEngine(
         if (candidate.sutra.krama !in 310001..349999) return false
         if (meant.isNotEmpty()) return candidate.delta.addedTerms.any { term ->
             // आय, ईयङ् and णिङ् make the stem the kṛt affix goes on (3.1.31): गोपायिता.
-            term.kind == TermKind.PRATYAYA && term.upadesha !in meant && term.upadesha !in context.requestedSanadi && term.upadesha !in setOf("आय", "ईयङ्", "णिङ्")
+            term.kind == TermKind.PRATYAYA && term.upadesha !in meant && term.upadesha !in context.requestedSanadi && term.upadesha !in setOf("आय", "ईयङ्", "णिङ्") &&
+                // खश् and श are सार्वधातुक, so a vikaraṇa stands before them: जनमेजय.
+                !(state.terms.lastOrNull()?.let { it.id == "krt" && it.upadesha in dev.panini.ashtadhyayi.shitKrt } == true && term.upadesha in setOf("शप्", "श्यन्", "श्नु", "श", "यक्", "श्नम्", "श्ना", "उ", "णिच्"))
         }
         if (context.rupa.lakara == null || candidate.sutra.krama < 310091) return false
         return candidate.delta.addedTerms.any { term ->
@@ -885,8 +887,10 @@ class DerivationEngine(
         val PRAGRHYA_PREREQUISITES = setOf("1.1.11", "1.1.12", "1.1.14", "1.1.15", "1.1.16", "1.1.17", "1.1.18", "1.1.19")
         const val NITYA_REASON = "Nitya overrides para (कृताकृतप्रसङ्गी नित्यः)"
         const val ANTARANGA_REASON = "Antaraṅga overrides nitya and para (अल्पापेक्षमन्तरङ्गम्)"
+        /** They keep the ओ of 6.1.87 from 6.1.109, so they see it as 6.1.109 does: शिरो अपश्यम्. */
+        val ENG_PRAKRTIBHAVA = setOf("6.1.115", "6.1.116", "6.1.117", "6.1.118", "6.1.119", "6.1.120", "6.1.121")
         /** The sūtras [seesTripadi] answers for. */
-        val SEES_TRIPADI = setOf("1.1.12", "6.1.87", "6.1.101", "6.1.109", "6.1.113", "6.1.114", "6.3.111", "6.3.112")
+        val SEES_TRIPADI = setOf("1.1.12", "6.1.87", "6.1.101", "6.1.109", "6.1.113", "6.1.114", "6.3.111", "6.3.112", "6.3.113") + ENG_PRAKRTIBHAVA
         private val ruleTables = java.util.concurrent.ConcurrentHashMap<List<DerivationSutra>, RuleTable>()
 
         /**

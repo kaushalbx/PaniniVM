@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
+import dev.panini.ashtadhyayi.bhaJunction
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -43,6 +44,7 @@ object KvinPratyayasyaKuhSutra : Sutra<DerivationState, DerivationChange>(
         val index = context.terms.indexOfLast { it.kind == TermKind.PRATIPADIKA && it.varnas.isNotEmpty() }
         val term = context.terms.getOrNull(index) ?: return null
         if (context.terms.drop(index + 1).flatMap { it.varnas }.firstOrNull().let { it != null && it !is Vyanjana }) return null
+        if (context.bhaJunction() != null) return null // no pada ends before a taddhita in य्: उदीच्य, प्रतीच्य.
         val root = term.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: return null
         // A stem stated to be made with क्विन् (3.2.58–59: दिश्, दृश्, स्पृश्), or the अञ्च् this rule names.
         if (root !in kvinRoots && "क्विन्" !in term.sourceSuffixUpadeshas || term.varnas.last() !in kuSubstitutes) return null

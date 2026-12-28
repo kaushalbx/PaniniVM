@@ -22,7 +22,7 @@ object TenaTulyamKriyaCedVatihSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == null &&
+        context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.TULYA_KRIYA &&
         context.allEffectiveTerms.any { it.kind == TermKind.PRATIPADIKA } &&
         context.allEffectiveTerms.none { it.upadesha == "वतिः" || it.upadesha == "वत्" }
 

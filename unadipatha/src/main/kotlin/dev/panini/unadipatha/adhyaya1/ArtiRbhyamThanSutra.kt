@@ -13,7 +13,7 @@ object ArtiRbhyamThanSutra : UnadiSutra(
     roots = setOf(RiDhatu()),
     pratyaya = "थन्",
     pratyayaSurface = "थ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf(
         "ऋ" to Samjna.Rudhi("अर्थ")
     ),

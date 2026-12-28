@@ -11,11 +11,11 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.toVarnas
 
-/** A word with the accent of each of its vowels, as the speaker states them. */
+/** A word with the accent of each of its vowels, as the speaker states them. A pluta vowel has ३ after it. */
 data class AccentedWord(val surface: String, val accents: List<AccentType>,
     /** Where a final visarga comes from, as the speaker states it (स् in वसुकः): sandhi needs it before a vowel. */
     val visargaSource: VisargaSource? = null) {
-    init { require(surface.toVarnas().count { it is Svara } == accents.size) { "$surface needs one accent for each vowel." } }
+    init { require(surface.filter { it != '३' && it != ' ' }.toVarnas().count { it is Svara } == accents.size) { "$surface needs one accent for each vowel." } }
 
     companion object {
         /** One udātta, the rest anudātta (6.1.158); a null [udatta] is an unaccented word (8.1.28 तिङ्ङतिङः). */
@@ -32,11 +32,19 @@ class AccentedSandhi(private val sandhi: SandhiEngine = SandhiEngine(), private 
     private val yan = setOf("6.1.77", "6.4.82", "6.4.83")
 
     /** Two words in a sentence or compound. Each result is one way to accent the joined form. */
-    fun join(left: AccentedWord, right: AccentedWord): List<DerivationResult> =
-        accent(sandhi.join(pada("left", left), pada("right", right)), left.accents, right.accents, padadi = true)
+    fun join(left: AccentedWord, right: AccentedWord, environments: Set<DerivationalEnvironment> = emptySet(),
+        /** Which of the two ends in a pluta vowel: "left" or "right". */
+        pluta: String? = null): List<DerivationResult> =
+        accent(sandhi.join(pada("left", left, pluta), pada("right", right, pluta), if (pluta == null) DerivationConfig() else heldPluta, environments = environments), left.accents, right.accents, padadi = true)
 
-    private fun pada(id: String, word: AccentedWord) = SandhiEngine.Pada(
-        DerivationTerm(id, word.surface, TermKind.PRATIPADIKA, upadesha = word.surface), visargaSource = word.visargaSource)
+    /** 6.1.130 lets a pluta count as none before a vowel; that is the form without it. */
+    private val heldPluta = DerivationConfig(OptionalRulePolicy.CUSTOM, optionalRuleSelector = { it != "6.1.130" })
+
+    private fun pada(id: String, word: AccentedWord, pluta: String?) = SandhiEngine.Pada(
+        DerivationTerm(id, word.surface, TermKind.PRATIPADIKA, upadesha = word.surface,
+        // 6.1.120 and 6.1.121 ask for the accent of an अ that begins the word.
+        grammaticalAccents = if (word.surface.toVarnas().first() is Svara) listOf(GrammaticalAccent(0, word.accents.first(), "stated")) else emptyList()), visargaSource = word.visargaSource,
+        samjnas = if (id == pluta) setOf(dev.panini.shiksha.Samjna.Phono.PLUTA) else emptySet())
 
     /**
      * A stem, with the vowel that is udātta, before a case ending of one vowel (औ, जस्, औट्, शस्, भिस्, and टा after a stem

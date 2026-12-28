@@ -41,7 +41,7 @@ object ChutuSutra : Sutra<DerivationState, DerivationChange>(
 
         return state.terms.any { term ->
             if (pendingIds.isNotEmpty() && term.id !in pendingIds) return@any false
-            term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() &&
+            term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() && !hasTaughtSubstitute(term) &&
             (isCu(term.varnas.first()) || isTtu(term.varnas.first())) &&
                 (term.itDesignations + term.deferredItDesignations).none { it.start == 0 }
         }
@@ -51,10 +51,10 @@ object ChutuSutra : Sutra<DerivationState, DerivationChange>(
         val pendingIds = state.terms.filter { it.itProcessingPending }.mapTo(mutableSetOf()) { it.id }
         val newTerms = state.terms.map { term ->
             if (pendingIds.isNotEmpty() && term.id !in pendingIds) return@map term
-            if (term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty()) {
+            if (term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.isNotEmpty() && !hasTaughtSubstitute(term)) {
                 val firstVarna = term.varnas.first()
                 when {
-                    isCu(firstVarna) -> designateInitial(term, ItMarker.J)
+                    isCu(firstVarna) -> designateInitial(term, if (firstVarna == Vyanjana.NYA) ItMarker.NYIT else ItMarker.J)
                     isTtu(firstVarna) -> designateInitial(term, if (firstVarna == Vyanjana.NNA) ItMarker.NIT else ItMarker.T)
                     else -> term
                 }
@@ -70,6 +70,12 @@ object ChutuSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean = hasSamjnaTarget(context)
 
     override fun apply(context: DerivationState): DerivationChange = assignSamjna(context)
+
+    /**
+     * The first sound of a taddhita in छ्, ढ् or ठ् is no marker, as 7.1.2 and 7.3.50 teach what replaces it: वत्सीय, आग्नेय, आक्षिक.
+     */
+    private fun hasTaughtSubstitute(term: dev.panini.derivation.DerivationTerm) = term.createdBySutra?.substringBefore('.') in setOf("4", "5") &&
+        term.varnas.first() in setOf(Vyanjana.CHA, Vyanjana.DDHA, Vyanjana.TTHA)
 
     private fun isCu(varna: Varna): Boolean = varna in setOf(Vyanjana.CA, Vyanjana.CHA, Vyanjana.JA, Vyanjana.JHA, Vyanjana.NYA)
     private fun isTtu(varna: Varna): Boolean = varna in setOf(Vyanjana.TTA, Vyanjana.TTHA, Vyanjana.DDA, Vyanjana.DDHA, Vyanjana.NNA)

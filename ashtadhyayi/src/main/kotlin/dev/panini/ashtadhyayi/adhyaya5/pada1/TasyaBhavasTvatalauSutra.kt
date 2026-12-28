@@ -34,13 +34,22 @@ object TasyaBhavasTvatalauSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         val hasPratipadika = context.terms.any { it.kind == TermKind.PRATIPADIKA }
-        val isTvaRequested = context.samjnas.any { it.samjna == Samjna.TVA || it.samjna == Samjna.TAL }
+        val isTvaRequested = meansBhava(context) || context.samjnas.any { it.samjna == Samjna.TVA || it.samjna == Samjna.TAL }
         val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA }
         return hasPratipadika && isTvaRequested && !hasPratyaya
     }
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val isTal = context.samjnas.any { it.samjna == Samjna.TAL }
+    /** The sense alone is stated, not which of the two affixes. */
+    private fun meansBhava(context: DerivationState) = context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.TASYA_BHAVA
+
+    override val hasAlternatives = true
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> =
+        if (meansBhava(state)) listOf(introduce(state, false), introduce(state, true)) else listOf(apply(state))
+
+    override fun apply(context: DerivationState) = introduce(context, context.samjnas.any { it.samjna == Samjna.TAL })
+
+    private fun introduce(context: DerivationState, isTal: Boolean): DerivationChange {
         val pratyayaTerm = if (isTal) {
             DerivationTerm(
                 id = "tal_pratyaya",

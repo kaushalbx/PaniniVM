@@ -18,7 +18,7 @@ object NauAncehSutra : UnadiSutra(
     roots = setOf(BhvadiDhatus.all.single { it.id == "01.0215" }),
     pratyaya = "उ",
     pratyayaSurface = "उ",
-    itMarkers = setOf(ItMarker.NIT),
+    itMarkers = setOf(ItMarker.N),
     rootSamjnaMap = mapOf("अन्चुँ" to Samjna.Rudhi("न्यङ्कु")),
     rootMeaningMap = mapOf("अन्चुँ" to Artha.Rudhi("न्यङ्कु", "a kind of deer")),
     upasargas = setOf(listOf(Vyanjana.NA, Svara.I)),

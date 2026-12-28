@@ -20,6 +20,10 @@ data class KrdantaDerivationRequest(
     val meaning: DerivationalMeaning? = null,
     /** Senses the speaker states (8.2.49 विजिगीषा, 8.2.58 भोग, and the like); never inferred. */
     val environments: Set<DerivationalEnvironment> = emptySet(),
+    /** For शानच्: the thing done or the act itself (3.1.67 यक्, क्रियमाण), not the doer (कुर्वाण). */
+    val prayoga: dev.panini.core.Prayoga = dev.panini.core.Prayoga.KARTARI,
+    /** For शतृ and शानच्: in place of लृट् (3.3.14, करिष्यत्), not of लट् (कुर्वत्). */
+    val future: Boolean = false,
 )
 
 sealed interface KrdantaSourceStem {
@@ -29,7 +33,20 @@ sealed interface KrdantaSourceStem {
         override val surface: String,
         val supportsAStemDeclension: Boolean,
         val derivation: DerivationResult,
-    ) : KrdantaSourceStem
+    ) : KrdantaSourceStem {
+        /**
+         * What a stem in शतृ was made with, which its feminine and neuter ask about (7.1.78–7.1.81): शतृ and the class sign before it, if that was not dropped again
+         * (2.4.72, 2.4.75). Empty for any other stem.
+         */
+        val satrMaking: Set<String> get() = derivation.final.let { final ->
+            if (final.allEffectiveTerms.none { it.upadesha == KrtAffix.SHATR.upadesha }) emptySet()
+            else linkedSetOf(KrtAffix.SHATR.upadesha) + final.allEffectiveTerms.filter { it.kind == TermKind.PRATYAYA && it.droppedBySutra?.startsWith("2.4.") != true }
+                .mapNotNull { it.upadesha }.filter { it in setOf("शप्", "श्यन्", "श", "स्य") }
+        }
+
+        /** The root itself, where no class sign stands between it and शतृ (यात्, ददत्). */
+        val satrRoot: String? get() = if (satrMaking.size != 1) null else derivation.final.allEffectiveTerms.firstNotNullOfOrNull { term -> term.sourceDhatuId.takeIf { term.kind == TermKind.DHATU } }
+    }
 
     data class Unresolved(
         override val surface: String,
@@ -56,6 +73,10 @@ class KrdantaEngine(
         upapada: String? = null,
         /** A stated sense, such as TACCHILYA for क्विप् (3.2.178, जगत्). */
         meaning: DerivationalMeaning? = null,
+        /** For शानच्: KARMANI gives क्रियमाण, KARTARI कुर्वाण. */
+        prayoga: dev.panini.core.Prayoga = dev.panini.core.Prayoga.KARTARI,
+        /** For शतृ and शानच्: करिष्यत्, करिष्यमाण (3.3.14). */
+        future: Boolean = false,
     ): KrdantaSourceStem {
         // ल्यप् is the contextual replacement of क्त्वा, not an independently
         // selected suffix. Use the existing 3.4.21 -> 7.1.37 derivation path.
@@ -79,6 +100,8 @@ class KrdantaEngine(
                 upasarga = inner,
                 sanadiPratyayas = sanadiPratyayas,
                 meaning = meaning,
+                prayoga = prayoga,
+                future = future,
                 environments = when {
                     khalUpapada -> setOf(DerivationalEnvironment.KHAL_UPAPADA)
                     samjna == Samjna.KVIP && upapada in setOf("आयत", "कट") -> setOf(DerivationalEnvironment.KVIP_DIRGHA_UPAPADA)
@@ -101,12 +124,100 @@ class KrdantaEngine(
             outer, stem -> SandhiEngine().joinPrefix(upasargaSurface(outer), stem, findDhatu(dhatu))
         }
         return KrdantaSourceStem.Productive(
+            // The त् of शतृ stays in the stem, which is no pada yet (8.2.39): प्रभवत्.
             // ईषत् and the kṛt word make an upapada compound (2.2.19 उपपदमतिङ्): ईषल्लभ, by 8.4.60 तोर्लि.
-            surface = upapada?.let { word -> SandhiEngine().let { it.render(it.joinSamasaMembers(word, prefixed)) } } ?: prefixed,
+            surface = upapada?.let { word -> SandhiEngine().let { it.render(it.joinSamasaMembers(word, prefixed)) } } ?: if (samjna == Samjna.SATR && prefixed.endsWith("द्")) prefixed.dropLast(2) + "त्" else prefixed,
             supportsAStemDeclension = samjna in setOf(Samjna.KTA, Samjna.GHAN, Samjna.AP, Samjna.LYUT, Samjna.KHAL, Samjna.NANG_PRATYAYA, Samjna.NAN_PRATYAYA),
             derivation = result,
         )
     }
+
+    /** The sūtras that make the stem before the kṛt affix comes: णिच् with the root's augment, सन् or यङ्. */
+    private fun sanadiFirst(request: KrdantaDerivationRequest): List<String> = request.sanadiPratyayas.flatMap {
+        when (it) {
+            "सन्" -> listOf("3.1.7")
+            "यङ्" -> listOf("3.1.22")
+            // स्थापयित्वा, ध्यापयित्वा: the root takes its augment before णिच् (6.1.45, 7.3.36, 7.3.37).
+            "णिच्" -> listOf("3.1.26", "6.1.45", "7.3.36", "7.3.37")
+            else -> emptyList()
+        }
+    }
+
+    /** A noun with क्यच्, काम्यच्, क्यङ् or यक् is a root by 3.1.32: पुत्रीय, पुत्रकाम्य, कण्डूय. */
+    private fun denominative(noun: String, affix: String, environments: Set<DerivationalEnvironment>): DerivationResult {
+        // कण्डूञ् of the कण्ड्वादि gaṇa has an it of its own.
+        val upadesha = if (affix != "यक्") noun else listOf(noun, noun + "ञ्", noun + "ङ्").firstOrNull { dev.panini.ganapatha.GanaPatha.isEligibleMember(35, it, emptySet()) } ?: noun
+        val term = DerivationTerm("stem", noun, TermKind.PRATIPADIKA, upadesha = upadesha)
+        val rule = canonicalSutra(when (affix) { "क्यच्" -> "3.1.8"; "काम्यच्" -> "3.1.9"; "यक्" -> "3.1.27"; else -> "3.1.11" })
+        val initial = DerivationState(listOf(if (affix == "यक्") term.copy(kind = TermKind.DHATU) else term),
+            samjnas = if (affix == "क्यच्") setOf(SamjnaAssignment(term.id, Samjna.KYAC)) else emptySet(), activeAdhikaras = setOf("6.4.1"),
+            context = DerivationalContext(environments = environments, requestedSanadi = setOf(affix),
+                requestedMeaning = if (affix == "क्यङ्") DerivationalMeaning.ACARA else null))
+        require(rule.matches(initial)) { "${rule.sutra} does not give $affix after $noun." }
+        val change = rule.apply(initial)
+        val result = engine.derive(change.state.recordAppliedSutra(rule.sutra, false), DerivationConfig(validateFinalItProcessing = false))
+        return DerivationResult(initial, result.final, listOf(DerivationApplication(rule.sutra, rule.role, rule.action, rule.scope, rule.renderTrace(),
+            initial, change.state, change.explanation)) + result.applications, result.events)
+    }
+
+    /** The state in which a kṛt affix is chosen, with the [words] the speaker puts before the root. */
+    internal fun initialState(request: KrdantaDerivationRequest, words: KrtWords?): DerivationState =
+        request.sanadiPratyayas.singleOrNull()?.takeIf { it in nominalSanadi }?.let { affix ->
+            val stem = denominative(request.dhatu, affix, request.environments).final.surface
+            val root = DerivationTerm("dhatu_1", stem, TermKind.DHATU, upadesha = stem, itStatus = dev.panini.shiksha.ItStatus.SET)
+            DerivationState(listOf(root), samjnas = setOf(SamjnaAssignment(root.id, Samjna.DHATU)), activeAdhikaras = setOf("3.1.91", "6.4.1"),
+                context = DerivationalContext(environments = request.environments + DerivationalEnvironment.ARDHADHATUKA, requestedMeaning = request.meaning,
+                    requestedSanadi = setOf(affix), krtWords = words))
+        } ?: buildInitialState(request, findDhatu(request.dhatu)).let { it.copy(context = it.context.copy(krtWords = words)) }
+
+    internal val nominalSanadi = setOf("क्यच्", "काम्यच्", "क्यङ्", "यक्")
+
+    /** The derivation with [affix], one of those [rule] gives. */
+    internal fun deriveGiven(request: KrdantaDerivationRequest, words: KrtWords, rule: dev.panini.ashtadhyayi.KrtAffixSutra, affix: String): DerivationResult {
+        val first = initialState(request, words)
+        // कि and किन् are like लिट् (3.2.171 लिट् च), so the root is doubled before them: पपि, जग्मि.
+        val doubled = rule.sutra == "3.2.171" && first.context.requestedSanadi.isEmpty()
+        val initial = if (!doubled) first else first.copy(context = first.context.copy(rupa = Rupa(lakara = dev.panini.core.Lakara.LIT)))
+        val ask = dev.panini.ashtadhyayi.KrtAsk.of(first)
+        val selection = object : DerivationSutra by rule {
+            override fun matches(context: DerivationState) = true
+            override fun apply(context: DerivationState) = rule.give(context, affix, ask)
+        }
+        // खश् and श are सार्वधातुक (3.4.113): the vikaraṇa comes in with them, before any guṇa of the root.
+        val shit = affix in dev.panini.ashtadhyayi.shitKrt
+        val bootstrap = sanadiFirst(request).map(::canonicalSutra) + selection +
+            (if (shit) listOf("3.1.67", "3.1.69", "3.1.73", "3.1.77", "3.1.68") else if (doubled) listOf("6.1.8") /* 1.1.59: before the आ goes */ else if (affix == "क्त") listOf("1.1.26") else listOf("2.4.38")).map(::canonicalSutra)
+        val state = if (shit) initial.copy(context = initial.context.copy(environments = initial.context.environments - DerivationalEnvironment.ARDHADHATUKA)) else initial
+        return run(state, bootstrap, branching = false).single()
+    }
+
+    /**
+     * The upasargas and the upapada joined to a finished kṛt stem: every spelling, the usual one first, each with the optional sūtra that sets it apart. After उद्
+     * 8.4.45 gives उन्नाय beside उद्नाय, and 8.4.63 उच्छ्राय beside उच्श्राय.
+     */
+    internal fun joinedWords(dhatu: String, upasargas: List<String>, upapada: String?, affix: String, final: DerivationState): List<Pair<String, String?>> {
+        val root = findDhatu(dhatu)
+        if (affix in zeroAffixes) return kvipJoined(listOfNotNull(upapada) + upasargas, final, root).let { if (upapada == null && upasargas.size == 1) spellings(upasargas.single(), it) else listOf(it to null) }
+        val inner = joinedPrefixes(upasargas.takeLast(1), final, root).let { if (upasargas.isEmpty()) listOf(it to null) else spellings(upasargas.last(), it) }
+        val prefixed = upasargas.dropLast(1).foldRight(inner) { outer, stems -> stems.flatMap { (stem, spelling) ->
+            spellings(outer, SandhiEngine().joinPrefix(upasargaSurface(outer), stem, root)).map { (form, own) -> form to (own ?: spelling) } } }
+        return prefixed.map { (stem, spelling) -> when {
+            // स्वप्नज् and तृष्णज् are stems; the क् of 8.2.30 is only for a pada (स्वप्नक्, but स्वप्नजौ).
+            affix == "नजिँङ्" -> stem.removeSuffix("क्") + "ज्"
+            upapada == null -> stem
+            else -> SandhiEngine().let { it.render(it.joinUpapada(upapada, stem, root, final.context.environments.filterTo(mutableSetOf()) { env -> env == DerivationalEnvironment.AHITA })) }
+        } to spelling }
+    }
+
+    /** उद् is the one upasarga that ends in a stop. */
+    private fun spellings(upasarga: String, joined: String): List<Pair<String, String?>> {
+        if (upasarga != "उद्") return listOf(joined to null)
+        val (rule, changed) = SandhiEngine().optionalSpelling(joined, at = 2) ?: return listOf(joined to null)
+        return listOf(changed to rule, joined to null)
+    }
+
+    /** The affixes of which nothing is left (6.1.67 वेरपृक्तस्य). */
+    private val zeroAffixes = setOf("क्विप्", "क्विन्", "ण्वि", "विट्", "ण्विन्", "विच्")
 
     /**
      * Where the prefix still stands apart from the stem, prefix sandhi applies here: उद् + हृत्य
@@ -133,7 +244,7 @@ class KrdantaEngine(
         val joined = before.withIndex().toList().foldRight(open) { (index, word), right ->
             val left = upasargaSurface(word)
             val plain = if (dev.panini.core.Upasarga.fromUpadesha(word) != null) SandhiEngine().joinPrefix(left, right, dhatu)
-                else SandhiEngine().let { it.render(it.joinSamasaMembers(left, right)) }
+                else SandhiEngine().let { it.render(it.joinUpapada(left, right, dhatu, final.context.environments.filterTo(mutableSetOf()) { env -> env == DerivationalEnvironment.CHANDAS && dhatu.derivationalSurface.removeSuffix("्") == "सन" })) }
             // The join keeps the word's sounds before a consonant, so its last vowel is still where it was: परि + नह् → परीणह्.
             val at = left.toVarnas().lastIndex
             val sounds = plain.toVarnas()
@@ -171,6 +282,8 @@ class KrdantaEngine(
         KrtAffix.KVIP -> Samjna.KVIP
         KrtAffix.KVASU -> Samjna.KVASU
         KrtAffix.KHAL -> Samjna.KHAL
+        KrtAffix.SHATR -> Samjna.SATR
+        KrtAffix.SHANAC -> Samjna.SANAC
         KrtAffix.NANG -> Samjna.NANG_PRATYAYA
         KrtAffix.NAN -> Samjna.NAN_PRATYAYA
         else -> null
@@ -185,8 +298,11 @@ class KrdantaEngine(
 
     fun derive(request: KrdantaDerivationRequest): DerivationResult = derive(request, branching = false).single()
 
-    private fun derive(request: KrdantaDerivationRequest, branching: Boolean): List<DerivationResult> {
-        require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) {
+    private fun derive(asked: KrdantaDerivationRequest, branching: Boolean): List<DerivationResult> {
+        // 3.1.25: a root of the tenth class has its own णिच् before शतृ and शानच्, as before any सार्वधातुक: चोरयत्.
+        val request = if (asked.samjna in setOf(Samjna.SATR, Samjna.SANAC) && asked.sanadiPratyayas.isEmpty() && findDhatu(asked.dhatu).gana == dev.panini.core.DhatuGana.CURADI)
+            asked.copy(sanadiPratyayas = listOf(SanadiAffix.NIC.upadesha)) else asked
+        require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) in setOf(SanadiAffix.NIC, SanadiAffix.SAN, SanadiAffix.YANG) }) {
             "Unsupported sanādi pratyaya in kṛdanta derivation: ${request.sanadiPratyayas.joinToString()}"
         }
         require(request.sanadiPratyayas.distinct().size == request.sanadiPratyayas.size) {
@@ -199,18 +315,19 @@ class KrdantaEngine(
             "Canonical sutra ${selection.sutra} cannot select ${request.samjna} for ${request.dhatu}."
         }
         val bootstrap = buildList {
-            if (request.sanadiPratyayas.any { SanadiAffix.fromUpadesha(it) == SanadiAffix.NIC }) {
-                add(canonicalSutra("3.1.26"))
-                // स्थापयित्वा, ध्यापयित्वा: the root takes its augment before णिच् (6.1.45, 7.3.36, 7.3.37).
-                add(canonicalSutra("6.1.45")); add(canonicalSutra("7.3.36")); add(canonicalSutra("7.3.37"))
-            }
+            addAll(sanadiFirst(request).map(::canonicalSutra))
             add(selection)
+            if (request.samjna == Samjna.GHAN || request.samjna == Samjna.AP) add(canonicalSutra("2.4.38"))
             if (request.samjna == Samjna.KVIP) {
                 add(canonicalSutra("vartika:3.2.178:dve")); add(canonicalSutra("vartika:3.2.178:dirgha"))
             }
             if (request.samjna == Samjna.KTA || request.samjna == Samjna.KTAVATU) {
                 add(canonicalSutra("1.1.26"))
             }
+            // They are सार्वधातुक, so the sign of the root's class comes in with them, before any guṇa: दीव्यत्, सुन्वत्, रुन्धत्.
+            // Before the शतृ of लृट् there is स्य instead (3.1.33).
+            if (request.future) add(canonicalSutra("3.1.33"))
+            else if (request.samjna == Samjna.SATR || request.samjna == Samjna.SANAC) addAll(listOf("3.1.28", "3.1.29", "3.1.30", "3.1.67", "3.1.74", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.68").map(::canonicalSutra))
             if (request.samjna == Samjna.KTVA && !request.upasarga.isNullOrBlank()) {
                 add(canonicalSutra("7.1.37"))
                 add(canonicalSutra("6.1.71"))
@@ -236,9 +353,9 @@ class KrdantaEngine(
             state = change.state.recordAppliedSutra(sutra.sutra, sutra.advancesTripadiFrontier && change.advancesTripadiFrontier)
         }
         val meant = applications.flatMap { it.delta.addedTerms }.filter { it.kind == TermKind.PRATYAYA }.map { it.upadesha }.toSet()
-        state = state.copy(context = state.context.copy(requestedKrt = meant))
+        state = state.copy(context = state.context.copy(requestedKrt = meant, krtWords = null))
         val config = DerivationConfig(validateFinalItProcessing = false)
-        val kvip = initial.samjnas.any { it.samjna == Samjna.KVIP }
+        val kvip = meant.any { it in zeroAffixes }
         val results = if (branching) engine.deriveAll(state, config).filter { result ->
             result.applications.none { it.sutra in phoneticOptions }
         } else listOf(engine.derive(state, config))
@@ -281,6 +398,7 @@ class KrdantaEngine(
         Samjna.NANG_PRATYAYA -> "3.3.90"
         Samjna.NAN_PRATYAYA -> "3.3.91"
         Samjna.KVASU -> "3.2.107"
+        Samjna.SATR, Samjna.SANAC -> if (request.future) "3.3.14" else "3.2.124"
         else -> error("Unsupported Kṛdanta request: ${request.samjna}")
     })
 
@@ -331,9 +449,12 @@ class KrdantaEngine(
             samjnas = samjnas,
             activeAdhikaras = setOf("3.1.91", "6.4.1"),
             stage = DerivationStage.INITIAL,
-            context = DerivationalContext(environments = setOf(DerivationalEnvironment.ARDHADHATUKA) + request.environments, requestedMeaning = request.meaning,
+            // शतृ and शानच् stand for लट् and are sārvadhātuka (3.4.113). In place of लृट् they have स्य before them, which the root meets, and it is ārdhadhātuka (3.4.114).
+            context = DerivationalContext(environments = setOfNotNull(DerivationalEnvironment.ARDHADHATUKA.takeIf { request.future || request.samjna != Samjna.SATR && request.samjna != Samjna.SANAC }) + request.environments, requestedMeaning = request.meaning,
+                requestedSanadi = request.sanadiPratyayas.filter { it != "णिच्" }.toSet(),
                 // क्वसु stands for लिट् (3.2.107), so the root is doubled as before लिट् (6.1.8).
-                rupa = if (request.samjna == Samjna.KVASU) dev.panini.derivation.Rupa(lakara = dev.panini.core.Lakara.LIT) else dev.panini.derivation.Rupa()),
+                rupa = if (request.samjna == Samjna.KVASU) dev.panini.derivation.Rupa(lakara = dev.panini.core.Lakara.LIT) else if (request.samjna == Samjna.SATR || request.samjna == Samjna.SANAC) dev.panini.derivation.Rupa(lakara = if (request.future) dev.panini.core.Lakara.LRT else dev.panini.core.Lakara.LAT, prayoga = request.prayoga)
+                else dev.panini.derivation.Rupa()),
         )
     }
 }

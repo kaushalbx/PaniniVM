@@ -32,7 +32,7 @@ object ThasyaIkahSutra : Sutra<DerivationState, DerivationChange>(
     private fun isTarget(term: DerivationTerm): Boolean = term.kind == TermKind.PRATYAYA &&
         term.varnas == listOf(Vyanjana.TTHA, Svara.A) &&
         term.itProcessingPhase == ItProcessingPhase.PROCESSED &&
-        term.upadesha in setOf("ठक्", "ठच्", "ष्ठन्")
+        term.upadesha in setOf("ठक्", "ठच्", "ष्ठन्", "ठञ्", "ठन्")
 
     override fun matches(context: DerivationState): Boolean = context.terms.any(::isTarget)
 

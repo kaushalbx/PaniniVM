@@ -70,7 +70,7 @@ object ShnasorAllopahSutra : Sutra<DerivationState, DerivationChange>(
         )
     }
 
-    private fun isAs(term: dev.panini.derivation.DerivationTerm) = term.upadesha == "असँ" && (term.gana == null || term.gana == dev.panini.core.DhatuGana.ADADI) && term.varnas == listOf(Svara.A, Vyanjana.SA)
+    private fun isAs(term: dev.panini.derivation.DerivationTerm) = (term.upadesha == "असँ" || term.sourceDhatuId == "02.0060") && (term.gana == null || term.gana == dev.panini.core.DhatuGana.ADADI) && term.varnas == listOf(Svara.A, Vyanjana.SA)
 
     private fun inherentAAfterInfixN(varnas: List<dev.panini.shiksha.Varna>): Int? =
         (1 until varnas.lastIndex).firstOrNull { index ->

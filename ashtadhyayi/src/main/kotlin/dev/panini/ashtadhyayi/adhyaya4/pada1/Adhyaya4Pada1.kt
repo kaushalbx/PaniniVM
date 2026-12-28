@@ -12,5 +12,6 @@ object Adhyaya4Pada1 {
         ShivadibhyoAnySutra, ShubhradibhyashCaSutra, KalyanyadinamInangSutra, GrshtyadibhyashCaSutra,
         RevatyadibhyashThakSutra, KurvadibhyoNyahSutra, TikadibhyahPhinySutra, VakinadinamKukCaSutra,
         KambojalLukSutra, SvaujasamauTchastaSutra, RnnebyoNipSutra, UgitashCaSutra, TiddhananSutra, YuvatisTihSutra,
-    )
+    PragdivyatoSutra, DityadityadityapatyuttarapadanNyahSutra,
+)
 }

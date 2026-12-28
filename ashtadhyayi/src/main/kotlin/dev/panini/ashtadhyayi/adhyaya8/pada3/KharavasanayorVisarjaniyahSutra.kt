@@ -73,7 +73,7 @@ object KharavasanayorVisarjaniyahSutra : Sutra<DerivationState, DerivationChange
         if ("8.2.70" in term.establishedBySutras) return@firstOrNull false
         if (term.itDesignations.isNotEmpty() || term.deferredItDesignations.isNotEmpty()) return@firstOrNull false
         val isRutva = term.varnas.lastOrNull() == Vyanjana.RA && context.substitutions.any { substitution ->
-            substitution.targetId == term.id && substitution.sutra in setOf("8.2.66", "8.3.6", "8.3.7", "8.3.10", "8.3.12") &&
+            substitution.targetId == term.id && substitution.sutra in setOf("8.2.66", "8.3.6", "8.3.7", "8.3.10", "8.3.12", "8.3.1", "8.3.9", "8.3.11") &&
                 (substitution.sourceVarnaIndex == null || substitution.sourceVarnaIndex == term.varnas.lastIndex)
         }
         val isSuffixalSha = term.varnas.lastOrNull() == Vyanjana.SSA && term.kind == TermKind.PRATYAYA &&

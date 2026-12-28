@@ -12,10 +12,16 @@ dependencies {
     implementation(project(":linganushasanam"))
     implementation(project(":ganapatha"))
     testImplementation(kotlin("test"))
+    // The SandhiKosh runner takes its ordinals (चतुर्थ, अष्टम) from the numeral deriver.
+    testImplementation(project(":sankhya"))
 }
+
+// Lists derived once are kept here, under a fingerprint of the engine (DerivedListCache).
+val derivedLists = layout.buildDirectory.dir("derived-lists").get().asFile.path
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    systemProperty("panini.cacheDir", derivedLists)
     workingDir = rootDir
     // Several corpus/provenance fixtures retain complete derivation traces.
     // Concurrent classes and methods multiply the same source-backed indexes
@@ -34,4 +40,5 @@ tasks.register<JavaExec>("sandhiKoshEvaluation") {
     // The declared lexicon derives every paradigm of ~6,900 names; the default heap (a quarter of RAM) is not enough.
     maxHeapSize = providers.gradleProperty("sandhikoshHeap").getOrElse("16g")
     workingDir = rootDir
+    systemProperty("panini.cacheDir", derivedLists)
 }

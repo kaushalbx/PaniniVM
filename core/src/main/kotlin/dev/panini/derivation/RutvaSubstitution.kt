@@ -18,7 +18,7 @@ fun DerivationState.substituteFinalVarnaWithRutva(id: String, sutra: String): De
         VarnaToken(VarnaTokenId("rutva:$id:$sutra:r"), Vyanjana.RA),
         VarnaToken(VarnaTokenId("rutva:$id:$sutra:u"), Svara.U, nasalized = true),
     )
-    val signs = (term.orthographicSigns + term.phonologicalText.sourceOrthographicSigns).distinct()
+    val signs = term.sourceAndCurrentSigns()
         .filterNot { it.sign == OrthographicSign.CHANDRABINDU && it.afterVarnaCount == index + 1 }
         .map { if (it.afterVarnaCount > index) it.copy(afterVarnaCount = it.afterVarnaCount + 1) else it }
     val rendered = SanskritText(tokens.take(index) + replacement).renderWithOrthographicSigns(signs)

@@ -13,7 +13,7 @@ object NeraKthanSutra : UnadiSutra(
     roots = setOf(NiDhatu()),
     pratyaya = "क्थन्",
     pratyayaSurface = "ति",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.NIT),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.N),
     rootSamjnaMap = mapOf("णीञ्" to Samjna.Rudhi("नीति")),
     meaning = Artha.Karaka.KARANA,
     hindiExplanation = "णीञ् धातु से क्थन् प्रत्यय होता है।"
