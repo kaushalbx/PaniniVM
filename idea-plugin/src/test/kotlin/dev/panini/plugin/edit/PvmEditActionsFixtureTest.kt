@@ -38,6 +38,21 @@ class PvmEditActionsFixtureTest : BasePlatformTestCase() {
         assertEmpty(myFixture.filterAvailableIntentions("Change the form of this word"))
     }
 
+    fun testAPurposeIsOfferedForACommand() {
+        open("अङ्क + अम् एक + टा वृ<caret>धुँ + णिच् + लोट् + सिप् ।")
+        assertSize(1, myFixture.filterAvailableIntentions("Say what this is for"))
+        open("राम + सुँ फल + अम् द<caret>ा + लट् + तिप् ।")
+        assertEmpty(myFixture.filterAvailableIntentions("Say what this is for"))
+    }
+
+    fun testTwoEvenNominativesAreSaidByTheCases() {
+        val set = "पञ्चन् + शस् भाजक + ङि स्था + णिच् + लोट् + सिप् ।\nद्वि + औट् शेष + ङि स्था + णिच् + लोट् + सिप् ।\n"
+        open(set + "भाजक + सुँ शे<caret>ष + सुँ भू + लोट् + तिप् ।")
+        myFixture.doHighlighting()
+        myFixture.launchAction(myFixture.findSingleIntention("Apply grammatical fix"))
+        myFixture.checkResult(set + "शेष + अम् भाजक + ङि स्था + णिच् + लोट् + सिप् ।")
+    }
+
     fun testExtractAndInline() {
         val file = open("$place<selection>$print</selection>\n")
         answer("दर्शन", "")

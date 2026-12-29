@@ -1,6 +1,5 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
-import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -14,7 +13,6 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 import dev.panini.shiksha.Svara
-import dev.panini.shiksha.Vyanjana
 
 /** 4.1.95: अत इञ्. Introduces इञ् affix after short-a ending nominal stem for Apatya. */
 object AtaInSutra : Sutra<DerivationState, DerivationChange>(
@@ -36,11 +34,10 @@ object AtaInSutra : Sutra<DerivationState, DerivationChange>(
         val meaning = context.context.requestedMeaning ?: return false
         if (meaning != DerivationalMeaning.APATYA && meaning != DerivationalMeaning.ANANTARA_APATYA) return false
         val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
-        val explicitAOrTha = stem.varnas.lastOrNull() == Svara.A &&
-            (stem.varnas.getOrNull(stem.varnas.lastIndex - 1) !is Vyanjana ||
-                stem.varnas.takeLast(2) == listOf(Vyanjana.THA, Svara.A))
-        if (!explicitAOrTha) return false
-        if (GargadibhyoYanySutra.matches(context)) return false
+        if (stem.varnas.lastOrNull() != Svara.A) return false
+        // A gaṇa of 4.1.84–4.1.158 that names the stem is the apavāda (शैव, नाडायन, शौभ्रेय).
+        if (listOf(GargadibhyoYanySutra, UtsadibhyoAnySutra, AshvapatyadibhyashCaSutra, NadadibhyahPhakSutra, ShivadibhyoAnySutra,
+                ShubhradibhyashCaSutra, KalyanyadinamInangSutra, GrshtyadibhyashCaSutra, RevatyadibhyashThakSutra, KurvadibhyoNyahSutra).any { it.matches(context) }) return false
         return context.terms.none { it.kind == TermKind.PRATYAYA }
     }
 

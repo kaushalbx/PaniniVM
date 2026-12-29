@@ -299,8 +299,8 @@ class KrdantaEngine(
     fun derive(request: KrdantaDerivationRequest): DerivationResult = derive(request, branching = false).single()
 
     private fun derive(asked: KrdantaDerivationRequest, branching: Boolean): List<DerivationResult> {
-        // 3.1.25: a root of the tenth class has its own णिच् before शतृ and शानच्, as before any सार्वधातुक: चोरयत्.
-        val request = if (asked.samjna in setOf(Samjna.SATR, Samjna.SANAC) && asked.sanadiPratyayas.isEmpty() && findDhatu(asked.dhatu).gana == dev.panini.core.DhatuGana.CURADI)
+        // 3.1.25: a root of the tenth class has its own णिच् before any affix: चोरयत्, चोरित, चोरयितुम्.
+        val request = if (asked.sanadiPratyayas.isEmpty() && findDhatu(asked.dhatu).gana == dev.panini.core.DhatuGana.CURADI)
             asked.copy(sanadiPratyayas = listOf(SanadiAffix.NIC.upadesha)) else asked
         require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) in setOf(SanadiAffix.NIC, SanadiAffix.SAN, SanadiAffix.YANG) }) {
             "Unsupported sanādi pratyaya in kṛdanta derivation: ${request.sanadiPratyayas.joinToString()}"

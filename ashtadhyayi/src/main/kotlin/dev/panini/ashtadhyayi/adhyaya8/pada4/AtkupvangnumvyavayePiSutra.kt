@@ -119,6 +119,9 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         val positions = phonologicalPositions(context)
 
         if (forbiddenBy(context) != null) return false
+        // 8.4.22 हन्तेरत्पूर्वस्य: the न् of हन् becomes ण् only after अ, so वृत्रघ्नः keeps it.
+        if (target.term.sourceDhatuId == "02.0002" && target.term.kind == TermKind.PRATIPADIKA && target.varnaIndex > 0 &&
+            target.term.varnas[target.varnaIndex - 1] == Vyanjana.GHA) return false
         return positions.subList(target.triggerPosition + 1, target.targetPosition).all { isAllowed(it.varna) }
     }
 
@@ -143,7 +146,8 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         // A stem supplied whole has its own ṇatva settled: the न of अनुलेपनी stays after गात्र-, that of क्षिप्नु after ष्, that of स्रुघ्न in स्रौघ्न.
         // The final न् is open to it before a vowel ending: कर्मणा, मन्त्रिणः.
         val inflected = context.effectiveContext.rupa.vibhakti != null || context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.TADDHITA }
-        if (inflected && context.effectiveContext.samasaType == null &&
+        // In a compound the first member's र् does not reach inside the second (8.4.3 allows it in a name): इन्द्राग्नी, दुर्मनसः.
+        if (inflected && (context.effectiveContext.samasaType == null || target.term.compoundHeadUpadesha?.toVarnas()?.dropLast(1)?.contains(Vyanjana.NA) == true) &&
             target.term.kind == TermKind.PRATIPADIKA && target.term.sourceDhatuId == null && target.varnaIndex != target.term.upadesha?.toVarnas()?.lastIndex &&
             target.term.upadesha?.toVarnas()?.getOrNull(target.varnaIndex) == Vyanjana.NA) return "own"
 

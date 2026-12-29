@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya5.pada3
 
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -34,7 +35,7 @@ object TamabisthanauSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         val hasPratipadika = context.terms.any { it.kind == TermKind.PRATIPADIKA }
-        val isTamapRequested = context.samjnas.any { it.samjna == Samjna.TAMAP }
+        val isTamapRequested = context.samjnas.any { it.samjna == Samjna.TAMAP } || context.context.requestedMeaning == DerivationalMeaning.ATISHAYANA
         val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA }
         return hasPratipadika && isTamapRequested && !hasPratyaya
     }
@@ -51,7 +52,7 @@ object TamabisthanauSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             state = context.copy(
                 terms = context.terms + tamapTerm,
-                stage = DerivationStage.FINAL,
+                stage = if (context.context.requestedMeaning == null) DerivationStage.FINAL else DerivationStage.PRATYAYA_SELECTED,
             ),
             explanation = "5.3.57 introduces superlative affix तमप् (तम)."
         )

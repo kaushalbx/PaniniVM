@@ -3,6 +3,7 @@ package dev.panini.derivation.lexicon
 import dev.panini.ganapatha.GanaPatha
 import dev.panini.linganushasanam.LingaRuleContext
 import dev.panini.linganushasanam.LinganushasanamEngine
+import dev.panini.shiksha.toVarnas
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
 import dev.panini.vyakaranam.lexicon.PratipadikaLexicon
 import dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon
@@ -25,6 +26,9 @@ object PaninianPratipadikaLexicon : PratipadikaLexicon {
         val pratyaya = base?.lingaPratyaya ?: krdanta?.pratyaya ?: "टाप्".takeIf { tapFormed }
         val linga = lingaEngine.resolveOrNull(LingaRuleContext(normalized,
             pratyaya = pratyaya,
+            // 152 असन्तो द्व्यच्कः (तपः, पयः) and the other rules that count vowels.
+            // A pronoun has the gender of what it stands for (असौ), and विद्वस् is an adjective in क्वसुँ.
+            syllableCount = if (normalized in setOf("अदस्", "विद्वस्")) null else normalized.toVarnas().count { it is dev.panini.shiksha.Svara },
             semanticClasses = base?.lingaSemanticClasses.orEmpty() +
                 (if (krdanta != null) KrdantaLingaAttestations.semanticClasses else emptySet())))
         // The Liṅgānuśāsana is the authority on gender (its enumerations give full sets, दण्ड पुंनपुंसक);

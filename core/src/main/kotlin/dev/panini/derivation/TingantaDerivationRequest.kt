@@ -36,6 +36,8 @@ data class TingantaDerivationRequest(
      * is conjugated with शप् like a भ्वादि root: बर्हति beside बर्हयति. Chosen by the caller, never read from the form.
      */
     val withoutSvarthaNic: Boolean = false,
+    /** The upasargas the caller joins to the form; before some roots they fix its pada (1.3.17–1.3.85): पराजयते. */
+    val upasargas: List<String> = emptyList(),
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)

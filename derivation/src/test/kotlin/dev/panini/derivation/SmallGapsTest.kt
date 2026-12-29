@@ -40,7 +40,7 @@ class SmallGapsTest {
         val sandhi = SandhiEngine()
         fun both(left: String, right: String, rule: String) = (0..1).map { choice ->
             sandhi.join(pada("l", left), pada("r", right), DerivationConfig(alternativeChoices = mapOf(rule to choice))).final.surface }
-        assertEquals(listOf("प्रचेतो राजन्", "प्रचेता राजन्"), both("प्रचेतस्", "राजन्", "8.2.66").map { it.replace("राजन्", " राजन्").replace("  ", " ") })
+        assertEquals(listOf("प्रचेता राजन्", "प्रचेतो राजन्"), both("प्रचेतस्", "राजन्", "8.2.70").map { it.replace("राजन्", " राजन्").replace("  ", " ") })
         assertEquals(listOf("अहᳶपति", "अहर्पति"), both("अहर्", "पति", "8.3.15"))
         assertEquals(listOf("गीᳶपति", "गीर्पति"), both("गीर्", "पति", "8.3.15"))
         assertFails { both("पुनर्", "पति", "8.3.15") } // only अहर्, गीर्, धूर् have the option

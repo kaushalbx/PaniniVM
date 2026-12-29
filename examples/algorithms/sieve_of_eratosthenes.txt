@@ -2,7 +2,7 @@
 # off is prime; record it in अभाज्य and cross off its multiples from its square
 # onward by adding them to भाज्य-राशि. Smaller multiples were already crossed off by a
 # smaller prime. The primes are 2, 3, 5, 7, 11, 13, 17, 19, 23 and 29.
-लक्ष्यः त्रिंशद् भवतु ।
+लक्ष्यं त्रिंशद् भवतु ।
 अङ्कं द्वे भवतु ।
 भाज्यराशिः नाम सङ्ख्यानां सूची अस्ति ।
 अभाज्यः नाम सङ्ख्यानां सूची अस्ति ।

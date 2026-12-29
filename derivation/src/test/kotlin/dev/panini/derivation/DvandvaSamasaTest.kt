@@ -64,7 +64,7 @@ class DvandvaSamasaTest {
             ),
             SamasaType.DVANDVA,
         )
-        assertEquals("रामलक्ष्मणभरतशत्रुघ्णाः", result.final.surface)
+        assertEquals("रामलक्ष्मणभरतशत्रुघ्नाः", result.final.surface)
         assertTrue(result.applications.isNotEmpty())
     }
 }

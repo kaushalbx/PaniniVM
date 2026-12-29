@@ -73,10 +73,11 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
      * by a नित्य rule (6.1.169), and [chandas] says that the form is Vedic (6.1.170); the speaker states both.
      */
     fun inflect(stem: AccentedWord, vibhakti: Vibhakti, vacana: Vacana, linga: Linga = Linga.PUMS, vocative: Boolean = false,
-        sourceSuffixUpadeshas: Set<String> = emptySet(), uttarapada: String? = null, chandas: Boolean = false): List<AccentedForm> {
+        sourceSuffixUpadeshas: Set<String> = emptySet(), uttarapada: String? = null, chandas: Boolean = false,
+        stemFormation: NominalStemFormation = NominalStemFormation.UNSPECIFIED): List<AccentedForm> {
         // तिसृ and चतसृ are the feminine of त्रि and चतुर् (7.2.99).
         val feminineNumeral = mapOf("तिसृ" to "त्रि", "चतसृ" to "चतुर्")[stem.surface]
-        val result = subantaEngine.derive(SubantaDerivationRequest(feminineNumeral ?: stem.surface, vibhakti, vacana, if (feminineNumeral != null) Linga.STRI else linga, sambodhana = vocative, sourceSuffixUpadeshas = sourceSuffixUpadeshas))
+        val result = subantaEngine.derive(SubantaDerivationRequest(feminineNumeral ?: stem.surface, vibhakti, vacana, if (feminineNumeral != null) Linga.STRI else linga, sambodhana = vocative, stemFormation = stemFormation, sourceSuffixUpadeshas = sourceSuffixUpadeshas))
         val surface = result.final.surface
         val sounds = surface.toVarnas()
         val total = sounds.count { it is Svara }
@@ -93,7 +94,9 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val firstSound = sounds.withIndex().filter { (_, v) -> v is Svara }.map { it.index }.let { at -> sounds.getOrNull(at[endingFirst] - 1) }
         val lastStemVowel = stem.surface.toVarnas().last { it is Svara }
         val oblique = vibhakti !in setOf(Vibhakti.PRATHAMA, Vibhakti.DVITIYA)
-        val nam = vibhakti == Vibhakti.SASTHI && vacana == Vacana.BAHUVACANA && firstSound in setOf(Vyanjana.NA, Vyanjana.NNA)
+        val nam = vibhakti == Vibhakti.SASTHI && vacana == Vacana.BAHUVACANA && firstSound in setOf(Vyanjana.NA, Vyanjana.NNA) &&
+            // The न of आत्मनाम् is the stem's own.
+            stem.surface.toVarnas().last() != Vyanjana.NA
         val marks = when {
             vocative -> setOf(SvaraMark.AMANTRITA)
             stem.surface == "तिसृ" && vibhakti == Vibhakti.PRATHAMA && vacana == Vacana.BAHUVACANA -> setOf(SvaraMark.TISR_JAS)
@@ -171,6 +174,27 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         // No it bears on the accent, so the affix has its own first vowel udātta (3.1.3).
         put("अण्", "ण्य", "य", "त्व", "वति", "क", "विनि", "इनि", "ट्यण्", "डट्", "मट्", "धा", "दा", "शस्", vowels = 1)
         put("छ", "ख", "घ", "तीय", "मयट्", "ईकक्", vowels = 2)
+        put("स्नञ्", "नञ्", "व्यन्", "यन्", "ञ्य", vowels = 1, mark = SvaraMark.NNIT)
+        put("घन्", "ठन्", "तिकन्", "ईरन्", "ड्वुन्", vowels = 2, mark = SvaraMark.NNIT)
+        put("फिन्", "टिठन्", "उकञ्", vowels = 2, mark = SvaraMark.NNIT)
+        put("ञ", "ट्लञ्", "ष्कन्", vowels = 1, mark = SvaraMark.NNIT)
+        put("ढ्रक्", "आरक्", "ष्फक्", vowels = 2, mark = SvaraMark.TADDHITA_KIT)
+        put("कक्", vowels = 1, mark = SvaraMark.TADDHITA_KIT)
+        put("ड्वलच्", "ष्ठच्", vowels = 2, mark = SvaraMark.TADDHITA_CIT)
+        put("ष्ठल्", vowels = 2, mark = SvaraMark.LIT)
+        put("ड्मतुप्", vowels = 1, mark = SvaraMark.PIT_OR_SUP)
+        put("ड्य", "णिनि", "तसि", vowels = 1)
+        put("ढकञ्", vowels = 3, mark = SvaraMark.NNIT)
+        put("ऐरक्", vowels = 2, mark = SvaraMark.TADDHITA_KIT)
+        put("त्यक्", vowels = 1, mark = SvaraMark.TADDHITA_KIT)
+        put("घच्", "ठच्", "आलच्", "आटच्", "वलच्", "उरच्", "इनच्", "अठच्", "इलच्", "इतच्", "ष्टरच्", "डुपच्", "इमनिच्", vowels = 2, mark = SvaraMark.TADDHITA_CIT)
+        put("ईमसच्", vowels = 3, mark = SvaraMark.TADDHITA_CIT)
+        put("ट्युल्", vowels = 2, mark = SvaraMark.LIT)
+        put("व्यत्", vowels = 1, mark = SvaraMark.TIT)
+        put("त्यप्", "मप्", "यप्", vowels = 1, mark = SvaraMark.PIT_OR_SUP)
+        put("ठप्", "कुणप्", "चुञ्चुप्", "चणप्", "पाशप्", vowels = 2, mark = SvaraMark.PIT_OR_SUP)
+        put("ञ्यङ्", "युस्", "ण", "म", "न", "ना", "रा", "र", "व", "श", "भ", "ति", "ड", "मिनि", "ग्मिनि", "स", "स्न", vowels = 1)
+        put("छण्", "छस्", "ढ", "आमिनि", "रूप्य", "एण्य", "देश्य", vowels = 2)
     }
 
     /**
@@ -179,14 +203,14 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
      * on its first vowel (3.1.3).
      */
     fun taddhita(surface: String, stem: AccentedWord, affix: String): List<AccentedForm> {
-        val taddhita = requireNotNull(taddhitas[affix]) { "The accent of a word in $affix is not worked out." }
+        val taddhita = requireNotNull(taddhitas[affix.replace("ँ", "")]) { "The accent of a word in $affix is not worked out." }
         val total = surface.toVarnas().count { it is Svara }
         val first = total - taddhita.vowels
         val carrier = stem.accents.indexOfFirst { it != AccentType.ANUDATTA }
         val stemVowel = stem.surface.toVarnas().last()
         val antodatta = carrier == stem.accents.lastIndex
         val marks = when {
-            affix == "मतुप्" && antodatta && (stemVowel in hrasva || stem.surface == "रै") && stem.surface != "त्रि" -> setOf(SvaraMark.HRASVA_MATUP)
+            affix.replace("ँ", "") == "मतुप्" && antodatta && (stemVowel in hrasva || stem.surface == "रै") && stem.surface != "त्रि" -> setOf(SvaraMark.HRASVA_MATUP)
             // यतोऽनावः: a word of two vowels in यत् is accented at the start, save नाव्य.
             affix == "यत्" && total == 2 && stem.surface != "नौ" -> setOf(SvaraMark.DVYAC_YAT)
             else -> taddhita.marks.toSet()

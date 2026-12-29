@@ -40,6 +40,9 @@ object AccaGhehSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
 
+        // क्रोष्टु may first be like a stem in तृच् (7.1.97), which waits for the markers of ङि to go: क्रोष्टरि, क्रोष्टौ.
+        if (stem.upadesha == "क्रोष्टु" && affix.itDesignations.isNotEmpty() || stem.upadesha == "क्रोष्टु" && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.NGA) return false
+
         val isGhi = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.GHI }
         if (!isGhi) return false
         if (context.effectiveContext.rupa.linga == dev.panini.core.Linga.NAPUMSAKA) return false // नुम् (7.1.73) comes first: वारिणि

@@ -198,7 +198,8 @@ class VoiceRoleConstructionTest {
     @Test fun `a homonym takes its root from the written form`() {
         assertEquals(dev.panini.core.DhatuGana.BHVADI, rootOf("वानर + सुँ वृक्ष + ङि वसँ + लट् + तिप्")?.gana)
         assertEquals(dev.panini.core.DhatuGana.BHVADI, rootOf("शत्रु + शस् जि + लट् + तिप्")?.gana)
-        assertEquals(null, rootOf("अस्मद् + सुँ मनँ + लट् + इट्"), "मन् has no bhvādi entry, so the form must name its vikaraṇa.")
+        assertEquals(null, rootOf("राम + सुँ ऋधुँ + लट् + तिप्"), "ऋध् is दिवादि and स्वादि, so the form must name its vikaraṇa.")
+        assertEquals(dev.panini.core.DhatuGana.DIVADI, rootOf("अस्मद् + सुँ मनँ + लट् + इट्")?.gana, "The चुरादि मन् would have णिच् (3.1.25).")
         assertEquals(dev.panini.core.DhatuGana.DIVADI, rootOf("अस्मद् + सुँ मनँ + श्यन् + लट् + इट्")?.gana)
     }
 

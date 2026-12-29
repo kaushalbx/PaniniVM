@@ -127,6 +127,37 @@ class FifthRoundFeaturesTest {
         gives("शून्य", "$close ।\n$close अन्यथा शून्य + अम् $print ।\n")
     }
 
+    @Test fun `a purpose that is a comparison is checked after the action`() {
+        val aim = "अङ्क + अम् अष्टन् + भिस् सम + अम् डुकृञ् + तुमुँन्"
+        gives("अष्ट", five + "$aim $addThree ।\nअङ्क + अम् $print ।\n")
+        fails("PURPOSE_UNMET", five + "अङ्क + अम् दशन् + भिस् सम + अम् डुकृञ् + तुमुँन् $addThree ।\n")
+        gives("शून्य", five + "अङ्क + अम् दशन् + भ्यस् अधिक + अम् डुकृञ् + तुमुँन् $addThree अन्यथा शून्य + अम् $print ।\n")
+        gives("अष्ट", five + "अङ्क + अम् दशन् + भ्यस् न्यून + अम् डुकृञ् + तुमुँन् $addThree ।\nअङ्क + अम् $print ।\n")
+        gives("अष्ट", five + "$aim $addThree ततः अङ्क + अम् $print ।\n")
+        gives("पञ्चन्", "द्वि + औट् त्रि + शस् च युज् + णिच् + तुमुँन् पञ्चन् + शस् $print ।\n")
+        assertEquals("अङ्कम् अष्टाभिः समं कर्तुम् अङ्कं त्रिभिः वर्धय", PvmUktiSadhaka().sadhayaLine("$aim $addThree ।").trimEnd('।', ' ', '\n'))
+    }
+
+    @Test fun `a purpose may be a state, a size or a member`() {
+        val put = "राशि + ङि चतुर् + शस् नि + क्षिपँ + ल्यप् राशि + ङि स्था + णिच् + लोट् + सिप्"
+        val close = "द्वार + अम् पिहित + च्वि डुकृञ् + उ + लोट् + सिप्"
+        val otherwise = "अन्यथा शून्य + अम् $print ।\n"
+        gives("पिहित", "द्वार + अम् पिहित + अम् डुकृञ् + तुमुँन् $close ।\nद्वार + अम् $print ।\n")
+        gives("शून्य", "द्वार + अम् विवृत + अम् डुकृञ् + तुमुँन् $close $otherwise")
+        fails("PURPOSE_UNMET", "द्वार + अम् विवृत + अम् डुकृञ् + तुमुँन् $close ।\n")
+        gives("[एक, द्वि, त्रि, चतुर्]", list + "राशि + अम् चतुर् + तयप् + अम् डुकृञ् + तुमुँन् $put ।\nराशि + अम् $print ।\n")
+        gives("शून्य", list + "राशि + अम् पञ्चन् + तयप् + अम् डुकृञ् + तुमुँन् $put $otherwise")
+        gives("[एक, द्वि, त्रि, चतुर्]", list + "राशि + ङि चतुर् + शस् डुकृञ् + तुमुँन् $put ।\nराशि + अम् $print ।\n")
+        fails("PURPOSE_UNMET", list + "राशि + ङि अष्टन् + शस् डुकृञ् + तुमुँन् $put ।\n")
+        assertEquals("द्वारं पिहितं कर्तुं द्वारं पिहितीकुरु", PvmUktiSadhaka().sadhayaLine("द्वार + अम् पिहित + अम् डुकृञ् + तुमुँन् $close ।").trimEnd('।', ' ', '\n'))
+        assertEquals("राशौ त्रीणि कर्तुं राशौ त्रीणि निक्षिप", PvmUktiSadhaka().sadhayaLine("राशि + ङि त्रि + शस् डुकृञ् + तुमुँन् राशि + ङि त्रि + शस् नि + क्षिपँ + लोट् + सिप् ।").trimEnd('।', ' ', '\n'))
+    }
+
+    @Test fun `भवेत् tests what a list holds`() {
+        gives("एक", list + "राशि + ङि त्रि + जस् भू + लिङ् + झि ।\nन राशि + ङि पञ्चन् + जस् भू + लिङ् + झि ।\nएक + अम् $print ।\n")
+        fails("SHOULD_HOLD", list + "राशि + ङि पञ्चन् + जस् भू + लिङ् + झि ।\n")
+    }
+
     @Test fun `a list that is no kośa's lines is refused`() = fails("NOT_AN_ENTRY", name + "राशि + सुँ कोश + क्यङ् + लोट् + त ।\n")
 
     @Test fun `the new forms read as Sanskrit`() {

@@ -23,7 +23,7 @@ object SankhyayahStanahSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SVARA,
 ), DerivationSutra {
     private fun governs(s: SamasaSvara): Boolean =
-        s.bahuvrihi && s.firstIsNumber && s.second in setOf("स्तन", "स्तना")
+        s.bahuvrihi && s.firstIsNumber && s.second in setOf("स्तन", "स्तना") && SamasaSense.CHANDASI !in s.senses
 
     override fun matches(context: DerivationState) = context.context.svaraStep?.samasa?.let(::governs) == true
 

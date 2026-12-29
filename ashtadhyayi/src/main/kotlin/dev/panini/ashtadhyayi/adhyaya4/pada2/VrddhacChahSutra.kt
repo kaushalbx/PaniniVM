@@ -7,7 +7,8 @@ import dev.panini.derivation.*
 object VrddhacChahSutra : TaddhitaAffixSutra(
     "4.2.114", "वृद्धाच्छः",
     "वृद्धसंज्ञक प्रातिपदिक से शैषिक अर्थों में छ होता है।",
-    TaddhitaArtha.shaishika, listOf("छ"),
+    // 4.3.47 is taught of words for time, which have ठञ् (4.3.11).
+    TaddhitaArtha.shaishika - DerivationalMeaning.DEYA_RNA, listOf("छ"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isVrddhaStem()
 }

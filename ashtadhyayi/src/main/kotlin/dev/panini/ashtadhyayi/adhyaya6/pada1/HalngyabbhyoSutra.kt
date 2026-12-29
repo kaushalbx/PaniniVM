@@ -10,6 +10,7 @@ import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.hasApFormation
 import dev.panini.derivation.matchesAnyAffix
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
@@ -71,7 +72,9 @@ object HalngyabbhyoSutra : Sutra<DerivationState, DerivationChange>(
             // also as a compound's final member: राजलक्ष्मीः
             nonNgiIiStems.none { it.size <= stem.varnas.size && stem.varnas.takeLast(it.size) == it }
         val endsInDirghaFeminine = stem.kind != TermKind.DHATU && !stem.isDhatuStem() && // ग्रामणीः, गोपाः
-            (final == Svara.AA || (final == Svara.II && ngiFormed))
+            // The आ of आप् is feminine; that of राः or पन्थाः is not (Kāśikā).
+            (final == Svara.AA && (stem.hasApFormation() || context.effectiveContext.rupa.linga == dev.panini.core.Linga.STRI ||
+                stem.upadeshaVarnas.lastOrNull() == Svara.AA) || (final == Svara.II && ngiFormed))
 
         return endsInHal || endsInDirghaFeminine
     }

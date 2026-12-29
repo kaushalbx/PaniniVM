@@ -37,8 +37,7 @@ object RtyakahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val appliesByDefault = false
     private fun target(state: DerivationState): DerivationTerm? {
-        val (left, last, first) = state.vowelBoundary() ?: return null
-        return left.takeIf { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AK, last) && first == Svara.R }
+        return state.vowelBoundary { last, first -> Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AK, last) && first == Svara.R }
     }
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState) = applyAll(context).first()

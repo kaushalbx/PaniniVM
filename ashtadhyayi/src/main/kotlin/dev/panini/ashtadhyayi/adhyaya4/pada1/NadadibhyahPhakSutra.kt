@@ -30,12 +30,12 @@ object NadadibhyahPhakSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        HasRequestedMeaning(DerivationalMeaning.APATYA).matches(context) &&
+        (HasRequestedMeaning(DerivationalMeaning.APATYA).matches(context) || HasRequestedMeaning(DerivationalMeaning.GOTRA).matches(context)) &&
             context.terms.any { term ->
                 term.kind == TermKind.PRATIPADIKA &&
                     GanaPatha.isEligibleMember(57, term.surface, term.lexicalUses)
             } &&
-            context.allEffectiveTerms.none { it.upadesha == "फक्" }
+            context.allEffectiveTerms.none { it.kind == TermKind.PRATYAYA }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         state = context.addTerm(

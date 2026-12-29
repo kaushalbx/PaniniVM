@@ -51,6 +51,8 @@ object HrasvasyaGunaSutra : Sutra<DerivationState, DerivationChange>(
         val finalVowel = stem.varnas.lastOrNull() as? Svara
         val isShort = finalVowel?.isHrasva == true && finalVowel != Svara.A && finalVowel != Svara.L
 
+        // The short vowel of 7.3.107 stays, or the sūtra would be useless (Kāśikā): हे कुमारि, not *हे कुमारे.
+        if (context.substitutions.any { it.targetId == stem.id && it.sutra == "7.3.107" }) return false
         return isSambuddhi && isShort
     }
 

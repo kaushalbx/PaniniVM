@@ -59,6 +59,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val rightTerm = context.terms[index + 1]
             if (rightTerm.upadesha == "इट्" && rightTerm.varnas.lastOrNull() == Vyanjana.TTA) return@any false
             if (abhyasaWaits(context, leftTerm)) return@any false
+            if (leftToOthers(context, rightTerm)) return@any false
             if (VrddhirEciSutra.isNumeralPair(leftTerm, rightTerm)) return@any false
             if (context.upasargaWaitsForLyap(leftTerm)) return@any false
             // The अट् or आट् of लङ् comes before यक् joins the ending: ऐज्येताम्.
@@ -80,7 +81,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             val right = rightTerm.varnas.firstOrNull() ?: return@any false
             val leftVarnas = leftTerm.varnas
             val isA = leftVarnas.lastOrNull() in setOf(Svara.A, Svara.AA)
-            val previousEndsInEc = index > 0 && context.terms[index - 1].varnas.lastOrNull()?.let {
+            val previousEndsInEc = index > 0 && !context.isSentence && context.terms[index - 1].varnas.lastOrNull()?.let {
                 engine.contains(Pratyahara.EC, it)
             } == true
             val isFutureSya = leftTerm.kind == TermKind.PRATYAYA && leftTerm.upadesha == Vikarana.SYA.upadesha &&
@@ -91,6 +92,10 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                 isA && engine.contains(Pratyahara.AC, right)
         }
     }
+
+    /** In a sentence a word in अ, आ or an एच् belongs to 6.1.101 or 6.1.88, whichever boundary it stands at. */
+    private fun leftToOthers(context: DerivationState, right: dev.panini.derivation.DerivationTerm): Boolean = context.isSentence &&
+        right.varnas.firstOrNull()?.let { it == Svara.A || Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, it) || it == Svara.AA } == true
 
     /**
      * The vowel of a लिट् abhyāsa meets the root only once the root has its final form: ऋ + णल् first takes vṛddhi
@@ -134,6 +139,8 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                 terms[position].varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
                 !(terms[position].id == "upasarga_1" && terms[position + 1].varnas.firstOrNull() in setOf(Svara.A, Svara.AA)) &&
                 !abhyasaWaits(context, terms[position]) &&
+                !leftToOthers(context, terms[position + 1]) &&
+                !(context.isSentence && context.isBlockedAtBoundary(sutra, terms[position].id, terms[position + 1].id)) &&
                 !VrddhirEciSutra.isNumeralPair(terms[position], terms[position + 1]) &&
                 !(terms[position].upadesha == "आट्" && terms[position].createdBySutra == "6.4.72") &&
                 !(terms[position + 1].upadesha == "आम्" && position + 1 != terms.lastIndex) &&
@@ -143,7 +150,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
                     TaddhitaAffix.entries.any(terms[position + 1]::hasCurrentAffix))) &&
                 (terms[position].kind == TermKind.PRATIPADIKA ||
                     terms[position].varnas.let { it.getOrNull(it.lastIndex - 1) != Vyanjana.NA }) &&
-                (position == 0 ||
+                (position == 0 || context.isSentence ||
                     terms[position - 1].varnas.lastOrNull()?.let {
                         !Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, it)
                     } != false ||

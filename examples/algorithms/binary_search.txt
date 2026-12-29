@@ -4,7 +4,7 @@
 # the place lies after मध्य, so आदि moves past it; otherwise अन्त comes to मध्य.
 # When आदि meets अन्त, the member there is the sought number if it is present.
 एकं त्रीणि चत्वारि षट् सप्त नव दश इति दत्तसूची नाम सङ्ख्यानां सूची अस्ति ।
-लक्ष्यः नव भवतु ।
+लक्ष्यं नव भवतु ।
 
 आदिः एकः भवतु ।
 दत्तसूचीं गणयित्वा अन्ते स्थापय ।

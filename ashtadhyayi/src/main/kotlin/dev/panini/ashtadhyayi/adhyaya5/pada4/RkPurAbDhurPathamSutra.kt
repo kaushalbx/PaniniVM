@@ -32,15 +32,11 @@ object RkPurAbDhurPathamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         val last = context.padas.last().upadesha
-        return last == "ऋच्" || last == "पुर" || last == "अप्" || last == "धूर्" || last == "पथिन्"
+        return last == "ऋच्" || last == "पुर्" || last == "अप्" || last == "धुर्" || last == "पथिन्"
     }
 
-    override fun apply(context: SamasaRuleContext): SamasaRuleResult {
-        val compoundStem = context.padas.joinToString("") { it.upadesha } + "अ"
-        return SamasaRuleResult.Formed(
-            compoundStem = compoundStem,
-            explanation = "5.4.74 adds Samāsānta 'a' suffix for ṛc/pur/ap/dhur/pathin ending compound '$compoundStem'.",
-            samasantaSuffix = "अ",
-        )
-    }
+    /** The इन् of पथिन् drops before the affix (6.4.144): त्रिपथ. */
+    override fun apply(context: SamasaRuleContext) = if (context.padas.last().upadesha == "पथिन्")
+        formedWithFinalMember(context, context.padas.last().varnas.dropLast(2) + dev.panini.shiksha.Svara.A)
+    else formedWithSuffix(context, listOf(dev.panini.shiksha.Svara.A))
 }

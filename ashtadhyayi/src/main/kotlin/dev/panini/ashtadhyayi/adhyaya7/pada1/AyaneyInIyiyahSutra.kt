@@ -44,7 +44,7 @@ object AyaneyInIyiyahSutra : Sutra<DerivationState, DerivationChange>(
         val pratyaya = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         if (pratyaya.varnas.firstOrNull() !in initialSubstitutes) return false
         // छ, ख and घ stand without a final marker; the घ् of 5.2.40 is in वतुप्.
-        if (pratyaya.upadesha in setOf("छ", "ख", "घ") || "5.2.40" in pratyaya.establishedBySutras) return "7.1.2" !in pratyaya.establishedBySutras
+        if (pratyaya.upadesha in setOf("छ", "ख", "घ", "ढ", "ष्फक्") || "5.2.40" in pratyaya.establishedBySutras) return "7.1.2" !in pratyaya.establishedBySutras
         val designations = pratyaya.itDesignations + pratyaya.deferredItDesignations
         return designations.any { it.sutra == "1.3.3" && pratyaya.varnas.lastIndex in it.varnaIndices }
     }
@@ -54,7 +54,8 @@ object AyaneyInIyiyahSutra : Sutra<DerivationState, DerivationChange>(
         val pratyaya = context.terms[pratyayaIndex]
 
         val first = pratyaya.varnas.first()
-        val replacementVarnas = initialSubstitutes.getValue(first)
+        // In ढ्रक् the य् of एय् stands before र् and goes by 6.1.66 लोपो व्योर्वलि: गौधेर, काणेर.
+        val replacementVarnas = initialSubstitutes.getValue(first).let { if (pratyaya.upadesha == "ढ्रक्") it.dropLast(1) else it }
         val replacement = replacementVarnas.toDevanagari()
         val replacedCount = 1 // the अ after it stays: आग्नेय, वत्सीय.
         val remainder = pratyaya.varnas.drop(replacedCount)
@@ -76,7 +77,8 @@ object AyaneyInIyiyahSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             state = context.copy(
                 terms = newTerms,
-                stage = DerivationStage.PRATYAYA_SELECTED,
+                // छ, ख and घ have no marker to lose, so nothing else would take the derivation on: स्वस्रीय, वायवीय.
+                stage = if (pratyaya.upadesha in setOf("छ", "ख", "घ", "ढ", "ष्फक्")) DerivationStage.IT_PROCESSED else DerivationStage.PRATYAYA_SELECTED,
             ),
             explanation = "7.1.2 substitutes $replacement for initial ${first.devanagari} of pratyaya.",
         )

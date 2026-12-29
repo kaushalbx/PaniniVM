@@ -77,6 +77,7 @@ bug to report.
 | `RESULT_ORDERING_AGREEMENT` | An ordering word and `फल` differ in case or number. | §6.4 |
 | `RESULT_TYPE_MISMATCH` | *Warning.* A procedure returns a literal of another type than it declares. | §15 |
 | `OLDER_KEPT_RESULT` | *Warning.* `ततः फल + अम् X + ङि स्था + णिच्` keeps a result the older way; the editor offers `ततः X + ङि स्था + णिच्`. | §16.1 |
+| `OLDER_FOLD_START` | *Warning.* A fold's first value in the dative; the fix says it with the ablative and `आङ् + रभँ + ल्यप्`. | §16.1 |
 | `OLDER_LAST_MEMBER` | *Warning.* The last member read from an accusative collection; the fix writes it in the genitive. | §16.1 |
 | `OLDER_SLICE` | *Warning.* A slice with `भज्`, an instrumental start and a dative end. | §16.1 |
 | `OLDER_ARGUMENT_LABEL` | *Warning.* A procedure argument labelled in the genitive; the fix writes the slot in the locative. | §16.1 |
@@ -151,6 +152,7 @@ bug to report.
 | `DOES_NOT_SUCCEED` | The program states its own failure (`… न सिध्यति`), with its cause. | §19.8 |
 | `PROHIBITED` | A sentence made true what `मा` forbids. | §19.14 |
 | `NO_FORMER_VALUE` | `चरट्` or `कुतः` of a name that has not changed, or that nothing has set. | §19.16 |
+| `PURPOSE_UNMET` | The action is done, and what its `तुमुँन्` clause aimed at (a comparison, a state, a size or a member) has not come about. | §19.19 |
 | `ALREADY_SO` | च्वि of something that is so already. | §19.18 |
 | `TRIAL_OUTPUT` | A लृङ् trial prints. | §19.5 |
 | `UNSETTLED` | A `यङ्` call still changed after 1000 applications. | §19.6 |

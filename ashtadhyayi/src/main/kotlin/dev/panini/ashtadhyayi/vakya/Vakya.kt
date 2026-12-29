@@ -102,8 +102,8 @@ object VakyaReader {
     private fun DerivationState.verbalRoot(): DerivationTerm? =
         terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }
             // A stem stated to be a root with a kṛt affix that leaves nothing (ग्रामणी, स्वभू) is that root.
-            ?: terms.lastOrNull { it.kind == TermKind.PRATIPADIKA && it.sourceDhatuId != null &&
-                it.sourceSuffixUpadeshas.any { s -> s in dev.panini.ashtadhyayi.adhyaya6.pada4.zeroKrtAffixes } }
+            ?: terms.lastOrNull { it.kind == TermKind.PRATIPADIKA && (it.upadesha == "भ्रू" /* 6.4.77 names it with the roots */ || it.sourceDhatuId != null &&
+                it.sourceSuffixUpadeshas.any { s -> s in dev.panini.ashtadhyayi.adhyaya6.pada4.zeroKrtAffixes }) }
 
     private fun DerivationTerm.dhatuUpadesha(): String =
         sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: upadesha

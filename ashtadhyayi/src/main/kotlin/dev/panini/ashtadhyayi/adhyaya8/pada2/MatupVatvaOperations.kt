@@ -23,7 +23,7 @@ internal class MatupSite(val stem: DerivationTerm, val matup: DerivationTerm)
 private val matVarnas = listOf(Vyanjana.MA, Svara.A, Vyanjana.TA)
 
 internal fun DerivationState.matupSite(): MatupSite? {
-    val matup = terms.firstOrNull { it.upadesha == "मतुँप्" && it.varnas == matVarnas } ?: return null
+    val matup = terms.firstOrNull { it.upadesha in setOf("मतुँप्", "ड्मतुँप्") && it.varnas == matVarnas } ?: return null
     val stem = terms.lastOrNull { it.kind == TermKind.PRATIPADIKA } ?: return null
     return MatupSite(stem, matup)
 }

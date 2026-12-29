@@ -44,7 +44,9 @@ internal object ProgramAgentConstruction {
         val hasGenitive = allNominals.any { n -> n.supCandidates.isNotEmpty() && n.supCandidates.all { it.vibhakti == Vibhakti.SASTHI } }
         fun isPredicate(n: dev.panini.analysis.SubantaAnalysis) = stemOf(n) in predicateStems ||
             (copular && hasGenitive && stemOf(n) in setOf("आदि", "अन्त"))
-        val nominatives = allNominals.filterIndexed { at, n ->
+        // असौ पुरुषः धनिकः अस्ति, चत्वारः पुत्राः भवन्ति: what describes a noun beside it is not the subject.
+        val describing = VoiceRoleConstruction.describers(sentence, allNominals).map { allNominals[it].pada }
+        val nominatives = allNominals.filterIndexed { at, n -> describing.none { it === n.pada } &&
             namedDeclarations.none { it === n.pada } && n.supCandidates.isNotEmpty() &&
                 // अपवादः प्रक्रिया: the kind qualifies the procedure, which is the subject.
                 n.supCandidates.all { it.vibhakti == Vibhakti.PRATHAMA } && !isPredicate(n) && !(declared && allNominals.getOrNull(at + 1)?.pada?.sourceText?.replace(" ", "") == "प्रक्रिया+सुँ") }
@@ -55,6 +57,7 @@ internal object ProgramAgentConstruction {
             val relation = frame.relations.singleOrNull { it.participant.pada === nominal.pada }
                 ?: return@mapIndexedNotNull null
             if (namedDeclarations.any { it === nominal.pada }) return@mapIndexedNotNull appositive(index, nominal, relation)
+            if (describing.any { it === nominal.pada }) return@mapIndexedNotNull appositive(index, nominal, relation)
             // The stated subject precedes its predicate in a value declaration.
             if (copular && valueDeclaration && firstNominative != null && nominal !== firstNominative) return@mapIndexedNotNull appositive(index, nominal, relation)
             if (copular && isPredicate(nominal)) return@mapIndexedNotNull appositive(index, nominal, relation)

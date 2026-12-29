@@ -113,6 +113,8 @@ enum class SamasaSemanticRelation {
     BLOOD_RELATION,
     /** The coordinated members are names of deities. */
     DEVATA_COORDINATION,
+    /** The members are enemies by nature (2.4.9): अहिनकुलम्. */
+    PERPETUAL_ENMITY,
     /** The compound is used as a proper name (saṃjñā). */
     PROPER_NAME,
     /** Saha denotes extension through the end of a text. */

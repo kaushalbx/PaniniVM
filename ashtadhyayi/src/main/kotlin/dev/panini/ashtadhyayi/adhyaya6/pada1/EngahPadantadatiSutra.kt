@@ -6,6 +6,7 @@ import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.matchesAffix
 import dev.panini.core.TingAffix
 import dev.panini.shiksha.Samjna
@@ -39,9 +40,13 @@ object EngahPadantadatiSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if (context.terms.size < 2) return false
-        val left = context.terms[context.terms.size - 2]
-        val right = context.terms.last()
+        return boundary(context) != null
+    }
+
+    private fun boundary(context: DerivationState): Int? =
+        context.wordBoundaries().firstOrNull { eligible(context, context.terms[it], context.terms[it + 1]) }
+
+    private fun eligible(context: DerivationState, left: DerivationTerm, right: DerivationTerm): Boolean {
         if (context.isBlockedAtBoundary(sutra, left.id, right.id)) return false
         if (context.effectiveContext.rupa.lakara in setOf(
                 Lakara.LANG,
@@ -66,8 +71,9 @@ object EngahPadantadatiSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val terms = context.terms
-        val left = terms[terms.size - 2]
-        val right = terms.last()
+        val index = requireNotNull(boundary(context))
+        val left = terms[index]
+        val right = terms[index + 1]
 
         // Pūrvarūpa: the first vowel stays, the second disappears (represented by avagraha in modern script)
         val deleted = context.deleteTermVarnas(right.id, 0, 1, sutra)
@@ -75,7 +81,7 @@ object EngahPadantadatiSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             state = deleted.addTermOrthographicSign(
                 right.id, OrthographicSignPlacement(OrthographicSign.AVAGRAHA, 0),
-            ).copy(stage = DerivationStage.FINAL),
+            ).boundarySettled(),
             explanation = "6.1.109: Pūrvarūpa substitution for final ${left.varnas.last().devanagari} + अ."
         )
     }

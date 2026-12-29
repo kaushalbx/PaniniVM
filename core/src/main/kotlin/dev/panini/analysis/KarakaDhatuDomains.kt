@@ -300,7 +300,7 @@ object KarakaDhatuDomains {
             dev.panini.core.Upasarga.PARA in verb.upasargaIdentities &&
             verb.dhatu.mulaDhatu in setOf("जि", "जि॒")
     }
-    fun isVarana(dhatu: DhatuIdentity): Boolean = dhatu.exact("वृ", "वारय")
+    fun isVarana(dhatu: DhatuIdentity): Boolean = dhatu.exact("वृ", "वृञ्", "वारय")
 
     fun isVarana(context: KarakaRuleContext): Boolean {
         val root = actionRoot(context) ?: return isVarana(context.dhatu) ||

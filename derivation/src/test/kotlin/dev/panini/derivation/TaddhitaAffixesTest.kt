@@ -69,7 +69,7 @@ class TaddhitaAffixesTest {
         धेनु|SAMUHA||धैनुक
         केश|SAMUHA|ACITTA|कैश्य कैशिक
         अश्व|SAMUHA||अश्वीय आश्व
-        छन्दस्|ADHYAYANA_VEDANA||छान्दस
+        छन्दस्|ADHYAYANA_VEDANA||श्रोत्रिय छान्दस
         व्याकरण|ADHYAYANA_VEDANA|PADANTA_YAN|वैयाकरण
         उत्पात|ADHYAYANA_VEDANA||औत्पात
         मुहूर्त|ADHYAYANA_VEDANA||मौहूर्त
@@ -260,7 +260,7 @@ class TaddhitaAffixesTest {
         मधु|MATVARTHA||मधुर
         केश|MATVARTHA||केशव केशिन् केशिक केशवत्
         दण्ड|MATVARTHA||दण्डिन् दण्डिक दण्डवत्
-        व्रीहि|MATVARTHA||व्रीहिन् व्रीहिक व्रीहिमत्
+        व्रीहि|MATVARTHA||व्रीहिल व्रीहिन् व्रीहिक व्रीहिमत्
         माया|MATVARTHA||मायाविन् मायिन् मायिक मायावत्
         यशस्|MATVARTHA||यशस्विन् यशस्वत्
         मेधा|MATVARTHA||मेधाविन् मेधावत्

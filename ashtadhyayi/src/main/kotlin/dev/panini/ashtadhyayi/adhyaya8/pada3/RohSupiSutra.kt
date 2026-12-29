@@ -15,7 +15,7 @@ object RohSupiSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Niyama, action = SutraAction.NIYAMA, scope = SutraScope.DERIVATION,
     stage = SutraStage.VISARJANIYA, blocks = setOf("8.3.15"),
 ), DerivationSutra {
-    private val rutvaSources = setOf("8.2.66", "8.3.6", "8.3.7", "8.3.10", "8.3.12")
+    private val rutvaSources = setOf("8.2.66", "8.2.68", "8.3.6", "8.3.7", "8.3.10", "8.3.12")
     private fun target(state: DerivationState): Pair<DerivationTerm, DerivationTerm>? {
         for (index in 0 until state.terms.lastIndex) {
             val left = state.terms[index]

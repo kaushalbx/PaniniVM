@@ -7,7 +7,7 @@ internal val prakrtiUttara = setOf("भ्राज्", "पात्", "वे
 
 internal fun nanContext(c: SamasaRuleContext) =
     c.padas.size >= 2 &&
-    c.samasaType == SamasaType.NAN_TATPURUSA &&
+    c.samasaType in setOf(SamasaType.NAN_TATPURUSA, SamasaType.BAHUVRIHI) &&
     c.purvaPada.upadesha in setOf("न", "नञ्")
 
 internal fun prefixed(prefix: String, c: SamasaRuleContext) = prefix + c.padas.drop(1).joinToString("") { it.upadesha }

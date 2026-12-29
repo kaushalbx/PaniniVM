@@ -126,6 +126,30 @@ class PvmVerbNeedsIntention : PvmEditIntention("Add what this verb takes…") {
     }
 }
 
+/** Says what a command is for, so that it is checked once the command is done (§19.19). */
+class PvmPurposeIntention : PvmEditIntention("Say what this is for, and check it…") {
+    private fun found(editor: Editor?, file: PsiFile?) =
+        (file as? PvmFile)?.canonicalDocument()?.let { PvmPurpose.of(it, editor?.caretModel?.offset ?: return null) }
+
+    override fun isAvailable(project: Project, editor: Editor?, file: PsiFile?): Boolean = found(editor, file) != null
+
+    override fun invoke(project: Project, editor: Editor?, file: PsiFile?) {
+        val (place, purposes) = found(editor, file) ?: return
+        choose(editor ?: return, "What it is for", purposes, { "${it.text.trim()}    ${it.meaning}" }) { put(project, editor, file, place, it) }
+    }
+
+    internal fun put(project: Project, editor: Editor, file: PsiFile?, place: Int, purpose: Purpose) =
+        WriteCommandAction.runWriteCommandAction(project, familyName, null, {
+            editor.caretModel.moveToOffset(place)
+            val manager = TemplateManager.getInstance(project)
+            val template = manager.createTemplate("", "").apply { isToReformat = false }
+            template.addTextSegment(purpose.before)
+            template.addVariable("VALUE", TextExpression(purpose.value), true)
+            template.addTextSegment(purpose.after)
+            manager.startTemplate(editor, template)
+        }, *listOfNotNull(file).toTypedArray())
+}
+
 /** Names the file a called procedure comes from, so that no other file's procedure of that name can be meant. */
 class PvmImportProcedureIntention : PvmEditIntention("Import this procedure") {
     private class Import(val procedure: String, val files: List<String>)

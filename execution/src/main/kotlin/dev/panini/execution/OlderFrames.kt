@@ -12,11 +12,13 @@ import dev.panini.vyakaranam.ast.grammaticalInvocations
  * differs only in one ending, that ending is the fix.
  * - The last member with the collection in the accusative: `सूची + अम् अन्तिम + अम् उद् + हृ` → the collection in the genitive (§7.11).
  * - A slice with भज्, an instrumental start and a dative end → genitive whole, ablative start, `पर्यन्तम्` end (§7.9); no automatic fix.
+ * - The first value of a fold in the dative: `शून्य + ङे` → `शून्य + ङसिँ आङ् + रभँ + ल्यप्` (§7.6).
  * - A procedure argument labelled in the genitive (षष्ठी) before its value → the label in the locative (§11.3).
  */
 internal object OlderFrames {
     const val LAST_MEMBER = "OLDER_LAST_MEMBER"
     const val SLICE = "OLDER_SLICE"
+    const val FOLD_START = "OLDER_FOLD_START"
     const val ARGUMENT_LABEL = "OLDER_ARGUMENT_LABEL"
 
     private fun SubantaPada.only(case: Vibhakti) = sup.affixCandidates.isNotEmpty() && sup.affixCandidates.all { it.vibhakti == case }
@@ -30,7 +32,7 @@ internal object OlderFrames {
                 .getOrNull()?.parameters.orEmpty().map { it.nameStem }
         }.toSet()
         return sentences.flatMap { it.program?.grammaticalInvocations().orEmpty() }.flatMap { invocation ->
-            lastMember(source, invocation) + slice(source, invocation) + argumentLabels(source, invocation, parameters)
+            lastMember(source, invocation) + slice(source, invocation) + foldStart(source, invocation) + argumentLabels(source, invocation, parameters)
         }
     }
 
@@ -61,6 +63,18 @@ internal object OlderFrames {
         return listOf(PrakriyaDiagnostic(span.start, span.endExclusive - span.start,
             "A slice is written with a genitive whole, an ablative start and a पर्यन्तम् end (§7.9).",
             PrakriyaDiagnosticSeverity.WARNING, code = SLICE, offendingText = text))
+    }
+
+    private fun foldStart(source: String, invocation: Invocation): List<PrakriyaDiagnostic> {
+        val vakya = invocation.vakya as? AkhyataVakya ?: return emptyList()
+        if (!FoldStart.isFold(vakya.tinganta)) return emptyList()
+        val first = vakya.padas.filterIsInstance<SubantaPada>().firstOrNull { it.sup.text in setOf("ङे", "भ्याम्", "भ्यस्") } ?: return emptyList()
+        val (span, text) = written(source, first) ?: return emptyList()
+        if (source.substring(span.endExclusive).trimStart().startsWith("आङ्")) return emptyList()
+        val fix = text.replace(Regex("""\+\s*ङे$"""), "+ ङसिँ") + " आङ् + रभँ + ल्यप्"
+        return listOf(PrakriyaDiagnostic(span.start, span.endExclusive - span.start,
+            "A fold begins from its first value, in the ablative with आरभ्य (§7.6): $fix.",
+            PrakriyaDiagnosticSeverity.WARNING, replacement = fix, code = FOLD_START, offendingText = text))
     }
 
     private fun argumentLabels(source: String, invocation: Invocation, parameters: Set<String>): List<PrakriyaDiagnostic> {

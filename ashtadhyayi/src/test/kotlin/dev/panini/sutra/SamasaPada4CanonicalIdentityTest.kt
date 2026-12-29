@@ -10,6 +10,9 @@ class SamasaPada4CanonicalIdentityTest {
         val expected = linkedMapOf(
             "2.4.2" to "द्वन्द्वश्च प्राणितूर्यसेनाङ्गानाम्",
             "2.4.6" to "जातिरप्राणिनाम्",
+            "2.4.17" to "स नपुंसकम्",
+            "2.4.29" to "रात्राह्नाहाः पुंसि",
+            "2.4.9" to "येषां च विरोधः शाश्वतिकः", "2.4.30" to "अपथं नपुंसकम्",
         )
         val actual = Adhyaya2Pada4.sutras
             .filterIsInstance<SamasaSutra>()

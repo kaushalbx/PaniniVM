@@ -133,6 +133,103 @@ class CompoundAccentTest {
         6.2.194|उपदेव|3|उप:0|देव|TATPURUSA|AVYAYA|
         6.2.2|उपगौर|0|उप:0|गौर|TATPURUSA|AVYAYA|
         6.2.197|द्विमूर्धन्|2 0|द्वि:0|मूर्धन्|BAHUVRIHI||
+        6.2.8|कुटीनिवात|1|कुटी:1|निवात|TATPURUSA||VATATRANA
+        6.2.9|रज्जुशारद|0|रज्जु:0|शारद|TATPURUSA||ANARTAVA
+        6.2.10|कठाध्वर्यु|1|कठ:1|अध्वर्यु|KARMADHARAYA||JATI
+        6.2.12|प्राच्यसप्तशम|0|प्राच्य:0|सप्तशम|KARMADHARAYA||DVIGU_UTTARAPADA,PRAMANA
+        6.2.14|भिक्षामात्र|1|भिक्षा:1|मात्र|TATPURUSA||NAPUMSAKA
+        6.2.21|गमनाशङ्क|0|गमन:0|आशङ्क|TATPURUSA||SAMBHAVANA
+        6.2.24|विस्पष्टकटुक|0|विस्पष्ट:0|कटुक|TATPURUSA||GUNAVACANA
+        6.2.25|गमनश्रेष्ठ|0|गमन:0|श्रेष्ठ|KARMADHARAYA||BHAVA
+        6.2.27|कुमारप्रत्येनस्|0|कुमार:2|प्रत्येनस्|KARMADHARAYA||
+        6.2.28|कुमारचातक|0 2|कुमार:2|चातक|KARMADHARAYA||PUGA
+        6.2.31|पञ्चदिष्टि|0 3|पञ्चन्:0|दिष्टि|DVIGU||
+        6.2.32|सांकाश्यसिद्ध|2|सांकाश्य:2|सिद्ध|TATPURUSA|SAPTAMI|
+        6.2.33|परित्रिगर्त|0|परि:0|त्रिगर्त|AVYAYIBHAVA||VARJYAMANA
+        6.2.34|शिनिवासुदेव|0|शिनि:0|वासुदेव|DVANDVA||ANDHAKAVRSHNI
+        6.2.36|आपिशलपाणिनीय|3|आपिशल:3|पाणिनीय|DVANDVA||ANTEVASIN
+        6.2.37|कार्तकौजप|1|कार्त:1|कौजप|DVANDVA||
+        6.2.39|क्षुल्लकवैश्वदेव|2|क्षुल्लक:2|वैश्वदेव|KARMADHARAYA||
+        6.2.42|कुरुगार्हपत|1|कुरु:1|गार्हपत|TATPURUSA||
+        6.2.56|प्रथमवैयाकरण|2 7|प्रथम:2|वैयाकरण|KARMADHARAYA||ACIROPASAMPATTI
+        6.2.60|राजप्रत्येनस्|0 4|राजन्:0|प्रत्येनस्|TATPURUSA||
+        6.2.61|नित्यप्रहसित|0 5|नित्य:0|प्रहसित|TATPURUSA||KTANTA,NITYA_ARTHA
+        6.2.65|याज्ञिकाश्व|0|याज्ञिक:2|अश्व|TATPURUSA||HARIN,DHARMYA
+        6.2.69|कुमारीदाक्ष|0|कुमारी:2|दाक्ष|TATPURUSA||KSHEPA,ANTEVASIN
+        6.2.73|रमणीयकारक|0|रमणीय:2|कारक|TATPURUSA||AKANTA,JIVIKA
+        6.2.74|उद्दालकपुष्पभञ्जिका|0|उद्दालकपुष्प:5|भञ्जिका|TATPURUSA||AKANTA,PRACAM_KRIDA
+        6.2.75|कमण्डलुग्राह|0|कमण्डलु:3|ग्राह|UPAPADA_TATPURUSA||ANNANTA,NIYUKTA
+        6.2.76|तुन्नवाय|0|तुन्न:1|वाय|UPAPADA_TATPURUSA||ANNANTA,SHILPI
+        6.2.77|तन्तुवाय|0|तन्तु:0|वाय|UPAPADA_TATPURUSA||ANNANTA,SAMJNA
+        6.2.81|युक्तारोहिन्|0|युक्त:1|आरोहिन्|TATPURUSA||
+        6.2.85|आश्रममुनि|0|आश्रम:2|मुनि|TATPURUSA||
+        6.2.86|आपिशलिशाला|0|आपिशलि:0|शाला|TATPURUSA||
+        6.2.87|ह्रदप्रस्थ|0|ह्रद:1|प्रस्थ|TATPURUSA||
+        6.2.88|मालाप्रस्थ|0|माला:1|प्रस्थ|TATPURUSA||
+        6.2.90|दत्तार्म|0|दत्त:1|अर्म|TATPURUSA||
+        6.2.91|भूतार्म|2|भूत:1|अर्म|TATPURUSA||
+        6.2.94|अञ्जनागिरि|2|अञ्जन:0|गिरि|TATPURUSA||SAMJNA
+        6.2.97|गर्गत्रिरात्र|1|गर्ग:0|त्रिरात्र|TATPURUSA||DVIGU_UTTARAPADA,KRATU
+        6.2.103|पूर्वपञ्चाल|1|पूर्व:0|पञ्चाल|KARMADHARAYA||GRAMA_JANAPADA_AKHYANA
+        6.2.104|पूर्वपाणिनीय|1|पूर्व:0|पाणिनीय|KARMADHARAYA||ANTEVASIN
+        6.2.105|सर्वपाञ्चालक|1|सर्व:0|पाञ्चालक|KARMADHARAYA||UTTARAPADA_VRDDHI
+        6.2.109|गार्गीबन्धु|1|गार्गी:0|बन्धु|BAHUVRIHI||
+        6.2.110|प्रधौतमुख|2 0|प्रधौत:0|मुख|BAHUVRIHI||NISHTHANTA_PURVA
+        6.2.119|सुरथ|1|सु:0|रथ:0|BAHUVRIHI||CHANDASI
+        6.2.120|सुवीर|1|सु:0|वीर|BAHUVRIHI||CHANDASI
+        6.2.124|सौशमिकन्थ|3|सौशमि:0|कन्था|TATPURUSA||NAPUMSAKA
+        6.2.125|चिहणकन्थ|0|चिहण:2|कन्था|TATPURUSA||NAPUMSAKA
+        6.2.131|अर्जुनवर्ग्य|3|अर्जुन:0|वर्ग्य|TATPURUSA||
+        6.2.134|मुद्गचूर्ण|2|मुद्ग:0|चूर्ण|TATPURUSA||APRANI_SHASHTHI
+        6.2.135|दर्भकाण्ड|2|दर्भ:1|काण्ड|TATPURUSA||APRANI_SHASHTHI
+        6.2.137|कुम्भीकपाल|3|कुम्भी:1|कपाल|TATPURUSA||
+        6.2.138|शितिपाद|2|शिति:0|पाद:0|BAHUVRIHI||
+        6.2.146|धनुष्खात|3|धनुस्:0|खात|TATPURUSA|TRTIYA|SAMJNA,KTANTA,KARMANI
+        6.2.147|खट्वारूढ|3|खट्वा:1|आरूढ|TATPURUSA|DVITIYA|KTANTA
+        6.2.148|देवदत्त|3|देव:1|दत्त|TATPURUSA|TRTIYA|SAMJNA,KTANTA,KARMANI,ASHIS
+        6.2.149|सुप्तप्रलपित|5|सुप्त:1|प्रलपित|TATPURUSA|TRTIYA|KTANTA,KARMANI,ITTHAMBHUTA
+        6.2.150|ओदनभोजन|5|ओदन:0|भोजन|TATPURUSA||ANA_BHAVAKARMAN
+        6.2.151|अश्वक्रीत|3|अश्व:0|क्रीत|TATPURUSA|TRTIYA|KTANTA,KARMANI
+        6.2.155|अवत्सीय|3|अ:0|वत्सीय|NAN_TATPURUSA||GUNAPRATISHEDHA,SAMPADYARHAHITALAM
+        6.2.156|अदन्त्य|2|अ:0|दन्त्य|NAN_TATPURUSA||GUNAPRATISHEDHA,YAYAT_ATADARTHA
+        6.2.157|अपच|2|अ:0|पच|NAN_TATPURUSA||ACKANTA,ASHAKTI
+        6.2.158|अपच|2|अ:0|पच|NAN_TATPURUSA||ACKANTA,AKROSHA
+        6.2.159|अदेवदत्त|4|अ:0|देवदत्त|NAN_TATPURUSA||SAMJNA,AKROSHA
+        6.2.160|अकर्तव्य|3|अ:0|कर्तव्य|NAN_TATPURUSA||KRTYOKESHNUC
+        6.2.161|अशुचि|2 0|अ:0|शुचि|NAN_TATPURUSA||
+        6.2.162|इदम्प्रथम|4|इदम्:1|प्रथम|BAHUVRIHI||KRIYAGANANA
+        6.2.164|द्विस्तना|2 0|द्वि:0|स्तना|BAHUVRIHI||CHANDASI
+        6.2.166|वस्त्रान्तर|3|वस्त्र:0|अन्तर|BAHUVRIHI||VYAVAYIN
+        6.2.169|प्रक्षालितमुख|5 3 0|प्रक्षालित:0|मुख|BAHUVRIHI||NISHTHANTA_PURVA,SVANGA
+        6.2.170|सारङ्गजग्ध|4|सारङ्ग:1|जग्ध|BAHUVRIHI||KTANTA,JATI
+        6.2.171|मासजात|3 0|मास:0|जात|BAHUVRIHI||KALA,KTANTA
+        6.2.173|अकुमारीक|3|अ:0|कुमारीक|BAHUVRIHI||KAP
+        6.2.174|अयवक|1|अ:0|यवक|BAHUVRIHI||KAP
+        6.2.177|प्रपृष्ठ|2|प्र:0|पृष्ठ|BAHUVRIHI||SVANGA,DHRUVA
+        6.2.179|अन्तर्वण|3|अन्तर्:0|वन|BAHUVRIHI||
+        6.2.180|पर्यन्त|2|परि:0|अन्त|BAHUVRIHI||
+        6.2.181|न्यन्त|0~|नि:0|अन्त|BAHUVRIHI||
+        6.2.182|परिकूल|3|परि:0|कूल|AVYAYIBHAVA||ABHITOBHAVIN
+        6.2.183|प्रगृह|2|प्र:0|गृह|TATPURUSA|AVYAYA|SAMJNA
+        6.2.184|निर्मशक|3|निस्:0|मशक|TATPURUSA|AVYAYA|
+        6.2.187|अपलाङ्गल|4|अप:0|लाङ्गल|BAHUVRIHI||
+        6.2.188|अधिदन्त|3|अधि:0|दन्त|TATPURUSA|AVYAYA|UPARISTHA
+        6.2.189|अनुज्येष्ठ|3|अनु:0|ज्येष्ठ|TATPURUSA|AVYAYA|APRADHANA
+        6.2.190|अनुपुरुष|4|अनु:0|पुरुष|TATPURUSA|AVYAYA|ANVADISHTA
+        6.2.191|अत्यङ्कुश|3|अति:0|अङ्कुश|TATPURUSA|AVYAYA|ATIKRANTA
+        6.2.192|निमूल|2|नि:0|मूल|BAHUVRIHI||
+        6.2.193|प्रतिजन|3|प्रति:0|जन|TATPURUSA|AVYAYA|
+        6.2.195|सुप्रत्यवसित|5|सु:0|प्रत्यवसित|TATPURUSA|AVYAYA|KSHEPA
+        6.2.196|उत्पुच्छ|2 0|उद्:0|पुच्छ|TATPURUSA|AVYAYA|
+        6.2.198|गौरसक्थ|3 1|गौर:1|सक्थ|BAHUVRIHI||
+        6.2.148|विश्रुत|2|वि:0|श्रुत|TATPURUSA|AVYAYA|SAMJNA,KTANTA
+        6.2.48|देवपालित|1|देव:1|पालित|TATPURUSA|TRTIYA|SAMJNA,KTANTA,KARMANI,ASHIS
+        6.2.172|अज्ञक|2|अ:0|ज्ञक|BAHUVRIHI||KAP
+        6.2.169|सिंहमुख|3 1|सिंह:1|मुख|BAHUVRIHI||UPAMANA,SVANGA
+        6.2.2|अपच|0|अ:0|पच|NAN_TATPURUSA||ACKANTA
+        6.1.223|परमवर्ग्य|4|परम:2|वर्ग्य|KARMADHARAYA||
+        6.1.223|दाक्षिप्रस्थ|3|दाक्षि:0|प्रस्थ|TATPURUSA||
+        6.2.81|क्षीरहोतृ|0|क्षीर:1|होतृ|TATPURUSA||
     """
 
     /** सूत्र | word | udātta(s) | stem:udātta | affix */
@@ -164,8 +261,9 @@ class CompoundAccentTest {
 
     @Test fun `compounds follow the Kashika`() {
         val wrong = rows(compounds).mapNotNull { c ->
-            val forms = runCatching { accent.compound(c[1], word(c[3]), c[4], SamasaType.valueOf(c[5]), c[6].takeIf(String::isNotEmpty)?.let(PurvapadaKind::valueOf),
-                c[7].split(",").filter(String::isNotEmpty).map(SamasaSense::valueOf).toSet()) }.getOrElse { return@mapNotNull "${c.joinToString("|")} => $it" }
+            val forms = runCatching { accent.compound(c[1], word(c[3]), c[4].substringBefore(":"), SamasaType.valueOf(c[5]), c[6].takeIf(String::isNotEmpty)?.let(PurvapadaKind::valueOf),
+                c[7].split(",").filter(String::isNotEmpty).map(SamasaSense::valueOf).toSet(),
+                c[4].takeIf { ":" in it }?.let(::word)) }.getOrElse { return@mapNotNull "${c.joinToString("|")} => $it" }
             "${c.joinToString("|")} => ${places(forms)} by ${forms.first().applications.map { it.sutra }}".takeIf { places(forms) != c[2] || c[0] !in forms.first().applications.map { it.sutra } }
         }
         assertEquals(emptyList(), wrong)

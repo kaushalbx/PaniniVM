@@ -77,7 +77,7 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
             val stem = context.terms[i]
             val sup = context.terms[i + 1]
             if (stem.kind != TermKind.PRATIPADIKA || stem.sourceDhatuId != null || stem.formedPadaRupa != null || sup.kind != TermKind.PRATYAYA || sup.varnas.firstOrNull() !is Svara) continue
-            if (stem.varnas.lastOrNull() == Vyanjana.SA && stem.upadesha.toVarnas().takeLast(2) in unadiIsus) return RetroflexTarget(stem, stem.varnas.lastIndex)
+            if (stem.varnas.lastOrNull() == Vyanjana.SA && (stem.upadesha == "दोस्" /* दमेर्डोसिः, Uṇādi 2.69 */ || stem.upadesha.toVarnas().takeLast(2) in unadiIsus)) return RetroflexTarget(stem, stem.varnas.lastIndex)
         }
         // The first स of the doubled सन् after ऊ or ई is an affix's too: ऊषिषते, ईषिषते.
         context.terms.indexOfFirst { it.id == "abhyasa" && it.createdBySutra == "6.1.2" && it.varnas.firstOrNull() == Vyanjana.SA }.takeIf { it > 0 }?.let { at ->

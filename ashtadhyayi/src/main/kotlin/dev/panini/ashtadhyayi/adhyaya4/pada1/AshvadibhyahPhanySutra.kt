@@ -24,8 +24,10 @@ object AshvadibhyahPhanySutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         HasRequestedMeaning(DerivationalMeaning.GOTRA).matches(context) &&
-            context.terms.any { it.kind == TermKind.PRATIPADIKA && GanaPatha.isEligibleMember(60, it.surface, it.lexicalUses) } &&
-            context.allEffectiveTerms.none { it.upadesha == "फञ्" }
+            context.terms.any { it.kind == TermKind.PRATIPADIKA && GanaPatha.isEligibleMember(60, it.surface, it.lexicalUses) &&
+                // The list has it only for आत्रेय (भरद्वाजे आत्रेये); elsewhere भारद्वाज by 4.1.104.
+                it.surface != "भरद्वाज" } &&
+            context.allEffectiveTerms.none { it.kind == TermKind.PRATYAYA }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(
         context.addTerm(DerivationTerm("phany-suffix", "फञ्", TermKind.PRATYAYA, upadesha = "फञ्", createdBySutra = number, itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA))

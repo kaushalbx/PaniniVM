@@ -83,7 +83,8 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
             val vowel = term.varnas[index] as Svara
             val replacement = if (vowel in setOf(Svara.L, Svara.LL)) Svara.RR else vowel.toDirgha()
             return DerivationChange(context.replaceTermVarnaRange(term.id, index, 2, listOf(replacement),
-                mapOf(0 to 0), sutra).copy(stage = DerivationStage.PADA_FORMED),
+                mapOf(0 to 0), sutra).let { it.replaceTerm(term.id, it.terms.single { t -> t.id == term.id }.copy(pendingBaseComposition = null)) }
+                .copy(stage = DerivationStage.PADA_FORMED),
                 "6.1.101 coalesces adjacent internal savarṇa vowels, preserving the containing term.")
         }
         abhyasaPair(context)?.let { index ->
@@ -182,6 +183,7 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
                 Varnamala.areSavarna(left, right)
             }?.let { it to it + 1 }
         }
+        context.sentencePair(sutra) { left, right -> Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AK, left) && Varnamala.areSavarna(left, right) }?.let { return it }
         return (context.terms.lastIndex - 1) to context.terms.lastIndex
     }
 }

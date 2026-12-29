@@ -1,0 +1,287 @@
+# Written from the grammars, not from the engine. "/" separates forms that are all right.
+# members (with a case or a gender where it matters)|type, and the relation the speaker states|gender of the whole, where the speaker states it|the word in the nominative
+राजन्:SASTHI पुत्र|TATPURUSA||राजपुत्रः
+देव:SASTHI आलय|TATPURUSA||देवालयः
+गङ्गा:SASTHI जल:NAPUMSAKA|TATPURUSA||गङ्गाजलम्
+विद्या:SASTHI आलय|TATPURUSA||विद्यालयः
+सूर्य:SASTHI उदय|TATPURUSA||सूर्योदयः
+हिम:SASTHI आलय|TATPURUSA||हिमालयः
+पितृ:SASTHI गृह:NAPUMSAKA|TATPURUSA||पितृगृहम्
+वाच्:SASTHI ईश|TATPURUSA||वागीशः
+जगत्:SASTHI ईश|TATPURUSA||जगदीशः
+जगत्:SASTHI नाथ|TATPURUSA||जगन्नाथः/जगद्नाथः
+मनस्:SASTHI रथ|TATPURUSA||मनोरथः
+तपस्:SASTHI वन:NAPUMSAKA|TATPURUSA||तपोवनम्
+आत्मन्:SASTHI बल:NAPUMSAKA|TATPURUSA||आत्मबलम्
+गो:SASTHI शाला:STRI|TATPURUSA||गोशाला
+वृक्ष:SASTHI मूल:NAPUMSAKA|TATPURUSA||वृक्षमूलम्
+राजन्:SASTHI आज्ञा:STRI|TATPURUSA||राजाज्ञा
+नदी:SASTHI तीर:NAPUMSAKA|TATPURUSA||नदीतीरम्
+पशु:SASTHI पति|TATPURUSA||पशुपतिः
+मधु:SASTHI उत्सव|TATPURUSA||मधूत्सवः
+भू:SASTHI पति|TATPURUSA||भूपतिः
+वाच्:SASTHI देवी:STRI|TATPURUSA||वाग्देवी
+विद्वस्:SASTHI सभा:STRI|TATPURUSA||विद्वत्सभा
+चन्द्रमस्:SASTHI मण्डल:NAPUMSAKA|TATPURUSA||चन्द्रमोमण्डलम्
+अहन्:SASTHI पति|TATPURUSA||अहःपतिः/अहर्पतिः/अहᳶपतिः
+ज्योतिस्:SASTHI शास्त्र:NAPUMSAKA|TATPURUSA||ज्योतिःशास्त्रम्/ज्योतिश्शास्त्रम्
+ग्राम:DVITIYA गत|TATPURUSA||ग्रामगतः
+कृष्ण:DVITIYA श्रित|TATPURUSA||कृष्णश्रितः
+दुःख:DVITIYA अतीत|TATPURUSA||दुःखातीतः
+शरण:DVITIYA आपन्न|TATPURUSA||शरणापन्नः
+मातृ:TRTIYA सदृश|TATPURUSA||मातृसदृशः
+पितृ:TRTIYA सम|TATPURUSA||पितृसमः
+हरि:TRTIYA त्रात|TATPURUSA||हरित्रातः
+नख:TRTIYA भिन्न|TATPURUSA||नखभिन्नः
+यूप:CHATURTHI दारु:NAPUMSAKA|TATPURUSA||यूपदारु
+गो:CHATURTHI हित|TATPURUSA||गोहितम्/गोहितः
+चोर:PANCHAMI भय:NAPUMSAKA|TATPURUSA||चोरभयम्
+वृक:PANCHAMI भीत|TATPURUSA||वृकभीतः
+स्वर्ग:PANCHAMI पतित|TATPURUSA||स्वर्गपतितः
+अक्ष:SAPTAMI शौण्ड|TATPURUSA||अक्षशौण्डः
+कार्य:SAPTAMI कुशल|TATPURUSA||कार्यकुशलः
+नञ् ब्राह्मण|NAN_TATPURUSA||अब्राह्मणः
+नञ् अश्व|NAN_TATPURUSA||अनश्वः
+नञ् धर्म|NAN_TATPURUSA||अधर्मः
+नञ् ईश्वर|NAN_TATPURUSA||अनीश्वरः
+नञ् उपकारक|NAN_TATPURUSA||अनुपकारकः
+नञ् सत्य|NAN_TATPURUSA||असत्यम्/असत्यः
+नञ् ज्ञान:NAPUMSAKA|NAN_TATPURUSA||अज्ञानम्
+नञ् आचार|NAN_TATPURUSA||अनाचारः
+नञ् ऋत|NAN_TATPURUSA||अनृतम्/अनृतः
+नील उत्पल:NAPUMSAKA|KARMADHARAYA||नीलोत्पलम्
+महत् राजन्|KARMADHARAYA||महाराजः
+महत् देव|KARMADHARAYA||महादेवः
+महत् आत्मन्|KARMADHARAYA||महात्मा
+महत् ऋषि|KARMADHARAYA||महर्षिः
+परम आत्मन्|KARMADHARAYA||परमात्मा
+परम ईश्वर|KARMADHARAYA||परमेश्वरः
+परम राजन्|KARMADHARAYA||परमराजः
+कृष्ण सर्प|KARMADHARAYA||कृष्णसर्पः
+सत् जन|KARMADHARAYA||सज्जनः
+सत् पुरुष|KARMADHARAYA||सत्पुरुषः
+पूर्ण चन्द्र|KARMADHARAYA||पूर्णचन्द्रः
+पूर्व अहन्|TATPURUSA||पूर्वाह्णः
+पीत अम्बर|BAHUVRIHI|PUMS|पीताम्बरः
+लम्ब उदर|BAHUVRIHI|PUMS|लम्बोदरः
+चतुर् मुख|BAHUVRIHI|PUMS|चतुर्मुखः
+दशन् आनन|BAHUVRIHI|PUMS|दशाननः
+महत् बाहु|BAHUVRIHI|PUMS|महाबाहुः
+महत् यशस्|BAHUVRIHI|PUMS|महायशाः/महायशस्कः
+नील कण्ठ|BAHUVRIHI|PUMS|नीलकण्ठः
+त्रि लोचन|BAHUVRIHI|PUMS|त्रिलोचनः
+विमल मनस्|BAHUVRIHI|PUMS|विमलमनाः/विमलमनस्कः
+वीर पुरुष|BAHUVRIHI|PUMS|वीरपुरुषः
+पुण्डरीक अक्षि|BAHUVRIHI|PUMS|पुण्डरीकाक्षः
+कमल अक्षि|BAHUVRIHI|PUMS|कमलाक्षः
+सु गन्ध|BAHUVRIHI|PUMS|सुगन्धिः
+सु हृदय|BAHUVRIHI|PUMS|सुहृत्/सुहृदयः
+रक्त वस्त्र|BAHUVRIHI|PUMS|रक्तवस्त्रः
+राम लक्ष्मण|DVANDVA||रामलक्ष्मणौ
+राम कृष्ण|DVANDVA||रामकृष्णौ
+हरि हर|DVANDVA||हरिहरौ
+धर्म अर्थ|DVANDVA||धर्मार्थौ
+सूर्य चन्द्रमस्|DVANDVA DEVATA_COORDINATION||सूर्याचन्द्रमसौ
+सुख दुःख:NAPUMSAKA|DVANDVA||सुखदुःखम्/सुखदुःखे
+धव खदिर पलाश|DVANDVA||धवखदिरपलाशाः
+पञ्चन् वटी:STRI|DVIGU||पञ्चवटी/पञ्चवटि
+त्रि लोक|DVIGU||त्रिलोकी
+पञ्चन् गो|DVIGU||पञ्चगवम्
+त्रि भुवन|DVIGU||त्रिभुवनम्
+नवन् रात्रि|DVIGU||नवरात्रः
+द्वि अहन्|DVIGU||द्व्यहः
+उप कृष्ण|AVYAYIBHAVA||उपकृष्णम्
+यथा शक्ति|AVYAYIBHAVA||यथाशक्ति
+यथा विधि|AVYAYIBHAVA||यथाविधि
+प्रति दिन|AVYAYIBHAVA||प्रतिदिनम्
+प्रति गृह|AVYAYIBHAVA||प्रतिगृहम्
+अनु रूप|AVYAYIBHAVA||अनुरूपम्
+अधि हरि|AVYAYIBHAVA||अधिहरि
+अधि आत्मन्|AVYAYIBHAVA||अध्यात्मम्
+उप गङ्गा|AVYAYIBHAVA||उपगङ्गम्
+उप राजन्|AVYAYIBHAVA||उपराजम्
+निर् मक्षिका|AVYAYIBHAVA||निर्मक्षिकम्
+प्रति अक्षि|AVYAYIBHAVA||प्रत्यक्षम्
+उप शरद्|AVYAYIBHAVA||उपशरदम्
+उप नदी|AVYAYIBHAVA||उपनदि/उपनदम्
+आ मरण|AVYAYIBHAVA||आमरणम्
+जगत्:SASTHI गुरु|TATPURUSA||जगद्गुरुः
+महत् बल|BAHUVRIHI|PUMS|महाबलः
+दिश्:SASTHI गज|TATPURUSA||दिग्गजः
+दिश्:SASTHI अम्बर|BAHUVRIHI|PUMS|दिगम्बरः
+वाच्:SASTHI पति|TATPURUSA||वाक्पतिः
+क्षुध्:SASTHI पिपासा:STRI|TATPURUSA||क्षुत्पिपासा
+वणिज्:SASTHI पथ|TATPURUSA||वणिक्पथः
+विद्युत्:SASTHI लता:STRI|TATPURUSA||विद्युल्लता
+सुहृद्:SASTHI भेद|TATPURUSA||सुहृद्भेदः
+उत्तम अहन्|TATPURUSA||उत्तमाहः
+पुण्य अहन्|TATPURUSA||पुण्याहः
+सर्व अहन्|TATPURUSA||सर्वाह्णः
+मध्य अहन्|TATPURUSA||मध्याह्नः
+अपर अहन्|TATPURUSA||अपराह्णः
+पूर्व रात्रि|TATPURUSA||पूर्वरात्रः
+सर्व रात्रि|TATPURUSA||सर्वरात्रः
+त्रि रात्रि|DVIGU||त्रिरात्रः
+पञ्चन् पूल|DVIGU||पञ्चपूली
+पञ्चन् पात्र|DVIGU||पञ्चपात्रम्
+विशाल अक्षि|BAHUVRIHI|PUMS|विशालाक्षः
+दीर्घ सक्थि|BAHUVRIHI|PUMS|दीर्घसक्थः
+अहन्:SASTHI गण|TATPURUSA||अहर्गणः
+राजन्:SASTHI सभा:STRI|TATPURUSA||राजसभा
+राजन्:SASTHI दूत|TATPURUSA||राजदूतः
+राजन्:SASTHI ऋषि|TATPURUSA||राजर्षिः
+ब्रह्मन्:SASTHI ज्ञान:NAPUMSAKA|TATPURUSA||ब्रह्मज्ञानम्
+पक्षिन्:SASTHI राजन्|TATPURUSA||पक्षिराजः
+मनस्:SASTHI विकार|TATPURUSA||मनोविकारः
+पयस्:SASTHI पान:NAPUMSAKA|TATPURUSA||पयःपानम्/पयᳶपानम्
+यशस्:SASTHI गान:NAPUMSAKA|TATPURUSA||यशोगानम्
+तेजस्:SASTHI राशि|TATPURUSA||तेजोराशिः
+धनुस्:SASTHI वेद|TATPURUSA||धनुर्वेदः
+आयुस्:SASTHI वेद|TATPURUSA||आयुर्वेदः
+हविस्:SASTHI पात्र:NAPUMSAKA|TATPURUSA||हविष्पात्रम्
+चक्षुस्:SASTHI रोग|TATPURUSA||चक्षूरोगः
+ज्योतिस्:SASTHI ईश|TATPURUSA||ज्योतिरीशः
+वाच्:SASTHI जाल:NAPUMSAKA|TATPURUSA||वाग्जालम्
+दिश्:SASTHI नाग|TATPURUSA||दिङ्नागः/दिग्नागः
+त्वच्:SASTHI रोग|TATPURUSA||त्वग्रोगः
+वणिज्:SASTHI पुत्र|TATPURUSA||वणिक्पुत्रः
+सम्राज्:SASTHI आज्ञा:STRI|TATPURUSA||सम्राडाज्ञा
+जगत्:SASTHI जननी:STRI|TATPURUSA||जगज्जननी
+तद्:SASTHI पुरुष|TATPURUSA||तत्पुरुषः
+विपद्:SASTHI काल|TATPURUSA||विपत्कालः
+शरद्:SASTHI चन्द्र|TATPURUSA||शरच्चन्द्रः
+भगवत्:SASTHI गीता:STRI|TATPURUSA||भगवद्गीता
+विद्वस्:SASTHI जन|TATPURUSA||विद्वज्जनः
+गुरु:SASTHI उपदेश|TATPURUSA||गुरूपदेशः
+पितृ:SASTHI आज्ञा:STRI|TATPURUSA||पित्राज्ञा
+मातृ:SASTHI ऋण:NAPUMSAKA|TATPURUSA||मातॄणम्
+देव:SASTHI ऋषि|TATPURUSA||देवर्षिः
+वृक्ष:SASTHI छाया:STRI|TATPURUSA||वृक्षच्छाया
+लता:SASTHI छाया:STRI|TATPURUSA||लताच्छाया/लताछाया
+गो:SASTHI अक्षि|TATPURUSA NOT_LITERAL_EYE||गवाक्षः
+गो:SASTHI इन्द्र|TATPURUSA||गवेन्द्रः
+नदी:SASTHI ईश|TATPURUSA||नदीशः
+अहन्:SASTHI मुख:NAPUMSAKA|TATPURUSA||अहर्मुखम्
+मधु:TRTIYA मिश्र|TATPURUSA||मधुमिश्रः
+अहि:TRTIYA हत|TATPURUSA||अहिहतः
+देव:CHATURTHI बलि|TATPURUSA||देवबलिः
+गो:CHATURTHI रक्षित|TATPURUSA||गोरक्षितः
+रोग:PANCHAMI मुक्त|TATPURUSA||रोगमुक्तः
+आतप:SAPTAMI शुष्क|TATPURUSA||आतपशुष्कः
+रण:SAPTAMI पण्डित|TATPURUSA||रणपण्डितः
+कु पुरुष|TATPURUSA||कुपुरुषः/कापुरुषः
+कु अश्व|TATPURUSA||कदश्वः
+कु अन्न:NAPUMSAKA|TATPURUSA||कदन्नम्
+कु रथ|TATPURUSA||कद्रथः
+प्र आचार्य|TATPURUSA||प्राचार्यः
+सु पुरुष|TATPURUSA||सुपुरुषः
+सु राजन्|TATPURUSA PRAISE||सुराजा
+दुस् जन|TATPURUSA||दुर्जनः
+महत् पुरुष|KARMADHARAYA||महापुरुषः
+महत् उत्सव|KARMADHARAYA||महोत्सवः
+महत् औषध:NAPUMSAKA|KARMADHARAYA||महौषधम्
+महत् ईश्वर|KARMADHARAYA||महेश्वरः
+महत् नदी:STRI|KARMADHARAYA||महानदी
+महत् विद्या:STRI|KARMADHARAYA||महाविद्या
+महत् कवि|KARMADHARAYA||महाकविः
+सत् मार्ग|KARMADHARAYA||सन्मार्गः/सद्मार्गः
+सत् गुरु|KARMADHARAYA||सद्गुरुः
+सत् आचार|KARMADHARAYA||सदाचारः
+परम औषध:NAPUMSAKA|KARMADHARAYA||परमौषधम्
+परम गो|KARMADHARAYA||परमगवः
+रक्त कमल:NAPUMSAKA|KARMADHARAYA||रक्तकमलम्
+एक वीर|KARMADHARAYA||एकवीरः
+सर्व लोक|KARMADHARAYA||सर्वलोकः
+पूर्व पुरुष|KARMADHARAYA||पूर्वपुरुषः
+नञ् विद्या:STRI|NAN_TATPURUSA||अविद्या
+नञ् राजन्|NAN_TATPURUSA||अराजा
+नञ् आदर|NAN_TATPURUSA||अनादरः
+नञ् उचित|NAN_TATPURUSA||अनुचितः
+नञ् एक|NAN_TATPURUSA||अनेकः
+नञ् ज्ञात|NAN_TATPURUSA||अज्ञातः
+नञ् पथिन्|NAN_TATPURUSA||अपथम्/अपन्थाः
+नञ् पुत्र|BAHUVRIHI|PUMS|अपुत्रः
+नञ् अन्त|BAHUVRIHI|PUMS|अनन्तः
+नञ् नाथ|BAHUVRIHI|PUMS|अनाथः
+दीर्घ बाहु|BAHUVRIHI|PUMS|दीर्घबाहुः
+महत् कर्मन्|BAHUVRIHI|PUMS|महाकर्मा/महाकर्मकः
+शार्ङ्ग धनुस्|BAHUVRIHI|PUMS|शार्ङ्गधन्वा
+कल्याण धर्म|BAHUVRIHI|PUMS|कल्याणधर्मा
+सु धर्म|BAHUVRIHI|PUMS|सुधर्मा
+द्वि पाद|BAHUVRIHI|PUMS|द्विपात्
+चतुर् पाद|BAHUVRIHI|PUMS|चतुष्पात्
+व्याघ्र पाद|BAHUVRIHI QUALIFIER_QUALIFIED|PUMS|व्याघ्रपात्
+सु पाद|BAHUVRIHI|PUMS|सुपात्
+चतुर् भुज|BAHUVRIHI|PUMS|चतुर्भुजः
+षष् आनन|BAHUVRIHI|PUMS|षडाननः
+षष् मुख|BAHUVRIHI|PUMS|षण्मुखः/षड्मुखः
+सहस्र अक्षि|BAHUVRIHI|PUMS|सहस्राक्षः
+सु मनस्|BAHUVRIHI|PUMS|सुमनाः/सुमनस्कः
+दुस् मनस्|BAHUVRIHI|PUMS|दुर्मनाः/दुर्मनस्कः
+बहु धन|BAHUVRIHI|PUMS|बहुधनः/बहुधनकः
+बहु नदी:STRI|BAHUVRIHI|PUMS|बहुनदीकः
+बहु कर्तृ|BAHUVRIHI|PUMS|बहुकर्तृकः
+बहु माला:STRI|BAHUVRIHI|PUMS|बहुमालः/बहुमालकः/बहुमालाकः
+चक्र पाणि|BAHUVRIHI|PUMS|चक्रपाणिः
+व्यूढ उरस्|BAHUVRIHI|PUMS|व्यूढोरस्कः
+प्रिय सर्पिस्|BAHUVRIHI|PUMS|प्रियसर्पिष्कः
+श्वेत अश्व|BAHUVRIHI|PUMS|श्वेताश्वः
+सु प्रजा:STRI|BAHUVRIHI|PUMS|सुप्रजाः
+दुस् मेधा:STRI|BAHUVRIHI|PUMS|दुर्मेधाः
+युवन् जाया:STRI|BAHUVRIHI|PUMS|युवजानिः
+पद्म गन्ध|BAHUVRIHI QUALIFIER_QUALIFIED|PUMS|पद्मगन्धिः
+ऊर्ध्व जानु|BAHUVRIHI|PUMS|ऊर्ध्वज्ञुः/ऊर्ध्वजानुः
+सह पुत्र|BAHUVRIHI|PUMS|सपुत्रः/सहपुत्रः
+पाणि पाद|DVANDVA||पाणिपादम्
+मातृ पितृ|DVANDVA BLOOD_RELATION||मातापितरौ/मातरपितरौ
+पितृ पुत्र|DVANDVA BLOOD_RELATION||पितापुत्रौ
+होतृ पोतृ|DVANDVA STUDY_RELATION||होतापोतारौ
+इन्द्र अग्नि|DVANDVA||इन्द्राग्नी
+वाच् मनस्|DVANDVA||वाङ्मनसे/वाग्मनसे
+अहन् रात्रि|DVANDVA COLLECTIVE||अहोरात्रः
+स्त्री पुंस्|DVANDVA||स्त्रीपुंसौ
+वाच् त्वच्|DVANDVA COLLECTIVE||वाक्त्वचम्
+गुण दोष|DVANDVA||गुणदोषौ
+जय पराजय|DVANDVA||जयपराजयौ
+शिव केशव|DVANDVA||शिवकेशवौ
+अहि नकुल|DVANDVA PERPETUAL_ENMITY||अहिनकुलम्
+कुश लव|DVANDVA||कुशलवौ
+मित्र वरुण|DVANDVA DEVATA_COORDINATION||मित्रावरुणौ
+अग्नि सोम|DVANDVA DEVATA_COORDINATION||अग्नीषोमौ
+अग्नि वरुण|DVANDVA DEVATA_COORDINATION||अग्नीवरुणौ
+दिव् पृथिवी:STRI|DVANDVA DEVATA_COORDINATION||द्यावापृथिव्यौ
+सप्तन् अहन्|DVIGU||सप्ताहः
+चतुर् युग|DVIGU||चतुर्युगम्
+त्रि पथिन्|DVIGU||त्रिपथम्
+द्वि गो|DVIGU||द्विगवम्
+दशन् ग्राम|DVIGU||दशग्रामी
+त्रि फल|DVIGU||त्रिफला
+अनु दिन|AVYAYIBHAVA||अनुदिनम्
+प्रति एक|AVYAYIBHAVA||प्रत्येकम्
+यथा शास्त्र|AVYAYIBHAVA||यथाशास्त्रम्
+यथा मति|AVYAYIBHAVA||यथामति
+उप वधू|AVYAYIBHAVA||उपवधु
+उप कर्तृ|AVYAYIBHAVA||उपकर्तृ
+अधि स्त्री|AVYAYIBHAVA||अधिस्त्रि
+उप गो|AVYAYIBHAVA||उपगु
+निर् जन|AVYAYIBHAVA||निर्जनम्
+आ समुद्र|AVYAYIBHAVA||आसमुद्रम्
+प्रति विपाश्|AVYAYIBHAVA||प्रतिविपाशम्
+उप समिध्|AVYAYIBHAVA||उपसमित्/उपसमिधम्
+बहिस् ग्राम|AVYAYIBHAVA||बहिर्ग्रामम्
+अनु गङ्गा:STRI|AVYAYIBHAVA||अनुगङ्गम्
+उप चर्मन्|AVYAYIBHAVA||उपचर्मम्/उपचर्म
+प्रति आत्मन्|AVYAYIBHAVA||प्रत्यात्मम्
+सह चक्र|AVYAYIBHAVA||सचक्रम्
+# declined: the 21 forms in the order of the sup affixes; "-" is a place not asked for (one number of a dvigu, a dvandva of two, an avyayībhāva)
+राजन्:SASTHI पुत्र|TATPURUSA||राजपुत्रः राजपुत्रौ राजपुत्राः राजपुत्रम् राजपुत्रौ राजपुत्रान् राजपुत्रेण राजपुत्राभ्याम् राजपुत्रैः राजपुत्राय राजपुत्राभ्याम् राजपुत्रेभ्यः राजपुत्रात् राजपुत्राभ्याम् राजपुत्रेभ्यः राजपुत्रस्य राजपुत्रयोः राजपुत्राणाम् राजपुत्रे राजपुत्रयोः राजपुत्रेषु
+महत् राजन्|KARMADHARAYA||महाराजः महाराजौ महाराजाः महाराजम् महाराजौ महाराजान् महाराजेन महाराजाभ्याम् महाराजैः महाराजाय महाराजाभ्याम् महाराजेभ्यः महाराजात् महाराजाभ्याम् महाराजेभ्यः महाराजस्य महाराजयोः महाराजानाम् महाराजे महाराजयोः महाराजेषु
+पञ्चन् गो|DVIGU||पञ्चगवम् - - पञ्चगवम् - - पञ्चगवेन - - पञ्चगवाय - - पञ्चगवात् - - पञ्चगवस्य - - पञ्चगवे - -
+महत् आत्मन्|KARMADHARAYA||महात्मा महात्मानौ महात्मानः महात्मानम् महात्मानौ महात्मनः महात्मना महात्मभ्याम् महात्मभिः महात्मने महात्मभ्याम् महात्मभ्यः महात्मनः महात्मभ्याम् महात्मभ्यः महात्मनः महात्मनोः महात्मनाम् महात्मनि महात्मनोः महात्मसु
+सु मनस्|BAHUVRIHI|PUMS|सुमनाः सुमनसौ सुमनसः सुमनसम् सुमनसौ सुमनसः सुमनसा सुमनोभ्याम् सुमनोभिः सुमनसे सुमनोभ्याम् सुमनोभ्यः सुमनसः सुमनोभ्याम् सुमनोभ्यः सुमनसः सुमनसोः सुमनसाम् सुमनसि सुमनसोः सुमनस्सु/सुमनःसु
+सु प्रजा:STRI|BAHUVRIHI|PUMS|सुप्रजाः सुप्रजसौ सुप्रजसः सुप्रजसम् सुप्रजसौ सुप्रजसः सुप्रजसा सुप्रजोभ्याम् सुप्रजोभिः सुप्रजसे सुप्रजोभ्याम् सुप्रजोभ्यः सुप्रजसः सुप्रजोभ्याम् सुप्रजोभ्यः सुप्रजसः सुप्रजसोः सुप्रजसाम् सुप्रजसि सुप्रजसोः सुप्रजस्सु/सुप्रजःसु
+द्वि पाद|BAHUVRIHI|PUMS|द्विपात् द्विपादौ द्विपादः द्विपादम् द्विपादौ द्विपदः द्विपदा द्विपाद्भ्याम् द्विपाद्भिः द्विपदे द्विपाद्भ्याम् द्विपाद्भ्यः द्विपदः द्विपाद्भ्याम् द्विपाद्भ्यः द्विपदः द्विपदोः द्विपदाम् द्विपदि द्विपदोः द्विपात्सु
+त्रि लोक|DVIGU||त्रिलोकी - - त्रिलोकीम् - - त्रिलोक्या - - त्रिलोक्यै - - त्रिलोक्याः - - त्रिलोक्याः - - त्रिलोक्याम् - -
+राम लक्ष्मण|DVANDVA||- रामलक्ष्मणौ - - रामलक्ष्मणौ - - रामलक्ष्मणाभ्याम् - - रामलक्ष्मणाभ्याम् - - रामलक्ष्मणाभ्याम् - - रामलक्ष्मणयोः - - रामलक्ष्मणयोः -
+उप कृष्ण|AVYAYIBHAVA||उपकृष्णम् - - उपकृष्णम् - - उपकृष्णम्/उपकृष्णेन - - उपकृष्णम् - - उपकृष्णात् - - उपकृष्णम् - - उपकृष्णम्/उपकृष्णे - -
+अधि हरि|AVYAYIBHAVA||अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - -

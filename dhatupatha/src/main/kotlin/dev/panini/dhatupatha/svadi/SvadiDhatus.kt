@@ -82,6 +82,8 @@ object SvadiDhatus {
             "05.0017", 17, "शकॢँ", "शक्",
             "शक्तौ", "शक्तिवान होना, समर्थ होना, शकना", "to be able,to be powerful",
             PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.AKARMAKA, Accent.ANUDATTA,
+            // शक् alone is this root (शक्नोति), not शकँ विभाषितो मर्षणे of दिवादि.
+            preferredForSourceDerivation = true,
         )
         dhatu(
             "05.0018", 18, "राधँ", "राध्",

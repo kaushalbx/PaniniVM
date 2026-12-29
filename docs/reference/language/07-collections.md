@@ -55,7 +55,9 @@ and `पूर्वसङ्ख्या` are different names.
 | `अङ्क + अम् एक + टा वृधुँ + णिच् + लोट् + सिप्` | अङ्कम् एकेन वर्धय |
 | `अङ्क + ङसिँ एक + अम् अप + णीञ् + लोट् + सिप्` | अङ्कात् एकम् अपनय |
 
-`भवतु` sets and `भवेत्` tests (§9.5). The name comes first, unless the other word is a numeral. Often no name is needed:
+`भवतु` sets and `भवेत्` tests (§9.5). The name comes first, unless the other word is a numeral. Where
+both words are names already set, only the order tells which one changes (`क + सुँ ख + सुँ भू + लोट् + तिप्` changes क); `ख + अम् क + ङि स्था + णिच् + लोट् + सिप्`
+(खं के स्थापय) says it by the cases, and the editor offers that. Often no name is needed:
 `फल` is the last result, `ततः` hands it on, and a value phrase (§7.16) is worked out where it stands.
 
 ### 7.1 Membership
@@ -69,7 +71,8 @@ The member is nominative and the collection locative ("two is in the list"):
 ```
 
 A standalone existential is an assertion; put it under `यदि` or `यावत्` to branch
-on it.
+on it. `सूची + ङि एक + सुँ भू + लिङ् + तिप्` (सूच्याम् एकं भवेत्) tests it (§9.5), and with `न` before
+the verb tests that it is not there.
 
 ### 7.2 Quantified predicates
 
@@ -184,16 +187,18 @@ its parameter, and each call follows §11.5: it reads its caller's values, such 
 a bound set before the action, and keeps what it assigns. A Dhātupāṭha operation
 of the same name is preferred.
 
-A fold (`सम् + क्षिपँ`) takes a two-parameter procedure, with the seed in the
-dative. Each step passes the accumulator and then the member:
+A fold (`सम् + क्षिपँ`) takes a two-parameter procedure. What it begins from is in
+the ablative with `आङ् + रभँ + ल्यप्` (शून्याद् आरभ्य, "beginning from zero"). Each step passes the accumulator and then the member:
 
 ```pvm
 योग + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
 सञ्चित + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
 सदस्य + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
 सञ्चित + अम् सदस्य + अम् च युज् + णिच् + लोट् + सिप् ॥
-सूची + अम् योग + टा शून्य + ङे सम् + क्षिपँ + लोट् + सिप् ।
+शून्य + ङसिँ आङ् + रभँ + ल्यप् सूची + अम् योग + टा सम् + क्षिपँ + लोट् + सिप् ।
 ```
+
+The older dative for the first value still runs, with a warning (§16.1).
 
 A procedure with the wrong parameter count is an error naming both counts. Map,
 filter, partition and grouping pass one member; a fold passes two.

@@ -48,6 +48,8 @@ object SantamahatahSamyogasyaSutra : Sutra<DerivationState, DerivationChange>(
 
         // 1.1.42 शि सर्वनामस्थानम्: the neuter शि of 7.1.20 qualifies too (मनांसि for जस् and शस्).
         if (numSantaVowel(context, stem) != null) return affix.hasSarvanamasthanaSupIdentity() || affix.upadesha == "शि"
+        // In the neuter only शि is a सर्वनामस्थान (1.1.42), and नुम् comes first: महान्ति; but महती.
+        if (context.effectiveContext.rupa.linga == dev.panini.core.Linga.NAPUMSAKA) return affix.upadesha == "शि" && stem.varnas.takeLast(mahatWithNum.size) == mahatWithNum
         // A क्वसु stem (विविद्वस्) goes through 7.1.70 and the rule above, not the whole-word forms below.
         if ("क्वसुँ" in stem.sourceSuffixUpadeshas) return false
         // Already lengthened (महान्त्, विद्वान्स्): nothing is left to do except drop सु.
@@ -69,6 +71,9 @@ object SantamahatahSamyogasyaSutra : Sutra<DerivationState, DerivationChange>(
             return DerivationChange(context.replaceTermVarna(stem.id, vowel, listOf(long), sutra).copy(stage = DerivationStage.ANGAKARYA),
                 "6.4.10 lengthens the upadhā of the सान्त संयोग न्स् formed by नुम्.")
         }
+        if (stem.varnas.takeLast(mahatWithNum.size) == mahatWithNum)
+            return DerivationChange(context.replaceTermVarna(stem.id, stem.varnas.size - 3, listOf(Svara.AA), sutra).copy(stage = DerivationStage.ANGAKARYA),
+                "6.4.10 lengthens the अ of महत् before शि.")
         val affix = context.terms.last()
 
         val isSu = affix.sourceSupAffix == SupAffix.SU || affix.matchesAffix(SupAffix.SU)
@@ -105,6 +110,7 @@ object SantamahatahSamyogasyaSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     private val mahat: List<Varna> = listOf(Vyanjana.MA, Svara.A, Vyanjana.HA, Svara.A, Vyanjana.TA)
+    private val mahatWithNum: List<Varna> = mahat.dropLast(1) + listOf(Vyanjana.NA, Vyanjana.TA)
     private val mahan: List<Varna> = listOf(Vyanjana.MA, Svara.A, Vyanjana.HA, Svara.AA, Vyanjana.NA)
     private val mahant: List<Varna> = mahan + Vyanjana.TA
     private val vidvas: List<Varna> = listOf(Vyanjana.VA, Svara.I, Vyanjana.DA, Vyanjana.VA, Svara.A, Vyanjana.SA)

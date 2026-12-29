@@ -31,6 +31,8 @@ object AtoBhisAisSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi,
     action = SutraAction.ADESHA,
     scope = SutraScope.PRATYAYA,
+    // The ए of 7.3.103 would leave no अ for this rule, so this one comes first: तैः, कैः.
+    blocks = setOf("7.3.103"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.linga == Linga.STRI) return false
@@ -39,6 +41,7 @@ object AtoBhisAisSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
 
         // अतः is tapara: by 1.1.70 it denotes short अ alone, so अष्टा (7.2.84) takes भिस् unchanged: अष्टाभिः.
+        if (NedamadasorAkohSutra.forbids(stem)) return false
         val isAEnding = stem.varnas.lastOrNull() == Svara.A
 
         return isAEnding && affix.matchesUpadesha(SupAffix.BHIS.upadesha) &&

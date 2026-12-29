@@ -19,6 +19,7 @@ object NgePrathamayorAmSutra : Sutra<DerivationState, DerivationChange>(
         val suffix = context.terms.last()
         val original = suffix.sourceSupAffix ?: return false
         return stem.kind == TermKind.PRATIPADIKA && stem.personalPronounIdentity() != null &&
+            original != SupAffix.SAS && // 7.1.29
             (original == SupAffix.NGE || original.vibhakti in setOf(Vibhakti.PRATHAMA, Vibhakti.DVITIYA)) &&
             sutra !in suffix.establishedBySutras
     }

@@ -10,6 +10,7 @@ object Adhyaya8Pada2 {
         ChandasIrahSutra, AnoNutSutra, NadGhasyaSutra,
         MoNoDhatohSutra, MvoshCaSutra, TipyanastehSutra, SipiDhatoRurVaSutra, DashcaSutra,
         SasajusoRuhSutra, AvayahShvetavahSutra,
+        AmnarudharavarityUbhayathaSutra, BhuvashcaMahavyahrtehSutra,
         AhanSutra,
         AhasthahSutra,
         RoAsupiSutra,

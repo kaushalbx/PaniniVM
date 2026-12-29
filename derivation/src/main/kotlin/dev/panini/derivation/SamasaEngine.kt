@@ -224,7 +224,7 @@ class SamasaEngine(
         val normalizedStem = normalizeCompoundPhonology(sandhiRes, currentState, applications)
 
         // 9. Decline the compound Prātipadika via SubantaEngine (Pāṇinian Subanta pipeline)
-        val collectiveByRule = postClassificationSutras.any { it.number == "2.4.2" || it.number == "2.4.6" }
+        val collectiveByRule = postClassificationSutras.any { it.number in setOf("2.4.2", "2.4.6", "2.4.9") } || type == SamasaType.DVANDVA && SamasaSemanticRelation.COLLECTIVE in semanticRelations
         val (defaultVibhakti, vacana, linga) = subantaParams(
             type,
             padas,
@@ -233,11 +233,27 @@ class SamasaEngine(
             strictSemantics,
             semanticRelations,
             collectiveByRule,
-        )
+        ).let { (vibhakti, vacana, inferred) ->
+            // 2.4.29 रात्राह्नाहाः पुंसि and 2.4.30 अपथं नपुंसकम्; वाङ्मनस and ऋक्साम are neuter ready-made (5.4.77).
+            val stated = when {
+                type == SamasaType.DVANDVA && transformationSutras.any { it.number == "5.4.87" } -> Linga.PUMS
+                transformationSutras.any { it.number == "5.4.72" } && ApathamNapumsakamSutra.matches(context) -> Linga.NAPUMSAKA
+                type == SamasaType.DVANDVA && transformationSutras.any { it.number == "5.4.77" } && padas.last().upadesha in setOf("मनस्", "सामन्") -> Linga.NAPUMSAKA
+                type == SamasaType.AVYAYIBHAVA -> Linga.NAPUMSAKA
+                else -> null
+            }
+            if (stated != null) Triple(vibhakti, vacana, stated) else Triple(vibhakti, vacana, if (type != SamasaType.DVIGU || strictSemantics || outputLinga != null || padas.last().linga != null) inferred
+                else if (RatrahnahahPumsiSutra.matches(context)) Linga.PUMS
+                else if (SaNapumsakamSutra.isFeminine(context)) Linga.STRI else inferred)
+        }
+        // त्रिलोकी: ङीप् by 4.1.21; त्रिफला is in the अजादि list of 4.1.4.
+        val feminineDvigu = if (type == SamasaType.DVIGU && linga == Linga.STRI && padas.last().linga == null && normalizedStem.toVarnas().lastOrNull() == Svara.A)
+            StriPratyayaEngine().derive(StriPratyayaRequest(normalizedStem, if (padas.last().upadesha == "फल") Samjna.TAP else Samjna.NIP, environments = setOf(DerivationalEnvironment.DVIGU))) else null
+        feminineDvigu?.let { applications.addAll(it.applications) }
         val vibhakti = outputVibhakti ?: defaultVibhakti
         val subantaResult = subantaEngine.derive(
             SubantaDerivationRequest(
-                normalizedStem,
+                feminineDvigu?.final?.surface ?: normalizedStem,
                 vibhakti,
                 vacana,
                 linga,
@@ -360,6 +376,21 @@ class SamasaEngine(
         )
     }
 
+    /** The sounds at the end of a first member that 8.2.39 and 8.4.55 fit to the next: जगद्गुरु, सत्पुरुष. */
+    private val padaFinalStops = setOf(Vyanjana.TA, Vyanjana.THA, Vyanjana.DA, Vyanjana.DHA, Vyanjana.KA, Vyanjana.GA, Vyanjana.TTA, Vyanjana.DDA, Vyanjana.PA, Vyanjana.BA, Vyanjana.BHA)
+
+    /**
+     * The first member is a pada, its lost ending notwithstanding (1.1.62), so its end is shaped as before भ्याम् (1.4.17): वाच् → वाग्, दिश् → दिग्, मधुलिह् → मधुलिड्.
+     */
+    private fun padaForm(member: String, hasNext: Boolean, applications: MutableList<DerivationApplication>): String {
+        if (!hasNext || member.toVarnas().lastOrNull() !in setOf(Vyanjana.CA, Vyanjana.JA, Vyanjana.SHA, Vyanjana.HA)) return member
+        val word = subantaEngine.derive(SubantaDerivationRequest(member, Vibhakti.TRTIYA, Vacana.DVIVACANA, Linga.PUMS))
+        val varnas = word.final.surface.toVarnas()
+        if (varnas.takeLast(4).toDevanagari() != "भ्याम्") return member
+        applications += word.applications.filter { it.sutra.startsWith("8.2.") }
+        return varnas.dropLast(4).toDevanagari()
+    }
+
     private fun joinCompoundMembers(
         members: List<String>,
         applications: MutableList<DerivationApplication>,
@@ -367,7 +398,7 @@ class SamasaEngine(
     ): String {
         val nonEmptyMembers=members.filter { it.isNotEmpty() }
         if(nonEmptyMembers.isEmpty()) return ""
-        var result = nonEmptyMembers.first()
+        var result = padaForm(nonEmptyMembers.first(), nonEmptyMembers.size > 1, applications)
         var resultVarnas = result.toVarnas()
         for ((index, next) in nonEmptyMembers.drop(1).withIndex()) {
             val nextVarnas = next.toVarnas()
@@ -375,7 +406,9 @@ class SamasaEngine(
             // only where the member's grammatical numeral designation licenses it.
             // A final र् has work to do only before खर् (8.3.15): चतुष्कपाल, but चतुर्युग.
             val visarga = resultVarnas.lastOrNull() == Vyanjana.SA || resultVarnas.lastOrNull() == Vyanjana.RA &&
-                nextVarnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(dev.panini.pratyahara.Pratyahara.KHAR, it) } == true
+                nextVarnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(dev.panini.pratyahara.Pratyahara.KHAR, it) } == true ||
+                // 8.3.82: अग्नीषोमौ, अग्निष्टोमः.
+                result in setOf("अग्नि", "अग्नी") && next in setOf("स्तुत्", "स्तोम", "सोम")
             if (nextVarnas.firstOrNull() is Svara || visarga) {
                 // After the first boundary the left member is the uttarapada of the members before it.
                 val joined = if (visarga)
@@ -383,9 +416,14 @@ class SamasaEngine(
                 else sandhiEngine.join(result, next)
                 result = joined.final.surface
                 resultVarnas = joined.final.terms.flatMap { it.varnas }
+                // The last member is a stem still: its own स् has not met a pause (दुर्मनस्).
+                if (nextVarnas.lastOrNull() == Vyanjana.SA && resultVarnas.lastOrNull() != Vyanjana.SA) {
+                    resultVarnas = resultVarnas.dropLast(1) + Vyanjana.SA
+                    result = resultVarnas.toDevanagari()
+                }
                 applications.addAll(joined.applications)
-            } else if (index in numeralBoundaries && resultVarnas.lastOrNull() is Vyanjana && nextVarnas.firstOrNull() is Vyanjana) {
-                val joined = sandhiEngine.joinConsonantBoundary(result, next)
+            } else if (nextVarnas.firstOrNull() is Vyanjana && resultVarnas.lastOrNull().let { it is Vyanjana && (index in numeralBoundaries || it in padaFinalStops) }) {
+                val joined = sandhiEngine.joinConsonantBoundary(result, nextVarnas.toDevanagari())
                 result = joined.final.surface
                 resultVarnas = joined.final.terms.flatMap { it.varnas }
                 applications.addAll(joined.applications)
@@ -408,19 +446,28 @@ class SamasaEngine(
     ): String {
         val rawPadasConcat=padas.joinToString(""){it.upadesha}
         // A given numeral is सङ्ख्या without being named so: षट्कपालम्.
+        /** अहन् as the first member: अहर्गण (8.2.69), but रुँ before रूप, रात्रि and रथन्तर (vārttika on 8.2.68). */
+        fun ahanAsPada(index: Int, surface: String) = if (index < padas.lastIndex && type != SamasaType.ALUK_TATPURUSA && padas[index].upadesha == "अहन्" && surface in setOf("अह", "अहन्"))
+            if (padas[index + 1].upadesha in setOf("रूप", "रात्रि", "रात्र", "रथन्तर")) "अहस्" else "अहर्" else null
         val numerals=padas.indices.filter { Samjna.SANKHYA in padas[it].samjnas || dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(padas[it].upadesha)!=null }.toSet()
         val members=(effectiveMembers ?: padas.map { it.upadesha }).mapIndexed { index,surface ->
             val varnas=surface.toVarnas()
-            if(index<padas.lastIndex && type!=SamasaType.ALUK_TATPURUSA && varnas.lastOrNull()==Vyanjana.NA)
+            ahanAsPada(index, surface) ?: if(index<padas.lastIndex && type!=SamasaType.ALUK_TATPURUSA && varnas.lastOrNull()==Vyanjana.NA)
                 varnas.dropLast(1).toDevanagari() else surface
         }
         return if(rawStem.contains(" ")) {
             val parts=rawStem.split(" ").mapIndexed { index, part ->
                 val varnas=part.toVarnas()
-                if(index<padas.lastIndex && type!=SamasaType.ALUK_TATPURUSA && varnas.lastOrNull()==Vyanjana.NA)
+                ahanAsPada(index, part) ?: if(index<padas.lastIndex && padas[index].upadesha == "नञ्") part
+                // 8.3.39 इणः षः: प्रियसर्पिष्क.
+                else if(index==padas.lastIndex && hasSamasantaKap && varnas.size > 4 && varnas[varnas.size-3]==Vyanjana.SA && varnas[varnas.size-4] in setOf(Svara.I,Svara.U)) (varnas.dropLast(3)+listOf(Vyanjana.SSA,Vyanjana.KA,Svara.A)).toDevanagari()
+                else if(index<padas.lastIndex && type!=SamasaType.ALUK_TATPURUSA && varnas.lastOrNull()==Vyanjana.NA)
                     varnas.dropLast(1).toDevanagari() else part
             }
-            joinCompoundMembers(parts,applications, numerals)
+            // The नुट् of 6.3.74 belongs to the member after नञ्: अनन्त.
+            if (parts.size > 1 && padas.first().upadesha == "नञ्" && parts[0] == "अन्")
+                joinCompoundMembers(listOf((parts[0].toVarnas() + parts[1].toVarnas()).toDevanagari()) + parts.drop(2), applications)
+            else joinCompoundMembers(parts,applications, numerals)
         } else if(hasSamasantaKap && hasPriorStemTransformation) rawStem
         else if(rawStem==rawPadasConcat || hasSamasantaKap){
             val res=joinCompoundMembers(members,applications, numerals)
@@ -428,6 +475,8 @@ class SamasaEngine(
                 val varnas=res.toVarnas()
                 (if(varnas.lastOrNull()==Ayogavaha.VISARGA)
                     varnas.dropLast(1)+listOf(Vyanjana.SA,Vyanjana.KA,Svara.A)
+                // 8.3.39 इणः षः: प्रियसर्पिष्क.
+                else if(varnas.lastOrNull()==Vyanjana.SA && varnas.getOrNull(varnas.size-2) in setOf(Svara.I,Svara.U)) varnas.dropLast(1)+listOf(Vyanjana.SSA,Vyanjana.KA,Svara.A)
                 else varnas+listOf(Vyanjana.KA,Svara.A)).toDevanagari()
             }else res
         }
@@ -451,7 +500,7 @@ class SamasaEngine(
             ),
             stage = DerivationStage.PADA_FORMED,
         )
-        for (number in listOf("8.4.58", "8.4.40", "8.4.60")) {
+        for (number in listOf("8.4.45", "8.4.58", "8.4.40", "8.4.60")) {
             val rule = Ashtadhyayi.registry.require(number) as DerivationSutra
             while (rule.matches(state)) {
                 state = executeDerivationSutra(rule, state, applications)
@@ -594,7 +643,7 @@ class SamasaEngine(
         /** Missing entries are general prohibitions; listed entries have explicit targets. */
         val samasantaProhibitionTargets = (155..159).associate { number ->
             "5.4.$number" to setOf("5.4.151", "5.4.152", "5.4.153", "5.4.154")
-        }
+        } + ("5.4.89" to setOf("5.4.88")) + ("5.4.90" to setOf("5.4.88")) // they refuse अह्न, not the टच् of 5.4.91: द्व्यहः, पुण्याहः
     }
 
     /**
@@ -641,7 +690,9 @@ class SamasaEngine(
         .asSequence()
         .filter {
             val sutra = it as Sutra<*, *>
-            (it is UniversalSamasaTransformation || it.samasaType == context.samasaType || (context.samasaType == SamasaType.KARMADHARAYA && it.samasaType == SamasaType.TATPURUSA)) &&
+            (it is UniversalSamasaTransformation || it.samasaType == context.samasaType || (context.samasaType == SamasaType.KARMADHARAYA && it.samasaType == SamasaType.TATPURUSA) ||
+                // 2.1.23 द्विगुश्च: a द्विगु is a तत्पुरुष, so it takes the same samāsāntas (पञ्चगव, द्विरात्र).
+                (context.samasaType == SamasaType.DVIGU && it.samasaType == SamasaType.TATPURUSA && it.samasaPhase == SamasaRulePhase.SAMASANTA)) &&
                 sutra.number != classificationSutra.number &&
                 (it.samasaPhase in setOf(SamasaRulePhase.STEM_TRANSFORMATION, SamasaRulePhase.SAMASANTA) ||
                     (it.samasaPhase == SamasaRulePhase.CLASSIFICATION && sutra.role == dev.panini.sutra.SutraRole.Niyama)) &&

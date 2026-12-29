@@ -35,7 +35,9 @@ object NadyrtaschaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         return context.samasaType == SamasaType.BAHUVRIHI &&
-            (Samjna.NADI in context.uttaraPada.samjnas || context.uttaraPada.varnas.lastOrNull() == Svara.R)
+            (Samjna.NADI in context.uttaraPada.samjnas || context.uttaraPada.varnas.lastOrNull() == Svara.R ||
+                // 1.4.3: a feminine in ई or ऊ is नदी.
+                context.uttaraPada.linga == dev.panini.core.Linga.STRI && context.uttaraPada.varnas.lastOrNull() in setOf(Svara.II, Svara.UU))
     }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {

@@ -21,7 +21,8 @@ class TaddhitaEngineTest {
     fun `derives Vasudeva stem through registered apatya rules`() {
         val result = TaddhitaEngine().derive("वसुदेव", DerivationalMeaning.APATYA)
         assertEquals("वासुदेव", result.final.surface)
-        assertTrue(result.applications.any { it.sutra == "4.1.92" })
+        // वसुदेव is a वृष्णि name (Kāśikā on 4.1.114), so its अण् is that rule's, not the general one of 4.1.92.
+        assertTrue(result.applications.any { it.sutra == "4.1.114" })
         assertTrue(result.applications.any { it.sutra == "7.2.117" })
         assertTrue(result.applications.any { it.sutra == "6.4.148" })
     }
@@ -179,7 +180,7 @@ class TaddhitaEngineTest {
     fun `derivePatronymic derives Vasudevah Dasarathih and Gargyah`() {
         val res1 = TaddhitaEngine().derivePatronymic("वसुदेव", dev.panini.shiksha.Samjna.AN_PRATYAYA)
         assertEquals("वासुदेवः", res1.final.surface)
-        assertPatronymicProvenance(res1, "4.1.92", "अण्")
+        assertPatronymicProvenance(res1, "4.1.114", "अण्")
 
         val res2 = TaddhitaEngine().derivePatronymic("दशरथ", dev.panini.shiksha.Samjna.IN_PRATYAYA)
         assertEquals("दाशरथिः", res2.final.surface)

@@ -10,6 +10,7 @@ import dev.panini.core.SupAffix
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.hasCurrentAffix
 import dev.panini.derivation.hasApFormation
+import dev.panini.derivation.personalPronounIdentity
 import dev.panini.sutra.NimittaScope
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
@@ -45,6 +46,8 @@ object NasinyohSmatsminauSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
         if (stem.hasApFormation()) return false
+        // युष्मद् and अस्मद् have endings of their own (7.1.27–7.1.33).
+        if (stem.personalPronounIdentity() != null) return false
 
         val isTyadadi = stem.upadesha in setOf("त्यद्", "तद्", "यद्", "एतद्", "किम्", "इदम्")
         val isSarvanama = isTyadadi || context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SARVANAMA }

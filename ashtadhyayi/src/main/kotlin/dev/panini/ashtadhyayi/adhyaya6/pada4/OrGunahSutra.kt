@@ -12,7 +12,9 @@ object OrGunahSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640146,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
-    private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.stem.varnas.lastOrNull() in setOf(Svara.U, Svara.UU) }
+    private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.stem.varnas.lastOrNull() in setOf(Svara.U, Svara.UU) &&
+        // 6.4.158: the भू put for बहु stays, भूयस्, भूयिष्ठ.
+        !(it.stem.surface == "भू" && it.affix.upadesha in ishthemeyas) }
 
     override fun matches(context: DerivationState) = target(context) != null
 

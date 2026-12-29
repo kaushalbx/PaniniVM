@@ -7,7 +7,7 @@ import dev.panini.dhatupatha.Dhatu
  * proof: 2.3.12 needs bodily motion, and मनसा पाटलिपुत्रं गच्छति has the same root.
  */
 enum class DhatuArthaClass(private vararg val glosses: String) {
-    MOTION("गतौ", "गति", "प्रापणे", "सञ्चलने"),
+    MOTION("गतौ", "गति", "प्रापणे", "सञ्चलने", "पादविक्षेपे"),
     FALLING("पतने", "अवस्रंसने"),
     BEING("सत्तायाम्", "भुवि", "वर्तने"),
     DOING("करणे"),
@@ -19,6 +19,7 @@ enum class DhatuArthaClass(private vararg val glosses: String) {
     /** Articulate speech only; plain शब्दे also covers animal noise and अव्यक्ते शब्दे. */
     SPEECH("वाचि", "परिभाषणे", "भाषायाम्"),
     STUDY("अध्ययने"),
+    TAKING("स्तेये", "प्राप्तौ", "पाने", "उपादाने"),
     DESIRE("इच्छायाम्", "कान्तौ"),
     ;
 

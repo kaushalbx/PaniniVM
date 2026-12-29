@@ -38,8 +38,7 @@ object IkoSavarneShakalyasyaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val appliesByDefault = false
     private fun target(state: DerivationState): DerivationTerm? {
-        val (left, last, first) = state.vowelBoundary() ?: return null
-        return left.takeIf { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.IK, last) && !Varnamala.areSavarna(last, first) }
+        return state.vowelBoundary { last, first -> Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.IK, last) && !Varnamala.areSavarna(last, first) }
     }
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState) = applyAll(context).first()

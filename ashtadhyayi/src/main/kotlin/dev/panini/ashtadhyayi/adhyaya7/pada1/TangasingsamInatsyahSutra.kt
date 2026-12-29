@@ -44,7 +44,9 @@ object TangasingsamInatsyahSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
 
         // 1. Stem must end in 'a'
-        if (stem.varnas.lastOrNull() !in setOf(Svara.A, Svara.AA) || stem.isDhatuStem()) return false
+        if (stem.varnas.lastOrNull() != Svara.A || // अतः: short अ alone
+            dev.panini.ashtadhyayi.adhyaya8.pada2.NaMuNeSutra.named(stem) && affix.sourceSupAffix == dev.panini.core.SupAffix.TA || // अमुना
+            stem.isDhatuStem()) return false
 
         if (affix.varnas in SupSubstitutionVarnas.pronounEndings) return false
 

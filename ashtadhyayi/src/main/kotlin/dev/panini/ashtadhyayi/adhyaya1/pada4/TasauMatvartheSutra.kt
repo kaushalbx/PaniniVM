@@ -13,8 +13,9 @@ object TasauMatvartheSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Samjna, action = SutraAction.SAMJNA, scope = SutraScope.DERIVATION,
     priority = SutraPriority.APAVADA, blocks = setOf("1.4.17"),
 ), DerivationSutra {
-    internal fun applies(at: TaddhitaJunction, state: DerivationState) = state.context.requestedMeaning == DerivationalMeaning.MATVARTHA &&
-        at.stem.varnas.lastOrNull() in setOf(Vyanjana.TA, Vyanjana.SA)
+    internal fun applies(at: TaddhitaJunction, state: DerivationState) = (state.context.requestedMeaning in setOf(DerivationalMeaning.MATVARTHA, DerivationalMeaning.MATVARTHA_SAMJNA) || at.affix.upadesha == "ड्मतुँप्") &&
+        // महिष्मत्, a place-name of 4.2.87, keeps its ष् as the word is handed down.
+        (at.stem.varnas.lastOrNull() in setOf(Vyanjana.TA, Vyanjana.SA) || at.affix.upadesha == "ड्मतुँप्" && at.stem.varnas.lastOrNull() == Vyanjana.SSA)
 
     private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { applies(it, state) && !state.hasSamjna(it.stem, Samjna.BHA) }
 

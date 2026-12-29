@@ -14,11 +14,13 @@ data class StriPratyayaRequest(
     /** The kṛt affix and root of the stem, where it has them: 6.4.131 makes जग्मुषी from जग्मिवस्. */
     val sourceSuffixUpadeshas: Set<String> = emptySet(),
     val sourceDhatuId: String? = null,
+    /** What the caller states of the stem, such as `DVIGU` for 4.1.21. */
+    val environments: Set<DerivationalEnvironment> = emptySet(),
 )
 
 class StriPratyayaEngine(
     private val pipeline: DerivationPipeline = DerivationPipeline(
-        stages = listOf(SutraStage.PRATYAYA_SELECTION, SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI, SutraStage.SANDHI),
+        stages = listOf(SutraStage.PRATYAYA_SELECTION, SutraStage.IT_PROCESSING, SutraStage.ANGAKARYA, SutraStage.VOWEL_SANDHI, SutraStage.SANDHI, SutraStage.SIBILANT_SANDHI),
         sutrasForStage = Ashtadhyayi::striPratyayaSutrasAt,
         computeSvaraAtCompletion = false,
     ),
@@ -64,7 +66,7 @@ class StriPratyayaEngine(
             samjnas = samjnas,
             activeAdhikaras = setOf("4.1.1", "4.1.3", "6.4.1"),
             stage = DerivationStage.INITIAL,
-            context = DerivationalContext(rupa = Rupa(linga = Linga.STRI)),
+            context = DerivationalContext(rupa = Rupa(linga = Linga.STRI), environments = request.environments),
         )
     }
 

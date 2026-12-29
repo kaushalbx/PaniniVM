@@ -613,7 +613,9 @@ class DerivationEngine(
             if (rule.tripadi) {
                 // 8.3.13 ढो ढे लोपः has no ढ + ढ to act on except one made by 8.4.41 ष्टुत्व, so it sees
                 // that result despite pūrvatrāsiddham (vacanasāmarthya): लिढ् + ढः is लीढः.
-                if (rule.krama < maxTripadiKrama && !(rule.number == "8.3.13" && "8.4.41" in state.appliedSutras)) continue
+                // 8.2.67–8.2.71 give one word's end another form than रुँ. They say nothing of the next word, whose स् still has its रुँ.
+                if (rule.krama < maxTripadiKrama && !(rule.number == "8.3.13" && "8.4.41" in state.appliedSutras) &&
+                    !(rule.number == "8.2.66" && maxTripadiKrama <= 820072)) continue
             } else if (maxTripadiKrama != 0 && !hasPendingItProcessing && !seesTripadi(rule.number, state)) continue
             if (refusals.partsRead[rule.index] != 0) continue
             observed.partsRead()
@@ -695,7 +697,9 @@ class DerivationEngine(
         "6.1.87" -> state.substitutions.lastOrNull()?.sutra.let { it == "6.1.113" || it == "6.1.114" }
         // सिज्लोप एकादेशे सिद्धो वाच्यः (vārttika on 8.2.28): the ekādeśa sees सिच्'s lopa, so इ+ईत् is ईत् (अपठीत्).
         "6.1.101" -> state.droppedTerms.any { it.droppedBySutra == "8.2.28" }
-        "6.1.109", in ENG_PRAKRTIBHAVA -> state.substitutions.takeLast(2).let { changes ->
+        // The ओ of any word that 6.1.113 and 6.1.87 have just made: यशोऽत्र मनोऽत्र.
+        "6.1.109" -> state.substitutions.zipWithNext().any { (utva, guna) -> utva.sutra == "6.1.113" && guna.sutra == "6.1.87" && utva.targetId == guna.targetId }
+        in ENG_PRAKRTIBHAVA -> state.substitutions.takeLast(2).let { changes ->
             changes.size == 2 && changes[0].sutra == "6.1.113" && changes[1].sutra == "6.1.87" && changes[0].targetId == changes[1].targetId }
         else -> false
     }
@@ -884,7 +888,7 @@ class DerivationEngine(
          * the asked-for lakāra itself, standing as its substitute (1.1.56 स्थानिवदादेशः), so the gate lets them through.
          */
         val LADESHA_KRT = setOf("शतृँ", "शतृ", "शानच्", "कानच्", "क्वसुँ", "क्वसु")
-        val PRAGRHYA_PREREQUISITES = setOf("1.1.11", "1.1.12", "1.1.14", "1.1.15", "1.1.16", "1.1.17", "1.1.18", "1.1.19")
+        val PRAGRHYA_PREREQUISITES = setOf("1.1.11", "1.1.12", "1.1.13", "1.1.14", "1.1.15", "1.1.16", "1.1.17", "1.1.18", "1.1.19")
         const val NITYA_REASON = "Nitya overrides para (कृताकृतप्रसङ्गी नित्यः)"
         const val ANTARANGA_REASON = "Antaraṅga overrides nitya and para (अल्पापेक्षमन्तरङ्गम्)"
         /** They keep the ओ of 6.1.87 from 6.1.109, so they see it as 6.1.109 does: शिरो अपश्यम्. */

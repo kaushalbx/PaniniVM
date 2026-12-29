@@ -19,6 +19,10 @@ internal fun Sutra<SamasaRuleContext, SamasaRuleResult>.formedWithSuffix(context
         samasantaSuffix = suffix.toDevanagari(),
     )
 
+/** संख्या, named so or one of the first ten. */
+internal val dev.panini.analysis.SamasaPada.isSankhya: Boolean get() = dev.panini.shiksha.Samjna.SANKHYA in samjnas ||
+    upadesha in setOf("एक", "द्वि", "त्रि", "चतुर्", "पञ्चन्", "षष्", "सप्तन्", "अष्टन्", "नवन्", "दशन्", "शत", "सहस्र")
+
 /** Exact final-member substitution, retaining the earlier members as separately editable terms. */
 internal fun Sutra<SamasaRuleContext, SamasaRuleResult>.formedWithFinalMember(context: SamasaRuleContext, replacement: List<Varna>): SamasaRuleResult.Formed =
     formedWithMembers(context, mapOf(context.padas.lastIndex to replacement))

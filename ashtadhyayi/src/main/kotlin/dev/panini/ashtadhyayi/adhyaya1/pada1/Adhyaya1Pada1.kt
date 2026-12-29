@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya1Pada1 {
     val rules: List<Sutra<*, *>> = listOf(
-        VrddhirAdaicSutra,
+        SheSutra, DatiCaSutra, VrddhirAdaicSutra,
         AdengGunaSutra,
         IkoGunaVrddhiSutra,
         NaDhatulopaArdhadhatukeSutra,

@@ -11,7 +11,7 @@ object PrakrtyaikacIshthemeyassuSutra : Sutra<DerivationState, DerivationChange>
     hindiExplanation = "एक अच् वाला भसंज्ञक इष्ठन्, इमनिच्, ईयसुन् परे प्रकृति से रहता है।",
     type = SutraType.NISHEDHA, chapter = 6, pada = 4, optional = false, kramaValue = 640163,
     role = SutraRole.Nishedha, action = SutraAction.NISHEDHA, scope = SutraScope.DERIVATION,
-    priority = SutraPriority.APAVADA, blocks = setOf("6.4.148", "6.4.155"),
+    priority = SutraPriority.APAVADA, blocks = setOf("6.4.144", "6.4.148", "6.4.155"),
 ), DerivationSutra {
     private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.affix.upadesha in ishthemeyas && it.stem.svaraCount() == 1 && !state.forbidden(it, "6.4.148") }
 
@@ -19,6 +19,6 @@ object PrakrtyaikacIshthemeyassuSutra : Sutra<DerivationState, DerivationChange>
 
     override fun apply(context: DerivationState): DerivationChange {
         val at = requireNotNull(target(context))
-        return DerivationChange(context.forbid(at, "6.4.148", sutra), "6.4.163 acts on ${at.stem.surface} before ${at.affix.surface}.")
+        return DerivationChange(context.forbid(at, "6.4.148", sutra).forbid(at, "6.4.144", sutra), "6.4.163 acts on ${at.stem.surface} before ${at.affix.surface}.")
     }
 }

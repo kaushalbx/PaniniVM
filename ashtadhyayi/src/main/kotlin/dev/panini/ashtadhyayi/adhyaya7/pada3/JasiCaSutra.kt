@@ -49,9 +49,8 @@ object JasiCaSutra : Sutra<DerivationState, DerivationChange>(
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
 
-        // 1. Stem must be 'ghi'
-        val isGhi = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.GHI }
-        if (!isGhi) return false
+        // 1. ह्रस्वस्य (7.3.108): any stem in a short vowel, घि or not, so पतयः too. सखि and क्रोष्टु have 7.1.92 and 7.1.95.
+        if (stem.upadesha in setOf("सखि", "क्रोष्टु")) return false
 
         if (stem.varnas.lastOrNull() !in setOf(Svara.I, Svara.U)) return false
 

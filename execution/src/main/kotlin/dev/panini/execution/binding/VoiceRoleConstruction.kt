@@ -65,14 +65,14 @@ internal object VoiceRoleConstruction {
      */
     fun krtGovernors(frame: KriyaFrame): Map<Int, KrtGovernorReading> {
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
-        val absoluteObjects = frame.participialRelations.filter { it.participle > 0 }.mapNotNull { relation ->
-            absoluteObject(frame, relation)?.let { it to KrtGovernorReading(relation.participle, setOf(Karaka.KARTR)) }
+        val absoluteObjects = frame.participialRelations.filter { it.participle > 0 }.flatMap { relation ->
+            absoluteObjects(frame, relation).map { it to KrtGovernorReading(relation.participle, setOf(Karaka.KARTR)) }
         }.toMap()
         return absoluteObjects + genitiveOnActionNoun(frame, nominals)
     }
 
     /** रामे वनं गच्छति, पाठं पठन्: the accusative written directly before a participle is its object. */
-    private fun absoluteObject(frame: KriyaFrame, relation: dev.panini.analysis.ParticipialRelation): Int? {
+    private fun absoluteObjects(frame: KriyaFrame, relation: dev.panini.analysis.ParticipialRelation): List<Int> {
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
         val accusatives = nominals.indices.filter { it != relation.bearer && it != relation.participle && !isAgreeingParticiple(nominals[it]) &&
             nominals[it].supCandidates.isNotEmpty() && nominals[it].supCandidates.all { sup -> sup.vibhakti == Vibhakti.DVITIYA } }
@@ -140,6 +140,30 @@ internal object VoiceRoleConstruction {
     private val primaryExpressing get() = dev.panini.analysis.KarakaDhatuDomains.dvikarmakaPrimaryExpressing
     private val secondaryExpressing get() = dev.panini.analysis.KarakaDhatuDomains.dvikarmakaSecondaryExpressing
 
+    private val demonstratives = setOf("तद्", "एतद्", "इदम्", "अदस्")
+
+    /**
+     * विशालः तरुः, असौ पुरुषः, चत्वारः पुत्राः: a nominative or instrumental word that describes the one noun beside it in the same case and
+     * number (सामानाधिकरण्य) has no role of its own. A pronoun or a numeral must stand before its noun; an adjective may stand anywhere.
+     */
+    fun describers(sentence: AkhyataVakya, nominals: List<dev.panini.analysis.SubantaAnalysis>): Set<Int> {
+        // The written stem, whatever it is made of: a compound (शाल्मली-तरु) is a noun like any other.
+        fun stem(index: Int) = (nominals[index].pada as? SubantaPada)?.takeUnless { isAgreeingParticiple(nominals[index]) }?.pratipadika?.sourceText?.trim()
+        fun numeral(index: Int) = (nominals[index].pada as? SubantaPada)?.pratipadika?.let { dev.panini.execution.binding.NumeralAstNormalizer.resolve(it) } != null
+        fun adjective(index: Int) = stem(index)?.let(dev.panini.execution.Vacyalinga::contains) == true
+        fun position(index: Int) = sentence.padas.indexOfFirst { it === nominals[index].pada }
+        val same = nominals.indices.filter { nominals[it].supCandidates.isNotEmpty() }.groupBy { index -> nominals[index].supCandidates.map { it.vibhakti to it.vacana }.toSet() }
+            .filterKeys { key -> key.map { it.first }.distinct().singleOrNull() in setOf(Vibhakti.PRATHAMA, Vibhakti.TRTIYA) }
+        return same.values.flatMap { group ->
+            val nouns = group.filter { stem(it) != null && !adjective(it) && !numeral(it) && stem(it) !in demonstratives && stem(it) !in setOf("किम्", "यद्", "अस्मद्", "युष्मद्") &&
+                // विशालः घनात् अधिकः अस्ति: the word of comparison is said of the subject and is no noun for it to describe.
+                stem(it) !in setOf("अधिक", "न्यून", "सम", "समान", "तुल्य") }
+            fun before(index: Int): Boolean { val next = group.firstOrNull { position(it) == position(index) + 1 } ?: return false
+                return next in nouns || adjective(next) && before(next) }
+            group.filter { index -> index !in nouns && (if (adjective(index)) nouns.size == 1 || before(index) else (stem(index) in demonstratives || numeral(index)) && before(index)) }
+        }.toSet()
+    }
+
     /** Readings grammar reports but an instruction may not take as operands unless it declares them. */
     fun nonBinding(frame: KriyaFrame, relations: Map<Int, Set<SemanticRelation>>): Set<Int> {
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
@@ -173,11 +197,12 @@ internal object VoiceRoleConstruction {
         val head = sentence.tinganta
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
         // A nominative in active voice is the kartā whichever homonym was meant; only object questions need the root.
-        if (dhatu == null && frame.prayoga == Prayoga.KARTARI) return nominals.indices.filter { index ->
+        if (dhatu == null && frame.prayoga == Prayoga.KARTARI) return (nominals.indices - describers(sentence, nominals)).filter { index ->
             nominals[index].supCandidates.isNotEmpty() && nominals[index].supCandidates.all { it.vibhakti == Vibhakti.PRATHAMA }
         }.singleOrNull()?.takeIf { (frame.relations.singleOrNull { r -> r.participant.pada === nominals[it].pada }?.resolution as? FrameKarakaResolution.Unassigned)?.candidates == setOf(Karaka.KARTR) }
             ?.let { mapOf(it to setOf(SemanticRelation.INDEPENDENT_AGENT)) }.orEmpty()
-        if (dhatu == null || head.upasargaIdentities.any { it == null } || head.dhatu.sanadiAffixes.any { it == null }) return emptyMap()
+        // अन्तर् is an upasarga for the rules on अङ्, कि and ण and a गति elsewhere (1.4.65 with its vārttika): अन्तर्धत्ते.
+        if (dhatu == null || head.upasargas.zip(head.upasargaIdentities).any { (written, known) -> known == null && written != "अन्तर्" } || head.dhatu.sanadiAffixes.any { it == null }) return emptyMap()
         fun inCase(case: Vibhakti) = nominals.indices.filter { index ->
             nominals[index].supCandidates.isNotEmpty() && nominals[index].supCandidates.all { it.vibhakti == case }
         }
@@ -194,7 +219,8 @@ internal object VoiceRoleConstruction {
         val namedAt = sentence.padas.indexOfFirst { it is AvyayaPada && it.form == "नाम" }
         val name = sentence.padas.getOrNull(namedAt - 1)?.let { before -> nominals.indexOfFirst { it.pada === before }.takeIf { it >= 0 && it in inCase(Vibhakti.PRATHAMA) } }
         val nominalQualifiers = ordinals + procedureQualifiers.filterNot { it == name }
-        val nominatives = inCase(Vibhakti.PRATHAMA).filterNot { isAgreeingParticiple(nominals[it]) || it == name || it in nominalQualifiers }
+        val describers = describers(sentence, nominals)
+        val nominatives = inCase(Vibhakti.PRATHAMA).filterNot { it in describers || isAgreeingParticiple(nominals[it]) || it == name || it in nominalQualifiers }
             .takeIf { it.size == 1 || coordinated }.orEmpty()
         // 2.3.41: क्षत्रियेषु शूरः, a plural beside a subject and its predicate names the group selected from.
         val groups = if (dhatu.hasArtha(DhatuArthaClass.BEING) && inCase(Vibhakti.PRATHAMA).size == 2) nominals.indices.filter { index ->
@@ -204,14 +230,18 @@ internal object VoiceRoleConstruction {
         fun stem(index: Int) = ((nominals[index].pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.text
         val motion = dhatu.hasArtha(DhatuArthaClass.MOTION)
         val absolutes = frame.participialRelations.filter { it.absolute }
-        val absoluteObjects = frame.participialRelations.mapNotNull { absoluteObject(frame, it) }
+        val absoluteObjects = frame.participialRelations.flatMap { absoluteObjects(frame, it) }
         val upapada = CaseFormConstruction.upapadaDependents(sentence, frame).keys
         val accusatives = (inCase(Vibhakti.DVITIYA) - absoluteObjects.toSet() - upapada - CaseFormConstruction.infinitiveObjects(sentence, frame).keys).filterNot { isAgreeingParticiple(nominals[it]) }
         // 2.3.5: time always, and distance unless the root is motion, where क्रोशं गच्छति may name the goal.
         val extents = accusatives.filter { stem(it) in timeWords || (stem(it) in distanceWords && !motion) }
         val notObjects = extents + accusatives.filter { stem(it) in distanceWords || AdverbialAnalyzer.licensesCaseForm(stem(it)) }
+        // हंसौ मित्रे अवदत्: with a root of one object, the second of two accusatives side by side in one number is said of the first.
+        fun apposed(open: List<Int>) = frame.prayoga == Prayoga.KARTARI && dhatu.karmatva == Karmatva.SAKARMAKA && dhatu.operations.isEmpty() && !motion && !priorAction && !coordinated &&
+            open.all { nominals[it].supCandidates.isNotEmpty() } && nominals[open[0]].supCandidates.map { it.vacana }.toSet() == nominals[open[1]].supCandidates.map { it.vacana }.toSet() &&
+            sentence.padas.indexOfFirst { it === nominals[open[1]].pada } == sentence.padas.indexOfFirst { it === nominals[open[0]].pada } + 1
         // अहं त्वां मूढं मन्ये: with मन्, the first accusative is the object and the second is said of it.
-        val accusative = (accusatives - notObjects.toSet()).let { open -> if (open.size == 2 && (head.dhatu.mulaDhatu in setOf("मन्", "मनँ") || dhatu.sourceSurface == "मन्")) open.first() else open.singleOrNull() }
+        val accusative = (accusatives - notObjects.toSet()).let { open -> if (open.size == 2 && (head.dhatu.mulaDhatu in setOf("मन्", "मनँ") || dhatu.sourceSurface == "मन्" || apposed(open))) open.first() else open.singleOrNull() }
         val causative = SanadiAffix.NIC in head.dhatu.sanadiAffixes
         // उद्घटते तालम्: an upasarga can give an akarmaka root an object, so a written accusative is believed.
         val sakarmaka = dhatu.karmatva != Karmatva.AKARMAKA || head.upasargas.isNotEmpty()
@@ -222,7 +252,7 @@ internal object VoiceRoleConstruction {
             krt.krtPratyaya == "ल्युट्" && krt.vikaras.any { it is dev.panini.vyakaranam.ast.StriVikara }
         } == true
         fun isDoerNoun(index: Int) = ((nominals[index].pada as? SubantaPada)?.pratipadika as? KridantaPratipadika)?.krtPratyaya in setOf("ण्वुल्", "तृच्")
-        val instrumentals = inCase(Vibhakti.TRTIYA) - upapada
+        val instrumentals = inCase(Vibhakti.TRTIYA) - upapada - describers
         // With a क्त्वा or ल्यप् action in the clause, the instrumental may belong to either action, so it stays open.
         // रामेण सीतया च खाद्यते: agents joined by one च share the role one agent has.
         fun joined(found: List<Int>): List<Int>? = found.takeIf {
@@ -252,7 +282,7 @@ internal object VoiceRoleConstruction {
             stem(index).let { it != null && !namesMeans(it) } && ordinary(index) } }.orEmpty()
         // Once the agent is known, another instrumental is by default the means, as it is in the active.
         val passiveMeans = if (passiveAgents.isEmpty()) emptyList() else (unstated - passiveAgents.toSet()).filter { stem(it) != null && ordinary(it) }
-        val plainNominatives = inCase(Vibhakti.PRATHAMA).filterNot { isAgreeingParticiple(nominals[it]) || it == name || it in nominalQualifiers }
+        val plainNominatives = inCase(Vibhakti.PRATHAMA).filterNot { it in describers || isAgreeingParticiple(nominals[it]) || it == name || it in nominalQualifiers }
         val namedSubject = plainNominatives.singleOrNull().takeIf { name != null }
         val sameNumber = plainNominatives.size == 2 && nominals[plainNominatives[0]].supCandidates.any { one ->
             nominals[plainNominatives[1]].supCandidates.any { it.vacana == one.vacana } }
@@ -269,9 +299,11 @@ internal object VoiceRoleConstruction {
         // 1.4.52 शाययति: an akarmaka base makes its sole accusative the causee. पाचयति: a causee stays instrumental.
         // One च-coordinated group of instrumentals (मूल्येन भारेण च) is one participant, read as a single one is.
         // Written as adjacent instrumentals closed by one च, and no other instrumental in the clause.
+        val causeeIsObject = dhatu.karmatva == Karmatva.AKARMAKA || motion && head.dhatu.mulaDhatu !in setOf("णीञ्", "नी", "वहँ", "वह्")
         val causativeInstrumentals = (inCase(Vibhakti.TRTIYA) - statedMeans).takeIf { frame.prayoga == Prayoga.CAUSATIVE &&
             // पदगणनम् एकेन वर्धय: an akarmaka base has its causee in the accusative by 1.4.52, so an instrumental beside it is no causee.
-            !(dhatu.karmatva == Karmatva.AKARMAKA && accusative != null) }?.let { found ->
+            // So has a root of motion: वस्तु मूल्येन भारेण च प्रतिक्रमय. नी and वह् are left out of that rule (vārttika नीवह्योर्न).
+            !(causeeIsObject && accusative != null) }?.let { found ->
             found.singleOrNull()?.let(::listOf) ?: joined(found)
         }.orEmpty()
         val causativeInstrumental = causativeInstrumentals.firstOrNull()
@@ -280,11 +312,13 @@ internal object VoiceRoleConstruction {
             if (frame.prayoga == Prayoga.CAUSATIVE) {
                 subject?.let { put(it, SemanticRelation.PROMPTER_CAUSE to Karaka.KARTR) }
                 if (dhatu.karmatva == Karmatva.AKARMAKA) accusative?.let { put(it, SemanticRelation.CAUSEE_AGENT to Karaka.KARMAN) }
+                // क्षालयति वस्त्रम्: what is caused has an object, and the one accusative is a karman whether it names that or the causee (1.4.52).
+                else if (dhatu.operations.isEmpty()) accusative?.let { put(it, SemanticRelation.DESIRED_OBJECT to Karaka.KARMAN) }
                 causativeInstrumentals.forEach { put(it, SemanticRelation.INDEPENDENT_AGENT to Karaka.KARTR) }
                 causativeInstrumental?.let {
                     if (sakarmaka) accusative?.let { obj -> put(obj, SemanticRelation.DESIRED_OBJECT to Karaka.KARMAN) } }
                 // 1.4.42 with 2.3.18: the kartā is expressed by the verb, so that instrumental is the means.
-                if (dhatu.karmatva == Karmatva.AKARMAKA && accusative != null) inCase(Vibhakti.TRTIYA)
+                if (causeeIsObject && accusative != null) inCase(Vibhakti.TRTIYA)
                     .forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
             }
             // 1.4.42 दात्रेण लुनाति: active voice expresses the kartā, so a plain instrumental is the means.
@@ -325,7 +359,8 @@ internal object VoiceRoleConstruction {
         }
         // 2.3.12 ग्रामाय गच्छति: the goal of bodily motion, unless it is a road being travelled.
         val goals = if (dhatu.hasArtha(DhatuArthaClass.MOTION)) inCase(Vibhakti.CHATURTHI).filter { index ->
-            stem(index) !in setOf("पथिन्", "मार्ग", "अध्वन्") && relationOpen(frame, nominals[index], Karaka.KARMAN, Karaka.SAMPRADANA) } else emptyList()
+            // पण्यान् विक्रयाय नगरं नयति: with thing and place both in the accusative, the dative is the purpose (2.3.13, vārttika).
+            !(dhatu.id in primaryExpressing && accusatives.size > 1) && stem(index) !in setOf("पथिन्", "मार्ग", "अध्वन्") && relationOpen(frame, nominals[index], Karaka.KARMAN, Karaka.SAMPRADANA) } else emptyList()
         // Vārttika on 2.3.28: आसनात् प्रेक्षते has lost उपविश्य, so its ablative is no separation.
         // Vārttika on 2.3.18: वेगेन धावति, प्रकृत्या दर्शनीयः names the manner, not a means.
         val mannerInstrumentals = inCase(Vibhakti.TRTIYA).filter { stem(it) in setOf("प्रकृति", "प्राय", "गोत्र", "सम", "विषम", "वेग", "सुख", "दुःख") }
@@ -368,13 +403,13 @@ internal object VoiceRoleConstruction {
             // बालं शयानं पश्य, त्वां मूढं मन्ये, मन्दं गच्छति: said of the object or the action, not a second object.
             (inCase(Vibhakti.DVITIYA).filter { isAgreeingParticiple(nominals[it]) && it !in absoluteObjects } +
                 accusatives.filter { AdverbialAnalyzer.licensesCaseForm(stem(it)) } +
-                listOfNotNull((accusatives - notObjects.toSet()).takeIf { it.size == 2 && (head.dhatu.mulaDhatu in setOf("मन्", "मनँ") || dhatu.sourceSurface == "मन्") }?.get(1)))
+                listOfNotNull((accusatives - notObjects.toSet()).takeIf { it.size == 2 && (head.dhatu.mulaDhatu in setOf("मन्", "मनँ") || dhatu.sourceSurface == "मन्" || apposed(it)) }?.get(1)))
                 .associateWith { setOf(SemanticRelation.ACCUSATIVE_CONCORD) } +
             syncretic +
             mannerInstrumentals.associateWith { setOf(SemanticRelation.PRAKRTYADI_MANNER) } +
             lostAbsolutive.associateWith { setOf(SemanticRelation.LYAB_LOPA_REFERENCE) } +
             passiveObjects(frame, dhatu, head.dhatu.mulaDhatu, causative, inCase(Vibhakti.PRATHAMA).singleOrNull(), accusative) +
-            nominalQualifiers.associateWith { setOf(SemanticRelation.BARE_NOMINAL_MEANING) } +
+            (nominalQualifiers + describers).associateWith { setOf(SemanticRelation.BARE_NOMINAL_MEANING) } +
             listOfNotNull(predicate, name).plus(participles).associateWith { setOf(SemanticRelation.BARE_NOMINAL_MEANING) } +
             absoluteObjects.associateWith { setOf(SemanticRelation.DESIRED_OBJECT) } +
             goals.associateWith { setOf(SemanticRelation.DESIRED_OBJECT, SemanticRelation.MOTION_GOAL, SemanticRelation.PHYSICAL_MOTION, SemanticRelation.NON_PATH_DESTINATION) } +

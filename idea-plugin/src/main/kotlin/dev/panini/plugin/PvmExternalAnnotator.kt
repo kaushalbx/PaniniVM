@@ -14,6 +14,7 @@ import dev.panini.analysis.FrameDiagnosticSeverity
 import dev.panini.analysis.KriyaFrame
 import dev.panini.analysis.UktiAnalysis
 import dev.panini.execution.ErrorGuide
+import dev.panini.execution.EvenNominatives
 import dev.panini.execution.PrakriyaDiagnostic
 import dev.panini.execution.PrakriyaDiagnosticSeverity
 import dev.panini.execution.PrakriyaScriptValidator
@@ -80,7 +81,9 @@ class PvmExternalAnnotator : ExternalAnnotator<PvmExternalAnnotator.Source, List
         val text = source.text
         val document = source.document
         if (document != null) return unresolvedProcedures(source.file, document) +
-            PrakriyaScriptValidator.validate(text, document).map { finding(text, it) } + frameFindings(PvmGrammarAnalyses.of(document))
+            PrakriyaScriptValidator.validate(text, document).map { finding(text, it) } + frameFindings(PvmGrammarAnalyses.of(document)) +
+            EvenNominatives.find(text).map { even -> Finding(TextRange(even.start, even.endExclusive), HighlightSeverity.WEAK_WARNING, even.message,
+                diagnostic = PrakriyaDiagnostic(even.start, even.endExclusive - even.start, even.message, PrakriyaDiagnosticSeverity.WARNING, replacement = even.inCases)) }
 
         // Parsing may fail after the syntax was read, with a diagnostic that has its own code and place.
         val semantic = runCatching { PrakriyaScriptValidator.validate(text) }.getOrDefault(emptyList())

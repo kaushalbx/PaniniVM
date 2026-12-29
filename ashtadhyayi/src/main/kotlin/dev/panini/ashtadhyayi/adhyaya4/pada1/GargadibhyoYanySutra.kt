@@ -33,7 +33,8 @@ object GargadibhyoYanySutra : Sutra<DerivationState, DerivationChange>(
         val meaning = context.context.requestedMeaning ?: return false
         if (meaning != DerivationalMeaning.APATYA && meaning != DerivationalMeaning.GOTRA) return false
         return context.terms.any { term ->
-            term.kind == TermKind.PRATIPADIKA &&
+            // The list is of gotras; a child of Manu is मानव.
+            !(meaning == DerivationalMeaning.APATYA && term.surface == "मनु") && term.kind == TermKind.PRATIPADIKA &&
                 (GanaPatha.isEligibleMember(59, term.surface, term.lexicalUses) || term.surface == "गर्ग")
         } && context.allEffectiveTerms.none { it.upadesha == "यञ्" }
     }

@@ -6,6 +6,7 @@ import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.hasRutvaAt
 import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
@@ -40,10 +41,10 @@ object HashiCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (internalSankhyaIndex(context) >= 0) return true
-        if (context.terms.size < 2) return false
-        val left = context.terms[context.terms.size - 2]
-        val right = context.terms.last()
+        return !context.utvaAwaitsGuna() && context.wordBoundaries().any { eligible(context.terms[it], context.terms[it + 1]) }
+    }
 
+    private fun eligible(left: DerivationTerm, right: DerivationTerm): Boolean {
         // 1. Left term ends in repha (from ru) preceded by 'a'
         if (left.varnas.takeLast(2) != listOf(Svara.A, Vyanjana.RA)) return false
         if (!left.hasRutvaAt(left.varnas.lastIndex)) return false
@@ -55,7 +56,8 @@ object HashiCaSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState): DerivationChange {
         val internalIndex = internalSankhyaIndex(context)
-        val left = if (internalIndex >= 0) context.terms[internalIndex] else context.terms[context.terms.size - 2]
+        val left = if (internalIndex >= 0) context.terms[internalIndex]
+            else context.terms[context.wordBoundaries().first { eligible(context.terms[it], context.terms[it + 1]) }]
 
         return DerivationChange(
             state = context.replaceTermVarna(left.id, left.varnas.lastIndex, listOf(Svara.U), sutra)

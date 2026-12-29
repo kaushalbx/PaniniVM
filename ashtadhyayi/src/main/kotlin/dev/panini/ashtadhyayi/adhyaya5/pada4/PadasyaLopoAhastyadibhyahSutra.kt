@@ -39,5 +39,5 @@ object PadasyaLopoAhastyadibhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResul
         SamasaSemanticRelation.QUALIFIER_QUALIFIED in context.semanticRelations
 
     override fun apply(context: SamasaRuleContext) =
-        formedWithFinalMember(context, listOf(Vyanjana.PA, Svara.A, Vyanjana.DA))
+        formedWithFinalMember(context, listOf(Vyanjana.PA, Svara.AA, Vyanjana.DA))
 }

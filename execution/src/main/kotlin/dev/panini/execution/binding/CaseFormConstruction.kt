@@ -69,8 +69,13 @@ internal object CaseFormConstruction {
                     onlyCase(index, Vibhakti.DVITIYA) && nominals.indices.any { it != index && stem(it) == stem(index) && onlyCase(it, Vibhakti.PANCHAMI) } ->
                         put(index, setOf(SemanticRelation.DESIRED_OBJECT))
                     // Rules defined by the root and the case together: भयहेतु 1.4.25, रुचि 1.4.33, क्रोध 1.4.37, स्मरण 2.3.52.
-                    fits(index, Vibhakti.PANCHAMI) && (root.hasArtha(DhatuArthaClass.FEAR) || rooted("त्रा", "त्रैङ्")) ->
+                    fits(index, Vibhakti.PANCHAMI) && (root.hasArtha(DhatuArthaClass.FEAR) || rooted("त्रा", "त्रैङ्", "रक्ष्", "रक्षँ") ||
+                        "उद्" in prefixes && rooted("विज्", "ओँविजीँ")) ->
                         put(index, setOf(SemanticRelation.FEAR_CAUSE, SemanticRelation.FEAR_PROTECTION_ACTION_SENSE))
+                    // 1.4.24 कूपात् जलम् आहरति, सरसः पिबति: a thing taken leaves the place or person it is taken from.
+                    fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && dev.panini.execution.FailureCause.named(pratipadika(index)) == null &&
+                        ((root?.operations.isNullOrEmpty() || root?.artha == "पाने") && root.hasArtha(DhatuArthaClass.TAKING) || "आङ्" in prefixes && rooted("हृञ्", "हृ")) ->
+                        put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     fits(index, Vibhakti.CHATURTHI) && root.hasArtha(DhatuArthaClass.DELIGHT) ->
                         put(index, setOf(SemanticRelation.PLEASED_EXPERIENCER, SemanticRelation.RUCI_ACTION_SENSE))
                     fits(index, Vibhakti.CHATURTHI) && prefixes.isEmpty() && root.hasArtha(DhatuArthaClass.ANGER) ->
@@ -86,6 +91,9 @@ internal object CaseFormConstruction {
                     fits(index, Vibhakti.PANCHAMI) && causativeStem && rooted("वृ", "वृञ्", "वृङ्") ->
                         put(index, setOf(SemanticRelation.PREVENTED_DESIRED_OBJECT))
                     onlyCase(index, Vibhakti.DVITIYA) && causativeStem && rooted("वृ", "वृञ्", "वृङ्") -> put(index, setOf(SemanticRelation.DESIRED_OBJECT))
+                    // 1.4.28 उपाध्यायान्निलीयते, उपाध्यायादन्तर्धत्ते: whoever one hides from.
+                    fits(index, Vibhakti.PANCHAMI) && ("नि" in prefixes && rooted("ली", "लीङ्") || "अन्तर्" in prefixes && rooted("धा", "डुधाञ्")) ->
+                        put(index, setOf(SemanticRelation.CONCEALMENT_OBSERVER, SemanticRelation.SELF_CONCEALMENT))
                     fits(index, Vibhakti.PANCHAMI) && rooted("जन्", "जनँ", "जनी") -> put(index, setOf(SemanticRelation.BIRTH_MATERIAL_CAUSE))
                     fits(index, Vibhakti.PANCHAMI) && "प्र" in prefixes && rooted("भू", "भूँ") -> put(index, setOf(SemanticRelation.FIRST_MANIFESTATION_SOURCE))
                     // 1.4.35 देवदत्ताय शतं धारयति: the creditor, and the debt as the object.
@@ -187,21 +195,55 @@ internal object CaseFormConstruction {
      * accusative can only be the action's, wherever it stands.
      */
     fun ownedBy(padas: List<dev.panini.vyakaranam.ast.Pada>, candidates: List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>,
-        action: dev.panini.vyakaranam.ast.Pada, finite: dev.panini.vyakaranam.ast.Pada?): Int? {
-        if (akarmaka(action)) return null
-        if (finite != null && akarmaka(finite)) return candidates.singleOrNull()?.first
-        val at = padas.indexOfFirst { it === action }
-        val verb = padas.indexOfFirst { it === finite }
-        if (at < 0) return null
-        fun position(pada: dev.panini.vyakaranam.ast.Pada) = padas.indexOfFirst { it === pada }
-        val nearest = candidates.minByOrNull { kotlin.math.abs(position(it.second) - at) } ?: return null
+        action: dev.panini.vyakaranam.ast.Pada, finite: dev.panini.vyakaranam.ast.Pada?): List<Int> {
+        if (akarmaka(action)) return emptyList()
+        val groups = coordinated(padas, candidates)
+        if (finite != null && akarmaka(finite)) return groups.singleOrNull()?.map { it.first }.orEmpty()
+        // च joins words and takes no place of its own.
+        val places = padas.flatMap { if (it is dev.panini.vyakaranam.ast.SamuccitaSubanta) it.members else listOf(it) }.filterNot(::isCa)
+        fun position(pada: dev.panini.vyakaranam.ast.Pada?) = places.indexOfFirst { it === pada }
+        val at = position(action)
+        val verb = position(finite)
+        if (at < 0) return emptyList()
+        fun distance(group: List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>, from: Int) = group.minOf { kotlin.math.abs(position(it.second) - from) }
+        // द्वे त्रीणि च योजयितुं पञ्च मुद्रय: of two equally near, what stands before the action is its object.
+        val nearest = groups.minWithOrNull(compareBy({ distance(it, at) }, { position(it.last().second) > at })) ?: return emptyList()
         // ग्रामं पश्यन् गच्छति: one accusative, two sakarmaka actions. 1.4.49 fits both and word order is free,
         // so form cannot say whose karma it is; the program must.
-        if (candidates.size == 1 && verb >= 0 && finite != null) HistoryPhrase.ambiguous(
-            "'${nearest.second.sourceText}' may be the karma of '${action.sourceText}' or of '${finite.sourceText}' (1.4.49); " +
-                "give each action its own karma", listOf(nearest.second, action, finite))
-        val nearer = verb < 0 || kotlin.math.abs(position(nearest.second) - at) < kotlin.math.abs(position(nearest.second) - verb)
-        return nearest.first.takeIf { candidates.size > 1 || nearer }
+        if (groups.size == 1 && verb >= 0 && finite != null) HistoryPhrase.ambiguous(
+            "'${nearest.last().second.sourceText}' may be the karma of '${action.sourceText}' or of '${finite.sourceText}' (1.4.49); " +
+                "give each action its own karma", nearest.map { it.second } + listOf(action, finite))
+        val nearer = verb < 0 || distance(nearest, at) < distance(nearest, verb)
+        return nearest.map { it.first }.takeIf { groups.size > 1 || nearer }.orEmpty()
+    }
+
+    private fun isCa(pada: dev.panini.vyakaranam.ast.Pada) = (pada as? AvyayaPada)?.form == "च"
+
+    /** Words joined by च share one role (द्वे त्रीणि च, द्वे च त्रीणि च), so an action takes all of them or none. */
+    private fun coordinated(padas: List<dev.panini.vyakaranam.ast.Pada>, candidates: List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>):
+        List<List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>> {
+        val groups = mutableListOf<List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>>()
+        var run = mutableListOf<Pair<Int, dev.panini.vyakaranam.ast.Pada>>()
+        var closed: MutableList<Pair<Int, dev.panini.vyakaranam.ast.Pada>>? = null
+        fun flush() { run.forEach { groups += listOf(it) }; run = mutableListOf(); closed?.let { groups += it }; closed = null }
+        padas.forEach { pada ->
+            val candidate = candidates.firstOrNull { it.second === pada }
+            // द्वे च त्रीणि च, which the parser has already joined.
+            val joined = (pada as? dev.panini.vyakaranam.ast.SamuccitaSubanta)?.members?.mapNotNull { member -> candidates.firstOrNull { it.second === member } }.orEmpty()
+            when {
+                joined.isNotEmpty() -> { val open = run; run = mutableListOf(); flush(); open.forEach { groups += listOf(it) }; groups += joined }
+                candidate != null -> run += candidate
+                isCa(pada) && run.isNotEmpty() -> {
+                    // द्वे च त्रीणि च: each word with its own च continues the same set.
+                    val previous = closed
+                    if (previous != null && run.size == 1) previous += run else { closed?.let { groups += it }; closed = run }
+                    run = mutableListOf()
+                }
+                else -> { val open = run; run = mutableListOf(); flush(); open.forEach { groups += listOf(it) } }
+            }
+        }
+        val open = run; run = mutableListOf(); flush(); open.forEach { groups += listOf(it) }
+        return groups
     }
 
     /**
@@ -227,12 +269,12 @@ internal object CaseFormConstruction {
     /** शास्त्रं पठितुं गच्छामि: the accusative written directly before tumun belongs to it. */
     fun infinitiveObjects(sentence: AkhyataVakya, frame: KriyaFrame): Map<Int, PurposeActionGovernor> {
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
-        return sentence.padas.withIndex().mapNotNull { (position, pada) ->
-            val infinitive = pada as? AvyayaPada ?: return@mapNotNull null
-            if ((infinitive.derivation as? AvyayaKridantaDerivation)?.krtAffix != KrtAffix.TUMUN) return@mapNotNull null
+        return sentence.padas.withIndex().flatMap { (position, pada) ->
+            val infinitive = pada as? AvyayaPada ?: return@flatMap emptyList()
+            if ((infinitive.derivation as? AvyayaKridantaDerivation)?.krtAffix != KrtAffix.TUMUN) return@flatMap emptyList()
             val accusatives = nominals.indices.filter { nominals[it].supCandidates.isNotEmpty() && nominals[it].supCandidates.all { sup -> sup.vibhakti == Vibhakti.DVITIYA } }
-            val index = ownedBy(sentence.padas, accusatives.map { it to nominals[it].pada }, infinitive, sentence.tinganta) ?: return@mapNotNull null
-            index to PurposeActionGovernor.Written("tumun-$position", infinitive)
+            ownedBy(sentence.padas, accusatives.map { it to nominals[it].pada }, infinitive, sentence.tinganta)
+                .map { index -> index to PurposeActionGovernor.Written("tumun-$position", infinitive) }
         }.toMap()
     }
 }

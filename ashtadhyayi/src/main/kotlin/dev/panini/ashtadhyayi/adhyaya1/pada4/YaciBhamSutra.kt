@@ -43,6 +43,9 @@ object YaciBhamSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
         if (stem.kind != TermKind.PRATIPADIKA) return false
 
+        // 1.4.16 सिति च: भवदीय.
+        if (affix.upadesha in SitiCaSutra.sit) return false
+
         // 1. Check if affix starts with 'y' or Ac
         val firstVarna = affix.varnas.firstOrNull() ?: return false
         val isYOrAc = firstVarna == Vyanjana.YA || firstVarna is Svara

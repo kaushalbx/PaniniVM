@@ -24,7 +24,8 @@ class GrammarPartialFrameTest {
     }
 
     @Test fun `grammar exposes an unresolved lexical head without selecting a homonym or enabling execution`() {
-        val source = "वि + रम् + लोट् + सिप् ।"
+        // ऋध् of the divādi or svādi class: the form does not name its vikaraṇa.
+        val source = "ऋधुँ + लोट् + सिप् ।"
         val ukti = PaniniParser().parse(source)
         val head = (ukti.grammaticalVakyas().single() as AkhyataVakya).tinganta
         assertFailsWith<IllegalArgumentException> {

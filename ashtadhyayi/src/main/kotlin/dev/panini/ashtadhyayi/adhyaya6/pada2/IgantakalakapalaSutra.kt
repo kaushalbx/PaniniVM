@@ -23,7 +23,7 @@ object IgantakalakapalaSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SVARA,
 ), DerivationSutra {
     private fun governs(s: SamasaSvara): Boolean =
-        s.dvigu && s.first != "बहु" && (s.second in setOf("कपाल", "भगाल", "शराव") || (SamasaSense.KALA in s.senses) || s.secondEndsInIk)
+        s.dvigu && s.first != "बहु" && s.second !in setOf("दिष्टि", "वितस्ति") && (s.second in setOf("कपाल", "भगाल", "शराव") || (SamasaSense.KALA in s.senses) || s.secondEndsInIk)
 
     override fun matches(context: DerivationState) = context.context.svaraStep?.samasa?.let(::governs) == true
 

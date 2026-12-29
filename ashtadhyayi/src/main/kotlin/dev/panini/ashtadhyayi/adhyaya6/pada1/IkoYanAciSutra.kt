@@ -145,6 +145,7 @@ object IkoYanAciSutra : Sutra<DerivationState, DerivationChange>(
                     context.terms[index + 1].varnas.firstOrNull() is Svara
             }?.let { it to it + 1 }
         }
+        context.sentencePair(sutra) { left, right -> left in yan && !Varnamala.areSavarna(left, right) }?.let { return it }
         return (context.terms.lastIndex - 1) to context.terms.lastIndex
     }
 

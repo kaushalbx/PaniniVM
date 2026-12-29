@@ -427,3 +427,48 @@ what was not white"):
 (`द्वारं पिहितीकुरु`; with `भू`, `द्वार + सुँ पिहित + च्वि भू + लोट् + तिप्`, `द्वारं पिहितीभवतु`.) `द्वार` becomes `पिहित`. If it is `पिहित`
 already, the sentence fails with `ALREADY_SO`, which `अन्यथा` catches. Without च्वि the plain `भवतु` and `स्थापय` set a value
 whatever it was.
+
+### 19.19 What an action is for, and what it is away from
+
+`तुमुँन्` on a root (3.3.10) says what the main action is for. The clause is **stated, not performed**: only the main verb acts. Four kinds of purpose are
+**checked** once the action is done: a comparison, a state, a size and a member, each said with `कृ`.
+
+| PVM source | Said | What happens |
+|---|---|---|
+| `राम + सुँ जल + अम् पा + तुमुँन् नदी + अम् गमॢँ + लट् + तिप्` | रामः जलम् पातुम् नदीम् गच्छति | a statement |
+| `द्वि + औट् त्रि + शस् च युज् + णिच् + तुमुँन् पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप्` | द्वे त्रीणि च योजयितुं पञ्च मुद्रय | prints पञ्चन्; the two joined words belong to युज् |
+| `अङ्क + अम् दशन् + भिस् सम + अम् डुकृञ् + तुमुँन् अङ्क + अम् एक + टा वृधुँ + णिच् + लोट् + सिप्` | अङ्कम् दशभिः समम् कर्तुम् अङ्कम् एकेन वर्धय | adds one, then checks that अङ्क is ten |
+
+- **A checked purpose** stands first in a command in लोट्, and ends in `डुकृञ् + तुमुँन्`:
+
+  | Purpose | Written before `डुकृञ् + तुमुँन्` | Said |
+  |---|---|---|
+  | a comparison (§9) | `अङ्क + अम् दशन् + भिस् सम + अम्` (also `न्यून`, `अधिक`) | अङ्कं दशभिः समं कर्तुम् |
+  | a state | `द्वार + अम् पिहित + अम्` | द्वारं पिहितं कर्तुम् |
+  | a size (§7.19) | `राशि + अम् त्रि + तयप् + अम्` | राशिं त्रितयं कर्तुम् |
+  | a member (§7.1) | `राशि + ङि त्रि + शस्` | राशौ त्रीणि कर्तुम् |
+
+  A state is a word that describes another, as पिहित, विवृत or सिद्ध does. In the last row कृ means placing, as the Mahābhāṣya on 1.3.1 says it can. Changing a
+  list gives a new list, so put the result back under the name whose size or member is checked.
+
+  Where the purpose has not come about, the sentence fails with `PURPOSE_UNMET`, which `अन्यथा` catches. The change itself stays. Name the object again after
+  `तुमुँन्`, since each action has its own.
+
+- **Each action has its own object.** Words joined by `च` go together. One accusative between two actions that both take an object is an
+  `AMBIGUOUS_ATTACHMENT` error, because the grammar allows either reading.
+
+A word in the ablative that no other rule of this reference claims is the apādāna, and the sūtra that makes it so depends on the verb:
+
+| Sūtra | Verb | Example |
+|---|---|---|
+| 1.4.24 | moving away | `वृक्ष + ङसिँ पत्र + जस् पतॢँ + लट् + झि` (वृक्षात् पत्राणि पतन्ति) |
+| 1.4.25 | fearing, protecting | `चोर + ङसिँ राम + सुँ सीता + अम् रक्षँ + लट् + तिप्` (चोरात् रामः सीताम् रक्षति) |
+| 1.4.26 | `परा + जि`, finding unbearable | `अध्ययन + ङसिँ राम + सुँ परा + जि + लट् + त` (अध्ययनात् रामः पराजयते) |
+| 1.4.27 | keeping off | `यव + ङसिँ राम + सुँ गो + अम् वृञ् + णिच् + लट् + तिप्` (यवात् रामः गाम् वारयति) |
+| 1.4.28 | hiding | `उपाध्याय + ङसिँ राम + सुँ नि + ली + श्यन् + लट् + त` (उपाध्यायात् रामः निलीयते) |
+| 1.4.29 | learning from | `उपाध्याय + ङसिँ राम + सुँ अधि + इङ् + लट् + त` (उपाध्यायात् रामः अधीते) |
+| 1.4.30 | being born | `गोमय + ङसिँ वृश्चिक + सुँ जनीँ + लट् + त` (गोमयात् वृश्चिकः जायते) |
+| 1.4.31 | arising | `हिमवत् + ङसिँ गङ्गा + सुँ प्र + भू + लट् + तिप्` (हिमवतः गङ्गा प्रभवति) |
+
+An affix is written as Pāṇini teaches it, with its nasal vowel. `ङसि`, `सु`, `तुमुन्`, `क्तवतु` or `क्वसु`, and `निर्` or `दुर्` for `निस्` and `दुस्`, give an
+error that names the right spelling.

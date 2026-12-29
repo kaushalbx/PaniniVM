@@ -24,6 +24,19 @@ class ProcedureFoldTest {
         assertEquals("द्वादश", shown(sum + list + "दत्त + अम् योग + टा शून्य + ङे सम् + क्षिपँ + लोट् + सिप् ।"))
     }
 
+    @Test fun `the first value is said with आरभ्य, and the dative is warned about`() {
+        val from = "दत्त + अम् योग + टा शून्य + ङसिँ आङ् + रभँ + ल्यप् सम् + क्षिपँ + लोट् + सिप् ।"
+        assertEquals("द्वादश", shown(sum + list + from))
+        assertEquals("द्वादश", shown(sum + list + "शून्य + ङसिँ आङ् + रभँ + ल्यप् दत्त + अम् योग + टा सम् + क्षिपँ + लोट् + सिप् ।"))
+        assertEquals("पञ्चदश", shown(sum + list + from.replace("शून्य + ङसिँ", "त्रि + भ्यस्")))
+        assertEquals("दत्तं योगेन शून्याद् आरभ्य सङ्क्षिप", PvmUktiSadhaka().sadhayaLine(from).trimEnd('।', ' ', '\n'))
+        fun warned(source: String) = PrakriyaScriptValidator.validate(sum + list + source).filter { it.code == OlderFrames.FOLD_START }
+        assertEquals(emptyList(), warned(from))
+        assertEquals(emptyList(), warned(from.replace("शून्य + ङसिँ", "त्रि + भ्यस्")))
+        val older = "दत्त + अम् योग + टा शून्य + ङे सम् + क्षिपँ + लोट् + सिप् ।"
+        assertEquals("शून्य + ङसिँ आङ् + रभँ + ल्यप्", warned(older).single().replacement)
+    }
+
     @Test fun `the accumulator comes first and the member second`() {
         val latest = "नवीन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
             "सञ्चित + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।\n" +

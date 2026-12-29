@@ -13,7 +13,10 @@ import dev.panini.ashtadhyayi.adhyaya5.pada3.TarabiyasunauSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.MatorVahSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.vatvaSutras
 import dev.panini.ashtadhyayi.adhyaya8.pada2.NaloPratipadikantasyaSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada2.CohKuhSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.NadGhasyaSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada2.VasransudhvasvanaduhamDahSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.KhariCaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada2.RvorUpadhayaDirghaIkahSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.RasabhyamNoNahSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.AtkupvangnumvyavayePiSutra
@@ -160,7 +163,8 @@ class TaddhitaEngine(
             }
             Samjna.TVA, Samjna.TAL -> {
                 val change = TasyaBhavasTvatalauSutra.apply(state)
-                buildResult(state, change.state, listOf(app(TasyaBhavasTvatalauSutra, state, change.state, change.explanation)))
+                val (final, later) = padaBeforeGha(change.state)
+                buildResult(state, final, listOf(app(TasyaBhavasTvatalauSutra, state, change.state, change.explanation)) + later)
             }
             Samjna.TARAP -> {
                 val change = TarabiyasunauSutra.apply(state)
@@ -212,12 +216,12 @@ class TaddhitaEngine(
     private val statedStems = setOf("8.2.12", "8.2.13", "8.2.14")
 
     /**
-     * A stem before तरप्/तमप् is a pada (1.4.17): its final न् drops (8.2.7: राजतरः) and a dhātu's र्/व् lengthens the
+     * A stem before तरप्, तमप्, त्व and तल् is a pada (1.4.17): its final न् drops (8.2.7: राजतरः), a वसु stem ends in द् (8.2.72: विद्वत्तरः) and a dhātu's र्/व् lengthens the
      * इक् before it (8.2.76); in the Veda 8.2.17 gives the affix नुट् after such a stem (सुपथिन्तरः).
      */
     private fun padaBeforeGha(start: DerivationState): Pair<DerivationState, List<DerivationApplication>> {
         var current = start
-        val apps = listOf(SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, NadGhasyaSutra, RvorUpadhayaDirghaIkahSutra)
+        val apps = listOf(SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, NadGhasyaSutra, CohKuhSutra, VasransudhvasvanaduhamDahSutra, RvorUpadhayaDirghaIkahSutra, KhariCaSutra)
             .mapNotNull { rule ->
                 if (!rule.matches(current)) null else rule.apply(current).let { change ->
                     app(rule, current, change.state, change.explanation).also { current = change.state }

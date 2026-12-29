@@ -38,6 +38,10 @@ object ShidGauradibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
             "4.1.3" in context.activeAdhikaras &&
             context.terms.any { term ->
                 term.kind == TermKind.PRATIPADIKA &&
+                    // The gaṇa lists पृथिवी with the affix already on it.
+                    term.varnas.lastOrNull() != dev.panini.shiksha.Svara.II &&
+                    // A feminine affix goes on the noun, before the sup: the marker of शस् in नावः is not the noun's.
+                    context.droppedTerms.none { it.sourceSupAffix != null && it.mergedIntoTermId == term.id } &&
                     context.samjnas.none { it.targetId == term.id && it.samjna == Samjna.SHAT } &&
                     (term.hasEffectiveMarker(ItMarker.SH) ||
                         GanaPatha.isEligibleMember(48, term.surface, term.lexicalUses))

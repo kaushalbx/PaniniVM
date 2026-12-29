@@ -25,6 +25,7 @@ class DhatuBuilder(private val gana: DhatuGana) {
         svara: Accent? = null,
         semanticRelations: Set<SemanticRelation> = emptySet(),
         surfaceAliases: Set<String> = emptySet(),
+        preferredForSourceDerivation: Boolean = false,
     ) {
         require(id.isNotBlank()) { "A dhātu id is required." }
         require(krama > 0) { "Dhātu krama must be positive." }
@@ -33,6 +34,7 @@ class DhatuBuilder(private val gana: DhatuGana) {
         require(dhatus.none { it.krama == krama }) { "Duplicate dhātu krama in $gana: $krama" }
         dhatus += Dhatu(
             id = id,
+            preferredForSourceDerivation = preferredForSourceDerivation,
             krama = krama,
             upadesha = upadesha,
             sourceSurface = surface,

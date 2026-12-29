@@ -25,7 +25,7 @@ abstract class TaddhitaAffixSutra(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
     priority = if (general) SutraPriority.UTSARGA else SutraPriority.APAVADA,
     // The sūtra that names the sense gives way to one that names its own stem (येन नाप्राप्ते).
-    blocks = if (general) blocks else blocks + senses.mapNotNull(TaddhitaArtha.namedBy::get),
+    blocks = if (general) blocks else blocks + senses.mapNotNull(TaddhitaArtha.namedBy::get) - number,
 ), DerivationSutra {
 
     /** Whether the sūtra is about this stem; the sense is already settled. */
@@ -37,8 +37,20 @@ abstract class TaddhitaAffixSutra(
     /** The affixes for this stem, each a form of its own. */
     protected open fun affixesFor(stem: DerivationTerm, state: DerivationState): List<String> = affixes
 
+    /** Whether the option is open to this stem: where the sūtra is taught beside another for some of its stems only. */
+    protected open fun declinable(stem: DerivationTerm): Boolean = true
+
     /** A change the sūtra makes to the stem or affix along with giving the affix. */
-    protected open fun shape(state: DerivationState, stem: DerivationTerm, affix: DerivationTerm): DerivationState = state
+    protected open fun shape(state: DerivationState, stem: DerivationTerm, affix: DerivationTerm): DerivationState =
+        // 6.3.50 हृदयस्य हृल्लेखयदण्लासेषु: हृद्य, हार्द.
+        if (stem.surface == "हृदय" && affix.upadesha in setOf("यत्", "अण्")) state.replaceTermVarnaRange(stem.id, 0, stem.varnas.size, "हृद्".toVarnas(), emptyMap(), "6.3.50") else state
+
+    /** The word is feminine by usage, as a collective in य is (पाश्या); it is given with its feminine affix, as तल् is. */
+    protected open val feminine: Boolean get() = false
+
+    /** The whole stem gives place to [other], as a sūtra teaches along with its affix. */
+    protected fun DerivationState.stemBecomes(stem: DerivationTerm, other: String) =
+        replaceTermVarnaRange(stem.id, 0, stem.varnas.size, other.toVarnas(), emptyMap(), sutra)
 
     private fun stem(state: DerivationState): DerivationTerm? {
         if (state.context.requestedMeaning !in senses || state.context.rupa.vibhakti != null) return null
@@ -56,13 +68,14 @@ abstract class TaddhitaAffixSutra(
         val stem = requireNotNull(stem(state))
         val given = affixesFor(stem, state).map { affix ->
             // A word in तल् is feminine (तलन्तः): ता, as 5.1.119 gives it.
-            val term = if (affix == "तल्") DerivationTerm("taddhita", "ता", TermKind.PRATYAYA, upadesha = affix, createdBySutra = number)
-                else DerivationTerm("taddhita", affix, TermKind.PRATYAYA, upadesha = affix, createdBySutra = number,
+            val inFeminine = if (affix == "तल्") "ता" else if (feminine) mapOf("य" to "या", "त्र" to "त्रा", "कट्यच्" to "कट्या", "इनि" to "इनी").getValue(affix) else null
+            val term = if (inFeminine != null) DerivationTerm("taddhita", inFeminine, TermKind.PRATYAYA, upadesha = affix, createdBySutra = number)
+                else DerivationTerm("taddhita", if (affix == "टिठन्") "ट्ठन्" else affix, TermKind.PRATYAYA, upadesha = affix, createdBySutra = number,
                     itProcessingPhase = ItProcessingPhase.RAW_UPADESHA)
             DerivationChange(shape(state.addTerm(term), stem, term).withSamjnas(setOf(SamjnaAssignment(term.id, Samjna.TADDHITA)))
                 .copy(stage = DerivationStage.PRATYAYA_SELECTED), "$number introduces $affix after ${stem.surface}.")
         }
-        return if (optional) given + DerivationChange(state, "$number declined: the general affix.", applied = false) else given
+        return if (optional && declinable(stem)) given + DerivationChange(state, "$number declined: the general affix.", applied = false) else given
     }
 }
 
@@ -96,6 +109,7 @@ internal object TaddhitaArtha {
         DerivationalMeaning.SAMUHA to "4.2.37",
         DerivationalMeaning.ADHYAYANA_VEDANA to "4.2.59",
         DerivationalMeaning.JATA to "4.3.25",
+        DerivationalMeaning.SAMBHUTA to "4.3.41",
         DerivationalMeaning.TATRA_BHAVA to "4.3.53",
         DerivationalMeaning.VYAKHYANA to "4.3.66",
         DerivationalMeaning.TATAH_AGATA to "4.3.74",
@@ -133,32 +147,82 @@ internal object TaddhitaArtha {
         DerivationalMeaning.PRAYOJANA to "5.1.109",
         DerivationalMeaning.TASYA_BHAVA to "5.1.119",
         DerivationalMeaning.MATVARTHA to "5.2.94",
+        DerivationalMeaning.VITTA to "5.2.26",
+        DerivationalMeaning.ABHIJANA to "4.3.90",
+        DerivationalMeaning.ISHVARA to "5.1.42",
+        DerivationalMeaning.ASMIN_ASTI_DESHA to "4.2.67",
+        DerivationalMeaning.NIRVRTTA_DESHA to "4.2.68",
+        DerivationalMeaning.NIVASA_DESHA to "4.2.69",
+        DerivationalMeaning.ADURABHAVA to "4.2.70",
+        DerivationalMeaning.PRAYABHAVA to "4.3.39",
+        DerivationalMeaning.KRTA_LABDHA to "4.3.38",
+        DerivationalMeaning.UPTA to "4.3.44",
+        DerivationalMeaning.DEYA_RNA to "4.3.47",
+        DerivationalMeaning.BHAKTI to "4.3.95",
+        DerivationalMeaning.EKADIK to "4.3.112",
+        DerivationalMeaning.KRTA_SAMJNA to "4.3.117",
+        DerivationalMeaning.UPASIKTA to "4.4.26",
+        DerivationalMeaning.PRAYACCHATI_GARHYAM to "4.4.30",
+        DerivationalMeaning.DHARMYA to "4.4.47",
+        DerivationalMeaning.HITA_BHAKSHA to "4.4.65",
+        DerivationalMeaning.DIYATE_NIYUKTAM to "4.4.66",
+        DerivationalMeaning.ADHYAYIN to "4.4.71",
+        DerivationalMeaning.NIMITTA to "5.1.38",
+        DerivationalMeaning.VAPA to "5.1.45",
+        DerivationalMeaning.SAMBHAVATI_PACATI to "5.1.52",
+        DerivationalMeaning.TATRA_DIYATE to "5.1.96",
+        DerivationalMeaning.SAMPADIN to "5.1.99",
+        DerivationalMeaning.HRASVA to "5.3.86",
+        DerivationalMeaning.PRATIKRTI to "5.3.96",
+        DerivationalMeaning.PRASHASTA to "5.3.66",
     )
     /** 4.2.1–4.2.91. */
     val raktadi = setOf(DerivationalMeaning.RAKTA, DerivationalMeaning.NAKSHATRA_KALA, DerivationalMeaning.DRSHTA_SAMA,
         DerivationalMeaning.PARIVRTA, DerivationalMeaning.UDDHRTA, DerivationalMeaning.SAMSKRTA_BHAKSHA, DerivationalMeaning.PAURNAMASI,
         DerivationalMeaning.DEVATA, DerivationalMeaning.SAMUHA, DerivationalMeaning.ADHYAYANA_VEDANA)
+    /** 4.2.67–4.2.70, the four senses of a place-name. */
+    val caturartha = setOf(DerivationalMeaning.ASMIN_ASTI_DESHA, DerivationalMeaning.NIRVRTTA_DESHA, DerivationalMeaning.NIVASA_DESHA, DerivationalMeaning.ADURABHAVA)
     /** 4.2.92 शेषे: 4.3.25–4.3.133. */
-    val shaishika = setOf(DerivationalMeaning.JATA, DerivationalMeaning.TATRA_BHAVA, DerivationalMeaning.VYAKHYANA,
+    val shaishika = setOf(DerivationalMeaning.JATA, DerivationalMeaning.SAMBHUTA, DerivationalMeaning.TATRA_BHAVA, DerivationalMeaning.VYAKHYANA,
         DerivationalMeaning.TATAH_AGATA, DerivationalMeaning.PRABHAVATI, DerivationalMeaning.GACCHATI, DerivationalMeaning.ABHINISHKRAMATI,
         DerivationalMeaning.ADHIKRTYA_KRTA, DerivationalMeaning.SO_ASYA_NIVASA, DerivationalMeaning.PROKTA, DerivationalMeaning.UPAJNATA,
-        DerivationalMeaning.KRTA_GRANTHA, DerivationalMeaning.TASYEDAM)
+        DerivationalMeaning.KRTA_GRANTHA, DerivationalMeaning.TASYEDAM, DerivationalMeaning.ABHIJANA,
+        DerivationalMeaning.KRTA_LABDHA, DerivationalMeaning.PRAYABHAVA, DerivationalMeaning.UPTA, DerivationalMeaning.DEYA_RNA, DerivationalMeaning.BHAKTI,
+        DerivationalMeaning.EKADIK, DerivationalMeaning.KRTA_SAMJNA)
     /** 4.1.83 प्राग्दीव्यतोऽण्. */
-    val pragdivyatiya = raktadi + shaishika + DerivationalMeaning.VIKARA
+    val pragdivyatiya = raktadi + caturartha + shaishika + DerivationalMeaning.VIKARA + DerivationalMeaning.PHALA
+    /** The senses that stand after 4.1.87's limit, or that no such affix has. */
+    val notBeforeBhavana = setOf(DerivationalMeaning.IVA, DerivationalMeaning.TULYA_KRIYA, DerivationalMeaning.ARHA, DerivationalMeaning.TASYA_BHAVA, DerivationalMeaning.BHAVANA_KSHETRA,
+        DerivationalMeaning.SAMJATA, DerivationalMeaning.PRAMANA, DerivationalMeaning.PARIMANA, DerivationalMeaning.MATVARTHA, DerivationalMeaning.YAPYA, DerivationalMeaning.PRASHASTA,
+        DerivationalMeaning.ISHADASAMAPTI, DerivationalMeaning.VIBHAJYA, DerivationalMeaning.ATISHAYANA) +
+        // 5.2.4 to the end of 5.4: these stand after one another in the list of senses.
+        DerivationalMeaning.entries.filter { it.ordinal > DerivationalMeaning.ISHADASAMAPTI.ordinal }
     /** 4.4.1 प्राग्वहतेष्ठक्. */
     val pragvahatiya = setOf(DerivationalMeaning.DIVYATI, DerivationalMeaning.SAMSKRTA, DerivationalMeaning.TARATI, DerivationalMeaning.CARATI,
         DerivationalMeaning.SAMSRSHTA, DerivationalMeaning.UNCHATI, DerivationalMeaning.RAKSHATI, DerivationalMeaning.HANTI,
         DerivationalMeaning.DHARMAM_CARATI, DerivationalMeaning.PANYA, DerivationalMeaning.SHILPA, DerivationalMeaning.PRAHARANA,
-        DerivationalMeaning.MATI, DerivationalMeaning.SHILA, DerivationalMeaning.NIYUKTA, DerivationalMeaning.NIRVRTTA)
+        DerivationalMeaning.MATI, DerivationalMeaning.SHILA, DerivationalMeaning.NIYUKTA, DerivationalMeaning.NIRVRTTA,
+        DerivationalMeaning.HARATI, DerivationalMeaning.UPASIKTA, DerivationalMeaning.VARTATE, DerivationalMeaning.PRAYACCHATI_GARHYAM, DerivationalMeaning.KAROTI,
+        DerivationalMeaning.DHAVATI, DerivationalMeaning.GRHNATI, DerivationalMeaning.ETI, DerivationalMeaning.SAMAVAITI, DerivationalMeaning.PASHYATI,
+        DerivationalMeaning.DHARMYA, DerivationalMeaning.HITA_BHAKSHA, DerivationalMeaning.DIYATE_NIYUKTAM, DerivationalMeaning.ADHYAYIN, DerivationalMeaning.VYAVAHARATI,
+        DerivationalMeaning.VASATI, DerivationalMeaning.JIVATI)
     /** 4.4.75 प्राग्घिताद्यत्. */
     val pragghitiya = setOf(DerivationalMeaning.VAHATI, DerivationalMeaning.VIDHYATI, DerivationalMeaning.LABDHA,
-        DerivationalMeaning.ANAPETA, DerivationalMeaning.PRIYA, DerivationalMeaning.TATRA_SADHU)
+        DerivationalMeaning.ANAPETA, DerivationalMeaning.PRIYA, DerivationalMeaning.TATRA_SADHU, DerivationalMeaning.VASATI,
+        DerivationalMeaning.GATA, DerivationalMeaning.DRSHYA, DerivationalMeaning.AVARHIN, DerivationalMeaning.SAMYUKTA, DerivationalMeaning.TARYADI,
+        DerivationalMeaning.NIRMITA, DerivationalMeaning.BANDHANA_MANTRA, DerivationalMeaning.KARANA_JALPA_KARSHA, DerivationalMeaning.SHAYITA)
     /** 5.1.1 प्राक् क्रीताच्छः. */
     val prakkritiya = setOf(DerivationalMeaning.HITA, DerivationalMeaning.TADARTHA)
     /** 5.1.19 आर्हात्: ठक्, and ठञ् after गोपुच्छ, a number or a measure. */
-    val arhiya = setOf(DerivationalMeaning.KRITA, DerivationalMeaning.VIDITA, DerivationalMeaning.ARHATI)
+    val arhiya = setOf(DerivationalMeaning.KRITA, DerivationalMeaning.VIDITA, DerivationalMeaning.ARHATI,
+        DerivationalMeaning.NIMITTA, DerivationalMeaning.ISHVARA, DerivationalMeaning.VAPA, DerivationalMeaning.ASMIN_DIYATE, DerivationalMeaning.HARATI_VAHATI,
+        DerivationalMeaning.SAMBHAVATI_PACATI)
     /** 5.1.18 प्राग्वतेष्ठञ्. */
-    val pragvatiya = arhiya + setOf(DerivationalMeaning.NIRVRTTA, DerivationalMeaning.ADHISHTADI, DerivationalMeaning.PRAYOJANA)
+    val pragvatiya = arhiya + setOf(DerivationalMeaning.NIRVRTTA, DerivationalMeaning.ADHISHTADI, DerivationalMeaning.PRAYOJANA,
+        DerivationalMeaning.NIMITTA, DerivationalMeaning.ISHVARA, DerivationalMeaning.VAPA, DerivationalMeaning.ASMIN_DIYATE, DerivationalMeaning.HARATI_VAHATI,
+        DerivationalMeaning.SAMBHAVATI_PACATI, DerivationalMeaning.VARTAYATI, DerivationalMeaning.APANNA, DerivationalMeaning.YATI, DerivationalMeaning.NITYAM_YATI,
+        DerivationalMeaning.VAYASI, DerivationalMeaning.TATRA_DIYATE, DerivationalMeaning.SAMPADIN, DerivationalMeaning.TASMAI_PRABHAVATI, DerivationalMeaning.PRAPTAM,
+        DerivationalMeaning.PRAKRSHTA)
 }
 
 /** 1.1.73 वृद्धिर्यस्याचामादिस्तद् वृद्धम् and 1.1.74 त्यदादीनि च. */

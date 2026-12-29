@@ -153,7 +153,7 @@ devices still unused, each was weighed against the rules:
 | 24, conversion | क्यङ्, 3.1.11 (with 3.1.10) | read a word as a number, and the reverse | Done (§4.2) |
 | A default with वा | वा, an alternative | `X वा Y`: X if present, else Y | Not now: `अन्यथा` (§9.4, §7.15) already gives the fallback, so it would be a second way to say it |
 | "Because X, do Y" | हेतु in the ablative, 2.3.23 | a checked reason: stop if X is false | Not now: the ablative of cause already narrows `अन्यथा` (§19.8, 2.3.25), and contracts and `भवेत्` (§19.2, §9.5) check conditions |
-| Purpose | तुमुन्, 3.3.10 | "do A in order to B": check B afterwards | Not now: a postcondition is what contracts (§19.2) already state |
+| Purpose | तुमुन्, 3.3.10 | "do A in order to B": check B afterwards | Done for a comparison said with कृ, अङ्कं दशभिः समं कर्तुम् (§19.19); any other purpose is stated, not performed |
 | Having another do it | प्रयोजक, 1.4.55 | delegate an action | Against: no meaning apart from calling a procedure in a domain (§19.9) |
 | Repeated action alongside | णमुल्, 3.4.22 | repeat while doing | Against: यङ् (§19.6) already repeats |
 | A blessing | आशीर्लिङ्, 3.3.173 | – | Against: no program action |

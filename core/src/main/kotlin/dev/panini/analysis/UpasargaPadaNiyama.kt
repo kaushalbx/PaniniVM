@@ -74,10 +74,10 @@ object UpasargaPadaNiyamas {
         UpasargaPadaNiyama("1.3.21", "क्रीडोऽनुसम्परिभ्यश्च", setOf(ANU, PARI, ANG), setOf("क्रीडृँ"), A, ALWAYS),
         // सम् + क्रीड् is ātmanepada only outside the sense of a sound (vārttika समोऽकूजने).
         UpasargaPadaNiyama("1.3.21", "क्रीडोऽनुसम्परिभ्यश्च", setOf(SAM), setOf("क्रीडृँ"), A, MEANING),
-        UpasargaPadaNiyama("1.3.22", "समवप्रविभ्यः स्थः", setOf(SAM, AVA, PRA, VI), setOf("ष्ठा"), A, ALWAYS),
-        UpasargaPadaNiyama("1.3.24", "उदोऽनूर्ध्वकर्मणि", setOf(UD), setOf("ष्ठा"), A, MEANING),
+        UpasargaPadaNiyama("1.3.22", "समवप्रविभ्यः स्थः", setOf(SAM, AVA, PRA, VI), setOf("ष्ठा", "स्थाञँ"), A, ALWAYS),
+        UpasargaPadaNiyama("1.3.24", "उदोऽनूर्ध्वकर्मणि", setOf(UD), setOf("ष्ठा", "स्थाञँ"), A, MEANING),
         // उप + स्था: 1.3.26 अकर्मकाच्च fixes the intransitive (भोजनकाल उपतिष्ठते); 1.3.25 उपान्मन्त्रकरणे the mantra sense.
-        UpasargaPadaNiyama("1.3.25–26", "उपान्मन्त्रकरणे । अकर्मकाच्च", setOf(UPA), setOf("ष्ठा"), A, NiyamaCondition.AKARMAKA_OR_MEANING),
+        UpasargaPadaNiyama("1.3.25–26", "उपान्मन्त्रकरणे । अकर्मकाच्च", setOf(UPA), setOf("ष्ठा", "स्थाञँ"), A, NiyamaCondition.AKARMAKA_OR_MEANING),
         UpasargaPadaNiyama("1.3.27", "उद्विभ्यां तपः", setOf(UD, VI), setOf("तपँ"), A, NiyamaCondition.AKARMAKA_OR_MEANING),
         UpasargaPadaNiyama("1.3.28", "आङो यमहनः", setOf(ANG), setOf("यमँ", "हनँ"), A, NiyamaCondition.AKARMAKA_OR_MEANING),
         UpasargaPadaNiyama("1.3.29", "समो गम्यृच्छिभ्याम्", setOf(SAM), setOf("गमॢँ", "ऋछँ"), A, NiyamaCondition.AKARMAKA),

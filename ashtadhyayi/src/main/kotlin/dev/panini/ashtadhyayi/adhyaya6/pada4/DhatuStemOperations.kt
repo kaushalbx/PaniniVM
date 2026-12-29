@@ -12,7 +12,7 @@ internal val zeroKrtAffixes = setOf("क्विप्", "विच्", "क�
  */
 internal fun DerivationState.dhatuStemBeforeAc(): Pair<DerivationTerm, DerivationTerm>? {
     val index = terms.indexOfLast { it.kind == TermKind.PRATIPADIKA && it.varnas.isNotEmpty() }
-    val stem = terms.getOrNull(index)?.takeIf { it.sourceDhatuId != null && it.sourceSuffixUpadeshas.any { s -> s in zeroKrtAffixes } } ?: return null
+    val stem = terms.getOrNull(index)?.takeIf { it.upadesha == "भ्रू" || it.sourceDhatuId != null && it.sourceSuffixUpadeshas.any { s -> s in zeroKrtAffixes } } ?: return null // 6.4.77 names भ्रू
     val affix = terms.drop(index + 1).firstOrNull { it.varnas.isNotEmpty() } ?: return null
     if (affix.itProcessingPending || affix.kind != TermKind.PRATYAYA || affix.sourceSupAffix == null && affix.upadesha !in supUpadeshas || affix.varnas.first() !is Svara) return null
     return stem to affix
@@ -28,5 +28,5 @@ internal fun anekacAsamyogapurvaStem(v: List<Varna>): Boolean =
 fun DerivationTerm.isDhatuStem(): Boolean = kind == TermKind.PRATIPADIKA && sourceDhatuId != null && sourceSuffixUpadeshas.any { it in zeroKrtAffixes }
 
 /** 1.4.4: a root stem in ई or ऊ that takes इयङ् or उवङ् (one vowel, or a cluster before it, or 6.4.85): श्री, भ्रू, स्वभू. */
-fun DerivationTerm.isIyangUvangSthana(): Boolean = isDhatuStem() && varnas.lastOrNull() in setOf(Svara.II, Svara.UU) &&
+fun DerivationTerm.isIyangUvangSthana(): Boolean = (isDhatuStem() || kind == TermKind.PRATIPADIKA && upadesha == "भ्रू") && varnas.lastOrNull() in setOf(Svara.II, Svara.UU) &&
     (!anekacAsamyogapurvaStem(varnas) || NaBhuSudhiyohSutra.forbids(this))

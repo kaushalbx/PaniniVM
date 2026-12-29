@@ -1,6 +1,7 @@
 package dev.panini.derivation
 
 import dev.panini.analysis.SamasaPada
+import dev.panini.core.Linga
 import dev.panini.core.SamasaType
 import dev.panini.core.Vibhakti
 import kotlin.test.Test
@@ -28,7 +29,7 @@ class DviguSamasaTest {
     }
 
     @Test
-    fun `test trilokam derivation`() {
+    fun `a dvigu whose second member ends in a is feminine (vartika on 2_4_17)`() {
         val result = engine.derive(
             listOf(
                 SamasaPada("त्रि", Vibhakti.PRATHAMA),
@@ -36,7 +37,7 @@ class DviguSamasaTest {
             ),
             SamasaType.DVIGU,
         )
-        assertEquals("त्रिलोकम्", result.final.surface)
+        assertEquals("त्रिलोकी", result.final.surface)
         assertTrue(result.applications.any { it.sutra == "2.1.52" })
     }
 
@@ -45,7 +46,7 @@ class DviguSamasaTest {
     fun `the end of a numeral meets the next member by the tripadi`() {
         for ((numeral, second, form) in listOf(Triple("चतुर्", "पथ", "चतुष्पथम्"), Triple("चतुर्", "कोण", "चतुष्कोणम्"),
             Triple("चतुर्", "शाल", "चतुःशालम्"), Triple("षष्", "कपाल", "षट्कपालम्"), Triple("षष्", "रस", "षड्रसम्")))
-            assertEquals(form, engine.derive(listOf(SamasaPada(numeral, Vibhakti.PRATHAMA), SamasaPada(second, Vibhakti.PRATHAMA)), SamasaType.DVIGU).final.surface)
+            assertEquals(form, engine.derive(listOf(SamasaPada(numeral, Vibhakti.PRATHAMA), SamasaPada(second, Vibhakti.PRATHAMA)), SamasaType.DVIGU, Linga.NAPUMSAKA).final.surface)
     }
 
     /** निर्दुर्बहिराविश्चतुर्प्रादुस् (Kāśikā on 8.3.41). */

@@ -32,11 +32,12 @@ object MahatahSamanadhikaranaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.KARMADHARAYA,
     samasaPriority = 10,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         val first = context.padas.first().upadesha
-        return context.samasaType == SamasaType.KARMADHARAYA &&
+        // समानाधिकरणे: a बहुव्रीहि's members are in one case too (Kāśikā: महाबाहुः, महाबलः), a षष्ठीतत्पुरुष's are not (महत्पुत्रः).
+        return context.samasaType in setOf(SamasaType.KARMADHARAYA, SamasaType.BAHUVRIHI) &&
             (first == "महत्" || first == "महान्")
     }
 

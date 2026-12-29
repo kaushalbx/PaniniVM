@@ -248,6 +248,8 @@ class PadaAnalyzer(
                 pada.dhatu.sanadiPratyayas.isNotEmpty() ||
                 dhatu?.pada == null ||
                 dhatu.pada == PadaType.UBHAYAPADA ||
+                // 1.3.66 भुजोऽनवने: भुङ्क्ते, eats; it stays parasmaipada for protecting.
+                (dhatu.upadesha == "भुजँ" && dhatu.gana == dev.panini.core.DhatuGana.RUDHADI) ||
                 dhatu.pada == tingAffix.pada,
         ) {
             buildString {

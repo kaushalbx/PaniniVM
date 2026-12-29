@@ -10,9 +10,11 @@ import kotlin.test.assertTrue
 class PaninianPratipadikaLexiconTest {
     @Test
     fun `does not invent noncanonical gender provenance`() {
-        val entry = requireNotNull(PaninianPratipadikaLexicon.findPratipadika("मनस्"))
+        val entry = requireNotNull(PaninianPratipadikaLexicon.findPratipadika("विद्वस्"))
         assertEquals(emptySet(), entry.linga)
         assertEquals(emptySet(), entry.lingaRuleIds)
+        // Liṅgānuśāsana 152 असन्तो द्व्यच्कः: मनः is neuter.
+        assertEquals(setOf(dev.panini.core.Linga.NAPUMSAKA), PaninianPratipadikaLexicon.findPratipadika("मनस्")?.linga)
     }
 
     @Test

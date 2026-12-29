@@ -27,6 +27,17 @@ object ShabdaPratipadikas {
 
     fun entries(): List<PratipadikaEntry> = entries
 
+    private val gendersByStem: Map<String, Set<Linga>> by lazy {
+        requireNotNull(ShabdaPratipadikas::class.java.getResourceAsStream(RESOURCE)) { "Missing $RESOURCE." }.bufferedReader(Charsets.UTF_8).useLines { lines ->
+            lines.filter { it.isNotBlank() && !it.startsWith("#") }.associate { line -> line.split('\t').let { (stem, genders) -> stem to genders.split(',').map(Linga::valueOf).toSet() } }
+        }
+    }
+
+    /** The word with every gender the list gives it, whether or not [entries] takes in its case forms (विद्वस्); null for a word it does not have. */
+    fun find(stem: String): PratipadikaEntry? = gendersByStem[stem]?.let { genders ->
+        PratipadikaEntry(stem, genders, stemFormation = if (genders == setOf(Linga.STRI) && stem.last() == 'ा') NominalStemFormation.AP else NominalStemFormation.UNSPECIFIED)
+    }
+
     /**
      * The classes whose whole paradigm the engine derives as the published tables have it: stems in अ, in इ and उ, feminines in आ and ई, and stems in
      * अन् and इन्. Neuters in अस्, इस् and उस् and feminines in a stop (सरित्, समिध्) are derived too. Agent nouns in तृ come from their roots; root nouns, other stems in स्, stems in मत्, and the pronouns are left out until their own rules are complete.

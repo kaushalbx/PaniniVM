@@ -8123,8 +8123,9 @@ object BhvadiDhatus {
             )
             dhatu(
                 "01.1065", 1065, "गै", "गै",
+                // Its object is what is sung: गेयानि माणवकेन सामानि (Kāśikā on 3.4.68).
                 "शब्दे", "शब्द करना, गाना", "to sing",
-                PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.AKARMAKA, Accent.ANUDATTA,
+                PadaType.PARASMAIPADA, ItStatus.ANIT, Karmatva.SAKARMAKA, Accent.ANUDATTA,
             )
             dhatu(
                 "01.1066", 1066, "शै", "शै",

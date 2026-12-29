@@ -20,6 +20,8 @@ object SvamorNapumsakatSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.1" !in context.activeAdhikaras || context.effectiveContext.rupa.linga != Linga.NAPUMSAKA) return false
         val stem = context.terms.getOrNull(context.terms.lastIndex - 1) ?: return false
         val affix = context.terms.last()
+        // युष्मद् and अस्मद् have no gender: माम्, त्वाम् (7.1.28).
+        if (stem.personalPronounIdentity() != null) return false
         // 1.2.47 must establish the neuter stem before selecting between
         // general luk and the short-a exception 7.1.24.
         if ((stem.varnas.lastOrNull() as? Svara)?.isDirgha == true && stem.varnas == stem.upadeshaVarnas) return false

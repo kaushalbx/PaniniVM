@@ -40,6 +40,8 @@ object GotoNitSutra : Sutra<DerivationState, DerivationChange>(
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
+        // औट् is औ only once its ट् has gone (1.3.9).
+        if (affix.sourceSupAffix != null && !affix.hasShedMarkers()) return false
 
         // This handler currently performs the resulting vṛddhi as well as ṇit
         // treatment. Before sup-am, 6.1.93 is the mandatory exception to that
@@ -47,7 +49,8 @@ object GotoNitSutra : Sutra<DerivationState, DerivationChange>(
         if (affix.hasCurrentAffix(SupAffix.AM)) return false
 
         if (stem.varnas.lastOrNull() != Svara.O) return false
-        val isGo = stem.upadesha == "गो" || stem.varnas == listOf(Vyanjana.GA, Svara.O)
+        // Kāśikā: गोतः stands for every stem taught in ओ, so द्यौः too; the ओ of हे चित्रगो is guṇa.
+        val isGo = stem.upadesha.endsWith("ो") || stem.varnas == listOf(Vyanjana.GA, Svara.O)
         if (!isGo) return false
 
         val isSarvanamasthana = listOf(SupAffix.SU, SupAffix.AU, SupAffix.JAS, SupAffix.AM, SupAffix.AUT)

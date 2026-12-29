@@ -28,13 +28,14 @@ object TasmanNudAciSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.NAN_TATPURUSA,
     samasaPriority = 20,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext) =
         nanContext(context) &&
         context.uttaraPada.varnas.firstOrNull() is Svara &&
         context.uttaraPada.upadesha !in prakrtiUttara
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {
         val stem = (listOf(Svara.A, Vyanjana.NA) + context.uttaraPada.varnas).toDevanagari()
-        return SamasaRuleResult.Formed(stem, "6.3.73 and 6.3.74 yield नुट् before a vowel-initial uttarapada.", memberEdits = mapOf(0 to stem, 1 to ""))
+        return SamasaRuleResult.Formed(stem, "6.3.73 and 6.3.74 yield नुट् before a vowel-initial uttarapada.", // In a bahuvrīhi a samāsānta may still shape the last member.
+            memberEdits = if (context.samasaType == SamasaType.BAHUVRIHI) mapOf(0 to "अन्") else mapOf(0 to stem, 1 to ""))
     }
 }

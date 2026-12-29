@@ -42,6 +42,8 @@ object SambuddhauCaSutra : Sutra<DerivationState, DerivationChange>(
 
         // 1. Stem must end in 'ā' (representing Āp)
         if (stem.varnas.lastOrNull() != Svara.AA) return false
+        // आपः (7.3.105): हे रमे, but हे पन्थाः and हे राः, whose आ 7.1.85 and 7.2.85 have put.
+        if (stem.upadesha in dev.panini.ashtadhyayi.adhyaya7.pada1.pathyadi + "रै") return false
 
         // 2. Affix must be Sambuddhi
         val isSambuddhi = context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SAMBUDDHI }

@@ -48,7 +48,7 @@ object NamiSutra : Sutra<DerivationState, DerivationChange>(
         val isNam = affix.varnas.take(nam.size) == nam ||
             affix.upadesha == "आम्" && context.terms.any { it.upadesha == "नुट्" }
 
-        if (!isNam) return false
+        if (!isNam || context.isBlockedAtBoundary("6.4.3", stem.id, affix.id)) return false
 
         // 2. Stem must end in a short vowel
         val final = stem.varnas.lastOrNull() ?: return false

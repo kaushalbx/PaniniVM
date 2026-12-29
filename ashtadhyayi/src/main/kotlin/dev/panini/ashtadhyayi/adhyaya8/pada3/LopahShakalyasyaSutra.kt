@@ -21,6 +21,8 @@ object LopahShakalyasyaSutra : Sutra<DerivationState, DerivationChange>(
             left.varnas.lastOrNull() in setOf(Vyanjana.YA, Vyanjana.VA) &&
             left.varnas.dropLast(1).lastOrNull() in setOf(Svara.A, Svara.AA) &&
             right.varnas.firstOrNull()?.let { Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.ASH, it) } == true &&
+            // 8.3.22 deletes a य् before a consonant without option.
+            !(left.varnas.last() == Vyanjana.YA && right.varnas.first() is Vyanjana) &&
             !UniCaPadeSutra.isUn(context, right) // 8.3.21 deletes it there without option
     }
 

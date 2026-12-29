@@ -44,7 +44,7 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         if (internalPair(context) != null) return true
         if (context.terms.size < 2) return false
-        if (augmentRootPair(context) != null || numeralPair(context) != null) return true
+        if (augmentRootPair(context) != null || numeralPair(context) != null || vrddhiPair(context) != null) return true
         val leftTerm = context.terms[context.terms.size - 2]
         if (leftTerm.id == "shap" && context.terms.size > 2) {
             val previous = context.terms[context.terms.size - 3]
@@ -85,7 +85,7 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
                 explanation = "6.1.88: Vṛddhi substitution (${substitute.toDevanagari()}) for augment अ + ${rootVowel.devanagari}.",
             )
         }
-        val at = numeralPair(context) ?: (terms.size - 2)
+        val at = numeralPair(context) ?: vrddhiPair(context) ?: (terms.size - 2)
         val leftTerm = terms[at]
         val rightTerm = terms[at + 1]
 
@@ -105,6 +105,11 @@ object VrddhirEciSutra : Sutra<DerivationState, DerivationChange>(
             explanation = "6.1.88: Vṛddhi substitution (${substitute.toDevanagari()}) for ${leftVowel.devanagari} + ${rightVowel.devanagari}."
         )
     }
+
+    /** अ or आ and an एच् at any boundary of a sentence. */
+    private fun vrddhiPair(context: DerivationState): Int? = context.sentencePair(sutra) { left, right ->
+        left in setOf(Svara.A, Svara.AA) && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, right)
+    }?.first
 
     private fun internalPair(context: DerivationState) = context.findInternalVowelJunction { left, right ->
         left in setOf(Svara.A, Svara.AA) && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.EC, right)

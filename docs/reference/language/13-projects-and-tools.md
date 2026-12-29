@@ -193,7 +193,7 @@ way, and beside the code. Pointing at a name shows its value. Debugging always u
 becomes `राम` as it is typed, in the Harvard-Kyoto scheme: `su~` gives `सुँ`, `|` gives `।` and `||` gives `॥`. Comments stay as typed. A selection can be converted, or copied
 in IAST. Templates such as `if`, `while`, `each`, `proc` and `check` (or `यदि`, `यावत्`, `एकैकम्`, `प्रक्रिया`, `भवेत्`) write a whole sentence;
 *New → PaniniVM Program* starts a file. *Reformat Code* writes what `cli --format` writes. *Go to Symbol* finds
-a procedure by its name, also in plain Latin letters.
+a procedure by its name, also in plain Latin letters. An error code in the console, such as `PURPOSE_UNMET`, is a link to its explanation.
 
 **Changing sentences.** With the caret on a word, Alt+Enter offers:
 
@@ -205,6 +205,8 @@ a procedure by its name, also in plain Latin letters.
   offered an agent, and an object where the Dhātupāṭha marks it सकर्मक. A causative is offered the one made to act, in the accusative or the
   instrumental as 1.4.52 and 1.4.53 say; with हृ and कृ, and दृश् in the ātmanepada, both are offered. A root with an upasarga is offered an object where a sūtra teaches it (1.4.38, 1.4.46–1.4.48:
   ग्राममधिशेते).
+- *Say what this is for, and check it…*: puts a checked purpose (§19.19) before a command in लोट्.
+- Where a `भवतु` stands between two names that are both set already, a weak warning offers the sentence with `स्थापय`, whose cases say which one changes (§7.0.1).
 - *Import this procedure* (§13), where it is declared in another file.
 
 **Refactoring.** *Extract Method* moves whole sentences into a procedure and leaves a call. Without inputs the procedure shares its
@@ -286,6 +288,7 @@ ending, the editor offers it as the fix.
 | Keep a result | `… ततः फल + अम् X + ङि स्था + णिच् …` | Prior action, then `X + ङि स्था + णिच् …` (§6.3) | `OLDER_KEPT_RESULT` |
 | Slice | `भज्` with instrumental start and dative end | Genitive whole, ablative start, `पर्यन्तम्` end (§7.9) | `OLDER_SLICE` |
 | Last member | Accusative collection frame | Genitive whole with `अन्तिमम्` (§7.11) | `OLDER_LAST_MEMBER` |
+| Start a fold | First value in the dative | `शून्य + ङसिँ आङ् + रभँ + ल्यप् सूची + अम् योग + टा …` (§7.6) | `OLDER_FOLD_START` |
 | Name an argument | Ṣaṣṭhī label | Locative slot with accusative value (§11.3) | `OLDER_ARGUMENT_LABEL` |
 
 ### 16.2 Retired forms

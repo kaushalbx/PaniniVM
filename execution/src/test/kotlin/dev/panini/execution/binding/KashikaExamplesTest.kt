@@ -374,7 +374,8 @@ class KashikaExamplesTest {
         java.io.File("build").mkdirs(); java.io.File("build/uncovered.txt").writeText(uncovered.joinToString("\n"), Charsets.UTF_8)
         assertEquals(emptyList(), uncovered)
         assertEquals(emptyList(), unexplained)
-        assertEquals(emptyList(), found)
+        // शून्याद् आरभ्य: this ablative rests on usage (Siddhāntakaumudī on 2.3.29), and its review leaves the kāraka open (judged_fold_from_first_value).
+        assertEquals(listOf("order_by_procedure.pvm: शून्य+ङसिँ"), found)
     }
 
     @Test fun `a loop header is analysed as the action of taking`() {

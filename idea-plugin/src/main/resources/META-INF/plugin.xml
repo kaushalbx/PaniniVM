@@ -133,6 +133,10 @@
             <category>PaniniVM</category>
         </intentionAction>
         <intentionAction>
+            <className>dev.panini.plugin.edit.PvmPurposeIntention</className>
+            <category>PaniniVM</category>
+        </intentionAction>
+        <intentionAction>
             <className>dev.panini.plugin.edit.PvmImportProcedureIntention</className>
             <category>PaniniVM</category>
         </intentionAction>

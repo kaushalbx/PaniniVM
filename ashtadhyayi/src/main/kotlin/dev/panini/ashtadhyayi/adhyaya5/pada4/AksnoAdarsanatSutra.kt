@@ -30,19 +30,13 @@ object AksnoAdarsanatSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.AVYAYIBHAVA,
     samasaPriority = 10,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         val last = context.padas.last().upadesha
         return last == "अक्षि" && SamasaSemanticRelation.NOT_LITERAL_EYE in context.semanticRelations
     }
 
-    override fun apply(context: SamasaRuleContext): SamasaRuleResult {
-        val compoundStem = context.padas.joinToString("") { it.upadesha } + "अ"
-        return SamasaRuleResult.Formed(
-            compoundStem = compoundStem,
-            explanation = "5.4.76 adds Samāsānta 'a' suffix after akṣi in '$compoundStem'.",
-            samasantaSuffix = "अ",
-        )
-    }
+    /** The इ drops before the affix (6.4.148): अक्ष, सक्थ. */
+    override fun apply(context: SamasaRuleContext) = formedWithFinalMember(context, context.padas.last().varnas.dropLast(1) + dev.panini.shiksha.Svara.A)
 }

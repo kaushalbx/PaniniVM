@@ -26,6 +26,16 @@ class PvmEditsTest {
         assertTrue(forms.none { it.edit.text == "अम्" })
     }
 
+    @Test fun `a command is offered purposes that read and are checked`() {
+        val add = "अङ्क + अम् पञ्चन् + भिस् वृधुँ + णिच् + लोट् + सिप् ।"
+        val (at, purposes) = PvmPurpose.of(document(add), 2)!!
+        assertEquals(0, at)
+        purposes.forEach { document(it.text + add) }
+        run("पञ्चन् + शस् अङ्क + ङि स्था + णिच् + लोट् + सिप् ।\n" + purposes.first().text + add)
+        assertEquals(null, PvmPurpose.of(document(purposes.first().text + add), 2))
+        assertEquals(null, PvmPurpose.of(document("राम + सुँ फल + अम् दा + लट् + तिप् ।"), 2))
+    }
+
     @Test fun `a number word keeps its own number`() {
         assertEquals(setOf("द्विवचनम्"), forms("द्वि + औट् मुद्र् + णिच् + लोट् + सिप् ।", "द्वि").map { it.label.substringAfter(' ') }.toSet())
     }

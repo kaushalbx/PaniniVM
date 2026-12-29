@@ -32,8 +32,8 @@ object SankhyasupurvasyaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     override fun matches(context: SamasaRuleContext) =
         context.padas.size >= 2 &&
         context.uttaraPada.upadesha == "पाद" &&
-        (Samjna.SANKHYA in context.purvaPada.samjnas || context.purvaPada.upadesha == "सु")
+        (context.purvaPada.isSankhya || context.purvaPada.upadesha == "सु")
 
     override fun apply(context: SamasaRuleContext) =
-        formedWithFinalMember(context, listOf(Vyanjana.PA, Svara.A, Vyanjana.DA))
+        formedWithFinalMember(context, listOf(Vyanjana.PA, Svara.AA, Vyanjana.DA))
 }

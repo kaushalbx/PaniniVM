@@ -10,6 +10,7 @@ import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
+import dev.panini.sutra.UniversalSamasaTransformation
 
 /**
  * 5.4.87 अहस्सर्वैकदेशसंख्यातपुण्याच्च रात्रेः: रात्रि after अहन्, सर्व, a word for a part, संख्यात or पुण्य takes
@@ -29,11 +30,15 @@ object AhasRatrehSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.TATPURUSA,
     samasaPriority = 10,
-), SamasaSutra {
-    private val first = setOf("अहन्", "सर्व", "पूर्व", "अपर", "संख्यात", "पुण्य")
+), SamasaSutra, UniversalSamasaTransformation {
+    private val first = setOf("अहन्", "सर्व", "पूर्व", "अपर", "संख्यात", "पुण्य",
+        // चकारात् संख्यादेरव्ययादेश्च (Kāśikā): द्विरात्रः, अतिरात्रः.
+        "अति", "निर्", "द्वि", "त्रि", "चतुर्", "पञ्चन्", "पञ्च", "षष्", "सप्तन्", "सप्त", "अष्टन्", "नवन्", "नव", "दशन्", "दश")
 
     override fun matches(context: SamasaRuleContext) =
         context.padas.size >= 2 &&
+        // अहर्ग्रहणं द्वन्द्वार्थम् (Kāśikā): अहोरात्रः is a dvandva.
+        (context.samasaType == SamasaType.DVANDVA) == (context.purvaPada.upadesha == "अहन्") &&
         context.purvaPada.upadesha in first &&
         context.uttaraPada.upadesha == "रात्रि"
 

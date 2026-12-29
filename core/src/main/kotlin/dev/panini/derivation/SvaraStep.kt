@@ -94,6 +94,106 @@ enum class SamasaSense {
     /** The first member praises the second (8.1.67). */
     PUJANA,
     PUM_PURVA, ACARYADI, VANA, SANDHI_SAMAYA, RSHI, SVANGA, DIKSHABDA, AVAYAVA,
+    /** A shelter from the wind (6.2.8). */
+    VATATRANA,
+    /** Fresh, of शारद when it does not speak of the season (6.2.9). */
+    ANARTAVA,
+    /** A kind of person or thing (6.2.10, 6.2.170). */
+    JATI,
+    /** The second member is itself a dvigu (6.2.12, 6.2.97). */
+    DVIGU_UTTARAPADA,
+    /** It is thought likely (6.2.21). */
+    SAMBHAVANA,
+    /** The second member names a quality (6.2.24). */
+    GUNAVACANA,
+    /** The first member names an act (6.2.25). */
+    BHAVA,
+    /** A guild (6.2.28). */
+    PUGA,
+    /** What is left out (6.2.33). */
+    VARJYAMANA,
+    /** A part of the day or night (6.2.33). */
+    AHORATRAVAYAVA,
+    /** Kṣatriyas of the Andhakas and Vṛṣṇis, said in the plural (6.2.34). */
+    ANDHAKAVRSHNI,
+    /** Pupils called after their teacher (6.2.36, 6.2.69, 6.2.104). */
+    ANTEVASIN,
+    /** Newly come to it (6.2.56). */
+    ACIROPASAMPATTI,
+    /** Always (6.2.61). */
+    NITYA_ARTHA,
+    /** A gift due by custom (6.2.65). */
+    DHARMYA,
+    /** The first member names who takes it (6.2.65). */
+    HARIN,
+    /** A descendant (6.2.69). */
+    GOTRA,
+    /** The second member ends in अक (6.2.73, 6.2.74). */
+    AKANTA,
+    /** A livelihood (6.2.73). */
+    JIVIKA,
+    /** A game of the eastern country (6.2.74). */
+    PRACAM_KRIDA,
+    /** The second member ends in अण् (6.2.75–6.2.77). */
+    ANNANTA,
+    /** One appointed to a task (6.2.75). */
+    NIYUKTA,
+    /** A Soma sacrifice (6.2.97). */
+    KRATU,
+    /** The second member names a village, a country or a tale (6.2.103). */
+    GRAMA_JANAPADA_AKHYANA,
+    /** The second member has the vṛddhi of 7.3.10–7.3.31 (6.2.105). */
+    UTTARAPADA_VRDDHI,
+    /** In the Veda (6.2.119, 6.2.120, 6.2.164). */
+    CHANDASI,
+    /** The first member is a genitive and names no living thing (6.2.134, 6.2.135). */
+    APRANI_SHASHTHI,
+    /** The name was given as a blessing (6.2.148). */
+    ASHIS,
+    /** Done by one in that state (6.2.149). */
+    ITTHAMBHUTA,
+    /** The second member ends in अन and names the act or its object (6.2.150). */
+    ANA_BHAVAKARMAN,
+    /** The second member ends in मन् or क्तिन् (6.2.151). */
+    MAN_KTIN,
+    /** नञ् denies the quality (6.2.155, 6.2.156). */
+    GUNAPRATISHEDHA,
+    /** The second member has a taddhita of 5.1.99, 5.1.63, 5.1.5 or 5.1.101 (6.2.155). */
+    SAMPADYARHAHITALAM,
+    /** The second member has the taddhita य or यत्, not in the sense "for that" (6.2.156). */
+    YAYAT_ATADARTHA,
+    /** The second member ends in अच् or क (6.2.157, 6.2.158). */
+    ACKANTA,
+    /** One who cannot (6.2.157). */
+    ASHAKTI,
+    /** Abuse (6.2.158, 6.2.159). */
+    AKROSHA,
+    /** The second member ends in a kṛtya affix, उक or इष्णुच् (6.2.160). */
+    KRTYOKESHNUC,
+    /** The second member ends in तृन् (6.2.161). */
+    TRNNANTA,
+    /** It counts the times of an act (6.2.162). */
+    KRIYAGANANA,
+    /** The first member names what lies between (6.2.166). */
+    VYAVAYIN,
+    /** The first member names a cloth (6.2.170). */
+    ACCHADANA,
+    /** The compound ends in कप् (6.2.173, 6.2.174). */
+    KAP,
+    /** Always of that one form (6.2.177). */
+    DHRUVA,
+    /** Something that lies on both sides (6.2.182). */
+    ABHITOBHAVIN,
+    /** Something that stands above (6.2.188). */
+    UPARISTHA,
+    /** The second member is not the chief one (6.2.189). */
+    APRADHANA,
+    /** Mentioned afterwards (6.2.190). */
+    ANVADISHTA,
+    /** Gone beyond it (6.2.191). */
+    ATIKRANTA,
+    /** Hidden away (6.2.192). */
+    NIDHANA,
 }
 
 /** The two members of a compound as 6.2 sees them, with the places of their vowels in the finished word. */
@@ -127,6 +227,7 @@ data class SamasaSvara(
     val dvandva get() = type == dev.panini.core.SamasaType.DVANDVA
 
     companion object {
+        val dikshabdas = setOf("पूर्व", "अपर", "दक्षिण", "उत्तर", "अधर", "पर", "अवर")
         val upasargas = setOf("प्र", "परा", "अप", "सम्", "अनु", "अव", "निस्", "निर्", "दुस्", "दुर्", "वि", "आ", "नि", "अधि", "अपि", "अति", "सु", "उद्", "अभि", "प्रति", "परि", "उप")
     }
 }

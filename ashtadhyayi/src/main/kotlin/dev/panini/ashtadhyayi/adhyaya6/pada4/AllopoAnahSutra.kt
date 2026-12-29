@@ -30,6 +30,7 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi,
     action = SutraAction.LOPA,
     scope = SutraScope.DERIVATION,
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     nimittaScope = NimittaScope.BOTH,
     dependencies = setOf("6.4.1", "1.4.18"),
 ), DerivationSutra {
@@ -53,6 +54,8 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
         val isBhaVowelAffix = isVowelAffix && affix.id in setOf(
             "sup-ta", "sup-nge", "sup-ngasi", "sup-ngas", "sup-os-6", "sup-os-7", "sup-am-6", "sup-sas" // ङि: 6.4.136
         )
+        // The ई of ङीप् makes the stem भ too (1.4.18): राज्ञी.
+        if (affix.upadesha in setOf("ङीप्", "ङीष्", "ङीन्") && affix.varnas == listOf(Svara.II)) return true
         // आह्निक: 6.4.145 keeps the ṭi of अहन् before a taddhita, and its अ goes by this sūtra.
         return isBhaVowelAffix || isVowelAffix && context.isBlockedAtBoundary("6.4.144", stem.id, affix.id) && stem.upadesha == "अहन्"
     }

@@ -26,7 +26,7 @@ object NalopoNanjahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.NAN_TATPURUSA,
     samasaPriority = 10,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext) =
         nanContext(context) &&
         context.uttaraPada.varnas.firstOrNull() !is Svara &&

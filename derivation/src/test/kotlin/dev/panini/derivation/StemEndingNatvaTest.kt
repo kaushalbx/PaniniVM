@@ -73,7 +73,8 @@ class AtvasantaTest {
     }
 
     @Test fun `a bare at spelling is not proof of atu (6_4_14)`() {
-        assertTrue(form("गोमत्", dev.panini.core.Vacana.EKAVACANA).applications.none { it.sutra == "6.4.14" })
+        // धावत् may be the शतृ of धाव् or have मतुप्, so it waits for its affix; गोमत् can only have मतुप्.
+        assertTrue(form("धावत्", dev.panini.core.Vacana.EKAVACANA).applications.none { it.sutra == "6.4.14" })
     }
 }
 

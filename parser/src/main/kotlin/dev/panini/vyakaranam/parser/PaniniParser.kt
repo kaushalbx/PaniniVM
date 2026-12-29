@@ -38,7 +38,7 @@ class PaniniParser(
 
     private fun <C : ParserRuleContext> parseNative(source: String, entry: (VyakaranamParser) -> C): C {
         require(source.isNotBlank()) { "A declaration cannot be empty." }
-        val errors = PaniniSyntaxErrorListener()
+        val errors = PaniniSyntaxErrorListener(source)
         val lexer = VyakaranamLexer(CharStreams.fromString(normalize(source))).apply {
             removeErrorListeners()
             addErrorListener(errors)

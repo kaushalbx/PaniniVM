@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
+import dev.panini.shiksha.toVarnas
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -35,7 +36,7 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
 
     /** The root (not an abhyāsa) whose final 8.2.36 replaces, if one stands before झल् or at the pada's end. */
     fun target(context: DerivationState): DerivationTerm? {
-        val index = context.terms.indexOfFirst { (it.kind == TermKind.DHATU && it.id != "abhyasa") || it.isKvibantaDhatu() }
+        val index = context.terms.indexOfFirst { (it.kind == TermKind.DHATU && it.id != "abhyasa") || it.isKvibantaDhatu() || it.varnas.lastOrNull() == Vyanjana.SHA && it == context.rootlessStem() }
         if (index < 0) return null
         val root = context.terms[index]
         if (!isEligible(root)) return null
@@ -73,7 +74,8 @@ object VrashcaBhrasjaShahSutra : Sutra<DerivationState, DerivationChange>(
         if (final == Vyanjana.SHA || final == Vyanjana.CHA) return true
         if (final != Vyanjana.JA && final != Vyanjana.CA) return false
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
-        return upadesha in jRoots
+        // The Uṇādi sūtra परौ व्रजेः षः पदान्ते: परिव्राट्.
+        return upadesha in jRoots || upadesha == "व्रजँ" && "परिव्राज्".toVarnas().let { root.varnas.takeLast(it.size) == it }
     }
 
     override fun matches(context: DerivationState) = target(context) != null

@@ -1,0 +1,24 @@
+package dev.panini.ashtadhyayi.adhyaya5.pada3
+
+import dev.panini.ashtadhyayi.*
+import dev.panini.derivation.*
+import dev.panini.shiksha.*
+import dev.panini.sutra.*
+
+/** 5.3.60 प्रशस्यस्य श्रः: श्रेष्ठ, श्रेयस्. */
+object PrashasyasyaShrahSutra : Sutra<DerivationState, DerivationChange>(
+    number = "5.3.60", text = "प्रशस्यस्य श्रः",
+    hindiExplanation = "प्रशस्य को इष्ठन् और ईयसुन् परे श्र आदेश होता है।",
+    type = SutraType.NITYA, chapter = 5, pada = 3, optional = false, kramaValue = 530060,
+    role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION,
+    priority = SutraPriority.APAVADA, blocks = setOf("6.4.155", "6.4.148", "6.4.146"),
+), DerivationSutra {
+    private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { it.affix.upadesha in setOf("इष्ठन्", "ईयसुँन्") && it.stem.surface in setOf("प्रशस्य") }
+
+    override fun matches(context: DerivationState) = sutra !in context.appliedSutras && target(context) != null
+
+    override fun apply(context: DerivationState): DerivationChange {
+        val at = requireNotNull(target(context))
+        return DerivationChange(context.replaceTermVarnaRange(at.stem.id, 0, at.stem.varnas.size, "श्र".toVarnas(), emptyMap(), sutra), "$sutra substitutes for ${at.stem.surface} before ${at.affix.surface}.")
+    }
+}

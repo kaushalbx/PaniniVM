@@ -27,6 +27,7 @@ import dev.panini.execution.VakyaPrayojana
 import dev.panini.execution.ValueEnvironment
 import dev.panini.execution.bindingName
 import dev.panini.execution.memory.KriyaMemory
+import dev.panini.analysis.hasArtha
 import dev.panini.analysis.PadaAnalyzer
 import dev.panini.analysis.SankhyaPadaValueResolver
 import dev.panini.analysis.KriyaQualificationKind
@@ -105,7 +106,30 @@ object VyakaranamExecutionAdapter {
     private val analysisCache = WeakIdentityMap<Ukti, UktiAnalysis>(maxEntries = 256)
 
     /** Grammar-only consumers receive partial frames with blocking diagnostics for unresolved heads. */
-    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = analyze(ukti)
+    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = participialSentence(ukti)?.let { runCatching { analyzeUncached(it) }.getOrNull() } ?: analyze(ukti)
+
+    /**
+     * रामेण रावणः हतः, पिता गतवान्: a sentence whose predicate is a participle, as one with a finite verb of the same root and voice. क्तवतुँ speaks
+     * of the kartā (3.4.67), and so does क्त of roots of motion and those without an object (3.4.72); other क्त speaks of the object (3.4.70).
+     */
+    private fun participialSentence(ukti: Ukti): Ukti? {
+        val vakya = (ukti.body as? Invocation)?.vakya as? dev.panini.vyakaranam.ast.NamaVakya ?: return null
+        fun nominative(pada: dev.panini.vyakaranam.ast.Pada) = (pada as? SubantaPada)?.let { dev.panini.core.SupAffix.fromUpadesha(it.sup.text) }?.takeIf { it.vibhakti == Vibhakti.PRATHAMA }
+        val predicate = vakya.padas.lastOrNull() as? SubantaPada ?: return null
+        val number = nominative(predicate)?.vacana ?: return null
+        val stem = predicate.pratipadika as? dev.panini.vyakaranam.ast.KridantaPratipadika ?: return null
+        if (stem.krtAffix != dev.panini.core.KrtAffix.KTA && stem.krtAffix != dev.panini.core.KrtAffix.KTAVATU) return null
+        if (vakya.padas.dropLast(1).none { nominative(it)?.vacana == number }) return null
+        val dhatu = DhatuCache.resolve(stem.dhatu) ?: return null
+        val instrumental = vakya.padas.any { (it as? SubantaPada)?.let { word -> dev.panini.core.SupAffix.fromUpadesha(word.sup.text)?.vibhakti } == Vibhakti.TRTIYA }
+        val speaksOfAgent = stem.krtAffix == dev.panini.core.KrtAffix.KTAVATU || dhatu.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA && stem.dhatu.sanadiPratyayas.isEmpty() ||
+            dhatu.hasArtha(dev.panini.analysis.DhatuArthaClass.MOTION) && stem.dhatu.sanadiPratyayas.isEmpty() && !instrumental
+        val middle = !speaksOfAgent || dhatu.pada == dev.panini.core.PadaType.ATMANEPADA
+        val ending = when (number) { dev.panini.core.Vacana.EKAVACANA -> if (middle) "त" else "तिप्"; dev.panini.core.Vacana.DVIVACANA -> if (middle) "आताम्" else "तस्"; else -> if (middle) "झ" else "झि" }
+        val verb = dev.panini.vyakaranam.ast.TingantaPada(predicate.sourceText, stem.upasargas, stem.dhatu, dev.panini.core.Lakara.LAT,
+            dev.panini.vyakaranam.ast.TingPratyaya(ending, ending), if (speaksOfAgent) null else dev.panini.vyakaranam.ast.Vikarana.YAK)
+        return Ukti(ukti.sourceText, body = Invocation(AkhyataVakya(vakya.sourceText, vakya.padas.dropLast(1) + verb, verb)))
+    }
 
     /** The roles of the words outside a running sentence's frame, declaration words read from their own frames. */
     fun nonKriyaWords(document: dev.panini.vyakaranam.ast.ProgramDocument): List<dev.panini.analysis.NonKriyaWord> =

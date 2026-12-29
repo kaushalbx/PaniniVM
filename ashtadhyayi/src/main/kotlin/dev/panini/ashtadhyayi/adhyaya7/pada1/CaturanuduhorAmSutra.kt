@@ -60,7 +60,7 @@ object CaturanuduhorAmSutra : Sutra<DerivationState, DerivationChange>(
             !HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context))
 
         return isSarvanamasthana && context.allEffectiveTerms.none {
-            it.createdBySutra == sutra && it.augmentTargetId == stem.id
+            it.createdBySutra in setOf(sutra, "7.1.99") && it.augmentTargetId == stem.id
         }
     }
 

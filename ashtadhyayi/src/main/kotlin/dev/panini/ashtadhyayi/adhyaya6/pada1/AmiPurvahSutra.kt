@@ -34,7 +34,7 @@ object AmiPurvahSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         context.stage in setOf(DerivationStage.PRATYAYA_SELECTED, DerivationStage.IT_PROCESSED,
             DerivationStage.ANGAKARYA, DerivationStage.PADA_FORMED) &&
-            context.terms.getOrNull(context.terms.size - 2)?.varnas?.lastOrNull() is Svara &&
+            context.terms.getOrNull(context.terms.size - 2)?.varnas?.lastOrNull().let { it is Svara && it !in setOf(Svara.E, Svara.AI, Svara.O, Svara.AU) } && // अकः (from 6.1.101): नावम्
             context.terms.lastOrNull()?.let {
                 it.hasCurrentAffix(SupAffix.AM) && it.itProcessingPhase == ItProcessingPhase.PROCESSED &&
                     it.varnas == listOf(Svara.A, Vyanjana.MA)

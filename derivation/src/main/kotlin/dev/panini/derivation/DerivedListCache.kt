@@ -4,18 +4,26 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
 
 /**
  * Keeps a derived list on disk, so that a new process reads it instead of deriving it again. It is off unless the system property [PROPERTY] names a folder.
  *
- * A list is kept under a fingerprint of the compiled engine and its data. When a sūtra, a root or anything else in them changes, the fingerprint does too and the
- * list is derived afresh; a file that cannot be read is derived afresh as well.
+ * A list is kept under a fingerprint of the engines that derive it ([EngineFingerprint]). When a sūtra, a root or anything else they can use changes, the
+ * fingerprint does too and the list is derived afresh; a file that cannot be read is derived afresh as well.
  */
 internal object DerivedListCache {
     const val PROPERTY = "panini.cacheDir"
 
-    private val fingerprint: String by lazy { fingerprint(System.getProperty("java.class.path").split(File.pathSeparator).map(::File)) }
+    private val fingerprint: String by lazy { EngineFingerprint.of(ownClassPath(), ENGINES, OWN) }
+
+    /** What [PrefixedKrdantas] derives its lists with. It is digested itself, but not everything it names: the rest only reads the lists. */
+    private val ENGINES = listOf("KrdantaEngine", "StriPratyayaEngine").map { "dev/panini/derivation/$it" } + "dev/panini/dhatupatha/DhatuPatha" +
+        "dev/panini/linganushasanam/LinganushasanamEngine" + "dev/panini/linganushasanam/LingaRuleContext"
+    private val OWN = listOf("", "\$Companion", "\$Source").map { "dev/panini/derivation/PrefixedKrdantas$it" }
+
+    /** The project's own classes on the class path; tests do not change what is derived. */
+    private fun ownClassPath() = System.getProperty("java.class.path").split(File.pathSeparator).map(::File)
+        .filter { entry -> "test" !in entry.invariantSeparatorsPath.split('/') && "/build/" in entry.invariantSeparatorsPath }
 
     fun <T> lines(name: String, encode: (T) -> String, decode: (String) -> T, derive: () -> List<T>): List<T> {
         val folder = System.getProperty(PROPERTY)?.takeIf { it.isNotBlank() }?.let(::File) ?: return derive()
@@ -41,15 +49,5 @@ internal object DerivedListCache {
                 }
             }
         }
-    }
-
-    /** Of the project's own classes and resources on the class path; tests do not change what is derived. */
-    fun fingerprint(classPath: List<File>): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val own = classPath.filter { entry -> entry.exists() && "test" !in entry.invariantSeparatorsPath.split('/') && ("/build/" in entry.invariantSeparatorsPath) }
-        for (entry in own.sortedBy { it.invariantSeparatorsPath }) for (file in entry.walkTopDown().filter { it.isFile }.sortedBy { it.invariantSeparatorsPath }) {
-            digest.update(file.relativeTo(entry).invariantSeparatorsPath.toByteArray()); digest.update(file.readBytes())
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }

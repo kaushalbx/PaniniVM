@@ -31,7 +31,9 @@ object UgidacamSarvanamasthaneSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.AGAMA, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     private val uk = Pratyahara(Svara.U, ItMarker.K)
-    private val ugitSuffixes = setOf("मतुँप्", "वतुँप्", "क्तवतुँ", "डवतुँ", "शतृँ", "वसुँ", "क्वसुँ", "ईयसुँन्")
+    private val ugitSuffixes = setOf("तृँ" /* 6.4.127 */, "मतुँप्", "वतुँप्", "क्तवतुँ", "डवतुँ", "शतृँ", "वसुँ", "क्वसुँ", "ईयसुँन्")
+
+    private val ugitWords = setOf("महत्", "विद्वस्")
 
     private fun DerivationTerm.isRecordedUgit() = adeshaOrigins.any { origin ->
         origin.itMarkerProvenance.any { provenance ->
@@ -49,7 +51,10 @@ object UgidacamSarvanamasthaneSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(context: DerivationState): DerivationTerm? {
         val stem = context.terms.getOrNull(context.terms.lastIndex - 1) ?: return null
         val affix = context.terms.last()
-        if (stem.kind != TermKind.PRATIPADIKA || !stem.isRecordedUgit() || NabhyastacChatuhSutra.forbids(stem)) return null
+        // महत् is as if made with शतृ (the Uṇādi sūtra वर्तमाने पृषद्बृहन्महज्जगच्छतृवच्च) and विद्वस् has वसु (7.1.36): हे महन्, हे विद्वन्. Elsewhere 6.4.10 gives them नुम् and length together.
+        val inAddress = context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SAMBUDDHI } &&
+            (stem.upadesha in ugitWords || stem.compoundHeadUpadesha in ugitWords)
+        if (stem.kind != TermKind.PRATIPADIKA || !stem.isRecordedUgit() && !inAddress || NabhyastacChatuhSutra.forbids(stem)) return null
         val sarvanamasthana = context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SARVANAMASTHANA } ||
             (affix.hasSarvanamasthanaSupIdentity() && !HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context))
         if (!sarvanamasthana) return null

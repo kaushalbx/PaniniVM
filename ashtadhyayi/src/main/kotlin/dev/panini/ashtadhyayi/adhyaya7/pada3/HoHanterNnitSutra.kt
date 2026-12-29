@@ -31,6 +31,7 @@ object HoHanterNnitSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.ANGAKARYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (context.hantiStem() != null) return true
         val dhatu = context.hanti() ?: return false
         if (dhatu.varnas.firstOrNull() != Vyanjana.HA) return false
         return dhatu.varnas.getOrNull(1) == Vyanjana.NA || context.nnitAfterHanti(dhatu) != null ||
@@ -39,6 +40,9 @@ object HoHanterNnitSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
+        context.hantiStem()?.let { stem ->
+            return DerivationChange(context.replaceTermVarna(stem.id, stem.varnas.size - 2, listOf(Vyanjana.GHA), sutra), "7.3.54 substitutes घ् for the ह् of हन् before न: वृत्रघ्नः.")
+        }
         val dhatu = requireNotNull(context.hanti())
         return DerivationChange(context.replaceTermVarna(dhatu.id, 0, listOf(Vyanjana.GHA), sutra),
             "7.3.54 substitutes घ् for the ह् of हन् before a ञित्/णित् affix or before न.")

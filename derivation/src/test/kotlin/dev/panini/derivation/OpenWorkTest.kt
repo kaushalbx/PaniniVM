@@ -83,13 +83,29 @@ class OpenWorkTest {
     @Test fun `amnar udhar avar and bhuvas (8_2_70, 8_2_71)`() {
         val sandhi = SandhiEngine()
         fun pada(id: String, surface: String) = SandhiEngine.Pada(DerivationTerm(id, surface, TermKind.PRATIPADIKA, upadesha = surface))
-        fun join(left: String, choice: Int, env: Set<DerivationalEnvironment> = vedic) = sandhi.join(pada("l", left), pada("r", "एव"),
-            DerivationConfig(alternativeChoices = mapOf("8.2.66" to choice)), environments = env).final.surface
-        assertEquals("ऊधरेव", join("ऊधस्", 1)); assertEquals("ऊधेव", join("ऊधस्", 0))
-        assertEquals("अम्नरेव", join("अम्नस्", 1)); assertEquals("अवरेव", join("अवस्", 1))
-        assertEquals("भुवरेव", join("भुवस्", 1, vedic + DerivationalEnvironment.MAHAVYAHRTI))
-        assertFails { join("भुवस्", 1) }
-        assertFails { join("ऊधस्", 1, emptySet()) }
+        fun derived(left: String, choices: Map<String, Int>, env: Set<DerivationalEnvironment> = vedic) = sandhi.join(pada("l", left), pada("r", "एव"),
+            DerivationConfig(alternativeChoices = choices), environments = env)
+        val r = mapOf("8.2.70" to 0, "8.2.71" to 0)
+        fun join(left: String, env: Set<DerivationalEnvironment> = vedic) = derived(left, r, env).final.surface
+        assertEquals("ऊधरेव", join("ऊधस्")); assertEquals("अम्नरेव", join("अम्नस्")); assertEquals("अवरेव", join("अवस्"))
+        val mahavyahrti = vedic + DerivationalEnvironment.MAHAVYAHRTI
+        assertEquals("भुवरेव", join("भुवस्", mahavyahrti))
+        // Each acts under its own number, and only where it is taught; without a choice 8.2.66 gives रुँ.
+        assertTrue(derived("ऊधस्", r).applications.any { it.sutra == "8.2.70" } && derived("ऊधस्", r).applications.none { it.sutra == "8.2.66" })
+        assertTrue(derived("भुवस्", r, mahavyahrti).applications.any { it.sutra == "8.2.71" })
+        for ((left, env) in listOf("ऊधस्" to vedic, "ऊधस्" to emptySet(), "भुवस्" to vedic, "भुवस्" to mahavyahrti, "मनस्" to vedic)) {
+            val plain = derived(left, emptyMap(), env)
+            assertTrue(plain.applications.any { it.sutra == "8.2.66" } && plain.applications.none { it.sutra in r })
+        }
+        // A later word keeps its own रुँ (8.2.66) after 8.2.70 has acted on an earlier one.
+        val three = sandhi.joinAll(listOf(pada("l", "ऊधस्"), pada("m", "मनस्"), pada("r", "गच्छति")), environments = vedic)
+            .map { result -> result.final.terms.map { it.surface } }
+        assertTrue(listOf("ऊधर्", "मनो", "गच्छति") in three, "$three")
+        assertTrue(three.none { it[1].endsWith("द्") }, "$three")
+        assertEquals("ऊधेव", derived("ऊधस्", emptyMap()).final.surface)
+        assertEquals(join("मनस्"), derived("मनस्", emptyMap()).final.surface)
+        assertEquals(join("भुवस्"), derived("भुवस्", emptyMap()).final.surface)
+        assertEquals(join("ऊधस्", emptySet()), derived("ऊधस्", emptyMap(), emptySet()).final.surface)
     }
 
     @Test fun `rig rdupadhasya and krshesh chandasi (7_4_90, 7_4_64)`() {

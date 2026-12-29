@@ -41,7 +41,7 @@ object MatorVahSutra : Sutra<DerivationState, DerivationChange>(
 
 
     override fun apply(context: DerivationState): DerivationChange {
-        val matupTerm = context.terms.first { it.upadesha == "मतुँप्" }
+        val matupTerm = requireNotNull(context.matupSite()).matup
         return DerivationChange(
             state = context.replaceWholeAffix(
                 id = matupTerm.id,

@@ -1,13 +1,10 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
-import dev.panini.derivation.DerivationChange
-import dev.panini.derivation.DerivationState
-import dev.panini.derivation.DerivationSutra
-import dev.panini.sutra.Sutra
-import dev.panini.sutra.SutraAction
-import dev.panini.sutra.SutraRole
-import dev.panini.sutra.SutraScope
-import dev.panini.sutra.SutraType
+import dev.panini.ashtadhyayi.adhyaya7.pada1.stemBeforeSup
+import dev.panini.core.*
+import dev.panini.derivation.*
+import dev.panini.shiksha.*
+import dev.panini.sutra.*
 
 /**
  * 8.2.3 न मु ने: the मु of 8.2.80 (अदस्) is not asiddha when ना is to replace it: अमुना.
@@ -21,10 +18,24 @@ object NaMuNeSutra : Sutra<DerivationState, DerivationChange>(
     pada = 2,
     optional = false,
     kramaValue = 820003,
-    role = SutraRole.Anuvrtti,
-    action = SutraAction.PARIBHASHA,
+    role = SutraRole.Vidhi,
+    action = SutraAction.ADESHA,
     scope = SutraScope.DERIVATION,
+    blocks = setOf("6.1.87", "6.1.101", "7.1.12"),
 ), DerivationSutra {
-    override fun matches(context: DerivationState) = false
-    override fun apply(context: DerivationState) = DerivationChange(context, "8.2.3 heading.")
+    /** अदस् without the क of अकच्, once 7.2.102 has made it अद. */
+    fun named(stem: DerivationTerm) = stem.kind == TermKind.PRATIPADIKA && stem.upadesha == "अदस्" && Vyanjana.KA !in stem.varnas
+
+    /**
+     * The उ and म् of 8.2.80 do count for the ना of 7.3.120 (Kāśikā): अमु is घि, so टा is ना, and the अ is not lengthened before it (7.3.102): अमुना.
+     */
+    override fun matches(context: DerivationState): Boolean {
+        val (stem, sup) = context.stemBeforeSup() ?: return false
+        return named(stem) && stem.varnas == listOf(Svara.A, Vyanjana.DA, Svara.A) && sup.sourceSupAffix == SupAffix.TA && sup.varnas == listOf(Svara.AA) &&
+            context.effectiveContext.rupa.linga != Linga.STRI
+    }
+
+    override fun apply(context: DerivationState) = DerivationChange(
+        context.replaceWholeAffix(context.terms.last().id, listOf(Vyanjana.NA, Svara.AA), sutra, WholeAffixDesignationPolicy.Consume, upadesha = "ना"),
+        "8.2.3 lets 7.3.120 see the मु of 8.2.80, so टा becomes ना: अमुना.")
 }

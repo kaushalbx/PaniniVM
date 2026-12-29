@@ -80,7 +80,8 @@ class SandhiMigrationRegistryTest {
     }
 
     @Test fun `removed output lookup and combined word shortcuts are not executable`() {
-        for (number in listOf("7.1.99", "7.2.86", "6.3.76")) {
+        // 7.2.86 is a rule of its own now: it puts आ for the last sound of the pronoun and looks up no finished form. So is 7.1.99, which gives the augment अम्.
+        for (number in listOf("6.3.76")) {
             assertNull(Ashtadhyayi.registry.get(number), number)
         }
     }

@@ -139,6 +139,15 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
             put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्",
                 stemFormation = NominalStemFormation.AP))
         }
+        // गदा: √गद् + अच् (पचादि) + टाप्; लङ्का is a name with आप्. Their case forms (गदया, लङ्कायाम्) are those of आबन्त stems.
+        // बालिका: बाल + कन् + टाप्, with इ by 7.3.44.
+        for (stem in listOf("गदा", "लङ्का", "बालिका")) put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्", stemFormation = NominalStemFormation.AP))
+        // Exceptions to the rule for stems with ल before the final अ that the Liṅgānuśāsana does not name: नकुलः, तिलः.
+        for (stem in listOf("नकुल", "तिल")) put(stem, PratipadikaEntry(stem, setOf(Linga.PUMS)))
+        // कार्य: √कृ + ण्यत् (3.1.124); as a noun, "what is to be done", neuter.
+        put("कार्य", PratipadikaEntry("कार्य", setOf(Linga.NAPUMSAKA)))
+        // आलस्य: अलस + ष्यञ् by 5.1.124. Liṅgānuśāsana 121 त्वष्यञौ तद्धितौ gives the neuter.
+        put("आलस्य", PratipadikaEntry("आलस्य", emptySet(), lingaPratyaya = "ष्यञ्"))
         // ङी-formed feminine ī-stems. नदी and देवी: नदट् and देवट् are पचादि (3.1.134), so टित्, and take ङीप् by
         // 4.1.15 (टिड्ढाणञ्…); कुमारी: ङीप् by 4.1.20 (वयसि प्रथमे); गौरी: ङीष् by 4.1.41 (षिद्गौरादिभ्यश्च);
         // स्त्री: √स्त्यै + ड्रट् (Uṇādi स्त्यायतेर्ड्रट्), टित्, so ङीप् by 4.1.15. Gender comes from Liṅgānuśāsana 11
@@ -152,6 +161,9 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
         // लम्ब "perpendicular": √लबिँ (अवस्रंसने, इदित्, so नुम् by 7.1.58) + अच् by 3.1.134 (पचादि, "what hangs
         // down"). Liṅgānuśāsana 37 घाजन्तश्च gives अच्-derivatives the masculine, as for विजय.
         put("लम्ब", PratipadikaEntry("लम्ब", emptySet(), lingaPratyaya = "अच्"))
+        // बाल, a boy, is masculine (Amarakośa, manuṣyavarga: बालस्तु स्यान्माणवकः); without its gender the rule for stems in ल would make it neuter.
+        // भक्त, devoted, is masculine of a person and neuter of food (भक्तमन्धोऽन्नम्).
+        for (stem in listOf("बाल", "भक्त")) put(stem, PratipadikaEntry(stem, setOf(Linga.PUMS, Linga.NAPUMSAKA)))
         // आदि: आङ् + √दा + कि by 3.3.92 (उपसर्गे घोः किः); दा is घु by 1.1.20. Liṅgānuśāsana 41 क्यन्तो घुः.
         put("आदि", PratipadikaEntry("आदि", emptySet(), lingaPratyaya = "कि",
             lingaSemanticClasses = setOf(LingaSemanticClass.GHU_ROOT)))
@@ -175,9 +187,9 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
             "सारथि", "अतिथि", "कुक्षि", "पाणि", "अञ्जलि",
             "अमित्र", "छात्र", "मन्त्र", "उष्ट्र",
         ).forEach { text -> put(text, PratipadikaEntry(text, emptySet())) }
-        // Exact identities in Liṅgānuśāsana 145 and 183. Gender is supplied by
+        // Exact identities in Liṅgānuśāsana 145 and 183 (बाल, hair there, is given above with both its genders). Gender is supplied by
         // those registered rules; the complete enumerations remain in that module.
-        listOf("मूल", "बाल", "शूल", "दण्ड", "शव").forEach { text ->
+        listOf("मूल", "शूल", "दण्ड", "शव").forEach { text ->
             put(text, PratipadikaEntry(text, emptySet()))
         }
         // Śabdakalpadruma's Indra entry and Amarakośa's svargavarga synonym list.

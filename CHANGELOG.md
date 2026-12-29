@@ -5,6 +5,17 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 
 ## 0.3.0 — 2026-12-21
 
+- **What an action is for, checked** (§19.19): besides a comparison, a `तुमुँन्` clause can aim at a state (द्वारं पिहितं कर्तुम्), a size (राशिं त्रितयं कर्तुम्) or a member (राशौ त्रीणि कर्तुम्).
+  Where it has not come about the sentence fails with `PURPOSE_UNMET`.
+- **`भवेत्` tests membership** (§9.5): `सूची + ङि एक + सुँ भू + लिङ् + तिप्`, also with `न`.
+- **A fold's first value** (§7.6) is said with शून्याद् आरभ्य: `शून्य + ङसिँ आङ् + रभँ + ल्यप् सूची + अम् योग + टा …`. The dative still runs, with the warning `OLDER_FOLD_START` and its fix.
+- **Plugin:** *Say what this is for, and check it…* writes such a purpose; an error code in the console links to its explanation; `भवतु` between two names already set gets a hint that offers स्थापय.
+- **Taddhitas of 4.1–5.4** (339 sūtras new): गौधेर, कौलेयक, नड्वत्, शाद्वल, पाशुक, वासुदेवक, गार्हपत्य, नाव्य, पथिक, विद्याचण, कर्णजाह and many more, each in the sense the speaker states.
+  Most of the affixes that are Vedic only (4.4.111–4.4.144) and many feminines of 4.1 are not in yet. 7.4.13 is new as well (नैषादकर्षुक).
+- **Accents of compounds** (89 sūtras of 6.2, new) and of the new taddhitas.
+- **A benchmark of story prose** (`ProseBenchmarkTest`): 160 sentences with every word and kāraka judged by hand. The first run had 502 of 577 words and 274 of 343 kārakas right; now it is 572 of 573 and
+  338 of 340, after corrections to the engine and to the data.
+- **Faster:** the lists of derived participles are kept between runs and made again only when the engine that derives them changes.
 - **An account book** ([`projects/aya-vyaya`](projects/aya-vyaya/)): a larger program in three files that reads a day-book, reports
   bad lines, totals by person and month, checks itself and saves a report.
 - **Taking chosen members out of a list** (§7.10.1, 1.4.24): `क्रम + ङसिँ त्रि + शस् निस् + हृ …`.
@@ -46,6 +57,28 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **More words found by the sandhi analysis**: neuters in अस् (यशः, शिरः), सन्तः, feminines in a stop (समिधः, सरितः), संस्कार and परिष्कार with सुट् (6.1.137), स्वीकार with च्वि, पुरस्कार and नमस्कार (8.3.40),
   एकाच् and other compounds that end in a stop, प्रागभाव, and the habit words of 3.2.134–3.2.177 (विदुर, नश्वर). **Fixed:** लुब्ध and रिष्ट take no इट् (7.2.15, 7.2.48), and Uṇādi affixes in न् are no
   longer read as having ण् (कठोर, not काठोर).
+- **Irregular nouns and pronouns** (29 sūtras new, among them 7.1.25, 7.1.27–7.1.33, 7.1.84–7.1.88, 7.1.92, 7.1.93, 7.2.86–7.2.97, 6.4.127, 6.4.133): all of
+  अस्मद् and युष्मद् (मया, मह्यम्, अस्माकम्), तैः, कैः, अमुना, अन्यत्, सखा, सख्यौ, पत्यौ, पतयः, पन्थाः, पथा, यूना, शुना, मघोना, अर्वन्तौ, वृत्रघ्ना, द्यौः, रायः, नावम्,
+  अनडुद्भ्याम्, दोषा, माभ्याम्, महान्ति, अहःसु, कति, श्रियै, धियः, भुवः, भ्रुवः. PVM had written wrong forms for these without a warning.
+- **A benchmark of whole paradigms** (`FormBenchmarkTest`, `PvmFormBenchmarkTest`): 4,213 noun and pronoun forms, 17,683 verb forms, 434 kṛdantas and 134 PVM sentences, with
+  the right forms written from the grammars and not from the engine. All are right now. **Fixed** by it: हे नदि, हे वधु, हे अम्ब (7.3.107, new), हे महन्, हे विद्वन्; तिसृणाम्, चतसृणाम् (6.4.4, new) and नृणाम् (6.4.6,
+  new); द्यौः; उपानत्, धूः, आशीः, परिव्राट्; भुङ्क्ते (1.3.66); शिष्यते; चोरित, चोरयितुम् (3.1.25 before every affix); राज्ञी, शुनी, मघोनी.
+- **Source and purpose in PVM** (§19.19): the ablatives of 1.4.24–1.4.31 and `तुमुँन्` clauses are documented. **Fixed:** an infinitive now takes all of an object joined by `च` (before,
+  `द्वि + औट् त्रि + शस् च युज् + णिच् + तुमुँन् पञ्चन् + शस् मुद्र् …` printed "द्वि त्रि" and not पञ्चन्); निलीयते, अन्तर्धत्ते, रक्षति and उद्विजते get their apādāna (नि + ली + श्यन्, उद् + ओँविजीँ + शः); शक् is शक्नोति; पराजयते, विजयते and
+  सन्तिष्ठते take the pada of their upasarga; पत्रम् and सूत्रम् are neuter.
+- **A misspelt affix is named**: `ङसि`, `सु`, `तुमुन्`, `क्तवतु`, `क्वसु`, `निर्` and `दुर्` give an error that says how to write them.
+- **A harder form benchmark**: 1,031 more noun forms, 8,928 more verb forms (desiderative, intensive, causative, passive), 152 taddhitas and 127 compounds. **Fixed** by it: अनडुद्भ्याम्, मधुलिट् when no root is stated,
+  क्रोष्टरि; compounds whose first member ends in a consonant (वागीश, not वाजीश; जगद्गुरु, दिग्गज, अहर्गण); महाबाहु and महायशस्; विशालाक्ष (not विशालाक्ष्य);
+  विद्वत्तर, राजत्व, वाक्त्व.
+- **Sūtras** (14 new): 1.1.13 (अस्मे इति), 2.4.17 and 4.1.21 (त्रिलोकी, पञ्चपूली; a द्विगु in अ is now feminine unless another gender is stated), 2.4.29 (द्व्यहः, त्रिरात्रः), 4.1.114, 4.1.120, 4.1.122
+  (वासुदेव, वैनतेय, आत्रेय), 4.2.31 (वायव्य), 4.2.116, 4.2.123 (काशिक, पाटलिपुत्रक), 4.3.18, 4.3.60 (वार्षिक, आध्यात्मिक), 4.4.24 (लवण), 7.1.99 (हे अनड्वन्). 4.1.95 now takes every stem in अ (दाक्षि).
+  8.2.72 does its own work inside a word too; it was part of 8.2.66 and 8.2.31.
+- **8.2.70 and 8.2.71 are sūtras of their own** (अम्नरेव, भुवरिति): they were an option inside 8.2.66, so a caller who picks the र् now names 8.2.70 or 8.2.71. **Fixed:** a later word
+  of the same sentence no longer loses its रुँ when one of them has acted.
+- **Fixed: sentences of three or more words joined at once.** The vowel rules and the उ for रुँ read only the last two words: यशस् मनस् गच्छति gave यश मनो गच्छति, not यशो मनो गच्छति, and
+  सीता अत्र गच्छति gave सीतत्र, not सीतात्र. Every boundary now has the sandhi its two words have alone.
+- **PVM words**: सर्वस्यै and सर्वासाम् (not सर्वायै), धीमान् and पठन् for a bare धीमत् and पठत्, पठितवती (not पठितवतीन्), सभायाम्, सेनया, लज्जया (they had stayed as written), बालौ (not बाले), श्वः and पुनः
+  (not श्वस्, पुनर्), and a participle takes the gender of its noun: रामेण फलम् खादितम्.
 - **अस्थि, दधि, सक्थि and अक्षि** (7.1.75, new): दध्ना, अस्थ्ने, अक्ष्णः, and दध्नि or दधनि. They had been declined like वारि (दधिना).
 - **Words that are spoken of** (1.1.68): a pronoun named as a word declines as any stem, so the sandhi analysis reads the sūtras' इदमः, अदसः, किमः, अस्मदः; a root named in ई or ऊ keeps its इयङ् and
   उवङ् (भियः, ब्रुवः). The pronouns themselves keep their own forms (अस्य, अमुष्य).
@@ -54,6 +87,13 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Faster word lists**: the derived participle lists are kept on disk by the tests and the benchmark, and derived again only when the engine or its data changes.
 - **Also new:** बहुशः, अल्पशः, पादशः (5.4.42, 5.4.43), त्याज्य (7.3.66, vārttika), and सोढ्वा, लुब्ध्वा beside सहित्वा, लोभित्वा (7.2.48). **Fixed:** हविषा and धनुषा have their ष्, and a
   न् before ल् inside a sentence keeps its chandrabindu on the vowel (ताँल्लोकान्, 8.4.60).
+- **A purpose that is checked** (§19.19, 3.3.10): `अङ्क + अम् दशन् + भिस् सम + अम् डुकृञ् + तुमुँन् अङ्क + अम् एक + टा वृधुँ …` (अङ्कं दशभिः समं कर्तुम् अङ्कम् एकेन वर्धय) adds one and then fails with
+  `PURPOSE_UNMET` if अङ्क is not ten; `अन्यथा` catches it.
+- **An adjective takes the gender of its noun** when a sentence is spoken: शुष्काणि पत्राणि, शुष्का लता, सुन्दरी नदी. **Fixed:** in उपाध्यायात् रामः अन्तर्धत्ते राम is the agent.
+- **More taddhitas** (4.1–5.4, new sūtras): भ्रातृव्य, पैतृष्वस्रीय, राजन्य, मानुष, पौंस्न, कौशेय (4.3.42), प्रावृषेण्य, त्रापुष, विश्वजनीन, गाण्डीव, नेदीयस्, श्रेयस्, ज्यायस्, विद्वत्कल्प.
+- **More compounds**: अहिनकुलम् (2.4.9), अपथम् (2.4.30), बहुमालः (1.2.48), द्विपदः (6.4.130), वाङ्मनसम्, स्त्रीपुंसौ, अहोरात्रः, अग्नीषोमौ. **Fixed:** इन्द्राग्नी keeps its न्; शत्रुघ्न is no longer शत्रुघ्ण.
+- **The form benchmark again**: 537 checks of taddhitas, 434 of compounds and 997 accents, and the desiderative and intensive in every lakāra. **Fixed** by it: the accent of आत्मनाम्.
+- **Kārakas**: `अन्तिम` qualifies its noun, a genitive belongs to the noun after it and not to `सम` when an instrumental is written, and the instrumental beside the object of a causative of motion is the means.
 - **Stems made in two ways**: `SubantaEngine.readings` gives धावन् and धावान् for धावत्, भूयान् and भूयः for भूयस्.
 - **Words said twice** (8.1.1–8.1.15, new): पचतिपचति, ग्रामोग्रामः, उपर्युपरि, एकैकम्, पटुपटुः, अन्योऽन्यम्, with their accent (`DvirvacanaEngine`).
   An address said twice may end in a pluta vowel (चौरचौर३, 8.2.95; माणवक३माणवक, 8.2.103).

@@ -20,6 +20,13 @@ internal object TaughtStems {
             stems.forEach { put(it, Making(dhatuId, affix, lingas)) }
         put("01.1056", "क्विप्", "सुधी", "प्रधी") // 6.4.85, and the Kāśikā on 6.4.82
         put("01.0001", "क्विप्", "स्वभू", "स्वयम्भू", "प्रतिभू", "आत्मभू", "मनोभू") // 6.4.85
+        // 3.2.178 with its vārttikas; the vowel of श्रि is long there. Before a vowel they take इयङ् or उवङ् (6.4.77).
+        put("01.1044", "क्विप्", "श्री")
+        put("01.1056", "क्विप्", "धी")
+        put("03.0003", "क्विप्", "ह्री")
+        put("03.0002", "क्विप्", "भी")
+        put("01.0001", "क्विप्", "भू")
+        put("02.0002", "क्विप्", "वृत्रहन्", "ब्रह्महन्", "भ्रूणहन्") // 3.2.87
         put("01.1049", "क्विप्", "ग्रामणी", "सेनानी", "अग्रणी") // 6.4.82
         put("09.0014", "क्विप्", "खलपू") // 6.4.83
         put("09.0016", "क्विप्", "यवलू")
@@ -30,6 +37,10 @@ internal object TaughtStems {
         put("01.0956", "क्विप्", "राज्", "सम्राज्", "विराज्", "स्वराज्") // 8.2.36, 8.3.25
         put("09.0033", "क्विप्", "गिर्") // 8.2.76
         put("09.0022", "क्विप्", "पुर्")
+        put("01.0654", "क्विप्", "धुर्") // धुर्व् without its व् (6.4.21), 8.2.76
+        put("04.0062", "क्विप्", "उपानह्") // 6.3.116, 8.2.34
+        put("02.0012", "क्विप्", "आशिस्") // the vārttika आशासः क्वौ on 6.4.34, 8.2.76
+        put("01.0286", "क्विप्", "परिव्राज्") // Uṇādi परौ व्रजेः षः पदान्ते
     }
 
     /**
@@ -81,6 +92,8 @@ internal object TaughtStems {
 
     /** The request with its making filled in, unless the caller already said how the stem was made. */
     fun identify(request: SubantaDerivationRequest): SubantaDerivationRequest {
+        // आशिष् is आशिस् with the ष् it has before a vowel (8.3.60).
+        if (request.pratipadika == "आशिष्") return identify(request.copy(pratipadika = "आशिस्", pratipadikaUpadesha = "आशिस्"))
         if (request.sourceDhatuId != null || request.sourceSuffixUpadeshas.isNotEmpty() || request.compoundHeadUpadesha != null) return request
         val stem = request.pratipadika
         val making = named[stem]?.takeIf { request.linga in it.lingas }
@@ -89,6 +102,10 @@ internal object TaughtStems {
             stem.length > 2 && stem.endsWith("तृ") && unadi.none { stem.endsWith(it) } -> request.copy(sourceSuffixUpadeshas = setOf("तृच्"))
             // Only ईयसुन् gives stems in ईयस् (5.3.57), and श्रेयस्, ज्यायस् and प्रेयस् are its too (5.3.60, 5.3.61, 6.4.157). भूयस् is also an indeclinable (1.1.37).
             stem.endsWith("ीयस्") || stem in setOf("श्रेयस्", "ज्यायस्", "प्रेयस्") -> request.copy(sourceSuffixUpadeshas = setOf("ईयसुँन्"))
+            // A masculine in मत् or वत् that no root gives in शतृ has मतुप्; one in अत् that a root does give has शतृ: धीमान्, पठन्. धावत् could have either and
+            // waits for the caller. महत् is a word of its own (Uṇādi).
+            request.linga == Linga.PUMS && stem != "महत्" && (participle(stem) != endsInMat(stem)) ->
+                request.copy(sourceSuffixUpadeshas = setOf(if (endsInMat(stem)) "मतुँप्" else "शतृँ"))
             else -> request
         }
     }

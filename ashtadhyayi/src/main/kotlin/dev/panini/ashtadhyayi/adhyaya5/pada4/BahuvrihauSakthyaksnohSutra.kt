@@ -36,12 +36,6 @@ object BahuvrihauSakthyaksnohSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         return context.samasaType == SamasaType.BAHUVRIHI && (last == "सक्थि" || last == "अक्षि")
     }
 
-    override fun apply(context: SamasaRuleContext): SamasaRuleResult {
-        val compoundStem = context.padas.joinToString("") { it.upadesha } + "अ"
-        return SamasaRuleResult.Formed(
-            compoundStem = compoundStem,
-            explanation = "5.4.113 adds Samāsānta ṣac ('a') for sakthi/akṣi in '$compoundStem'.",
-            samasantaSuffix = "अ",
-        )
-    }
+    /** The इ drops before the affix (6.4.148): अक्ष, सक्थ. */
+    override fun apply(context: SamasaRuleContext) = formedWithFinalMember(context, context.padas.last().varnas.dropLast(1) + dev.panini.shiksha.Svara.A)
 }

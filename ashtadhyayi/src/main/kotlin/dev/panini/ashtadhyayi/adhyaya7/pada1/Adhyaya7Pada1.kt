@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya7Pada1 {
     val sutras: List<Sutra<*, *>> = listOf(
-        AsthidadhisakthyaksnamAnangUdattahSutra, ShapshyanorNityamSutra, AcchinadyorNumSutra, VaNapumsakasyaSutra, NabhyastacChatuhSutra, BahulamChandasiUdSutra, TrtiyadishuBhashitapumskamSutra, UpasargatKhalGhanohSutra, UpatPrashamsayamSutra, AngoYiSutra, IkociVibhaktauSutra, VibhashaCinnamulohSutra, RabherAshablitohSutra, LabheshCaSutra, UpadhayashCaSutra,
+        AmSambuddhauSutra, VibhasaTrtiyadisvAciSutra, TrjvatKrostuhSutra, AnangSauSutra, SakhyurAsambuddhauSutra, BhasyaTerLopahSutra, ThoNthahSutra, ItoAtSarvanamasthaneSutra, PathimathyrbhuksamAtSutra, DivaAutSutra, AdddatradibhyahPancabhyahSutra, NedamadasorAkohSutra, SamaAkamSutra, EkavacanasyaCaSutra, PancamyaAtSutra, BhyasoBhyamSutra, ShasoNaSutra, YushmadasmadbhyamNasoAshSutra, AsthidadhisakthyaksnamAnangUdattahSutra, ShapshyanorNityamSutra, AcchinadyorNumSutra, VaNapumsakasyaSutra, NabhyastacChatuhSutra, BahulamChandasiUdSutra, TrtiyadishuBhashitapumskamSutra, UpasargatKhalGhanohSutra, UpatPrashamsayamSutra, AngoYiSutra, IkociVibhaktauSutra, VibhashaCinnamulohSutra, RabherAshablitohSutra, LabheshCaSutra, UpadhayashCaSutra,
         TuhyostatangAshishyanyatarasyamSutra,
         ShingoRutSutra,
         NetyalitiRadhehSutra,

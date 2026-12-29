@@ -33,7 +33,8 @@ object BhoBhagoAghoApurvasyaYoshiSutra : Sutra<DerivationState, DerivationChange
     kramaValue = 830017,
     role = SutraRole.Vidhi,
     action = SutraAction.ADESHA,
-    scope = SutraScope.PADA_BOUNDARY,
+    // Between words, and between a stem that is a pada and its ending: माभ्याम्.
+    scope = SutraScope.DERIVATION,
     stage = SutraStage.SANDHI,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {

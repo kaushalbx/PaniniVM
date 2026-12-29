@@ -158,7 +158,7 @@ The other rules have not yet been rechecked against this source.
 An aggregate review of unreviewed clauses found comparison predicates marked as agents.
 ProgramAgentConstruction now excludes them. Name declarations with two nominatives remain
 open. Aggregate classification is not the per-clause review that reviewed status records:
-361 clauses remain UNREVIEWED in the corpus report.
+361 clauses remained UNREVIEWED at that time; see docs/internals/source-audit.md for the present count.
 
 ## Reachability, expression and passive causative completion pass
 

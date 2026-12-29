@@ -23,7 +23,9 @@ object MukhamSvangamSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SVARA,
 ), DerivationSutra {
     private fun governs(s: SamasaSvara): Boolean =
-        s.bahuvrihi && s.second == "मुख" && (SamasaSense.SVANGA in s.senses)
+        s.bahuvrihi && s.second == "मुख" && SamasaSense.SVANGA in s.senses &&
+            // After these two it is optional (6.2.169).
+            SamasaSense.NISHTHANTA_PURVA !in s.senses && SamasaSense.UPAMANA !in s.senses
 
     override fun matches(context: DerivationState) = context.context.svaraStep?.samasa?.let(::governs) == true
 

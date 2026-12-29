@@ -194,10 +194,18 @@ The kṛdanta engine now accepts यत् (3.1.97). 6.1.88 वृद्धि�
 
 The nipāta saṃjñā is supplied with the pada (1.4.57 needs the meaning, असत्त्वे); it is never read from spelling.
 
+8.2.70 अम्नरूधरवरित्युभयथा छन्दसि and 8.2.71 भुवश्च महाव्याहृतेः are sūtras of their own (they were the other option of 8.2.66): अम्न एव/अम्नरेव, भुवः/भुवर्.
+Without a choice 8.2.66 gives रुँ. A later word of the sentence keeps its own रुँ after them.
+
+Three or more words joined in one derivation: 6.1.77, 87, 88, 101, 109, 113, 114, 125, 127 and 128 act at every boundary, and 8.3.22 overrides 8.3.19 only at its own:
+यशो मनो गच्छति, सीतात्र गच्छति, नद्यत्र गच्छति, यशो गृह इह. They had read only the last two words. `SentenceJoinTest` compares each boundary with the two words alone.
+
 Settled without a code change:
 
 - 8.3.18 व्योर्लघुप्रयत्नतरः शाकटायनस्य: the lighter य्/व् is a matter of articulation with no distinct written form; the
   form in which 8.3.19 declines lopa (भोयत्र) already stands for it in writing.
+- 8.4.68 अ अ: the short अ, treated as open (विवृत) all through the grammar so that it is savarṇa with आ (6.1.101), is closed (संवृत) again in
+  the finished word. That is a matter of articulation; the letter is the same.
 - 8.4.50–52: an ācārya named in a sūtra marks an option (Siddhāntakaumudī, Bālamanoramā), and 8.4.51 सर्वत्र शाकल्यस्य
   denies doubling everywhere in Śākalya's view. So undoubled and doubled forms are both correct at every cluster, which the
   declined option of 8.4.46/8.4.47 already gives. The Nyāsa's obligatory reading of 8.4.50 and 8.4.52 is the minority view.

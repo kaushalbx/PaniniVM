@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.core.SupAffix
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
 import dev.panini.derivation.DerivationChange
@@ -36,7 +37,9 @@ object SheseLopahSutra : Sutra<DerivationState, DerivationChange>(
         val source = context.terms.last().sourceSupAffix ?: return false
         return stem.kind == TermKind.PRATIPADIKA && stem.personalPronounIdentity() != null &&
             stem.varnas.lastOrNull() == Vyanjana.DA && stem.varnas.any { it is Svara } &&
-            source.vacana != Vacana.DVIVACANA && source.vibhakti in
+            // The fifth and sixth cases and the plural of the fourth first take their own endings (7.1.27, 7.1.30–7.1.33).
+            (source.vibhakti == Vibhakti.PRATHAMA || source == SupAffix.NGE || context.terms.last().establishedBySutras.any { it in pronounSupSubstitutes }) &&
+            stem.pendingBaseComposition == null && source.vacana != Vacana.DVIVACANA && source.vibhakti in
             setOf(Vibhakti.PRATHAMA, Vibhakti.CHATURTHI, Vibhakti.PANCHAMI, Vibhakti.SASTHI)
     }
     override fun apply(context: DerivationState): DerivationChange {

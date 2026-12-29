@@ -18,7 +18,7 @@ class Samasanta69To112EvidenceTest {
             KimanhKsepeSutra to c("किम्", "राजन्", semantics = setOf(SamasaSemanticRelation.CENSURE)),
             PathoVibhasaSutra to c("नञ्", "पथिन्", SamasaType.NAN_TATPURUSA),
             BahuvrihauSankhyeyeDajabahuganatSutra to c("द्वि", "जन", SamasaType.BAHUVRIHI, semantics = setOf(SamasaSemanticRelation.NUMERICAL_REFERENT)),
-            RkPurAbDhurPathamSutra to c("विष्णु", "पुर"),
+            RkPurAbDhurPathamSutra to c("विष्णु", "पुर्"),
             AcPratyanvavapurvatSamalomnahSutra to c("प्रति", "सामन्"),
             AksnoAdarsanatSutra to c("पर", "अक्षि", SamasaType.AVYAYIBHAVA, semantics = setOf(SamasaSemanticRelation.NOT_LITERAL_EYE)),
             AcaturadicCanonicalSutra to c("अ", "चतुर्"),

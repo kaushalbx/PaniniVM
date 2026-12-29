@@ -11,9 +11,8 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
 /**
- * Sūtra 5.4.88: अह्नोऽह्न एतेभ्यः.
- * Prescribes Samāsānta replacing ahan with ahna after sarva, eka, etc.
- * Example: सर्वाह्णः (sarvāhṇaḥ).
+ * 5.4.88 अह्नोऽह्न एतेभ्यः: अहन् is अह्न after सर्व, a word for a part of the day, संख्यात and an indeclinable. Kāśikā: सर्वाह्णः, पूर्वाह्णः, अपराह्णः, संख्याताह्नः,
+ * अत्यह्नः, निरह्नः. After पुण्य and एक it is forbidden (5.4.90), after a number in the sense of a group too (5.4.89).
  */
 object AhnoHnaEtebhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.88",
@@ -34,7 +33,7 @@ object AhnoHnaEtebhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         if (context.padas.size < 2) return false
         val last = context.padas.last().upadesha
         val first = context.padas.first().upadesha
-        return last == "अहन्" && (first == "सर्व" || first == "एक" || first == "पुण्य")
+        return last == "अहन्" && first in setOf("सर्व", "पूर्व", "अपर", "मध्य", "संख्यात", "अति", "निर्")
     }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {

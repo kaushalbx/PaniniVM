@@ -31,7 +31,8 @@ object HaliSarveshamSutra : Sutra<DerivationState, DerivationChange>(
     kramaValue = 830022,
     role = SutraRole.Vidhi,
     action = SutraAction.LOPA,
-    scope = SutraScope.PADA_BOUNDARY,
+    // Between words, and between a stem that is a pada and its ending: माभ्याम्.
+    scope = SutraScope.DERIVATION,
     stage = SutraStage.SANDHI,
     blocks = setOf("8.3.19", "8.3.20"),
 ), DerivationSutra {
@@ -42,7 +43,7 @@ object HaliSarveshamSutra : Sutra<DerivationState, DerivationChange>(
             val curr = context.terms[i].varnas
             val next = context.terms[i + 1].varnas.firstOrNull() ?: return@any false
             context.samjnas.any { it.targetId == context.terms[i].id && it.samjna == Samjna.PADA } &&
-                eligibleFinal(curr) != null && next is Vyanjana &&
+                eligibleFinal(curr) != null && next is Vyanjana && !insideWord(context, i) &&
                 Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.HAL, next) &&
                 Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.ASH, next)
         }
@@ -53,17 +54,24 @@ object HaliSarveshamSutra : Sutra<DerivationState, DerivationChange>(
             val curr = context.terms[i].varnas
             val next = context.terms[i + 1].varnas.firstOrNull() ?: return@first false
             context.samjnas.any { it.targetId == context.terms[i].id && it.samjna == Samjna.PADA } &&
-                eligibleFinal(curr) != null && next is Vyanjana &&
+                eligibleFinal(curr) != null && next is Vyanjana && !insideWord(context, i) &&
                 Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.HAL, next) &&
                 Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.ASH, next)
         }
 
         val targetTerm = context.terms[targetIndex]
         return DerivationChange(
-            state = context.replaceTermVarna(targetTerm.id, targetTerm.varnas.lastIndex, emptyList(), sutra),
+            // It overrides 8.3.19 and 8.3.20 at this boundary only; the next word may still have them.
+            state = context.replaceTermVarna(targetTerm.id, targetTerm.varnas.lastIndex, emptyList(), sutra)
+                .blockAtBoundary("8.3.19", targetTerm.id, context.terms[targetIndex + 1].id, sutra)
+                .blockAtBoundary("8.3.20", targetTerm.id, context.terms[targetIndex + 1].id, sutra),
             explanation = "8.3.22: Elided 'y' (hali sarveṣām) before hal consonant."
         )
     }
+
+    /** Before an affix only the य् of 8.3.17 goes (माभ्याम्); the word's own stays (प्रणमय्य). */
+    private fun insideWord(context: DerivationState, index: Int): Boolean = context.terms[index + 1].kind == dev.panini.derivation.TermKind.PRATYAYA &&
+        context.substitutions.none { it.targetId == context.terms[index].id && it.sutra == "8.3.17" }
 
     private fun eligibleFinal(varnas: List<Varna>): Vyanjana? {
         if (varnas.lastOrNull() != Vyanjana.YA) return null

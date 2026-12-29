@@ -66,6 +66,22 @@ class NipataPragrhyaSandhiTest {
 class SaptamyarthePragrhyaTest {
     private val engine = SandhiEngine()
 
+    @Test fun `the Vedic ending she stays apart (1_1_13)`() {
+        fun word(surface: String, she: Boolean) = SandhiEngine.Pada(DerivationTerm("left", surface, TermKind.PRATIPADIKA,
+            sourceSuffixUpadeshas = if (she) setOf("शे") else emptySet()))
+        val right = SandhiEngine.Pada(DerivationTerm("right", "इन्द्राबृहस्पती", TermKind.PRATIPADIKA))
+        val iti = SandhiEngine.Pada(DerivationTerm("right", "इति", TermKind.PRATIPADIKA))
+        assertEquals(setOf("अस्मे इन्द्राबृहस्पती"), engine.joinAll(word("अस्मे", true), right).map(engine::render).toSet())
+        for (left in listOf("युष्मे", "अस्मे", "त्वे", "मे")) {
+            val results = engine.joinAll(word(left, true), iti)
+            assertEquals(setOf("$left इति"), results.map(engine::render).toSet())
+            assertTrue(results.all { r -> r.applications.any { it.sutra == "1.1.13" } })
+        }
+        // मे for मम is no शे: म इति, मयिति.
+        val plain = engine.joinAll(word("मे", false), iti)
+        assertTrue(plain.none { r -> r.applications.any { it.sutra == "1.1.13" } } && "मे इति" !in plain.map(engine::render))
+    }
+
     @Test fun `an ii-final word in the locative sense stays apart (1_1_19)`() {
         val gauri = SandhiEngine.Pada(DerivationTerm("left", "गौरी", TermKind.PRATIPADIKA),
             Rupa(vibhakti = dev.panini.core.Vibhakti.SAPTAMI, vacana = dev.panini.core.Vacana.EKAVACANA))

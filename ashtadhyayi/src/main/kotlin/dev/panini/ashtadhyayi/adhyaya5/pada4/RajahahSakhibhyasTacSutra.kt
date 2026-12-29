@@ -35,7 +35,8 @@ object RajahahSakhibhyasTacSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         val last = context.padas.last().upadesha
-        return (context.samasaType == SamasaType.TATPURUSA || context.samasaType == SamasaType.KARMADHARAYA) &&
+        return (context.samasaType == SamasaType.TATPURUSA || context.samasaType == SamasaType.KARMADHARAYA ||
+            context.samasaType == SamasaType.DVIGU) && !AhnoHnaEtebhyahSutra.matches(context) &&
             (last == "राजन्" || last == "अहन्" || last == "सखि")
     }
 

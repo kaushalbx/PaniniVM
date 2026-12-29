@@ -307,7 +307,7 @@ object SamasaBenchmarkData {
                 SamasaPada("शत्रुघ्न", Vibhakti.PRATHAMA),
             ),
             type = SamasaType.DVANDVA,
-            expectedSurface = "रामलक्ष्मणभरतशत्रुघ्णाः",
+            expectedSurface = "रामलक्ष्मणभरतशत्रुघ्नाः",
         ),
 
         // 10. Upapada Tatpuruṣa Compounds (2.2.19)

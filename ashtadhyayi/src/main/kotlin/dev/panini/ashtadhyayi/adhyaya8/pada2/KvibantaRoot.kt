@@ -31,7 +31,11 @@ internal fun DerivationTerm.kvibantaRootStart(): Int? {
 
 /** A क्विबन्त root in ह् that ends a pada: 8.2.31, 8.2.32 and 8.2.34 say पदान्ते च. */
 internal fun DerivationState.kvibantaHa(): DerivationTerm? =
-    kvibantaRoot()?.takeIf { it.varnas.lastOrNull() == Vyanjana.HA && endsPadaBeforeSup(it) }
+    (kvibantaRoot() ?: rootlessStem())?.takeIf { it.varnas.lastOrNull() == Vyanjana.HA && endsPadaBeforeSup(it) && it.upadesha != "अनडुह्" }
+
+/** A nominal stem before its own sup whose root the caller did not name (मधुलिह्, मर्मस्पृश्). */
+internal fun DerivationState.rootlessStem(): DerivationTerm? = context.rupa.vibhakti?.let {
+    terms.firstOrNull { it.kind == TermKind.PRATIPADIKA }?.takeIf { it.sourceDhatuId == null && terms.none { term -> term.kind == TermKind.DHATU } } }
 
 /** दादेः (8.2.32): the root itself, not its compound, begins with द्. */
 internal fun DerivationTerm.daIsInitial(): Boolean = kvibantaRootStart()?.let { varnas[it] == Vyanjana.DA } == true

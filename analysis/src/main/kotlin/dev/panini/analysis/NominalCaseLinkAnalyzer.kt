@@ -188,7 +188,7 @@ object NominalCaseLinkAnalyzer {
             Vibhakti.SASTHI in participants[it].possibleVibhaktis &&
                 (nominals[it].pada as? SubantaPada)?.pratipadika is dev.panini.vyakaranam.ast.KridantaPratipadika
         }.singleOrNull()
-        val standardCandidates = if (comparisonSubject == null) emptyList() else participants.indices.filter {
+        val qualifying = if (comparisonSubject == null) emptyList() else participants.indices.filter {
             it != comparisonHead && it != comparisonSubject && it != resultAction && it !in comparisonModifiers &&
             // सीमायाः योगः पञ्चाशता समः: a genitive right before the subject qualifies it (2.3.50 षष्ठी शेषे), and is no standard.
             !(it + 1 == comparisonSubject && participants[it].possibleVibhaktis == setOf(Vibhakti.SASTHI)) &&
@@ -197,6 +197,9 @@ object NominalCaseLinkAnalyzer {
                     SemanticRelation.INSTRUMENT, SemanticRelation.SOURCE, SemanticRelation.RECIPIENT,
                     SemanticRelation.LOCATION).none(participants[it]::hasEstablishedMeaning)
         }
+        // आदौ सूच्याः सदस्यः लक्ष्येण समः: with a तृतीया written, a genitive before another noun belongs to that noun (2.3.50), and is no second standard.
+        val standardCandidates = if (comparisonRule != "2.3.72" || qualifying.none { Vibhakti.TRTIYA in participants[it].possibleVibhaktis }) qualifying
+            else qualifying.filterNot { participants[it].possibleVibhaktis == setOf(Vibhakti.SASTHI) && it + 1 in nominals.indices && it + 1 != comparisonHead }
         // A comparison has one standard: two qualifying words are ambiguous, not a standard.
         val comparisonStandard = standardCandidates.singleOrNull()
         // प्रथमात् सदस्यात् न्यूनम्: an ordinal right before the standard stands in the standard's own case.

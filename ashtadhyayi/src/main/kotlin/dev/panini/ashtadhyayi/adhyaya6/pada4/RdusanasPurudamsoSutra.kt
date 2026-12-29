@@ -41,7 +41,7 @@ object ApTrnTrcSvasrNaptrNestrTvastrKsattrHotrPotrPrasastrnamSutra : Sutra<Deriv
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
 
-        if (stem.upadesha !in explicitlyEnumerated && stem.sourceSuffixUpadeshas.none { it == "तृन्" || it == "तृच्" } || stem.varnas.size < 2) return false
+        if (stem.upadesha !in explicitlyEnumerated && stem.compoundHeadUpadesha !in explicitlyEnumerated && stem.sourceSuffixUpadeshas.none { it == "तृन्" || it == "तृच्" } || stem.varnas.size < 2) return false
         if (!affix.hasSarvanamasthanaSupIdentity() || affix.sourceSupAffix == dev.panini.core.SupAffix.SU) return false
         val penultimate = stem.varnas.lastIndex - 1
         return stem.varnas.getOrNull(penultimate) == Svara.A

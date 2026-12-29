@@ -27,13 +27,14 @@ object TiVimshaterDitiSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.LOPA,
     scope = SutraScope.DERIVATION,
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
+    blocks = setOf("6.4.148"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.terms.size < 2) return false
         val base = context.terms[context.terms.lastIndex - 1]
         val suffix = context.terms.last()
         return base.kind == TermKind.PRATIPADIKA && base.varnas.takeLast(vimshati.size) == vimshati &&
-            suffix.kind == TermKind.PRATYAYA && suffix.upadesha == "डट्"
+            suffix.kind == TermKind.PRATYAYA && suffix.upadesha in setOf("डट्", "ड्वुन्", "ड") && sutra !in context.appliedSutras
     }
 
     override fun apply(context: DerivationState): DerivationChange {

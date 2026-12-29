@@ -4,8 +4,21 @@ Review expectations are in `execution/src/test/resources/karaka_corpus_expectati
 They are grammatical judgments, not snapshots copied from analyzer output.
 The generated inventory is `execution/build/reports/karaka-corpus.json`.
 
-Current inventory: 99 files, 471 written clauses, 471 reviewed
-clauses passing, 273 word-order variants passing, no unreviewed clauses, no parse failures.
+Current inventory (2026-12-29): 143 files and 1,040 written clauses. All are reviewed and all pass. No file fails to parse.
+161 of the reviews cover three plain shapes: a place in ङि with स्थापय, an object with मुद्रय or गणय, and a name that is to become a number (अङ्कः षड् भवतु).
+
+The last 467 were judged by rules that read only the clause, its endings and its verb, and were then compared with the analyzer. 449 of the first
+judgments agreed. Of the 15 clause texts that did not, five showed three faults in the analyzer, which were fixed: a genitive that belongs to the next noun was taken for a second standard
+beside `सम`, `अन्तिम` was not read as qualifying its noun, and
+`मूल्य + टा` with `प्रति + क्रमुँ + णिच्` was the agent and not the means (1.4.52). In one, `उत्तरेषु न्यूनतमस्य स्थानम् अन्विष्य`,
+`उत्तरेषु` can be the group chosen from (2.3.41) or the place searched (1.4.45); the first judgment took the group, and the review now takes the place, as अन्विष् and the program do. The rest were slips in the rules or in how a clause was copied, and were corrected there.
+Three clauses the rules could not read were judged by hand after the analyzer's answer had been seen; their entries say so. The 45 reviews of a lone place in ङि were decided again by the same rules.
+
+Two names in the nominative (`भाजक + सुँ शेष + सुँ भू + लोट् + तिप्`): no kāraka or case rule says which is the subject. The reviews take the first, by the
+Mahābhāṣya's remark on 1.1.1 that what is spoken of is said first and its name after. That is about definitions, and is applied here by likeness; PVM reads such a sentence the same way.
+
+The last open clause was the fold of `examples/collections/order_by_procedure.pvm`. Its first value stood in the dative, which was PVM's own way of saying it and which no sūtra settles. It is now
+`शून्य + ङसिँ आङ् + रभँ + ल्यप् …` (शून्याद् आरभ्य). No sūtra gives this ablative by name either: it rests on usage (कार्त्तिक्याः प्रभृति in the Mahābhāṣya; the Siddhāntakaumudī on 2.3.29 takes it for every word of that sense).
 Most reviews come from a pattern-level judgment table; see KARAKA_SUTRA_AUDIT.md.
 No lexical-head blocking diagnostics remain in the current corpus. This is not
 proof that all nominal relations are resolved. Declaration headers are outside

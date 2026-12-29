@@ -319,7 +319,14 @@ class TingantaEngine(
      */
     private fun lakaraPada(dhatu: dev.panini.dhatupatha.Dhatu, request: TingantaDerivationRequest): PadaType {
         val ardhadhatuka = request.lakara in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)
+        val niyama = if (request.sanadiPratyayas.isEmpty() && request.upasargas.isNotEmpty())
+            dev.panini.analysis.UpasargaPadaNiyamas.find(request.upasargas.map(dev.panini.core.Upasarga::fromUpadesha), dhatu.upadesha) else null
         return when {
+            niyama != null -> {
+                val own = dhatu.pada
+                niyama.allowedPadas(if (own == null || own == PadaType.UBHAYAPADA) setOf(PadaType.PARASMAIPADA, PadaType.ATMANEPADA) else setOf(own), hasKarman = null)
+                    .singleOrNull() ?: PadaType.UBHAYAPADA
+            }
             request.withoutSvarthaNic -> plainPada(dhatu)
             // 1.3.92 वृद्भ्यः स्यसनोः and 1.3.93 लुटि च कॢपः; 1.3.91 द्युद्भ्यो लुङि: the parasmaipada too (वर्त्स्यति, विवृत्सति, कल्प्ता, अद्युतत्).
             dhatu.id in vrtadi && ("सन्" in request.sanadiPratyayas || request.sanadiPratyayas.isEmpty() && (request.lakara == Lakara.LRT || request.lakara == Lakara.LRNG ||
@@ -337,6 +344,8 @@ class TingantaEngine(
                 PadaType.PARASMAIPADA -> PadaType.UBHAYAPADA
                 else -> PadaType.ATMANEPADA
             }
+            // 1.3.66 भुजोऽनवने: भुज् is ātmanepada when it does not mean protecting, so whoever asks for that pada means eating: भुङ्क्ते; भुनक्ति, protects.
+            dhatu.id == "07.0017" && request.pada == PadaType.ATMANEPADA -> PadaType.ATMANEPADA
             else -> requireNotNull(dhatu.pada)
         }
     }

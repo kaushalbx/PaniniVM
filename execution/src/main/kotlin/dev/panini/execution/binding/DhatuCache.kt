@@ -146,7 +146,7 @@ internal object DhatuCache {
             return candidates.filter { it.operations.isNotEmpty() }.singleOrNull()
                 ?: candidates.singleOrNull()
         }
-        return resolveSource(text) ?: defaultVikaranaRoot(tinganta, text)
+        return resolveSource(text) ?: tinganta.priorAction?.let { resolve(it.dhatu) } ?: defaultVikaranaRoot(tinganta, text)
     }
 
     /**
@@ -160,13 +160,32 @@ internal object DhatuCache {
         val candidates = DhatuPatha.writtenAs(text)
             // A curādi root requires ṇic (3.1.25), so a form without it cannot be curādi.
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || tinganta.dhatu.sanadiAffixes.isNotEmpty() }
-            .filter { !active || pada == null || it.pada == dev.panini.core.PadaType.UBHAYAPADA || it.pada == pada }
+            // पराजयते: the upasarga may give the root another pada than its own (1.3.19).
+            .filter { !active || pada == null || it.pada == dev.panini.core.PadaType.UBHAYAPADA || it.pada == pada ||
+                dev.panini.analysis.UpasargaPadaNiyamas.find(tinganta.upasargaIdentities, it.upadesha)?.pada == pada }
         // शास्ति: the written pada leaves one adādi entry (ātmanepada आङः शासुँ इच्छायाम् drops out). 2.4.72 deletes its शप्,
         // so no vikaraṇa could be written and the form already names its gaṇa.
         candidates.singleOrNull()?.takeIf { it.gana == dev.panini.core.DhatuGana.ADADI }?.let { return it }
+        // भनक्ति, आप्नोति: with the चुरादि homonym gone only one root is left, and no vikaraṇa is needed to tell it.
+        candidates.singleOrNull()?.takeIf { tinganta.dhatu.sanadiAffixes.isEmpty() }?.let { return it }
+        // क्षालयति, लालयति: the चुरादि root, or a causative of its akarmaka भ्वादि homonym. In both the nominative is the kartā and the
+        // accusative the karman (1.4.52), so the root whose own णिच् it is stands for both.
+        if (tinganta.dhatu.sanadiPratyayas == listOf("णिच्") && candidates.size == 2 && candidates.all { it.operations.isEmpty() }) {
+            val own = candidates.singleOrNull { it.gana == dev.panini.core.DhatuGana.CURADI && it.karmatva == dev.panini.shiksha.Karmatva.SAKARMAKA }
+            if (own != null && candidates.any { it.gana == dev.panini.core.DhatuGana.BHVADI && it.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA }) return own
+        }
+        // वारयति: with णिच् and no भ्वादि homonym, the चुरादि root, whose णिच् is its own (3.1.25).
+        if (tinganta.dhatu.sanadiPratyayas == listOf("णिच्") && candidates.none { it.gana == dev.panini.core.DhatuGana.BHVADI })
+            candidates.singleOrNull { it.gana == dev.panini.core.DhatuGana.CURADI }?.let { return it }
+        // मिमीते: माङ् माने of two gaṇas is one root as far as the sentence goes.
+        if (candidates.isNotEmpty() && candidates.map { it.upadesha to it.karmatva }.distinct().size == 1) return candidates.minBy { it.id }
         // Repeated listings of one upadeśa in one gaṇa (जि) are one root for this choice.
         val oneRoot = candidates.all { it.gana == dev.panini.core.DhatuGana.BHVADI } && candidates.map { it.upadesha }.distinct().size == 1
-        if (!oneRoot && candidates.map { it.karmatva }.distinct().size != 1) return null
+        // कर्षति ploughs and draws, and as a two-object root it takes the object कृषति takes too; दुह् is the other way round.
+        val covers = candidates.none { it.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA } &&
+            candidates.any { it.gana == dev.panini.core.DhatuGana.BHVADI && it.karmatva == dev.panini.shiksha.Karmatva.DVIKARMAKA } &&
+            candidates.none { it.gana != dev.panini.core.DhatuGana.BHVADI && it.karmatva == dev.panini.shiksha.Karmatva.DVIKARMAKA }
+        if (!oneRoot && !covers && candidates.map { it.karmatva }.distinct().size != 1) return null
         return candidates.filter { it.gana == dev.panini.core.DhatuGana.BHVADI }
             .minWithOrNull(compareBy({ it.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA }, { it.krama }))
     }
@@ -174,7 +193,12 @@ internal object DhatuCache {
     /** Resolves a non-finite derivation through the same canonical lexicon. */
     internal fun resolve(prakriti: DhatuPrakriti): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
-        return resolveSource(prakriti.mulaDhatu)
+        return resolveSource(prakriti.mulaDhatu) ?: DhatuPatha.writtenAs(prakriti.mulaDhatu)
+            // कुपितवती, विकीर्य: as for a finite verb, no चुरादि root without णिच् (3.1.25), and homonyms that all take an object read alike.
+            .filter { it.gana != dev.panini.core.DhatuGana.CURADI || prakriti.sanadiAffixes.isNotEmpty() }.let { found ->
+                if (found.any { it.operations.isNotEmpty() }) null else found.singleOrNull()
+                    ?: found.takeIf { it.isNotEmpty() && it.none { root -> root.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA } }?.minBy { it.id }
+            }
     }
 
     private fun resolveSource(text: String): Dhatu? {

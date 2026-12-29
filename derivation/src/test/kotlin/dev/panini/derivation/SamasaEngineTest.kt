@@ -1381,7 +1381,7 @@ class SamasaEngineTest {
         val context = dev.panini.analysis.SamasaRuleContext(
             padas = listOf(
                 SamasaPada("विष्णु", Vibhakti.PRATHAMA),
-                SamasaPada("पुर", Vibhakti.PRATHAMA),
+                SamasaPada("पुर्", Vibhakti.PRATHAMA),
             ),
             samasaType = SamasaType.TATPURUSA,
         )

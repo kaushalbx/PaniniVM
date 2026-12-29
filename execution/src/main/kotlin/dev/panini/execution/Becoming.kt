@@ -99,6 +99,12 @@ object Becoming {
         return stem?.let { PrimitiveSankhya.fromAnnotatedPratipadika(it.text)?.value } ?: ((pada as SubantaPada).pratipadika as SankhyaPratipadika).semanticValue.value
     }
 
+    /** Whether [pada] is a number with तयप्. */
+    internal fun isSize(pada: Pada): Boolean = parts(pada) != null
+
+    /** [node] (राशिः त्रितयः भवेत्) as a test of the number of members. */
+    internal fun checkedSize(node: Invocation): Invocation = size(node) as Invocation
+
     private fun size(node: Invocation): ProgramNode? {
         val sentence = node.vakya as? AkhyataVakya ?: return null
         val count = sentence.padas.singleOrNull { parts(it) != null } as? SubantaPada ?: return null

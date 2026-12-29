@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.ashtadhyayi.adhyaya7.pada1.hasShedMarkers
 import dev.panini.core.*
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
@@ -23,7 +24,7 @@ object RayoHaliSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun stem(context: DerivationState): DerivationTerm? {
         val index = context.terms.indexOfFirst { it.kind == TermKind.PRATIPADIKA && it.upadesha == "रै" && it.varnas.lastOrNull() == Svara.AI }
-        val affix = context.terms.getOrNull(index + 1)?.takeIf { index >= 0 && it.sourceSupAffix != null && !it.itProcessingPending } ?: return null
+        val affix = context.terms.getOrNull(index + 1)?.takeIf { index >= 0 && it.sourceSupAffix != null && it.hasShedMarkers() } ?: return null
         return context.terms[index].takeIf { affix.varnas.firstOrNull() is Vyanjana }
     }
 

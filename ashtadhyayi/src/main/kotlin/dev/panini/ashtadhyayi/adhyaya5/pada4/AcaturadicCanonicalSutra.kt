@@ -11,6 +11,7 @@ import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
+import dev.panini.sutra.UniversalSamasaTransformation
 
 /**
  * 5.4.77
@@ -32,15 +33,17 @@ object AcaturadicCanonicalSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.TATPURUSA,
     samasaPriority = 60,
-), SamasaSutra {
+), SamasaSutra, UniversalSamasaTransformation {
     private val pairs = setOf("अ" to "चतुर्", "वि" to "चतुर्", "सु" to "चतुर्",
-        "नक्तम्" to "दिव", "रात्रिम्" to "दिव", "अहर्" to "दिव")
+        "नक्तम्" to "दिव", "रात्रिम्" to "दिव", "अहर्" to "दिव", "वाच्" to "मनस्", "स्त्री" to "पुंस्", "धेनु" to "अनडुह्", "ऋच्" to "सामन्")
 
     override fun matches(context: SamasaRuleContext) = context.padas.size >= 2 &&
         (context.purvaPada.upadesha to context.uttaraPada.upadesha) in pairs
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult.Formed = when (context.uttaraPada.upadesha) {
-        "चतुर्" -> formedWithSuffix(context, listOf(Svara.A))
+        "चतुर्", "मनस्", "पुंस्", "अनडुह्" -> formedWithSuffix(context, listOf(Svara.A))
+        // ऋक्सामे: the अन् drops (6.4.144).
+        "सामन्" -> formedWithFinalMember(context, context.uttaraPada.varnas.dropLast(2) + Svara.A)
         else -> formedWithMembers(context, if (context.purvaPada.upadesha in setOf("नक्तम्", "रात्रिम्"))
             mapOf(0 to (context.purvaPada.varnas.dropLast(1) + Ayogavaha.ANUSVARA)) else emptyMap())
     }

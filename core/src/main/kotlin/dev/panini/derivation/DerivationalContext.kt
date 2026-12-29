@@ -177,10 +177,238 @@ enum class DerivationalMeaning {
     PARIMANA,
     /** 5.2.94: has it, or it is in this (दण्डिन्). */
     MATVARTHA,
+    /** 4.3.41: fits in it, or has come to be there (कौशेय). */
+    SAMBHUTA,
+    /** 5.3.47: a poor one of its kind (वैयाकरणपाश). */
+    YAPYA,
+    /** 5.3.55: more so of two (पटीयस्, पटुतर). */
+    VIBHAJYA,
+    /** 5.3.57: most so of many (पटिष्ठ, पटुतम). */
+    ATISHAYANA,
+    /** 5.3.66: a fine one of its kind (वैयाकरणरूप). */
+    PRASHASTA,
+    /** 4.2.67: a place named for what is in it (औदुम्बर). */
+    ASMIN_ASTI_DESHA,
+    /** 4.2.68: a place named for who founded it (कौशाम्ब). */
+    NIRVRTTA_DESHA,
+    /** 4.2.69: a place named for those who live there (शैब). */
+    NIVASA_DESHA,
+    /** 4.2.70: a place named for what is not far from it (वैदिश). */
+    ADURABHAVA,
+    /** 4.3.38: made, got or bought there, or skilled there (स्रौघ्न). */
+    KRTA_LABDHA,
+    /** 4.3.39: mostly found there (औपजानुक). */
+    PRAYABHAVA,
+    /** 4.3.44: sown at that time (वासन्तक). */
+    UPTA,
+    /** 4.3.47: a debt to be paid at that time (मासिक). */
+    DEYA_RNA,
+    /** 4.3.95: one is devoted to it, or fond of it (वासुदेवक). */
+    BHAKTI,
+    /** 4.3.112: in one direction with it (सौदामन). */
+    EKADIK,
+    /** 4.3.117: a name for what that one made (क्षौद्र, honey). */
+    KRTA_SAMJNA,
+    /** 4.3.163: its fruit (प्लाक्ष). */
+    PHALA,
+    /** 4.4.15: carries with it (भस्त्रिक). */
+    HARATI,
+    /** 4.4.26: moistened with it (सौपिक). */
+    UPASIKTA,
+    /** 4.4.27: acts with it, or in that way (साहसिक). */
+    VARTATE,
+    /** 4.4.30: lends at a rate one is blamed for (द्वैगुणिक). */
+    PRAYACCHATI_GARHYAM,
+    /** 4.4.34: makes it (शाब्दिक). */
+    KAROTI,
+    /** 4.4.37: runs along it or after it (आनुपदिक). */
+    DHAVATI,
+    /** 4.4.39: takes up that word or thing (आर्थिक). */
+    GRHNATI,
+    /** 4.4.42: comes along it (प्रातिपथिक). */
+    ETI,
+    /** 4.4.43: joins that company (सैनिक). */
+    SAMAVAITI,
+    /** 4.4.46: looks at it, as a name (लालाटिक). */
+    PASHYATI,
+    /** 4.4.47: what is by custom due from it (शौल्कशालिक). */
+    DHARMYA,
+    /** 4.4.65: that food is good for one (आपूपिक). */
+    HITA_BHAKSHA,
+    /** 4.4.66: that is regularly given to one (आग्रभोजनिक). */
+    DIYATE_NIYUKTAM,
+    /** 4.4.71: studies at a place or time that is not for study (श्माशानिक). */
+    ADHYAYIN,
+    /** 4.4.72: deals in it (प्रास्तारिक). */
+    VYAVAHARATI,
+    /** 4.4.73, 4.4.107: lives there (नैकटिक, सतीर्थ्य). */
+    VASATI,
+    /** 4.4.86: come under it (वश्य). */
+    GATA,
+    /** 4.4.87: that is to be seen in it (पद्य). */
+    DRSHYA,
+    /** 4.4.88: its root is to be pulled up (मूल्य). */
+    AVARHIN,
+    /** 4.4.90: joined with him, said of a fire (गार्हपत्य). */
+    SAMYUKTA,
+    /** 4.4.91: to be crossed by it, equal to it, killed by it and the rest (नाव्य, वयस्य, तुल्य). */
+    TARYADI,
+    /** 4.4.93: made by it (औरस). */
+    NIRMITA,
+    /** 4.4.96: a mantra that binds the heart (हृद्य). */
+    BANDHANA_MANTRA,
+    /** 4.4.97: its doing, its talk, its ploughing (जन्य, हल्य). */
+    KARANA_JALPA_KARSHA,
+    /** 4.4.108: has lain there (सोदर्य). */
+    SHAYITA,
+    /** 5.1.38: a contact or an omen that causes it (धन्य). */
+    NIMITTA,
+    /** 5.1.42: its lord (पार्थिव). */
+    ISHVARA,
+    /** 5.1.45: a field in which so much is sown (प्रास्थिक). */
+    VAPA,
+    /** 5.1.47: so much is given in it as interest, rent, profit, toll or bribe (पञ्चक). */
+    ASMIN_DIYATE,
+    /** 5.1.50: takes, carries or brings it (वांशभारिक). */
+    HARATI_VAHATI,
+    /** 5.1.52: holds, falls short of or cooks so much (प्रास्थिक). */
+    SAMBHAVATI_PACATI,
+    /** 5.1.72: performs that rite (चान्द्रायणिक). */
+    VARTAYATI,
+    /** 5.1.73: fallen into it (सांशयिक). */
+    APANNA,
+    /** 5.1.74: goes that distance or that way (पथिक). */
+    YATI,
+    /** 5.1.76: always on the road (पान्थ). */
+    NITYAM_YATI,
+    /** 5.1.81: so old (मास्य). */
+    VAYASI,
+    /** 5.1.96: given or done at that time (मासिक). */
+    TATRA_DIYATE,
+    /** 5.1.99: looks well with it (वेष्य). */
+    SAMPADIN,
+    /** 5.1.101: able to do it, fit for it (योग्य). */
+    TASMAI_PRABHAVATI,
+    /** 5.1.104: its time has come (सामयिक). */
+    PRAPTAM,
+    /** 5.1.108: long in time (कालिक). */
+    PRAKRSHTA,
+    /** 5.3.67: nearly that (पटुकल्प). */
+    ISHADASAMAPTI,
+    /** 5.2.6: that in which it is seen, a mirror (यथामुखीन). */
+    DARSHANA,
+    /** 5.2.7: spreads over it (सर्वाङ्गीण). */
+    VYAPNOTI,
+    /** 5.2.8: reaches it (आप्रपदीन). */
+    PRAPNOTI,
+    /** 5.2.11, 5.2.15: goes there, or can go it well (अत्यन्तीन, अध्वन्य). */
+    GAMIN,
+    /** 5.2.18: was it before (गौष्ठीन). */
+    BHUTAPURVA,
+    /** 5.2.19: what it covers in a day (आश्वीन). */
+    EKAHAGAMA,
+    /** 5.2.24: its ripening (पीलुकुण). */
+    PAKA,
+    /** 5.2.24, 5.2.25: its root (कर्णजाह, पक्षति). */
+    MULA,
+    /** 5.2.26: known for it (विद्याचुञ्चु). */
+    VITTA,
+    /** 5.2.35: busy at it (कर्मठ). */
+    GHATATE,
+    /** 5.2.45: so many are in this over and above (एकादशं शतम्). */
+    ADHIKA_ASMIN,
+    /** 5.2.63: skilled in it (पथक). */
+    KUSHALA,
+    /** 5.2.65: the wish for it (धनक). */
+    KAMA,
+    /** 5.2.66: taken up with it (केशक). */
+    PRASITA,
+    /** 5.2.68: endowed with it throughout (सस्यक). */
+    PARIJATA,
+    /** 5.2.69: who is to take it (अंशक). */
+    HARIN,
+    /** 5.2.70: lately taken from it (तन्त्रक). */
+    ACIRAPAHRTA,
+    /** 5.2.72: who does it so (शीतक). */
+    KARIN,
+    /** 5.2.74: who desires (अनुक). */
+    KAMITR,
+    /** 5.2.75: seeks by means of it (पार्श्वक). */
+    ANVICCHATI,
+    /** 5.2.78: that one is their chief (देवदत्तक). */
+    GRAMANI,
+    /** 5.2.80: longing (उत्क). */
+    UNMANAS,
+    /** 5.2.81: an illness of that time or cause (द्वितीयक). */
+    ROGA,
+    /** 5.2.82: that is mostly eaten on it (कौल्माष). */
+    PRAYENA_ANNA,
+    /** 5.2.85: that was done by this one (श्राद्धिन्, पूर्विन्). */
+    ANENA,
+    /** 5.2.90: who follows and searches (अनुपदिन्). */
+    ANVESHTR,
+    /** 5.2.91: who saw (साक्षिन्). */
+    DRASHTR,
+    /** 5.2.92: to be cured there (क्षेत्रिय). */
+    CIKITSYA,
+    /** 5.2.93: the mark of Indra, or seen, made, enjoyed or given by him (इन्द्रिय). */
+    INDRIYA,
+    /** 5.2.114: a name for what has it (ज्योत्स्ना, मलिन). */
+    MATVARTHA_SAMJNA,
+    /** 5.2.120: stamped, or fine (रूप्य). */
+    AHATA_PRASHAMSA,
+    /** 5.2.126: mastery (स्वामिन्). */
+    AISHVARYA,
+    /** 5.3.73: one does not know whose it is (अश्वक). */
+    AJNATA,
+    /** 5.3.74: a sorry one (गर्दभक). */
+    KUTSITA,
+    /** 5.3.75: a name given in contempt (शूद्रक). */
+    KUTSITA_SAMJNA,
+    /** 5.3.76: said with pity or fondness (पुत्रक). */
+    ANUKAMPA,
+    /** 5.3.85: a little of it (तैलक). */
+    ALPA,
+    /** 5.3.86: a small one (वृक्षक, कुटीर). */
+    HRASVA,
+    /** 5.3.91: its quality is slight (वत्सतर). */
+    TANUTVA,
+    /** 5.3.92: one picked out of two (कतर). */
+    NIRDHARANA_DVAYOH,
+    /** 5.3.93: one picked out of many (कतम). */
+    NIRDHARANA_BAHUNAM,
+    /** 5.3.96: an image of it (अश्वक). */
+    PRATIKRTI,
+    /** 5.3.101: like it (मुख्य, कुशाग्रीय). */
+    IVARTHA,
+    /** 5.4.3: of that sort (स्थूलक). */
+    PRAKARAVACANA,
+    /** 5.4.4: not wholly done (भिन्नक). */
+    ANATYANTA_GATI,
+    /** 5.4.7, 5.4.23: the sense of the stem itself (भैषज्य, देवता). */
+    SVARTHA,
+    /** 5.4.9: a thing of that kind (ब्राह्मणजातीय). */
+    BANDHU,
+    /** 5.4.21: said of what is there in plenty (अन्नमय). */
+    PRAKRTAVACANA,
+    /** 5.4.24: meant for that one (आतिथ्य, पाद्य). */
+    TADARTHYA,
+    /** 5.4.30: a gem (लोहितक). */
+    MANI,
+    /** 5.4.35: spoken as a message (वाचिक). */
+    VYAHRTARTHA,
 }
 
 /** Non-semantic derivational circumstances that govern rule applicability. */
 enum class DerivationalEnvironment {
+    /** 4.2.96: a dog, a sword or an ornament (कौलेयक). */
+    SHVA_ASI_ALANKARA,
+    /** 4.2.128: blame or skill (नागरक). */
+    KUTSANA_PRAVINYA,
+    /** 4.2.129, 4.2.134: a person, or what belongs to one (आरण्यक). */
+    MANUSHYA,
+    /** 4.3.147: the word is a name (पिष्टक). */
+    SAMJNA_VISHAYA,
     /** 3.2.123 वर्तमाने: the act is going on (यजमान). */
     VARTAMANA,
     /** 3.2.130: without effort (अधीयत्). */
@@ -381,6 +609,14 @@ enum class DerivationalEnvironment {
     MANTRA,
     /** 6.1.153 ऋषी: the word names a ṛṣi; stated by the speaker. */
     RSHI,
+    /** 4.1.21: the stem is a द्विगु; stated by the caller. */
+    DVIGU,
+    /** 4.2.123 प्राचाम्: a place in the east; stated by the speaker. */
+    PRACYA_DESHA,
+    /** 4.1.168: the word names both a people's land and its kṣatriya (पञ्चाल). */
+    JANAPADA_KSHATRIYA,
+    /** 4.3.154: a living creature. */
+    PRANIN,
     /** 6.1.154 वेणु: a bamboo; stated by the speaker. */
     VENU,
     /** 6.1.154 परिव्राजक: a wandering ascetic; stated by the speaker. */

@@ -68,6 +68,11 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
         // lengthening comes only before शि or सु (दण्डीनि, दण्डी, वृत्रहा; but दण्डिनौ, वृत्रहणौ).
         if (isInHanPushanAryaman(stem) && affix.upadesha != "शि" && affix.sourceSupAffix != dev.panini.core.SupAffix.SU) return false
 
+        // पथिन् and the like have अ for their इ first (7.1.86): पन्थानौ.
+        if (stem.upadesha in dev.panini.ashtadhyayi.adhyaya7.pada1.pathyadi && stem.varnas.takeLast(2) == listOf(Svara.I, Vyanjana.NA)) return false
+        // 6.4.127 gives अर्वन् a त् before every ending but सु: अर्वन्तौ.
+        if (stem.upadesha == "अर्वन्" && affix.sourceSupAffix != dev.panini.core.SupAffix.SU) return false
+
         // 2. Affix must be Sarvanāmasthāna
         val isSarvanamasthana = (affix.kind == TermKind.PRATYAYA && affix.upadesha == "शि") ||
             affix.hasSarvanamasthanaSupIdentity()

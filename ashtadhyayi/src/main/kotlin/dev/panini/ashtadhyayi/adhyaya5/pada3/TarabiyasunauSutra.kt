@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya5.pada3
 
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationChange
+import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -34,7 +35,7 @@ object TarabiyasunauSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         val hasPratipadika = context.terms.any { it.kind == TermKind.PRATIPADIKA }
-        val isTarapRequested = context.samjnas.any { it.samjna == Samjna.TARAP }
+        val isTarapRequested = context.samjnas.any { it.samjna == Samjna.TARAP } || context.context.requestedMeaning == DerivationalMeaning.VIBHAJYA
         val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA }
         return hasPratipadika && isTarapRequested && !hasPratyaya
     }
@@ -51,7 +52,7 @@ object TarabiyasunauSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(
             state = context.copy(
                 terms = context.terms + tarapTerm,
-                stage = DerivationStage.FINAL,
+                stage = if (context.context.requestedMeaning == null) DerivationStage.FINAL else DerivationStage.PRATYAYA_SELECTED,
             ),
             explanation = "5.3.55 introduces comparative affix तरप् (तर)."
         )

@@ -23,12 +23,30 @@ class DerivedListCacheTest {
         assertEquals(2, list("a").size); assertEquals(2, derived)
     }
 
-    @Test fun `the fingerprint follows the classes`() {
-        val classes = File(folder, "build/classes").apply { mkdirs() }; val file = File(classes, "A.class").apply { writeText("1") }
-        val before = DerivedListCache.fingerprint(listOf(classes)); file.writeText("2")
-        assertNotEquals(before, DerivedListCache.fingerprint(listOf(classes)))
+    /** The class files of the real engine, with [changed] altered; its sūtras are compiled as they are. */
+    private fun fingerprint(changed: String? = null): String {
+        val own = System.getProperty("java.class.path").split(File.pathSeparator).map(::File).filter { "/build/" in it.invariantSeparatorsPath && "test" !in it.invariantSeparatorsPath.split('/') }
+        val front = changed?.let { name ->
+            val bytes = requireNotNull(javaClass.classLoader.getResourceAsStream("$name.class")).readBytes()
+            val copy = File(folder, "front").apply { deleteRecursively(); mkdirs() }
+            // One more byte at the end stands for any change inside the class.
+            File(copy, "$name.class").apply { parentFile.mkdirs(); writeBytes(bytes + 0) }
+            copy
+        }
+        return EngineFingerprint.of(listOfNotNull(front) + own, listOf("dev/panini/derivation/KrdantaEngine"))
     }
 
+    @Test fun `the fingerprint follows what the engine can use`() {
+        val before = fingerprint(); val sutras = "dev/panini/ashtadhyayi"
+        assertEquals(before, fingerprint())
+        for (used in listOf("$sutras/adhyaya7/pada2/YoAciSutra", "$sutras/TaddhitaAffixSutra", "dev/panini/shiksha/Svara", "dev/panini/dhatupatha/DhatuPatha",
+            "$sutras/adhyaya4/pada3/SayamciramprahnePrageSutra")) assertNotEquals(before, fingerprint(used), used)
+        for (apart in listOf("$sutras/adhyaya4/pada3/KoshadDhanSutra", "dev/panini/derivation/SamasaEngine", "dev/panini/derivation/SentenceAccent", "$sutras/adhyaya1/pada2/GostriyorUpasarjanasyaSutra"))
+            assertEquals(before, fingerprint(apart), apart)
+    }
+
+    // After a change to the engine the lists are derived again here, which takes minutes beside the rest of the suite.
+    @org.junit.jupiter.api.Timeout(15, unit = java.util.concurrent.TimeUnit.MINUTES)
     @Test fun `a participle keeps all its facts`() {
         val lists = PrefixedKrdantas()
         for (entry in lists.participles()) assertEquals(entry, PrefixedKrdantas.decodeEntry(PrefixedKrdantas.encodeEntry(entry)))

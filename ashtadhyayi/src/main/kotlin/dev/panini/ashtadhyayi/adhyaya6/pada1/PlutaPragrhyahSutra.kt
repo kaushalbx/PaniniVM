@@ -4,6 +4,7 @@ import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
+import dev.panini.derivation.DerivationTerm
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.sutra.Sutra
@@ -34,9 +35,16 @@ object PlutaPragrhyahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage == DerivationStage.FINAL) return false
-        if (context.terms.size < 2) return false
-        val left = context.terms[context.terms.size - 2]
-        val right = context.terms.last()
+        return boundary(context) != null
+    }
+
+    private fun boundary(context: DerivationState): Int? = context.wordBoundaries().firstOrNull { index ->
+        // In a sentence a boundary already kept apart is done, and the next may have its turn.
+        eligible(context, context.terms[index], context.terms[index + 1]) &&
+            !(context.isSentence && context.isBlockedAtBoundary("6.1.101", context.terms[index].id, context.terms[index + 1].id))
+    }
+
+    private fun eligible(context: DerivationState, left: DerivationTerm, right: DerivationTerm): Boolean {
 
         // 1. Check if left term is designated as Pragṛhya
         val isPragrhya = context.samjnas.any { it.targetId == left.id && it.samjna == Samjna.PRAGRHYA }
@@ -50,14 +58,15 @@ object PlutaPragrhyahSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
-        val left = context.terms[context.terms.size - 2]
-        val right = context.terms.last()
+        val index = requireNotNull(boundary(context))
+        val left = context.terms[index]
+        val right = context.terms[index + 1]
         var protected = context
         for (rule in blocks) protected = protected.blockAtBoundary(rule, left.id, right.id, sutra)
         // Prakṛtibhāva means the state remains unchanged, but we move the stage forward
         // to indicate that sandhi has been "processed" (or rather, bypassed).
         return DerivationChange(
-            state = protected.copy(stage = DerivationStage.FINAL),
+            state = protected.boundarySettled(),
             explanation = "6.1.125: Pragṛhya status prevents sandhi (prakṛtibhāva)."
         )
     }

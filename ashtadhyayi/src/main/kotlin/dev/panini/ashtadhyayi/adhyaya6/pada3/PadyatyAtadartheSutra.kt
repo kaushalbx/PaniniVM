@@ -14,7 +14,7 @@ object PadyatyAtadartheSutra : Sutra<DerivationState, DerivationChange>(
     priority = SutraPriority.APAVADA, blocks = setOf("6.4.148"),
 ), DerivationSutra {
     private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { it.stem.surface == "पाद" && it.affix.upadesha == "यत्" &&
-        state.context.requestedMeaning != DerivationalMeaning.TADARTHA }
+        state.context.requestedMeaning !in setOf(DerivationalMeaning.TADARTHA, DerivationalMeaning.TADARTHYA) }
 
     override fun matches(context: DerivationState) = target(context) != null
 

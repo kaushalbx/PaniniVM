@@ -56,8 +56,11 @@ object DhatuPatha {
      */
     val ganasutraEntryIds: Set<String> = setOf("01.0929", "01.0930")
 
-    /** Candidates for a root named by form, with the gaṇasūtra entries last. */
-    fun preferRoots(candidates: List<Dhatu>): List<Dhatu> = candidates.sortedBy { it.id in ganasutraEntryIds }
+    /** आङः शासु इच्छायाम्: this शास् is used only with आ (आशास्ते), so शास् alone is 02.0070, to rule (शास्ति, शिष्यते). */
+    private const val AFTER_AN_ONLY = "02.0012"
+
+    /** Candidates for a root named by form, with the gaṇasūtra entries and the root that needs आङ् last. */
+    fun preferRoots(candidates: List<Dhatu>): List<Dhatu> = candidates.sortedBy { it.id in ganasutraEntryIds || it.id == AFTER_AN_ONLY }
 
     fun findOneByUpadesha(upadesha: String): Dhatu? = all.single { it.upadesha == upadesha }
 

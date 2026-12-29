@@ -49,6 +49,9 @@ object AngoNastriyamSutra : Sutra<DerivationState, DerivationChange>(
         // 7.1.75 takes अस्थि, दधि, सक्थि and अक्षि: दध्ना.
         if ("7.1.75" in context.appliedSutras || dev.panini.ashtadhyayi.adhyaya7.pada1.AsthidadhisakthyaksnamAnangUdattahSutra.named(context) != null) return false
 
+        // क्रोष्टु may first become क्रोष्टृ (7.1.97), which waits for the ट् to go: क्रोष्ट्रा.
+        if (stem.upadesha == "क्रोष्टु" && affix.varnas != listOf(dev.panini.shiksha.Svara.AA)) return false
+
         // 3. Affix must be ṭā
         return affix.upadesha == "टा"
     }

@@ -1,6 +1,6 @@
 # Primality by trial division: count the numbers from two to twelve that divide
 # लक्ष्य with no remainder. Thirteen has none, so it is prime and सत्यम् is printed.
-लक्ष्यः त्रयोदश भवतु ।
+लक्ष्यं त्रयोदश भवतु ।
 गणनः शून्यः भवतु ।
 द्वाभ्यां द्वादशपर्यन्तम् इति सीमा अस्ति ।
 
