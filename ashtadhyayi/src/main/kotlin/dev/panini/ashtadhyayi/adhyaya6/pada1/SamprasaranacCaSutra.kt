@@ -35,7 +35,7 @@ object SamprasaranacCaSutra : Sutra<DerivationState, DerivationChange>(
         for (term in context.terms) {
             if (term.kind != TermKind.DHATU) continue
             for (change in context.substitutions.asReversed()) {
-                if (change.targetId != term.id || change.sutra !in setOf("6.1.15", "6.1.16", "6.1.17", "6.1.23", "6.1.24") ||
+                if (change.targetId != term.id || change.sutra !in setOf("6.1.15", "6.1.16", "6.1.17", "6.1.23", "6.1.24", "6.1.25", "6.1.26") ||
                     change.replacementVarnas.singleOrNull() !in setOf(Svara.R, Svara.I, Svara.U)) continue
                 val index = change.sourceVarnaIndex ?: continue
                 if (term.varnas.getOrNull(index) == change.replacementVarnas.single() && term.varnas.getOrNull(index + 1) is Svara)

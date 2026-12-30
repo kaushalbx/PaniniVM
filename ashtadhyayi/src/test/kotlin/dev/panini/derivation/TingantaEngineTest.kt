@@ -1004,8 +1004,9 @@ class TingantaEngineTest {
         paradigm.assertSurfaces("भविता भवितारौ भवितारः भवितासि भवितास्थः भवितास्थ भवितास्मि भवितास्वः भवितास्मः")
 
         assertTrue(paradigm.forms.getValue(TingAffix.TIP).applications.any { it.sutra == "6.4.143" })
-        listOf(TingAffix.TAS, TingAffix.JHI, TingAffix.SIP).forEach { affix ->
-            assertTrue(paradigm.forms.getValue(affix).applications.any { it.sutra == "7.4.50" })
+        // The स् of तास् goes before स् by 7.4.50 and before र् by 7.4.51 रि च.
+        mapOf(TingAffix.TAS to "7.4.51", TingAffix.JHI to "7.4.51", TingAffix.SIP to "7.4.50").forEach { (affix, sutra) ->
+            assertTrue(paradigm.forms.getValue(affix).applications.any { it.sutra == sutra }, affix.name)
         }
         val tasiIntroduction = paradigm.forms.getValue(TingAffix.TIP).applications.first { it.sutra == "3.1.33" }
             .after.terms.single { it.id == "tasi" }

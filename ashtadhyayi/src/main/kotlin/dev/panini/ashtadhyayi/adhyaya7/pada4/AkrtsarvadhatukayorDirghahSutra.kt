@@ -39,7 +39,7 @@ object AkrtsarvadhatukayorDirghahSutra : Sutra<DerivationState, DerivationChange
         affix.upadesha == "क्यच्" && affix.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA && stem.varnas.lastOrNull() in long && !NaChandasyaputrasyaSutra.governs(context, stem)
     }?.first
 
-    private fun root(context: DerivationState) = (rootBeforeKitYasut(context) ?: rootBeforeYang(context))?.takeIf {
+    private fun root(context: DerivationState) = (rootBeforeKitYasut(context)?.takeUnless { EterLingiSutra.governs(context) } ?: rootBeforeYang(context))?.takeIf {
         it.varnas.lastOrNull() in long && RingShayaglingkshuSutra.sutra !in context.appliedSutras
     } ?: stemBeforeKyac(context) ?: stemBeforeKyang(context)?.takeIf { it.varnas.lastOrNull() in long || it.varnas.lastOrNull() == Svara.A }
 

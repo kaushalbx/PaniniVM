@@ -39,7 +39,9 @@ sealed interface Samjna {
 
     /** Indeclinables & Particles (अव्यय/निपात/गति - Aṣṭādhyāyī 1.1.37, 1.4.56, 1.4.59) */
     enum class Avyaya : Samjna {
-        AVYAYA, NIPATA, GATI, UPASARGA
+        AVYAYA, NIPATA, GATI, UPASARGA,
+        /** 1.4.83: a particle that goes with a noun and not with the verb. */
+        KARMAPRAVACANIYA
     }
 
     /** Kāraka Roles (कारक संज्ञा - Aṣṭādhyāyī 1.4.23 - 1.4.55) */
@@ -79,6 +81,7 @@ sealed interface Samjna {
         val KRT: Samjna = Affix.KRT
         val KRTYA: Samjna = Affix.KRTYA
         val UPAPADA: Samjna = Affix.UPAPADA
+        val KARMAPRAVACANIYA: Samjna = Avyaya.KARMAPRAVACANIYA
         val UNADI: Samjna = Affix.UNADI
         val TADDHITA: Samjna = Affix.TADDHITA
         val SARVADHATUKA: Samjna = Affix.SARVADHATUKA

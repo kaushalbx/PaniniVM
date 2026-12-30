@@ -61,8 +61,7 @@ object SanyAngasyaSutra : Sutra<DerivationState, DerivationChange>(
             u -> (root.varnas.takeWhile { it !is dev.panini.shiksha.Svara } + dev.panini.shiksha.Svara.U).toDevanagari()
             else -> {
                 // एकाचो द्वे प्रथमस्य (6.1.1): only the first syllable of a root of two: दिदरिद्रासति, जिजागीर्षति.
-                val vowels = root.varnas.indices.filter { root.varnas[it] is dev.panini.shiksha.Svara }
-                if (vowels.size > 1) root.varnas.take(vowels[1]).toDevanagari() else root.surface
+                EkacoDvePrathamasyaSutra.first(root.varnas).toDevanagari()
             }
         }
         val abhyasaTerm = DerivationTerm(

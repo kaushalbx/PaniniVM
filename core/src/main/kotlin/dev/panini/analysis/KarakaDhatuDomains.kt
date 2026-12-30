@@ -350,7 +350,9 @@ object KarakaDhatuDomains {
         val classes = context.baseDhatu?.semanticRelations.orEmpty()
         if (classes.any { it in setOf(SemanticRelation.MOTION, SemanticRelation.COGNITION,
                 SemanticRelation.CONSUMPTION, SemanticRelation.WORD_AS_OBJECT) }) return true
-        return root.exact("गम्", "ज्ञा", "बुध्", "पठ्", "पठ", "अधी", "शिक्ष्", "भुज्", "अश्", "श्रु")
+        // The root may be written as taught (गमॢँ) or bare (गम्).
+        val bare = context.baseDhatu?.sourceSurface?.takeIf { context.governingKrt == null }?.let(::DhatuIdentity)
+        return listOfNotNull(root, bare).any { it.exact("गम्", "ज्ञा", "बुध्", "पठ्", "पठ", "अधी", "शिक्ष्", "भुज्", "अश्", "श्रु") }
     }
 
     /** Padamañjarī on 1.4.51: these causatives express the primary or secondary object as desired. */

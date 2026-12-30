@@ -231,13 +231,15 @@ object VyakaranamExecutionAdapter {
                 ),
             ).analyze(vakya, frameId)
         } else {
-            val dhatu = DhatuCache.resolve(akhyata.tinganta)
+            val dhatu = DhatuCache.resolve(akhyata.tinganta) ?: VoiceRoleConstruction.causativeRoot(akhyata)
             val analyzer = VakyaAnalyzer(
                 PadaAnalyzer(
                     object : VyakaranamLexicon {
                         override fun findPratipadika(text: String): PratipadikaEntry? =
                             dev.panini.vyakaranam.lexicon.StandardPratipadikaLexicon.findPratipadika(text)
-                        override fun findDhatu(text: String): Dhatu? = dhatu
+                        // फलं भक्षयितुं वृक्षम् आरोहति: the infinitive has a root of its own.
+                        override fun findDhatu(text: String): Dhatu? = if (text == akhyata.tinganta.dhatu.mulaDhatu) dhatu
+                            else DhatuCache.resolve(dev.panini.vyakaranam.ast.DhatuPrakriti(text, text)) ?: dhatu
                     },
                     validatePadaCompatibility = true,
                     allowUnresolvedDhatu = true,
@@ -245,8 +247,9 @@ object VyakaranamExecutionAdapter {
                 ),
             )
             val initialFrame = analyzer.analyze(vakya, frameId)
+            val afterAnother = "क्त्वा" in ukti.sourceText || "ल्यप्" in ukti.sourceText
             val voiceRelations = VoiceRoleConstruction.infer(akhyata, dhatu, initialFrame,
-                priorAction = "क्त्वा" in ukti.sourceText || "ल्यप्" in ukti.sourceText, declared = akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }) +
+                priorAction = afterAnother, declared = akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }) +
                 // Each thing taken by a loop header is an object of that taking.
                 (if (loopHeader) initialFrame.nominalRelations?.nominalPadas.orEmpty().withIndex().filter { (_, nominal) ->
                     nominal.supCandidates.isNotEmpty() && nominal.supCandidates.all { it.vibhakti == Vibhakti.DVITIYA }
@@ -279,8 +282,12 @@ object VyakaranamExecutionAdapter {
                     VoiceRoleConstruction.krtGovernors(initialFrame).keys + CaseFormConstruction.infinitiveObjects(akhyata, initialFrame).keys) -
                     (ProgramObjectConstruction.infer(akhyata, dhatu, initialFrame).keys + ProgramAgentConstruction.infer(akhyata, dhatu, initialFrame, akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }).keys +
                         ProgramMeansConstruction.infer(akhyata, dhatu, objectFrame).keys + ProgramLocusConstruction.infer(akhyata, dhatu, objectFrame).keys))
-            val frame = if (construction == objectContext) objectFrame else
-                analyzer.analyze(vakya, frameId, construction)
+            // ओदनं पक्त्वा अतिथिभ्यः ददाति: what is given is the object of the action before, which this clause leaves unsaid.
+            val unsaidObject = if (!afterAnother || initialFrame.nominalRelations?.nominalPadas.orEmpty().any { nominal ->
+                            nominal.supCandidates.any { it.vibhakti == Vibhakti.DVITIYA } }) emptyMap()
+                        else voiceRelations.filterValues { dev.panini.analysis.SemanticRelation.RECIPIENT in it }.keys.associateWith<Int, Int?> { null }
+            val frame = if (construction == objectContext && unsaidObject.isEmpty()) objectFrame else
+                analyzer.analyze(vakya, frameId, construction.copy(intendedObjects = unsaidObject))
             if (vakya !in suppliedObjectVakyas || dhatu == null ||
                 dhatu.operations.none { it.resultBindingKaraka == Karaka.SAMPRADANA }) frame else {
                 // A structurally supplied कर्मन् (e.g. a pipeline result) is

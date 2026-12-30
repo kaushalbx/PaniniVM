@@ -52,7 +52,7 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (rootIndex < 0) return null
         val root = context.terms[rootIndex]
-        if (!isVacadi(root) || LyapiCaSutra.forbids(context, root)) return null
+        if (!isVacadi(root) || LyapiCaSutra.forbids(context, root) || VyashCaSutra.forbids(context, root)) return null
         // 6.1.30 विभाषा श्वेः and 6.1.40 वेञः decide for these two in लिट्: शिश्वियतुः, ववतुः.
         if (VibhashaShvehSutra.governs(context) || VenahSutra.forbids(context)) return null
         val kitAshis = context.effectiveContext.isAshirling &&
@@ -74,9 +74,7 @@ object VacisvapiyajadinamKitiSutra : Sutra<DerivationState, DerivationChange>(
         val kitSan = affix != null && affix.upadesha == "सन्" && "1.2.8" in affix.establishedBySutras
         if (!kitSan && !kitAshis && !kitKrt && !kitLit && !yak) return null
         // 1.1.45 इग्यणः: a यण् standing before a vowel; by 6.1.37 only the last one (व्ये: the य्).
-        val index = root.varnas.indices.lastOrNull {
-            (root.varnas[it] == Vyanjana.YA || root.varnas[it] == Vyanjana.VA) && root.varnas.getOrNull(it + 1) is Svara
-        } ?: return null
+        val index = NaSamprasaraneSutra.site(root.varnas) ?: return null
         return root to index
     }
 

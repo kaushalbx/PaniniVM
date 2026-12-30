@@ -516,6 +516,9 @@ class PvmDocumentationProvider : AbstractDocumentationProvider() {
         TaddhitaAffix.fromUpadesha(text)?.let {
             return affixHtml(text, "Taddhita", it.name)
         }
+        dev.panini.derivation.StatedAffixes.teaching(text).takeIf { it.isNotEmpty() }?.let { rules ->
+            return affixHtml(text, "affix", rules.take(6).joinToString("; ") { (number, sutra) -> "$number $sutra" } + if (rules.size > 6) " …" else "")
+        }
         return null
     }
 

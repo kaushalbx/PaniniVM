@@ -14,11 +14,12 @@ object GostriyorUpasarjanasyaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     type = SutraType.NITYA, chapter = 1, pada = 2, optional = false, kramaValue = 120048,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION,
     samasaType = SamasaType.BAHUVRIHI, samasaPriority = 3,
-), SamasaSutra {
-    override fun matches(context: SamasaRuleContext): Boolean {
-        if (context.samasaType != SamasaType.BAHUVRIHI || context.padas.size < 2) return false
-        // 7.4.14 न कपि.
-        if (dev.panini.ashtadhyayi.adhyaya5.pada4.NadyrtaschaSutra.matches(context)) return false
+), SamasaSutra, UniversalSamasaTransformation {
+    override fun matches(context: SamasaRuleContext) = !dev.panini.ashtadhyayi.adhyaya7.pada4.NaKapiSutra.bars(context) && matchesWithoutKap(context)
+
+    /** For the compound that has been left without the कप् of 5.4.154: बहुखट्वः. */
+    fun matchesWithoutKap(context: SamasaRuleContext): Boolean {
+        if (context.padas.size < 2 || context.samasaType != SamasaType.BAHUVRIHI && !EkavibhaktiCapurvanipateSutra.names(context)) return false
         val last = context.uttaraPada
         return last.upadesha == "गो" || last.linga == Linga.STRI && last.varnas.lastOrNull() in setOf(Svara.AA, Svara.II, Svara.UU)
     }

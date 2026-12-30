@@ -99,7 +99,9 @@ object NominalCaseLinkAnalyzer {
             setOf(SemanticRelation.CAUSE_HETU, SemanticRelation.EXPLICIT_HETU_USE, SemanticRelation.PRONOMINAL_HETU), { isPronominal(it) == true }, false, SarvanamnasTrtiyaCaSutra::candidateCases),
         // Vārttika निमित्तपर्यायप्रयोगे सर्वासां प्रायदर्शनम्, hosted by 2.3.27: see [nimittaCases].
         Construction(SarvanamnasTrtiyaCaSutra, setOf(SemanticRelation.NIMITTA_SYNONYM_HETU),
-            setOf(SemanticRelation.NIMITTA_SYNONYM_HETU, SemanticRelation.CAUSE_HETU), { true }, false, ::nimittaCases),
+            setOf(SemanticRelation.NIMITTA_SYNONYM_HETU, SemanticRelation.CAUSE_HETU), { true },
+            // केन कारणेन त्वं रोदिषि: त्वम् stands in another case and is no cause.
+            true, ::nimittaCases),
         Construction(NamahSvastiSvahaSutra, setOf(SemanticRelation.SUFFICIENCY)),
         Construction(AnyaraditarartedikshabdaSutra,
             setOf(SemanticRelation.DIRECTIONAL_EXCLUSION)),
@@ -190,6 +192,7 @@ object NominalCaseLinkAnalyzer {
         }.singleOrNull()
         val qualifying = if (comparisonSubject == null) emptyList() else participants.indices.filter {
             it != comparisonHead && it != comparisonSubject && it != resultAction && it !in comparisonModifiers &&
+                SemanticRelation.EXCLUSION_VINA !in participants[it].semanticRelations && SemanticRelation.ACCOMPANIMENT !in participants[it].semanticRelations &&
             // सीमायाः योगः पञ्चाशता समः: a genitive right before the subject qualifies it (2.3.50 षष्ठी शेषे), and is no standard.
             !(it + 1 == comparisonSubject && participants[it].possibleVibhaktis == setOf(Vibhakti.SASTHI)) &&
                 participants[it].possibleVibhaktis.any(standardCases::contains) &&

@@ -100,7 +100,7 @@ object AjaderDvitiyasyaSutra : Sutra<DerivationState, DerivationChange>(
         // The न्/द्/र् that 6.1.3 leaves undoubled stays with the root's vowel: उन्·दि·दिषति, अर्·चि·चिषति.
         val head = root.varnas.take(1 + consonants.size - doubled.size)
         // The अ that 6.4.48 dropped before णि counts in the doubling (1.1.59): आर्तथत of अर्थ.
-        val aglopi = "6.4.48" in context.appliedSutras
+        val aglopi = dev.panini.ashtadhyayi.adhyaya1.pada1.DvirvacaneAciSutra.counts(context, "6.4.48")
         val abhyasa = DerivationTerm(id = "abhyasa", surface = (if (ownVowel >= 0) doubled + rest.drop(ownVowel) else doubled + if (aglopi || yang) Svara.A else Svara.I).toDevanagari(), kind = TermKind.DHATU,
             upadesha = root.upadesha, createdBySutra = sutra)
         // The ञ् of अञ्ज् is the upadeśa's न्; 8.3.24 and 8.4.58 make it ञ् again before ज्.

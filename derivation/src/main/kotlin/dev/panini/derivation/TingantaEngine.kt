@@ -38,7 +38,7 @@ class TingantaEngine(
         if (meaning == null && !kyac) return null
         val stemState = DerivationState(listOf(DerivationTerm("stem", request.dhatu, TermKind.PRATIPADIKA)),
             samjnas = if (kyac) setOf(SamjnaAssignment("stem", dev.panini.shiksha.Samjna.KYAC)) else emptySet(),
-            context = DerivationalContext(requestedMeaning = meaning, environments = request.environments))
+            context = DerivationalContext(requestedMeaning = meaning, environments = request.environments + (if (request.chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet())))
         val stem = engine.deriveAll(stemState, config).first { result -> result.applications.none { it.sutra in phoneticOptions } }
         val rule = namadhatus.firstOrNull { it.sutra in stem.final.appliedSutras }
         require(rule != null || request.nama == null || stem.final.appliedSutras.any { it in setOf("3.1.11", "3.1.12", "3.1.13", "3.1.18") }) { "No sūtra of 3.1.8–3.1.21 makes a verb of ${request.dhatu} in this sense." }
@@ -387,6 +387,8 @@ class TingantaEngine(
                 if (!ardhadhatuka && request.lakara != Lakara.LUNG && !request.ashis) PadaType.PARASMAIPADA else PadaType.UBHAYAPADA
             // 2.4.54: ख्याञ् for चक्षिङ् has an इत् ञ् (आख्यास्यति, आख्यास्यते).
             dhatu.id == "02.0007" && (ardhadhatuka || request.lakara == Lakara.LUNG) -> PadaType.UBHAYAPADA
+            // 7.4.74 ससूवेति निगमे teaches the parasmaipada with it.
+            dhatu.id == "02.0025" && request.chandas && request.lakara == Lakara.LIT -> PadaType.UBHAYAPADA
             else -> own
         }
     }

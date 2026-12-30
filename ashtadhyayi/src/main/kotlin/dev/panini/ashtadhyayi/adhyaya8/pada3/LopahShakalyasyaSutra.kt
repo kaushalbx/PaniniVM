@@ -26,7 +26,7 @@ object LopahShakalyasyaSutra : Sutra<DerivationState, DerivationChange>(
             !UniCaPadeSutra.isUn(context, right) // 8.3.21 deletes it there without option
     }
 
-    override fun matches(context: DerivationState) = boundary(context) != null
+    override fun matches(context: DerivationState) = !VyorLaghuprayatnatarahSutra.governs(context) && boundary(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val index = requireNotNull(boundary(context))

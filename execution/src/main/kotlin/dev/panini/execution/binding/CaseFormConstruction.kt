@@ -13,6 +13,7 @@ import dev.panini.vyakaranam.ast.AvyayaKridantaDerivation
 import dev.panini.vyakaranam.ast.AvyayaPada
 import dev.panini.vyakaranam.ast.KridantaPratipadika
 import dev.panini.vyakaranam.ast.MulaPratipadika
+import dev.panini.vyakaranam.ast.Pada
 import dev.panini.vyakaranam.ast.SubantaPada
 
 /**
@@ -91,6 +92,9 @@ internal object CaseFormConstruction {
                     fits(index, Vibhakti.PANCHAMI) && causativeStem && rooted("वृ", "वृञ्", "वृङ्") ->
                         put(index, setOf(SemanticRelation.PREVENTED_DESIRED_OBJECT))
                     onlyCase(index, Vibhakti.DVITIYA) && causativeStem && rooted("वृ", "वृञ्", "वृङ्") -> put(index, setOf(SemanticRelation.DESIRED_OBJECT))
+                    // Vārttika on 1.4.24, जुगुप्साविरामप्रमादार्थानाम् उपसङ्ख्यानम्: अधर्माद् विरमति.
+                    onlyCase(index, Vibhakti.PANCHAMI) && prefixes == listOf("वि") && rooted("रम्", "रमुँ", "रमँ") ->
+                        put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     // 1.4.28 उपाध्यायान्निलीयते, उपाध्यायादन्तर्धत्ते: whoever one hides from.
                     fits(index, Vibhakti.PANCHAMI) && ("नि" in prefixes && rooted("ली", "लीङ्") || "अन्तर्" in prefixes && rooted("धा", "डुधाञ्")) ->
                         put(index, setOf(SemanticRelation.CONCEALMENT_OBSERVER, SemanticRelation.SELF_CONCEALMENT))
@@ -138,7 +142,7 @@ internal object CaseFormConstruction {
         return buildMap {
             sentence.padas.forEach { pada ->
                 val avyaya = pada as? AvyayaPada ?: return@forEach
-                fun inCase(vararg cases: Vibhakti) = governedDependent(avyaya, frame, cases.toSet())
+                fun inCase(vararg cases: Vibhakti) = governedDependent(sentence, avyaya, frame, cases.toSet())
                 when (avyaya.form) {
                     "सह" -> inCase(Vibhakti.TRTIYA)?.let { put(it, setOf(SemanticRelation.ACCOMPANIMENT, SemanticRelation.NON_PRINCIPAL_ACCOMPANIMENT)) }
                     "विना", "पृथक्", "नाना" -> inCase(Vibhakti.TRTIYA, Vibhakti.PANCHAMI, Vibhakti.DVITIYA)?.let {
@@ -156,7 +160,7 @@ internal object CaseFormConstruction {
             sentence.padas.forEach { pada ->
                 val avyaya = (pada as? AvyayaPada)?.takeIf { it.form in dativeGovernors || it.form in accusativeGovernors } ?: return@forEach
                 val case = if (avyaya.form in dativeGovernors) Vibhakti.CHATURTHI else Vibhakti.DVITIYA
-                governedDependent(avyaya, frame, setOf(case))?.let { put(it, avyaya) }
+                governedDependent(sentence, avyaya, frame, setOf(case))?.let { put(it, avyaya) }
             }
         }
     }
@@ -165,12 +169,23 @@ internal object CaseFormConstruction {
      * The nominal an upapada avyaya governs: the unique word of the clause whose every reading is in [cases]. None
      * leaves the avyaya without a dependent; more than one is [AMBIGUOUS_ATTACHMENT], never a nearest-word choice.
      */
-    private fun governedDependent(avyaya: AvyayaPada, frame: KriyaFrame, cases: Set<Vibhakti>): Int? {
+    private fun governsInstrumental(pada: Pada): Boolean = (pada as? AvyayaPada)?.form == "सह" ||
+        ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.text in setOf("सम", "तुल्य", "सदृश", "समान")
+
+    private fun governedDependent(sentence: AkhyataVakya, avyaya: AvyayaPada, frame: KriyaFrame, cases: Set<Vibhakti>): Int? {
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
         val candidates = nominals.indices.filter { index ->
             nominals[index].supCandidates.isNotEmpty() && nominals[index].supCandidates.all { it.vibhakti in cases }
         }
         if (candidates.size <= 1) return candidates.singleOrNull()
+        // विद्यया विना मनुष्यः पशुना समः: one stands beside विना, and each of the rest beside a word of its own that governs its case (2.3.72).
+        val words = sentence.padas
+        fun beside(index: Int, governs: (Pada) -> Boolean): Boolean {
+            val at = words.indexOf(nominals[index].pada)
+            return at >= 0 && listOfNotNull(words.getOrNull(at - 1), words.getOrNull(at + 1)).any(governs)
+        }
+        val near = candidates.filter { index -> beside(index) { it === avyaya } }
+        if (near.size == 1 && candidates.all { it == near.single() || beside(it, ::governsInstrumental) }) return near.single()
         throw dev.panini.execution.PvmSemanticException(dev.panini.execution.ExecutionDiagnostic(
             code = AMBIGUOUS_ATTACHMENT,
             message = "सम्बन्धसन्देहः: '${avyaya.form}' इत्यनेन ${candidates.joinToString(", ") { "'${nominals[it].pada.sourceText}'" }} " +
@@ -198,6 +213,9 @@ internal object CaseFormConstruction {
         action: dev.panini.vyakaranam.ast.Pada, finite: dev.panini.vyakaranam.ast.Pada?): List<Int> {
         if (akarmaka(action)) return emptyList()
         val groups = coordinated(padas, candidates)
+        // 3.3.158 समानकर्तृकेषु तुमुन्, 3.4.65: of wishing and being able, the infinitive itself is what is wished, so त्वां द्रष्टुम् इच्छामि has one reading.
+        if (finite is dev.panini.vyakaranam.ast.TingantaPada && ((action as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation)?.krtAffix == KrtAffix.TUMUN &&
+            finite.upasargas.isEmpty() && finite.dhatu.sanadiAffixes.isEmpty() && finite.dhatu.mulaDhatu in wishing) return groups.singleOrNull()?.map { it.first }.orEmpty()
         if (finite != null && akarmaka(finite)) return groups.singleOrNull()?.map { it.first }.orEmpty()
         // च joins words and takes no place of its own.
         val places = padas.flatMap { if (it is dev.panini.vyakaranam.ast.SamuccitaSubanta) it.members else listOf(it) }.filterNot(::isCa)
@@ -216,6 +234,8 @@ internal object CaseFormConstruction {
         val nearer = verb < 0 || distance(nearest, at) < distance(nearest, verb)
         return nearest.map { it.first }.takeIf { groups.size > 1 || nearer }.orEmpty()
     }
+
+    private val wishing = setOf("इष्", "इषुँ", "इषँ", "शक्", "शकँ", "शकॢँ")
 
     private fun isCa(pada: dev.panini.vyakaranam.ast.Pada) = (pada as? AvyayaPada)?.form == "च"
 

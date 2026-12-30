@@ -28,6 +28,9 @@ internal object ProgramObjectConstruction {
             if (unresolved?.candidates != setOf(Karaka.KARMAN) || relation.alternatives.isNotEmpty() ||
                 nominal.supCandidates.isEmpty() || nominal.supCandidates.any { it.vibhakti != Vibhakti.DVITIYA } ||
                 VoiceRoleConstruction.isAgreeingParticiple(nominal) ||
+                // मासं व्याकरणं पठति: beside its own object, a stretch of time is no second one (2.3.5).
+                head.lakara != Lakara.LOT && nominal.pada.sourceText.substringBefore("+").trim() in VoiceRoleConstruction.timeWords &&
+                    frame.nominalRelations?.nominalPadas.orEmpty().any { other -> other !== nominal && other.supCandidates.isNotEmpty() && other.supCandidates.all { it.vibhakti == Vibhakti.DVITIYA } } ||
                 nominal.lexicalEntry?.semanticRelations.orEmpty().any { it != SemanticRelation.DESIRED_OBJECT })
                 return@mapIndexedNotNull null
             // अक्षान् दीव्यति: the operand of दिव् is the selected means named object by 1.4.43.

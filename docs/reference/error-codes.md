@@ -49,6 +49,7 @@ bug to report.
 | `DHATU_NOT_EXECUTABLE` | The root is in the Dhātupāṭha but has no operation bound to it. | §5 |
 | `ROLE_ASSIGNMENT_LIMIT` | More than one complete role assignment fits, or the analysis budget ran out; choose an unambiguous ending or name. | §16 |
 | `AMBIGUOUS_ATTACHMENT` | An avyaya that governs one word in its case finds several in that case; rephrase so only one stands there. | §3 |
+| `RELATIVE_STATEMENT` | A यः … सः sentence states something in general and gives no command; to choose members of a list, name the list (सूच्याम् ये … तान् …). | §3 |
 | `AMBIGUOUS_COMPARISON_STANDARD` | A comparison has more than one standard (ablative or instrumental). | §9 |
 | `AMBIGUOUS_COPULAR_PREDICATE` | A copular sentence has more than one possible predicate. | §9 |
 | `DERIVED_COMPARISON_PREDICATE` | A comparison word is further derived, so it is not the plain सम, न्यून or अधिक. | §9 |
@@ -77,6 +78,7 @@ bug to report.
 | `RESULT_ORDERING_AGREEMENT` | An ordering word and `फल` differ in case or number. | §6.4 |
 | `RESULT_TYPE_MISMATCH` | *Warning.* A procedure returns a literal of another type than it declares. | §15 |
 | `OLDER_KEPT_RESULT` | *Warning.* `ततः फल + अम् X + ङि स्था + णिच्` keeps a result the older way; the editor offers `ततः X + ङि स्था + णिच्`. | §16.1 |
+| `AFFIX_NOT_TAUGHT` | *Warning.* No sūtra gives this affix to this stem or root (`राम + यञ्`), so the word cannot be formed; it is shown as written. | §4.4 |
 | `OLDER_FOLD_START` | *Warning.* A fold's first value in the dative; the fix says it with the ablative and `आङ् + रभँ + ल्यप्`. | §16.1 |
 | `OLDER_LAST_MEMBER` | *Warning.* The last member read from an accusative collection; the fix writes it in the genitive. | §16.1 |
 | `OLDER_SLICE` | *Warning.* A slice with `भज्`, an instrumental start and a dative end. | §16.1 |

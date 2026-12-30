@@ -60,8 +60,7 @@ object CangiSutra : Sutra<DerivationState, DerivationChange>(
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU }
         val dhatu = context.terms[index]
         // एकाचो द्वे प्रथमस्य: only the first syllable of a longer stem: अपपल्पूलत्, अचुकुमारत्.
-        val vowels = dhatu.varnas.indices.filter { dhatu.varnas[it] is dev.panini.shiksha.Svara }
-        val first = stated ?: if (vowels.size < 2) dhatu.surface else dhatu.varnas.take(vowels[1]).toDevanagari()
+        val first = stated ?: EkacoDvePrathamasyaSutra.first(dhatu.varnas).toDevanagari()
         val abhyasa = DerivationTerm("abhyasa", first, TermKind.DHATU, upadesha = dhatu.upadesha)
         return DerivationChange(
             context.copy(terms = context.terms.take(index) + abhyasa + context.terms.drop(index),

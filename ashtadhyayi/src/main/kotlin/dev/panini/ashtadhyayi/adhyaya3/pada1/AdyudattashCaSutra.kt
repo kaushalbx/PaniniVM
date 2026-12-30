@@ -19,7 +19,7 @@ object AdyudattashCaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.UTSARGA, chapter = 3, pada = 1, optional = false, kramaValue = 310003,
     role = SutraRole.Vidhi, action = SutraAction.VIDHI, scope = SutraScope.DERIVATION, stage = SutraStage.SVARA,
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean = context.context.svaraStep != null ||
+    override fun matches(context: DerivationState): Boolean = context.context.svaraStep?.let { it.shabda == null } == true ||
         context.svaraAssignments.none { it.accent == AccentType.UDATTA } &&
             context.svaraNimittas.any { it.kind == SvaraNimittaKind.PRATYAYA }
 

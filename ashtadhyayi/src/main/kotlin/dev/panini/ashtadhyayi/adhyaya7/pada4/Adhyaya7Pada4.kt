@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya7Pada4 {
     val sutras: List<Sutra<*, *>> = listOf(
-        BahulamChandasyAbhyasaItSutra, KeNahSutra, ShinahSarvadhatukeGunahSutra, NaChandasyaputrasyaSutra, KyaciCaSutra, ApoBhiSutra, CvauCaSutra, AsyaCvauSutra, MucokarmakasyaGunoVaSutra, ICaGanahSutra, VibhashaVeshtiCeshtyohSutra, ApJnapyrdhamItSutra, DambhaIccaSutra, SravatiShrnotiSutra, CaraPhaloshCaSutra, UtParasyatahSutra, IGhradhmohSutra, UrRtSutra, AyangYiKngitiSutra, SaniMiMaGhuSutra,
+        ApoAnyatarasyamSutra, TiCaCaraphalohSutra, SasuvetiNigameSutra, AtraLopobhyasasyaSutra, RiCaSutra, SudhitavasudhitanemadhitaSutra, VibhashaChandasiHiSutra, SacchoranyatarasyamSutra, KavyadhvaraprtanasyarciLopahSutra, DevasumnayorYajushiKathakeSutra, AshvaghasyatSutra, DurasyurdravinasyuhSutra, AshanayodanyadhanayaSutra, EterLingiSutra, UpasargaddhrasvaUhatehSutra, NaKapiSutra, SrdrpramHrasvoVaSutra, NityamChandasyUrRtSutra, NaglopisasvrditamSutra, BahulamChandasyAbhyasaItSutra, KeNahSutra, ShinahSarvadhatukeGunahSutra, NaChandasyaputrasyaSutra, KyaciCaSutra, ApoBhiSutra, CvauCaSutra, AsyaCvauSutra, MucokarmakasyaGunoVaSutra, ICaGanahSutra, VibhashaVeshtiCeshtyohSutra, ApJnapyrdhamItSutra, DambhaIccaSutra, SravatiShrnotiSutra, CaraPhaloshCaSutra, UtParasyatahSutra, IGhradhmohSutra, UrRtSutra, AyangYiKngitiSutra, SaniMiMaGhuSutra,
         LopahPibaterIccabhyasasyaSutra,
         TishthaterItSutra,
         JighraterVaSutra,

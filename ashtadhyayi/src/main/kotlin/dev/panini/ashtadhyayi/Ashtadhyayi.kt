@@ -34,7 +34,8 @@ import dev.panini.pratyahara.PratyaharaEngine
 import dev.panini.sutra.*
 
 object Ashtadhyayi {
-    const val expectedSutraCount: Int = 3959
+    /** The pāṭha of the Kāśikā, whose numbers the files use: 351, 268, 631, 635, 555, 736, 438 and 369 sūtras in its eight books. Counts of 3,959 and the like leave out some that it reads. */
+    const val expectedSutraCount: Int = 3983
     val pratyaharaEngine = PratyaharaEngine()
 
     private val implementedSutras: List<Sutra<*, *>> = listOf(
@@ -52,12 +53,15 @@ object Ashtadhyayi {
         Adhyaya7Pada3.sutras, Adhyaya7Pada4.sutras, Adhyaya8Pada2.sutras, Adhyaya8Pada3.sutras, Adhyaya8Pada4.sutras,
         dev.panini.ashtadhyayi.adhyaya6.pada2.Adhyaya6Pada2.sutras, dev.panini.ashtadhyayi.adhyaya8.pada1.Adhyaya8Pada1.sutras,
     ).flatten()
-    val cataloguedSutras: List<Sutra<*, *>> = implementedSutras
+    private val numbered = Regex("[1-8]\\.[1-4]\\.[0-9]+")
+    val cataloguedSutras: List<Sutra<*, *>> = implementedSutras.filter { numbered.matches(it.number) }
 
     /** Attested extensions have their own source and never inflate canonical pāṭha counts. */
     val vartikas: List<Sutra<*, *>> = listOf(dev.panini.ashtadhyayi.vartika.ChatvamAmiVartika,
         dev.panini.ashtadhyayi.vartika.KharpareShariVisargaLopaVartika, dev.panini.ashtadhyayi.vartika.IkShtipauDhatuNirdesheVartika,
-        dev.panini.ashtadhyayi.vartika.KvibVaciPracchiDirghaVartika, dev.panini.ashtadhyayi.vartika.DyutigamijuhotinamDveVartika)
+        dev.panini.ashtadhyayi.vartika.KvibVaciPracchiDirghaVartika, dev.panini.ashtadhyayi.vartika.DyutigamijuhotinamDveVartika) +
+        // Those kept beside the sūtra they are read on: 6.3.109-v1, 8.3.5-v1 ….
+        implementedSutras.filterNot { numbered.matches(it.number) }
     val yogavibhagas: List<Sutra<*, *>> = listOf(dev.panini.ashtadhyayi.yogavibhaga.EkaDasaAtvaYogavibhaga)
     val registry = SutraRegistry(cataloguedSutras + vartikas + yogavibhagas)
     val executableSutras: List<DerivationSutra> = registry.sutras.filterIsInstance<DerivationSutra>()

@@ -45,7 +45,7 @@ object TasastyorLopahSutra : Sutra<DerivationState, DerivationChange>(
         val nextTerm = context.terms[tasiIndex + 1]
 
         return tasiTerm.varnas.lastOrNull() == Vyanjana.SA &&
-            nextTerm.varnas.firstOrNull() in setOf(Vyanjana.SA, Vyanjana.RA)
+            nextTerm.varnas.firstOrNull() == Vyanjana.SA // before र् by 7.4.51
     }
 
     override fun apply(context: DerivationState): DerivationChange {

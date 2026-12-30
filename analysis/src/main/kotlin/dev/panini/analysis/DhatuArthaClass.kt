@@ -15,7 +15,7 @@ enum class DhatuArthaClass(private vararg val glosses: String) {
     ANGER("क्रोधे", "जिघांसा", "ईर्ष्या", "असूया"),
     DELIGHT("भिप्रीतौ"),
     COGNITION("ज्ञाने", "अवगमने", "अवबोधने", "बोधने"),
-    EATING("भक्षणे", "अदने", "पाने", "अभ्यवहार"),
+    EATING("भक्षणे", "अदने", "पाने", "भ्यवहार"),
     /** Articulate speech only; plain शब्दे also covers animal noise and अव्यक्ते शब्दे. */
     SPEECH("वाचि", "परिभाषणे", "भाषायाम्"),
     STUDY("अध्ययने", "विद्योपादाने"),

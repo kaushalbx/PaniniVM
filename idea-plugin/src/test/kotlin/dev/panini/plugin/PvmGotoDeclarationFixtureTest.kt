@@ -1138,4 +1138,15 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         val secondDoc = PvmDocumentationProvider().generateDoc(second, second).orEmpty()
         assertTrue(secondDoc, "कर्तृ" in secondDoc)
     }
+
+    fun testAffixesOfAStemComeWithTheirSutra() {
+        myFixture.configureByText("affixes.pvm", "गर्ग + <caret>")
+        myFixture.completeBasic()
+        val offered = myFixture.lookupElements.orEmpty().associate { element ->
+            val shown = com.intellij.codeInsight.lookup.LookupElementPresentation().also(element::renderElement)
+            element.lookupString to shown.typeText.orEmpty()
+        }
+        assertEquals("गार्ग्य · 4.1.105", offered["यञ्"])
+        assertEquals("गर्गत्व · 5.1.119", offered["त्व"])
+    }
 }

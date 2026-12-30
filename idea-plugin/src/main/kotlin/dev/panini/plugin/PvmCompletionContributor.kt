@@ -125,7 +125,7 @@ class PvmCompletionContributor : CompletionContributor() {
 
         private val parserSanadi by lazy { parserAccepted(sanadiAffixes, setOf("SAN", "NIC", "YAN", "YUK_SAN", "KYACH", "KAAMYACH", "KYASH", "KYANG")) }
         private val parserVikaranas by lazy { parserAccepted(vikaranas, setOf("SHAP", "SHYAN", "SHNU", "SHNAM", "SHNA", "U_VIKARANA", "YAK", "SHAH", "SYA", "TAS_VIKARANA", "CLI", "SIC", "ANG", "CHANG", "KSA")) }
-        private val parserTaddhitas by lazy { parserAccepted(taddhitaAffixes, setOf("MATUP", "VATUP", "MAT", "VAT", "INI", "TVA", "TAL", "TARAP", "TAMAP", "MAYAT", "TASIL", "AN", "INJ", "DHAK", "THAJ", "CHHA", "KA", "KAN", "YAT", "AYANA", "IYA", "INA", "DAA", "DHAA", "TYAP", "TYA", "CARAT", "TAYAP", "SAATI", "CVI")) }
+        private val parserTaddhitas by lazy { parserAccepted(taddhitaAffixes, setOf("TADDHITA_ANYA", "KRT_TADDHITA", "MATUP", "VATUP", "MAT", "VAT", "INI", "TVA", "TAL", "TARAP", "TAMAP", "MAYAT", "TASIL", "AN", "INJ", "DHAK", "THAJ", "CHHA", "KA", "KAN", "YAT", "AYANA", "IYA", "INA", "DAA", "DHAA", "TYAP", "TYA", "CARAT", "TAYAP", "SAATI", "CVI")) }
         private val upasargaSurfaces = Upasarga.entries.mapTo(mutableSetOf()) { it.upadesha }
         private val numberSurfaces = numbers.mapTo(mutableSetOf()) { it.first }
 
@@ -289,7 +289,14 @@ class PvmCompletionContributor : CompletionContributor() {
                 }.filter { (word) ->
                     parserAccepts(word)
                 }
-                parserCatalogs.distinctBy { it.first }.forEach { (word, type, doc) ->
+                // The taddhitas a sūtra gives to this very stem come with their word and sūtra; the rest of the catalog follows.
+                val taught = dev.panini.execution.AffixSuggestions.after(beforeCurrentToken) { com.intellij.openapi.progress.ProgressManager.checkCanceled() }
+                    .filter { parserAccepts(it.affix) }
+                taught.forEach { given ->
+                    result.addElement(com.intellij.codeInsight.completion.PrioritizedLookupElement.withPriority(
+                        buildLookup(given.affix, "${given.word} · ${given.sutra}", given.sense, bold = true), 50.0))
+                }
+                parserCatalogs.distinctBy { it.first }.filter { (word) -> taught.none { it.affix == word } }.forEach { (word, type, doc) ->
                     result.addElement(buildLookup(word, type, doc))
                 }
             }

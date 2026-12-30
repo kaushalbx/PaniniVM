@@ -612,7 +612,7 @@ class VakyaAnalyzer(
         val lexical = requireNotNull(padaAnalyzer.findDhatu(governor.dhatu)) { "Unknown purpose-action root: ${governor.dhatu.mulaDhatu}" }
         require(governor.upasargas.all { dev.panini.core.Upasarga.fromUpadesha(it) != null } &&
             governor.dhatu.sanadiAffixes.none { it == null }) { "Unknown purpose-action morphology cannot be ignored." }
-        val sakarmaka = SanadiAffix.NIC in governor.dhatu.sanadiAffixes || lexical.karmatva == Karmatva.SAKARMAKA
+        val sakarmaka = SanadiAffix.NIC in governor.dhatu.sanadiAffixes || lexical.karmatva != Karmatva.AKARMAKA
         val candidates = if (sakarmaka && participant.hasEstablishedMeaning(SemanticRelation.DESIRED_OBJECT))
             setOf(Karaka.KARMAN) else setOf(Karaka.ANIRDHARITA)
         val resolution = KarakaRuleEngine.resolve(KarakaRuleContext(DhatuIdentity(governor.dhatu.mulaDhatu, sakarmaka),
@@ -761,11 +761,7 @@ class VakyaAnalyzer(
             Vacana.DVIVACANA -> 2
             Vacana.BAHUVACANA -> 3
         }
-        fun countVacana(count: Int): Vacana = when (count) {
-            1 -> Vacana.EKAVACANA
-            2 -> Vacana.DVIVACANA
-            else -> Vacana.BAHUVACANA
-        }
+        fun countVacana(count: Int): Vacana = dev.panini.ashtadhyayi.VacanaNirnaya.of(count)
         val expectedVacanas = coordination?.members?.fold(setOf(0)) { counts, member ->
             val memberCounts = member.supCandidates.mapTo(mutableSetOf()) { it.vacana.participantCount() }
             counts.flatMapTo(mutableSetOf()) { count -> memberCounts.map { count + it } }

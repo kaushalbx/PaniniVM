@@ -159,7 +159,7 @@ class WordAccentTest {
 
     @Test fun `krt words`() = check("""
         डुपचँष्|GHAN||पा॒कः
-        त्यजँ|GHAN||त्या॒गः
+        त्यजँ|GHAN||त्यागः॑ त्या॒गः
         भिदिँर्|GHAN||भेदः॑
         डुकृञ्|NYAT||का॒र्यः॑
         हृञ्|NYAT||हा॒र्यः॑
@@ -211,12 +211,89 @@ class WordAccentTest {
         त्रि|0|TRTIYA|BAHUVACANA|PUMS|त्रि॒भिः
         पञ्चन्|0|SASTHI|BAHUVACANA|PUMS|प॒ञ्चा॒नाम्
         सप्तन्|1|SASTHI|BAHUVACANA|PUMS|स॒प्ता॒नाम्
-        पञ्चन्|0|TRTIYA|BAHUVACANA|PUMS|प॒ञ्चभिः॑
-        सप्तन्|1|TRTIYA|BAHUVACANA|PUMS|स॒प्तभिः॑
-        चतुर्|1|TRTIYA|BAHUVACANA|PUMS|च॒तुर्भिः॑
+        पञ्चन्|0|TRTIYA|BAHUVACANA|PUMS|प॒ञ्चभिः॑ प॒ञ्च॒भिः
+        सप्तन्|1|TRTIYA|BAHUVACANA|PUMS|स॒प्तभिः॑ स॒प्त॒भिः
+        चतुर्|1|TRTIYA|BAHUVACANA|PUMS|च॒तुर्भिः॑ च॒तु॒र्भिः
         कर्तृ|1|TRTIYA|EKAVACANA|PUMS|क॒र्त्रा
         कुमारी|2|PRATHAMA|DVIVACANA|STRI|कु॒मा॒र्यौ॑
     """) { c -> accent.inflect(AccentedWord.of(c[0], c[1].toInt()), Vibhakti.valueOf(c[2]), Vacana.valueOf(c[3]), Linga.valueOf(c[4])) }
+
+    /** 6.1.167–6.1.212: stem:accented vowel:its affix | case | number | gender | CHANDAS | the sūtra | forms */
+    @Test fun `case forms that have a sutra of their own`() {
+        val wrong = """
+            चतुर्:1|DVITIYA|BAHUVACANA|PUMS||6.1.167|च॒तुरः॑
+            ब्रह्मबन्धू:3:ऊङ्|TRTIYA|EKAVACANA|STRI||8.2.4|ब्र॒ह्म॒ब॒न्ध्वा॑
+            नदी:1:ङीप्|SASTHI|BAHUVACANA|STRI|CHANDAS|6.1.178|न॒दी॒नाम् न॒दीना॑म्
+            पञ्चन्:0|TRTIYA|BAHUVACANA|PUMS|CHANDAS|6.1.180|प॒ञ्चभिः॑
+            पञ्चन्:0|TRTIYA|BAHUVACANA|PUMS||6.1.181|प॒ञ्चभिः॑ प॒ञ्च॒भिः
+            दिव्:0|TRTIYA|BAHUVACANA|STRI||3.1.4|द्युभिः॑
+            दिव्:0|TRTIYA|EKAVACANA|STRI||6.1.171|दि॒वा
+            गो:0|TRTIYA|EKAVACANA|STRI||3.1.4|गवा॑
+            नृ:0|TRTIYA|BAHUVACANA|PUMS||6.1.184|नृभिः॑ नृ॒भिः
+            सर्व:1|PRATHAMA|DVIVACANA|PUMS||6.1.191|सर्वौ॑
+            पथिन्:1|PRATHAMA|EKAVACANA|PUMS||6.1.199|पन्थाः॑
+            पथिन्:1|PRATHAMA|DVIVACANA|PUMS||6.1.199|पन्था॑नौ
+            युष्मद्:1|SASTHI|EKAVACANA|PUMS||6.1.211|तव॑
+            अस्मद्:1|SASTHI|EKAVACANA|PUMS||6.1.211|मम॑
+            युष्मद्:1|CHATURTHI|EKAVACANA|PUMS||6.1.212|तुभ्य॑म्
+            अस्मद्:1|CHATURTHI|EKAVACANA|PUMS||6.1.212|मह्य॑म्
+        """.trimIndent().lines().mapNotNull { row ->
+            val c = row.split("|"); val stem = c[0].split(":")
+            val got = accent.inflect(AccentedWord.of(stem[0], stem[1].toInt()), Vibhakti.valueOf(c[1]), Vacana.valueOf(c[2]), Linga.valueOf(c[3]),
+                sourceSuffixUpadeshas = setOfNotNull(stem.getOrNull(2)), chandas = c[4] == "CHANDAS")
+            "$row => ${got.map { it.marked() }} ${got.map { form -> form.applications.map { it.sutra } }}".takeIf { got.map { signs(it.marked()) } != c[6].split(" ").map(::signs) || got.first().applications.none { it.sutra == c[5] } }
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+
+    /** 6.1.160, 6.1.201–6.1.221: word:the vowel accented by its affix:affix | what is meant | the sūtra ("-": none) | the vowels that may be accented */
+    @Test fun `words that have a sutra of their own`() {
+        val wrong = """
+            उञ्छ:0||6.1.160|1
+            युग:0|KALA_RATHANGA|6.1.160|1
+            युग:0||-|0
+            गर:0|DUSHYA|6.1.160|1
+            वेद:0|KARANA|6.1.160|1
+            क्षय:1|NIVASA|6.1.201|0
+            क्षय:1||-|1
+            जय:1|KARANA|6.1.202|0
+            जय:1||-|1
+            वृष:1||6.1.203|0
+            जन:1||6.1.203|0
+            चञ्चा:1|UPAMANA SAMJNA|6.1.204|0
+            दत्त:1:क्त|SAMJNA|6.1.205|0
+            दत्त:1:क्त||-|1
+            त्रात:1:क्त|SAMJNA|-|1
+            शुष्क:1:क्त||6.1.206|0
+            आशित:2:क्त|KARTR|6.1.207|0
+            रिक्त:1:क्त||6.1.208|0 1
+            रिक्त:1:क्त|SAMJNA|6.1.205|0
+            जुष्ट:1:क्त|CHANDAS|6.1.209|0 1
+            जुष्ट:1:क्त|MANTRA|6.1.210|0
+            जुष्ट:1:क्त||-|1
+            ईड्य:1:ण्यत्||6.1.214|0
+            वार्य:1:ण्यत्||6.1.214|0
+            वेणु:1||6.1.215|0 1
+            इन्धान:2||6.1.215|0 2
+            राग:1:घञ्||6.1.216|0 1
+            उदुम्बरावती:5:मतुप्|SAMJNA|6.1.219|3
+            अजिरवती:2:मतुप्|SAMJNA|6.1.220|4
+            अहीवती:1:मतुप्|SAMJNA|6.1.221|3
+        """.trimIndent().lines().mapNotNull { row ->
+            val c = row.split("|"); val word = c[0].split(":")
+            val got = accent.named(AccentedWord.of(word[0], word[1].toInt()), c[1].split(" ").filter(String::isNotEmpty).map(ShabdaSense::valueOf).toSet(), word.getOrNull(2))
+            val at = got.joinToString(" ") { form -> "${form.word.accents.indexOf(AccentType.UDATTA)}" }
+            val by = got.first().applications.map { it.sutra }
+            "$row => $at $by".takeIf { at != c[3] || (if (c[2] == "-") by.isNotEmpty() else c[2] !in by) }
+        }
+        assertEquals("", wrong.joinToString("\n"))
+    }
+
+    @Test fun `namul and an aorist in chang without its augment`() {
+        assertEquals(listOf("जाग॑रम्", "जा॒गर॑म्").map(::signs), accent.krdanta(KrdantaDerivationRequest("02.0067", Samjna.NAMUL)).map { signs(it.marked()) })
+        assertEquals(listOf("ची॒कर॑ताम्", "ची॒क॒रता॑म्").map(::signs), accent.tinanta(TingantaDerivationRequest("08.0010", Vacana.DVIVACANA, Purusha.PRATHAMA, Lakara.LUNG, pada = PadaType.PARASMAIPADA,
+            sanadiPratyayas = listOf("णिच्"), environments = setOf(DerivationalEnvironment.MANG_YOGA))).map { signs(it.marked()) })
+    }
 
     @Test fun vocative() {
         assertEquals("देव॑दत्त", accent.inflect(AccentedWord.of("देवदत्त", 3), Vibhakti.PRATHAMA, Vacana.EKAVACANA, vocative = true).single().marked())
@@ -234,12 +311,12 @@ class WordAccentTest {
         assertEquals(signs("कि॒रिका॑ण"), compound("किरिकाण", "किरि", 1, SamasaType.TATPURUSA, PurvapadaKind.TRTIYA))
     }
 
-    /** 6.1.179, 6.1.180 hold after every षट्, not only up to दशन्: एकाद॒शभिः as पञ्चभिः. */
+    /** 6.1.179–6.1.181 hold after every षट्, not only up to दशन्: एकाद॒शभिः as पञ्चभिः. */
     @Test
     fun `the numerals from eleven to nineteen follow the shat accents`() {
         for (stem in listOf("पञ्चन्", "एकादशन्", "पञ्चदशन्")) {
             val forms = WordAccent().inflect(AccentedWord.of(stem, 0), Vibhakti.TRTIYA, Vacana.BAHUVACANA)
-            assertTrue(forms.any { form -> form.applications.any { it.sutra == "6.1.180" } &&
+            assertTrue(forms.any { form -> form.applications.any { it.sutra == "6.1.181" } &&
                 form.word.accents.indexOf(AccentType.UDATTA) == form.word.accents.size - 2 }, stem)
         }
     }

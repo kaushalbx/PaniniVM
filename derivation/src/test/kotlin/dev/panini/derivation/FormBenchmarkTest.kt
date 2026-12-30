@@ -177,13 +177,13 @@ class PadaFormBenchmarkTest : FormBenchmark() {
 }
 
 /** The verbs in parts, so that they run at the same time; the last has every lakāra the others do not. */
-abstract class VerbFormBenchmark(private vararg val lakaras: Lakara) : FormBenchmark() {
+abstract class VerbFormBenchmark(private vararg val lakaras: Lakara, private val padas: List<PadaType> = PadaType.entries) : FormBenchmark() {
     @Test fun verbs() {
         val engine = TingantaEngine()
-        check("verbs.txt", lakaras.joinToString("") { "$it-" }) { row ->
+        check("verbs.txt", lakaras.joinToString("") { "$it-" } + padas.joinToString("") { "$it-" }) { row ->
             val (gana, root, pada, lakara, sanadi) = row
             val senses = row[5].split(",")
-            if (Lakara.valueOf(lakara) !in lakaras) emptyList() else TingAffix.entries.filter { it.pada == PadaType.valueOf(pada) }.zip(row[6].split(" ")).map { (ending, form) ->
+            if (Lakara.valueOf(lakara) !in lakaras || PadaType.valueOf(pada) !in padas) emptyList() else TingAffix.entries.filter { it.pada == PadaType.valueOf(pada) }.zip(row[6].split(" ")).map { (ending, form) ->
                 Triple("$gana $root $pada $lakara $sanadi ${row[5]} $ending", form) {
                     engine.derive(TingantaDerivationRequest(root, ending.vacana, ending.purusha, Lakara.valueOf(lakara), pada = ending.pada.takeIf { "KARMANI" !in senses }, gana = DhatuGana.valueOf(gana),
                         sanadiPratyayas = listOf(sanadi).filter(String::isNotEmpty), ashis = "ASHIS" in senses,
@@ -213,7 +213,9 @@ class VedicFormBenchmarkTest : FormBenchmark() {
 }
 
 class LatFormBenchmarkTest : VerbFormBenchmark(Lakara.LAT)
-class LangFormBenchmarkTest : VerbFormBenchmark(Lakara.LANG)
-class LingFormBenchmarkTest : VerbFormBenchmark(Lakara.LING)
+class LangParasmaiFormBenchmarkTest : VerbFormBenchmark(Lakara.LANG, padas = listOf(PadaType.PARASMAIPADA))
+class LangAtmaneFormBenchmarkTest : VerbFormBenchmark(Lakara.LANG, padas = PadaType.entries - PadaType.PARASMAIPADA)
+class LingParasmaiFormBenchmarkTest : VerbFormBenchmark(Lakara.LING, padas = listOf(PadaType.PARASMAIPADA))
+class LingAtmaneFormBenchmarkTest : VerbFormBenchmark(Lakara.LING, padas = PadaType.entries - PadaType.PARASMAIPADA)
 class LotFormBenchmarkTest : VerbFormBenchmark(Lakara.LOT)
 class OtherLakaraFormBenchmarkTest : VerbFormBenchmark(*(Lakara.entries - setOf(Lakara.LAT, Lakara.LANG, Lakara.LING, Lakara.LOT)).toTypedArray())

@@ -47,8 +47,6 @@ object DaderDhatorGhahSutra : Sutra<DerivationState, DerivationChange>(
         val gha = DerivationChange(state.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.GHA), sutra),
             "8.2.32 replaces the final ह् of a द-initial root with घ् before झल्.")
         val upadesha = root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: root.upadesha
-        if (upadesha != "द्रुहँ") return listOf(gha)
-        return listOf(gha, DerivationChange(state.replaceTermVarna(root.id, root.varnas.lastIndex, listOf(Vyanjana.DDHA), "8.2.33"),
-            "8.2.33 वा द्रुहमुहष्णुहष्णिहाम्: the final ह् of द्रुह् becomes ढ् (the other option)."))
+        return if (dev.panini.ashtadhyayi.adhyaya8.pada2.VaDruhamuhaSutra.takes(upadesha)) listOf(gha, dev.panini.ashtadhyayi.adhyaya8.pada2.VaDruhamuhaSutra.instead(state, root, Vyanjana.DDHA)) else listOf(gha)
     }
 }

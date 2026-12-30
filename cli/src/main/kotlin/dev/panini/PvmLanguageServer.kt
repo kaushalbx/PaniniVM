@@ -122,6 +122,10 @@ class PvmLanguageServer : LanguageServer, LanguageClientAware {
                         add(CompletionItem(root).apply { kind = CompletionItemKind.Function; detail = form; sortText = "0$root" })
                     }
                 }
+                // After a stem, the taddhitas that a sūtra gives it, with the word each makes.
+                if (before.trimEnd().endsWith("+")) dev.panini.execution.AffixSuggestions.after(before).forEach { given ->
+                    add(CompletionItem(given.affix).apply { kind = CompletionItemKind.Operator; detail = "${given.word} · ${given.sutra}"; sortText = "0${given.affix}" })
+                }
                 Regex("([\\p{L}\\p{M}-]+) \\+ सुँ नाम प्रक्रिया").findAll(text).map { it.groupValues[1] }.distinct().forEach {
                     add(CompletionItem(it).apply { kind = CompletionItemKind.Method; detail = "प्रक्रिया"; sortText = "1$it" })
                 }

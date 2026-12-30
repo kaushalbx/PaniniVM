@@ -20,7 +20,7 @@ object LitiDhatorAnabhyasasyaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 6, pada = 1, optional = false, kramaValue = 610008,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean = "3.4.117" !in context.appliedSutras && doubles(context)
+    override fun matches(context: DerivationState): Boolean = "3.4.117" !in context.appliedSutras && !DashvanSahvanMidhvamsSutra.governs(context) && doubles(context)
 
     internal fun doubles(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LIT &&

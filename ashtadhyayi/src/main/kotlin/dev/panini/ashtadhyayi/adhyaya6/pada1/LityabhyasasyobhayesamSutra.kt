@@ -32,12 +32,12 @@ object LityabhyasasyobhayesamSutra : Sutra<DerivationState, DerivationChange>(
         val abhyasa = context.terms.firstOrNull { it.id == "abhyasa" } ?: return null
         if (context.samjnas.none { it.targetId == abhyasa.id && it.samjna == Samjna.ABHYASA }) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
-        if (!VacisvapiyajadinamKitiSutra.isVacadi(root) && !isGrahadi(root)) return null
+        // तित्याज in the Veda (6.1.36).
+        val tityaja = root.sourceDhatuId == "01.1141" && dev.panini.derivation.DerivationalEnvironment.CHANDAS in context.context.environments
+        if (!tityaja && !VacisvapiyajadinamKitiSutra.isVacadi(root) && !isGrahadi(root)) return null
         if (VibhashaShvehSutra.governs(context) || VenahSutra.forbids(context)) return null
         // 1.1.45 इग्यणः, and by 6.1.37 only the last यण् before a vowel: ग्रह् → गृह्, व्यध् → विध्.
-        return abhyasa.varnas.indices.lastOrNull {
-            abhyasa.varnas[it] in setOf(Vyanjana.YA, Vyanjana.VA, Vyanjana.RA) && abhyasa.varnas.getOrNull(it + 1) is Svara
-        }
+        return NaSamprasaraneSutra.site(abhyasa.varnas, if (LitiVayoYahSutra.governs(root)) setOf(Vyanjana.VA) else setOf(Vyanjana.YA, Vyanjana.VA, Vyanjana.RA))
     }
 
     // The roots of 6.1.16: ग्रह्, ज्या, वे (as वय्), व्यध्, वश्, व्यच्, व्रश्च्, प्रच्छ्, भ्रस्ज्.

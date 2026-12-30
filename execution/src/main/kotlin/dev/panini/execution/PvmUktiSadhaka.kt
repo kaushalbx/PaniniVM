@@ -30,6 +30,7 @@ import dev.panini.execution.binding.toSamasaPada
 import dev.panini.execution.binding.CanonicalDhatuIdentity
 import dev.panini.execution.binding.canonicalDhatuIdentity
 import dev.panini.sankhya.SankhyaAbhyasaRenderer
+import dev.panini.shiksha.toVarnas
 import dev.panini.sankhya.SankhyaEvaluator
 import dev.panini.sankhya.SankhyaGenerator
 import dev.panini.sankhya.SankhyaVacana
@@ -291,7 +292,9 @@ class PvmUktiSadhaka(
             node.statements.forEachIndexed { index, statement ->
                 if (index > 0) {
                     val connector = node.connectors.getOrNull(index - 1) ?: "।"
-                    if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.TADANIM) {
+                    // यः … सः: the pronouns join the two clauses and no word stands between them.
+                    if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.YATTAD) append(" ")
+                    else if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.TADANIM) {
                         append(" । ${SequenceConnector.TADANIM.surface} ")
                     } else {
                         // तथा + अपि is two nipātas; spoken, the sandhi engine joins them.
@@ -459,6 +462,7 @@ class PvmUktiSadhaka(
 
     private fun sadhayaPadas(padas: List<Pada>): String =
         padas.mapIndexed { index, pada ->
+            saidWithMang = padas.any { it is AvyayaPada && it.form == "मा" }
             val linga = numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index)
                 ?: anaphorLinga.takeIf { pada is SubantaPada && AnaphoricOperandProjection.agreement(pada) != null }
             val sink = certificates ?: return@mapIndexed sadhayaPada(pada, linga)
@@ -472,6 +476,12 @@ class PvmUktiSadhaka(
             ((padas[index - 1] as? AvyayaPada)?.derivation as? dev.panini.vyakaranam.ast.AvyayaTaddhitaDerivation)?.pratyaya == "च्वि" -> text + word
             else -> "$text $word"
         } }
+
+    /** Uṇādi 2.84 वर्तमाने पृषद्बृहन्महज्जगच्छतृवच्च: these are treated as if they ended in शतृ, so they are उगित् (4.1.6): महती, बृहती. */
+    private val likeShatr = setOf("पृषत्", "बृहत्", "महत्", "जगत्")
+
+    /** 6.4.74 न माङ्योगे: whether the verb being derived is said with मा. */
+    private var saidWithMang = false
 
     /** A predicative adjective agrees with the nominative subject of the copular clause. */
     private fun predicateAgreementLinga(padas: List<Pada>, index: Int): Linga? {
@@ -891,6 +901,8 @@ class PvmUktiSadhaka(
                 sankhyaGenerator.intrinsicLinga(magnitude) ?: lingaOverride ?: Linga.NAPUMSAKA)
             return sandhiEngine.render(sandhiEngine.joinSamasaMembers("ऋण", declined))
         }
+        // A word that no sūtra makes is shown as it is written.
+        StatedAffixReading.words(normalized.pratipadika)?.let { words -> return words.firstOrNull()?.let { declineStated(it, normalized, lingaOverride) } ?: subanta.sourceText }
         val samasa = normalized.pratipadika as? SamasaPratipadika
         if (samasa != null) {
             return try {
@@ -983,7 +995,7 @@ class PvmUktiSadhaka(
             ?.filter { it.kind == dev.panini.derivation.TermKind.PRATYAYA }
             ?.flatMap { it.itMarkers + it.sthaniProps?.itMarkers.orEmpty() }?.toSet()
             // क्तवतुँ and क्वसुँ are उगित्, so their feminine takes ङीप् (4.1.6): कृतवती, जग्मुषी.
-            ?: if (kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KVASU, dev.panini.core.KrtAffix.SHATR)) setOf(dev.panini.core.ItMarker.U) else emptySet()
+            ?: if (kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KVASU, dev.panini.core.KrtAffix.SHATR) || mula?.text in likeShatr) setOf(dev.panini.core.ItMarker.U) else emptySet()
         val sourceDhatuId = (sourceStem as? KrdantaSourceStem.Productive)?.derivation?.final?.terms
             // The doubled part of ददत् stands first and names no root.
             ?.firstNotNullOfOrNull { term -> term.sourceDhatuId.takeIf { term.kind == dev.panini.derivation.TermKind.DHATU } }
@@ -1122,6 +1134,34 @@ class PvmUktiSadhaka(
     }
 
     /** Doubling and the nasal at a pause (8.4.46, 8.4.47, 8.4.57) are ways to write a form, not other forms. */
+    /** The gender of a stated word: what the sentence asks of it, or the affix's own (तल् is feminine, त्व neuter), or the masculine. */
+    private fun declineStated(word: dev.panini.derivation.StatedWord, subanta: SubantaPada, lingaOverride: Linga?): String {
+        val sup = SupAffix.fromUpadesha(subanta.sup.text) ?: return subanta.sourceText
+        val vikara = subanta.pratipadika.vikarasOf().lastOrNull() as? StriVikara
+        val own = StatedAffixReading.linga(word)
+        val linga = if (vikara != null) Linga.STRI else own ?: lingaOverride ?: Linga.PUMS
+        val making = setOf(word.affix)
+        // A word feminine by itself already has its आप् or ङीप् (गोत्रा, नगरता).
+        val feminine = if (linga != Linga.STRI || own == Linga.STRI && word.stem.toVarnas().last() is dev.panini.shiksha.Svara && !word.stem.toVarnas().last().equals(dev.panini.shiksha.Svara.A)) null else {
+            val samjna = StatedAffixReading.feminineSamjna(word)
+            // आश्विक + टाप्: a word in ठक् takes ङीप् (4.1.15), so this is no word.
+            if (vikara != null && StatedAffixReading.feminineAffix(vikara.pratyaya) != samjna) return subanta.sourceText
+            runCatching { striPratyayaEngine.derive(StriPratyayaRequest(word.stem, samjna, sourceSuffixUpadeshas = making)).final.surface to samjna }.getOrElse { return subanta.sourceText }
+        }
+        val stem = feminine?.first ?: word.stem
+        val ap = linga == Linga.STRI && (feminine?.second == dev.panini.shiksha.Samjna.TAP || feminine == null && stem.toVarnas().last() == dev.panini.shiksha.Svara.AA)
+        val result = runCatching { subantaEngine.derive(SubantaDerivationRequest(stem, sup.vibhakti, sup.vacana, linga,
+            if (ap) NominalStemFormation.AP else NominalStemFormation.UNSPECIFIED, sourceSuffixUpadeshas = if (feminine == null) making else emptySet())) }.getOrElse { return subanta.sourceText }
+        return result.final.surface
+    }
+
+    private fun Pratipadika.vikarasOf() = when (this) {
+        is MulaPratipadika -> vikaras
+        is KridantaPratipadika -> vikaras
+        is SamasaPratipadika -> vikaras
+        else -> emptyList()
+    }
+
     private fun plainlySpelt(result: dev.panini.derivation.DerivationResult) = result.applications.none { it.sutra in setOf("8.4.46", "8.4.47", "8.4.57") }
 
     /** So is the stop at a pause (8.4.56): भवत्, भवद्. */
@@ -1216,6 +1256,7 @@ class PvmUktiSadhaka(
                 prayoga = if (tinganta.isKarmani) dev.panini.core.Prayoga.KARMANI
                     else dev.panini.core.Prayoga.KARTARI,
                 upasargas = tinganta.upasargas,
+                environments = if (saidWithMang) setOf(dev.panini.derivation.DerivationalEnvironment.MANG_YOGA) else emptySet(),
             )
             val engineFinal = tingantaEngine.derive(req).final
             val engineSurface = engineFinal.surface

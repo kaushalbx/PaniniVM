@@ -1,6 +1,7 @@
 package dev.panini.derivation
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
+import dev.panini.ashtadhyayi.adhyaya2.pada1.SubAmantriteParangavatSutra
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.toVarnas
 
@@ -17,6 +18,8 @@ data class SentenceWord(val accented: AccentedWord, val said: VakyaWord) {
 class SentenceAccent {
     /** Every way the rules allow the sentence to be said; the first takes each optional rule. */
     fun all(words: List<SentenceWord>, senses: Set<VakyaSense> = emptySet()): List<List<AccentedForm>> {
+        val joined = words.indices.firstOrNull { SubAmantriteParangavatSutra.joins(words.map(SentenceWord::said), it) }
+        if (joined != null) return parangavat(words, joined, senses)
         val said = words.map { it.said }
         val (gatis, others) = words.indices.partition { said[it].kind == VakyaWordKind.GATI }
         var readings = listOf(emptyMap<Int, AccentedForm>())
@@ -26,6 +29,14 @@ class SentenceAccent {
             judge(words[at].accented, VakyaStep(said, at, senses, udattavat = udattavat)).map { reading + (at to it) }
         }
         return readings.map { reading -> words.indices.map(reading::getValue) }.distinctBy { forms -> forms.map { it.word } }
+    }
+
+    /** 2.1.2: the word at [at] and the vocative after it are one vocative, accented on the first vowel of the two (6.1.198) or, after another word, on none (8.1.19). */
+    private fun parangavat(words: List<SentenceWord>, at: Int, senses: Set<VakyaSense>): List<List<AccentedForm>> {
+        fun placed(word: AccentedWord, udatta: Int?) = AccentedWord(word.surface, List(word.accents.size) { if (it == udatta) AccentType.UDATTA else AccentType.ANUDATTA }, word.visargaSource)
+        val (own, vocative) = words[at].accented to words[at + 1].accented
+        val whole = placed(own, 0).let { SentenceWord(it, words[at].said.copy(kind = VakyaWordKind.AMANTRITA, parangavat = false)) }
+        return all(words.take(at) + whole + words.drop(at + 2), senses).map { forms -> forms.take(at + 1) + AccentedForm(placed(vocative, null), forms[at].applications) + forms.drop(at + 1) }
     }
 
     fun first(words: List<SentenceWord>, senses: Set<VakyaSense> = emptySet()): List<AccentedForm> = all(words, senses).first()

@@ -21,6 +21,26 @@ private fun distributes(): Boolean {
     }
 }
 
+/** Whether यद् and तद् (or यत्र and तत्र, यथा and तथा) join two finite verbs with no particle between: यः परिश्रमं करोति सः सुखं लभते. */
+private fun correlates(): Boolean {
+    val words = generateSequence(1) { it + 1 }.map { tokenStream.LT(it) }
+        .takeWhile { it != null && it.type != Tokens.DANDA && it.type != Tokens.DOUBLE_DANDA && it.type != -1 }.map { it!!.text.orEmpty() }.toList()
+    return words.count { it in lakaras } == 2 && correlatives.any { (relative, main) -> relative in words && main in words }
+}
+
+/** Whether यद् stands in the case of the noun right after it (यस्मात् वृक्षात्), and so describes it and picks nothing from a list. */
+private fun describesNoun(): Boolean {
+    if (!correlates()) return false
+    val words = generateSequence(1) { it + 1 }.map { tokenStream.LT(it) }
+        .takeWhile { it != null && it.type != Tokens.DANDA && it.type != Tokens.DOUBLE_DANDA && it.type != -1 }.map { it!!.text.orEmpty() }.toList()
+    val sup = words.getOrNull(words.indexOf("यद्") + 2) ?: return false
+    val rest = words.drop(words.indexOf("यद्") + 3)
+    return rest.firstOrNull() != "यद्" && rest.getOrNull(rest.indexOf("+") + 1) == sup
+}
+
+private val correlatives = listOf("यद्" to "तद्", "यत्र" to "तत्र", "यथा" to "तथा")
+private val lakaras = setOf("लट्", "लिट्", "लुट्", "लृट्", "लेट्", "लोट्", "लङ्", "लिङ्", "लुङ्", "लृङ्")
+
 /** Whether a word before the sentence's end distributes it (प्रत्येक) or relates back to each member (तद्-उत्तर). */
 private fun relates(): Boolean {
     if (distributes()) return true
@@ -132,6 +152,8 @@ utterance
     | sambodhana?
       vakya
       (vakyaSambandha vakya)*
+    // यः परिश्रमं करोति सः सुखं लभते: the pronouns alone join the two.
+    | { correlates() }? sambodhana? vakya vakya
     ;
 
 // Direct pairwise collection action: “add each number to the numbers after it”.
@@ -167,7 +189,7 @@ quantifiedCollectionClause
 // सूच्यां ये पञ्चभ्यः अधिकाः सन्ति तान् मुद्रय: the यद् clause selects members of the whole named in the
 // locative or genitive (2.3.41 यतश्च निर्धारणम्), and तद् in the main clause takes them up.
 relativeClause
-    : (collection=subantaPada relative=relativePada repeated=relativePada? | relative=relativePada repeated=relativePada? collection=subantaPada)
+    : { !describesNoun() }? (collection=subantaPada relative=relativePada repeated=relativePada? | relative=relativePada repeated=relativePada? collection=subantaPada)
       (tests+=relativeTest clauseJoiner)* tests+=relativeTest
       (mainSequence=conditionalActionSequence | main=vakya)
     ;
@@ -674,6 +696,8 @@ taddhitaPratyaya
     | DHAA
     | TYAP
     | TYA
+    | TADDHITA_ANYA
+    | KRT_TADDHITA
     ;
 
 // ============================================================================
@@ -1012,6 +1036,8 @@ krtPratyaya
     | ITRA
     | ISHNUCH
     | UK
+    | KRT_ANYA
+    | KRT_TADDHITA
     ;
 
 // ============================================================================

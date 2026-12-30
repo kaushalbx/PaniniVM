@@ -13,7 +13,7 @@ import dev.panini.sutra.*
 abstract class TaddhitaAffixSutra(
     number: String, text: String, hindi: String,
     val senses: Set<DerivationalMeaning>,
-    private val affixes: List<String>,
+    val affixes: List<String>,
     private val general: Boolean = false,
     private val vibhasha: Boolean = false,
     blocks: Set<String> = emptySet(),
@@ -273,9 +273,7 @@ internal object TaddhitaArtha {
 
 /** 1.1.73 वृद्धिर्यस्याचामादिस्तद् वृद्धम् and 1.1.74 त्यदादीनि च. */
 internal fun DerivationTerm.isVrddhaStem(): Boolean =
-    varnas.firstOrNull { it is Svara } in setOf(Svara.AA, Svara.AI, Svara.AU) || surface in tyadadi
-
-private val tyadadi = setOf("त्यद्", "तद्", "यद्", "एतद्", "इदम्", "अदस्", "एक", "द्वि", "युष्मद्", "अस्मद्", "भवत्", "किम्")
+    dev.panini.ashtadhyayi.adhyaya1.pada1.VrddhirYasyacamadisSutra.names(varnas) || dev.panini.ashtadhyayi.adhyaya1.pada1.TyadadiniCaSutra.names(surface)
 
 internal fun DerivationTerm.isIn(vararg stems: String) = surface in stems
 internal fun DerivationTerm.endsWith(member: String) = varnas.size > member.toVarnas().size && varnas.takeLast(member.toVarnas().size) == member.toVarnas()

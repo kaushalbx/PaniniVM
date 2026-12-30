@@ -27,6 +27,9 @@ internal fun anekacAsamyogapurvaStem(v: List<Varna>): Boolean =
 /** [this] is a stem stated to be a root with a kṛt affix that leaves nothing: its आ or ई is the root's, not आप् or ङी. */
 fun DerivationTerm.isDhatuStem(): Boolean = kind == TermKind.PRATIPADIKA && sourceDhatuId != null && sourceSuffixUpadeshas.any { it in zeroKrtAffixes }
 
+/** For the sūtras outside this pāda. */
+object IyangUvang { fun sthana(term: DerivationTerm) = term.isIyangUvangSthana() }
+
 /** 1.4.4: a root stem in ई or ऊ that takes इयङ् or उवङ् (one vowel, or a cluster before it, or 6.4.85): श्री, भ्रू, स्वभू. */
 fun DerivationTerm.isIyangUvangSthana(): Boolean = (isDhatuStem() || kind == TermKind.PRATIPADIKA && upadesha == "भ्रू") && varnas.lastOrNull() in setOf(Svara.II, Svara.UU) &&
     (!anekacAsamyogapurvaStem(varnas) || NaBhuSudhiyohSutra.forbids(this))

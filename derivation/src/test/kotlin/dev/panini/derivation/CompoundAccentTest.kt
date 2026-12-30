@@ -221,6 +221,13 @@ class CompoundAccentTest {
         6.2.193|प्रतिजन|3|प्रति:0|जन|TATPURUSA|AVYAYA|
         6.2.195|सुप्रत्यवसित|5|सु:0|प्रत्यवसित|TATPURUSA|AVYAYA|KSHEPA
         6.2.196|उत्पुच्छ|2 0|उद्:0|पुच्छ|TATPURUSA|AVYAYA|
+        6.2.52|प्राच्|0|प्र:0|अच्|UPAPADA_TATPURUSA|AVYAYA|
+        6.2.52|पराच्|0|परा:0|अच्|UPAPADA_TATPURUSA|AVYAYA|
+        6.2.53|न्यच्|0~|नि:0|अच्|UPAPADA_TATPURUSA|AVYAYA|
+        6.2.53|अध्यच्|0|अधि:0|अच्|UPAPADA_TATPURUSA|AVYAYA|
+        6.2.80|उष्ट्रक्रोशिन्|0|उष्ट्र:1|क्रोशिन्|UPAPADA_TATPURUSA||NINI,UPAMANA,SHABDARTHA
+        6.2.199|अञ्जिसक्थ|2 3 1|अञ्जि:1|सक्थ|BAHUVRIHI||CHANDASI
+        6.2.199|ऋजुबाहु|2 1|ऋजु:1|बाहु|BAHUVRIHI||CHANDASI
         6.2.198|गौरसक्थ|3 1|गौर:1|सक्थ|BAHUVRIHI||
         6.2.148|विश्रुत|2|वि:0|श्रुत|TATPURUSA|AVYAYA|SAMJNA,KTANTA
         6.2.48|देवपालित|1|देव:1|पालित|TATPURUSA|TRTIYA|SAMJNA,KTANTA,KARMANI,ASHIS

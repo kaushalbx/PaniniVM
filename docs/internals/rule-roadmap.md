@@ -4,7 +4,7 @@ The project adds Pāṇinian rules as typed executable transformations. A rule i
 
 ## Current Scope
 
-- **3,771 registered executable sūtras out of 3,959** (`cli --coverage`, 2026-12-30): Integrated across nominal derivation, verbal derivation, compound formation (Samāsa), phonology (Sandhi), and sentence-level Kāraka/Vibhakti scopes.
+- **All 3,983 sūtras of the Kāśikā's numbering are registered** (`cli --coverage`, 2026-12-30). A sūtra that only names, limits or orders others has a file of its own and acts through the rules that ask it. Earlier figures were given out of 3,959, a count that leaves out some sūtras the Kāśikā reads. The rules are integrated across nominal derivation, verbal derivation, compound formation (Samāsa), phonology (Sandhi), and sentence-level Kāraka/Vibhakti scopes.
 - **33 registered Uṇādipāṭha sūtras**: Integrated under Aṣṭādhyāyī 3.3.1 (*उणादयो बहुलम्*) with etymological reverse lookup and step-by-step derivation tracing (`UnadiDerivationEngine`).
 - **Centralized & Partitioned Pāṇinian Saṁjñās & Artha**: Typed in `:core` (`Samjna.Unit`, `Samjna.Affix`, `Samjna.Phono`, `Samjna.Stem`, `Samjna.Avyaya`, `Samjna.Karaka`, `Samjna.Rudhi`, `Artha.Karaka`, `Artha.Dispositional`, `Artha.Taddhita`, `Artha.Rudhi`, `Artha.Explanation`).
 - **100% Full Coverage of Aṣṭādhyāyī 1.4 Kāraka Sūtras**: All 33 classical Kāraka saṃjñā sūtras implemented and verified.
@@ -35,6 +35,6 @@ The project adds Pāṇinian rules as typed executable transformations. A rule i
    - Resolve positional references (`अन्तिम`/`उपान्तिम`) semantically to historical step outcomes with target assignment compatibility.
 
 5. **Future Focus Areas**:
-   - Build declarative Taddhita derivation module (`taddhitapatha`) for Apatya (4.1.92), Matvarthīya (5.2.94), and Bhāvārthaka (5.1.119) affixes.
+   - Test rows for sūtras that act only through another rule; being registered does not say that every example of the Kāśikā has been checked.
    - Broaden Aorist (*luṅ*) 7-variety dhātu derivations across rare root shapes.
    - Integrate fine-grained Vedic accent-aware tokenization (*Svaravidhi*).

@@ -30,6 +30,7 @@ object ShlauSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
+        if ("7.4.45" in context.appliedSutras) return false // धिष्व
         if (context.terms.any { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) return false // a ṇic stem takes śap, not ślu
         // 3.1.39 भीह्रीभृहुवां श्लुवच्च doubles before its आम् too: बिभयाञ्चकार.
         return ("3.1.39" in context.appliedSutras || "2.4.76" in context.appliedSutras && context.droppedTerms.any { it.upadesha == "शप्" && it.deletionType == LopaType.SHLU } || dhatu.gana == DhatuGana.JUHOTYADI && context.droppedTerms.any { it.upadesha == "शप्" && it.deletionType == LopaType.SHLU }) &&

@@ -44,12 +44,10 @@ object NauCangyUpadhayaHrasvahSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun target(context: DerivationState): Pair<DerivationTerm, Int>? {
         // 7.4.2 अग्लोपि: a stem that has lost its अ is not shortened: अचिकेतत्.
-        if ("6.4.48" in context.appliedSutras || context.hasAyaStem()) return null
+        if (NaglopisasvrditamSutra.lostAk(context)) return null
         if (sutra in context.appliedSutras || BhrajadiSutra.sutra in context.appliedSutras) return null
         val site = shorteningSite(context) ?: return null
-        val upadesha = rootUpadeshaOf(site.first)
-        if (upadesha.endsWith("ृँ") || upadesha == "शासुँ" || upadesha == "पेबृ") return null // 7.4.2
-        return site
+        return site.takeUnless { NaglopisasvrditamSutra.bars(it.first) }
     }
 
     /** The upadhā (or final ऐ/औ) that 7.4.1 would shorten, ignoring 7.4.2 and 7.4.3. */

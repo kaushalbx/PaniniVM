@@ -151,6 +151,8 @@ enum class SequenceConnector(
     ANANTARYA("ततः", SequenceResultFlow.PREVIOUS_RESULT),
     /** Ordering supplied by prior-action morphology, not a source connector word. */
     PURVAKALA(""),
+    /** यः … सः, यत्र … तत्र: the pronouns alone relate the two clauses. Said of things in general, so no program runs it. */
+    YATTAD("यत्तद्"),
     ;
 
     companion object {

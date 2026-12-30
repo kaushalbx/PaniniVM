@@ -44,7 +44,7 @@ object DravamurtisparshayohShyahSutra : Sutra<DerivationState, DerivationChange>
     }
 
     private fun site(state: DerivationState) = nistha(state)?.takeIf { root ->
-        root.sourceDhatuId == "01.1118" && root.varnas.getOrNull(1) == dev.panini.shiksha.Vyanjana.YA &&
+        root.sourceDhatuId == "01.1118" && !VibhashaAbhyavapurvasyaSutra.governs(state) && root.varnas.getOrNull(1) == dev.panini.shiksha.Vyanjana.YA &&
             (DerivationalEnvironment.DRAVAMURTI in state.context.environments || DerivationalEnvironment.SPARSHA in state.context.environments)
     }
 

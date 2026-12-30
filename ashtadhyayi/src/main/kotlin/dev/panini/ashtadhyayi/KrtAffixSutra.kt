@@ -59,7 +59,7 @@ class KrtAsk private constructor(
     val hasGuruAndHal: Boolean get() {
         if (sounds.last() !is Vyanjana) return false
         val at = sounds.indexOfLast { it is Svara }
-        return (sounds[at] as Svara).isDirgha || sounds.size - at > 2
+        return dev.panini.ashtadhyayi.adhyaya1.pada4.DirghamCaSutra.isGuru(sounds, at)
     }
 
     private val sounds: List<Varna> = surface.toVarnas()

@@ -33,5 +33,5 @@ object JakshityadayahShatSutra : Sutra<DerivationState, DerivationChange>(
 }
 
 /** उभे अभ्यस्तम् (6.1.5), a root with its abhyāsa, or one of 6.1.6. */
-internal fun DerivationState.isAbhyasta(): Boolean = samjnas.any { it.targetId == "abhyasa" && it.samjna == Samjna.ABHYASA } ||
+internal fun DerivationState.isAbhyasta(): Boolean = UbheAbhyastamSutra.names(this) ||
     terms.any { it.kind == TermKind.DHATU && JakshityadayahShatSutra.governs(it) && effectiveContext.requestedSanadi.isEmpty() }

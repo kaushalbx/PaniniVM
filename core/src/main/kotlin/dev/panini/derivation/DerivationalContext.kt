@@ -567,6 +567,12 @@ enum class DerivationalMeaning {
 
 /** Non-semantic derivational circumstances that govern rule applicability. */
 enum class DerivationalEnvironment {
+    /** 1.4.9: the noun goes with a genitive: कुलुञ्चानां पतये. */
+    SHASHTHI_YUKTA,
+    /** 1.1.30: the first member of the compound had the third case: मासपूर्व. 1.1.28: the compound names a quarter between two (2.2.26). */
+    TRTIYA_SAMASA, DIK_SAMASA,
+    /** 1.1.35: स्व as a kinsman or as wealth. */
+    JNYATI_DHANA,
     /** 3.1.101: to be blamed; to be sold or dealt in; under no restraint. */
     GARHYA, PANITAVYA, ANIRODHA,
     /** 3.1.103: a master or a vaiśya. */
@@ -1195,6 +1201,12 @@ enum class DerivationalEnvironment {
     STRIYAM,
     /** 6.1.117–6.1.121 यजुषि, 8.3.104 यजुष्येकेषाम्: the text is a Yajus. */
     YAJUSH,
+    /** 6.1.27 (Kāśikā): what is cooked is milk or an oblation. 6.1.61 (vārttika): it is said of the hair. */
+    KSHIRA_HAVIS, KESHA,
+    /** 7.4.34: hunger, thirst and greed. 7.4.38 यजुषि काठके: the Kāṭhaka recension. 7.4.39 ऋचि: a verse of the Ṛgveda. */
+    BUBHUKSHA, PIPASA, GARDHA, KATHAKA, RCI,
+    /** 8.3.18 and 8.4.50 शाकटायनस्य, 8.4.51 शाकल्यस्य, 8.4.52 आचार्याणाम्: the speaker follows that teacher's view. */
+    SHAKATAYANA_MATA, SHAKALYA_MATA, ACARYA_MATA,
     /** 6.1.138 समवाये: कृ in the sense of a gathering. */
     SAMAVAYA,
     /** 6.1.139: उप + कृ for effort, alteration or supplying an ellipsis (प्रतियत्नवैकृतवाक्याध्याहार). */

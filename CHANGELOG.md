@@ -5,6 +5,16 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 
 ## 0.3.0 — 2026-12-21
 
+- **Every affix the grammar teaches can make a word in a program** (§4.4): `गर्ग + यञ् + सुँ` is गार्ग्यः, `अश्व + ठक् + ङीप् + सुँ` आश्विकी, `कुम्भ-डुकृञ् + अण् + सुँ` कुम्भकारः, `नृतीँ + ष्वुन् + सुँ` नर्तकः. The affix is
+  written and its sūtra makes the word; an affix that no sūtra gives there is the warning `AFFIX_NOT_TAUGHT`. A word in त्व, तल्, अण्, इञ् or छ used to be said without its affix, and now has it.
+- **Editors offer the affixes of a stem**: after `गर्ग + ` the plugin and the language server list each affix that a sūtra gives गर्ग, with the word and the sūtra (यञ्: गार्ग्य · 4.1.105).
+- **Every sūtra of the Aṣṭādhyāyī is registered**: 3,983 in the Kāśikā's numbering. New in this round:
+  - sounds and doubling of 6.1, 7.4 and 8.2–8.4, with the ways of Śākaṭāyana, Śākalya and the teachers (अर्क beside अर्क्क, कयास्ते beside क आस्ते);
+  - accents of single words (6.1.160–6.1.221), of compounds before अञ्च्, and of a word that belongs with a vocative (2.1.2: परशुना वृश्चन्);
+  - names and limits of 1.1, 1.2 and 1.4: pronouns optional before जस् (प्रथमे, प्रथमाः), गति and कर्मप्रवचनीय words (पुरस्कृत्य, अस्तङ्गत्य), one word left for several (1.2.64–1.2.73), and what stays in one case (निष्कौशाम्बिः);
+  - बहुखट्वकः beside बहुखट्वाकः and बहुखट्वः (7.4.15).
+- **`cli --coverage` counts right**: vārttikas are no longer counted as sūtras, and the total is the 3,983 of the numbering in use, not 3,959.
+- **A third set of prose**: its first run had 382 of 397 words and 189 of 219 kārakas right; now 393 and 217. The second set is right throughout (396 and 243), with यः … सः … read as one sentence.
 - **What an action is for, checked** (§19.19): besides a comparison, a `तुमुँन्` clause can aim at a state (द्वारं पिहितं कर्तुम्), a size (राशिं त्रितयं कर्तुम्) or a member (राशौ त्रीणि कर्तुम्).
   Where it has not come about the sentence fails with `PURPOSE_UNMET`.
 - **`भवेत्` tests membership** (§9.5): `सूची + ङि एक + सुँ भू + लिङ् + तिप्`, also with `न`.
@@ -12,7 +22,7 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Plugin:** *Say what this is for, and check it…* writes such a purpose; an error code in the console links to its explanation; `भवतु` between two names already set gets a hint that offers स्थापय.
 - **Taddhitas of 4.1–5.4** (339 sūtras new): गौधेर, कौलेयक, नड्वत्, शाद्वल, पाशुक, वासुदेवक, गार्हपत्य, नाव्य, पथिक, विद्याचण, कर्णजाह and many more, each in the sense the speaker states.
   7.4.13 is new as well (नैषादकर्षुक).
-- **The rest of the taddhitas of 4.1–5.1** (about 220 sūtras new), so that these five pādas lack only 4.1.1, 4.1.82, 4.1.89 and 4.2.66:
+- **The rest of the taddhitas of 4.1–5.1** (about 220 sūtras new):
   - descendants: गोत्र and युवन् told apart by who is alive (4.1.162–4.1.167: गार्ग्य, गार्ग्यायण), गार्ग beside गार्गिक in blame, पाञ्चाली but शूरसेनी with no affix (4.1.176–4.1.178);
   - places and times: शाकलिक, आङ्गक, काच्छ, आरीहणकीय, पर्वतीय beside पार्वत, हैमन, पूर्वाह्णेतन, द्विवर्षीण beside द्विवार्षिक;
   - affixes that go by लुक् or लुप्: आमलक the fruit of the आमलकी, पञ्चाल the land, पञ्चकपाल, अष्टक, कठ, and with 1.2.49 the feminine affix of the stem goes too;
@@ -24,11 +34,11 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Kṛt, verb and tense rules of 3.1–3.4** (new): none of the four pādas is missing. `KrtSensesTest` has 1,037 words, each with the sūtra that gives it.
 - **Which pada a verb takes** (1.3.12–1.3.93): each rule is a sūtra of its own, and the speaker states the sense where the rule asks for one: संगच्छते, उदायत, कारयते beside कारयति. A desiderative of a causative takes the pada
   the causative had (1.3.62).
-- **Compounds of 2.1, 2.2, 2.4 and 6.3** (new): only 2.1.2, a rule of accent, is missing from these pādas. The benchmark of compounds has 744 checks.
+- **Compounds of 2.1, 2.2, 2.4 and 6.3** (new): the benchmark of compounds has 744 checks.
 - **The aṅga rules of 6.4, 7.1, 7.2 and 7.3** (new), all of them: जरसा beside जरया (7.2.101), क्षुब्ध, धृष्ट beside धर्षित, पूर्ववार्षिक, सौहार्द, न्यङ्कु and भोज्य beside भोग्य, and the Vedic त्राध्वम्, ससनिवांसम्, अक्षाः and ददत्.
   1.2.4–1.2.26, which say what is कित् and what is not, are sūtras of their own.
-- **3,771 of the 3,959 sūtras** are executable now. **Fixed on the way:** a compound with टाप् after its last member keeps the affix (तदुत्तराभिः), आत्मनेपद comes by 6.3.7 and not 6.3.6, and उवाय stands beside ववौ again (2.4.41).
-- **A second benchmark of prose**: 101 new sentences. The first run had 344 of 394 words and 198 of 243 kārakas right; after corrections 390 of 396 and 235 of 243.
+- **Fixed on the way:** a compound with टाप् after its last member keeps the affix (तदुत्तराभिः), आत्मनेपद comes by 6.3.7 and not 6.3.6, and उवाय stands beside ववौ again (2.4.41).
+- **A second benchmark of prose**: 101 new sentences. The first run had 344 of 394 words and 198 of 243 kārakas right; after the corrections made then, 390 of 396 and 235 of 243.
 - **A benchmark of story prose** (`ProseBenchmarkTest`): 160 sentences with every word and kāraka judged by hand. The first run had 502 of 577 words and 274 of 343 kārakas right; now it is 572 of 573 and
   338 of 340, after corrections to the engine and to the data.
 - **Faster:** the lists of derived participles are kept between runs and made again only when the engine that derives them changes.

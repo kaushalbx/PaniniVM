@@ -58,6 +58,8 @@ object UgidacamSarvanamasthaneSutra : Sutra<DerivationState, DerivationChange>(
         val sarvanamasthana = context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SARVANAMASTHANA } ||
             (affix.hasSarvanamasthanaSupIdentity() && !HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context))
         if (!sarvanamasthana) return null
+        // Before शि a neuter that ends in झल्, as every उगित् stem does, has its नुम् from 7.1.72, the later rule (Kāśikā: परत्वादनेनैव नुम् भवति): श्रेयांसि, कुर्वन्ति.
+        if (HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context)) return null
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == sutra }) return null
         return stem
     }

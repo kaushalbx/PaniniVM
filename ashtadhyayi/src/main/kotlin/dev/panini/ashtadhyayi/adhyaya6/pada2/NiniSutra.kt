@@ -23,7 +23,7 @@ object NiniSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SVARA,
 ), DerivationSutra {
     private fun governs(s: SamasaSvara): Boolean =
-        s.tatpurusha && (SamasaSense.NINI in s.senses)
+        s.tatpurusha && SamasaSense.NINI in s.senses && SamasaSense.UPAMANA !in s.senses // 6.2.80
 
     override fun matches(context: DerivationState) = context.context.svaraStep?.samasa?.let(::governs) == true
 

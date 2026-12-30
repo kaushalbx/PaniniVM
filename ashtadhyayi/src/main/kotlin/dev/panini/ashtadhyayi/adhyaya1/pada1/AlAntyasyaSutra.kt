@@ -16,7 +16,7 @@ import dev.panini.sutra.SutraType
  */
 object AlAntyasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "1.1.52",
-    text = "आलोऽन्त्यस्य",
+    text = "अलोऽन्त्यस्य",
     hindiExplanation = "षष्ठीनिर्दिष्टस्यान्त्यस्याल आदेशः स्यात्।",
     type = SutraType.PARIBHASHA,
     chapter = 1,

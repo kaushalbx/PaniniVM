@@ -54,6 +54,8 @@ object PadaFinalDIdentity {
 }
 
 enum class SamasaMorphologicalFeature {
+    /** The member is a feminine in ष्यङ् (4.1.78): कारीषगन्ध्या. */
+    SHYANG,
     FEMININE_UUNG,
     ORDINAL,
     PRIYADI,

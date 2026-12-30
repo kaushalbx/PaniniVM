@@ -17,7 +17,8 @@ Whole declensions and conjugations of common words, with the right forms written
 | Forms by the sūtra that makes them (1.2, 5.2, 6.4, 7.1–7.3) | `AngaFormsTest` | 400 rows | 400 | not kept |
 | PVM words and sentences | `execution/src/test/resources/pvm_form_benchmark.txt` | 134 | 134 | 128 |
 | Prose | `execution/src/test/resources/prose_benchmark.txt` | 160 sentences: 573 words, 340 kārakas | 572 and 338 | 502 of 577 and 274 of 343 |
-| Fresh prose | `execution/src/test/resources/prose_benchmark_fresh.txt` | 101 sentences: 396 words, 243 kārakas | 390 and 235 | 344 of 394 and 198 of 243 |
+| Fresh prose | `execution/src/test/resources/prose_benchmark_fresh.txt` | 101 sentences: 396 words, 243 kārakas | 396 and 243 | 344 of 394 and 198 of 243 |
+| Third prose set | `execution/src/test/resources/prose_benchmark_third.txt` | 99 sentences: 397 words, 219 kārakas | 393 and 217 | 382 of 397 and 189 of 219 |
 
 The first runs are not a pure measure of the engine: some of those misses were mistakes in the data. Those were corrected only where a sūtra decides the matter:
 
@@ -58,11 +59,15 @@ rows are left open:
 The engine was corrected after these sentences were seen, so the present figures say what has been fixed, not how new prose would fare. The first run is the better guide to that.
 
 `prose_benchmark_fresh.txt` is a second set of 101 sentences, written after the first set had been used up for corrections. Its first run had 344 of 394 words and 198 of 243 kārakas right: that is how new prose fared on
-2026-12-30, and it is the figure to go by. After corrections it is 390 of 396 and 235 of 243. Three sentences are left open:
+2026-12-30, and after corrections it is 396 of 396 and 243 of 243. The three sentences left open at first were put right later:
 
-- यः परिश्रमम् करोति सः सुखम् लभते: two finite verbs joined only by यद् and तद् are not read as one sentence;
-- कुक्कुरः अपरिचितम् जनम् भषति: भष् is listed without an object;
-- विद्यया विना मनुष्यः पशुना समः अस्ति: which instrumental goes with विना and which with समः is not settled, and the engine says so.
+- यः परिश्रमम् करोति सः सुखम् लभते: two finite verbs joined only by यद् and तद् are now read as one sentence;
+- कुक्कुरः अपरिचितम् जनम् भषति: भष् now takes the one barked at as its object;
+- विद्यया विना मनुष्यः पशुना समः अस्ति: which instrumental goes with विना and which with समः is settled by the word beside each.
+
+`prose_benchmark_third.txt` is a third set, written on the same day before the engine was run on any of it: relative clauses, participles, gerunds, infinitives, causatives, passives, questions and daily talk. Its first run had
+382 of 397 words (96%) and 189 of 219 kārakas (86%) right, and that is the figure to go by for new prose now. After corrections to the engine and to six rows of the data it is 393 of 397 and 217 of 219. Left open are
+पूर्वस्याम् and लोभेन as above, an एव that is dropped from the words of a statement, and पठितुं पाठशालां गच्छति.
 
 ## How it is run
 

@@ -13,18 +13,18 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
 /**
- * 1.4.108: virāmo'vasānam.
+ * 1.4.110: virāmo'vasānam.
  * The cessation of effort (pause/end of word) is called 'avasāna'.
  */
 object ViramoAvasanamSutra : Sutra<DerivationState, DerivationChange>(
-    number = "1.4.108",
+    number = "1.4.110",
     text = "विरामोऽवसानम्",
     hindiExplanation = "वर्णों के अभाव (विराम) की अवसान संज्ञा होती है।",
     type = SutraType.SAMJNA,
     chapter = 1,
     pada = 4,
     optional = false,
-    kramaValue = 140108,
+    kramaValue = 140110,
     role = SutraRole.Samjna,
     action = SutraAction.SAMJNA,
     scope = SutraScope.DERIVATION,
@@ -40,7 +40,7 @@ object ViramoAvasanamSutra : Sutra<DerivationState, DerivationChange>(
         // We use a special ID to mark the 'end' of the derivation as having avasāna status.
         return DerivationChange(
             state = context.withSamjnas(setOf(SamjnaAssignment("avasana", Samjna.AC))),
-            explanation = "1.4.108: Recognized avasāna (end of word)."
+            explanation = "1.4.110: Recognized avasāna (end of word)."
         )
     }
 }

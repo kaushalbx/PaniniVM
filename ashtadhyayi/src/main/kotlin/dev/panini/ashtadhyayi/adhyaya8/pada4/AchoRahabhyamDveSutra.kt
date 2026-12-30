@@ -28,7 +28,8 @@ object AchoRahabhyamDveSutra : Sutra<DerivationState, DerivationChange>(
         return (2..sounds.lastIndex).filter { i ->
             val target = sounds[i].varna
             val next = sounds.getOrNull(i + 1)?.varna
-            (!atJoin || state.isJoinSite(listOfNotNull(sounds[i - 2], sounds[i - 1], sounds[i], sounds.getOrNull(i + 1)).map { it.termId to it.index })) &&
+            !SarvatraShakalyasyaSutra.bars(state) && sounds.map { it.varna }.let { said -> !TriprabhrtishuShakatayanasyaSutra.bars(state, said, i) && !DirghadAcaryanamSutra.bars(state, said, i) } &&
+                (!atJoin || state.isJoinSite(listOfNotNull(sounds[i - 2], sounds[i - 1], sounds[i], sounds.getOrNull(i + 1)).map { it.termId to it.index })) &&
                 engine.contains(Pratyahara.AC, sounds[i - 2].varna) &&
                 sounds[i - 1].varna in setOf(Vyanjana.RA, Vyanjana.HA) &&
                 engine.contains(Pratyahara.YAR, target) &&

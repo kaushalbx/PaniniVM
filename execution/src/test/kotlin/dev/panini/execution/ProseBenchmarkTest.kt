@@ -16,6 +16,9 @@ class ProseBenchmarkTest {
     /** Written after the engine had been corrected by the first set, so its first run says how new prose fares. */
     private val fresh = rowsOf("prose_benchmark_fresh")
 
+    /** Written after the engine had been corrected by the second set as well. */
+    private val third = rowsOf("prose_benchmark_third")
+
     private fun rowsOf(name: String) = javaClass.getResource("/$name.txt")!!.readText().lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split("|").map(String::trim) }
 
     /** Rows whose right answer needs the sense of the sentence, which its words do not state. They are still counted as wrong. */
@@ -26,12 +29,10 @@ class ProseBenchmarkTest {
         "पतॢँ + लङ् + तिप्: N at 2, not -",
         // The instrumental beside a causative is the one made to act (ओदनं पाचयति देवदत्तेन) unless, like a trunk, it cannot act.
         "मूलँ + णिच् + लट् + तिप्: K at 2, not N",
-        // यद् … तद् with no particle between two finite verbs: the reader takes one verb to a sentence.
-        "यद् + सुँ परिश्रम + अम् कृ + लट् + तिप् तद् + सुँ", "(the same sentence)",
-        // भष् is listed without an object, though "to bark at" takes one.
-        "भष् + लट् + तिप्: - at 3, not M",
-        // 2.3.32 and 2.3.72 both stand beside मनुष्य, and विना may go with either instrumental.
-        "विद्या + टा विना मनुष्य + सुँ")
+        // A statement keeps एव out of its words, since it adds nothing a program could do.
+        "धर्मः मनुष्यम् रक्षति, not धर्मः एव मनुष्यम् रक्षति", "(the same sentence)",
+        // पठितुं पाठशालां गच्छति: 1.4.49 lets the one accusative go with either action, and the engine asks rather than chooses.
+        "पठ् + तुमुँन् पाठशाला + अम् गमॢँ + लट् + तिप्: ! AMBIGUOUS_ATTACHMENT")
 
     private fun report(part: String, wrong: List<String>, asked: Int) {
         System.getenv("PANINI_FORM_REPORT")?.let { java.io.File("$it-prose-$part.txt").writeText("${asked - wrong.size} of $asked\n" + wrong.joinToString("\n")) }
@@ -40,6 +41,7 @@ class ProseBenchmarkTest {
 
     @Test fun words() = words("words", rows)
     @Test fun freshWords() = words("fresh-words", fresh)
+    @Test fun thirdWords() = words("third-words", third)
 
     private fun words(part: String, rows: List<List<String>>) {
         var asked = 0
@@ -55,13 +57,14 @@ class ProseBenchmarkTest {
 
     @Test fun karakas() = karakas("karakas", rows)
     @Test fun freshKarakas() = karakas("fresh-karakas", fresh)
+    @Test fun thirdKarakas() = karakas("third-karakas", third)
 
     private fun karakas(part: String, rows: List<List<String>>) {
         var asked = 0
         val wrong = rows.flatMap { (source, _, wanted) ->
             val found = runCatching {
                 val analysis = requireNotNull(VyakaranamExecutionAdapter.analyzeGrammar(PaniniParser().parse("$source ।")))
-                val relations = analysis.frames.flatMap { frame -> frame.relations + frame.purposeKarakas.map { it.relation } }.filter { it.participant.pada is SubantaPada }.associateBy { it.participant.pada.sourceText.filterNot(Char::isWhitespace) }
+                val relations = analysis.frames.flatMap { frame -> frame.relations + frame.purposeKarakas.map { it.relation } + frame.nominalKarakas.map { it.relation } }.filter { it.participant.pada is SubantaPada }.associateBy { it.participant.pada.sourceText.filterNot(Char::isWhitespace) }
                 Regex("\\S+(?: \\+ \\S+)*").findAll(source).map { it.value.filterNot(Char::isWhitespace) }.filter { dev.panini.core.SupAffix.fromUpadesha(it.substringAfterLast("+")) != null }.map { relations[it] }.map { relation ->
                     when (val role = relation?.resolution) { is FrameKarakaResolution.Resolved -> marks[role.karaka] ?: '-'; is FrameKarakaResolution.Ambiguous -> '?'; else -> '-' } }.joinToString("")
             }.getOrElse { "! ${it.message?.take(120)}" }

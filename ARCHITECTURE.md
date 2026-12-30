@@ -105,7 +105,7 @@ capability approvals.
 
 ## Implementation coverage
 
-- 3,771 registered executable Aṣṭādhyāyī sūtras out of the 3,959-sūtra catalog (`cli --coverage`),
+- All 3,983 Aṣṭādhyāyī sūtras of the Kāśikā's numbering are registered (`cli --coverage`),
   across derivation,
   Sandhi, Samāsa, Kāraka, and Vibhakti scopes.
 - 33 declaratively registered Uṇādipāṭha sūtras.

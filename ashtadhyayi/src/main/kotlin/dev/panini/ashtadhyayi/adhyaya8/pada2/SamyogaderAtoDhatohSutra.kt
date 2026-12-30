@@ -16,7 +16,7 @@ object SamyogaderAtoDhatohSutra : Sutra<DerivationState, DerivationChange>(
     private fun site(context: DerivationState) = context.nisthaSite()?.takeIf {
         val v = it.root.varnas
         !it.isNudadi() && v.size >= 3 && v.last() == Svara.AA && v[0] is Vyanjana && v[1] is Vyanjana && v.any { s -> s in yan } }
-    override fun matches(context: DerivationState) = site(context) != null
+    override fun matches(context: DerivationState) = "6.1.36" !in context.appliedSutras && (site(context) != null)
     override fun apply(context: DerivationState) = DerivationChange(
         context.nisthaNatva(requireNotNull(site(context)), sutra), "8.2.43 replaces the niṣṭhā त with न after a cluster-initial आ-final root.")
 }

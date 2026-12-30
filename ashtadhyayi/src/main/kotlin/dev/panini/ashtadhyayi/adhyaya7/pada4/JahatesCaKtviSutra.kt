@@ -34,7 +34,7 @@ object JahatesCaKtviSutra : Sutra<DerivationState, DerivationChange>(
         return root.takeIf { next.upadesha == "क्त्वा" }
     }
 
-    override fun matches(context: DerivationState) = root(context) != null
+    override fun matches(context: DerivationState) = "7.4.44" !in context.appliedSutras && root(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))

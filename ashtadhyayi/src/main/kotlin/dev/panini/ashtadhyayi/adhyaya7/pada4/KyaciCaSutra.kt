@@ -26,7 +26,8 @@ object KyaciCaSutra : Sutra<DerivationState, DerivationChange>(
             (!context.context.has(DerivationalEnvironment.CHANDAS) || stem.upadesha == "पुत्र")
     }?.first
 
-    override fun matches(context: DerivationState) = stem(context) != null
+    // The nipātas of 7.4.34 and 7.4.36–7.4.38 keep their आ.
+    override fun matches(context: DerivationState) = context.appliedSutras.none { it in setOf("7.4.34", "7.4.36", "7.4.37", "7.4.38") } && stem(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = requireNotNull(stem(context))

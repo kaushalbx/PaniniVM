@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya1Pada4 {
     val sutras: List<Sutra<*, *>> = listOf(
-        NahKyeSutra, SitiCaSutra, VamiSutra, AkadaradEkaSamjnaSutra,
+        ParahSamnikarshahSamhitaSutra, VibhaktishCaSutra, SupahSutra, TanyEkavacanadvivacanabahuvacananiSutra, TingasTriniTriniSutra, TanganavAtmanepadamSutra, LahParasmaipadamSutra, ShesheprathamahSutra, AsmadyuttamahSutra, PrahaseCaManyopapadeSutra, YushmadyupapadeSutra, DvyekayorDvivacanaikavacaneSutra, BahushuBahuvacanamSutra, AyasmayadiniChandasiSutra, ShashthiyuktashChandasiVaSutra, NeyanguvangsthanavastriSutra, DirghamCaSutra, SamyogeGuruSutra, HrasvamLaghuSutra, VyavahitashCaSutra, ChandasiPareApiSutra, TePragDhatohSutra, KarmapravacaniyahSutra, PragrishvarannipatahSutra, VibhashaKrnyiAdhiSutra, AdhirIshvareSutra, ApihPadarthaSutra, AtirAtikramaneCaSutra, SuhPujayamSutra, AdhipariAnarthakauSutra, PratihPratinidhipratidanayohSutra, AbhirAbhageSutra, LakshanetthambhutaSutra, AngMaryadavacaneSutra, ApapariVarjaneSutra, UpoAdhikeCaSutra, HineAnuSutra, TrtiyartheAnuSutra, AnurLakshaneSutra, JivikopanishadavAupamyeSutra, PradhvamBandhaneSutra, NityamHastePanauSutra, MadhyePadeNivacaneCaSutra, AnatyadhanaUrasimanasiSutra, UpajeAnvajeSutra, VibhashaKrnyiSutra, TiroAntardhauSutra, AdoAnupadesheSutra, AcchaGatyarthavadeshuSutra, AstamCaSutra, PuroAvyayamSutra, KanemanasiSutra, AntarAparigraheSutra, BhushaneAlamSutra, AdaranadarayohSadasatiSutra, AnukaranamCanitiparamSutra, NahKyeSutra, SitiCaSutra, VamiSutra, AkadaradEkaSamjnaSutra,
         VipratisedheParamKaryamSutra,
         KarakeSutra,
         YasmatPratyayaVidhiSutra,

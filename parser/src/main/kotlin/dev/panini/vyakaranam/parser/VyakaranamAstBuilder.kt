@@ -464,6 +464,7 @@ class VyakaranamAstBuilder {
             ?: run {
             val statements = context.vakya().mapTo(mutableListOf<ProgramNode>()) { Invocation(buildVakya(it)) }
             val connectors = context.vakyaSambandha().mapTo(mutableListOf()) { it.text }
+            if (connectors.isEmpty() && statements.size == 2) connectors += SequenceConnector.YATTAD.surface
             while ("इति" in connectors) {
                 val boundary = connectors.indexOf("इति")
                 val quoted = statements[boundary] as? Invocation
@@ -478,7 +479,7 @@ class VyakaranamAstBuilder {
                 connectors.removeAt(boundary)
             }
             connectors.forEachIndexed { index, connector ->
-                if (connector == SequenceConnector.SAMUCCAYA.surface) {
+                if (connector == SequenceConnector.SAMUCCAYA.surface || connector == SequenceConnector.YATTAD.surface) {
                     // जलं च पिबति: च stands after the first word of its own clause, so words after the verb open the next one.
                     val preceding = (statements.getOrNull(index) as? Invocation)?.vakya as? AkhyataVakya
                         ?: return@forEachIndexed

@@ -44,6 +44,7 @@ object UrRtSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun applyAll(state: DerivationState): List<DerivationChange> {
         val (root, at) = requireNotNull(target(state))
+        if (NityamChandasyUrRtSutra.binds(state)) return listOf(NityamChandasyUrRtSutra.keep(apply(state)))
         // 7.1.101 waits for this choice, so its इर् is the other alternative: अचिकीर्तत्.
         if (root.varnas[at] == Svara.RR) return listOf(apply(state), DerivationChange(state.replaceTermVarna(root.id, at, listOf(Svara.I, Vyanjana.RA), "7.1.101"),
             "7.4.7 declined: 7.1.101 puts इर् for the ॠ."))

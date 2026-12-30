@@ -36,6 +36,10 @@ class SamasaRuleRowsTest {
         2.2.5|मास जात:SASTHI|TATPURUSA MEASURE_DIMENSION||मासजातः
         2.2.7|ईषत् कडार:QUALITY|TATPURUSA||ईषत्कडारः
         2.2.22|उच्चैस् कृत्य:LYAP|UPAPADA_TATPURUSA||=उच्चैःकृत्य/=उच्चैᳵकृत्य
+        6.1.13|कारीषगन्ध्या:STRI:SASTHI:SHYANG पुत्र|TATPURUSA||कारीषगन्धीपुत्रः
+        6.1.13|कौमुदगन्ध्या:STRI:SASTHI:SHYANG पति|TATPURUSA||कौमुदगन्धीपतिः
+        6.1.14|कारीषगन्ध्या:STRI:SHYANG बन्धु|BAHUVRIHI||कारीषगन्धीबन्धुः
+        6.1.13|कौमुदगन्ध्या:STRI:SASTHI:SHYANG पुत्र|TATPURUSA||कौमुदगन्धीपुत्रः
         2.2.26|दक्षिणा:STRI:दक्षिण पूर्वा:STRI|BAHUVRIHI BETWEEN_QUARTERS|STRI|दक्षिणपूर्वा
     """.trimIndent().lines()
 
@@ -77,6 +81,15 @@ class SamasaRuleRowsTest {
         assertEquals(listOf("पटु", "गुप्त"), DvandveGhiSutra.ordered(context("गुप्त", "पटु"))?.map { it.upadesha })
         for (words in listOf(listOf("गुप्त", "पटु"), listOf("पटु", "गुप्त")))
             assertEquals("पटुगुप्तौ", SamasaEngine().derive(words.map { SamasaPada(it, Vibhakti.PRATHAMA) }, SamasaType.DVANDVA).final.surface)
+    }
+
+    /** 7.4.14, 7.4.15 with 5.4.153, 5.4.154. */
+    @Test
+    fun `the vowel before kap`() {
+        fun forms(last: SamasaPada, vararg relations: SamasaSemanticRelation) = SamasaEngine().derive(listOf(SamasaPada("बहु"), last), SamasaType.BAHUVRIHI, Linga.PUMS, semanticRelations = relations.toSet())
+            .let { listOf(it.final.surface) + it.samasaResolution!!.alternatives.map { other -> other.surface } }.toSet()
+        assertEquals(setOf("बहुकुमारीकः"), forms(SamasaPada("कुमारी", linga = Linga.STRI)))
+        assertEquals(setOf("बहुखट्वाकः", "बहुखट्वकः", "बहुखट्वः"), forms(SamasaPada("खट्वा", linga = Linga.STRI, stemFormation = NominalStemFormation.AP), SamasaSemanticRelation.RESIDUAL_KAP_OPTION))
     }
 
     /** PuranagunaSutra: छात्राणां पञ्चमः is not compounded. */

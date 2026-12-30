@@ -26,7 +26,7 @@ object KeNahSutra : Sutra<DerivationState, DerivationChange>(
 
     /** अभीक is given whole by 5.2.74. */
     private fun target(state: DerivationState) = state.taddhitaJunction()?.takeIf {
-        it.affix.varnas.firstOrNull() == Vyanjana.KA && it.affix.upadesha != "कप्" && it.stem.varnas.last() in short && "5.2.74" !in state.appliedSutras }
+        it.affix.varnas.firstOrNull() == Vyanjana.KA && !NaKapiSutra.bars(it.affix) && it.stem.varnas.last() in short && "5.2.74" !in state.appliedSutras }
 
     override fun matches(context: DerivationState) = target(context) != null
 

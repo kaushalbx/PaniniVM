@@ -23,7 +23,7 @@ object JhalyUpottamamSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
     stage = SutraStage.SVARA,
 ), DerivationSutra {
-    override fun matches(context: DerivationState) = SvaraMark.SHAT_JHALADI in context.context.svaraStep?.marks.orEmpty()
+    override fun matches(context: DerivationState) = SvaraMark.SHAT_JHALADI in context.context.svaraStep?.marks.orEmpty() && context.context.svaraStep?.sup?.chandas != false // else 6.1.181
 
     override fun apply(context: DerivationState): DerivationChange {
         val step = requireNotNull(context.context.svaraStep)

@@ -74,6 +74,7 @@ object SarvadhatukardhadhatukayohSutra : Sutra<DerivationState, DerivationChange
         if (dev.panini.ashtadhyayi.adhyaya3.pada1.IjashChaSutra.matches(context)) return false
         if ("3.4.117" in context.appliedSutras && context.effectiveContext.rupa.lakara == Lakara.LIT) return false // सुन्विरे: the श्नु is ṅit.
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
+        if ("7.4.45" in context.appliedSutras) return false // धिषीय
         // Jurisdictional check: Must be in the Aṅga section
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms.any { it.kind == TermKind.DHATU && it.sourceDhatuId in setOf("02.0071", "02.0072") }) return false // 1.1.6: दीध्यन

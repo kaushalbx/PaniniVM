@@ -11,6 +11,7 @@ import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya2.pada1.*
 import dev.panini.ashtadhyayi.adhyaya2.pada2.*
 import dev.panini.ashtadhyayi.adhyaya2.pada4.*
+import dev.panini.ashtadhyayi.adhyaya1.pada2.GostriyorUpasarjanasyaSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.*
 import dev.panini.ashtadhyayi.adhyaya6.pada3.*
 import dev.panini.core.Linga
@@ -600,8 +601,12 @@ class SamasaEngine(
         val orLinga=selected.firstNotNullOfOrNull { formed(it, context)?.orLinga }
         val competitors=matchingOptionalCompetitors(context,selected)
         if(optional.isEmpty() && competitors.isEmpty() && declined.isEmpty() && orLinga==null) return emptyList()
+        val kap=SesadVibhasaCanonicalSutra as Sutra<SamasaRuleContext, SamasaRuleResult>
+        val shortening=GostriyorUpasarjanasyaSutra as Sutra<SamasaRuleContext, SamasaRuleResult>
         val omittedSelections=(1 until (1 shl optional.size)).map { omittedMask ->
             selected.filter { rule -> rule !in optional || omittedMask and (1 shl optional.indexOf(rule))==0 }
+                // Without कप्, 7.4.14 no longer keeps the vowel long: बहुखट्वः.
+                .let { kept -> if (kap in selected && kap !in kept && shortening !in kept && GostriyorUpasarjanasyaSutra.matchesWithoutKap(context)) kept + shortening else kept }
         }
         val competitorSelections=competitors.map { competitor ->
             selected.filter { it.samasaPhase!=competitor.samasaPhase }+competitor
@@ -793,7 +798,7 @@ class SamasaEngine(
         return samasaSutras.asSequence()
             .filter { candidate ->
                 val sutra=candidate as Sutra<*,*>
-                sutra.optional && sutra.number !in selectedNumbers && candidate.samasaPhase in replaceablePhases &&
+                sutra.optional && candidate.takenByDefault && sutra.number !in selectedNumbers && candidate.samasaPhase in replaceablePhases &&
                     (candidate is UniversalSamasaTransformation || candidate.samasaType==context.samasaType || (context.samasaType==SamasaType.KARMADHARAYA && candidate.samasaType==SamasaType.TATPURUSA)) &&
                     (candidate.samasaPhase!=SamasaRulePhase.SAMASANTA || !isSamasantaProhibited(candidate, context) || PathoVibhasaSutra.matches(context)) && candidate.matches(context)
             }

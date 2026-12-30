@@ -38,7 +38,7 @@ object LyapiLaghupurvatSutra : Sutra<DerivationState, DerivationChange>(
         if (root.varnas.last() !is Vyanjana || vowel.isDirgha) return null
         // The vowel is light only when 7.2.116 and 7.3.86 leave it so: an अदन्त root (6.4.48, 1.1.57), a मित्
         // root (6.4.92) or one whose guṇa is barred.
-        val staysLight = "6.4.48" in context.appliedSutras ||
+        val staysLight = dev.panini.ashtadhyayi.adhyaya1.pada1.AcahParasminPurvavidhauSutra.standsBetween(context, "6.4.48") ||
             (if (vowel == Svara.A) (root.sourceDhatuId == "10.0124" || MitDhatus.isMit(root.surface) || MitDhatus.isMitIn(context, root)) else root.blocksNicGuna)
         return context.terms[index].takeIf { staysLight }
     }

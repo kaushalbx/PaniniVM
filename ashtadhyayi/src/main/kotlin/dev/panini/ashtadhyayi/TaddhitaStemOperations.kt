@@ -31,7 +31,7 @@ internal val an = listOf(Svara.A, Vyanjana.NA)
 internal val ishthemeyas = setOf("इमनिँच्", "इष्ठन्", "ईयसुँन्")
 
 /** The place of the ṭi (1.1.64): the last vowel and what follows it. */
-internal fun DerivationTerm.tiIndex() = varnas.indexOfLast { it is Svara }
+internal fun DerivationTerm.tiIndex() = dev.panini.ashtadhyayi.adhyaya1.pada1.AcoAntyadiTiSutra.index(varnas)
 
 internal fun DerivationState.forbid(at: TaddhitaJunction, rule: String, sutra: String) = blockAtBoundary(rule, at.stem.id, at.affix.id, sutra)
 internal fun DerivationState.forbidden(at: TaddhitaJunction, rule: String) = isBlockedAtBoundary(rule, at.stem.id, at.affix.id)

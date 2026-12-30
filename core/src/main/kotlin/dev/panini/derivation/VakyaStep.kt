@@ -44,6 +44,8 @@ data class VakyaWord(
     val visheshavacana: Boolean = false,
     /** The place of the verb a particle goes with. Unsaid, it is the next verb, or else the last one before it. */
     val withVerb: Int? = null,
+    /** The word goes with the vocative right after it: परशुना in परशुना वृश्चन् (2.1.2, तन्निमित्तग्रहणम्). */
+    val parangavat: Boolean = false,
 )
 
 /** The word at [at] in its sentence. [absent] holds the vocatives that count as not there (8.1.72), and [amantrita] the one being judged. */

@@ -1,5 +1,8 @@
 package dev.panini.derivation
 
+import dev.panini.ashtadhyayi.adhyaya6.pada1.DivoJhalSutra
+import dev.panini.ashtadhyayi.adhyaya6.pada1.NaGoshvanSutra
+import dev.panini.ashtadhyayi.adhyaya6.pada1.NonGdhatvohSutra
 import dev.panini.core.Linga
 import dev.panini.core.SamasaType
 import dev.panini.core.Vacana
@@ -50,7 +53,20 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
 
     fun tinanta(request: TingantaDerivationRequest): List<AccentedForm> = of(tinantaEngine.derive(request))
 
-    fun krdanta(request: KrdantaDerivationRequest): List<AccentedForm> = of(krdantaEngine.derive(request))
+    fun krdanta(request: KrdantaDerivationRequest): List<AccentedForm> = of(krdantaEngine.derive(request)).flatMap { named(it) }.distinctBy { it.word }
+
+    /**
+     * A [word] that 6.1.160 or 6.1.201–6.1.221 may name, from the accent it has by its affix: क्ष॒य, but क्षय॑ as a dwelling. [senses] say what is meant by it and [affix] is
+     * the one that ends it, where a sūtra asks for them; the speaker states both.
+     */
+    fun named(word: AccentedWord, senses: Set<ShabdaSense> = emptySet(), affix: String? = null): List<AccentedForm> = named(AccentedForm(word, emptyList()), senses, affix)
+
+    private fun named(form: AccentedForm, senses: Set<ShabdaSense> = emptySet(), affix: String? = null): List<AccentedForm> {
+        val state = DerivationState(listOf(DerivationTerm("shabda", form.surface, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL,
+            svaraAssignments = form.word.accents.mapIndexed { i, accent -> SvaraAssignment(i, accent, SvaraAssignmentSource.Lexical("word")) })
+        val step = SvaraStep(form.surface, 0, 0, form.word.accents.lastIndex, 0, emptySet(), shabda = ShabdaSvara(form.surface, senses, affix))
+        return SvaraWalk.all(state, listOf(step)).map { form(form.surface, it.state, form.applications + it.applications) }.ifEmpty { listOf(form) }
+    }
 
     /** The accents of a verb or kṛt word already derived. */
     fun accented(result: DerivationResult): List<AccentedForm> = of(result)
@@ -85,13 +101,14 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         // A stem with two accents (वनस्पति) moves only the last; the vocative has one again.
         val earlier = if (vocative) emptyList() else stem.accents.indices.filter { it < carrier && stem.accents[it] != AccentType.ANUDATTA }
         val stemLast = stem.accents.lastIndex
-        val yan = carrier == stemLast && result.applications.any { it.sutra in setOf("6.1.77", "6.4.82", "6.4.83") }
+        val yan = carrier == stemLast && stem.surface != "दिव्" /* द्युभ्याम् (6.1.131): the य् is within the stem */ && result.applications.any { it.sutra in setOf("6.1.77", "6.4.82", "6.4.83") }
         val dropped = carrier == stemLast && result.applications.any { it.sutra in setOf("6.4.134", "6.4.142", "6.4.143", "7.1.88") }
         val sarvanamasthana = vibhakti == Vibhakti.PRATHAMA || vibhakti == Vibhakti.DVITIYA && vacana != Vacana.BAHUVACANA
         // The ending begins after the stem's last vowel, unless that vowel is gone or joined with the ending's own.
         val endingFirst = (if (yan || dropped) stemLast else stemLast + 1).coerceAtMost(total - 1)
-        val ending = { marks: Set<SvaraMark> -> SvaraStep("सुप्", 0, endingFirst, total - 1, (endingFirst - 1).coerceAtLeast(0), marks) }
         val firstSound = sounds.withIndex().filter { (_, v) -> v is Svara }.map { it.index }.let { at -> sounds.getOrNull(at[endingFirst] - 1) }
+        val sup = SupSvara(stem.surface, vibhakti, vacana, firstSound, chandas, sourceSuffixUpadeshas)
+        val ending = { marks: Set<SvaraMark> -> SvaraStep("सुप्", 0, endingFirst, total - 1, (endingFirst - 1).coerceAtLeast(0), marks, sup = sup.takeIf { !vocative }) }
         val lastStemVowel = stem.surface.toVarnas().last { it is Svara }
         val oblique = vibhakti !in setOf(Vibhakti.PRATHAMA, Vibhakti.DVITIYA)
         val nam = vibhakti == Vibhakti.SASTHI && vacana == Vacana.BAHUVACANA && firstSound in setOf(Vyanjana.NA, Vyanjana.NNA) &&
@@ -102,6 +119,7 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
             stem.surface == "तिसृ" && vibhakti == Vibhakti.PRATHAMA && vacana == Vacana.BAHUVACANA -> setOf(SvaraMark.TISR_JAS)
             !sarvanamasthana && chandas && AncuStems.names(stem.surface) -> setOf(SvaraMark.ANC_VIBHAKTI)
             "6.4.138" in result.applications.map { it.sutra } -> setOf(SvaraMark.CAU)
+            DivoJhalSutra.bars(sup) -> setOf(SvaraMark.PIT_OR_SUP)
             !sarvanamasthana && stem.surface in udidam -> setOf(SvaraMark.UDIDAM)
             // अष्टाभिः with the आ of 7.2.84; अष्टभिः keeps 6.1.180.
             stem.surface == "अष्टन्" && oblique && surface.startsWith("अष्टा") && firstSound is Vyanjana && vibhakti != Vibhakti.SASTHI -> setOf(SvaraMark.ASHTAN_DIRGHA)
@@ -120,7 +138,7 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val placed = result.final.copy(appliedSutras = emptyList(), svaraNimittas = emptyList(),
             svaraAssignments = listOf(SvaraAssignment(carrier.coerceAtMost(total - 1), stem.accents[carrier], SvaraAssignmentSource.Lexical("stem"))))
         if (yan && marks == setOf(SvaraMark.PIT_OR_SUP)) {
-            val junction = SvaraJunction(SvaraJunctionKind.YAN, stem.accents[carrier], AccentType.ANUDATTA, endingFirst, padadi = false, ajadiVibhakti = !sarvanamasthana)
+            val junction = SvaraJunction(SvaraJunctionKind.YAN, stem.accents[carrier], AccentType.ANUDATTA, endingFirst, padadi = false, ajadiVibhakti = !sarvanamasthana && !NonGdhatvohSutra.bars(sourceSuffixUpadeshas))
             return AccentedSandhi.settle(placed.copy(svaraAssignments = List(total) { i ->
                 SvaraAssignment(i, AccentType.ANUDATTA, SvaraAssignmentSource.Lexical("stem")) }), junction).map { (state, done) -> form(surface, state, done).with(earlier) }
         }
@@ -144,10 +162,8 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         return SvaraWalk.all(state, listOf(step)).single().let { form(surface, it.state, it.applications) }
     }
 
-    /** सौ एकाच् (6.1.168), without the stems 6.1.182 keeps out: गो, श्वन्, those ending in अ or आ before सुँ, राज्, क्रुञ्च्, कृत्. */
-    private fun ekacInSu(stem: AccentedWord, vowel: dev.panini.shiksha.Varna): Boolean = stem.accents.size == 1 &&
-        stem.surface !in setOf("गो", "श्वन्", "राज्", "क्रुञ्च्", "कृत्") &&
-        !(vowel in setOf(Svara.A, Svara.AA) && stem.surface.toVarnas().last() is Svara)
+    /** सौ एकाच् (6.1.168), without the stems 6.1.182 keeps out. */
+    private fun ekacInSu(stem: AccentedWord, vowel: dev.panini.shiksha.Varna): Boolean = stem.accents.size == 1 && !NaGoshvanSutra.bars(stem.surface, vowel)
 
     /** षट्त्रिचतुर्: the numerals of 1.1.24, एकादशन् and the rest included, with त्रि and चतुर्. */
     private fun isShatTriCatur(stem: String) = stem == "त्रि" || stem == "चतुर्" || dev.panini.sankhya.ShatNumeralIdentity.contains(stem.toVarnas())

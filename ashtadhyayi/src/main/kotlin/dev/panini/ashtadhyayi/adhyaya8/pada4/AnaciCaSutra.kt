@@ -33,6 +33,7 @@ object AnaciCaSutra : Sutra<DerivationState, DerivationChange>(
         val putra = NadinyAkroshePutrasyaSutra.forbidden(state, sounds.map { it.varna })
         return (1..sounds.lastIndex).filter { i ->
             i !in putra &&
+            !SarvatraShakalyasyaSutra.bars(state) && sounds.map { it.varna }.let { said -> !TriprabhrtishuShakatayanasyaSutra.bars(state, said, i) && !DirghadAcaryanamSutra.bars(state, said, i) } &&
             run {
             val target = sounds[i].varna
             val next = sounds.getOrNull(i + 1)?.varna

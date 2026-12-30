@@ -17,6 +17,12 @@ internal class PvmSequenceExecutor {
         executeNode: (dev.panini.vyakaranam.ast.ProgramNode) -> List<ExecutionResult>,
         executePipedInvocation: (Invocation, ExecutionScope, InjectedKarmanBinding) -> List<ExecutionResult>,
     ): List<ExecutionResult> {
+        if (SequenceConnector.YATTAD in node.connectorKinds) throw PvmSemanticException(ExecutionDiagnostic(
+            code = "RELATIVE_STATEMENT",
+            message = "यत्तदोः वाक्यम् इदं सामान्यम्, न आज्ञा। (A यः … सः sentence states something in general and gives no command. " +
+                "To choose members of a list, name the list in the locative or genitive: सूच्यां ये … तान् ….)",
+            offendingText = node.sourceText,
+        ))
         val independentConnectors = setOf(
             SequenceConnector.SAMUCCAYA,
             SequenceConnector.VAKYANTARA,

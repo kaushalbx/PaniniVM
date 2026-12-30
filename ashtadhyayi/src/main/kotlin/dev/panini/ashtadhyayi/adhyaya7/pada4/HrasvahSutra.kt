@@ -20,6 +20,7 @@ object HrasvahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
+        if (!("6.1.7" !in context.appliedSutras)) return false
         // 7.4.94 दीर्घो लघोः is the later, specific lengthening: अचीकरत्.
         if ("7.4.94" in context.appliedSutras) return false
         // So is the ई of 7.4.4: अपीप्यत्.

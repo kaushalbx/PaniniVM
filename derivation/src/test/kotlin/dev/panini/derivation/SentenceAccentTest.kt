@@ -22,7 +22,7 @@ class SentenceAccentTest {
         val said = parts.drop(3).associate { it.substringBefore('=') to it.substringAfter('=') }
         return SentenceWord(AccentedWord.of(parts[0], parts[1].toInt().takeIf { it >= 0 }), VakyaWord(parts[0], kinds.getValue(parts[2]), said["s"] ?: parts[0],
             said["l"]?.let(Lakara::valueOf), said["p"]?.let(Purusha::valueOf), said["n"]?.let(Vacana::valueOf), said["c"]?.let(Vibhakti::valueOf), said["d"],
-            padadi = "q" in said, visheshavacana = "v" in said))
+            padadi = "q" in said, visheshavacana = "v" in said, parangavat = "g" in said))
     }
 
     @Test fun `the examples of the Kashika`() {
@@ -43,6 +43,13 @@ class SentenceAccentTest {
     @Test fun `a sentence as it is written`() {
         val words = listOf("यः:0:S:s=यद्", "प्र:0:G", "पचति:0:T", "सः:0:S", "प्र:0:G", "खादति:0:T").map(::word)
         assertEquals("यः प्र॒ पच॑ति सः प्र खा॒द॒ति॒", SentenceAccent().first(words).joinToString(" ") { it.marked() })
+    }
+
+    @Test fun `2_1_2 a word is part of the vocative it goes with`() {
+        fun said(vararg words: String) = SentenceAccent().first(words.map(::word)).joinToString(" ") { form -> form.word.accents.joinToString("") { if (it == AccentType.UDATTA) "U" else "a" } }
+        assertEquals("Uaaa aa", said("परशुना:1:S:g=1", "वृश्चन्:0:A"))
+        assertEquals("Uaa aa", said("मद्राणाम्:1:S:g=1", "राजन्:0:A"))
+        assertEquals("aa aaaa aa", said("एहि:-1:S", "परशुना:1:S:g=1", "वृश्चन्:0:A"))
     }
 
     /** The accent that 6.1.120 and 6.1.121 ask for comes from 8.1.28 and 8.1.30. */

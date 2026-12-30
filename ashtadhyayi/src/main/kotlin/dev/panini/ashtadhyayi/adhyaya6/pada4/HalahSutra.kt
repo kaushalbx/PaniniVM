@@ -34,7 +34,7 @@ object HalahSutra : Sutra<DerivationState, DerivationChange>(
         val last = root.varnas.lastIndex
         if (last < 1 || root.varnas[last - 1] !is Vyanjana || root.varnas[last] !in lengthened) return null
         val fromSamprasarana = context.substitutions.any {
-            it.targetId == root.id && it.sutra in setOf("6.1.15", "6.1.16", "6.1.23", "6.1.24") && it.sourceVarnaIndex == last &&
+            it.targetId == root.id && it.sutra in setOf("6.1.15", "6.1.16", "6.1.23", "6.1.24", "6.1.25", "6.1.26") && it.sourceVarnaIndex == last &&
                 it.replacementVarnas.singleOrNull() == root.varnas[last]
         }
         return root.takeIf { fromSamprasarana }

@@ -61,7 +61,7 @@ internal object SvaraSteps {
         val rupa = state.effectiveContext.rupa
         val lakara = rupa.lakara ?: return null
         // अट् and आट् are udātta (6.4.71–6.4.72); without them (6.4.74) only a stem in सिच् is worked out.
-        if (lakara in setOf(Lakara.LANG, Lakara.LUNG, Lakara.LRNG, Lakara.LET)) return if (lakara == Lakara.LUNG && "6.4.74" in state.appliedSutras) sijanta(state, entry, total) else null
+        if (lakara in setOf(Lakara.LANG, Lakara.LUNG, Lakara.LRNG, Lakara.LET)) return if (lakara == Lakara.LUNG && "6.4.74" in state.appliedSutras) canganta(state, entry, total) ?: sijanta(state, entry, total) else null
         // Endings that are not the tiṅ asked for (वेद, आह) or have an ईट् before them (स्तवीति) are not worked out.
         if (state.appliedSutras.any { it in setOf("3.4.83", "3.4.84", "7.4.65", "7.3.95") }) return null
         val affix = TingAffix.select(rupa.purusha ?: return null, rupa.vacana ?: return null, rupa.pada?.takeIf { it != PadaType.UBHAYAPADA } ?: return null) ?: return null
@@ -132,6 +132,17 @@ internal object SvaraSteps {
         }
     }
 
+    /** A stem in चङ् (6.1.218): the accent is on the चङ्, or on the vowel before it. The ending is anudātta (6.1.186). */
+    private fun canganta(state: DerivationState, entry: Dhatu, total: Int): List<SvaraStep>? {
+        if ((state.allEffectiveTerms + state.droppedTerms).none { it.upadesha == "चङ्" }) return null
+        val rupa = state.effectiveContext.rupa
+        val affix = TingAffix.select(rupa.purusha ?: return null, rupa.vacana ?: return null, rupa.pada?.takeIf { it != PadaType.UBHAYAPADA } ?: return null) ?: return null
+        val ending = when (affix) { TingAffix.TIP, TingAffix.SIP, TingAffix.MIP, TingAffix.JHI, TingAffix.IT -> 0; TingAffix.VAHI, TingAffix.MAHING -> 2; else -> 1 }
+        val at = (total - 1 - ending).coerceAtLeast(0)
+        val steps = listOf(step(entry.upadesha, 0, (at - 1).coerceAtLeast(0), marks = arrayOf(SvaraMark.DHATU)), step("चङ्", 0, at, marks = arrayOf(SvaraMark.CANG)))
+        return if (ending == 0) steps else steps + step(affix.upadesha, 0, total - 1, marks = arrayOf(SvaraMark.LASARVADHATUKA_ANUDATTA))
+    }
+
     /** A stem in सिच् (6.1.187): the accent is on its first vowel, or else on the इट्, or on the ending where there is none. */
     private fun sijanta(state: DerivationState, entry: Dhatu, total: Int): List<SvaraStep>? {
         val terms = state.allEffectiveTerms + state.droppedTerms
@@ -192,6 +203,7 @@ internal object SvaraSteps {
     private val krtAffixes = mapOf(
         KrtAffix.KTA to Krt(1), KrtAffix.KTAVATU to Krt(2), KrtAffix.KTVA to Krt(1), KrtAffix.KVASU to Krt(1),
         KrtAffix.LYAP to Krt(1, SvaraMark.LIT), KrtAffix.NVUL to Krt(2, SvaraMark.LIT), KrtAffix.LYUT to Krt(2, SvaraMark.LIT),
+        KrtAffix.NAMUL to Krt(1, SvaraMark.LIT, SvaraMark.NAMUL),
         KrtAffix.TUMUN to Krt(1, SvaraMark.NNIT), KrtAffix.KTIN to Krt(1, SvaraMark.NNIT), KrtAffix.GHAN to Krt(1, SvaraMark.NNIT),
         KrtAffix.TAVYAT to Krt(2, SvaraMark.TIT), KrtAffix.NYAT to Krt(1, SvaraMark.TIT), KrtAffix.YAT to Krt(1, SvaraMark.TIT),
         KrtAffix.ANIYAR to Krt(3, SvaraMark.RIT), KrtAffix.TRC to Krt(1, SvaraMark.CIT), KrtAffix.AP to Krt(1, SvaraMark.PIT_OR_SUP),

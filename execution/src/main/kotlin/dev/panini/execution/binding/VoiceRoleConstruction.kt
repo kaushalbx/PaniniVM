@@ -140,7 +140,7 @@ internal object VoiceRoleConstruction {
     private val primaryExpressing get() = dev.panini.analysis.KarakaDhatuDomains.dvikarmakaPrimaryExpressing
     private val secondaryExpressing get() = dev.panini.analysis.KarakaDhatuDomains.dvikarmakaSecondaryExpressing
 
-    private val demonstratives = setOf("तद्", "एतद्", "इदम्", "अदस्")
+    private val demonstratives = setOf("तद्", "एतद्", "इदम्", "अदस्", "सर्व", "विश्व")
 
     /**
      * विशालः तरुः, असौ पुरुषः, इमम् घटम्, चत्वारः पुत्राः: a nominative, accusative or instrumental word that describes the one noun beside it in the same case and
@@ -200,15 +200,29 @@ internal object VoiceRoleConstruction {
         if (!head.isKarmani || head.dhatu.sanadiAffixes.isNotEmpty() || nominals.any { nominal -> nominal.supCandidates.any { it.vibhakti == Vibhakti.PRATHAMA || it.vibhakti == Vibhakti.DVITIYA } }) null
         else dev.panini.dhatupatha.DhatuPatha.writtenAs(head.dhatu.mulaDhatu).filter { it.gana != dev.panini.core.DhatuGana.CURADI && it.karmatva == Karmatva.AKARMAKA }.minByOrNull { it.id }
 
+    /**
+     * The one homonym a णिच् can be said of here. शिशुं सान्त्वयति: entries that all take an object read alike. माता पुत्रम् अन्नं भोजयति: two
+     * accusatives beside a causative are the causee and the object of 1.4.52, so the homonym of a sense named there is meant.
+     */
+    fun causativeRoot(sentence: AkhyataVakya): Dhatu? {
+        val head = sentence.tinganta
+        if (head.dhatu.sanadiAffixes != listOf(SanadiAffix.NIC) || head.isKarmani) return null
+        val found = dev.panini.dhatupatha.DhatuPatha.writtenAs(head.dhatu.mulaDhatu).distinctBy { it.id }
+        if (found.isEmpty() || found.any { it.operations.isNotEmpty() }) return null
+        val accusatives = sentence.padas.count { pada -> pada is SubantaPada && pada.sup.affixCandidates.let { sups -> sups.isNotEmpty() && sups.all { it.vibhakti == Vibhakti.DVITIYA } } }
+        return found.takeIf { accusatives == 2 }?.singleOrNull { it.hasArtha(DhatuArthaClass.MOTION, DhatuArthaClass.COGNITION, DhatuArthaClass.STUDY, DhatuArthaClass.EATING, DhatuArthaClass.SPEECH) }
+            ?: found.takeIf { it.none { root -> root.karmatva == Karmatva.AKARMAKA } }?.minBy { it.id }
+    }
+
     fun infer(sentence: AkhyataVakya, written: Dhatu?, frame: KriyaFrame, priorAction: Boolean = false, declared: Boolean = false): Map<Int, Set<SemanticRelation>> {
         val head = sentence.tinganta
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
         val dhatu = written ?: bhaveRoot(head, nominals)
         // A nominative in active voice is the kartā whichever homonym was meant; only object questions need the root.
-        if (dhatu == null && frame.prayoga == Prayoga.KARTARI) return (nominals.indices - describers(sentence, nominals)).filter { index ->
+        if (dhatu == null && (frame.prayoga == Prayoga.KARTARI || frame.prayoga == Prayoga.CAUSATIVE)) return (nominals.indices - describers(sentence, nominals)).filter { index ->
             nominals[index].supCandidates.isNotEmpty() && nominals[index].supCandidates.all { it.vibhakti == Vibhakti.PRATHAMA }
         }.singleOrNull()?.takeIf { (frame.relations.singleOrNull { r -> r.participant.pada === nominals[it].pada }?.resolution as? FrameKarakaResolution.Unassigned)?.candidates == setOf(Karaka.KARTR) }
-            ?.let { mapOf(it to setOf(SemanticRelation.INDEPENDENT_AGENT)) }.orEmpty()
+            ?.let { mapOf(it to setOf(if (frame.prayoga == Prayoga.CAUSATIVE) SemanticRelation.PROMPTER_CAUSE else SemanticRelation.INDEPENDENT_AGENT)) }.orEmpty()
         // अन्तर् is an upasarga for the rules on अङ्, कि and ण and a गति elsewhere (1.4.65 with its vārttika): अन्तर्धत्ते.
         if (dhatu == null || head.upasargas.zip(head.upasargaIdentities).any { (written, known) -> known == null && written != "अन्तर्" } || head.dhatu.sanadiAffixes.any { it == null }) return emptyMap()
         fun inCase(case: Vibhakti) = nominals.indices.filter { index ->
@@ -218,7 +232,9 @@ internal object VoiceRoleConstruction {
         // प्रथमा सङ्ख्या: an ordinal before its noun qualifies it, so the two share one role.
         val ordinals = inCase(Vibhakti.PRATHAMA).filter { index -> index + 1 in inCase(Vibhakti.PRATHAMA) &&
             // प्रथमा सङ्ख्या qualifies a noun for a kind of value; द्वितीयः शून्यं न भवेत् says something of the second.
-            nominals[index + 1].pada.sourceText.replace(" ", "").substringBeforeLast("+") in setOf("सङ्ख्या", "शब्द", "सूची") &&
+            // प्रथमः पाण्डवः युधिष्ठिरः आसीत्: with a subject and a predicate after it, the ordinal can only describe the subject.
+            (nominals[index + 1].pada.sourceText.replace(" ", "").substringBeforeLast("+") in setOf("सङ्ख्या", "शब्द", "सूची") ||
+                index == inCase(Vibhakti.PRATHAMA).first() && inCase(Vibhakti.PRATHAMA).size == 3 && dhatu.hasArtha(DhatuArthaClass.BEING)) &&
             dev.panini.analysis.isOrdinalWord(nominals[index].pada.sourceText) }
         // X नाम अपवादः प्रक्रिया: once the thing is named, the kind of procedure qualifies it. Bare गणनं प्रक्रिया अस्ति stays subject and predicate.
         val procedureQualifiers = inCase(Vibhakti.PRATHAMA).filter { index -> declared && index + 1 in inCase(Vibhakti.PRATHAMA) &&
@@ -338,7 +354,9 @@ internal object VoiceRoleConstruction {
             if (dhatu.hasArtha(DhatuArthaClass.DOING) && frame.prayoga == Prayoga.KARTARI) instrumentals.filter { stem(it) == null }
                 .forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
             if (frame.prayoga == Prayoga.KARTARI) instrumentals.filter { stem(it) != null && stem(it) !in timeWords &&
-                stem(it) !in distanceWords && CaseFormConstruction.infer(frame)[it] == null }
+                stem(it) !in distanceWords && CaseFormConstruction.infer(frame)[it] == null &&
+                // विद्यया विना मनुष्यः पशुना समः अस्ति: 2.3.72 gives the instrumental of what one is equal to, and being has no means.
+                !(dhatu.hasArtha(DhatuArthaClass.BEING) && nominals.indices.any { head -> stem(head) in setOf("सम", "समान", "तुल्य", "सदृश") }) }
                 .forEach { put(it, SemanticRelation.INSTRUMENT to Karaka.KARANA) }
             // 1.4.24 ग्रामादागच्छति, रथात् पतितः: the fixed point left behind in a movement.
             if (dhatu.hasArtha(DhatuArthaClass.MOTION, DhatuArthaClass.FALLING))
@@ -370,7 +388,8 @@ internal object VoiceRoleConstruction {
             }
         }
         // 2.3.12 ग्रामाय गच्छति: the goal of bodily motion, unless it is a road being travelled.
-        val goals = if (dhatu.hasArtha(DhatuArthaClass.MOTION)) inCase(Vibhakti.CHATURTHI).filter { index ->
+        // A causative is no motion of its own agent: देव्यै मालाम् अर्पयति.
+        val goals = if (dhatu.hasArtha(DhatuArthaClass.MOTION) && !causative) inCase(Vibhakti.CHATURTHI).filter { index ->
             // पण्यान् विक्रयाय नगरं नयति, सैनिकान् युद्धाय प्रहिणोति: 2.3.12 gives the karman its choice of cases, so where the karman already stands in
             // the accusative, the dative is the purpose (2.3.13, vārttika).
             accusatives.isEmpty() && stem(index) !in setOf("पथिन्", "मार्ग", "अध्वन्") && relationOpen(frame, nominals[index], Karaka.KARMAN, Karaka.SAMPRADANA) } else emptyList()
@@ -388,7 +407,7 @@ internal object VoiceRoleConstruction {
             val adjoining = listOf(index - 1, index + 1).any { it in nominals.indices }
             when {
                 Vibhakti.PANCHAMI in cases && fromAway -> index to setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE)
-                Vibhakti.CHATURTHI in cases && giving && accusative != null -> index to setOf(SemanticRelation.RECIPIENT)
+                Vibhakti.CHATURTHI in cases && giving && (accusative != null || priorAction) -> index to setOf(SemanticRelation.RECIPIENT)
                 Vibhakti.TRTIYA in cases && frame.prayoga == Prayoga.KARTARI && !giving && !dhatu.hasArtha(DhatuArthaClass.MOTION) -> index to setOf(SemanticRelation.INSTRUMENT)
                 Vibhakti.TRTIYA in cases && frame.prayoga == Prayoga.KARMANI && !priorAction && instrumentals.isEmpty() && stem(index)?.let { namesMeans(it) } == false ->
                     index to setOf(if (causative) SemanticRelation.PROMPTER_CAUSE else SemanticRelation.INDEPENDENT_AGENT)
@@ -419,6 +438,8 @@ internal object VoiceRoleConstruction {
                 listOfNotNull((accusatives - notObjects.toSet()).takeIf { it.size == 2 && (head.dhatu.mulaDhatu in setOf("मन्", "मनँ") || dhatu.sourceSurface == "मन्" || apposed(it)) }?.get(1)))
                 .associateWith { setOf(SemanticRelation.ACCUSATIVE_CONCORD) } +
             syncretic +
+            // 1.4.32: what is handed over (ऋ with णिच्) is meant for the one it is handed to.
+            (if (causative && head.dhatu.mulaDhatu == "ऋ") inCase(Vibhakti.CHATURTHI) else emptyList()).associateWith { setOf(SemanticRelation.RECIPIENT) } +
             mannerInstrumentals.associateWith { setOf(SemanticRelation.PRAKRTYADI_MANNER) } +
             lostAbsolutive.associateWith { setOf(SemanticRelation.LYAB_LOPA_REFERENCE) } +
             passiveObjects(frame, dhatu, head.dhatu.mulaDhatu, causative, inCase(Vibhakti.PRATHAMA).singleOrNull(), accusative) +

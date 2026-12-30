@@ -56,9 +56,7 @@ object RcchatyrtamSutra : Sutra<DerivationState, DerivationChange>(
     override fun applyAll(state: DerivationState): List<DerivationChange> {
         val (root, index) = requireNotNull(target(state))
         val source = root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha }
-        if (source !in setOf("शॄ", "शॄञ्", "दॄ", "पॄ") || state.terms.last().upadesha in setOf("णल्", "थल्")) return listOf(guna(state))
-        return listOf(guna(state), DerivationChange(state.replaceTermVarna(root.id, index, listOf(Svara.R), "7.4.12"),
-            "7.4.12 optionally shortens the ॠ of ${root.surface} in लिट्."))
+        return listOf(guna(state)) + if (SrdrpramHrasvoVaSutra.takes(source, state.terms.last())) listOf(SrdrpramHrasvoVaSutra.shorten(state, root, index)) else emptyList()
     }
 
     private fun guna(context: DerivationState): DerivationChange {

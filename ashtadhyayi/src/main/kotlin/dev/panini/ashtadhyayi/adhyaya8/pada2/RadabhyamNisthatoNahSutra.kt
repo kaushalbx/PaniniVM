@@ -14,7 +14,7 @@ object RadabhyamNisthatoNahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun site(context: DerivationState) = context.nisthaSite()?.takeIf {
         !it.isNudadi() && it.root.varnas.lastOrNull() in setOf<Varna>(Vyanjana.RA, Vyanjana.DA) }
-    override fun matches(context: DerivationState) = site(context) != null
+    override fun matches(context: DerivationState) = "6.1.36" !in context.appliedSutras && (site(context) != null)
     override fun apply(context: DerivationState) = DerivationChange(
         context.nisthaNatva(requireNotNull(site(context)), sutra), "8.2.42 replaces the niṣṭhā त after र्/द् with न.")
 }

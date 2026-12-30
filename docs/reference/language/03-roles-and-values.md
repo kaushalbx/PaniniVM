@@ -169,3 +169,27 @@ A word in the genitive with one of these is its form or its parts, wherever a va
   them; which syllable is said with an ordinal (`चतुर् + थ + ङस्`).
 - A name that holds a word is asked about that word. A value that is no single word fails with `NOT_A_WORD`, and a
   syllable the word does not have with `POSITION_OUT_OF_RANGE`.
+
+### 4.4 Words made with an affix
+
+A name may be made from another stem, or from a root, with any affix that a sūtra gives it. Write the stem, the affix as Pāṇini teaches it, and the case:
+
+| PVM source | Said | Sūtra |
+|---|---|---|
+| `गर्ग + यञ् + सुँ` | गार्ग्यः | 4.1.105 |
+| `गर्ग + यञ् + फक् + सुँ` | गार्ग्यायणः | 4.1.101 |
+| `विनत + टाप् + ढक् + सुँ` | वैनतेयः | 4.1.120 |
+| `राष्ट्र + घ + सुँ` | राष्ट्रियः | 4.2.93 |
+| `अश्व + ठक् + सुँ`, feminine `अश्व + ठक् + ङीप् + सुँ` | आश्विकः, आश्विकी | 4.4.2, 4.1.15 |
+| `तारका + इतच् + सुँ` | तारकितः | 5.2.36 |
+| `लघु + इमनिँच् + सुँ`, `गुरु + तल् + सुँ`, `गुरु + त्व + सुँ` | लघिमा, गुरुता, गुरुत्वम् | 5.1.122, 5.1.119 |
+| `नृतीँ + ष्वुन् + सुँ`, `उप + स्था + उकञ् + सुँ` | नर्तकः, उपस्थायुकः | 3.1.145, 3.2.154 |
+| `कुम्भ-डुकृञ् + अण् + सुँ` | कुम्भकारः | 3.2.1 |
+| `गो-डुदाञ् + क + सुँ`, `प्रिय-वदँ + खच् + सुँ` | गोदः, प्रियंवदः | 3.2.3, 3.2.38 |
+
+- The affix is stated and the sense is not: `अश्व + ठक्` is आश्विक in each sense that takes ठक्. A word before a root, joined to it with `-`, is its upapada (2.2.19).
+- Such a word is a name of its own: `गर्ग + यञ्` and `गर्ग` hold different values.
+- An affix that no sūtra gives to that stem is the warning `AFFIX_NOT_TAUGHT`, and the word is shown as it is written: `राम + यञ्`.
+- The one-letter affixes व, र, ण, श, य and अ are not read as affixes, since they are too easily taken for names. `मतुप्`, `तरप्`, `तमप्`, `चरट्` and `तयप्` keep the readings of
+  their own sections.
+- After `stem +` the editors offer the affixes that some sūtra gives to that stem, each with its word and sūtra.

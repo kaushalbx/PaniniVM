@@ -251,6 +251,9 @@ class PadaAnalyzer(
                 dhatu.pada == PadaType.UBHAYAPADA ||
                 // 1.3.66 भुजोऽनवने: भुङ्क्ते, eats; it stays parasmaipada for protecting.
                 (dhatu.upadesha == "भुजँ" && dhatu.gana == dev.panini.core.DhatuGana.RUDHADI) ||
+                // 1.3.61 म्रियतेर्लुङ्लिङोश्च: मृङ् is ātmanepada before a शित् affix, लुङ् and लिङ् only: ममार, मरिष्यति.
+                (dhatu.upadesha == "मृङ्" && tingAffix.pada == PadaType.PARASMAIPADA && pada.lakara in
+                    setOf(dev.panini.core.Lakara.LIT, dev.panini.core.Lakara.LUT, dev.panini.core.Lakara.LRT, dev.panini.core.Lakara.LRNG)) ||
                 dhatu.pada == tingAffix.pada,
         ) {
             buildString {

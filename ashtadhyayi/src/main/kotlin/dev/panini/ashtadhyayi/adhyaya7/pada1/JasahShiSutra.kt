@@ -48,7 +48,7 @@ object JasahShiSutra : Sutra<DerivationState, DerivationChange>(
         val isSarvanama = isTyadadi || context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SARVANAMA }
         val endsInA = stem.varnas.lastOrNull() == Svara.A
 
-        if (affix.varnas == listOf(Svara.II) || affix.upadesha == "शी" || "7.1.50" in context.appliedSutras) return false
+        if (affix.varnas == listOf(Svara.II) || affix.upadesha == "शी" || "7.1.50" in context.appliedSutras || context.appliedSutras.any { it in dev.panini.ashtadhyayi.adhyaya1.pada1.sarvanamaBarredBeforeJas }) return false
 
         // Original jas provenance survives substitution, but does not permit
         // this rule to reselect the am already prescribed by 7.1.28.

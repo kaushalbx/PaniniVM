@@ -34,10 +34,15 @@ object SarvanamaSutra : Sutra<DerivationState, DerivationChange>(
     fun isEligibleStem(stem: String): Boolean = GanaPatha.isEligibleMember(1, stem)
     fun isListedStem(stem: String): Boolean = GanaPatha.contains(1, stem)
 
+    private fun isSarvanama(context: DerivationState, term: dev.panini.derivation.DerivationTerm) = GanaPatha.isEligibleMember(1, term.upadesha, term.lexicalUses) &&
+        // 1.1.35: स्व as a kinsman or as wealth is none.
+        !(term.upadesha == "स्व" && dev.panini.derivation.DerivationalEnvironment.JNYATI_DHANA in context.effectiveContext.environments) ||
+        term.endsInSarvadi() && !NaBahuvrihauSutra.bars(context) && !TrtiyasamaseSutra.bars(context) && !DvandveCaSutra.bars(context)
+
     override fun matches(context: DerivationState): Boolean =
         context.terms.any { term ->
             term.kind == TermKind.PRATIPADIKA &&
-            GanaPatha.isEligibleMember(1, term.upadesha, term.lexicalUses) &&
+            isSarvanama(context, term) &&
             context.samjnas.none { it.targetId == term.id && it.samjna == Samjna.SARVANAMA }
         }
 
@@ -45,7 +50,7 @@ object SarvanamaSutra : Sutra<DerivationState, DerivationChange>(
         val assignments = context.terms
             .filter {
                 it.kind == TermKind.PRATIPADIKA &&
-                    GanaPatha.isEligibleMember(1, it.upadesha, it.lexicalUses)
+                    isSarvanama(context, it)
             }
             .map { SamjnaAssignment(it.id, Samjna.SARVANAMA) }
             .toSet()

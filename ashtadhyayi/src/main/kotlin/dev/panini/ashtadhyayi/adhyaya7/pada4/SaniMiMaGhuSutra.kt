@@ -45,7 +45,7 @@ object SaniMiMaGhuSutra : Sutra<DerivationState, DerivationChange>(
         val root = requireNotNull(root(context))
         val at = root.varnas.indexOfLast { it is Svara }
         val replaced = context.replaceTermVarnaRange(root.id, at, 1, listOf(Svara.I, Vyanjana.SA), emptyMap(), sutra)
-        return DerivationChange(replaced.removeTerm("abhyasa", "7.4.58"),
+        return DerivationChange(AtraLopobhyasasyaSutra.drop(replaced),
             "7.4.54 puts इस् for the vowel of ${root.surface} before सन्, and 7.4.58 drops the abhyāsa.")
     }
 }

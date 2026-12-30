@@ -60,6 +60,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
     )
 
     override fun matches(context: DerivationState): Boolean {
+        if (!("6.1.36" !in context.appliedSutras)) return false
         // विदेरदन्तत्वप्रतिज्ञानाद् आमि गुणो न भवति (Kāśikā on 3.1.38): विदाञ्चकार.
         if (("3.1.38" in context.appliedSutras || "3.1.41" in context.appliedSutras) && context.terms.any { it.sourceDhatuId == "02.0059" }) return false
         // The उव् of ऊर्णु before an affix that 1.2.3 has made ṅit: ऊर्णुविता.

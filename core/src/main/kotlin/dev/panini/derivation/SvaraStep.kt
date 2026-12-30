@@ -23,6 +23,8 @@ enum class SvaraMark {
     ABHYASTA_AJADI, ABHYASTA_ANUDATTA,
     /** भी, ह्री, भृ, हु and the rest, doubled, before a pit (6.1.192). */
     BHYADI_PIT,
+    /** णमुल् (6.1.194), and चङ् in a verb without अट् (6.1.218). */
+    NAMUL, CANG,
     /** थल् with इट् (6.1.196). */
     SET_THAL,
     /** The anudātta affix before which an udātta vowel was dropped (6.1.161). */
@@ -80,7 +82,33 @@ data class SvaraStep(
     val prescribedBy: String? = null,
     /** For a compound: its two members, which 6.2 asks about. */
     val samasa: SamasaSvara? = null,
+    /** For a case form: its stem and ending. */
+    val sup: SupSvara? = null,
+    /** For a whole word that 6.1 names: the word and what is meant by it. */
+    val shabda: ShabdaSvara? = null,
 )
+
+/** The stem and the case ending that 6.1.167–6.1.212 ask about. */
+data class SupSvara(val stem: String, val vibhakti: dev.panini.core.Vibhakti, val vacana: dev.panini.core.Vacana, val firstSound: dev.panini.shiksha.Varna?,
+    /** The word is Vedic; otherwise it is of ordinary speech (6.1.181 भाषायाम्). */
+    val chandas: Boolean, val suffixes: Set<String> = emptySet()) {
+    /** झल् among the sounds that begin a case ending: भ् and स्. */
+    val jhaladi get() = firstSound in setOf(dev.panini.shiksha.Vyanjana.BHA, dev.panini.shiksha.Vyanjana.SA, dev.panini.shiksha.Vyanjana.SSA)
+    val sarvanamasthana get() = vibhakti == dev.panini.core.Vibhakti.PRATHAMA || vibhakti == dev.panini.core.Vibhakti.DVITIYA && vacana != dev.panini.core.Vacana.BAHUVACANA
+}
+
+/** What is meant by a word whose accent 6.1.160–6.1.221 teach. The speaker states it. */
+enum class ShabdaSense { NIVASA, KARANA, UPAMANA, SAMJNA, KARTR, CHANDAS, MANTRA,
+    /** गर as a poison. */
+    DUSHYA,
+    /** युग as an age, or the yoke of a chariot. */
+    KALA_RATHANGA }
+
+/** A [word], the [affix] that ends it where that is known, and what is meant by it. */
+data class ShabdaSvara(val word: String, val senses: Set<ShabdaSense>, val affix: String? = null) {
+    val vowels get() = word.toVarnas().count { it is Svara }
+    fun says(sense: ShabdaSense) = sense in senses
+}
 
 /** What the speaker means by a compound or by one of its members, where 6.2 makes the accent depend on it. Never read from the form. */
 enum class SamasaSense {
@@ -194,6 +222,8 @@ enum class SamasaSense {
     ATIKRANTA,
     /** Hidden away (6.2.192). */
     NIDHANA,
+    /** The root of the second member means a sound by itself (6.2.80). */
+    SHABDARTHA,
 }
 
 /** The two members of a compound as 6.2 sees them, with the places of their vowels in the finished word. */
@@ -215,6 +245,7 @@ data class SamasaSvara(
     val firstVowels get() = vowels(first)
     val secondVowels get() = vowels(second)
     val firstEndsLong get() = first.toVarnas().last() in setOf(Svara.AA, Svara.II, Svara.UU, Svara.RR, Svara.E, Svara.AI, Svara.O, Svara.AU)
+    val firstEndsInIk get() = first.toVarnas().last() in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L)
     val secondEndsInIk get() = second.toVarnas().last() in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L)
     val firstIsNumber get() = dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(first) != null ||
         dev.panini.sankhya.ShatNumeralIdentity.contains(first.toVarnas())

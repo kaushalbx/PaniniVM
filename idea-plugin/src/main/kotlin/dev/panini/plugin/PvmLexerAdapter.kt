@@ -165,14 +165,14 @@ class PvmLexerAdapter : LexerBase() {
             "KTA", "KTAVATU", "TAVYAT", "ANIYAR", "YAT", "NYAT", "KYAP", "SHATR",
             "SHANACH", "GHANJ", "LYUT", "NVUL", "TRICH", "ANIN", "KHAL", "KWIP",
             "KTIN", "AC", "AP", "KA", "NIN", "NINI", "IN_KRT", "TI_KRT", "TRA",
-            "ITRA", "ISHNUCH", "UK", "KTVA", "LYAP", "TUMUN", "NAMUL", "KASUN", "KTVOS",
+            "ITRA", "ISHNUCH", "UK", "KRT_ANYA", "KTVA", "LYAP", "TUMUN", "NAMUL", "KASUN", "KTVOS",
         )
         val TADDHITA_TOKEN_NAMES = setOf(
             "MATUP", "VATUP", "MAT", "INI", "TVA", "TAL", "TARAP", "TAMAP", "MAYAT",
             "PRATYAYA_MA", "PRATYAYA_TAMA", "PRATYAYA_TIYA", "PRATYAYA_AMACH", "TASIL",
             "AN", "INJ", "DHAK", "THAJ", "CHHA", "KAN", "AYANA", "IYA", "INA", "TYAP",
             "TYA", "HA", "DAA", "THAAL", "THAMU", "VAT", "DHAA",
-            "CARAT", "TAYAP", "SAATI", "CVI",
+            "CARAT", "TAYAP", "SAATI", "CVI", "TADDHITA_ANYA", "KRT_TADDHITA",
         )
         val STRI_TOKEN_NAMES = setOf("TAAP", "DAAP", "CHAAP", "NEEP", "NEESH", "NEEN", "UUNG", "TICH")
     }

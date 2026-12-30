@@ -38,7 +38,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.IT_PROCESSING,
 ), DerivationSutra {
     // Ten other sūtras wait for this one, so they ask it of the same state.
-    override fun matches(context: DerivationState): Boolean = context.once(this, ::takesIt)
+    override fun matches(context: DerivationState): Boolean = !("6.1.36" in context.appliedSutras && context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LIT) && context.once(this, ::takesIt) // चिच्युषे
 
     private fun takesIt(context: DerivationState): Boolean {
         if (dev.panini.ashtadhyayi.adhyaya6.pada4.DaridraterArdhadhatukeSutra.matches(context)) return false // अदरिद्रीत्, अदरिद्रासीत्
