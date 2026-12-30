@@ -30,7 +30,7 @@ object UtashCaPratyayadAsamyogapurvatSutra : Sutra<DerivationState, DerivationCh
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.lakara != Lakara.LOT || context.terms.lastOrNull()?.varnas != imperativeHiVarnas) return false
-        if (!context.hiAngaSettled()) return false
+        if (!context.hiAngaSettled() || context.appliedSutras.any { it == "6.4.102" || it == "6.4.103" }) return false
         val preceding = context.terms.dropLast(1).filter { it.varnas.isNotEmpty() }
         val suffix = preceding.lastOrNull() ?: return false
         if (suffix.kind != TermKind.PRATYAYA || suffix.varnas.lastOrNull() != Svara.U) return false

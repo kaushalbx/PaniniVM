@@ -100,9 +100,11 @@ class SamasaPada3SemanticTransformationTest {
 
     @Test fun `pumvadbhava exclusions are represented morphologically`() {
         val base=context("सुन्दरी","कन्या",SamasaType.KARMADHARAYA,masculine="सुन्दर",outputLinga=Linga.STRI)
-        for (feature in setOf(SamasaMorphologicalFeature.FEMININE_UUNG,SamasaMorphologicalFeature.ORDINAL,SamasaMorphologicalFeature.PRIYADI,SamasaMorphologicalFeature.K_UPADHA,SamasaMorphologicalFeature.JATI)) {
+        for (feature in setOf(SamasaMorphologicalFeature.FEMININE_UUNG,SamasaMorphologicalFeature.ORDINAL,SamasaMorphologicalFeature.K_UPADHA,SamasaMorphologicalFeature.JATI)) {
             assertFalse(StriyahPumvadBhasitapumskatSutra.matches(base.copy(padas=listOf(base.purvaPada.copy(morphologicalFeatures=setOf(feature)),base.uttaraPada))))
         }
+        // अपूरणीप्रियादिषु speaks of the second member: कल्याणीप्रिय.
+        assertFalse(StriyahPumvadBhasitapumskatSutra.matches(base.copy(padas=listOf(base.purvaPada,base.uttaraPada.copy(morphologicalFeatures=setOf(SamasaMorphologicalFeature.PRIYADI))))))
     }
 
     @Test fun `6 3 43 shortens explicit ngi feminine`() {

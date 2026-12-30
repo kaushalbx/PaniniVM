@@ -17,5 +17,5 @@ object YeshamCaVirodhahShashvatikahSutra : Sutra<SamasaRuleContext, SamasaRuleRe
 ), SamasaSutra {
     override fun matches(context: SamasaRuleContext) = context.samasaType == SamasaType.DVANDVA && SamasaSemanticRelation.PERPETUAL_ENMITY in context.semanticRelations
 
-    override fun apply(context: SamasaRuleContext) = SamasaRuleResult.Formed(context.padas.joinToString("") { it.upadesha }, "2.4.9: a द्वन्द्व of natural enemies is one group.")
+    override fun apply(context: SamasaRuleContext) = SamasaRuleResult.Formed(context.padas.joinToString("") { it.upadesha }, "2.4.9: a द्वन्द्व of natural enemies is one group.", linga = dev.panini.core.Linga.NAPUMSAKA, vacana = dev.panini.core.Vacana.EKAVACANA)
 }

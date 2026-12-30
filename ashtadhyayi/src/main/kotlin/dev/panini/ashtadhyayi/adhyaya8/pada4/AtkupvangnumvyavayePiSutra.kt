@@ -142,10 +142,12 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         // रषाभ्यां नो णः समानपदे acts while the pada is made; one that comes finished to a joining keeps its न्: प्राप्नोति, पूर्वनिपाते.
         val trigger = positions[target.triggerPosition]
         if (trigger.term.id == target.term.id && context.settledTogether(target.term, trigger.varnaIndex, target.varnaIndex)) return "own"
+        // त्रैयन्यिक: the य् that ends the first pada of त्र्यन्य parts it from the second.
+        if (context.effectiveContext.has(dev.panini.derivation.DerivationalEnvironment.PADANTA_YAN) && trigger.term.id == target.term.id) return "own"
 
         // A stem supplied whole has its own ṇatva settled: the न of अनुलेपनी stays after गात्र-, that of क्षिप्नु after ष्, that of स्रुघ्न in स्रौघ्न.
         // The final न् is open to it before a vowel ending: कर्मणा, मन्त्रिणः.
-        val inflected = context.effectiveContext.rupa.vibhakti != null || context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.TADDHITA }
+        val inflected = context.effectiveContext.rupa.vibhakti != null || context.samjnas.any { it.samjna == dev.panini.shiksha.Samjna.TADDHITA || it.samjna == dev.panini.shiksha.Samjna.STRI_PRATYAYA }
         // In a compound the first member's र् does not reach inside the second (8.4.3 allows it in a name): इन्द्राग्नी, दुर्मनसः.
         if (inflected && (context.effectiveContext.samasaType == null || target.term.compoundHeadUpadesha?.toVarnas()?.dropLast(1)?.contains(Vyanjana.NA) == true) &&
             target.term.kind == TermKind.PRATIPADIKA && target.term.sourceDhatuId == null && target.varnaIndex != target.term.upadesha?.toVarnas()?.lastIndex &&
@@ -165,6 +167,8 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } ?: term.upadesha) in kshubhnadiRoots }) return "8.4.39"
         // क्षुभान keeps its न too.
         if (context.allEffectiveTerms.any { it.sourceDhatuId == "09.0055" } && context.effectiveContext.requestedSanadi.isEmpty() && context.effectiveContext.requestedKrt.isEmpty()) return "8.4.39"
+        // आचार्यानी, by the vārttika आचार्यादणत्वं च on 4.1.49.
+        if (context.terms.any { it.upadesha == "आचार्य" } && "4.1.49" in context.appliedSutras) return "8.4.39"
         // क्षिप्नु is said with न (Kāśikā on 3.2.140).
         if (context.terms.any { it.id == "krt" && it.upadesha == "क्नु" }) return "8.4.39"
         // तृप्नु is in the gaṇa: तृप्नोति.

@@ -24,12 +24,15 @@ object PratyayasthatKatPurvasyaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val aka = setOf("ण्वुल्", "ण्वुच्", "वुञ्", "वुन्")
 
-    private fun stem(context: DerivationState): DerivationTerm? {
-        val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA }?.takeIf { it.sourceSuffixUpadeshas.any(aka::contains) } ?: return null
+    /** The क of the noun affixes: सर्विका, मामिका. */
+    private val ka = setOf("अकच्", "कन्", "कप्", "क")
+
+    internal fun stem(context: DerivationState): DerivationTerm? {
+        val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA }?.takeIf { it.sourceSuffixUpadeshas.any { affix -> affix in aka || affix in ka } && !NaYasayohSutra.forbids(it) } ?: return null
         return stem.takeIf { it.varnas.takeLast(3) == "अक".toVarnas() && context.terms.getOrNull(context.terms.indexOf(stem) + 1)?.upadesha == "टाप्" }
     }
 
-    override fun matches(context: DerivationState) = stem(context) != null
+    override fun matches(context: DerivationState) = sutra !in context.blockedSutras && stem(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = requireNotNull(stem(context))

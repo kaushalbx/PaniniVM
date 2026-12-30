@@ -41,7 +41,7 @@ object NiShriDruSruBhyahKartariChangSutra : Sutra<DerivationState, DerivationCha
 
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LUNG &&
-            context.effectiveContext.rupa.prayoga == Prayoga.KARTARI &&
+            context.effectiveContext.rupa.prayoga == Prayoga.KARTARI && !NonayatidhvanayatiSutra.forbids(context) &&
             context.terms.any { it.upadesha == "च्लि" } && context.terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() } && hasEligibleDhatu(context)
 
     override fun apply(context: DerivationState): DerivationChange {

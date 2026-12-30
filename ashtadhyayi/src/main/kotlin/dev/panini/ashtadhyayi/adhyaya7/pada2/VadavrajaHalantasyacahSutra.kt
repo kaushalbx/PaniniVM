@@ -40,7 +40,7 @@ object VadavrajaHalantasyacahSutra : Sutra<DerivationState, DerivationChange>(
         val v = locus.dhatu.varnas
         if (v.lastOrNull() !is Vyanjana) return null
         val named = rootUpadesha(locus.dhatu) in setOf("वदँ", "व्रजँ")
-        if (locus.withIt && !named) return null // 7.2.4 नेटि
+        if (!named && NetiSutra.forbids(locus.dhatu, locus.withIt)) return null
         return v.indexOfLast { it in vowels }.takeIf { it >= 0 && vrddhiOf(v[it]) != null }
     }
 

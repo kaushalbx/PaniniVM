@@ -29,12 +29,15 @@ object JatirApraninamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     samasaType = SamasaType.DVANDVA,
     samasaPriority = 10,
 ), SamasaSutra {
+    private val fruits = setOf("बदर", "आमलक")
     private val apraniJatiWords = setOf("धाना", "शष्कुलि", "बदर", "आमलक")
 
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         val padas = context.padas.map { it.upadesha }
-        return context.samasaType == SamasaType.DVANDVA && padas.all { it in apraniJatiWords }
+        return context.samasaType == SamasaType.DVANDVA && padas.all { it in apraniJatiWords } &&
+            // Fruits only when there are many of each (2.4.12 vā. बहुप्रकृतिः फल…): बदरामलके.
+            (padas.none { it in fruits } || dev.panini.analysis.SamasaSemanticRelation.MANY_OF_EACH in context.semanticRelations)
     }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {
@@ -43,6 +46,7 @@ object JatirApraninamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         return SamasaRuleResult.Formed(
             compoundStem = compoundStem,
             explanation = "2.4.6: Formed Samāhāra Dvandva (neuter singular) for non-living species ($compoundStem).",
+            linga = dev.panini.core.Linga.NAPUMSAKA, vacana = dev.panini.core.Vacana.EKAVACANA,
         )
     }
 }

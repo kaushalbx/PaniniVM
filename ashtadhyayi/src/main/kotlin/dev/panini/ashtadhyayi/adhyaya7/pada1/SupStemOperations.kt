@@ -12,6 +12,12 @@ internal fun DerivationState.stemBeforeSup(): Pair<DerivationTerm, DerivationTer
     return stem to sup
 }
 
+/** The stem and the case ending while the ending may still have its markers, for rules that put another ending in its place. */
+internal fun DerivationState.stemBeforeRawSup(): Pair<DerivationTerm, DerivationTerm>? {
+    val stem = terms.getOrNull(terms.lastIndex - 1)?.takeIf { it.kind == TermKind.PRATIPADIKA && it.varnas.isNotEmpty() && it.pendingBaseComposition == null } ?: return null
+    return terms.last().takeIf { it.sourceSupAffix != null }?.let { stem to it }
+}
+
 /** The sup no longer stands as it is taught: the markers of सुँ, जस्, औट्, शस्, टा and the rest are gone (1.3.9). भिस्, अम् and the like have none. */
 internal fun DerivationTerm.hasShedMarkers(): Boolean = itProcessingPhase == ItProcessingPhase.PROCESSED && itDesignations.isEmpty() &&
     (sourceSupAffix !in marked || varnas != requireNotNull(sourceSupAffix).upadesha.toVarnas())

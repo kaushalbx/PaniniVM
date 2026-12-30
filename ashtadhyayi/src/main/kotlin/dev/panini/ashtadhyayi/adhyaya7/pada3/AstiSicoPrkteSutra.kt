@@ -32,7 +32,7 @@ object AstiSicoPrkteSutra : Sutra<DerivationState, DerivationChange>(
         val ending = context.terms.last()
         val before = context.terms[context.terms.size - 2]
         if (ending.sourceTingAffix == null || ending.varnas.size != 1 || ending.varnas.single() !is Vyanjana) return null
-        if (sutra in context.appliedSutras) return null
+        if (sutra in context.appliedSutras || "7.3.97" in context.appliedSutras) return null
         val isSic = before.upadesha == "सिँच्" && before.varnas.isNotEmpty()
         val isAs = before.kind == TermKind.DHATU && before.upadesha == "असँ" && before.gana == DhatuGana.ADADI
         if (!isSic && !isAs) return null

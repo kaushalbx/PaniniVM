@@ -26,7 +26,7 @@ object AjerVyaghanapohSutra : Sutra<DerivationState, DerivationChange>(
     private const val KEPT = "2.4.56:na"
 
     private fun root(context: DerivationState) = context.rootForAdesha("01.0262")?.takeIf {
-        sutra !in context.appliedSutras && KEPT !in it.establishedBySutras && context.ardhadhatukaVishaya() &&
+        sutra !in context.appliedSutras && "2.4.57" !in context.appliedSutras && KEPT !in it.establishedBySutras && context.ardhadhatukaVishaya() &&
             context.effectiveContext.requestedKrt.none { affix -> affix in setOf("घञ्", "अप्", "क्यप्", "घ") } }
 
     /** The affix begins with a वल् sound: थल्, व, म, the like endings of ātmanepada, तास्, स्य, सिच्, तृच् … */

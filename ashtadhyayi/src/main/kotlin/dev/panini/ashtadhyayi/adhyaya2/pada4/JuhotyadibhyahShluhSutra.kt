@@ -32,14 +32,12 @@ object JuhotyadibhyahShluhSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         if (context.terms.any { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) return false // a ṇic stem takes śap, not ślu
-        return dhatu.gana == DhatuGana.JUHOTYADI && context.terms.any { it.upadesha == "शप्" } && !context.hasSanadyantaDhatu()
+        return "2.4.76" !in context.appliedSutras && dhatu.gana == DhatuGana.JUHOTYADI && context.terms.any { it.upadesha == "शप्" } && !context.hasSanadyantaDhatu()
     }
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val shap = context.terms.first { it.upadesha == "शप्" }
-        return DerivationChange(
-            context.replaceTerm(shap.id, shap.copy(deletionType = LopaType.SHLU)).removeTerm(shap.id, sutra),
-            "2.4.75 applies ślu to शप् after a Juhotyādi root.",
-        )
-    }
+    override fun apply(context: DerivationState) = elide(context, context.terms.first { it.upadesha == "शप्" }, sutra)
+
+    /** शप् goes by श्लु, as [by] teaches: this sūtra or, in the Veda, 2.4.76. */
+    internal fun elide(context: DerivationState, shap: dev.panini.derivation.DerivationTerm, by: String) = DerivationChange(
+        context.replaceTerm(shap.id, shap.copy(deletionType = LopaType.SHLU)).removeTerm(shap.id, by), "$by applies श्लु to शप्.")
 }

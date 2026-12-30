@@ -51,6 +51,8 @@ object AdecaUpadeshaNicSutra : Sutra<DerivationState, DerivationChange>(
             return !dev.panini.ashtadhyayi.adhyaya6.pada1.NaVyoLitiSutra.forbids(context)
         // Once doubled, an एच् before लिट् is one that guṇa made (जुहोथ from ह्वे), or the ए of व्ये.
         if (context.effectiveContext.rupa.lakara == Lakara.LIT) return false
+        // त्राध्वम्: with शप् gone by 2.4.73 no śit affix follows (1.1.63), and the ending is not one.
+        if (context.appliedSutras.any { it == "2.4.73" || it == "2.4.76" } && context.terms.none { it.upadesha == "शप्" }) return true
         val next = context.terms.dropWhile { it !== root }.drop(1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         if (next.matchesAffix(SanadiAffix.NIC)) return true
         // मयते: in a sārvadhātuka lakāra the śit vikaraṇa will stand between root and ending, so wait for it.

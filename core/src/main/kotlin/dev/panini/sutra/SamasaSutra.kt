@@ -36,6 +36,9 @@ interface SamasaSutra {
     /** Priority rank among Sūtras for the same compound type (higher priority evaluated first). Default: 0. */
     val samasaPriority: Int
 
+    /** Whether an optional sūtra is taken when the speaker asks for one form only. */
+    val takenByDefault: Boolean get() = true
+
     /** Evaluates rule applicability for the given compound context. */
     fun matches(context: SamasaRuleContext): Boolean
 

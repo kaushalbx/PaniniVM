@@ -41,7 +41,8 @@ object MasjiNashorJhaliSutra : Sutra<DerivationState, DerivationChange>(
         Vyanjana.YA, Vyanjana.VA, Vyanjana.RA, Vyanjana.LA)
 
     private fun root(context: DerivationState): DerivationTerm? {
-        if ("7.1.60" in context.appliedSutras) return null
+        // 2.4.80: the mantra has प्रणक्, without नुम् (Kāśikā).
+        if ("7.1.60" in context.appliedSutras || "2.4.80" in context.appliedSutras) return null
         val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" } ?: return null
         val id = root.sourceDhatuId ?: return null
         val upadesha = DhatuPatha.find(id)?.upadesha

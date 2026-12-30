@@ -23,7 +23,7 @@
   },
   {
     "id": "BENCH_002",
-    "name": "6.3.6 Atmanasca Purane Aluk Tatpurusa - Atmanepadam",
+    "name": "6.3.7 Vaiyakaranakhyayam Caturthyah Aluk Tatpurusa - Atmanepadam",
     "padas": [
       {
         "upadesha": "आत्मने",
@@ -39,8 +39,8 @@
     "outputVacana": "EKAVACANA",
     "expectedStem": "आत्मनेपद",
     "expectedSurface": "आत्मनेपदम्",
-    "classificationSutra": "6.3.6",
-    "transformationSutras": "",
+    "classificationSutra": "6.3.1",
+    "transformationSutras": "6.3.7",
     "forbiddenSutras": ""
   },
   {

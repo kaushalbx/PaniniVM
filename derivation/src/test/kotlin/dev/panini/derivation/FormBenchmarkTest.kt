@@ -37,7 +37,8 @@ class FormBenchmarkTest : FormBenchmark() {
         val engine = SubantaEngine()
         check("nouns.txt") { (stem, linga, affix, forms, address) ->
             fun request(sup: SupAffix, sambodhana: Boolean = false) = SubantaDerivationRequest(stem.substringBefore("<"), sup.vibhakti, sup.vacana, Linga.valueOf(linga), pratipadikaUpadesha = stem.substringAfter("<"),
-                sourceSuffixUpadeshas = setOf(affix.substringAfter(" ")).filter(String::isNotEmpty).toSet(), sourceDhatuId = affix.substringBefore(" ", "").ifEmpty { null }, sambodhana = sambodhana)
+                environments = DerivationalEnvironment.entries.filter { it.name == affix }.toSet(),
+                sourceSuffixUpadeshas = setOf(affix.substringAfter(" ")).filter { it.isNotEmpty() && it[0] !in 'A'..'Z' }.toSet(), sourceDhatuId = affix.substringBefore(" ", "").ifEmpty { null }, sambodhana = sambodhana)
             SupAffix.entries.zip(forms.split(" ")).map { (sup, form) -> Triple("$stem $linga $sup", form) { engine.derive(request(sup)).final.surface } } +
                 listOf(address).filter(String::isNotEmpty).map { Triple("हे $stem $linga", it) { engine.derive(request(SupAffix.SU, true)).final.surface } }
         }
@@ -50,8 +51,22 @@ class FormBenchmarkTest : FormBenchmark() {
             fun request() = TaddhitaDerivationRequest(stem, requireNotNull(meaning), said.split(" ").filter { it.isNotEmpty() && it[0] != '+' }.map { DerivationalEnvironment.valueOf(it) }.toSet(),
                 said.split(" ").filter { it.startsWith("+") }.map { it.drop(1) }.toSet())
             val all = forms.split("&")
-            listOf(Triple("$stem $sense", all.joinToString("/")) { (if (meaning != null) engine.derive(request()) else engine.derive(stem, Samjna.valueOf(sense))).final.surface }) +
+            listOf(Triple("$stem $sense", all.joinToString("/")) { (if (meaning != null) engine.derive(request()) else engine.derive(stem, Samjna.valueOf(sense), said.split(" ").filter(String::isNotEmpty).map { DerivationalEnvironment.valueOf(it) }.toSet())).final.surface }) +
                 all.filter { all.size > 1 }.map { form -> Triple("$stem $sense, all forms", form) { engine.deriveAll(request()).map { it.final.surface }.let { if (form in it) form else it.joinToString(" ") } } }
+        }
+    }
+
+    @Test fun feminines() {
+        val engine = StriPratyayaEngine()
+        check("feminines.txt") { (stem, members, said, forms) ->
+            val words = said.split(" ").filter(String::isNotEmpty)
+            listOf(Triple("$stem $said", forms.split(" ").sorted().joinToString(" ")) {
+                engine.forms(StriPratyayaRequest(stem, sourceSuffixUpadeshas = words.filter { it[0] == '+' }.map { it.drop(1) }.toSet(),
+                    sourceAffixItMarkers = if ("+ष्वुन्" in words) setOf(dev.panini.core.ItMarker.SH) else emptySet(),
+                    sourceDhatuId = words.firstOrNull { it[0] == '@' }?.drop(1), environments = words.filter { it[0] !in "+@" }.map(DerivationalEnvironment::valueOf).toSet(),
+                    purvapada = members.substringBefore(" ").ifEmpty { null }, uttarapada = members.substringAfter(" ", "").ifEmpty { null }))
+                    .map { it.stem }.distinct().sorted().joinToString(" ")
+            })
         }
     }
 
@@ -59,13 +74,22 @@ class FormBenchmarkTest : FormBenchmark() {
         val engine = SamasaEngine()
         check("samasas.txt") { (members, type, linga, forms) ->
             val padas = members.split(" ").map { member ->
-                val said = member.substringAfter(":", "")
-                dev.panini.analysis.SamasaPada(member.substringBefore(":"), dev.panini.core.Vibhakti.entries.firstOrNull { it.name == said } ?: dev.panini.core.Vibhakti.PRATHAMA,
+                val words = member.split(":").drop(1)
+                val said = words.firstOrNull { w -> Linga.entries.any { it.name == w } }.orEmpty()
+                dev.panini.analysis.SamasaPada(member.substringBefore(":"), dev.panini.core.Vibhakti.entries.firstOrNull { it.name in words } ?: dev.panini.core.Vibhakti.PRATHAMA,
                     linga = Linga.entries.firstOrNull { it.name == said },
-                    stemFormation = if (said == "STRI" && member.substringBefore(":").endsWith("ा")) NominalStemFormation.AP else NominalStemFormation.UNSPECIFIED)
+                    stemFormation = if (said == "STRI" && member.substringBefore(":").endsWith("ा")) NominalStemFormation.AP else NominalStemFormation.UNSPECIFIED,
+                    vacana = dev.panini.core.Vacana.entries.firstOrNull { it.name in words }, krtAffix = dev.panini.core.KrtAffix.entries.firstOrNull { it.name in words },
+                    morphologicalFeatures = dev.panini.analysis.SamasaMorphologicalFeature.entries.filter { it.name in words }.toSet(), masculineCounterpart = words.firstOrNull { it.first() !in 'A'..'Z' })
             }
-            fun made(sup: SupAffix?) = engine.derive(padas, dev.panini.core.SamasaType.valueOf(type.substringBefore(" ")), Linga.entries.firstOrNull { it.name == linga }, outputVacana = sup?.vacana,
-                semanticRelations = type.split(" ").drop(1).map { dev.panini.analysis.SamasaSemanticRelation.valueOf(it) }.toSet(), outputVibhakti = sup?.vibhakti).final.surface
+            fun derived(sup: SupAffix?) = engine.derive(padas, dev.panini.core.SamasaType.valueOf(type.substringBefore(" ")), Linga.entries.firstOrNull { it.name == linga }, outputVacana = sup?.vacana,
+                semanticRelations = type.split(" ").drop(1).map { dev.panini.analysis.SamasaSemanticRelation.valueOf(it) }.toSet(), outputVibhakti = sup?.vibhakti)
+            fun made(sup: SupAffix?) = derived(sup).final.surface
+            // "&": the sūtras allow each of these, the first by default. "=": the stem of the compound. "!": the sūtra refuses the compound.
+            if (forms.startsWith("!")) return@check listOf(Triple("$members $type", forms) { runCatching { made(null) }.exceptionOrNull()?.message?.substringBefore(" ")?.let { "!$it" } ?: made(null) })
+            if (forms.startsWith("=")) return@check listOf(Triple("$members $type", forms) { "=" + derived(null).samasaResolution!!.compoundStem })
+            if ("&" in forms) return@check listOf(Triple("$members $type", forms.substringBefore("&")) { made(null) }) + forms.split("&").map { form -> Triple("$members $type, all forms", form) {
+                derived(null).samasaResolution!!.alternatives.map { it.surface }.let { all -> all.firstOrNull { it in form.split("/") } ?: all.joinToString("+") } } }
             if (" " in forms) SupAffix.entries.zip(forms.split(" ")).map { (sup, form) -> Triple("$members $type $sup", form) { made(sup) } }
             else listOf(Triple("$members $type", forms) { made(null) })
         }
@@ -122,6 +146,36 @@ class AccentFormBenchmarkTest : FormBenchmark() {
     }
 }
 
+/** The padas of 1.3.12–1.3.93: all that the rules allow, and no other. */
+class PadaFormBenchmarkTest : FormBenchmark() {
+    private fun anusvara(form: String) = form.replace(Regex("ङ्(?=[कखगघ])|ञ्(?=[चछजझ])|न्(?=[तथदध])|म्(?=[पफबभ])"), "ं")
+
+    @Test fun padas() {
+        val engine = TingantaEngine()
+        val sandhi = SandhiEngine()
+        check("padas.txt") { row ->
+            val (upasargas, root, lakara, sanadi, said) = row
+            val forms = row[5]
+            val before = upasargas.split("+").filter(String::isNotEmpty)
+            val words = said.split(" ").filter(String::isNotEmpty)
+            listOf(Triple("$upasargas $root $lakara $sanadi $said", anusvara(forms)) {
+                listOf(PadaType.PARASMAIPADA, PadaType.ATMANEPADA).mapNotNull { pada ->
+                    val request = TingantaDerivationRequest(root, if ("pl" in words) dev.panini.core.Vacana.BAHUVACANA else dev.panini.core.Vacana.EKAVACANA, dev.panini.core.Purusha.PRATHAMA, Lakara.valueOf(lakara), pada = pada,
+                        sanadiPratyayas = listOf(sanadi).filter(String::isNotEmpty), ashis = "ASHIS" in words, upasargas = before,
+                        environments = (words - "pl" - "ASHIS").map(DerivationalEnvironment::valueOf).toSet())
+                    val form = try { engine.derive(request).final.surface } catch (refused: IllegalArgumentException) {
+                        if ("only" in refused.message.orEmpty()) null else throw refused
+                    }
+                    form?.let { anusvara(before.foldRight(it) { upasarga, rest ->
+                        sandhi.joinPrefix(if (upasarga == "आङ्") "आ" else upasarga, rest, DhatuPatha.all.first { it.id == root }) }
+                        // Of the two pausal forms (8.4.56) the one the verb was derived with.
+                        .let { joined -> if (joined.endsWith("द्")) joined.dropLast(2) + "त्" else joined }) }
+                }.joinToString(" ")
+            })
+        }
+    }
+}
+
 /** The verbs in parts, so that they run at the same time; the last has every lakāra the others do not. */
 abstract class VerbFormBenchmark(private vararg val lakaras: Lakara) : FormBenchmark() {
     @Test fun verbs() {
@@ -136,6 +190,24 @@ abstract class VerbFormBenchmark(private vararg val lakaras: Lakara) : FormBench
                         prayoga = if ("KARMANI" in senses) Prayoga.KARMANI else Prayoga.KARTARI)).final.surface
                 }
             }
+        }
+    }
+}
+
+/** The forms of the Veda and of the sūtras that allow several: each one listed must be among all that are derived. */
+class VedicFormBenchmarkTest : FormBenchmark() {
+    @Test fun verbs() {
+        val engine = TingantaEngine()
+        check("vedic.txt") { row ->
+            val (gana, root, place, lakara, sanadi) = row
+            val said = row[5].split(" ").filter(String::isNotEmpty)
+            val ending = TingAffix.valueOf(place)
+            val all by lazy {
+                engine.deriveAll(TingantaDerivationRequest(root, ending.vacana, ending.purusha, Lakara.valueOf(lakara), pada = ending.pada, gana = DhatuGana.valueOf(gana),
+                    sanadiPratyayas = listOf(sanadi).filter(String::isNotEmpty), chandas = "CHANDAS" in said || "MANTRA" in said,
+                    environments = (said - "CHANDAS").map(DerivationalEnvironment::valueOf).toSet())).map { it.final.surface }.distinct()
+            }
+            row[6].split("&").map { forms -> Triple("$gana $root $lakara $place $sanadi ${row[5]}", forms) { all.firstOrNull { it in forms.split("/") } ?: all.joinToString(" ") } }
         }
     }
 }

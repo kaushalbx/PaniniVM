@@ -21,7 +21,7 @@ object TitutratathasisusarakasesuCaSutra : Sutra<DerivationState, DerivationChan
     action = SutraAction.NISHEDHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
-    fun forbids(ending: DerivationTerm): Boolean = ending.id == "krt" && ending.upadesha in setOf("ष्त्रन्", "क्त्रि")
+    fun forbids(ending: DerivationTerm): Boolean = ending.id == "krt" && ending.upadesha in setOf("ष्त्रन्", "क्त्रि", "क्तिच्")
 
     /** It acts through 7.2.35, which asks it. */
     override fun matches(context: DerivationState) = false

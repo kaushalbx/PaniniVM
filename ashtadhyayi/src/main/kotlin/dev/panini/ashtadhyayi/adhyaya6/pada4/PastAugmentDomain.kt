@@ -6,7 +6,7 @@ import dev.panini.derivation.*
 /** 6.4.74 न माङ्योगे: the verb is said with माङ्, so no अट् or आट् is to be waited for. */
 internal fun DerivationState.saidWithMang(): Boolean = DerivationalEnvironment.MANG_YOGA in effectiveContext.environments
 
-internal fun pastAugmentEnvironment(state: DerivationState): Boolean = !state.saidWithMang() && pastLakaraEnvironment(state)
+internal fun pastAugmentEnvironment(state: DerivationState): Boolean = !state.saidWithMang() && "6.4.75" !in state.appliedSutras && pastLakaraEnvironment(state)
 
 internal fun pastLakaraEnvironment(state: DerivationState): Boolean =
     state.stage !in setOf(DerivationStage.INITIAL, DerivationStage.PRATYAYA_SELECTED) &&

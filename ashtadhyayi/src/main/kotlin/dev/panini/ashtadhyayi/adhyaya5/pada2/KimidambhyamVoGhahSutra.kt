@@ -13,7 +13,10 @@ object KimidambhyamVoGhahSutra : TaddhitaAffixSutra(
     override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("किम्", "इदम्")
 
     /** 6.3.90 इदंकिमोरीश्की gives ई and की before वतुप्; the घ् is this sūtra's own. */
-    override fun shape(state: DerivationState, stem: DerivationTerm, affix: DerivationTerm) =
+    override fun shape(state: DerivationState, stem: DerivationTerm, affix: DerivationTerm) = forKiyat(state, stem, affix)
+
+    /** 5.2.41 takes over the same वतुप्. */
+    internal fun forKiyat(state: DerivationState, stem: DerivationTerm, affix: DerivationTerm) =
         state.replaceTermVarnaRange(stem.id, 0, stem.varnas.size, (if (stem.isIn("किम्")) "की" else "ई").toVarnas(), emptyMap(), "6.3.90")
             .replaceTermVarna(affix.id, 0, listOf(Vyanjana.GHA), sutra)
 }

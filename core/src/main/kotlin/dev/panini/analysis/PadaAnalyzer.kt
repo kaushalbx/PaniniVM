@@ -227,6 +227,7 @@ class PadaAnalyzer(
         }
 
         // 1.3.17–1.3.85: the upasarga before some roots fixes, or adds, their pada.
+        val niyamas = dhatu?.let { UpasargaPadaNiyamas.of(pada.upasargaIdentities, it.upadesha) }.orEmpty()
         val niyama = dhatu?.let { UpasargaPadaNiyamas.find(pada.upasargaIdentities, it.upadesha) }
         if (validatePadaCompatibility && niyama != null && pada.priorAction == null && !passive &&
             pada.dhatu.sanadiPratyayas.isEmpty()) {
@@ -234,7 +235,7 @@ class PadaAnalyzer(
             val lexical = when (val rootPada = dhatu.pada) { null, PadaType.UBHAYAPADA -> both; else -> setOf(rootPada) }
             // An unconditional niyama fixes the pada; a conditioned one adds its pada to the root's own here, and the
             // clause (VakyaAnalyzer) fixes an object-conditioned one once it knows whether the verb has an object.
-            val allowed = niyama.allowedPadas(lexical, hasKarman = null)
+            val allowed = UpasargaPadaNiyamas.allowedPadas(niyamas, lexical, hasKarman = null)
             require(tingAffix.pada in allowed) {
                 "धातोः पदविरोधः: ${pada.upasargas.joinToString(" + ")} + ${dhatu.upadesha} ${niyama.sutra} (${niyama.text}) " +
                     "इति ${niyama.pada} अपेक्षते, किन्तु ${pada.ting.text} ${tingAffix.pada} सूचयति।"

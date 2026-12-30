@@ -57,7 +57,7 @@ object ShalIgupadhadAnitahKsahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.subList(rootIndex + 1, cliIndex).any { it.kind == TermKind.PRATYAYA }) return false
         val root = context.terms[rootIndex]
         // 3.1.47 न दृशः: दृश् takes सिच् (अद्राक्षीत्).
-        if (root.varnas == listOf(Vyanjana.DA, Svara.R, Vyanjana.SHA)) return false
+        if (NaDrshahSutra.forbids(root)) return false
         return root.itStatus.let { it == ItStatus.ANIT || it == ItStatus.VET } && root.varnas.lastOrNull() in shal &&
             root.varnas.getOrNull(root.varnas.lastIndex - 1) in ik
     }

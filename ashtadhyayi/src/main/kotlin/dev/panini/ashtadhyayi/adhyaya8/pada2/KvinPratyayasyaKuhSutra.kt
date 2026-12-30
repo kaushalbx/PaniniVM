@@ -33,7 +33,7 @@ object KvinPratyayasyaKuhSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.VARNA,
     stage = SutraStage.FINAL_CONSONANT_SANDHI,
 ), DerivationSutra {
-    private val kvinRoots = setOf("अन्चुँ")
+    private val kvinRoots = setOf("अन्चुँ", "युजिँर्") // both are taught with क्विन् (3.2.59): प्राङ्, युङ्
     private val kuSubstitutes = mapOf(
         Vyanjana.NA to Vyanjana.NGA, Vyanjana.NYA to Vyanjana.NGA,
         Vyanjana.CA to Vyanjana.KA, Vyanjana.JA to Vyanjana.GA, Vyanjana.SHA to Vyanjana.KHA, // दिक्, दृक्, स्पृक् (Kāśikā)

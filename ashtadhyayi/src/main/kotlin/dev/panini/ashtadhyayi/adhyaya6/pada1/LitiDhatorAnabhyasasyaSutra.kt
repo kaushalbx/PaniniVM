@@ -20,7 +20,9 @@ object LitiDhatorAnabhyasasyaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 6, pada = 1, optional = false, kramaValue = 610008,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DHATU,
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean =
+    override fun matches(context: DerivationState): Boolean = "3.4.117" !in context.appliedSutras && doubles(context)
+
+    internal fun doubles(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LIT &&
             context.terms.any { it.kind == TermKind.DHATU } &&
             // लिटि: the लिट् (or क्वसु for it) stands after the root, so that the options of आम् are read first.
@@ -31,7 +33,7 @@ object LitiDhatorAnabhyasasyaSutra : Sutra<DerivationState, DerivationChange>(
             context.allEffectiveTerms.none { it.upadesha == "आम्" } &&
             // 3.1.35 gives a sanādi-ending root आम् instead, and 2.4.81 deletes the लिट्: योजयाञ्चकार.
             context.effectiveContext.requestedSanadi.isEmpty() &&
-            context.terms.none { term -> dev.panini.core.SanadiAffix.entries.any { term.matchesAffix(it) } } &&
+            context.terms.none { term -> term.kind == TermKind.PRATYAYA && dev.panini.core.SanadiAffix.entries.any { term.matchesAffix(it) } } &&
             // 3.1.36 आम् stands between such a root and लिट्, and 2.4.81 deletes the लिट्: nothing reduplicates (एधाञ्चक्रे).
             context.terms.none { it.kind == TermKind.DHATU && (dev.panini.ashtadhyayi.adhyaya3.pada1.takesIjadiAm(it) ||
                 dev.panini.ashtadhyayi.adhyaya3.pada1.DayayasashCaSutra.governs(it) ||

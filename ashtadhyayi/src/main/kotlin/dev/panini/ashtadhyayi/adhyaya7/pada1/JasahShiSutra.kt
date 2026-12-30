@@ -38,6 +38,8 @@ object JasahShiSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
+        // In the Veda 7.1.50 is asked first, once the जस् is ready: पूर्वासः.
+        if ((dev.panini.derivation.DerivationalEnvironment.CHANDAS in context.effectiveContext.environments) && !context.terms.last().hasShedMarkers()) return false
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
@@ -46,7 +48,7 @@ object JasahShiSutra : Sutra<DerivationState, DerivationChange>(
         val isSarvanama = isTyadadi || context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SARVANAMA }
         val endsInA = stem.varnas.lastOrNull() == Svara.A
 
-        if (affix.varnas == listOf(Svara.II) || affix.upadesha == "शी") return false
+        if (affix.varnas == listOf(Svara.II) || affix.upadesha == "शी" || "7.1.50" in context.appliedSutras) return false
 
         // Original jas provenance survives substitution, but does not permit
         // this rule to reselect the am already prescribed by 7.1.28.

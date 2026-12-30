@@ -8,16 +8,13 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.toDevanagari
 import dev.panini.shiksha.toHrasva
 
-internal fun pumvadEligible(c: SamasaRuleContext): Boolean {
-    val p = c.purvaPada
-    val f = p.morphologicalFeatures
-    return c.padas.size >= 2 && p.masculineCounterpart != null &&
-        SamasaMorphologicalFeature.FEMININE_UUNG !in f && SamasaMorphologicalFeature.ORDINAL !in f &&
-        SamasaMorphologicalFeature.PRIYADI !in f && SamasaMorphologicalFeature.K_UPADHA !in f &&
-        SamasaMorphologicalFeature.BODY_PART_I_ENDING !in f && SamasaMorphologicalFeature.JATI !in f &&
-        !(SamasaMorphologicalFeature.VRDDHI_CAUSING_TADDHITA in f && SamasaMorphologicalFeature.COLOR_OR_MODIFICATION_TADDHITA !in f) &&
-        SamasaSemanticRelation.PROPER_NAME !in c.semanticRelations
-}
+/** The sūtras that keep the feminine as it is: 6.3.37–6.3.41. */
+private val nishedhas = listOf(NaKopadhayahSutra, SamjnapuranyoshCaSutra, VrddhinimittasyaCaSutra, SvangacCetoMaminiSutra, JateshCaSutra)
+
+internal fun pumvadEligible(c: SamasaRuleContext): Boolean = c.padas.size >= 2 && c.purvaPada.masculineCounterpart != null &&
+    SamasaMorphologicalFeature.FEMININE_UUNG !in c.purvaPada.morphologicalFeatures &&
+    c.padas.drop(1).none { SamasaMorphologicalFeature.PRIYADI in it.morphologicalFeatures || SamasaMorphologicalFeature.ORDINAL in it.morphologicalFeatures } &&
+    nishedhas.none { it.matches(c) }
 
 internal fun masculineStem(c: SamasaRuleContext, rule: String) = SamasaRuleResult.Formed(
     requireNotNull(c.purvaPada.masculineCounterpart) + c.padas.drop(1).joinToString("") { it.upadesha },

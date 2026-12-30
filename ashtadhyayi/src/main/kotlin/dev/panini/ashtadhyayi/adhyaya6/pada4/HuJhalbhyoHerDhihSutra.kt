@@ -49,7 +49,7 @@ object HuJhalbhyoHerDhihSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.lakara != Lakara.LOT || context.terms.lastOrNull()?.varnas != hiVarnas) return false
-        if (!context.hiAngaSettled()) return false
+        if (!context.hiAngaSettled() || context.appliedSutras.any { it == "6.4.102" || it == "6.4.103" }) return false
         // 6.4.36 has हि as its only occasion and हन् is झल्-final, so 6.4.101 would always pre-empt it; taught
         // for that very case, 6.4.36 prevails (जहि), by येन नाप्राप्ते यो विधिरारभ्यते स तस्य बाधकः.
         if (HanterJahSutra.matches(context) || "6.4.36" in context.appliedSutras) return false

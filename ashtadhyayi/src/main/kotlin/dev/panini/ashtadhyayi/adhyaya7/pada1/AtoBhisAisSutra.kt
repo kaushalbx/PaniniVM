@@ -34,7 +34,9 @@ object AtoBhisAisSutra : Sutra<DerivationState, DerivationChange>(
     // The ए of 7.3.103 would leave no अ for this rule, so this one comes first: तैः, कैः.
     blocks = setOf("7.3.103"),
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean {
+    override fun matches(context: DerivationState): Boolean = "7.1.10" !in context.appliedSutras && gives(context)
+
+    internal fun gives(context: DerivationState): Boolean {
         if (context.effectiveContext.rupa.linga == Linga.STRI) return false
         if (context.terms.size < 2) return false
         val stem = context.terms[context.terms.size - 2]

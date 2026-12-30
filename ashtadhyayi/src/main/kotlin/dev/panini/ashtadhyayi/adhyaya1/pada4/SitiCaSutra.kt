@@ -12,7 +12,7 @@ object SitiCaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.SAMJNA, chapter = 1, pada = 4, optional = false, kramaValue = 140016,
     role = SutraRole.Samjna, action = SutraAction.SAMJNA, scope = SutraScope.DERIVATION, stage = SutraStage.ANGAKARYA, blocks = setOf("1.4.18"),
 ), DerivationSutra {
-    val sit = setOf("छस्", "घस्", "युस्")
+    val sit = setOf("छस्", "घस्", "युस्", "यस्")
 
     override fun matches(context: DerivationState): Boolean {
         val affix = context.terms.last()

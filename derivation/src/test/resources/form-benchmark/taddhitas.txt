@@ -388,7 +388,7 @@
 सेनापति|TASYA_BHAVA||सैनापत्य/सेनापतित्व/सेनापतिता
 पुरोहित|TASYA_BHAVA||पौरोहित्य/पुरोहितत्व/पुरोहितता
 कुमार|TASYA_BHAVA|VAYAS|कौमार/कुमारत्व/कुमारता
-युवन्|TASYA_BHAVA||यौवन/यौवनिका/युवत्व/युवता
+युवन्|TASYA_BHAVA||यौवनक/यौवन/युवत्व/युवता
 शुचि|TASYA_BHAVA||शौच/शुचित्व/शुचिता
 मुनि|TASYA_BHAVA||मौन/मुनित्व/मुनिता
 रमणीय|TASYA_BHAVA||रामणीयक/रमणीयत्व/रमणीयता
@@ -676,8 +676,8 @@
 श्रवणा|PAURNAMASI||श्रावणिक&श्रावण
 कार्तिकी|PAURNAMASI||कार्तिकिक&कार्तिक
 चैत्री|PAURNAMASI||चैत्रिक&चैत्र
-अपोनप्तृ|DEVATA||अपोनप्त्रिय
-अपांनप्तृ|DEVATA||अपान्नप्त्रिय
+अपोनप्तृ|DEVATA||अपोनप्त्रिय&अपोनप्त्रीय
+अपांनप्तृ|DEVATA||अपान्नप्त्रिय&अपान्नप्त्रीय
 महेन्द्र|DEVATA||महेन्द्रिय&माहेन्द्र&महेन्द्रीय
 द्यावापृथिवी|DEVATA||द्यावापृथिवीय&द्यावापृथिव्य
 शुनासीर|DEVATA||शुनासीरीय&शुनासीर्य
@@ -743,7 +743,7 @@
 कुरु|JATA||कौरवक&कौरव
 युगन्धर|JATA||यौगन्धरक&यौगन्धर
 कच्छ|JATA|MANUSHYA|काच्छक
-सिन्धु|JATA|MANUSHYA|सैन्धवक
+सिन्धु|TATRA_BHAVA|MANUSHYA|सैन्धवक
 वृकगर्त|JATA||वृकगर्तीय
 शृगालगर्त|JATA||शृगालगर्तीय
 कटनगर|JATA||कटनगरीय
@@ -767,7 +767,6 @@
 प्रदोष|JATA||प्रदोषक
 अवस्कर|JATA||अवस्करक
 पथिन्|JATA||पन्थक
-अमावास्या|JATA||अमावास्यक&आमावास्य
 सिन्धु|JATA||सिन्धुक&सैन्धव
 अपकर|JATA||अपकरक&आपकर
 उपजानु|PRAYABHAVA||औपजानुक
@@ -777,7 +776,7 @@
 मथुरा|PRAYABHAVA||माथुर
 स्रुघ्न|KRTA_LABDHA||स्रौघ्न
 मथुरा|KRTA_LABDHA||माथुर
-हेमन्त|UPTA||हैमन्त
+हेमन्त|UPTA||हैमन्त/हैमन
 ग्रीष्म|UPTA||ग्रैष्मक&ग्रैष्म
 आश्वयुजी|UPTA||आश्वयुजक
 वसन्त|UPTA||वासन्तक&वासन्त
@@ -1105,3 +1104,859 @@
 मथुरा|ABHIJANA||माथुर
 सर्वभूमि|ISHVARA||सार्वभौम
 पृथिवी|ISHVARA||पार्थिव
+पञ्चन्|ASYA_PARIMANA|CHANDONAMA|पङ्क्ति
+द्वि|ASYA_PARIMANA|DASHAT|विंशति
+त्रि|ASYA_PARIMANA|DASHAT|त्रिंशत्
+चतुर्|ASYA_PARIMANA|DASHAT|चत्वारिंशत्
+पञ्चन्|ASYA_PARIMANA|DASHAT|पञ्चाशत्
+षष्|ASYA_PARIMANA|DASHAT|षष्टि
+सप्तन्|ASYA_PARIMANA|DASHAT|सप्तति
+अष्टन्|ASYA_PARIMANA|DASHAT|अशीति
+नवन्|ASYA_PARIMANA|DASHAT|नवति
+दशन्|ASYA_PARIMANA|DASHAT|शत
+तावत्|KRITA||तावतिक&तावत्क
+यावत्|KRITA||यावतिक&यावत्क
+गार्गीपुत्र|APATYA||गार्गीपुत्रकायणि&गार्गीपुत्रायणि&गार्गीपुत्रि
+वात्सीपुत्र|APATYA||वात्सीपुत्रकायणि&वात्सीपुत्रायणि&वात्सीपुत्रि
+फाण्टाहृत|TASYEDAM|YUVAN_ANTA +इञ् +ण|फाण्टाहृत
+भागवित्तिक|TASYEDAM|YUVAN_ANTA +इञ् +ठक्|भागवित्त
+तैकायनीय|TASYEDAM|YUVAN_ANTA +फिञ् +छ|तैकायनीय
+गार्ग्यायण|TASYEDAM|YUVAN_ANTA +यञ् +फक्|गार्गीय&गार्ग्यायणीय
+वात्स्यायन|TASYEDAM|YUVAN_ANTA +यञ् +फक्|वात्सीय&वात्स्यायनीय
+यास्कायनि|TASYEDAM|YUVAN_ANTA +अण् +फिञ्|यास्कीय&यास्कायनीय
+द्विवर्ष|ADHISHTADI|DVIGU BHAVISHYATI|द्विवर्षीण&द्वैवर्षिक&द्विवर्ष
+पञ्चकपाल|SAMSKRTA_BHAKSHA|DVIGU|पञ्चकपाल
+दशकपाल|SAMSKRTA_BHAKSHA|DVIGU|दशकपाल
+द्विवेद|ADHYAYANA_VEDANA|DVIGU|द्विवेद
+त्रिवेद|ADHYAYANA_VEDANA|DVIGU|त्रिवेद
+गार्ग्य|GOTRA|+यञ्|गार्ग्य
+औपगव|GOTRA|+अण्|औपगव
+हारित|APATYA|+अञ्|हारितायन
+कैन्दास|APATYA|+अञ्|कैन्दासायन
+गार्ग्य|APATYA|+यञ्|गार्ग्यायण
+वात्स्य|APATYA|+यञ्|वात्स्यायन
+दाक्षि|APATYA|+इञ्|दाक्षायण
+प्लाक्षि|APATYA|+इञ्|प्लाक्षायण
+शरद्वत्|GOTRA|GOTRA_VISHESHA|शारद्वतायन
+शुनक|GOTRA|GOTRA_VISHESHA|शौनकायन
+दर्भ|GOTRA|GOTRA_VISHESHA|दार्भायण
+दर्भ|GOTRA||दार्भि
+शरद्वत्|GOTRA||शारद्वत
+द्रोण|GOTRA||द्रौणायन&द्रौणि
+पर्वत|GOTRA||पार्वतायन&पार्वति
+जीवन्त|GOTRA||जैवन्तायन&जैवन्ति
+मधु|GOTRA|GOTRA_VISHESHA|माधव्य
+बभ्रु|GOTRA|GOTRA_VISHESHA|बाभ्रव्य
+मधु|GOTRA||माधव
+कपि|GOTRA|GOTRA_VISHESHA|काप्य
+बोध|GOTRA|GOTRA_VISHESHA|बौध्य
+बोध|GOTRA||बौधि
+वतण्ड|GOTRA|GOTRA_VISHESHA|वातण्ड्य
+वतण्ड|GOTRA|GOTRA_VISHESHA STRI_APATYA|वतण्ड
+भर्ग|GOTRA|GOTRA_VISHESHA|भार्गायण
+भर्ग|GOTRA||भार्गि
+विकर्ण|APATYA|GOTRA_VISHESHA|वैकर्ण
+शुङ्ग|APATYA|GOTRA_VISHESHA|शौङ्ग
+छगल|APATYA|GOTRA_VISHESHA|छागल
+विकर्ण|APATYA||वैकर्णि
+दत्ता|APATYA|+टाप्|दात्तेय
+गोपी|APATYA|+ङीष्|गौपेय
+विकर्ण|APATYA|KASHYAPA|वैकर्णेय
+कुषीतक|APATYA|KASHYAPA|कौषीतकेय
+कुषीतक|APATYA||कौषीतकि
+गार्गी|APATYA|KUTSANA +यञ् +ङीप्|गार्ग&गार्गिक
+ग्लुचुकायनी|APATYA|KUTSANA +फिन् +ङीष्|ग्लौचुकायन&ग्लौचुकायनिक
+भागवित्ति|APATYA|SAUVIRA KUTSANA +इञ्|भागवित्तिक&भागवित्तायन
+तार्णबिन्दव|APATYA|SAUVIRA KUTSANA +अण्|तार्णबिन्दविक&तार्णबिन्दवि
+यामुन्दायनि|APATYA|SAUVIRA KUTSANA +फिञ्|यामुन्दायनीय&यामुन्दायनिक
+फाण्टाहृति|APATYA|SAUVIRA +इञ्|फाण्टाहृत&फाण्टाहृतायनि
+मिमत|APATYA|SAUVIRA|मैमत&मैमतायनि
+कौसल्य|APATYA||कौसल्यायनि
+कार्मार्य|APATYA||कार्मार्यायणि
+गर्ग|APATYA|PAUTRA_PRABHRTI|गार्ग्य
+गार्ग्य|APATYA|VAMSHYA_JIVATI +यञ्|गार्ग्यायण
+गार्ग्य|APATYA|BHRATR_JYAYAS_JIVATI +यञ्|गार्ग्यायण
+गार्ग्य|APATYA|SAPINDA_STHAVIRA_JIVATI +यञ्|गार्ग्यायण&गार्ग्य
+गार्ग्य|GOTRA|PUJA +यञ्|गार्ग्यायण&गार्ग्य
+दाक्षि|GOTRA|PUJA +इञ्|दाक्षायण&दाक्षि
+गार्ग्य|YUVAN_APATYA|KUTSANA +यञ्|गार्ग्य&गार्ग्यायण
+दाक्षि|YUVAN_APATYA|KUTSANA +इञ्|दाक्षि&दाक्षायण
+साल्वेय|APATYA|JANAPADA_KSHATRIYA|साल्वेय
+गान्धारि|APATYA|JANAPADA_KSHATRIYA|गान्धार
+अवन्ति|APATYA|JANAPADA_KSHATRIYA STRI_APATYA|अवन्ति
+कुन्ति|APATYA|JANAPADA_KSHATRIYA STRI_APATYA|कुन्ति
+कुरु|APATYA|JANAPADA_KSHATRIYA STRI_APATYA|कुरु
+अवन्ति|APATYA|JANAPADA_KSHATRIYA|आवन्त्य
+शूरसेन|APATYA|JANAPADA_KSHATRIYA STRI_APATYA|शूरसेन
+मद्र|APATYA|JANAPADA_KSHATRIYA STRI_APATYA|मद्र
+पञ्चाल|APATYA|JANAPADA_KSHATRIYA STRI_APATYA PRACYA_DESHA|पाञ्चाल
+भर्ग|APATYA|JANAPADA_KSHATRIYA STRI_APATYA|भार्ग
+पुष्य|NAKSHATRA_KALA|AVISHESHA|पुष्य
+कृत्तिका|NAKSHATRA_KALA|AVISHESHA|कृत्तिका
+श्रवणा|NAKSHATRA_KALA|SAMJNA_VISHAYA|श्रवणा
+अश्वत्थ|NAKSHATRA_KALA|SAMJNA_VISHAYA|अश्वत्थ
+राधानुराधा|NAKSHATRA_KALA|DVANDVA|राधानुराधीय
+तिष्यपुनर्वसु|NAKSHATRA_KALA|DVANDVA|तिष्यपुनर्वसवीय
+कुमारी|APURVA_VACANA||कौमार
+स्थण्डिल|SHAYITR_VRATA||स्थाण्डिल
+दधि|SAMSKRTA_BHAKSHA||दाधिक
+मास|DEVATA|KALA_VACANA|मासिक
+संवत्सर|DEVATA|KALA_VACANA|सांवत्सरिक
+वसन्त|DEVATA|KALAVRTTI|वासन्त
+प्रावृष्|DEVATA|KALA_VACANA|प्रावृषेण्य
+पितृ|BHRATR_ARTHA||पितृव्य
+मातृ|BHRATR_ARTHA||मातुल
+पितृ|PITR_ARTHA||पितामह
+मातृ|PITR_ARTHA||मातामह
+कपोत|SAMUHA|ANUDATTADI|कापोत
+मयूर|SAMUHA|ANUDATTADI|मायूर
+तित्तिरि|SAMUHA|ANUDATTADI|तैत्तिर
+खण्डिका|SAMUHA||खाण्डिक
+वडवा|SAMUHA||वाडव
+कठ|SAMUHA|CARANA|काठक
+कालाप|SAMUHA|CARANA|कालापक
+शिबि|VISHAYA_DESE||शैब
+उष्ट्र|VISHAYA_DESE||औष्ट्र
+पङ्क्ति|PRAGATHA||पाङ्क्त
+अनुष्टुभ्|PRAGATHA||आनुष्टुभ
+जगती|PRAGATHA||जागत
+सुभद्रा|SANGRAMA||सौभद्र
+भरत|SANGRAMA||भारत
+अहिमाला|SANGRAMA||आहिमाल
+दण्ड|KRIDA||दाण्ड
+मुष्टि|KRIDA||मौष्ट
+श्येनपात|ASYAM_KRIYA|+घञ्|श्यैनम्पात
+तिलपात|ASYAM_KRIYA|+घञ्|तैलम्पात
+पाणिनीय|ADHYAYANA_VEDANA|PROKTA_ANTA|पाणिनीय
+आपिशल|ADHYAYANA_VEDANA|PROKTA_ANTA|आपिशल
+अष्टक|ADHYAYANA_VEDANA|SUTRA_GRANTHA|अष्टक
+दशक|ADHYAYANA_VEDANA|SUTRA_GRANTHA|दशक
+त्रिक|ADHYAYANA_VEDANA|SUTRA_GRANTHA|त्रिक
+इषुकावत्|ASMIN_ASTI_DESHA||ऐषुकावत
+सिध्रकावत्|ASMIN_ASTI_DESHA||सैध्रकावत
+दीर्घवरत्र|ASMIN_ASTI_DESHA|KUPA|दैर्घवरत्र
+कपिलवरत्र|ASMIN_ASTI_DESHA|KUPA|कापिलवरत्र
+दत्त|ASMIN_ASTI_DESHA|KUPA VIPASH_UTTARA|दात्त
+गुप्त|ASMIN_ASTI_DESHA|KUPA VIPASH_UTTARA|गौप्त
+दत्तामित्र|ASMIN_ASTI_DESHA|STRI_DESHA|दात्तामित्र
+ककन्द|ASMIN_ASTI_DESHA|STRI_DESHA|काकन्द
+विधूमाग्नि|ASMIN_ASTI_DESHA|STRI_DESHA|वैधूमाग्न
+रोणी|ASMIN_ASTI_DESHA||रौण
+अजकरोण|ASMIN_ASTI_DESHA|KUPA|आजकरोण
+कर्णवेष्टक|ASMIN_ASTI_DESHA|KUPA|कार्णवेष्टक
+कृकवाकु|ASMIN_ASTI_DESHA||कार्कवाकव
+त्रिशङ्कु|ASMIN_ASTI_DESHA||त्रैशङ्कव
+पञ्चाल|NIVASA_DESHA|JANAPADA_DESHA|पञ्चाल
+कुरु|NIVASA_DESHA|JANAPADA_DESHA|कुरु
+अङ्ग|NIVASA_DESHA|JANAPADA_DESHA|अङ्ग
+वरणा|ADURABHAVA||वरणा
+शिरीष|ADURABHAVA||शिरीष
+कटुकबदरी|ADURABHAVA||कटुकबदरी
+उदुम्बर|ASMIN_ASTI_DESHA|NADI SAMJNA|उदुम्बरावत्
+मशक|ASMIN_ASTI_DESHA|NADI SAMJNA|मशकावत्
+इक्षु|ASMIN_ASTI_DESHA|NADI|इक्षुमत्
+द्रु|ASMIN_ASTI_DESHA|NADI|द्रुमत्
+कन्था|TATRA_BHAVA|VARNU|कान्थक
+काकतीर|TATRA_BHAVA||काकतीर
+पल्वलतीर|TATRA_BHAVA||पाल्वलतीर
+वृकरूप्य|TATRA_BHAVA||वार्करूप्य
+शिवरूप्य|TATRA_BHAVA||शैवरूप्य
+शिवपुर|TATRA_BHAVA|UDICYA ANTODATTA|शैवपुर
+माद्रीप्रस्थ|TATRA_BHAVA|UDICYA|माद्रीप्रस्थ
+पलदी|TATRA_BHAVA||पालद
+परिषद्|TATRA_BHAVA||पारिषद
+निलीनक|TATRA_BHAVA|UDICYA|नैलीनक
+काण्व्य|TASYEDAM|+यञ्|काण्व
+गौकक्ष्य|TASYEDAM|+यञ्|गौकक्ष
+दाक्षि|TASYEDAM|+इञ्|दाक्ष
+प्लाक्षि|TASYEDAM|+इञ्|प्लाक्ष
+माहकि|TASYEDAM|+इञ्|माहक
+पैङ्गि|TASYEDAM|PRACYA_BHARATA +इञ्|पैङ्गीय
+काशि|TASYEDAM|PRACYA_BHARATA +इञ्|काशीय
+शाकल|TATRA_BHAVA|VAHIKA_GRAMA|शाकलिक
+मान्थव|TATRA_BHAVA|VAHIKA_GRAMA|मान्थविक
+आह्वजाल|TATRA_BHAVA|USHINARA|आह्वजालिक&आह्वजालीय
+सौदर्शन|TATRA_BHAVA|USHINARA|सौदर्शनिक&सौदर्शनीय
+आढकजम्बू|TATRA_BHAVA|PRACYA_DESHA|आढकजम्बुक
+नापितवास्तु|TATRA_BHAVA|PRACYA_DESHA|नापितवास्तुक
+आभिसार|TATRA_BHAVA|JANAPADA_DESHA|आभिसारक
+आदर्श|TATRA_BHAVA|JANAPADA_DESHA|आदर्शक
+अङ्ग|TATRA_BHAVA|JANAPADA_DESHA BAHUVACANA_VISHAYA|आङ्गक
+वङ्ग|TATRA_BHAVA|JANAPADA_DESHA BAHUVACANA_VISHAYA|वाङ्गक
+कलिङ्ग|TATRA_BHAVA|JANAPADA_DESHA BAHUVACANA_VISHAYA|कालिङ्गक
+धूम|TATRA_BHAVA||धौमक
+विदेह|TATRA_BHAVA||वैदेहक
+ऋषिक|JATA|JANAPADA_DESHA BAHUVACANA_VISHAYA|आर्षिक
+महिषिक|JATA|JANAPADA_DESHA BAHUVACANA_VISHAYA|माहिषिक
+कच्छ|TATRA_BHAVA||काच्छ
+सिन्धु|TATRA_BHAVA||सैन्धव
+वर्णु|TATRA_BHAVA||वार्णव
+साल्व|TATRA_BHAVA|MANUSHYA|साल्वक
+साल्व|TATRA_BHAVA|MANUSHYA PADATI|साल्व
+साल्व|TATRA_BHAVA|GO_YAVAGU|साल्वक
+आरीहणक|TATRA_BHAVA|DESHA|आरीहणकीय
+आश्वपथिक|TATRA_BHAVA|DESHA|आश्वपथिकीय
+कौटिशिख|TATRA_BHAVA|DESHA|कौटिशिखीय
+दाक्षिकन्था|TATRA_BHAVA||दाक्षिकन्थीय
+दाक्षिपलद|TATRA_BHAVA||दाक्षिपलदीय
+दाक्षिनगर|TATRA_BHAVA||दाक्षिनगरीय
+दाक्षिह्रद|TATRA_BHAVA||दाक्षिह्रदीय
+पर्वत|TATRA_BHAVA|AMANUSHYA|पर्वतीय&पार्वत
+पूर्वार्ध|TATRA_BHAVA|EKADESHA|पौर्वार्ध&पौर्वार्धिक
+दक्षिणार्ध|TATRA_BHAVA|EKADESHA|दाक्षिणार्ध&दाक्षिणार्धिक
+मध्य|TATRA_BHAVA|SAMPRATIKA|मध्य
+शरद्|TATRA_BHAVA|SHRADDHA|शारदिक
+शरद्|TATRA_BHAVA|ROGA_ATAPA|शारदिक&शारद
+वर्षा|TATRA_BHAVA|CHANDAS|वार्षिक
+वसन्त|TATRA_BHAVA|CHANDAS|वासन्तिक
+हेमन्त|TATRA_BHAVA|CHANDAS|हैमन्तिक
+हेमन्त|TATRA_BHAVA|KALAVRTTI|हैमन&हैमन्त
+पूर्वाह्ण|TATRA_BHAVA|KALA_VACANA|पूर्वाह्णेतन&पौर्वाह्णिक
+अपराह्ण|TATRA_BHAVA|KALA_VACANA|अपराह्णेतन&आपराह्णिक
+शरद्|JATA|SAMJNA_VISHAYA|शारदक
+अमावास्या|JATA||अमावास्य&अमावास्यक&आमावास्य
+श्रविष्ठा|JATA|NAKSHATRA +टाप्|श्रविष्ठ
+फल्गुनी|JATA|NAKSHATRA +ङीष्|फल्गुन
+अनुराधा|JATA|NAKSHATRA +टाप्|अनुराध
+स्वाति|JATA|NAKSHATRA|स्वाति
+पुनर्वसु|JATA|NAKSHATRA|पुनर्वसु
+विशाखा|JATA|NAKSHATRA +टाप्|विशाख
+गोस्थान|JATA||गोस्थान
+अश्वस्थान|JATA||अश्वस्थान
+गोशाल|JATA||गोशाल
+खरशाल|JATA||खरशाल
+वत्सशाला|JATA|+टाप्|वत्सशाल&वात्सशाल
+अभिजित्|JATA||अभिजित्&आभिजित
+शतभिषज्|JATA||शतभिषज्&शातभिषज
+रोहिणी|JATA|NAKSHATRA +ङीष्|रोहिण&रौहिण
+वसन्त|SADHU_PUSHPYAT|KALAVRTTI|वासन्त
+ग्रीष्म|SADHU_PUSHPYAT|KALAVRTTI|ग्रैष्म
+शरद्|SADHU_PUSHPYAT|KALAVRTTI|शारद
+निशा|VYAHARATI_MRGA||नैश&नैशिक
+प्रदोष|VYAHARATI_MRGA||प्रादोष&प्रादोषिक
+निशा|SODHA||नैश&नैशिक
+प्रदोष|SODHA||प्रादोष&प्रादोषिक
+वासुदेववर्ग|TATRA_BHAVA|ASHABDA|वासुदेववर्ग्य&वासुदेववर्गीण&वासुदेववर्गीय
+कर्ण|TATRA_BHAVA|ALANKARA SVANGA|कर्णक
+ललाट|TATRA_BHAVA|ALANKARA SVANGA|ललाटक
+षत्वणत्व|VYAKHYANA|ANTODATTA|षात्वणत्विक
+नतानत|VYAKHYANA|ANTODATTA|नातानतिक
+औपगव|TATAH_AGATA|GOTRA|औपगवक
+नाडायन|TATAH_AGATA|GOTRA|नाडायनक
+बैद|TATAH_AGATA|GOTRA +अञ्|बैद
+हृद्गोल|ABHIJANA|AYUDHAJIVIN|हृद्गोलीय
+अन्धकवर्त|ABHIJANA|AYUDHAJIVIN|अन्धकवर्तीय
+रोहितगिरि|ABHIJANA|AYUDHAJIVIN|रोहितगिरीय
+ग्लुचुकायनि|BHAKTI|GOTRA|ग्लौचुकायनक
+औपगव|BHAKTI|GOTRA|औपगवक
+नकुल|BHAKTI|KSHATRIYA|नाकुलक
+सहदेव|BHAKTI|KSHATRIYA|साहदेवक
+पाणिन|BHAKTI|GOTRA|पाणिनीय
+अङ्ग|BHAKTI|JANAPADA_KSHATRIYA BAHUVACANA_VISHAYA|आङ्गक
+वङ्ग|BHAKTI|JANAPADA_KSHATRIYA BAHUVACANA_VISHAYA|वाङ्गक
+पुण्ड्र|BHAKTI|JANAPADA_KSHATRIYA BAHUVACANA_VISHAYA|पौण्ड्रक
+हरिद्रु|PROKTA||हारिद्रविन्
+तुम्बुरु|PROKTA||तौम्बुरविन्
+उलप|PROKTA||औलपिन्
+आलम्बि|PROKTA||आलम्बिन्
+पलङ्ग|PROKTA||पालङ्गिन्
+कमल|PROKTA||कामलिन्
+ऋचाभ|PROKTA||आर्चाभिन्
+आरुणि|PROKTA||आरुणिन्
+भल्लु|PROKTA|PURANA_PROKTA|भाल्लविन्
+शाट्यायन|PROKTA|PURANA_PROKTA|शाट्यायनिन्
+ऐतरेय|PROKTA|PURANA_PROKTA|ऐतरेयिन्
+कठ|PROKTA|CHANDAS|कठ
+चरक|PROKTA|CHANDAS|चरक
+चरक|PROKTA||चारक
+कलापिन्|PROKTA||कालाप
+छगलिन्|PROKTA||छागलेयिन्
+काकोलूक|TASYEDAM|VAIRA_MAITHUNIKA|काकोलूकक
+कुत्सकुशिक|TASYEDAM|VAIRA_MAITHUNIKA|कुत्सकुशिकक
+बैद|TASYEDAM|SANGHA_ANKA GOTRA +अञ्|बैद
+गार्ग्य|TASYEDAM|SANGHA_ANKA GOTRA +यञ्|गार्ग
+दाक्षि|TASYEDAM|SANGHA_ANKA GOTRA +इञ्|दाक्ष
+शाकल|TASYEDAM|SANGHA_ANKA CARANA|शाकल&शाकलक
+गौकक्ष्य|TASYEDAM|DANDAMANAVA GOTRA +यञ्|गौकक्ष
+दाक्षि|TASYEDAM|DANDAMANAVA GOTRA +इञ्|दाक्ष
+कौपिञ्जल|TASYEDAM|GOTRA|कौपिञ्जल
+हास्तिपद|TASYEDAM|GOTRA|हास्तिपद
+कपोत|AVAYAVA_ARTHA|PRANIN|कापोत
+मयूर|AVAYAVA_ARTHA|PRANIN|मायूर
+मूर्वा|AVAYAVA_ARTHA|OSHADHI|मौर्व&मूर्वामय
+करीर|AVAYAVA_ARTHA|VRKSHA|कारीर&करीरमय
+तर्कु|VIKARA||तार्कव
+तित्तिडीक|VIKARA||तैत्तिडीक
+मण्डूक|VIKARA||माण्डूक
+मधूक|VIKARA||माधूक
+दधित्थ|VIKARA|ANUDATTADI BHAKSHYA_ACCHADANA|दाधित्थ
+कपित्थ|VIKARA|ANUDATTADI BHAKSHYA_ACCHADANA|कापित्थ
+महित्थ|VIKARA|ANUDATTADI BHAKSHYA_ACCHADANA|माहित्थ
+पर्ण|VIKARA|CHANDAS|पर्णमय
+दर्भ|VIKARA|CHANDAS|दर्भमय
+शर|VIKARA|CHANDAS|शरमय
+मुञ्ज|VIKARA|CHANDAS BHAKSHYA_ACCHADANA|मौञ्ज
+वर्ध्र|VIKARA|CHANDAS BHAKSHYA_ACCHADANA|वार्ध्र
+बिल्व|VIKARA|CHANDAS BHAKSHYA_ACCHADANA|बैल्व
+हाटक|VIKARA|PARIMANE|हाटक
+जातरूप|VIKARA|PARIMANE|जातरूप
+तपनीय|VIKARA|PARIMANE|तापनीय
+दैवदारव|VIKARA|VIKARANTA +अञ्|दैवदारव
+कापोत|VIKARA|VIKARANTA +अञ्|कापोत
+औष्ट्रक|VIKARA|VIKARANTA +वुञ्|औष्ट्रक
+ऐणेय|VIKARA|VIKARANTA +ढञ्|ऐणेय
+निष्क|VIKARA|PARIMANA_VACANA|नैष्किक
+शत|VIKARA||शत्य&शतिक
+सहस्र|VIKARA||साहस्र
+द्रु|VIKARA|MANA|द्रुवय
+आमलकी|PHALA|+ङीष्|आमलक
+कुवली|PHALA|+ङीष्|कुवल
+बदरी|PHALA|+ङीष्|बदर
+जम्बू|PHALA|+ऊङ्|जाम्बव&जम्बु&जम्बू
+हरीतकी|PHALA|+ङीष्|हरीतकी
+कोशातकी|PHALA|+ङीष्|कोशातकी
+द्राक्षा|PHALA|+टाप्|द्राक्षा
+शुल्कशाला|AVAKRAYA||शौल्कशालिक
+आकर|AVAKRAYA||आकरिक
+आपण|AVAKRAYA||आपणिक
+गुल्म|AVAKRAYA||गौल्मिक
+एकान्य|ADHYAYANE_VRTTA||ऐकान्यिक
+द्व्यन्य|ADHYAYANE_VRTTA|PADANTA_YAN|द्वैयन्यिक
+त्र्यन्य|ADHYAYANE_VRTTA|PADANTA_YAN|त्रैयन्यिक
+द्वादशान्य|ADHYAYANE_VRTTA||द्वादशान्यिक
+त्रयोदशान्य|ADHYAYANE_VRTTA||त्रयोदशान्यिक
+एकधुरा|VAHATI|+टाप्|एकधुर&एकधुरीण
+जनी|VAHATI|SAMJNA_VISHAYA|जन्य
+धेनु|DHENU_BANDHA||धेनुष्य
+सभा|TATRA_SADHU|CHANDAS|सभेय
+पाथस्|TATRA_BHAVA|CHANDAS|पाथ्य
+नदी|TATRA_BHAVA|CHANDAS|नाद्य
+वेशन्त|TATRA_BHAVA|CHANDAS|वैशन्त
+हिमवत्|TATRA_BHAVA|CHANDAS|हैमवत
+स्रोतस्|TATRA_BHAVA|CHANDAS|स्रोत्य&स्रोतस्य
+सगर्भ|TATRA_BHAVA|CHANDAS|सगर्भ्य
+सयूथ|TATRA_BHAVA|CHANDAS|सयूथ्य
+सनुत|TATRA_BHAVA|CHANDAS|सनुत्य
+तुग्र|TATRA_BHAVA|CHANDAS|तुग्रिय
+अग्र|TATRA_BHAVA|CHANDAS|अग्र्य&अग्रिय&अग्रीय
+समुद्र|TATRA_BHAVA|CHANDAS|समुद्रिय
+अभ्र|TATRA_BHAVA|CHANDAS|अभ्रिय
+बर्हिस्|DATTA|CHANDAS|बर्हिष्य
+दूत|BHAGA_KARMAN|CHANDAS|दूत्य
+रक्षस्|HANANI|CHANDAS|रक्षस्य
+यातु|HANANI|CHANDAS|यातव्य
+रेवती|PRASHASYA_ARTHA|CHANDAS|रेवत्य
+जगती|PRASHASYA_ARTHA|CHANDAS|जगत्य
+हविष्या|PRASHASYA_ARTHA|CHANDAS|हविष्य
+असुर|TASYEDAM|CHANDAS|असुर्य
+असुर|TASYEDAM|CHANDAS MAYA|आसुर
+वर्चस्वत्|ISHTAKA|CHANDAS|वर्चस्य
+तेजस्वत्|ISHTAKA|CHANDAS|तेजस्य
+पयस्वत्|ISHTAKA|CHANDAS|पयस्य
+अश्विमत्|ISHTAKA|CHANDAS|आश्विन
+मूर्धन्वत्|ISHTAKA|CHANDAS VAYASYA|मूर्धन्वत्
+नभस्|MATVARTHA|CHANDAS MASA_TANU|नभस्य
+सहस्|MATVARTHA|CHANDAS MASA_TANU|सहस्य
+तपस्|MATVARTHA|CHANDAS MASA_TANU|तपस्य
+ओजस्|MATVARTHA|CHANDAS MASA_TANU|ओजस्य
+मधु|MATVARTHA|CHANDAS MASA_TANU|माधव&मधव्य
+ओजस्|MATVARTHA|CHANDAS AHNI|ओजस्य&ओजसीन
+वेशोभग|MATVARTHA|CHANDAS|वेशोभग्य&वेशोभगीन
+यशोभग|MATVARTHA|CHANDAS|यशोभग्य&यशोभगीन
+पूर्व|PURVAIH_KRTA|CHANDAS|पूर्विण&पूर्व्य&पूर्वीण
+अप्|SAMSKRTA|CHANDAS|अप्य
+सहस्र|SAMMITA|CHANDAS|सहस्रिय
+सहस्र|MATVARTHA|CHANDAS|सहस्रिय
+सोम|ARHATI|CHANDAS|सोम्य
+सोम|VIKARA|CHANDAS|सोम्य
+मधु|VIKARA|CHANDAS|मधव्य
+वसु|SAMUHA|CHANDAS|वसव्य
+नक्षत्र|SVARTHA|CHANDAS|नक्षत्रिय
+सर्व|SVARTHA|CHANDAS|सर्वताति
+देव|SVARTHA|CHANDAS|देवताति
+शिव|KARA|CHANDAS|शिवताति
+शम्|KARA|CHANDAS|शंताति
+अरिष्ट|KARA|CHANDAS|अरिष्टताति
+शिव|TASYA_BHAVA|CHANDAS|शिवताति
+अरिष्ट|TASYA_BHAVA|CHANDAS|अरिष्टताति
+कम्बल|HITA|SAMJNA_VISHAYA|कम्बल्य
+कम्बल|HITA||कम्बलीय
+अज|HITA||अजथ्य
+अवि|HITA||अविथ्य
+प्राकार|SYAT||प्राकारीय
+प्रासाद|SYAT||प्रासादीय
+निष्क|KRITA|PARIMANA_VACANA|नैष्किक
+पण|KRITA|PARIMANA_VACANA|पाणिक
+पाद|KRITA|PARIMANA_VACANA|पादिक
+माष|KRITA|PARIMANA_VACANA|माषिक
+अध्यर्धकंस|KRITA|DVIGU|अध्यर्धकंस
+द्विकंस|KRITA|DVIGU|द्विकंस
+द्विशूर्प|KRITA|DVIGU|द्विशूर्प
+पञ्चगोणी|KRITA|DVIGU +ङीष्|पञ्चगोणि
+द्विकार्षापण|KRITA|DVIGU PARIMANA_VACANA|द्विकार्षापण&द्विकार्षापणिक
+द्विनिष्क|KRITA|DVIGU PARIMANA_VACANA|द्विनिष्क&द्विनैष्किक
+त्रिनिष्क|KRITA|DVIGU PARIMANA_VACANA|त्रिनिष्क&त्रिनैष्किक
+द्विबिस्त|KRITA|DVIGU PARIMANA_VACANA|द्विबिस्त&द्विबैस्तिक
+अध्यर्धविंशतिक|KRITA|DVIGU|अध्यर्धविंशतिकीन
+द्विविंशतिक|KRITA|DVIGU|द्विविंशतिकीन
+अध्यर्धखारी|KRITA|DVIGU|अध्यर्धखारीक
+द्विखारी|KRITA|DVIGU|द्विखारीक
+द्विकाकिणी|KRITA|DVIGU|द्विकाकिणीक
+द्विपण|KRITA|DVIGU|द्विपण्य
+द्विपाद|KRITA|DVIGU|द्विपाद्य
+अध्यर्धमाष|KRITA|DVIGU|अध्यर्धमाष्य
+द्विशत|KRITA|DVIGU|द्विशत्य
+अध्यर्धशाण|KRITA|DVIGU PARIMANA_VACANA|अध्यर्धशाण्य&अध्यर्धशाण
+द्विशाण|KRITA|DVIGU PARIMANA_VACANA|द्वैशाण&द्विशाण्य&द्विशाण
+द्व्याढक|SAMBHAVATI_PACATI|DVIGU PARIMANA_VACANA|द्व्याढकिक&द्व्याढकीन&द्व्याढक
+द्विपात्र|SAMBHAVATI_PACATI|DVIGU PARIMANA_VACANA|द्विपात्रिक&द्विपात्रीण&द्विपात्र
+द्विकुलिज|SAMBHAVATI_PACATI|DVIGU PARIMANA_VACANA|द्विकुलिजिक&द्विकुलिजीन&द्विकुलिज&द्वैकुलिजिक
+पञ्चन्|AMSHA_VASNA||पञ्चक
+सहस्र|AMSHA_VASNA||साहस्र
+प्रस्थ|ASYA_PARIMANA|PARIMANA_VACANA|प्रास्थिक
+द्रोण|ASYA_PARIMANA|PARIMANA_VACANA|द्रौणिक
+शत|ASYA_PARIMANA||शत्य&शतिक
+पञ्चन्|ASYA_PARIMANA|SANGHA|पञ्चक
+अष्टन्|ASYA_PARIMANA|SUTRA_GRANTHA|अष्टक
+त्रि|ASYA_PARIMANA|SAMJNA_VISHAYA|त्रिक
+पञ्चन्|ASYA_PARIMANA|VARGA|पञ्चत्&पञ्चक
+दशन्|ASYA_PARIMANA|VARGA|दशत्&दशक
+सप्तन्|ASYA_PARIMANA|VARGA CHANDAS|साप्त
+त्रिंशत्|ASYA_PARIMANA|BRAHMANA_GRANTHA|त्रैंश
+चत्वारिंशत्|ASYA_PARIMANA|BRAHMANA_GRANTHA|चात्वारिंश
+उदक|ARHATI|CHANDAS|उदक्य
+यूप|ARHATI|CHANDAS|यूप्य
+गर्त|ARHATI|CHANDAS|गर्त्य
+षण्मास|ADHISHTADI||षण्मासिक&षाण्मास्य
+द्विसमा|ADHISHTADI|DVIGU|द्विसमीन&द्वैसमिक
+द्विरात्र|ADHISHTADI|DVIGU|द्विरात्रीण&द्वैरात्रिक
+द्विसंवत्सर|ADHISHTADI|DVIGU|द्विसंवत्सरीण&द्विसांवत्सरिक
+द्विवर्ष|ADHISHTADI|DVIGU|द्विवर्षीण&द्विवार्षिक&द्विवर्ष
+द्विवर्ष|ADHISHTADI|DVIGU CITTAVAT|द्विवर्ष
+षष्टिरात्र|PACYANTE||षष्टिक
+इद्वत्सर|ADHISHTADI|CHANDAS|इद्वत्सरीय
+इदावत्सर|ADHISHTADI|CHANDAS|इदावत्सरीय
+संवत्सर|ADHISHTADI|CHANDAS|संवत्सरीण&संवत्सरीय
+परिवत्सर|ADHISHTADI|CHANDAS|परिवत्सरीण&परिवत्सरीय
+मास|PARIJAYYA||मासिक
+संवत्सर|PARIJAYYA||सांवत्सरिक
+मास|BRAHMACARYA||मासिक
+अर्धमास|BRAHMACARYA||आर्धमासिक
+संवत्सर|BRAHMACARYA||सांवत्सरिक
+अग्निष्टोम|DAKSHINA||आग्निष्टोमिक
+वाजपेय|DAKSHINA||वाजपेयिक
+राजसूय|DAKSHINA||राजसूयिक
+यथाकथाच|TATRA_DIYATE||याथाकथाच
+हस्त|TATRA_DIYATE||हस्त्य
+ऋतु|PRAPTAM|CHANDAS|ऋत्विय
+एकागार|PRAYOJANA|CAURA|ऐकागारिक
+समानकाल|ADYANTA||आकालिक
+उद्|DHATVARTHA|CHANDAS|उद्वत्
+नि|DHATVARTHA|CHANDAS|निवत्
+अपति|TASYA_BHAVA|NAN_PURVA|अपतित्व
+अपटु|TASYA_BHAVA|NAN_PURVA|अपटुत्व
+अरमणीय|TASYA_BHAVA|NAN_PURVA|अरमणीयत्व
+मनोज्ञ|TASYA_BHAVA||मानोज्ञक&मनोज्ञत्व
+कल्याण|TASYA_BHAVA||काल्याणक&कल्याणत्व
+गोपालपशुपाल|TASYA_BHAVA|DVANDVA|गौपालपशुपालक&गोपालपशुपालत्व
+गार्ग्य|TASYA_BHAVA|SHLAGHADI GOTRA +यञ्|गार्गक
+कठ|TASYA_BHAVA|SHLAGHADI CARANA|काठक
+अच्छावाक|TASYA_BHAVA|HOTRA|अच्छावाकीय&अच्छावाकत्व
+मित्रावरुण|TASYA_BHAVA|HOTRA|मित्रावरुणीय
+पोतृ|TASYA_BHAVA|HOTRA|पोत्रीय
+सर्वचर्मन्|TENA_KRTA||सर्वचर्मीण&सार्वचर्मीण
+अनुपद|BADDHA||अनुपदीन
+सर्वान्न|BHAKSHAYATI||सर्वान्नीन
+अयानय|NEYA||अयानयीन
+परोवर|ANUBHAVATI||परोवरीण
+परम्पर|ANUBHAVATI||परम्परीण
+पुत्रपौत्र|ANUBHAVATI||पुत्रपौत्रीण
+समांसमा|VIJAYATE|+टाप्|समांसमीन
+अद्यश्वस्|VIJAYATE||अद्यश्वीन
+आगु|KARMAKARIN||आगवीन
+शालाप्रवेशन|ADHRSHTA_AKARYA||शालीन
+कूपावतार|ADHRSHTA_AKARYA||कौपीन
+सप्तपद|SAKHYA||साप्तपदीन
+ह्योगोदोह|VIKARA|SAMJNA|हैयङ्गवीन
+वि|ASAHA||विना
+न|ASAHA||नाना
+वि|UPASARGA_SVARTHA||विशाल&विशङ्कट&विकट
+सम्|UPASARGA_SVARTHA||संकट/सङ्कट
+प्र|UPASARGA_SVARTHA||प्रकट
+उद्|UPASARGA_SVARTHA||उत्कट
+अव|UPASARGA_SVARTHA||अवकुटार&अवकट
+अव|NASIKA_NATA||अवटीट&अवनाट&अवभ्रट
+उप|ASANNA_ARUDHA||उपत्यक
+अधि|ASANNA_ARUDHA||अधित्यक
+पुरुष|PRAMANA||पौरुष&पुरुषद्वयस&पुरुषदघ्न&पुरुषमात्र
+हस्तिन्|PRAMANA||हास्तिन&हस्तिद्वयस&हस्तिदघ्न&हस्तिमात्र
+द्वि|NIMANA||द्विमय
+त्रि|NIMANA||त्रिमय
+चतुर्|NIMANA||चतुर्मय
+अच्छावाक|SUKTA_SAMAN||अच्छावाकीय
+मित्रावरुण|SUKTA_SAMAN||मित्रावरुणीय
+यज्ञायज्ञ|SUKTA_SAMAN||यज्ञायज्ञीय
+वारवन्त|SUKTA_SAMAN||वारवन्तीय
+कयाशुभ|SUKTA_SAMAN||कयाशुभीय
+गर्दभाण्ड|ADHYAYA_ANUVAKA||गर्दभाण्ड&गर्दभाण्डीय
+दीर्घजीवित|ADHYAYA_ANUVAKA||दीर्घजीवित&दीर्घजीवितीय
+पलितस्तम्भ|ADHYAYA_ANUVAKA||पलितस्तम्भ&पलितस्तम्भीय
+विमुक्त|ADHYAYA_ANUVAKA||वैमुक्त
+देवासुर|ADHYAYA_ANUVAKA||दैवासुर
+गोषद|ADHYAYA_ANUVAKA||गोषदक
+मातरिश्वन्|ADHYAYA_ANUVAKA||मातरिश्वक
+ब्राह्मण|MATVARTHA_SAMJNA||ब्राह्मणक
+अल्पान्न|MATVARTHA_SAMJNA||उष्णिक
+अध्यारूढ|SVARTHA||अधिक
+शृङ्खल|BANDHANA_KARABHA||शृङ्खलक
+गुडापूप|PRAYENA_ANNA||गुडापूपक
+तिलापूप|PRAYENA_ANNA||तिलापूपक
+वटक|PRAYENA_ANNA||वटकिन्
+परिपन्थ|PARYAVASTHATR|CHANDAS|परिपन्थिन्
+परिपर|PARYAVASTHATR|CHANDAS|परिपरिन्
+रस|MATVARTHA||रसवत्
+रूप|MATVARTHA||रूपवत्
+गन्ध|MATVARTHA||गन्धवत्
+स्पर्श|MATVARTHA||स्पर्शवत्
+शब्द|MATVARTHA||शब्दवत्
+स्नेह|MATVARTHA||स्नेहवत्
+सिकता|MATVARTHA|DESHA +टाप्|सिकतिल&सैकत&सिकतावत्&सिकता
+शर्करा|MATVARTHA|DESHA +टाप्|शर्करिल&शार्कर&शर्करावत्&शर्करा
+कटकवलय|MATVARTHA|PRANISTHA|कटकवलयिन्
+शङ्खनूपुर|MATVARTHA|PRANISTHA|शङ्खनूपुरिन्
+कुष्ठ|MATVARTHA|PRANISTHA|कुष्ठिन्
+किलास|MATVARTHA|PRANISTHA|किलासिन्
+ककुदावर्त|MATVARTHA|PRANISTHA|ककुदावर्तिन्
+पञ्चम|MATVARTHA|VAYAS|पञ्चमिन्
+नवम|MATVARTHA|VAYAS|नवमिन्
+दशम|MATVARTHA|VAYAS|दशमिन्
+वर्ण|MATVARTHA|BRAHMACARIN|वर्णिन्
+पुष्कर|MATVARTHA|DESHA|पुष्करिन्
+पद्म|MATVARTHA|DESHA|पद्मिन्
+बाहुबल|MATVARTHA||बाहुबलिन्
+ऊरुबल|MATVARTHA||ऊरुबलिन्
+सर्वधन|MATVARTHA||सर्वधनिन्
+सर्वबीज|MATVARTHA||सर्वबीजिन्
+सर्वकेश|MATVARTHA||सर्वकेशिन्
+अर्थ|MATVARTHA|ASANNIHITA|अर्थिन्
+धान्यार्थ|MATVARTHA|ASANNIHITA|धान्यार्थिन्
+बल|MATVARTHA||बलवत्&बलिन्
+उत्साह|MATVARTHA||उत्साहवत्&उत्साहिन्&उत्साहवल
+प्रथिमन्|MATVARTHA|SAMJNA|प्रथिमिन्
+दामन्|MATVARTHA|SAMJNA|दामिन्
+होम|MATVARTHA|SAMJNA|होमिन्
+सोम|MATVARTHA|SAMJNA|सोमिन्
+द्वितीय|PURANA_BHAGA||द्वितीय
+तृतीय|PURANA_BHAGA||तृतीय
+पञ्चम|PURANA_BHAGA||पञ्चम
+सप्तम|PURANA_BHAGA||सप्तम
+नवम|PURANA_BHAGA||नवम
+दशम|PURANA_BHAGA||दशम
+षष्ठ|PURANA_BHAGA||षाष्ठ&षष्ठ
+अष्टम|PURANA_BHAGA||आष्टम&अष्टम
+षष्ठ|PURANA_BHAGA|MANA|षष्ठक&षाष्ठ&षष्ठ
+अष्टम|PURANA_BHAGA|PASHVANGA|अष्टम&आष्टम
+एक|ASAHAYA||एकाकिन्&एकक&एक
+देवदत्त|TASYA_BHUTAPURVA||देवदत्तरूप्य&देवदत्तचर
+कर्तृ|ATISHAYANA|CHANDAS +तृच्|करिष्ठ
+दोग्धृ|VIBHAJYA|CHANDAS +तृच्|दोहीयस्
+स्रग्विन्|ATISHAYANA|+विनिँ|स्रजिष्ठ
+स्रग्विन्|VIBHAJYA|+विनिँ|स्रजीयस्
+त्वग्वत्|ATISHAYANA|+मतुँप्|त्वचिष्ठ
+त्वग्वत्|VIBHAJYA|+मतुँप्|त्वचीयस्
+पटु|PRAKARAVACANA||पटुजातीय
+मृदु|PRAKARAVACANA||मृदुजातीय
+दर्शनीय|PRAKARAVACANA||दर्शनीयजातीय
+धाना|NITI|+टाप्|धानाक/धानक
+तिल|NITI||तिलक
+देवदत्त|ANUKAMPA|MANUSHYA_NAMAN|देविय&देविल&देविक&देवदत्तक
+यज्ञदत्त|ANUKAMPA|MANUSHYA_NAMAN|यज्ञिय&यज्ञिल&यज्ञिक&यज्ञदत्तक
+दत्त|ANUKAMPA|MANUSHYA_NAMAN|दत्तक
+मद्रबाहु|ANUKAMPA||मद्रबाहुक
+देवदत्त|NITI|MANUSHYA_NAMAN|देविय&देविक
+शेवलदत्त|ANUKAMPA|MANUSHYA_NAMAN|शेवलिय&शेवलिल&शेवलिक
+विशालदत्त|ANUKAMPA|MANUSHYA_NAMAN|विशालिय&विशालिल&विशालिक
+वरुणदत्त|ANUKAMPA|MANUSHYA_NAMAN|वरुणिय&वरुणिल&वरुणिक
+उपेन्द्रदत्त|ANUKAMPA|MANUSHYA_NAMAN|उपड&उपक&उपिय&उपिल&उपिक&उपेन्द्रदत्तक
+व्याघ्र|ANUKAMPA|MANUSHYA_NAMAN JATI|व्याघ्रक
+सिंह|ANUKAMPA|MANUSHYA_NAMAN JATI|सिंहक
+शरभ|ANUKAMPA|MANUSHYA_NAMAN JATI|शरभक
+वंश|HRASVA|SAMJNA|वंशक
+वेणु|HRASVA|SAMJNA|वेणुक
+दण्ड|HRASVA|SAMJNA|दण्डक
+कासू|HRASVA||कासूतर
+गोणी|HRASVA||गोणीतर
+व्याकरण|AVAKSHEPANA||व्याकरणक
+याज्ञिक्य|AVAKSHEPANA||याज्ञिक्यक
+अश्व|IVARTHA|SAMJNA|अश्वक
+उष्ट्र|IVARTHA|SAMJNA|उष्ट्रक
+गर्दभ|IVARTHA|SAMJNA|गर्दभक
+चञ्चा|IVARTHA|SAMJNA MANUSHYA +टाप्|चञ्चा
+दासी|IVARTHA|SAMJNA MANUSHYA +ङीप्|दासी
+खरकुटी|IVARTHA|SAMJNA MANUSHYA +ङीष्|खरकुटी
+वासुदेव|PRATIKRTI|JIVIKARTHA|वासुदेव
+शिव|PRATIKRTI|JIVIKARTHA|शिव
+विष्णु|PRATIKRTI|JIVIKARTHA|विष्णु
+हस्तिन्|PRATIKRTI||हस्तिक
+देवपथ|PRATIKRTI||देवपथ
+हंसपथ|PRATIKRTI||हंसपथ
+राजपथ|PRATIKRTI||राजपथ
+काकताल|IVARTHA|SAMASA_IVA|काकतालीय
+अजाकृपाण|IVARTHA|SAMASA_IVA|अजाकृपाणीय
+अन्धकवर्तक|IVARTHA|SAMASA_IVA|अन्धकवर्तकीय
+प्रत्न|IVARTHA|CHANDAS|प्रत्नथा
+पूर्व|IVARTHA|CHANDAS|पूर्वथा
+विश्व|IVARTHA|CHANDAS|विश्वथा
+इम|IVARTHA|CHANDAS|इमथा
+लोहध्वज|SVARTHA|PUGA|लौहध्वज्य
+शिबि|SVARTHA|PUGA|शैब्य
+चातक|SVARTHA|PUGA|चातक्य
+कपोतपाक|SVARTHA|VRATA_SANGHA|कापोतपाक्य
+व्रीहिमत्|SVARTHA|VRATA_SANGHA|व्रैहिमत्य
+कौञ्जायन|SVARTHA|+च्फञ्|कौञ्जायन्य
+ब्राध्नायन|SVARTHA|+च्फञ्|ब्राध्नायन्य
+कुण्डीबृस|SVARTHA|AYUDHAJIVIN VAHIKA_GRAMA|कौण्डीबृस्य
+क्षुद्रक|SVARTHA|AYUDHAJIVIN VAHIKA_GRAMA|क्षौद्रक्य
+मालव|SVARTHA|AYUDHAJIVIN VAHIKA_GRAMA|मालव्य
+वृक|SVARTHA|AYUDHAJIVIN|वार्केण्य
+दामनि|SVARTHA|AYUDHAJIVIN|दामनीय
+औलपि|SVARTHA|AYUDHAJIVIN|औलपीय
+कौण्डोपरथ|SVARTHA|AYUDHAJIVIN|कौण्डोपरथीय
+दाण्डकि|SVARTHA|AYUDHAJIVIN|दाण्डकीय
+क्रौष्टकि|SVARTHA|AYUDHAJIVIN|क्रौष्टकीय
+जालमानि|SVARTHA|AYUDHAJIVIN|जालमानीय
+ब्राह्मगुप्त|SVARTHA|AYUDHAJIVIN|ब्राह्मगुप्तीय
+जानकि|SVARTHA|AYUDHAJIVIN|जानकीय
+पर्शु|SVARTHA|AYUDHAJIVIN|पार्शव
+असुर|SVARTHA|AYUDHAJIVIN|आसुर
+यौधेय|SVARTHA|AYUDHAJIVIN|यौधेय
+भरत|SVARTHA|AYUDHAJIVIN|भारत
+आभिजित|SVARTHA|GOTRA +अण्|आभिजित्य
+वैदभृत|SVARTHA|GOTRA +अण्|वैदभृत्य
+शालावत|SVARTHA|GOTRA +अण्|शालावत्य
+शैखावत|SVARTHA|GOTRA +अण्|शैखावत्य
+शामीवत|SVARTHA|GOTRA +अण्|शामीवत्य
+और्णावत|SVARTHA|GOTRA +अण्|और्णावत्य
+श्रौमत|SVARTHA|GOTRA +अण्|श्रौमत्य
+द्विपाद|VIPSA||द्विपदिका
+द्विशत|VIPSA||द्विशतिका
+द्विपाद|DANDA_VYAVASARGA||द्विपदिका
+द्विशत|DANDA_VYAVASARGA||द्विशतिका
+त्रिशत|DANDA_VYAVASARGA||त्रिशतिका
+सामिकृत|ANATYANTA_GATI|SAMI_VACANA|सामिकृत
+अर्धकृत|ANATYANTA_GATI|SAMI_VACANA|अर्धकृत
+बृहती|SVARTHA|ACCHADANA_VISHESHA +ङीष्|बृहतिक
+प्राच्|SVARTHA||प्राचीन
+अर्वाच्|SVARTHA||अर्वाचीन
+पितृस्थान|SASTHANA||पितृस्थानीय&पितृस्थान
+मातृस्थान|SASTHANA||मातृस्थानीय&मातृस्थान
+राजस्थान|SASTHANA||राजस्थानीय&राजस्थान
+अनुगादिन्|SVARTHA||आनुगादिक
+विसारिन्|SVARTHA|MATSYA|वैसारिण
+लोहित|SVARTHA|ANITYA|लोहितक
+लोहित|SVARTHA|RANGA_RAKTA|लोहितक
+काल|SVARTHA|ANITYA|कालक
+काल|SVARTHA|RANGA_RAKTA|कालक
+वृक|PRASHASTA|CHANDAS|वृकति
+ज्येष्ठ|PRASHASTA|CHANDAS|ज्येष्ठताति
+वासुदेव|PRATI_YOGA||वासुदेवतः
+अर्जुन|PRATI_YOGA||अर्जुनतः
+आदि|ADYADI||आदितः
+मध्य|ADYADI||मध्यतः
+पार्श्व|ADYADI||पार्श्वतः
+पृष्ठ|ADYADI||पृष्ठतः
+वृत्त|ATIGRAHADI||वृत्ततः
+चारित्र|ATIGRAHADI||चारित्रतः
+वृत्त|HIYAMANA_PAPA||वृत्ततः
+चारित्र|HIYAMANA_PAPA||चारित्रतः
+अर्जुन|VYASHRAYA||अर्जुनतः
+कर्ण|VYASHRAYA||कर्णतः
+प्रवाहिका|ROGA_APANAYANA|+टाप्|प्रवाहिकातः
+कास|ROGA_APANAYANA||कासतः
+छर्दिका|ROGA_APANAYANA|+टाप्|छर्दिकातः
+अग्नि|ABHIVIDHI_VIKARA||अग्निसात्
+उदक|ABHIVIDHI_VIKARA||उदकसात्
+राजन्|TADADHINA||राजसात्
+ब्राह्मण|TADADHINA||ब्राह्मणसात्
+ब्राह्मण|DEYA_ADHINA||ब्राह्मणत्रा&ब्राह्मणसात्
+देव|DVITIYA_SAPTAMI||देवत्रा
+मनुष्य|DVITIYA_SAPTAMI||मनुष्यत्रा
+पुरुष|DVITIYA_SAPTAMI||पुरुषत्रा
+पुरु|DVITIYA_SAPTAMI||पुरुत्रा
+मर्त्य|DVITIYA_SAPTAMI||मर्त्यत्रा
+द्वितीय|KRNO_YOGA||द्वितीया
+तृतीय|KRNO_YOGA||तृतीया
+शम्ब|KRNO_YOGA||शम्बा
+बीज|KRNO_YOGA||बीजा
+द्विगुण|KRNO_YOGA||द्विगुणा
+त्रिगुण|KRNO_YOGA||त्रिगुणा
+समय|KRNO_YOGA||समया
+सपत्र|KRNO_YOGA||सपत्रा
+निष्पत्र|KRNO_YOGA||निष्पत्रा
+निष्कुल|KRNO_YOGA||निष्कुला
+सुख|KRNO_YOGA||सुखा
+प्रिय|KRNO_YOGA||प्रिया
+दुःख|KRNO_YOGA||दुःखा
+शूल|KRNO_YOGA||शूला
+सत्य|KRNO_YOGA||सत्या
+मद्र|KRNO_YOGA||मद्रा
+भद्र|KRNO_YOGA||भद्रा
+कम्|MATVARTHA||कंब&कंभ&कंयु&कंति&कंतु&कंत&कंय
+शम्|MATVARTHA||शंब&शंभ&शंयु&शंति&शंतु&शंत&शंय
+वायुदत्त|ANUKAMPA|MANUSHYA_NAMAN|वायविय&वायुल&वायुक
+भानुदत्त|ANUKAMPA|MANUSHYA_NAMAN|भानविय&भानुल
+वसुदत्त|ANUKAMPA|MANUSHYA_NAMAN|वसविय&वसुल
+पितृदत्त|ANUKAMPA|MANUSHYA_NAMAN|पित्रिय&पितृक
+लहोड|ANUKAMPA|MANUSHYA_NAMAN|लहिय&लहिल&लहिक
+कहोड|ANUKAMPA|MANUSHYA_NAMAN|कहिय&कहिल&कहिक
+सुपरिदत्त|ANUKAMPA|MANUSHYA_NAMAN|सुपरिक&सुपरिय&सुपरिल
+अर्यमदत्त|ANUKAMPA|MANUSHYA_NAMAN|अर्यमिक&अर्यमिय&अर्यमिल
+व्याघ्राजिन|ANUKAMPA|MANUSHYA_NAMAN|व्याघ्रक
+सिंहाजिन|ANUKAMPA|MANUSHYA_NAMAN|सिंहक
+मोदक|PRAKRTAVACANA|BAHUSHU ACITTA|मौदकिक&मोदकमय
+शष्कुली|PRAKRTAVACANA|BAHUSHU ACITTA|शाष्कुलिक&शष्कुलीमय
+पूर्व|DIGDESHAKALA||पुरः&पुरस्तात्
+अधर|DIGDESHAKALA||अधः&अधस्तात्&अधरात्
+अवर|DIGDESHAKALA||अवः&अवरतः&अवस्तात्&अवरस्तात्
+पर|DIGDESHAKALA||परतः&परस्तात्
+दक्षिण|DIGDESHAKALA||दक्षिणतः&दक्षिणात्&दक्षिणा
+उत्तर|DIGDESHAKALA||उत्तरतः&उत्तरात्
+उत्तर|DIGDESHAKALA|ADURA|उत्तरेण&उत्तरात्&उत्तरतः
+अधर|DIGDESHAKALA|ADURA|अधरेण&अधरात्&अधस्तात्&अधः
+दक्षिण|DIGDESHAKALA|ADURA|दक्षिणेन&दक्षिणात्&दक्षिणतः&दक्षिणा
+उत्तर|DIGDESHAKALA|ADURA PANCAMYARTHA|उत्तरात्&उत्तरतः
+दक्षिण|DIGDESHAKALA|DURA|दक्षिणाहि&दक्षिणा&दक्षिणतः&दक्षिणात्
+उत्तर|DIGDESHAKALA|DURA|उत्तरा&उत्तराहि&उत्तरतः&उत्तरात्
+प्राच्|DIGDESHAKALA||प्राक्/प्राच्
+प्रत्यच्|DIGDESHAKALA||प्रत्यक्/प्रत्यच्
+ऊर्ध्व|DIGDESHAKALA||उपरि&उपरिष्टात्
+अपर|DIGDESHAKALA||पश्चात्
+दक्षिणापर|DIGDESHAKALA||दक्षिणपश्चात्
+उत्तरापर|DIGDESHAKALA||उत्तरपश्चात्
+अपर|DIGDESHAKALA|CHANDAS|पश्च&पश्चा&पश्चात्
+किम्|SANKHYA_PARIMANA||कति&कियत्
+पञ्चन्|PURANA|CHANDAS|पञ्चथ
+सप्तन्|PURANA|CHANDAS|सप्तथ
+बहु|PURANA||बहुतिथ
+पूग|PURANA||पूगतिथ
+गण|PURANA||गणतिथ
+संघ|PURANA||संघतिथ/सङ्घतिथ
+यावत्|PURANA||यावतिथ
+तावत्|PURANA||तावतिथ
+एतावत्|PURANA||एतावतिथ
+कति|PURANA||कतिथ
+कतिपय|PURANA||कतिपयथ
+षष्|PURANA||षष्ठ
+चतुर्|PURANA||चतुर्थ
+द्वितीय|TAVATITHA_GRAHANA||द्विक&द्वितीयक
+तृतीय|TAVATITHA_GRAHANA||त्रिक&तृतीयक
+चतुर्थ|TAVATITHA_GRAHANA||चतुष्क&चतुर्थक
+षष्ठ|TAVATITHA_GRAHANA|PURUSHA_GRAHITR|षट्क
+पञ्चम|TAVATITHA_GRAHANA|PURUSHA_GRAHITR|पञ्चक
+चतुर्थ|TAVATITHA_GRAHANA|PURUSHA_GRAHITR|चतुष्क
+किम्|PRATI_YOGA||कुतः
+यद्|PRATI_YOGA||यतः
+तद्|PRATI_YOGA||ततः
+बहु|PRATI_YOGA||बहुतः
+किम्|SAPTAMI_ARTHA|CHANDAS|कुह&क्व
+तद्|BHAVADADI_YOGA||ततः&तत्र
+इदम्|KALA|CHANDAS|इदा&इदानीम्
+तद्|KALA|CHANDAS|तर्हि&तदानीम्
+किम्|HETU_ARTHA|CHANDAS|कथा
+किम्|PRAKARA|CHANDAS|कथा
+एक|VIDHA||ऐकध्यम्&एकधा
+द्वि|VIDHA||द्वैधम्&द्वेधा&द्विधा
+त्रि|VIDHA||त्रैधम्&त्रेधा&त्रिधा
+पञ्चन्|VIDHA||पञ्चधा
+पञ्चन्|ADHIKARANA_VICALA||पञ्चधा
+एक|ADHIKARANA_VICALA||एकधा&ऐकध्यम्
+पटु|ISHADASAMAPTI||बहुपटु&पटुकल्प
+मृदु|ISHADASAMAPTI||मृदुकल्प&बहुमृदु
+गुड|ISHADASAMAPTI||गुडकल्प&बहुगुड
+उच्चैस्|AJNATA||उच्चकैः/उच्चकैस्
+नीचैस्|AJNATA||नीचकैः/नीचकैस्
+शनैस्|AJNATA||शनकैः/शनकैस्
+सर्व|AJNATA||सर्वक
+विश्व|AJNATA||विश्वक
+धिक्|KUTSITA||धकित्/धकिद्
+हिरुक्|KUTSITA||हिरकुत्/हिरकुद्
+पृथक्|KUTSITA||पृथकत्/पृथकद्
+पचति|KUTSITA|TINGANTA|पचतकि
+जल्पति|KUTSITA|TINGANTA|जल्पतकि
+किम्|VIBHAJYA||किंतराम्/किन्तराम्
+किम्|ATISHAYANA||किंतमाम्/किन्तमाम्
+पूर्वाह्णे|VIBHAJYA||पूर्वाह्णेतराम्
+पूर्वाह्णे|ATISHAYANA||पूर्वाह्णेतमाम्
+पचति|VIBHAJYA|TINGANTA|पचतितराम्
+पचति|ATISHAYANA|TINGANTA|पचतितमाम्
+उच्चैस्|VIBHAJYA||उच्चैस्तराम्
+उच्चैस्|ATISHAYANA||उच्चैस्तमाम्
+उच्चैस्|VIBHAJYA|DRAVYA_PRAKARSHA|उच्चैस्तर
+प्र|VIBHAJYA|CHANDAS|प्रतरम्&प्रतराम्
+बहु|KRTVASUC|AVIPRAKRSHTA_KALA|बहुधा
+अरुस्|CVI||अरू
+उन्मनस्|CVI||उन्मनी
+उच्चक्षुस्|CVI||उच्चक्षू
+विचेतस्|CVI||विचेती
+विरहस्|CVI||विरही
+विरजस्|CVI||विरजी
+# 2.4.58-2.4.70, 4.1.89: the affix of the line elided
+कौरव्य|YUVAN_APATYA|+ण्य|कौरव्य
+श्वाफल्क|YUVAN_APATYA|KSHATRIYA +अण्|श्वाफल्क
+वासिष्ठ|YUVAN_APATYA|RSHI +अण्|वासिष्ठ
+बैद|YUVAN_APATYA|+अञ्|बैद
+तैकायनि|YUVAN_APATYA|+फिञ्|तैकायनि
+कौहड|YUVAN_APATYA|+अण्|कौहडि
+पैल|YUVAN_APATYA|+अण्|पैल
+जाबालि|YUVAN_APATYA|+इञ्|जाबालि
+पान्नागारि|YUVAN_APATYA|PRACYA_GOTRA +इञ्|पान्नागारि
+मान्थरैषणि|YUVAN_APATYA|PRACYA_GOTRA +इञ्|मान्थरैषणि
+दाक्षि|YUVAN_APATYA|+इञ्|दाक्षायण
+तौल्वलि|YUVAN_APATYA|PRACYA_GOTRA +इञ्|तौल्वलायन
+आर्जुनि|YUVAN_APATYA|PRACYA_BHARATA +इञ्|आर्जुनायन
+अङ्ग|APATYA|JANAPADA_KSHATRIYA BAHUSHU|अङ्ग
+मगध|APATYA|JANAPADA_KSHATRIYA BAHUSHU|मगध
+उपगु|APATYA|BAHUSHU|औपगव
+यस्क|GOTRA|BAHUSHU|यस्क
+यस्क|GOTRA||यास्क
+लह्य|GOTRA|BAHUSHU|लह्य
+गर्ग|GOTRA|BAHUSHU|गर्ग
+वत्स|GOTRA|BAHUSHU|वत्स
+बिद|GOTRA|BAHUSHU|बिद
+उर्व|GOTRA|BAHUSHU|उर्व
+गर्ग|GOTRA|BAHUSHU STRI_APATYA|गार्ग्य
+अत्रि|GOTRA|BAHUSHU|अत्रि
+भृगु|GOTRA|BAHUSHU|भृगु
+कुत्स|GOTRA|BAHUSHU|कुत्स
+वसिष्ठ|GOTRA|BAHUSHU|वसिष्ठ
+गोतम|GOTRA|BAHUSHU|गोतम
+अङ्गिरस्|GOTRA|BAHUSHU|अङ्गिरस्/अङ्गिरः
+पन्नागार|GOTRA|BAHUSHU PRACYA_GOTRA|पन्नागार
+मन्थरैषण|GOTRA|BAHUSHU PRACYA_GOTRA|मन्थरैषण
+युधिष्ठिर|GOTRA|BAHUSHU PRACYA_BHARATA|युधिष्ठिर
+अर्जुन|GOTRA|BAHUSHU PRACYA_BHARATA|अर्जुन
+बलाक|GOTRA|BAHUSHU|बालाकि
+गोपवन|GOTRA|BAHUSHU|गौपवन
+शिग्रु|GOTRA|BAHUSHU|शैग्रव
+उपक|GOTRA|BAHUSHU|उपक&औपकायन
+लमक|GOTRA|BAHUSHU|लमक&लामकायन
+कपिष्ठल|GOTRA|BAHUSHU|कपिष्ठल&कापिष्ठलि
+अगस्त्य|GOTRA|BAHUSHU|अगस्ति
+कुण्डिनी|GOTRA|BAHUSHU|कुण्डिन
+अगस्त्य|GOTRA||आगस्त्य
+कुण्डिनी|GOTRA||कौण्डिन्य
+गर्ग|GOTRA|BAHUSHU AJADI_PRAGDIVYATIYA|गार्ग्य
+अत्रि|GOTRA|BAHUSHU AJADI_PRAGDIVYATIYA|आत्रेय
+गार्ग्य|TASYEDAM|+यञ्|गार्गीय
+आत्रेय|TASYEDAM|+ढक्|आत्रेयीय
+# 2.4.33: spoken of again
+एतद्|SAPTAMI_ARTHA|ANVADESHA|अत्र
+एतद्|APADANA|ANVADESHA|अतः/अतस्
+# 6.3.35, 6.3.64, 6.3.87, 6.3.88
+पट्वी|VIBHAJYA|STRYANTA|पटुतर/पटीयस्
+दर्शनीया|VIBHAJYA|STRYANTA|दर्शनीयतर
+पट्वी|TASYA_BHAVA|STRYANTA|पटुत्व/पटुता/पाटव
+अजा|TASYA_BHAVA|CHANDAS|अजत्व&अजात्व
+रोहिणी|TASYA_BHAVA|CHANDAS|रौहिण&रोहिणित्व&रोहिणीत्व
+समानतीर्थ|VASATI||सतीर्थ्य
+समानोदर|SHAYITA||समानोदर्य&सोदर्य

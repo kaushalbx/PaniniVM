@@ -191,7 +191,7 @@ class TaddhitaEngine(
             // Before चरट्, साति and च्वि the stem is a pada (1.4.17), so its final न् drops (8.2.7): राजचरः, राजसात्, राजीकरोति.
             Samjna.CARAT -> inOrder(state, BhutapurveCaratSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra)
             Samjna.SATI -> inOrder(state, VibhashaSatiKartsnyeSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra)
-            Samjna.CVI -> inOrder(state, KrbhvastiyogeCvihSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, AsyaCvauSutra, CvauCaSutra)
+            Samjna.CVI -> inOrder(state, dev.panini.ashtadhyayi.adhyaya5.pada4.ArurmanashcakshushSutra, KrbhvastiyogeCvihSutra, SvadisvAsarvanamasthaneSutra, NaloPratipadikantasyaSutra, AsyaCvauSutra, CvauCaSutra)
             else -> derivationEngine.derive(state)
         }
     }

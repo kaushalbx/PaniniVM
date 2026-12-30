@@ -46,7 +46,7 @@ object GamaHanaJanaKhanaGhasamLopaSutra : Sutra<DerivationState, DerivationChang
 
     override fun matches(context: DerivationState): Boolean {
         val root = context.verbalRoot() ?: return false
-        if (sutra in context.appliedSutras) return false
+        if (sutra in context.appliedSutras || "6.4.100" in context.appliedSutras) return false
         if (root.upadesha !in roots || root.varnas.size != 3 || root.varnas[1] != Svara.A) return false
         // 1.1.57: णि deleted by 6.4.51 still stands between the root and चङ्: अजीगमत्, not अजग्मत्.
         if ("6.4.51" in context.appliedSutras) return false

@@ -81,8 +81,11 @@ class SandhiMigrationRegistryTest {
 
     @Test fun `removed output lookup and combined word shortcuts are not executable`() {
         // 7.2.86 is a rule of its own now: it puts आ for the last sound of the pronoun and looks up no finished form. So is 7.1.99, which gives the augment अम्.
-        for (number in listOf("6.3.76")) {
-            assertNull(Ashtadhyayi.registry.get(number), number)
-        }
+        // 6.3.76 is एकादिश्चैकस्य चादुक् (एकान्नविंशति) now, and no lookup of एकादश: it asks for the नञ् between the two.
+        val rule = dev.panini.ashtadhyayi.adhyaya6.pada3.EkadishCaikasyaCadukSutra
+        fun pada(upadesha: String) = dev.panini.analysis.SamasaPada(upadesha, dev.panini.core.Vibhakti.PRATHAMA)
+        fun context(vararg words: String) = dev.panini.analysis.SamasaRuleContext(words.map(::pada), dev.panini.core.SamasaType.TATPURUSA)
+        kotlin.test.assertFalse(rule.matches(context("एक", "दशन्")))
+        kotlin.test.assertTrue(rule.matches(context("एक", "नञ्", "विंशति")))
     }
 }

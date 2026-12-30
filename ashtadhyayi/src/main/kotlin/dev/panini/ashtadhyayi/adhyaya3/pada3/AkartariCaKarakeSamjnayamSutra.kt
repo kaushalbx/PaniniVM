@@ -14,5 +14,5 @@ object AkartariCaKarakeSamjnayamSutra : KrtAffixSutra(
     override fun applies(it: KrtAsk) = it.upapada == null
 
     override fun matches(context: DerivationState) = super.matches(context) ||
-        context.context.krtWords == null && context.terms.any { it.kind == TermKind.DHATU } && context.context.requestedKrt.isEmpty() && context.allEffectiveTerms.none { it.upadesha == "घञ्" }
+        context.context.krtWords == null && context.terms.any { it.kind == TermKind.DHATU } && context.context.requestedKrt.isEmpty() && context.allEffectiveTerms.none { it.id == "krt" || it.upadesha == "घञ्" }
 }

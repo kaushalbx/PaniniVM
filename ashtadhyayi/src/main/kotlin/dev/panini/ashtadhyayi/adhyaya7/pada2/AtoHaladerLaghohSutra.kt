@@ -31,17 +31,14 @@ object AtoHaladerLaghohSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
-    private val noVrddhiFinals: Set<Varna> = setOf(Vyanjana.HA, Vyanjana.MA, Vyanjana.YA)
-
     private fun vowelIndex(context: DerivationState): Int? {
         val locus = sicLocus(context) ?: return null
         if (!locus.withIt || alreadyVrddhi(context, locus.dhatu)) return null
         if (context.substitutions.any { it.targetId == locus.dhatu.id && it.sutra == "6.4.48" } ||
             "6.4.48" in context.appliedSutras) return null
-        val upadesha = rootUpadesha(locus.dhatu)
-        if (upadesha.endsWith("ेँ") || upadesha in setOf("क्षणुँ", "श्वसँ", "जागृ", "टुओँश्वि")) return null // 7.2.5
+        if (HmyantakshanashvasaSutra.forbids(locus.dhatu)) return null
         val v = locus.dhatu.varnas
-        if (v.size < 3 || v.first() !is Vyanjana || v.last() !is Vyanjana || v.last() in noVrddhiFinals) return null
+        if (v.size < 3 || v.first() !is Vyanjana || v.last() !is Vyanjana) return null
         // Light: the अ is followed by a single consonant, the aṅga's last sound.
         return (v.size - 2).takeIf { v[it] == Svara.A }
     }

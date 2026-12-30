@@ -10,5 +10,7 @@ object RopadhetohPracamSutra : TaddhitaAffixSutra(
     TaddhitaArtha.shaishika, listOf("वुञ्"), blocks = setOf("4.2.114"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = (state.says(DerivationalEnvironment.PRACYA_DESHA) || stem.isIn("पाटलिपुत्र", "ऐकचक्र", "काकन्दी", "माकन्दी")) &&
+        // वृद्धाद् इत्येव, where 1.1.75 counts an एङ् of the east as vṛddha.
+        (stem.isVrddhaStem() || stem.varnas.firstOrNull { it is dev.panini.shiksha.Svara } in setOf(dev.panini.shiksha.Svara.E, dev.panini.shiksha.Svara.O)) &&
         (stem.varnas.lastOrNull() == dev.panini.shiksha.Svara.II || stem.varnas.getOrNull(stem.varnas.lastIndex - 1) == dev.panini.shiksha.Vyanjana.RA)
 }

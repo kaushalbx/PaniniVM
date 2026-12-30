@@ -10,11 +10,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 7.3.75 ष्ठिवुक्लम्याचमां शिति, and 7.3.76 क्रमः परस्मैपदेषु: ष्ठीवति, क्रामति. */
+/** 7.3.75 ष्ठिवुक्लम्याचमां शिति: ष्ठीवति, क्लामति. */
 object ShitiDirghaSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.3.75",
     text = "ष्ठिवुक्लम्याचमां शिति",
-    hindiExplanation = "ष्ठिव्, क्लम् और क्रम् (परस्मैपद) को शित् परे दीर्घ होता है।",
+    hindiExplanation = "ष्ठिव्, क्लम् और चम् को शित् परे दीर्घ होता है।",
     type = SutraType.NITYA,
     chapter = 7,
     pada = 3,
@@ -25,12 +25,12 @@ object ShitiDirghaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     // क्लम् with शप् (3.1.70): क्लामति.
-    // क्रम् is listed as parasmaipada in this Dhātupāṭha, so 7.3.76's pada condition holds for every entry.
-    private val roots = listOf("ष्ठिव्", "ष्ठिवु", "क्रम्", "क्लम्").map { it.toVarnas() }
+    // The vārttika आङि चम इति वक्तव्यम् lengthens चम् only after आङ् (आचामति; चमति), and a verb is derived here before its upasarga is joined.
+    private val roots = listOf("ष्ठिव्", "ष्ठिवु", "क्लम्").map { it.toVarnas() }
     override fun matches(context: DerivationState) =
         context.rootBefore(roots, setOf("शप्", "श्यन्"))?.let { context.notYetApplied(it, sutra) } == true
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(context.rootBefore(roots, setOf("शप्", "श्यन्")))
-        return DerivationChange(lengthen(context, root, sutra), "7.3.75-76 lengthen the vowel of the root before a śit vikaraṇa.")
+        return DerivationChange(lengthen(context, root, sutra), "7.3.75 lengthens the vowel of the root before a śit vikaraṇa.")
     }
 }

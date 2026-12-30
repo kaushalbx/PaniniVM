@@ -40,7 +40,7 @@ object SankhyayascavidhartheDhaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.samjnas.any { it.samjna == Samjna.PURANA || it.samjna == Samjna.DHATU }) return false
         if (context.terms.any { it.kind == TermKind.DHATU }) return false
         val requested = context.samjnas.map { it.samjna }.toSet()
-        val hasTaddhitaRequest = Samjna.DHA in requested ||
+        val hasTaddhitaRequest = Samjna.DHA in requested || context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.VIDHA ||
             (Samjna.TADDHITA in requested && requested.none { it in specializedSankhyaTaddhitas })
         if (!hasTaddhitaRequest) return false
         val lastTerm = context.terms.lastOrNull() ?: return false

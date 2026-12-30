@@ -32,8 +32,7 @@ object AdddatradibhyahPancabhyahSutra : Sutra<DerivationState, DerivationChange>
         val affix = context.terms.last()
         return stem.compoundHeadUpadesha == null && affix.itProcessingPhase == ItProcessingPhase.PROCESSED && affix.sourceSupAffix in setOf(SupAffix.SU, SupAffix.AM) &&
             sutra !in affix.establishedBySutras &&
-            // The mark of Vedic इतरम् (7.1.26).
-            !(stem.upadesha == "इतर" && context.context.has(DerivationalEnvironment.CHANDAS))
+            !NetaracChandasiSutra.forbids(stem, context)
     }
 
     override fun apply(context: DerivationState): DerivationChange {

@@ -1,5 +1,6 @@
 package dev.panini.derivation
 
+import dev.panini.shiksha.LexicalUse
 import dev.panini.core.Karaka
 import dev.panini.core.Linga
 import dev.panini.core.ItMarker
@@ -35,6 +36,8 @@ data class SubantaDerivationRequest(
     val purvapadaUpadesha: String? = null,
     /** Circumstances the speaker states, such as `BHASHITAPUMSKA` for 7.1.74; never inferred from the stem. */
     val environments: Set<DerivationalEnvironment> = emptySet(),
+    /** What the word is said of, for the gaṇas that ask it: पूर्व of a relative position is a sarvanāma. */
+    val lexicalUses: Set<LexicalUse> = emptySet(),
 ) {
     init {
         require(pratipadika.isNotBlank()) { "A prātipadika is required." }
@@ -55,6 +58,7 @@ data class SubantaDerivationRequest(
                 sourceSuffixUpadeshas = sourceSuffixUpadeshas,
                 sourceDhatuId = sourceDhatuId,
                 purvapadaUpadesha = purvapadaUpadesha,
+                lexicalUses = lexicalUses,
             ),
         ),
         context = DerivationalContext(

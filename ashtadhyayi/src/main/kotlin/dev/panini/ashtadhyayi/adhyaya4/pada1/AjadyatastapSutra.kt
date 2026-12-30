@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
 import dev.panini.core.ItMarker
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
@@ -36,6 +38,8 @@ object AjadyatasTapSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
     stage = dev.panini.sutra.SutraStage.PRATYAYA_SELECTION,
 ), DerivationSutra {
+    private val namedOthers = setOf(Samjna.DAP, Samjna.CAP, Samjna.UNG)
+
     private fun followsPronominalSubstitution(context: DerivationState, stemId: String): Boolean =
         context.terms.any { it.sourceSupAffix != null } && context.substitutions.any {
             it.targetId == stemId && it.sutra in setOf("7.2.102", "7.2.103")
@@ -46,9 +50,11 @@ object AjadyatasTapSutra : Sutra<DerivationState, DerivationChange>(
         val late = followsPronominalSubstitution(context, stem.id)
         if (!late && context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         if (stem.hasApFormation()) return false
-        val isAjadiMember = GanaPatha.isEligibleMember(45, stem.surface, stem.lexicalUses)
+        // Where the speaker names another affix, टाप् is not meant.
+        if (context.samjnas.any { it.targetId == stem.id && it.samjna in namedOthers }) return false
+        val isAjadiMember = (GanaPatha.isEligibleMember(45, stem.surface, stem.lexicalUses) || stem.isAjadi())
         val endsInA = stem.varnas.lastOrNull() == Svara.A &&
-            (stem.compoundHeadVarnas?.lastOrNull() ?: Svara.A) == Svara.A
+            (stem.compoundHeadVarnas?.lastOrNull() ?: Svara.A) in setOf(Svara.A, Svara.AA) // दीर्घजिह्वा: a head in आ has been shortened (1.2.48)
         val processedAng = context.terms.firstOrNull {
             it.kind == TermKind.PRATYAYA && it.upadesha == "अङ्" &&
                 it.itProcessingPhase == dev.panini.derivation.ItProcessingPhase.PROCESSED && it.varnas == listOf(Svara.A)

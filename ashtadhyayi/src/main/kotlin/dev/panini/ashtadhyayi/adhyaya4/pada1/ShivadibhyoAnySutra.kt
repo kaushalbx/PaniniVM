@@ -23,8 +23,10 @@ object ShivadibhyoAnySutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        HasRequestedMeaning(DerivationalMeaning.APATYA).matches(context) &&
-            context.terms.any { it.kind == TermKind.PRATIPADIKA && GanaPatha.isEligibleMember(61, it.surface, it.lexicalUses) } &&
+        (HasRequestedMeaning(DerivationalMeaning.APATYA).matches(context) ||
+            // The five of these that 2.4.63 names as gotras: यास्क.
+            HasRequestedMeaning(DerivationalMeaning.GOTRA).matches(context) && context.terms.any { it.surface in setOf("यस्क", "लह्य", "द्रुह्य", "अयःस्थूण", "तृणकर्ण") }) &&
+            context.terms.any { it.kind == TermKind.PRATIPADIKA && (GanaPatha.isEligibleMember(61, it.surface, it.lexicalUses) || it.surface == "यस्क") } &&
             context.allEffectiveTerms.none { it.upadesha == "अण्" }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(

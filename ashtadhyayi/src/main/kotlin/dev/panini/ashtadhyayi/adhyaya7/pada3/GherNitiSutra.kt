@@ -44,6 +44,8 @@ object GherNitiSutra : Sutra<DerivationState, DerivationChange>(
         if (dev.panini.ashtadhyayi.adhyaya2.pada4.AvyayadApsupahSutra.matches(context)) return false
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
+        // सुपि (7.3.102) continues: the ञ्यङ् of आवन्त्य is no case ending.
+        if (context.terms.last().id == "taddhita") return false
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()

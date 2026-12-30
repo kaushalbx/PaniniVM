@@ -22,7 +22,7 @@ object AnangSauSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     private fun target(context: DerivationState) = context.stemBeforeSup()?.takeIf { (stem, sup) ->
-        stem.upadesha == "सखि" && stem.varnas.lastOrNull() == Svara.I && sup.sourceSupAffix == SupAffix.SU && context.isStrongSup(sup, notInAddress = true) &&
+        (stem.upadesha == "सखि" || stem.compoundHeadUpadesha == "सखि") && stem.varnas.lastOrNull() == Svara.I && sup.sourceSupAffix == SupAffix.SU && context.isStrongSup(sup, notInAddress = true) &&
             context.terms.none { it.adeshaTarget?.termId == stem.id } }?.first
 
     override fun matches(context: DerivationState) = target(context) != null

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.isOneOf
 import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -31,13 +32,13 @@ object AtaInSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL) return false
-        val meaning = context.context.requestedMeaning ?: return false
-        if (meaning != DerivationalMeaning.APATYA && meaning != DerivationalMeaning.ANANTARA_APATYA) return false
+        if (!context.isOneOf(setOf(DerivationalMeaning.APATYA, DerivationalMeaning.ANANTARA_APATYA))) return false
         val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
         if (stem.varnas.lastOrNull() != Svara.A) return false
         // A gaṇa of 4.1.84–4.1.158 that names the stem is the apavāda (शैव, नाडायन, शौभ्रेय).
         if (listOf(GargadibhyoYanySutra, UtsadibhyoAnySutra, AshvapatyadibhyashCaSutra, NadadibhyahPhakSutra, ShivadibhyoAnySutra,
-                ShubhradibhyashCaSutra, KalyanyadinamInangSutra, GrshtyadibhyashCaSutra, RevatyadibhyashThakSutra, KurvadibhyoNyahSutra).any { it.matches(context) }) return false
+                ShubhradibhyashCaSutra, KalyanyadinamInangSutra, GrshtyadibhyashCaSutra, RevatyadibhyashThakSutra, KurvadibhyoNyahSutra,
+                GotreKunjadibhyashCaPhanySutra, AnrshyanantaryeBidadibhyoAnySutra, AshvadibhyahPhanySutra).any { it.matches(context) }) return false
         return context.terms.none { it.kind == TermKind.PRATYAYA }
     }
 

@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya7Pada3 {
     val sutras: List<Sutra<*, *>> = listOf(
-        HrdbhagasindhvanteSutra, AmbarthaNadyorHrasvahSutra, AutSutra, PratyayasthatKatPurvasyaSutra, LilorNukLukavSutra, SphayoVahSutra, JanivadhyoshCaSutra, NodattopadeshasyaMantasyaSutra, NaKvadehSutra, AjivrajyoshCaSutra, YajayacaSutra, VacoShabdasamjnayamSutra, BhiyoHetubhayeShukSutra, ShaderAgatauTahSutra, RuhahPoNyatarasyamSutra, VoVidhunaneJukSutra, TrnahaImSutra,
+        AdGargyagalavayohSutra, BahulamChandasiItSutra, BhusuvosTingiSutra, JusiCaSutra, MinaterNigameSutra, GhorLopoLetiVaSutra, BhojyamBhakshyeSutra, PrayojyaniyojyauSutra, NyaAvashyakeSutra, OkaUcahKeSutra, VancerGatauSutra, PrayajanuyajauYajnangeSutra, BhujanyubjauSutra, NyankvadinamCaSutra, AdAcaryanamSutra, AbhashitapumskacCaSutra, BhastraishajajnaSutra, UdicamAtahSthaneSutra, NaYasayohSutra, YathatathayathapurayohSutra, NanahShucishvaraSutra, TatpratyayasyaCaSutra, PravahanasyaDheSutra, NatahParasyaSutra, ArdhatParimanasyaSutra, JangaladhenuvalajaSutra, PracamNagaranteSutra, DirghacCaVarunasyaSutra, NendrasyaParasyaSutra, DevataDvandveCaVrddhiSutra, JeProsthapadanamSutra, PracamGramanagaranamSutra, DishoAmadranamSutra, SusarvardhajJanapadasyaSutra, AvayavadRtohSutra, UttarapadasyaSutra, PadantasyanyatarasyamSutra, ShvaderInyiSutra, SvagatadinamCaSutra, NaKarmavyatihareSutra, NyagrodhasyaCaKevalasyaSutra, KekayamitrayuPralayanamSutra, DevikashimshapaSutra, ParimanantasyasamjnashanayohSutra, VarshasyabhavishyatiSutra, SankhyayahSamvatsarasankhyasyaCaSutra, HrdbhagasindhvanteSutra, AmbarthaNadyorHrasvahSutra, AutSutra, PratyayasthatKatPurvasyaSutra, LilorNukLukavSutra, SphayoVahSutra, JanivadhyoshCaSutra, NodattopadeshasyaMantasyaSutra, NaKvadehSutra, AjivrajyoshCaSutra, YajayacaSutra, VacoShabdasamjnayamSutra, BhiyoHetubhayeShukSutra, ShaderAgatauTahSutra, RuhahPoNyatarasyamSutra, VoVidhunaneJukSutra, TrnahaImSutra,
         OtahShyaniSutra,
         GunoPrkteSutra,
         UrnoterVibhashaSutra,
@@ -23,7 +23,7 @@ object Adhyaya7Pada3 {
         IshugamiyamamChahSutra,
         PaghraSthaSutra,
         ShamamAshtanamSutra,
-        ShitiDirghaSutra,
+        ShitiDirghaSutra, KramahParasmaipadeshuSutra,
         JnaJanorJaSutra,
         MucadiNumSutra,
         MasjiNashorJhaliSutra, PvadinamHrasvahSutra, MiderGunahSutra,

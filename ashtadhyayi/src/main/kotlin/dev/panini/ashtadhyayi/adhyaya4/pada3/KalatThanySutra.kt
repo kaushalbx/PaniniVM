@@ -7,7 +7,7 @@ import dev.panini.derivation.*
 object KalatThanySutra : TaddhitaAffixSutra(
     "4.3.11", "कालाट्ठञ्",
     "कालवाची से शैषिक अर्थों में ठञ् होता है।",
-    TaddhitaArtha.shaishika, listOf("ठञ्"), blocks = setOf("4.2.114"),
+    TaddhitaArtha.shaishika, listOf("ठञ्"), blocks = setOf("4.3.73", "4.2.114"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = state.says(DerivationalEnvironment.KALA_VACANA)
 }

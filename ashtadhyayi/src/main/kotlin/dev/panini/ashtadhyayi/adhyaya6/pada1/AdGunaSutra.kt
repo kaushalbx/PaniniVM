@@ -69,7 +69,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             // 6.1.90 is the rule for आट्: ऐरिरत्.
             if (leftTerm.upadesha == "आट्" && leftTerm.createdBySutra == "6.4.72") return@any false
             // आ + the अ of शप् is 6.1.101: गाते of गाङ्.
-            if (leftTerm.kind == TermKind.DHATU && leftTerm.varnas.lastOrNull() == Svara.AA && rightTerm.id == "shap") return@any false
+            if (leftTerm.kind == TermKind.DHATU && leftTerm.varnas.lastOrNull() == Svara.AA && (rightTerm.id == "shap" || rightTerm.id == "let-at-agama")) return@any false
             // आम् joins its root only after 2.4.81 has deleted the लिट् after it: बुभूषा + आम् is then 6.1.101.
             if (rightTerm.upadesha == "आम्" && index + 1 != context.terms.lastIndex) return@any false
             // A prakṛtibhāva (6.1.125, 6.1.128) keeps both vowels at this boundary.

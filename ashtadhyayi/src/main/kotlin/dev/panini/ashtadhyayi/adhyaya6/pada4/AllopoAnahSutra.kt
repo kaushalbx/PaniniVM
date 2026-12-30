@@ -61,8 +61,7 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     /** 6.4.137 न संयोगाद्वमन्तात्: आत्मना, यज्वना. */
-    internal fun afterClusterInVaOrMa(stem: dev.panini.derivation.DerivationTerm) = stem.varnas.takeLast(4).let { it.size == 4 && it[0] is Vyanjana && it[1] in setOf(Vyanjana.VA, Vyanjana.MA) } ||
-        stem.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.NA)
+    internal fun afterClusterInVaOrMa(stem: dev.panini.derivation.DerivationTerm) = NaSamyogadvamantatSutra.forbids(stem)
 
     override fun apply(context: DerivationState): DerivationChange {
         val stem = context.terms[context.terms.size - 2]

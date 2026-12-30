@@ -110,7 +110,7 @@ object VyakaranamExecutionAdapter {
 
     /**
      * रामेण रावणः हतः, पिता गतवान्: a sentence whose predicate is a participle, as one with a finite verb of the same root and voice. क्तवतुँ speaks
-     * of the kartā (3.4.67), and so does क्त of roots of motion and those without an object (3.4.72); other क्त speaks of the object (3.4.70).
+     * of the kartā (3.4.67), and so does क्त of roots of motion and those without an object (3.4.72); other क्त speaks of the object (3.4.70), and so do the kṛtya affixes: धर्मः रक्षणीयः.
      */
     private fun participialSentence(ukti: Ukti): Ukti? {
         val vakya = (ukti.body as? Invocation)?.vakya as? dev.panini.vyakaranam.ast.NamaVakya ?: return null
@@ -118,12 +118,13 @@ object VyakaranamExecutionAdapter {
         val predicate = vakya.padas.lastOrNull() as? SubantaPada ?: return null
         val number = nominative(predicate)?.vacana ?: return null
         val stem = predicate.pratipadika as? dev.panini.vyakaranam.ast.KridantaPratipadika ?: return null
-        if (stem.krtAffix != dev.panini.core.KrtAffix.KTA && stem.krtAffix != dev.panini.core.KrtAffix.KTAVATU) return null
+        val krtya = stem.krtAffix in setOf(dev.panini.core.KrtAffix.TAVYAT, dev.panini.core.KrtAffix.ANIYAR, dev.panini.core.KrtAffix.YAT, dev.panini.core.KrtAffix.NYAT)
+        if (!krtya && stem.krtAffix != dev.panini.core.KrtAffix.KTA && stem.krtAffix != dev.panini.core.KrtAffix.KTAVATU) return null
         if (vakya.padas.dropLast(1).none { nominative(it)?.vacana == number }) return null
         val dhatu = DhatuCache.resolve(stem.dhatu) ?: return null
         val instrumental = vakya.padas.any { (it as? SubantaPada)?.let { word -> dev.panini.core.SupAffix.fromUpadesha(word.sup.text)?.vibhakti } == Vibhakti.TRTIYA }
-        val speaksOfAgent = stem.krtAffix == dev.panini.core.KrtAffix.KTAVATU || dhatu.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA && stem.dhatu.sanadiPratyayas.isEmpty() ||
-            dhatu.hasArtha(dev.panini.analysis.DhatuArthaClass.MOTION) && stem.dhatu.sanadiPratyayas.isEmpty() && !instrumental
+        val speaksOfAgent = !krtya && (stem.krtAffix == dev.panini.core.KrtAffix.KTAVATU || dhatu.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA && stem.dhatu.sanadiPratyayas.isEmpty() ||
+            dhatu.hasArtha(dev.panini.analysis.DhatuArthaClass.MOTION) && stem.dhatu.sanadiPratyayas.isEmpty() && !instrumental)
         val middle = !speaksOfAgent || dhatu.pada == dev.panini.core.PadaType.ATMANEPADA
         val ending = when (number) { dev.panini.core.Vacana.EKAVACANA -> if (middle) "त" else "तिप्"; dev.panini.core.Vacana.DVIVACANA -> if (middle) "आताम्" else "तस्"; else -> if (middle) "झ" else "झि" }
         val verb = dev.panini.vyakaranam.ast.TingantaPada(predicate.sourceText, stem.upasargas, stem.dhatu, dev.panini.core.Lakara.LAT,

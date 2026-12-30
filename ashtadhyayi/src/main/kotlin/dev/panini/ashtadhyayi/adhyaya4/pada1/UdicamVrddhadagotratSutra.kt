@@ -9,5 +9,5 @@ object UdicamVrddhadagotratSutra : TaddhitaAffixSutra(
     "आम्रगुप्त से प्रकृत अर्थ में फिञ् विकल्प से होता है।",
     setOf(DerivationalMeaning.APATYA, DerivationalMeaning.ANANTARA_APATYA), listOf("फिञ्"), vibhasha = true, blocks = setOf("4.1.95"),
 ) {
-    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("आम्रगुप्त")
+    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("आम्रगुप्त") || stem.isVrddhaStem() && stem.endsWith("पुत्र")
 }

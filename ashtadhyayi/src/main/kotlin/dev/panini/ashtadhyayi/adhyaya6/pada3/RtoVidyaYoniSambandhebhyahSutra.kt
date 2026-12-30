@@ -28,12 +28,11 @@ object RtoVidyaYoniSambandhebhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResu
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.ALUK_TATPURUSA,
     samasaPriority = 20,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext): Boolean =
         context.padas.size >= 2 &&
-            context.samasaType == SamasaType.ALUK_TATPURUSA &&
-            context.purvaPada.vibhakti == Vibhakti.SASTHI &&
-            context.purvaPada.varnas.lastOrNull() == Svara.R &&
+            context.samasaType in setOf(SamasaType.ALUK_TATPURUSA, SamasaType.TATPURUSA) && context.purvaPadaVibhakti == dev.panini.core.Vibhakti.SASTHI &&
+                        context.purvaPada.varnas.lastOrNull() == Svara.R &&
             context.semanticRelations.any {
                 it == SamasaSemanticRelation.STUDY_RELATION || it == SamasaSemanticRelation.BLOOD_RELATION
             }
@@ -41,5 +40,6 @@ object RtoVidyaYoniSambandhebhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResu
     override fun apply(context: SamasaRuleContext): SamasaRuleResult = SamasaRuleResult.Formed(
         compoundStem = context.padas.joinToString("") { it.upadesha },
         explanation = "6.3.23 preserves the genitive ending after an ṛ-final relationship word.",
+        keptCase = dev.panini.core.Vibhakti.SASTHI,
     )
 }

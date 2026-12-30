@@ -60,6 +60,12 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
     private val unadiIsus = setOf(listOf(Svara.I, Vyanjana.SA), listOf(Svara.U, Vyanjana.SA))
 
     private fun findRetroflexTarget(context: DerivationState): RetroflexTarget? {
+        // निबिरीस: the affix बिरीसच् is taught with its स् after ई and keeps it (5.2.32).
+        if (context.allEffectiveTerms.any { it.upadesha == "बिरीसच्" }) return null
+        // The से of the Vedic infinitives (3.4.9): वक्षे.
+        context.terms.lastOrNull()?.takeIf { it.id == "krt" && it.upadesha in setOf("से", "सेन्", "क्से") && !it.itProcessingPending && it.varnas.firstOrNull() == Vyanjana.SA }?.let { affix ->
+            if (context.terms.dropLast(1).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull() in ku) return RetroflexTarget(affix, 0)
+        }
         val isSipLet = context.allEffectiveTerms.any { it.id == "sip-aorist" }
         val isLungSic = context.effectiveContext.rupa.lakara == Lakara.LUNG &&
             context.allEffectiveTerms.any { it.upadesha == "सिँच्" || it.upadesha == "क्स" }

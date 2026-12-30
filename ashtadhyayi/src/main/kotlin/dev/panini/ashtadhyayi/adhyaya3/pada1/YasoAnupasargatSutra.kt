@@ -23,12 +23,16 @@ object YasoAnupasargatSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val appliesByDefault = false
 
-    override fun matches(context: DerivationState) = !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() &&
+    override fun matches(context: DerivationState) = context.effectiveContext.upasargas.isEmpty() && beforeEnding(context)
+
+    internal fun beforeEnding(context: DerivationState) = !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() &&
         context.terms.last().sourceTingAffix != null && context.terms.any { it.sourceDhatuId == "04.0107" } &&
         context.samjnas.none { it.samjna == Samjna.UPASARGA } && context.allEffectiveTerms.none { it.upadesha in setOf("श्यन्", "शप्") }
 
-    override fun apply(context: DerivationState) = DerivationChange(context.insertBeforeTingOrLingAugment(DerivationTerm("shap", "शप्", TermKind.PRATYAYA,
-        upadesha = "शप्", createdBySutra = sutra, itProcessingPhase = ItProcessingPhase.RAW_UPADESHA)), "3.1.71 leaves the root its शप् as the other option.")
+    override fun apply(context: DerivationState) = DerivationChange(withShap(context), "3.1.71 leaves the root its शप् as the other option.")
+
+    internal fun withShap(context: DerivationState) = context.insertBeforeTingOrLingAugment(DerivationTerm("shap", "शप्", TermKind.PRATYAYA,
+        upadesha = "शप्", createdBySutra = sutra, itProcessingPhase = ItProcessingPhase.RAW_UPADESHA))
 
     override fun applyAll(state: DerivationState): List<DerivationChange> =
         listOf(apply(state), DerivationChange(state, "3.1.71 declined: श्यन् follows.", applied = false))

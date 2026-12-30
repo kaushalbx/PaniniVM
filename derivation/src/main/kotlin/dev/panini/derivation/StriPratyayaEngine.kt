@@ -16,7 +16,13 @@ data class StriPratyayaRequest(
     val sourceDhatuId: String? = null,
     /** What the caller states of the stem, such as `DVIGU` for 4.1.21. */
     val environments: Set<DerivationalEnvironment> = emptySet(),
+    /** The members of the stem, where it is a compound (चन्द्र and मुख of चन्द्रमुख). */
+    val purvapada: String? = null,
+    val uttarapada: String? = null,
 )
+
+/** A feminine stem and how it was made; two steps where one affix brings another (गार्ग्य + ष्फ + ङीष्). */
+data class FeminineForm(val stem: String, val affix: String?, val steps: List<DerivationResult>)
 
 class StriPratyayaEngine(
     private val pipeline: DerivationPipeline = DerivationPipeline(
@@ -34,6 +40,9 @@ class StriPratyayaEngine(
             Samjna.NIS -> "ङीष्"
             Samjna.NIN -> "ङीन्"
             Samjna.TI_PRATYAYA -> "ति"
+            Samjna.DAP -> "डाप्"
+            Samjna.CAP -> "चाप्"
+            Samjna.UNG -> "ऊङ्"
             else -> throw IllegalArgumentException("Unsupported feminine affix: ${request.samjna}")
         }
         require(result.applications.any { application ->
@@ -46,6 +55,18 @@ class StriPratyayaEngine(
     fun deriveAll(request: StriPratyayaRequest): List<DerivationResult> =
         pipeline.deriveAll(buildInitialState(request), setOf(SutraStage.ANGAKARYA)).distinctBy { it.final.surface }
 
+    /**
+     * Every feminine the sūtras give of a stem of which the speaker states what is so and names no affix. The stem itself is among them where the feminine has
+     * no affix (पटु beside पट्वी, सीमन् beside सीमा).
+     */
+    fun forms(request: StriPratyayaRequest): List<FeminineForm> =
+        pipeline.deriveAll(buildInitialState(request.copy(samjna = Samjna.STRI_PRATYAYA)), setOf(SutraStage.PRATYAYA_SELECTION)).flatMap { result ->
+            val affix = result.applications.flatMap { it.delta.addedTerms }.firstOrNull { it.kind == TermKind.PRATYAYA }?.upadesha
+            if (affix == "ष्फ" || affix == "ष्यङ्") forms(StriPratyayaRequest(result.final.surface, sourceAffixItMarkers = if (affix == "ष्फ") setOf(ItMarker.SH) else emptySet(),
+                sourceSuffixUpadeshas = setOf(affix))).map { it.copy(steps = listOf(result) + it.steps) }
+            else listOf(FeminineForm(result.final.surface, affix, listOf(result)))
+        }.distinctBy { it.stem to it.affix }
+
     private fun buildInitialState(request: StriPratyayaRequest): DerivationState {
         val stemTerm = DerivationTerm(
             id = "pratipadika_1",
@@ -55,6 +76,8 @@ class StriPratyayaEngine(
             itMarkers = request.sourceAffixItMarkers,
             sourceSuffixUpadeshas = request.sourceSuffixUpadeshas,
             sourceDhatuId = request.sourceDhatuId,
+            purvapadaUpadesha = request.purvapada,
+            compoundHeadUpadesha = request.uttarapada,
         )
         val samjnas = setOf(
             SamjnaAssignment(stemTerm.id, Samjna.PRATIPADIKA),

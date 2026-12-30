@@ -285,3 +285,258 @@
 राम लक्ष्मण|DVANDVA||- रामलक्ष्मणौ - - रामलक्ष्मणौ - - रामलक्ष्मणाभ्याम् - - रामलक्ष्मणाभ्याम् - - रामलक्ष्मणाभ्याम् - - रामलक्ष्मणयोः - - रामलक्ष्मणयोः -
 उप कृष्ण|AVYAYIBHAVA||उपकृष्णम् - - उपकृष्णम् - - उपकृष्णम्/उपकृष्णेन - - उपकृष्णम् - - उपकृष्णात् - - उपकृष्णम् - - उपकृष्णम्/उपकृष्णे - -
 अधि हरि|AVYAYIBHAVA||अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - - अधिहरि - -
+# 2.1, 2.2, 2.4 and 6.3, from the examples of the Kāśikā. After a member also stand its number, the kṛt affix it ends in, what it is (JATI, ORDINAL …) and the masculine word beside a feminine one.
+# "&" separates forms that must all come out, the default first; "=" is the stem of the compound; "!" the sūtra that refuses it
+यावत् अमत्र:NAPUMSAKA|AVYAYIBHAVA LIMITATION||यावदमत्रम्
+शाक प्रति|AVYAYIBHAVA SMALL_QUANTITY||शाकप्रति
+सूप प्रति|AVYAYIBHAVA SMALL_QUANTITY||सूपप्रति
+अक्ष:TRTIYA परि|AVYAYIBHAVA||अक्षपरि
+शलाका:TRTIYA:STRI परि|AVYAYIBHAVA||शलाकापरि
+एक:TRTIYA परि|AVYAYIBHAVA||एकपरि
+द्वि:TRTIYA परि|AVYAYIBHAVA||द्विपरि
+चतुर्:TRTIYA परि|AVYAYIBHAVA||चतुष्परि/चतुःपरि
+तिष्ठत् गो|AVYAYIBHAVA||तिष्ठद्गु
+वहत् गो|AVYAYIBHAVA||वहद्गु
+आयती गो|AVYAYIBHAVA||आयतीगवम्
+खल यव|AVYAYIBHAVA||खलेयवम्
+खल बुस|AVYAYIBHAVA||खलेबुसम्
+लून यव|AVYAYIBHAVA||लूनयवम्
+सु सम|AVYAYIBHAVA||सुषमम्
+वि सम|AVYAYIBHAVA||विषमम्
+निस् सम|AVYAYIBHAVA||निष्षमम्
+दुस् सम|AVYAYIBHAVA||दुष्षमम्
+प्र अहन्|AVYAYIBHAVA||प्राह्णम्
+प्र दक्षिण|AVYAYIBHAVA||प्रदक्षिणम्
+पाप सम|AVYAYIBHAVA||पापसमम्
+सप्तन् गङ्गा:STRI|AVYAYIBHAVA RIVERS||सप्तगङ्गम्
+द्वि यमुना:STRI|AVYAYIBHAVA RIVERS||द्वियमुनम्
+काक:TRTIYA पेया:STRI:YAT|TATPURUSA OVERSTATEMENT||काकपेया
+श्वन्:TRTIYA लेह्य:NYAT|TATPURUSA OVERSTATEMENT||श्वलेह्यः
+तीर्थ:SAPTAMI ध्वाङ्क्ष|TATPURUSA CENSURE||तीर्थध्वाङ्क्षः
+तीर्थ:SAPTAMI काक|TATPURUSA CENSURE||तीर्थकाकः
+तीर्थ:SAPTAMI वायस|TATPURUSA CENSURE||तीर्थवायसः
+अरण्य:SAPTAMI:NAPUMSAKA तिलक|TATPURUSA PROPER_NAME||अरण्येतिलकः
+वन:SAPTAMI:NAPUMSAKA किंशुक|TATPURUSA PROPER_NAME||वनेकिंशुकः
+कूप:SAPTAMI पिशाचक|TATPURUSA PROPER_NAME||कूपेपिशाचकः
+पूर्वाह्ण:SAPTAMI कृत:NAPUMSAKA:KTA|TATPURUSA||पूर्वाह्णकृतम्
+अपररात्र:SAPTAMI कृत:NAPUMSAKA:KTA|TATPURUSA||अपररात्रकृतम्
+तत्र भुक्त:NAPUMSAKA:KTA|TATPURUSA||तत्रभुक्तम्
+तत्र पीत:NAPUMSAKA:KTA|TATPURUSA||तत्रपीतम्
+पात्र:SAPTAMI:NAPUMSAKA समित|TATPURUSA CENSURE||पात्रेसमितः
+गेह:SAPTAMI:NAPUMSAKA शूर|TATPURUSA CENSURE||गेहेशूरः
+गेह:SAPTAMI:NAPUMSAKA नर्दिन्|TATPURUSA CENSURE||गेहेनर्दी
+मातृ:SAPTAMI:STRI पुरुष|TATPURUSA CENSURE||मातरिपुरुषः
+पितृ:SAPTAMI शूर|TATPURUSA CENSURE||पितरिशूरः
+कूप:SAPTAMI मण्डूक|TATPURUSA CENSURE||कूपमण्डूकः
+नगर:SAPTAMI काक|TATPURUSA CENSURE||नगरकाकः
+कर्ण:SAPTAMI टिट्टिभ|TATPURUSA CENSURE||कर्णेटिट्टिभः
+पूर्व इषुकामशमी:STRI|TATPURUSA PROPER_NAME||पूर्वेषुकामशमी
+अपर इषुकामशमी:STRI|TATPURUSA PROPER_NAME||अपरेषुकामशमी
+सप्तन् ऋषि:BAHUVACANA|TATPURUSA PROPER_NAME||सप्तर्षयः
+पञ्चन् आम्र:BAHUVACANA|TATPURUSA PROPER_NAME||पञ्चाम्राः
+अपर पुरुष|KARMADHARAYA||अपरपुरुषः
+चरम पुरुष|KARMADHARAYA||चरमपुरुषः
+मध्यम पुरुष|KARMADHARAYA||मध्यमपुरुषः
+वीर पुरुष|KARMADHARAYA||वीरपुरुषः
+गो वृन्दारक|KARMADHARAYA PRAISE||गोवृन्दारकः
+अश्व वृन्दारक|KARMADHARAYA PRAISE||अश्ववृन्दारकः
+गो नाग|KARMADHARAYA PRAISE||गोनागः
+अश्व कुञ्जर|KARMADHARAYA PRAISE||अश्वकुञ्जरः
+किम् राजन्|TATPURUSA CENSURE||किंराजा/किम्राजा
+किम् सखि|TATPURUSA CENSURE||किंसखा/किम्सखा
+इभ:JATI पोटा:STRI|KARMADHARAYA||इभपोटा
+इभ:JATI युवति:STRI|KARMADHARAYA||इभयुवतिः
+अग्नि:JATI स्तोक|KARMADHARAYA||अग्निस्तोकः
+उदश्वित्:JATI कतिपय:NAPUMSAKA|KARMADHARAYA||उदश्वित्कतिपयम्
+गो:JATI गृष्टि:STRI|KARMADHARAYA||गोगृष्टिः
+गो:JATI धेनु:STRI|KARMADHARAYA||गोधेनुः
+गो:JATI वशा:STRI|KARMADHARAYA||गोवशा
+कठ:JATI प्रवक्तृ|KARMADHARAYA||कठप्रवक्ता
+कठ:JATI श्रोत्रिय|KARMADHARAYA||कठश्रोत्रियः
+कठ:JATI अध्यापक|KARMADHARAYA||कठाध्यापकः
+कठ:JATI धूर्त|KARMADHARAYA||कठधूर्तः
+भोज्य:NYAT उष्ण:NAPUMSAKA|KARMADHARAYA||भोज्योष्णम्
+भोज्य:NYAT लवण:NAPUMSAKA|KARMADHARAYA||भोज्यलवणम्
+पानीय:ANIYAR शीत:NAPUMSAKA|KARMADHARAYA||पानीयशीतम्
+तुल्य श्वेत|KARMADHARAYA||तुल्यश्वेतः
+सदृश महत्|KARMADHARAYA||सदृशमहान्
+कृष्ण सारङ्ग|KARMADHARAYA||कृष्णसारङ्गः
+लोहित शबल|KARMADHARAYA||लोहितशबलः
+द्वितीय भिक्षा:SASTHI:STRI|TATPURUSA||द्वितीयभिक्षा
+तुर्य भिक्षा:SASTHI:STRI|TATPURUSA||तुर्यभिक्षा
+भिक्षा:SASTHI:STRI द्वितीय:NAPUMSAKA|TATPURUSA||भिक्षाद्वितीयम्
+मास जात:SASTHI|TATPURUSA MEASURE_DIMENSION||मासजातः
+संवत्सर जात:SASTHI|TATPURUSA MEASURE_DIMENSION||संवत्सरजातः/सव्ँवत्सरजातः
+ईषत् कडार:QUALITY|TATPURUSA||ईषत्कडारः
+ईषत् पिङ्गल:QUALITY|TATPURUSA||ईषत्पिङ्गलः
+ईषत् विकट:QUALITY|TATPURUSA||ईषद्विकटः
+ईषत् उन्नत:QUALITY|TATPURUSA||ईषदुन्नतः
+छात्र:SASTHI पञ्चम:ORDINAL|TATPURUSA||!2.2.11
+बलाका:SASTHI:STRI शौक्ल्य:QUALITY|TATPURUSA||!2.2.11
+फल:SASTHI तृप्त|TATPURUSA||!2.2.11
+ब्राह्मण:SASTHI कुर्वत्:SHATR|TATPURUSA||!2.2.11
+ब्राह्मण:SASTHI कृत्वा:KTVA|TATPURUSA||!2.2.11
+उच्चैस् कृत्य:LYAP|UPAPADA_TATPURUSA||=उच्चैःकृत्य/=उच्चैᳵकृत्य
+दक्षिणा:STRI:दक्षिण पूर्वा:STRI|BAHUVRIHI BETWEEN_QUARTERS|STRI|दक्षिणपूर्वा
+उत्तरा:STRI:उत्तर पश्चिमा:STRI|BAHUVRIHI BETWEEN_QUARTERS|STRI|उत्तरपश्चिमा
+गुप्त पटु|DVANDVA||पटुगुप्तौ
+मृदु गुप्त|DVANDVA||मृदुगुप्तौ
+इन्द्र वायु|DVANDVA||इन्द्रवायू
+कठ कालाप|DVANDVA CARANA_RESTATED||कठकालापम्
+कठ कौथुम|DVANDVA CARANA_RESTATED||कठकौथुमम्
+कठ कालाप|DVANDVA MANY_OF_EACH||कठकालापाः
+अर्क अश्वमेध|DVANDVA SOMA_RITES||अर्काश्वमेधम्
+सायाह्न अतिरात्र|DVANDVA SOMA_RITES||सायाह्नातिरात्रम्
+राजसूय:NAPUMSAKA वाजपेय:NAPUMSAKA|DVANDVA SOMA_RITES||राजसूयवाजपेये
+पदक क्रमक|DVANDVA NEAR_IN_STUDY||पदकक्रमकम्
+क्रमक वार्त्तिक|DVANDVA NEAR_IN_STUDY||क्रमकवार्त्तिकम्/क्रमकवार्तिकम्
+गङ्गा:STRI शोण|DVANDVA RIVERS||गङ्गाशोणम्
+उद्ध्य इरावती:STRI|DVANDVA RIVERS||उद्ध्येरावति
+गङ्गा:STRI यमुना:STRI|DVANDVA RIVERS||गङ्गायमुने
+कुरु कुरुक्षेत्र:NAPUMSAKA|DVANDVA COUNTRIES||कुरुकुरुक्षेत्रम्
+मद्र केकय|DVANDVA COUNTRIES||मद्रकेकयौ
+दंश मशक|DVANDVA SMALL_CREATURES MANY_OF_EACH||दंशमशकम्
+यूका:STRI लिक्षा:STRI|DVANDVA SMALL_CREATURES MANY_OF_EACH||यूकालिक्षम्
+यूका:STRI लिक्षा:STRI|DVANDVA SMALL_CREATURES||यूकालिक्षे
+तक्षन् अयस्कार|DVANDVA CRAFTSMEN||तक्षायस्कारम्
+रजक तन्तुवाय|DVANDVA CRAFTSMEN||रजकतन्तुवायम्
+चण्डाल मृतप|DVANDVA MANY_OF_EACH||चण्डालमृतपाः
+गो अश्व|DVANDVA||गवाश्वम्
+गो अविक|DVANDVA||गवाविकम्
+गो एडक|DVANDVA||गवैडकम्
+अज अविक|DVANDVA||अजाविकम्
+अज एडक|DVANDVA||अजैडकम्
+कुब्ज वामन|DVANDVA||कुब्जवामनम्
+पुत्र पौत्र|DVANDVA||पुत्रपौत्रम्
+श्वन् चण्डाल|DVANDVA||श्वचण्डालम्
+दासी:STRI दास|DVANDVA||दासीदासम्
+उष्ट्र खर|DVANDVA||उष्ट्रखरम्
+मूत्र:NAPUMSAKA शकृत्:NAPUMSAKA|DVANDVA||मूत्रशकृत्
+यकृत्:NAPUMSAKA मेदस्:NAPUMSAKA|DVANDVA||यकृन्मेदः/यकृद्मेदः
+मांस:NAPUMSAKA शोणित:NAPUMSAKA|DVANDVA||मांसशोणितम्
+प्लक्ष न्यग्रोध|DVANDVA TREES MANY_OF_EACH||प्लक्षन्यग्रोधम्&प्लक्षन्यग्रोधाः
+प्लक्ष न्यग्रोध|DVANDVA TREES||प्लक्षन्यग्रोधौ
+रुरु पृषत|DVANDVA DEER MANY_OF_EACH||रुरुपृषतम्&रुरुपृषताः
+कुश काश|DVANDVA GRASSES MANY_OF_EACH||कुशकाशम्&कुशकाशाः
+व्रीहि यव|DVANDVA GRAINS MANY_OF_EACH||व्रीहियवम्&व्रीहियवाः
+व्रीहि यव|DVANDVA GRAINS||व्रीहियवौ
+दधि:NAPUMSAKA घृत:NAPUMSAKA|DVANDVA CONDIMENTS||दधिघृतम्&दधिघृते
+गो महिष|DVANDVA CATTLE MANY_OF_EACH||गोमहिषम्&गोमहिषाः
+तित्तिरि कपिञ्जल|DVANDVA BIRDS MANY_OF_EACH||तित्तिरिकपिञ्जलम्&तित्तिरिकपिञ्जलाः
+हंस चक्रवाक|DVANDVA BIRDS||हंसचक्रवाकौ
+अश्व वडवा:STRI|DVANDVA||अश्ववडवम्&अश्ववडवौ
+पूर्व:NAPUMSAKA अपर:NAPUMSAKA|DVANDVA||पूर्वापरम्&पूर्वापरे
+अधर:NAPUMSAKA उत्तर:NAPUMSAKA|DVANDVA||अधरोत्तरम्&अधरोत्तरे
+शीत:NAPUMSAKA उष्ण:NAPUMSAKA|DVANDVA OPPOSITES||शीतोष्णम्&शीतोष्णे
+जीवित:NAPUMSAKA मरण:NAPUMSAKA|DVANDVA OPPOSITES||जीवितमरणम्&जीवितमरणे
+दधि:NAPUMSAKA पयस्:NAPUMSAKA|DVANDVA CONDIMENTS||दधिपयसी
+सर्पिस्:NAPUMSAKA मधु:NAPUMSAKA|DVANDVA CONDIMENTS||सर्पिर्मधुनी
+मधु:NAPUMSAKA सर्पिस्:NAPUMSAKA|DVANDVA CONDIMENTS||मधुसर्पिषी
+ब्रह्मन् प्रजापति|DVANDVA||ब्रह्मप्रजापती
+स्कन्द विशाख|DVANDVA||स्कन्दविशाखौ
+इध्म बर्हिस्:NAPUMSAKA|DVANDVA||इध्माबर्हिषी
+दीक्षा:STRI तपस्:NAPUMSAKA|DVANDVA||दीक्षातपसी
+उलूखल:NAPUMSAKA मुसल:NAPUMSAKA|DVANDVA||उलूखलमुसले
+श्रद्धा:STRI मेधा:STRI|DVANDVA||श्रद्धामेधे
+दन्त ओष्ठ|DVANDVA COUNTED_MEMBERS||दन्तोष्ठाः/दन्तौष्ठाः
+मार्दङ्गिक पाणविक|DVANDVA COUNTED_MEMBERS||मार्दङ्गिकपाणविकाः
+मार्दङ्गिक पाणविक|DVANDVA||मार्दङ्गिकपाणविकम्
+मार्दङ्गिक पाणविक|DVANDVA NEARLY_COUNTED MANY_OF_EACH||मार्दङ्गिकपाणविकम्&मार्दङ्गिकपाणविकाः
+बदर:NAPUMSAKA आमलक:NAPUMSAKA|DVANDVA MANY_OF_EACH||बदरामलकम्
+बदर:NAPUMSAKA आमलक:NAPUMSAKA|DVANDVA||बदरामलके
+सौशमि:SASTHI कन्था:STRI|TATPURUSA PROPER_NAME USHINARA||सौशमिकन्थम्
+वीरण:SASTHI कन्था:STRI|TATPURUSA||वीरणकन्था
+पाणिनि:SASTHI उपज्ञा:STRI|TATPURUSA FIRST_ORIGIN||पाणिन्युपज्ञम्
+नन्द:SASTHI उपक्रम|TATPURUSA FIRST_ORIGIN||नन्दोपक्रमम्
+इक्षु:SASTHI छाया:STRI|TATPURUSA ABUNDANCE||इक्षुच्छायम्
+शलभ:SASTHI छाया:STRI|TATPURUSA ABUNDANCE||शलभच्छायम्
+ईश्वर:SASTHI सभा:STRI|TATPURUSA||ईश्वरसभम्
+रक्षस्:SASTHI सभा:STRI|TATPURUSA||रक्षःसभम्/रक्षस्सभम्
+पिशाच:SASTHI सभा:STRI|TATPURUSA||पिशाचसभम्
+देवदत्त:SASTHI सभा:STRI|TATPURUSA||देवदत्तसभा
+स्त्री:SASTHI:STRI सभा:STRI|TATPURUSA GATHERING||स्त्रीसभम्
+दासी:SASTHI:STRI सभा:STRI|TATPURUSA GATHERING||दासीसभम्
+ब्राह्मण:SASTHI सेना:STRI|TATPURUSA||ब्राह्मणसेना&ब्राह्मणसेनम्
+यव:SASTHI सुरा:STRI|TATPURUSA||यवसुरा&यवसुरम्
+कुड्य:SASTHI छाया:STRI|TATPURUSA||कुड्यच्छाया&कुड्यच्छायम्
+गो:SASTHI शाला:STRI|TATPURUSA||गोशाला&गोशालम्
+श्वन्:SASTHI निशा:STRI|TATPURUSA||श्वनिशा&श्वनिशम्
+कुक्कुट मयूरी:STRI|DVANDVA||कुक्कुटमयूर्यौ
+मयूरी:STRI कुक्कुट|DVANDVA||मयूरीकुक्कुटौ
+हेमन्त शिशिर:NAPUMSAKA|DVANDVA VEDIC_REGISTER||हेमन्तशिशिरौ
+अहन् रात्रि:STRI|DVANDVA VEDIC_REGISTER||अहोरात्रे
+अर्ध ऋच्:STRI:SASTHI|TATPURUSA||अर्धर्चः&अर्धर्चम्
+ओजस्:TRTIYA:NAPUMSAKA कृत:NAPUMSAKA:KTA|TATPURUSA||ओजसाकृतम्
+सहस्:TRTIYA:NAPUMSAKA कृत:NAPUMSAKA:KTA|TATPURUSA||सहसाकृतम्
+तमस्:TRTIYA:NAPUMSAKA कृत:NAPUMSAKA:KTA|TATPURUSA||तमसाकृतम्
+पुंस्:TRTIYA अनुज|TATPURUSA||पुंसानुजः
+जनुस्:TRTIYA:NAPUMSAKA अन्ध|TATPURUSA||जनुषान्धः
+मनस्:TRTIYA:NAPUMSAKA आज्ञायिन्|TATPURUSA||मनसाज्ञायी
+आत्मन्:TRTIYA पञ्चम:ORDINAL|TATPURUSA||आत्मनापञ्चमः
+आत्मन्:CHATURTHI पद:NAPUMSAKA|TATPURUSA GRAMMARIANS_TERM||आत्मनेपदम्
+आत्मन्:CHATURTHI भाषा:STRI|TATPURUSA GRAMMARIANS_TERM||आत्मनेभाषा
+पर:CHATURTHI पद:NAPUMSAKA|TATPURUSA GRAMMARIANS_TERM||परस्मैपदम्
+युध्:SAPTAMI स्थिर|TATPURUSA PROPER_NAME||युधिष्ठिरः
+गो:SAPTAMI स्थिर|TATPURUSA PROPER_NAME||गविष्ठिरः
+त्वच्:SAPTAMI:STRI सार|TATPURUSA PROPER_NAME||त्वचिसारः
+भूमि:SAPTAMI:STRI पाश|TATPURUSA PROPER_NAME||भूमिपाशः
+स्तूप:SAPTAMI शाण|TATPURUSA PROPER_NAME EASTERN_DUE||स्तूपेशाणः
+दृषद्:SAPTAMI:STRI माषक|TATPURUSA PROPER_NAME EASTERN_DUE||दृषदिमाषकः
+अविकट:SAPTAMI उरण|TATPURUSA PROPER_NAME EASTERN_DUE||अविकटोरणः
+मध्य:SAPTAMI गुरु|BAHUVRIHI|PUMS|मध्येगुरुः
+कण्ठ:SAPTAMI काल|BAHUVRIHI BODY_PART|PUMS|कण्ठेकालः
+उदर:SAPTAMI:NAPUMSAKA मणि|BAHUVRIHI BODY_PART|PUMS|उदरेमणिः
+मूर्धन्:SAPTAMI शिखा:STRI|BAHUVRIHI BODY_PART|PUMS|मूर्धशिखः/मूर्धशिखकः/मूर्धशिखाकः
+मुख:SAPTAMI:NAPUMSAKA काम|BAHUVRIHI BODY_PART|PUMS|मुखकामः
+हस्त:SAPTAMI बन्ध|TATPURUSA||हस्तेबन्धः&हस्तबन्धः
+चक्र:SAPTAMI:NAPUMSAKA बन्ध|TATPURUSA||चक्रेबन्धः&चक्रबन्धः
+प्रावृष्:SAPTAMI:STRI ज|UPAPADA_TATPURUSA||प्रावृषिजः
+शरद्:SAPTAMI:STRI ज|UPAPADA_TATPURUSA||शरदिजः
+काल:SAPTAMI ज|UPAPADA_TATPURUSA||कालेजः
+दिव्:SAPTAMI ज|UPAPADA_TATPURUSA||दिविजः
+वर्ष:SAPTAMI ज|UPAPADA_TATPURUSA||वर्षेजः&वर्षजः
+शर:SAPTAMI ज|UPAPADA_TATPURUSA||शरेजः&शरजः
+पूर्वाह्ण:SAPTAMI काल|TATPURUSA||पूर्वाह्णेकालः&पूर्वाह्णकालः
+ख:SAPTAMI:NAPUMSAKA शय|UPAPADA_TATPURUSA||खेशयः&खशयः
+ग्राम:SAPTAMI वास|TATPURUSA||ग्रामेवासः&ग्रामवासः
+ग्राम:SAPTAMI वासिन्|UPAPADA_TATPURUSA||ग्रामेवासी&ग्रामवासी
+भूमि:SAPTAMI:STRI शय|UPAPADA_TATPURUSA||भूमिशयः
+स्थण्डिल:SAPTAMI वर्तिन्|UPAPADA_TATPURUSA||स्थण्डिलवर्ती
+सांकाश्य:SAPTAMI सिद्ध|TATPURUSA||सांकाश्यसिद्धः/साङ्काश्यसिद्धः
+चक्र:SAPTAMI बद्ध|TATPURUSA||चक्रबद्धः
+सम:SAPTAMI स्थ|UPAPADA_TATPURUSA||समस्थः
+पर्वत:SAPTAMI स्थ|UPAPADA_TATPURUSA||पर्वतस्थः
+सरस्:SAPTAMI:NAPUMSAKA ज:NAPUMSAKA|UPAPADA_TATPURUSA||सरसिजम्
+स्तम्ब:SAPTAMI रम|UPAPADA_TATPURUSA||स्तम्बेरमः
+कर्ण:SAPTAMI जप|UPAPADA_TATPURUSA||कर्णेजपः
+चौर:SASTHI कुल:NAPUMSAKA|TATPURUSA CENSURE||चौरस्यकुलम्
+ब्राह्मण:SASTHI कुल:NAPUMSAKA|TATPURUSA||ब्राह्मणकुलम्
+वाच्:SASTHI:STRI युक्ति:STRI|TATPURUSA||वाचोयुक्तिः
+दिश्:SASTHI:STRI दण्ड|TATPURUSA||दिशोदण्डः
+पश्यत्:SASTHI हर|TATPURUSA||पश्यतोहरः
+देव:SASTHI:BAHUVACANA प्रिय|TATPURUSA||देवानांप्रियः/देवानाम्प्रियः
+श्वन्:SASTHI शेप|TATPURUSA||शुनःशेपः/शुनश्शेपः
+दिव्:SASTHI दास|TATPURUSA||दिवोदासः
+दासी:SASTHI:STRI पुत्र|TATPURUSA CENSURE||दास्याःपुत्रः/दास्याᳶपुत्रः&दासीपुत्रः
+होतृ:SASTHI पुत्र|TATPURUSA STUDY_RELATION||होतुःपुत्रः/होतुᳶपुत्रः
+पितृ:SASTHI पुत्र|TATPURUSA BLOOD_RELATION||पितुःपुत्रः/पितुᳶपुत्रः
+मातृ:SASTHI:STRI स्वसृ:STRI|TATPURUSA BLOOD_RELATION||मातुःष्वसा/मातुःस्वसा/मातुस्स्वसा/मातुष्ष्वसा&मातृष्वसा
+स्तोक:PANCHAMI मुक्त:KTA|TATPURUSA||स्तोकान्मुक्तः/स्तोकाद्मुक्तः
+कृच्छ्र:PANCHAMI मुक्त:KTA|TATPURUSA||कृच्छ्रान्मुक्तः/कृच्छ्राद्मुक्तः
+एक:TRTIYA नञ् विंशति:STRI|TATPURUSA||एकान्नविंशतिः/एकाद्नविंशतिः
+एक:TRTIYA नञ् त्रिंशत्:STRI|TATPURUSA||एकान्नत्रिंशत्/एकाद्नत्रिंशत्
+दर्शनीया:STRI:दर्शनीय भार्या:STRI|BAHUVRIHI|PUMS|दर्शनीयभार्यः/दर्शनीयभार्यकः/दर्शनीयभार्याकः
+पट्वी:STRI:पटु भार्या:STRI|BAHUVRIHI|PUMS|पटुभार्यः/पटुभार्यकः/पटुभार्याकः
+पाचिका:STRI:पाचक:K_UPADHA भार्या:STRI|BAHUVRIHI|PUMS|पाचिकाभार्यः
+दत्ता:STRI:दत्त भार्या:STRI|BAHUVRIHI PROPER_NAME|PUMS|दत्ताभार्यः
+पञ्चमी:STRI:पञ्चम:ORDINAL भार्या:STRI|BAHUVRIHI|PUMS|पञ्चमीभार्यः
+स्रौघ्नी:STRI:स्रौघ्न:VRDDHI_CAUSING_TADDHITA भार्या:STRI|BAHUVRIHI|PUMS|स्रौघ्नीभार्यः
+दीर्घकेशी:STRI:दीर्घकेश:BODY_PART_I_ENDING भार्या:STRI|BAHUVRIHI|PUMS|दीर्घकेशीभार्यः
+कठी:STRI:कठ:JATI भार्या:STRI|BAHUVRIHI|PUMS|कठीभार्यः
+पाचिका:STRI:पाचक:K_UPADHA वृन्दारिका:STRI|KARMADHARAYA||पाचकवृन्दारिका
+# 2.4.68
+तैकायनि:BAHUVACANA कैतवायनि:BAHUVACANA|DVANDVA||तिककितवाः
+वाङ्खरि:BAHUVACANA भाण्डीरथि:BAHUVACANA|DVANDVA||वङ्खरभण्डीरथाः
+औपकायन:BAHUVACANA लामकायन:BAHUVACANA|DVANDVA||उपकलमकाः
+आग्निवेश्य:BAHUVACANA दासेरकि:BAHUVACANA|DVANDVA||अग्निवेशदासेरकाः
+दर्शनीया:STRI:दर्शनीय मानिन्|TATPURUSA||दर्शनीयमानी

@@ -21,6 +21,7 @@ object VenoVayihSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Apavada,
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
+    blocks = setOf("6.1.45"),
 ), DerivationSutra {
     override val appliesByDefault = false
 

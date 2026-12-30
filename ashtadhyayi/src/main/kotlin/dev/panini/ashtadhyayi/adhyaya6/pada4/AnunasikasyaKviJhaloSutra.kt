@@ -50,6 +50,7 @@ object AnunasikasyaKviJhaloSutra : Sutra<DerivationState, DerivationChange>(
     )
 
     override fun matches(context: DerivationState): Boolean {
+        if (NaKticiDirghashcaSutra.forbids(context) || "6.4.45" in context.appliedSutras) return false
         if (sutra in context.appliedSutras) return false
         val root = context.verbalRoot() ?: return false
         if (root.varnas.lastOrNull() !in nasals || root.varnas.getOrNull(root.varnas.lastIndex - 1) !in lengthened.keys) return false

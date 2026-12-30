@@ -9,5 +9,5 @@ object ParvataccaSutra : TaddhitaAffixSutra(
     "पर्वत से शैषिक अर्थ में छ होता है।",
     TaddhitaArtha.shaishika, listOf("छ"), blocks = setOf("4.2.114"),
 ) {
-    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("पर्वत")
+    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("पर्वत") && !state.says(DerivationalEnvironment.AMANUSHYA)
 }

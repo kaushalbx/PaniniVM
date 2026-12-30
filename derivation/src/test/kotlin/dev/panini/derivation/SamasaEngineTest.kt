@@ -349,20 +349,21 @@ class SamasaEngineTest {
     }
 
     @Test
-    fun `test Aluk Tatpurusha compound derivation for Yudhishthira (6 3 14)`() {
+    fun `test Aluk Tatpurusha compound derivation for Yudhishthira (6 3 9)`() {
         val result = engine.derive(
             listOf(
-                SamasaPada("युधि", Vibhakti.SAPTAMI),
+                SamasaPada("युध्", Vibhakti.SAPTAMI),
                 SamasaPada("स्थिर", Vibhakti.PRATHAMA),
             ),
-            SamasaType.ALUK_TATPURUSA,
+            SamasaType.TATPURUSA,
+            semanticRelations = setOf(SamasaSemanticRelation.PROPER_NAME),
         )
         assertEquals("युधिष्ठिरः", result.final.terms.last().surface)
-        assertTrue(result.applications.any { it.sutra == "6.3.14" })
+        assertTrue(result.applications.any { it.sutra == "6.3.9" })
     }
 
     @Test
-    fun `test Aluk Tatpurusha compound derivation for Atmanepadam (6 3 21)`() {
+    fun `test Aluk Tatpurusha compound derivation for Atmanepadam (6 3 7)`() {
         val result = engine.derive(
             listOf(
                 SamasaPada("आत्मने", Vibhakti.CHATURTHI),
@@ -372,7 +373,7 @@ class SamasaEngineTest {
             outputLinga = dev.panini.core.Linga.NAPUMSAKA,
         )
         assertEquals("आत्मनेपदम्", result.final.terms.last().surface)
-        assertTrue(result.applications.any { it.sutra == "6.3.6" })
+        assertTrue(result.applications.any { it.sutra == "6.3.7" })
     }
 
     @Test
@@ -484,6 +485,8 @@ class SamasaEngineTest {
                 SamasaPada("आमलक", Vibhakti.PRATHAMA),
             ),
             SamasaType.DVANDVA,
+            // Fruits take the singular when there are many of each (2.4.12, vārttika): of two fruits बदरामलके.
+            semanticRelations = setOf(dev.panini.analysis.SamasaSemanticRelation.MANY_OF_EACH),
         )
         assertTrue(result.applications.any { it.sutra == "2.4.6" })
         assertEquals("बदरामलकम्", result.final.terms.last().surface)
@@ -789,7 +792,7 @@ class SamasaEngineTest {
             ),
             SamasaType.TATPURUSA,
         )
-        assertEquals("स्तोकमुक्तः", result.final.terms.last().surface)
+        assertEquals("स्तोकाद्मुक्तः", result.final.terms.last().surface) // or स्तोकान्मुक्तः, by the option of 8.4.45
         assertTrue(result.applications.any { it.sutra == "2.1.39" })
     }
 

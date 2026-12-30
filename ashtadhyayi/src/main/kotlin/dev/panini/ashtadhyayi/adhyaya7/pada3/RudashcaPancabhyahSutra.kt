@@ -22,8 +22,8 @@ object RudashcaPancabhyahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.AGAMA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
-    private fun affix(context: DerivationState): DerivationTerm? {
-        if (sutra in context.appliedSutras || "2.4.72" !in context.appliedSutras || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
+    internal fun affix(context: DerivationState): DerivationTerm? {
+        if (sutra in context.appliedSutras || "7.3.99" in context.appliedSutras || "2.4.72" !in context.appliedSutras || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
         val index = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.sourceDhatuId in setOf("02.0062", "02.0063", "02.0064", "02.0065", "02.0066") }
         val affix = context.terms.getOrNull(index + 1)?.takeIf { index >= 0 && index + 1 == context.terms.lastIndex && it.kind == TermKind.PRATYAYA && !it.itProcessingPending } ?: return null
         return affix.takeIf { context.effectiveContext.rupa.lakara == Lakara.LANG && it.sourceTingAffix in setOf(TingAffix.TIP, TingAffix.SIP) && it.varnas.size == 1 }
@@ -34,12 +34,5 @@ object RudashcaPancabhyahSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState): DerivationChange {
         val affix = requireNotNull(affix(context))
         return DerivationChange(context.replaceTermVarna(affix.id, 0, listOf(Svara.II, affix.varnas.first()), sutra), "7.3.98 adds ईट् to the ending.")
-    }
-
-    override val hasAlternatives = true
-
-    override fun applyAll(state: DerivationState): List<DerivationChange> {
-        val affix = requireNotNull(affix(state))
-        return listOf(apply(state), DerivationChange(state.replaceTermVarna(affix.id, 0, listOf(Svara.A, affix.varnas.first()), "7.3.99"), "7.3.99 अड् गार्ग्यगालवयोः adds अट् to the ending (the other option)."))
     }
 }

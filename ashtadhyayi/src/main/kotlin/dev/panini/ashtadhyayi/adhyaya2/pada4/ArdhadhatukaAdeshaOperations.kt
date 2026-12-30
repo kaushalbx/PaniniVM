@@ -51,3 +51,7 @@ internal val DerivationState.meansLung get() = effectiveContext.rupa.lakara == L
 internal val DerivationState.meansSan get() = "सन्" in effectiveContext.requestedSanadi
 internal val DerivationState.meansYang get() = "यङ्" in effectiveContext.requestedSanadi
 internal val DerivationState.meansNic get() = "णिच्" in effectiveContext.requestedSanadi
+
+/** What [sutra] speaks of stays as it is: the other side of an option, which the sūtras it overrules must respect. */
+internal fun DerivationState.retaining(sutra: String): DerivationState =
+    copy(terms = terms.mapIndexed { index, term -> if (index == 0) term.copy(establishedBySutras = term.establishedBySutras + "$sutra:na") else term })

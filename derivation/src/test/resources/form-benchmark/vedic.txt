@@ -1,0 +1,19 @@
+# Written from the Kāśikā and the texts it quotes, not from the engine. The Veda allows more than one form, so a row asks that each form come out among all that are derived.
+# gaṇa|root or Dhātupāṭha id|ending|lakāra|sanādi affix|what the speaker states|forms, "&" between them
+ADADI|हन्|TIP|LAT||CHANDAS|हनति&हन्ति
+ADADI|शी|TA|LAT||CHANDAS|शयते&शेते
+BHVADI|त्रै|DHVAM|LOT||CHANDAS|त्राध्वम्&त्रायध्वम्&त्रायध्वात्
+JUHOTYADI|दा|TIP|LAT||CHANDAS|दाति&ददाति
+JUHOTYADI|धा|TIP|LAT||CHANDAS|धाति&दधाति
+ADADI|वश्|TIP|LAT||CHANDAS|विवष्टि&वष्टि
+ADADI|वच्|TIP|LAT||CHANDAS|विवक्ति&वक्ति
+ADADI|02.0001|JHI|LUNG||MANTRA|अक्षन्
+DIVADI|नश्|TIP|LUNG||MANTRA|अनट्/अनक्
+SVADI|वृ|TIP|LUNG||MANTRA|अवः
+BHVADI|दह्|SIP|LUNG||MANTRA|अधक्
+ADADI|प्रा|TIP|LUNG||MANTRA|अप्रात्
+RUDHADI|वृज्|TIP|LUNG||MANTRA|अवर्क्
+TANADI|कृ|JHI|LUNG||MANTRA|अक्रन्
+BHVADI|गम्|JHI|LUNG||MANTRA|अग्मन्
+DIVADI|जन्|JHA|LUNG||MANTRA|अज्ञत
+ADADI|02.0001|TAS|LANG||CHANDAS|आत्ताम्&अघस्ताम्

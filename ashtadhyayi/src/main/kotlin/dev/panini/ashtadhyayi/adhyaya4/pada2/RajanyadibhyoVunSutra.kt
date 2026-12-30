@@ -19,7 +19,7 @@ object RajanyadibhyoVunSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.2.53", text = "राजन्यादिभ्यो वुञ्",
     hindiExplanation = "विषय-देश के अर्थ में राजन्यादि प्रातिपदिकों से वुञ् प्रत्यय होता है।",
     type = SutraType.APAVADA, chapter = 4, pada = 2, optional = false, kramaValue = 420053,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
+    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = setOf("4.2.52"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         HasRequestedMeaning(DerivationalMeaning.VISHAYA_DESE).matches(context) &&

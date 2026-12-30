@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.isOneOf
 import dev.panini.core.ItMarker
 import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.DerivationChange
@@ -30,9 +31,9 @@ object TasyApatyamSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         if (context.stage != DerivationStage.INITIAL) return false
-        val meaning = context.context.requestedMeaning ?: return false
-        if (meaning != DerivationalMeaning.APATYA && meaning != DerivationalMeaning.ANANTARA_APATYA) return false
-        if (AtaInSutra.matches(context) || GargadibhyoYanySutra.matches(context)) return false
+        if (!context.isOneOf(setOf(DerivationalMeaning.APATYA, DerivationalMeaning.ANANTARA_APATYA))) return false
+        if (AtaInSutra.matches(context) || GargadibhyoYanySutra.matches(context) || GotreKunjadibhyashCaPhanySutra.matches(context) ||
+            AnrshyanantaryeBidadibhyoAnySutra.matches(context) || AshvadibhyahPhanySutra.matches(context)) return false
         return context.terms.none { it.kind == TermKind.PRATYAYA }
     }
 

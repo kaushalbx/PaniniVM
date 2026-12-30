@@ -28,7 +28,7 @@ object LotolangvatSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         // The इट् of 7.2.76 is part of the ending by now: रुदिताम्.
-        if ("7.2.76" in context.appliedSutras) return false
+        if (context.appliedSutras.any { it == "7.2.76" || it == "7.1.44" || it == "7.1.45" }) return false
         val affix = context.terms.lastOrNull() ?: return false
         val replacement = replacements[affix.upadesha] ?: return false
         return context.effectiveContext.rupa.lakara == Lakara.LOT && ((context.stage == DerivationStage.PADA_FORMED && affix.varnas != replacement) || (context.stage == DerivationStage.IT_PROCESSED && affix.varnas == replacement))

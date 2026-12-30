@@ -4,13 +4,11 @@ import dev.panini.ashtadhyayi.isShitKrt
 import dev.panini.core.*
 import dev.panini.derivation.*
 
-private val ayadiOptionalLakaras = setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG, Lakara.LUNG)
-
 /**
  * 3.1.31 आयादय आर्धधातुके वा: the verb form asked for is ārdhadhātuka, so आय, ईयङ् and णिङ् are optional. In the passive that
  * holds in every lakāra, यक् (3.1.67) being ārdhadhātuka: कम्यते, काम्यते.
  */
-internal fun DerivationState.ayadiOptional(): Boolean = isBhavaKarman() || (effectiveContext.requestedKrt.isNotEmpty() && !terms.last().isShitKrt()) || "सन्" in effectiveContext.requestedSanadi || effectiveContext.rupa.lakara in ayadiOptionalLakaras || effectiveContext.isAshirling
+internal fun DerivationState.ayadiOptional(): Boolean = AyadayaArdhadhatukeVaSutra.leavesOpen(this)
 
 /** The root [ids] before its tiṅ, where आय or णिङ् is to come between them. */
 internal fun DerivationState.rootForAyadi(vararg ids: String, atLakara: Boolean = effectiveContext.requestedSanadi.isNotEmpty() || effectiveContext.rupa.lakara in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG)): DerivationTerm? {

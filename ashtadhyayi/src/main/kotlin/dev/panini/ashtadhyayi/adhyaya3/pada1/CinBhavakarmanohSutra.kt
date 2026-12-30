@@ -14,7 +14,7 @@ object CinBhavakarmanohSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Apavada, action = SutraAction.ADESHA, scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        context.effectiveContext.rupa.lakara == Lakara.LUNG &&
+        context.appliedSutras.none { it in setOf("3.1.62", "3.1.63", "3.1.64", "3.1.65") } && context.effectiveContext.rupa.lakara == Lakara.LUNG &&
             context.effectiveContext.rupa.prayoga in setOf(Prayoga.KARMANI, Prayoga.BHAVE) &&
             context.terms.any { it.upadesha == "च्लि" } &&
             context.terms.lastOrNull()?.hasCurrentAffix(TingAffix.TA) == true

@@ -83,7 +83,9 @@ object KharavasanayorVisarjaniyahSutra : Sutra<DerivationState, DerivationChange
         // combination, not just a previously formed external input. An arbitrary
         // internal r without the established designation still does not qualify.
         val isCompletedPadaRepha = term.varnas.lastOrNull() == Vyanjana.RA &&
-            context.samjnas.any { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.PADA }
+            (context.samjnas.any { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.PADA } ||
+                // The र् that 8.2.24 leaves at the end of a verb, its ending gone: अक्षाः.
+                "8.2.24" in context.appliedSutras && term.kind == TermKind.DHATU && context.allEffectiveTerms.any { it.sourceTingAffix != null })
         // A member of a numeral compound is a pada, its सुप् dropped (1.1.62): चतुर् + शत → चतुःशत.
         val isNumeralMemberRepha = term.varnas.lastOrNull() == Vyanjana.RA && context.terms.getOrNull(context.terms.indexOf(term) + 1)
             ?.let { context.areNumeralMembers(term, it) } == true

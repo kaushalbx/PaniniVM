@@ -35,7 +35,7 @@ object GargadibhyoYanySutra : Sutra<DerivationState, DerivationChange>(
         return context.terms.any { term ->
             // The list is of gotras; a child of Manu is मानव.
             !(meaning == DerivationalMeaning.APATYA && term.surface == "मनु") && term.kind == TermKind.PRATIPADIKA &&
-                (GanaPatha.isEligibleMember(59, term.surface, term.lexicalUses) || term.surface == "गर्ग")
+                (GanaPatha.isEligibleMember(59, term.surface, term.lexicalUses) || term.surface == "गर्ग" || term.surface == "कुण्डिनी")
         } && context.allEffectiveTerms.none { it.upadesha == "यञ्" }
     }
 

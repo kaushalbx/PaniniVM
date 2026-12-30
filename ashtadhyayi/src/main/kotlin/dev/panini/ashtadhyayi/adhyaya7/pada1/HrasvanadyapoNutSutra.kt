@@ -53,6 +53,7 @@ object HrasvanadyapoNutSutra : Sutra<DerivationState, DerivationChange>(
             context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.SHAT }
         if (governedBySatCatur) return false
 
+        if ("7.1.56" in context.appliedSutras) return false
         // Match any short vowel or ā-stem (āp-stem)
         val finalVowel = stem.varnas.lastOrNull() as? Svara
         val isShortVowel = finalVowel?.isHrasva == true

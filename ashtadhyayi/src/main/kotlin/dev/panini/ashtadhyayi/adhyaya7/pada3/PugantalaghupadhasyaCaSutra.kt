@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.adhyaya1.pada2.RaloVyupadhaddhaladehSutra
+import dev.panini.ashtadhyayi.adhyaya1.pada2.nisthaNotKit
 import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.adhyaya6.pada4.isKngit
 import dev.panini.derivation.DerivationTerm
@@ -89,9 +91,10 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         // A सन् or यङ् stem is no longer the अदादि root: रुरुदिषति, not *रुरोदिषति.
         val sanadiStem = context.terms.any { it.upadesha == "सन्" || it.upadesha == "यङ्" }
         // The ङित् तातङ् of 7.1.35 has taken the तिप्'s place: स्तुतात्, स्तुवीतात्.
-        val isAdadiStrong = ending != null && dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI) && !sanadiStem && "7.1.35" !in context.appliedSutras && when (context.effectiveContext.rupa.lakara) {
+        val isAdadiStrong = ending != null && (dhatu.gana in setOf(DhatuGana.ADADI, DhatuGana.JUHOTYADI) || "2.4.80" in context.appliedSutras) && !sanadiStem && "7.1.35" !in context.appliedSutras && when (context.effectiveContext.rupa.lakara) {
             Lakara.LAT -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             Lakara.LOT -> ending.purusha == Purusha.UTTAMA || ending == TingAffix.TIP
+            Lakara.LUNG -> "2.4.80" in context.appliedSutras && ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             Lakara.LANG -> ending in setOf(TingAffix.TIP, TingAffix.SIP, TingAffix.MIP)
             else -> false
         }
@@ -127,7 +130,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
             dev.panini.ashtadhyayi.adhyaya6.pada1.SrjidrsorJhalyAmAkitiSutra.governs(dhatu) &&
             // 6.4.62: with the इट् of the चिण्वद्भाव the affix no longer begins with a jhal (दर्शिष्यते).
             context.terms.none { dev.panini.ashtadhyayi.adhyaya6.pada4.CinvadSutra.CINVAT in it.establishedBySutras }) return false
-        if (dhatu.blocksNicGuna) return false
+        if (dhatu.blocksNicGuna || BhujanyubjauSutra.forbids(dhatu, context)) return false
         // ईयङ् right after the root is ṅit: ऋतीयिता.
         if (context.terms.getOrNull(context.terms.indexOf(dhatu) + 1)?.upadesha == "ईयङ्") return false
         return ((((hasNic && !dhatu.blocksNicGuna) && (ending != null || context.terms.any { it.upadesha == "सन्" } || context.terms.last().let { it.id == "krt" && it.upadesha in dev.panini.ashtadhyayi.shitKrt })) || isAdadiStrong || beforeArdhadhatuka)) &&
@@ -175,17 +178,11 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun optionalKtva(context: DerivationState, dhatu: DerivationTerm): Boolean {
         // 1.2.26 रलो व्युपधाद्धलादेः संश्च: the seṭ सन् likewise (मुमुदिषते / मुमोदिषते).
-        if (setSan(context, dhatu) && isVyupadhaRalanta(dhatu)) return true
+        if (setSan(context, dhatu) && RaloVyupadhaddhaladehSutra.names(dhatu)) return true
         if ("1.2.26" in dhatu.establishedBySutras) return false
         if (dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(dhatu)) return false // ṅit: पुडित्वा
         val affix = context.terms.lastOrNull { it.matchesAffix(KrtAffix.KTVA) } ?: return false
-        return context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } && !context.isKngit(affix) && isVyupadhaRalanta(dhatu)
-    }
-
-    private fun isVyupadhaRalanta(dhatu: DerivationTerm): Boolean {
-        val v = dhatu.varnas
-        return v.first() is Vyanjana && v.getOrNull(v.lastIndex - 1) in setOf(Svara.I, Svara.U) &&
-            v.last() !in setOf(Vyanjana.YA, Vyanjana.VA)
+        return context.terms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } && !context.isKngit(affix) && RaloVyupadhaddhaladehSutra.names(dhatu)
     }
 
     private fun guna(context: DerivationState): DerivationChange {
@@ -204,9 +201,10 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
      * 1.2.18 न क्त्वा सेट्: देवित्वा, वर्तित्वा, एषित्वा. For the roots of 1.2.26 see [optionalKtva].
      */
     private fun setKtvaTakesGuna(context: DerivationState, dhatu: DerivationTerm, affix: DerivationTerm): Boolean {
-        if (!affix.matchesAffix(KrtAffix.KTVA) || context.terms.none { it.id == "it-agama" && it.augmentTargetId == affix.id }) return false
-        if (context.isKngit(affix)) return false
-        return !isVyupadhaRalanta(dhatu)
+        if (context.terms.none { it.id == "it-agama" && it.augmentTargetId == affix.id }) return false
+        if (affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU)) return context.nisthaNotKit(dhatu, affix)
+        if (!affix.matchesAffix(KrtAffix.KTVA) || context.isKngit(affix)) return false
+        return !RaloVyupadhaddhaladehSutra.names(dhatu)
     }
 
     /** The इक् before the पुक् of 7.3.36, long or short: ह्रेपयति, अर्पयति. */

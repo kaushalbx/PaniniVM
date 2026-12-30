@@ -20,7 +20,7 @@ object NaYvabhyamPadantabhyamSutra : Sutra<DerivationState, DerivationChange>(
     /** Words whose यण् ends the upasarga वि or नि: वैयाकरण, नैयायिक, वैयासकि. */
     private val known = setOf("व्याकरण", "न्याय", "व्यास", "व्यासक", "व्यसन", "व्युष्ट")
 
-    private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { (state.says(DerivationalEnvironment.PADANTA_YAN) || it.stem.surface in known) && vrddhiAffix(it.affix) && sutra !in state.appliedSutras &&
+    private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { !NaKarmavyatihareSutra.forbids(state) && !SvagatadinamCaSutra.forbids(it.stem) && (state.says(DerivationalEnvironment.PADANTA_YAN) || it.stem.surface in known) && vrddhiAffix(it.affix) && sutra !in state.appliedSutras &&
         it.stem.varnas.takeWhile { sound -> sound !is Svara }.any { sound -> sound == Vyanjana.YA || sound == Vyanjana.VA } }
 
     override fun matches(context: DerivationState) = target(context) != null

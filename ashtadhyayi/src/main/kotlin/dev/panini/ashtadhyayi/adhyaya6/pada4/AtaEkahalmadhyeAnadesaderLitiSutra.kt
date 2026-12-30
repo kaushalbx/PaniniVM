@@ -27,7 +27,7 @@ object AtaEkahalmadhyeAnadesaderLitiSutra : Sutra<DerivationState, DerivationCha
     private val changedInAbhyasa = setOf<dev.panini.shiksha.Varna>(Vyanjana.KA, Vyanjana.KHA, Vyanjana.GA, Vyanjana.GHA, Vyanjana.NGA, Vyanjana.HA,
         Vyanjana.CHA, Vyanjana.JHA, Vyanjana.TTHA, Vyanjana.DDHA, Vyanjana.THA, Vyanjana.DHA, Vyanjana.PHA, Vyanjana.BHA)
 
-    override fun matches(context: DerivationState): Boolean = context.kitLitAffix() && governs(context)
+    override fun matches(context: DerivationState): Boolean = "6.4.99" !in context.appliedSutras && "7.2.69" !in context.appliedSutras && !TanipatyoshChandasiSutra.awaits(context) && context.kitLitAffix() && governs(context)
 
     /** The root is one 6.4.120 and 6.4.121 speak of. */
     internal fun governs(context: DerivationState): Boolean {

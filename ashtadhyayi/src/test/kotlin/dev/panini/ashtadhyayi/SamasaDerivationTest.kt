@@ -292,14 +292,14 @@ class SamasaDerivationTest {
     fun `test TatpuruseKrtiBahulamSutra matches and forms Saptami Aluk compound`() {
         val context = SamasaRuleContext(
             padas = listOf(
-                SamasaPada("युधि", Vibhakti.SAPTAMI),
-                SamasaPada("स्थिर", Vibhakti.PRATHAMA),
+                SamasaPada("सरसि", Vibhakti.SAPTAMI),
+                SamasaPada("ज", Vibhakti.PRATHAMA),
             ),
             samasaType = SamasaType.ALUK_TATPURUSA,
         )
         assertTrue(TatpuruseKrtiBahulamSutra.matches(context))
         val result = TatpuruseKrtiBahulamSutra.apply(context) as SamasaRuleResult.Formed
-        assertEquals("युधिष्ठिर", result.compoundStem)
+        assertEquals("सरसिज", result.compoundStem)
     }
 
     @Test

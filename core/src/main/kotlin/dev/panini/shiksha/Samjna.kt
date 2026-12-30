@@ -12,13 +12,13 @@ sealed interface Samjna {
 
     /** Affix & Suffix Classifications (प्रत्यय भेद - Aṣṭādhyāyī 3.1.93, 3.3.1, 4.1.76) */
     enum class Affix : Samjna {
-        KRT, UNADI, TADDHITA, SARVADHATUKA, ARDHADHATUKA,
+        KRT, KRTYA, UPAPADA, UNADI, TADDHITA, SARVADHATUKA, ARDHADHATUKA,
         GHAN, NVUL, TRC, KTA, SHATRU, SHANAC, GHINUN, KRTVASUC, SUC, DHA, SHAS, CVI, SATI, CARAT,
         AN, IN, CHHA, MATUP, MAYAT, TAL, KTVA, LYAP, LYUT, TUMUN, TAVYA,
         ANIYAR, NYAT, YAT, KTAVATU, NISHTHA, NIC, SAN, YAN, KYAC,
         YAN_LUK, CAN, TAP, NIP, NIS, NIN, TI_PRATYAYA, TVA, TARAP,
         TAMAP, KVASU, KANAC, YANG, SANADYANTA_DHATU, AN_PRATYAYA,
-        IN_PRATYAYA, YAN_PRATYAYA, APATYA, ASUN, USI, ISI, KA, NAMUL, IK_PRATYAYA, AP, KTIN, KVIP, KHAL, NANG_PRATYAYA, NAN_PRATYAYA
+        IN_PRATYAYA, YAN_PRATYAYA, APATYA, ASUN, USI, ISI, KA, NAMUL, IK_PRATYAYA, AP, KTIN, KVIP, KHAL, NANG_PRATYAYA, NAN_PRATYAYA, DAP, CAP, UNG, TADRAJA
     }
 
     /** Phonological & Vowel Grade Classifications (स्वर/गुण/वृद्धि - Aṣṭādhyāyī 1.1.1, 1.1.2, 1.1.7) */
@@ -77,6 +77,8 @@ sealed interface Samjna {
         val UPASARJANA: Samjna = Unit.UPASARJANA
 
         val KRT: Samjna = Affix.KRT
+        val KRTYA: Samjna = Affix.KRTYA
+        val UPAPADA: Samjna = Affix.UPAPADA
         val UNADI: Samjna = Affix.UNADI
         val TADDHITA: Samjna = Affix.TADDHITA
         val SARVADHATUKA: Samjna = Affix.SARVADHATUKA
@@ -133,6 +135,10 @@ sealed interface Samjna {
         val NIS: Samjna = Affix.NIS
         val NIN: Samjna = Affix.NIN
         val TI_PRATYAYA: Samjna = Affix.TI_PRATYAYA
+        val DAP: Samjna = Affix.DAP
+        val CAP: Samjna = Affix.CAP
+        val UNG: Samjna = Affix.UNG
+        val TADRAJA: Samjna = Affix.TADRAJA
         val TVA: Samjna = Affix.TVA
         val TARAP: Samjna = Affix.TARAP
         val TAMAP: Samjna = Affix.TAMAP

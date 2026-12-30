@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -39,8 +41,10 @@ object RnnebyoNipSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.linga != Linga.STRI) return false
         val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
         if (stem.varnas.lastOrNull() !in setOf(Svara.R, Vyanjana.NA)) return false
-        val isNipRequested = context.samjnas.any { it.samjna == Samjna.NIP }
+        val isNipRequested = stem.asksFor(Samjna.NIP, context)
         val hasPratyaya = context.terms.any { it.kind == TermKind.PRATYAYA }
+        // वनो न हशः, a vārttika on 4.1.7: सहयुध्वन्.
+        if (stem.isInVan() && stem.rootEndsInHash()) return false
         return isNipRequested && !hasPratyaya
     }
 

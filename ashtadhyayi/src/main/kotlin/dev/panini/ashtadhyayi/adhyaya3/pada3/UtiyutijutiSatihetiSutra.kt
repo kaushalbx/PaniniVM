@@ -10,7 +10,7 @@ object UtiyutijutiSatihetiSutra : KrtAffixSutra(
     senses = setOf(DerivationalMeaning.STRI_BHAVA),
     affixes = listOf("क्तिन्"),
 ) {
-    override fun applies(it: KrtAsk) = it.pres.isEmpty() && it.root("कॄत्", "अव्", "यु", "जु", "सो", "हन्")
+    override fun applies(it: KrtAsk) = it.upapada == null && it.pres.isEmpty() && it.root("कॄत्", "अव्", "यु", "जु", "सो", "हन्")
 
     override fun rootForm(ask: KrtAsk): String? = when {
         ask.root("अव्") -> "ऊ"

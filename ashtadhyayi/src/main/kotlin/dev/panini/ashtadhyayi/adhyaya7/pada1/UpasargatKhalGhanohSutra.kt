@@ -31,7 +31,7 @@ object UpasargatKhalGhanohSutra : Sutra<DerivationState, DerivationChange>(
         return (context.terms[index] to upasargas).takeIf { applies(affix, upasargas, context) }
     }
 
-    private fun applies(affix: DerivationTerm, upasargas: List<String>, context: DerivationState): Boolean = affix.upadesha in setOf("घञ्", "खल्") && upasargas.isNotEmpty() && upasargas !in listOf(listOf("सु"), listOf("दुर्"), listOf("दुस्"))
+    private fun applies(affix: DerivationTerm, upasargas: List<String>, context: DerivationState): Boolean = affix.upadesha in setOf("घञ्", "खल्") && upasargas.isNotEmpty() && !NaSudurbhyamKevalabhyamSutra.forbids(upasargas)
 
     override fun matches(context: DerivationState) = site(context) != null
 

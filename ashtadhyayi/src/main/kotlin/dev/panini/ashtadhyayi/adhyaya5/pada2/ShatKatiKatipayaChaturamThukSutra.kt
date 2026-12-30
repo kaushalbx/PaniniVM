@@ -9,6 +9,7 @@ import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
 import dev.panini.shiksha.Vyanjana
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -30,6 +31,7 @@ object ShatKatiKatipayaChaturamThukSutra : Sutra<DerivationState, DerivationChan
     private val supportedBases: Set<List<Varna>> = setOf(
         listOf(Vyanjana.CA, Svara.A, Vyanjana.TA, Svara.U, Vyanjana.RA),
         listOf(Vyanjana.SSA, Svara.A, Vyanjana.SSA),
+        "कति".toVarnas(), "कतिपय".toVarnas(),
     )
 
     override fun apply(context: DerivationState): DerivationChange {

@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
 import dev.panini.core.ItMarker
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
@@ -32,9 +34,10 @@ object ShidGauradibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DERIVATION,
     stage = dev.panini.sutra.SutraStage.PRATYAYA_SELECTION,
     dependencies = setOf("4.1.3"),
+    blocks = setOf("4.1.4"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        HasMorphosyntax(linga = Linga.STRI).matches(context) &&
+        HasMorphosyntax(linga = Linga.STRI).matches(context) && !context.namesOtherThan(Samjna.NIS) &&
             "4.1.3" in context.activeAdhikaras &&
             context.terms.any { term ->
                 term.kind == TermKind.PRATIPADIKA &&

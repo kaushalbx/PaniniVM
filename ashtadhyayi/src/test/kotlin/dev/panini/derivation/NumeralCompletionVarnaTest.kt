@@ -1,7 +1,6 @@
 package dev.panini.derivation
 
 import dev.panini.ashtadhyayi.adhyaya5.pada2.NantadAsankhyaderMatSutra
-import dev.panini.ashtadhyayi.adhyaya5.pada3.EdhaccaSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada3.SankhyayascavidhartheDhaSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.DvitrichaturbhyahSucSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.SankhyayahKriyaAbhyavrttiKrtvasucSutra
@@ -46,21 +45,21 @@ class NumeralCompletionVarnaTest {
 
     @Test fun `dha completion guards preserve exact length and semantic exclusions`() {
         for (surface in listOf("धा", "धाँ", "धाऽ")) {
-            assertFalse(EdhaccaSutra.matches(state("एक", "एक", Samjna.DHA, surface)))
+            assertFalse(SankhyayascavidhartheDhaSutra.matches(state("एक", "एक", Samjna.DHA, surface)))
             assertFalse(SankhyayascavidhartheDhaSutra.matches(state("द्वि", "द्वि", Samjna.DHA, surface)))
         }
-        assertTrue(EdhaccaSutra.matches(state("एक", "एक", Samjna.DHA, "ध")))
+        assertTrue(SankhyayascavidhartheDhaSutra.matches(state("एक", "एक", Samjna.DHA, "ध")))
         assertTrue(SankhyayascavidhartheDhaSutra.matches(state("द्वि", "द्वि", Samjna.DHA, "ध")))
-        val annotated = state("एकँऽ", "fixture", Samjna.DHA)
-        assertTrue(EdhaccaSutra.matches(annotated))
-        val result = EdhaccaSutra.apply(annotated).state
+        val annotated = state("एकँऽ", "एक", Samjna.DHA)
+        assertTrue(SankhyayascavidhartheDhaSutra.matches(annotated))
+        val result = SankhyayascavidhartheDhaSutra.apply(annotated).state
         assertEquals(annotated.terms.first(), result.terms.first())
         assertEquals(annotated.samjnas, result.samjnas)
-        assertEquals("5.3.43", result.terms.last().createdBySutra)
-        assertFalse(EdhaccaSutra.matches(result))
-        assertFalse(EdhaccaSutra.matches(state("एका", "fixture", Samjna.DHA)))
-        assertFalse(EdhaccaSutra.matches(state("एक", "एक", Samjna.PURANA)))
+        assertEquals("5.3.42", result.terms.last().createdBySutra)
+        assertFalse(SankhyayascavidhartheDhaSutra.matches(result))
+        assertFalse(SankhyayascavidhartheDhaSutra.matches(state("एका", "fixture", Samjna.DHA)))
+        assertFalse(SankhyayascavidhartheDhaSutra.matches(state("एक", "एक", Samjna.PURANA)))
         assertFalse(SankhyayascavidhartheDhaSutra.matches(state("द्वि", "द्वि", Samjna.PURANA)))
-        assertFalse(EdhaccaSutra.matches(annotated.copy(terms = annotated.terms.map { it.copy(kind = TermKind.DHATU) })))
+        assertFalse(SankhyayascavidhartheDhaSutra.matches(annotated.copy(terms = annotated.terms.map { it.copy(kind = TermKind.DHATU) })))
     }
 }

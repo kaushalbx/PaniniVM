@@ -30,12 +30,12 @@ object PancamyahStokadibhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.ALUK_TATPURUSA,
     samasaPriority = 10,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
         val first = context.padas.first().upadesha
-        return (context.purvaPadaVibhakti == Vibhakti.PANCHAMI || context.samasaType == SamasaType.ALUK_TATPURUSA) &&
-            (first == "स्तोक" || first == "अन्तिक" || first == "अभ्याश" || first == "दूर")
+        return (context.samasaType == SamasaType.TATPURUSA && context.purvaPadaVibhakti == Vibhakti.PANCHAMI || context.samasaType == SamasaType.ALUK_TATPURUSA) &&
+            (first == "स्तोक" || first == "अन्तिक" || first == "अभ्याश" || first == "दूर" || first == "कृच्छ्र")
     }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {
@@ -43,6 +43,7 @@ object PancamyahStokadibhyahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         return SamasaRuleResult.Formed(
             compoundStem = compoundStem,
             explanation = "6.3.2 preserves Pañcamī case affix (Aluk) after stokādi in '$compoundStem'.",
+            keptCase = Vibhakti.PANCHAMI,
         )
     }
 }

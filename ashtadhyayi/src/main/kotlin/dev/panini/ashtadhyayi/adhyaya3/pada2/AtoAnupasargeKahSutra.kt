@@ -17,5 +17,5 @@ object AtoAnupasargeKahSutra : KrtAffixSutra(
 
     /** A state that names the affix itself, without the words of the speaker. */
     private fun taught(context: DerivationState): Boolean =
-        context.allEffectiveTerms.none { it.upadesha == "क" }
+        context.terms.any { it.kind == TermKind.DHATU } && context.allEffectiveTerms.none { it.id == "krt" || it.upadesha == "क" }
 }

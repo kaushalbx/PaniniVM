@@ -43,7 +43,7 @@ object SamanakartrkayohPurvakaleSutra : Sutra<DerivationState, DerivationChange>
         val hasUpasarga = context.samjnas.any { it.samjna == Samjna.UPASARGA } ||
             context.terms.any { it.upadesha in setOf("अनु", "सम्", "प्र", "उप") }
 
-        val gerundTerm = if (hasUpasarga) {
+        val gerundTerm = if (hasUpasarga && !(dev.panini.derivation.DerivationalEnvironment.CHANDAS in context.effectiveContext.environments)) { // in the Veda 7.1.38 has a word to say first
             DerivationTerm(
                 id = "lyap_pratyaya",
                 surface = "ल्यप्",

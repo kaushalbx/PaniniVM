@@ -7,7 +7,7 @@ import dev.panini.derivation.*
 object VibhashaKuruyugandharabhyamSutra : TaddhitaAffixSutra(
     "4.2.130", "विभाषा कुरुयुगन्धराभ्याम्",
     "कुरु, युगन्धर से शैषिक अर्थ में वुञ् विकल्प से होता है।",
-    TaddhitaArtha.shaishika, listOf("वुञ्"), vibhasha = true, blocks = setOf("4.2.114"),
+    TaddhitaArtha.shaishika, listOf("वुञ्"), vibhasha = true, blocks = setOf("4.2.133", "4.2.114"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("कुरु", "युगन्धर")
 }

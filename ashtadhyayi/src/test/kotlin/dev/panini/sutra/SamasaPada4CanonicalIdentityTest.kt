@@ -14,14 +14,10 @@ class SamasaPada4CanonicalIdentityTest {
             "2.4.29" to "रात्राह्नाहाः पुंसि",
             "2.4.9" to "येषां च विरोधः शाश्वतिकः", "2.4.30" to "अपथं नपुंसकम्",
         )
-        val actual = Adhyaya2Pada4.sutras
-            .filterIsInstance<SamasaSutra>()
-            .associate { sutra ->
-                val identity = sutra as Sutra<*, *>
-                identity.number to identity.text
-            }
+        val actual = Adhyaya2Pada4.sutras.filter { it.number in expected }.associate { it.number to it.text }
+        // One object for one sūtra; what each does is tested by the form benchmark.
+        assertEquals(Adhyaya2Pada4.sutras.size, Adhyaya2Pada4.sutras.distinctBy { it.number }.size)
 
         assertEquals(expected, actual)
-        assertEquals(expected.size, actual.size)
     }
 }

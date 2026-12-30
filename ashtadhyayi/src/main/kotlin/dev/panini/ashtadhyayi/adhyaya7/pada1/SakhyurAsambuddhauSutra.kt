@@ -25,7 +25,7 @@ object SakhyurAsambuddhauSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         val (stem, sup) = context.stemBeforeSup() ?: return false
         // Before सु 7.1.93 puts अनङ्.
-        return stem.upadesha == "सखि" && stem.varnas.lastOrNull() == Svara.I && sup.sourceSupAffix != SupAffix.SU && context.isStrongSup(sup, notInAddress = true)
+        return (stem.upadesha == "सखि" || stem.compoundHeadUpadesha == "सखि") && stem.varnas.lastOrNull() == Svara.I && sup.sourceSupAffix != SupAffix.SU && context.isStrongSup(sup, notInAddress = true)
     }
 
     override fun apply(context: DerivationState): DerivationChange {

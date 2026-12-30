@@ -1,8 +1,8 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada3
 
+import dev.panini.analysis.SamasaMorphologicalFeature
 import dev.panini.analysis.SamasaRuleContext
 import dev.panini.analysis.SamasaRuleResult
-import dev.panini.core.Linga
 import dev.panini.core.SamasaType
 import dev.panini.sutra.SamasaSutra
 import dev.panini.sutra.Sutra
@@ -11,7 +11,7 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 6.3.42: पुंवत्कर्मधारयजातीयदेशीयेषु (compound portion). */
+/** 6.3.42: पुंवत्कर्मधारयजातीयदेशीयेषु (compound portion): even where 6.3.37–6.3.41 forbid it, as पाचकवृन्दारिका. */
 object PumvatKarmadharayaJatiyaDesiyesuSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.42",
     text = "पुंवत्कर्मधारयजातीयदेशीयेषु",
@@ -29,7 +29,7 @@ object PumvatKarmadharayaJatiyaDesiyesuSutra : Sutra<SamasaRuleContext, SamasaRu
 ), SamasaSutra {
     override fun matches(context: SamasaRuleContext) =
         context.samasaType == SamasaType.KARMADHARAYA &&
-        context.outputLinga != Linga.STRI &&
-        pumvadEligible(context)
+        context.purvaPada.masculineCounterpart != null &&
+        SamasaMorphologicalFeature.FEMININE_UUNG !in context.purvaPada.morphologicalFeatures
     override fun apply(context: SamasaRuleContext) = masculineStem(context, "6.3.42")
 }

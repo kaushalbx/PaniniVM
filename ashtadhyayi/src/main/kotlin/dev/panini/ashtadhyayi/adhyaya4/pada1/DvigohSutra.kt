@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
 import dev.panini.core.*
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
@@ -21,10 +22,11 @@ object DvigohSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.PRATYAYA_SELECTION,
     scope = SutraScope.DERIVATION,
     stage = SutraStage.PRATYAYA_SELECTION,
+    blocks = setOf("4.1.4"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val stem = context.terms.singleOrNull()?.takeIf { it.kind == TermKind.PRATIPADIKA } ?: return false
-        return stem.varnas.lastOrNull() == Svara.A && context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.NIP } &&
+        return stem.varnas.lastOrNull() == Svara.A && stem.asksFor(Samjna.NIP, context) && !stem.isAjadi() &&
             context.context.has(DerivationalEnvironment.DVIGU)
     }
 

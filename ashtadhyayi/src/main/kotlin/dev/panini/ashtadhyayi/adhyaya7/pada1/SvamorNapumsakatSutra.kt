@@ -25,7 +25,7 @@ object SvamorNapumsakatSutra : Sutra<DerivationState, DerivationChange>(
         // 1.2.47 must establish the neuter stem before selecting between
         // general luk and the short-a exception 7.1.24.
         if ((stem.varnas.lastOrNull() as? Svara)?.isDirgha == true && stem.varnas == stem.upadeshaVarnas) return false
-        return stem.kind == TermKind.PRATIPADIKA && affix.itProcessingPhase == ItProcessingPhase.PROCESSED &&
+        return "7.1.39" !in context.appliedSutras && stem.kind == TermKind.PRATIPADIKA && affix.itProcessingPhase == ItProcessingPhase.PROCESSED &&
             listOf(SupAffix.SU, SupAffix.AM).any { affix.sourceSupAffix == it && affix.hasCurrentAffix(it) } &&
             "7.1.24" !in affix.establishedBySutras
     }

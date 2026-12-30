@@ -302,7 +302,7 @@ class VakyaAnalyzer(
         }
         val both = setOf(dev.panini.core.PadaType.ATMANEPADA, dev.panini.core.PadaType.PARASMAIPADA)
         val lexical = when (val rootPada = dhatu.pada) { null, dev.panini.core.PadaType.UBHAYAPADA -> both; else -> setOf(rootPada) }
-        val allowed = niyama.allowedPadas(lexical, hasKarman)
+        val allowed = UpasargaPadaNiyamas.allowedPadas(UpasargaPadaNiyamas.of(pada.upasargaIdentities, dhatu.upadesha), lexical, hasKarman)
         require(tinganta.ting.pada in allowed) {
             "धातोः पदविरोधः: ${pada.upasargas.joinToString(" + ")} + ${dhatu.upadesha} ${niyama.sutra} (${niyama.text}) " +
                 (if (hasKarman) "सकर्मकत्वात्" else "अकर्मकत्वात्") +

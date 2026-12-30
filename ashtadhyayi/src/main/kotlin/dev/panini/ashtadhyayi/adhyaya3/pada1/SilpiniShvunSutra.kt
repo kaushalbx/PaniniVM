@@ -1,34 +1,17 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
-import dev.panini.derivation.DerivationChange
-import dev.panini.derivation.DerivationState
-import dev.panini.derivation.DerivationSutra
-import dev.panini.derivation.DerivationTerm
-import dev.panini.derivation.TermKind
-import dev.panini.sutra.Sutra
-import dev.panini.sutra.SutraAction
-import dev.panini.sutra.SutraRole
-import dev.panini.sutra.SutraScope
-import dev.panini.sutra.SutraType
+import dev.panini.ashtadhyayi.*
+import dev.panini.derivation.*
 
-/**
- * Sūtra 3.1.145 शिल्पििन ष्वुन्.
- * Prescribes ṣvun agent affix for artisan sense.
- */
-object SilpiniShvunSutra : Sutra<DerivationState, DerivationChange>(
-    number = "3.1.145", text = "शिल्पििन ष्वुन्",
-    hindiExplanation = "शिल्पी (कलाकार) अर्थ में कर्ता कारक में 'ष्वुन्' प्रत्यय होता है।",
-    type = SutraType.NITYA, chapter = 3, pada = 1, optional = false, kramaValue = 310145,
-    role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
-), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean =
-        context.allEffectiveTerms.none { it.upadesha == "ष्वुन्" }
+/** 3.1.145 शिल्पिनि ष्वुन्: नर्तकः, खनकः, रजकः; नर्तकी. The vārttika keeps it to these three. */
+object SilpiniShvunSutra : KrtAffixSutra(
+    "3.1.145", "शिल्पिनि ष्वुन्",
+    "शिल्पी अर्थ में नृत्, खन्, रञ्ज् से ष्वुन् होता है।",
+    senses = setOf(DerivationalMeaning.KARTR),
+    affixes = listOf("ष्वुन्"),
+) {
+    override fun applies(it: KrtAsk) = it.says(DerivationalEnvironment.SHILPIN) && it.root("नृत्", "खन्", "रञ्ज्")
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val shvun = DerivationTerm("shvun", "ष्वुन्", TermKind.PRATYAYA, upadesha = "ष्वुन्", createdBySutra = sutra, itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA)
-        return DerivationChange(
-            state = context.addTerm(shvun),
-            explanation = "3.1.145 prescribes ष्वुन् agent affix for artisan sense.",
-        )
-    }
+    /** The vārttika on 6.4.24 drops the न् in रजक. */
+    override fun rootForm(ask: KrtAsk) = if (ask.root("रञ्ज्")) "रज्" else null
 }

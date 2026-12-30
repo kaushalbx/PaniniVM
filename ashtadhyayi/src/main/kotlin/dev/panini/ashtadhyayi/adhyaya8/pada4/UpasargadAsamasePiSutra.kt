@@ -68,6 +68,11 @@ object UpasargadAsamasePiSutra : Sutra<DerivationState, DerivationChange>(
         val verb = state.terms[i + 1]
         if (!isNopadesha(verb) || isNinsaNiksaNinda(verb) || isNashShanta(verb)) return@firstNotNullOfOrNull null
         nasalAfterUpasarga(state, prefix, verb, rootNasal(verb))?.let { Target(verb.id, it) }
+    } ?: joinedVerb(state)?.let { joined ->
+        // प्र + अनयत्: प्राणयत्. नश् with its ष् keeps न here too (8.4.36).
+        if (!isNopadesha(joined.verb) || isNinsaNiksaNinda(joined.verb) ||
+            DhatuPatha.find(joined.verb.sourceDhatuId!!)?.upadesha == "णशँ" && joined.word.varnas.getOrNull(joined.rootAt + 2) == Vyanjana.SSA) return@let null
+        joined.nasalInReach(joined.rootAt)?.let { Target(joined.word.id, it) }
     }
 
     override fun matches(context: DerivationState) = target(context) != null

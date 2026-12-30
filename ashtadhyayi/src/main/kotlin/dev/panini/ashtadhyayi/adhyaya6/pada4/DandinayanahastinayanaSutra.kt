@@ -15,7 +15,7 @@ object DandinayanahastinayanaSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(state: DerivationState) = state.taddhitaJunction()?.takeIf {
         it.stem.surface == "इक्ष्वाकु" || it.stem.surface == "ऐक्ष्वाकु" || it.stem.surface == "हिरण्य" && it.affix.upadesha == "मयट्" }
 
-    override fun matches(context: DerivationState) = target(context) != null
+    override fun matches(context: DerivationState) = "6.4.175" !in context.appliedSutras && target(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val at = requireNotNull(target(context))

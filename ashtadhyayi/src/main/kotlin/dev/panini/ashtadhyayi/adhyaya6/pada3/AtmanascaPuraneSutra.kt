@@ -11,15 +11,11 @@ import dev.panini.sutra.SutraType
 
 import dev.panini.sutra.SamasaSutra
 
-/**
- * Sūtra 6.3.6: आत्मनश्च पूरणे.
- * Prescribes Aluk of case endings for 'ātmane' / 'parasmai' before 'pada' etc.
- * Examples: आत्मनेपदम्, परस्मैपदम्.
- */
+/** 6.3.6 आत्मनश्च पूरणे: आत्मनापञ्चमः, himself the fifth. */
 object AtmanascaPuraneSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.6",
     text = "आत्मनश्च पूरणे",
-    hindiExplanation = "आत्मने तथा परस्मै पदों का पद उत्तरपद परे होने पर अलुक् होता है (उदा. आत्मनेपदम्, परस्मैपदम्)।",
+    hindiExplanation = "पूरण प्रत्ययान्त उत्तरपद परे आत्मन् की तृतीया का अलुक् होता है (आत्मनापञ्चमः)।",
     type = SutraType.NITYA,
     chapter = 6,
     pada = 3,
@@ -29,22 +25,14 @@ object AtmanascaPuraneSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     action = SutraAction.VIDHI,
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.ALUK_TATPURUSA,
-), SamasaSutra {
-    private val alukPurvapadas = setOf("आत्मने", "परस्मै")
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
+    override fun matches(context: SamasaRuleContext): Boolean = context.samasaType == SamasaType.TATPURUSA && context.padas.size >= 2 &&
+        context.purvaPada.upadesha == "आत्मन्" && context.purvaPadaVibhakti == dev.panini.core.Vibhakti.TRTIYA &&
+        dev.panini.analysis.SamasaMorphologicalFeature.ORDINAL in context.uttaraPada.morphologicalFeatures
 
-    override fun matches(context: SamasaRuleContext): Boolean {
-        if (context.padas.size < 2) return false
-        val purva = context.purvaPada.upadesha
-        return context.samasaType == SamasaType.ALUK_TATPURUSA && (purva in alukPurvapadas || purva == "आत्मन्")
-    }
-
-    override fun apply(context: SamasaRuleContext): SamasaRuleResult {
-        val purva = if (context.purvaPada.upadesha == "आत्मन्") "आत्मने" else context.purvaPada.upadesha
-        val stem = purva + context.padas.drop(1).joinToString("") { it.upadesha }
-        return SamasaRuleResult.Formed(
-            compoundStem = stem,
-            explanation = "6.3.6 (आत्मनश्च पूरणे) preserves case ending for Aluk compound '$stem'.",
-            memberEdits = if(context.purvaPada.upadesha=="आत्मन्") mapOf(0 to purva) else emptyMap(),
-        )
-    }
+    override fun apply(context: SamasaRuleContext): SamasaRuleResult = SamasaRuleResult.Formed(
+        compoundStem = context.padas.joinToString("") { it.upadesha },
+        explanation = "6.3.6 आत्मनश्च पूरणे: आत्मन् keeps its तृतीया before an ordinal.",
+        keptCase = dev.panini.core.Vibhakti.TRTIYA,
+    )
 }

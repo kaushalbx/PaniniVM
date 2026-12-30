@@ -45,7 +45,7 @@ class ObjectConditionedPadaNiyamaTest {
 
     @Test fun `upa stha is atmanepada without an object`() {
         // 1.3.26 अकर्मकाच्च: उपतिष्ठते; with an object 1.3.25 (praise with a mantra) is a meaning.
-        refused("राम + सुँ उप + ष्ठा + लट् + तिप् ।", "1.3.25–26")
+        refused("राम + सुँ उप + ष्ठा + लट् + तिप् ।", "1.3.26")
         admitted("राम + सुँ उप + ष्ठा + लट् + त ।")
         admitted("राम + सुँ सीता + अम् उप + ष्ठा + लट् + तिप् ।")
     }

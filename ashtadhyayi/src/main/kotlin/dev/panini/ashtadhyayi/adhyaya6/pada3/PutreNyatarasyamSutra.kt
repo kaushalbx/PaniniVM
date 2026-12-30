@@ -14,7 +14,7 @@ import dev.panini.sutra.SamasaSutra
 /**
  * Sūtra 6.3.22: पुत्रेऽन्यतरस्याम्.
  * Prescribes optional Aluk of Ṣaṣṭhī (6th case) for pūrvapada before 'putra'.
- * Example: देवयान्याः पुत्रः = देवयान्याःपुत्रः.
+ * Example: दास्याःपुत्रः or दासीपुत्रः, in blame.
  */
 object PutreNyatarasyamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.22",
@@ -29,10 +29,11 @@ object PutreNyatarasyamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     action = SutraAction.VIDHI,
     scope = SutraScope.DERIVATION,
     samasaType = SamasaType.ALUK_TATPURUSA,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext): Boolean {
         if (context.padas.size < 2) return false
-        return context.samasaType == SamasaType.ALUK_TATPURUSA && context.uttaraPada.upadesha == "पुत्र"
+        return context.uttaraPada.upadesha == "पुत्र" && (context.samasaType == SamasaType.ALUK_TATPURUSA || context.samasaType == SamasaType.TATPURUSA &&
+            context.purvaPadaVibhakti == dev.panini.core.Vibhakti.SASTHI && dev.panini.analysis.SamasaSemanticRelation.CENSURE in context.semanticRelations)
     }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult {
@@ -40,6 +41,7 @@ object PutreNyatarasyamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         return SamasaRuleResult.Formed(
             compoundStem = stem,
             explanation = "6.3.22 (पुत्रेऽन्यतरस्याम्) optionally preserves Ṣaṣṭhī vibhakti before 'putra' for '$stem'.",
+            keptCase = dev.panini.core.Vibhakti.SASTHI.takeIf { context.samasaType != SamasaType.ALUK_TATPURUSA },
         )
     }
 }

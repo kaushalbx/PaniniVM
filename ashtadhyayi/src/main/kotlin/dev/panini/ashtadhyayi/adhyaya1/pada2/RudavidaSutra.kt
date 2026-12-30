@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya1.pada2
 
+import dev.panini.derivation.DerivationTerm
+import dev.panini.shiksha.toDevanagari
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -44,4 +46,8 @@ object RudavidaSutra : Sutra<DerivationState, DerivationChange>(
         return DerivationChange(context.replaceTerm(affix.id, affix.copy(establishedBySutras = affix.establishedBySutras + sutra)),
             "1.2.8 treats सन् after this root as kit.")
     }
+
+    private val ktvaRoots = setOf("रुद्", "विद्", "मुष्", "ग्रह्", "स्वप्", "प्रच्छ्")
+
+    internal fun namesForKtva(root: DerivationTerm) = root.varnas.toDevanagari() in ktvaRoots || root.taughtVarnas().toDevanagari() in ktvaRoots
 }

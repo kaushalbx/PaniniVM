@@ -42,13 +42,14 @@ object JhoAntahSutra : Sutra<DerivationState, DerivationChange>(
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU }
         if (context.isBareGa() && "6.1.101" in context.appliedSutras && affix.upadesha == "झ") return false // 7.1.5
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && affix.upadesha == "झि") return false
+        if ("3.4.117" in context.appliedSutras && context.effectiveContext.rupa.lakara == Lakara.LIT) return false // सुन्विरे: 3.4.81 takes the झ.
         // 7.1.4 takes the झि of a doubled root, but after स्य the aṅga is not the doubled root: दास्यन्ति.
         if (dhatu?.gana == DhatuGana.JUHOTYADI && affix.upadesha == "झि" && context.terms.none { it.id == "sya" || it.upadesha == "अङ्" || it.upadesha == "क्स" }) return false
         // लुङ्: the ending is read after च्लि's substitute, and after a surviving सिच् 3.4.109 gives जुस्: अपठिषुः.
         if (context.effectiveContext.rupa.lakara == Lakara.LUNG && affix.upadesha in setOf("झि", "झ")) {
             if (context.terms.any { it.upadesha == "च्लि" }) return false
             if (context.terms.none { it.upadesha in setOf("सिँच्", "क्स", "चङ्", "अङ्", "चिण्") } &&
-                "2.4.77" !in context.appliedSutras) return false
+                "2.4.77" !in context.appliedSutras && "2.4.80" !in context.appliedSutras) return false
             val before = context.terms.getOrNull(context.terms.lastIndex - 1)
             if (before?.upadesha == "सिँच्" && before.varnas.isNotEmpty()) return false
         }

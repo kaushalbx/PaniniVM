@@ -155,7 +155,7 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun targetPair(context: DerivationState): Pair<Int, Int>? {
         // The आ of the root and the अ of शप्, which the ending still follows: गाते.
-        context.terms.indices.firstOrNull { i -> context.terms[i].let { it.kind == TermKind.DHATU && it.id != "abhyasa" && it.gana == DhatuGana.BHVADI && it.varnas.lastOrNull() == Svara.AA } &&
+        context.terms.indices.firstOrNull { i -> context.terms[i].let { it.kind == TermKind.DHATU && it.id != "abhyasa" && (it.gana == DhatuGana.BHVADI || "2.4.76" in context.appliedSutras) && it.varnas.lastOrNull() == Svara.AA } &&
             context.terms.getOrNull(i + 1)?.let { it.id == "shap" && it.varnas == listOf(Svara.A) } == true }?.let { return it to it + 1 }
         if (context.terms.size < 2) return null
         // An upasarga with its root: प्र + अत् is प्रात्.
@@ -173,7 +173,9 @@ object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
                 !augment.mergeIntoAugmentTarget &&
                 augment.augmentTargetId != null &&
                 "1.1.46" in augment.establishedBySutras &&
-                augment.varnas.firstOrNull() == Svara.AA
+                (augment.varnas.firstOrNull() == Svara.AA ||
+                    // The अट् of 3.4.94 after a root in आ: ददात्.
+                    augment.id == "let-at-agama" && context.terms[index].let { it.kind == TermKind.DHATU && it.varnas.lastOrNull() == Svara.AA })
         }?.let { return it to it + 1 }
         if (context.terms.size > 2 && context.terms.all { it.compositionDomain == TermCompositionDomain.SANKHYA }) {
             return (0 until context.terms.lastIndex).firstOrNull { index ->

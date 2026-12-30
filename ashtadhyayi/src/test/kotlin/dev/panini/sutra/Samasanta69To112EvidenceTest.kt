@@ -15,7 +15,6 @@ class Samasanta69To112EvidenceTest {
     @Test
     fun `every canonical rule from 5 4 69 through 112 has executable evidence`() {
         val formed = listOf(
-            KimanhKsepeSutra to c("किम्", "राजन्", semantics = setOf(SamasaSemanticRelation.CENSURE)),
             PathoVibhasaSutra to c("नञ्", "पथिन्", SamasaType.NAN_TATPURUSA),
             BahuvrihauSankhyeyeDajabahuganatSutra to c("द्वि", "जन", SamasaType.BAHUVRIHI, semantics = setOf(SamasaSemanticRelation.NUMERICAL_REFERENT)),
             RkPurAbDhurPathamSutra to c("विष्णु", "पुर्"),
@@ -64,6 +63,8 @@ class Samasanta69To112EvidenceTest {
         }
 
         val prohibited = listOf(
+            // किंराजा, a bad king, has no टच् (Kāśikā).
+            KimanhKsepeSutra to c("किम्", "राजन्", semantics = setOf(SamasaSemanticRelation.CENSURE)),
             NaPujanatSutra to c("सु", "राजन्", semantics = setOf(SamasaSemanticRelation.PRAISE)),
             NanjastatpurusatSutra to c("नञ्", "पथिन्", SamasaType.NAN_TATPURUSA),
             NaSamkhyaderAhnahSutra to c("द्वि", "अहन्", SamasaType.DVIGU),

@@ -602,13 +602,16 @@ class DerivationEngine(
             else -> if (maxTripadiKrama == 0) rules.inWord else rules.inWordLate
         }
         val evaluated = mutableListOf<RuleCandidate>()
+        val refused = refusals.partsRead
         for (rule in pool) {
+            // Most sūtras refused an earlier state for something that has not changed since: asked first, as it is the cheapest question.
+            if (refused[rule.index] != 0) continue
             val sutra = rule.sutra
             if (suppressed.isNotEmpty() && rule.number in suppressed) continue
             if (state.blockedSutras.isNotEmpty()) {
                 // A blocker that is not among these rules blocks nothing here.
                 val blocker = state.blockedSutras[rule.number]?.let { sutraMap[it] }
-                if (blocker != null && blocker.matches(state)) continue
+                if (blocker != null && blocker.sutra !in suppressed && blocker.matches(state)) continue
             }
             if (rule.tripadi) {
                 // 8.3.13 ढो ढे लोपः has no ढ + ढ to act on except one made by 8.4.41 ष्टुत्व, so it sees
@@ -617,7 +620,6 @@ class DerivationEngine(
                 if (rule.krama < maxTripadiKrama && !(rule.number == "8.3.13" && "8.4.41" in state.appliedSutras) &&
                     !(rule.number == "8.2.66" && maxTripadiKrama <= 820072)) continue
             } else if (maxTripadiKrama != 0 && !hasPendingItProcessing && !seesTripadi(rule.number, state)) continue
-            if (refusals.partsRead[rule.index] != 0) continue
             observed.partsRead()
             val visible = if (rule.asiddhavat && !hasPendingItProcessing) RuleVisibility.view(sutra, observed, sutraMap) else observed
             if (visible !== observed) {
@@ -681,7 +683,9 @@ class DerivationEngine(
         val antarangaChoice = paraChoice?.let { para -> antarangaOver(para, ordered.drop(1)) }
         val nityaChoice = if (antarangaChoice == null) paraChoice?.let { para -> nityaOver(para, ordered.drop(1), state) } else null
         val override = antarangaChoice ?: nityaChoice
-        val selected = override ?: paraChoice ?: permitted.firstOrNull()
+        val selected = override ?: paraChoice ?:
+            // A standing niṣedha has nothing more to do once it has spoken.
+            permitted.firstOrNull { it.sutra !is dev.panini.ashtadhyayi.StandingNishedha }
         val allConflicts = if (override != null && paraChoice != null) {
             conflicts + RuleConflict(paraChoice, override, if (antarangaChoice != null) ANTARANGA_REASON else NITYA_REASON)
         } else conflicts
@@ -692,6 +696,8 @@ class DerivationEngine(
     private fun seesTripadi(number: String, state: DerivationState): Boolean = when (number) {
         // 1.1.12 specifically sees adas mutva despite pūrvatrāsiddham (Kāśikā/Nyāsa on adaso māt: vacanasāmarthya).
         "1.1.12" -> state.substitutions.any { it.sutra == "8.2.80" || it.sutra == "8.2.81" }
+        // 8.2.2 makes the lopa of न् unseen only for सुप्, accent, saṃjñā and तुक्: ऊष्मायते, राजीयति.
+        "7.4.25", "7.4.33" -> state.appliedSutras.any { it == "8.2.7" } && state.terms.last().upadesha in setOf("क्यच्", "क्यङ्")
         "6.1.113", "6.1.114" -> state.appliedSutras.any { it == "8.2.66" || it == "8.2.68" }
         "6.3.111", "6.3.112", "6.3.113" -> state.substitutions.any { (it.sutra == "8.3.13" || it.sutra == "8.3.14") && it.replacement.isEmpty() }
         "6.1.87" -> state.substitutions.lastOrNull()?.sutra.let { it == "6.1.113" || it == "6.1.114" }
@@ -787,7 +793,8 @@ class DerivationEngine(
                 // खश् and श are सार्वधातुक, so a vikaraṇa stands before them: जनमेजय.
                 !(state.terms.lastOrNull()?.let { it.id == "krt" && it.upadesha in dev.panini.ashtadhyayi.shitKrt } == true && term.upadesha in setOf("शप्", "श्यन्", "श्नु", "श", "यक्", "श्नम्", "श्ना", "उ", "णिच्"))
         }
-        if (context.rupa.lakara == null || candidate.sutra.krama < 310091) return false
+        // 3.4.117 lets लिट् be sārvadhātuka in the Veda, and so brings its श्नु: सुन्विरे.
+        if (context.rupa.lakara == null || candidate.sutra.krama < 310091 || candidate.sutra.sutra == "3.4.117") return false
         return candidate.delta.addedTerms.any { term ->
             term.kind == TermKind.PRATYAYA && term.sourceTingAffix == null && term.upadesha !in LADESHA_KRT &&
                 Lakara.entries.none { it.upadesha == term.upadesha } && term.upadesha !in context.requestedSanadi
@@ -894,7 +901,7 @@ class DerivationEngine(
         /** They keep the ओ of 6.1.87 from 6.1.109, so they see it as 6.1.109 does: शिरो अपश्यम्. */
         val ENG_PRAKRTIBHAVA = setOf("6.1.115", "6.1.116", "6.1.117", "6.1.118", "6.1.119", "6.1.120", "6.1.121")
         /** The sūtras [seesTripadi] answers for. */
-        val SEES_TRIPADI = setOf("1.1.12", "6.1.87", "6.1.101", "6.1.109", "6.1.113", "6.1.114", "6.3.111", "6.3.112", "6.3.113") + ENG_PRAKRTIBHAVA
+        val SEES_TRIPADI = setOf("1.1.12", "6.1.87", "6.1.101", "6.1.109", "6.1.113", "6.1.114", "6.3.111", "6.3.112", "6.3.113", "7.4.25", "7.4.33") + ENG_PRAKRTIBHAVA
         private val ruleTables = java.util.concurrent.ConcurrentHashMap<List<DerivationSutra>, RuleTable>()
 
         /**
@@ -982,7 +989,7 @@ fun DerivationResult.verifyDerivation(
     val completedAat = "6.4.72" in appliedSutras && "6.1.90" in appliedSutras &&
         final.allEffectiveTerms.any { it.kind == TermKind.AGAMA && it.upadesha == "आट्" &&
             it.createdBySutra == "6.4.72" && it.droppedBySutra == "6.1.90" }
-    require(requiredSutras.all { it in appliedSutras || (it == "6.4.71" && (completedAat || "6.4.74" in appliedSutras)) }) {
+    require(requiredSutras.all { it in appliedSutras || (it == "6.4.71" && (completedAat || appliedSutras.any { rule -> rule in setOf("6.4.73", "6.4.74", "6.4.75") })) }) {
         val recentApplications = applications.takeLast(15).joinToString { "${it.sutra} (${it.before} -> ${it.after})" }
         "Incomplete derivation for $expectedAffixUpadesha; missing ${requiredSutras - appliedSutras}. Recent rules: $recentApplications."
     }

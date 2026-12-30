@@ -52,7 +52,7 @@ object JanaSanaKhanamSanjhaloSutra : Sutra<DerivationState, DerivationChange>(
     )
 
     override fun matches(context: DerivationState): Boolean {
-        if (sutra in context.appliedSutras) return false
+        if (sutra in context.appliedSutras || "6.4.45" in context.appliedSutras) return false
         val root = context.verbalRoot() ?: return false
         val upadesha = root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         if (upadesha !in roots && root.upadesha !in roots) return false

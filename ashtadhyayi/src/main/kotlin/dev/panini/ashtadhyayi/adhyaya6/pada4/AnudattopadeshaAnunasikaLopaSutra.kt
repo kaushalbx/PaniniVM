@@ -55,6 +55,7 @@ object AnudattopadeshaAnunasikaLopaSutra : Sutra<DerivationState, DerivationChan
     )
 
     override fun matches(context: DerivationState): Boolean {
+        if (NaKticiDirghashcaSutra.forbids(context) || "6.4.45" in context.appliedSutras) return false
         val root = context.verbalRoot() ?: return false
         // हन् before हि is 6.4.36's own occasion (जहि), which 6.4.37 would otherwise always take.
         if (HanterJahSutra.matches(context) || "6.4.36" in context.appliedSutras) return false

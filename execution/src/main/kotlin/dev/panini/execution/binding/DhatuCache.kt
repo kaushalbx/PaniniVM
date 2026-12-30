@@ -146,7 +146,12 @@ internal object DhatuCache {
             return candidates.filter { it.operations.isNotEmpty() }.singleOrNull()
                 ?: candidates.singleOrNull()
         }
-        return resolveSource(text) ?: tinganta.priorAction?.let { resolve(it.dhatu) } ?: defaultVikaranaRoot(tinganta, text)
+        val source = resolveSource(text)
+        // वेत्ति: the entry the machine works with (विदँ विचारणे) takes the other pada, so a homonym that takes the written one is meant.
+        if (source != null && !tinganta.isKarmani && tinganta.upasargas.isEmpty() && tinganta.dhatu.sanadiPratyayas.isEmpty() && tinganta.priorAction == null &&
+            source.pada != null && source.pada != dev.panini.core.PadaType.UBHAYAPADA && tinganta.ting.affix?.pada.let { it != null && it != source.pada })
+            defaultVikaranaRoot(tinganta, text)?.let { return it }
+        return source ?: tinganta.priorAction?.let { resolve(it.dhatu) } ?: defaultVikaranaRoot(tinganta, text)
     }
 
     /**
@@ -162,7 +167,7 @@ internal object DhatuCache {
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || tinganta.dhatu.sanadiAffixes.isNotEmpty() }
             // पराजयते: the upasarga may give the root another pada than its own (1.3.19).
             .filter { !active || pada == null || it.pada == dev.panini.core.PadaType.UBHAYAPADA || it.pada == pada ||
-                dev.panini.analysis.UpasargaPadaNiyamas.find(tinganta.upasargaIdentities, it.upadesha)?.pada == pada }
+                dev.panini.analysis.UpasargaPadaNiyamas.of(tinganta.upasargaIdentities, it.upadesha).any { niyama -> niyama.pada == pada } }
         // शास्ति: the written pada leaves one adādi entry (ātmanepada आङः शासुँ इच्छायाम् drops out). 2.4.72 deletes its शप्,
         // so no vikaraṇa could be written and the form already names its gaṇa.
         candidates.singleOrNull()?.takeIf { it.gana == dev.panini.core.DhatuGana.ADADI }?.let { return it }

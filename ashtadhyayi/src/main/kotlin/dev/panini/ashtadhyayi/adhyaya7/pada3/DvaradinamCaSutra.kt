@@ -13,10 +13,10 @@ object DvaradinamCaSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.AGAMA, scope = SutraScope.DERIVATION,
     priority = SutraPriority.APAVADA, blocks = setOf("7.2.117", "7.2.118"),
 ), DerivationSutra {
-    private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { it.stem.inGana(244) && NaYvabhyamPadantabhyamSutra.vrddhiAffix(it.affix) && sutra !in state.appliedSutras &&
+    private fun target(state: DerivationState): TaddhitaJunction? = state.taddhitaJunction()?.takeIf { (it.stem.inGana(244) || ShvaderInyiSutra.names(it.stem)) && !ShvaderInyiSutra.forbids(it.stem, it.affix) && !SvagatadinamCaSutra.forbids(it.stem) && NaYvabhyamPadantabhyamSutra.vrddhiAffix(it.affix) && sutra !in state.appliedSutras &&
         it.stem.varnas.takeWhile { sound -> sound !is Svara }.any { sound -> sound == Vyanjana.YA || sound == Vyanjana.VA } }
 
-    override fun matches(context: DerivationState) = target(context) != null
+    override fun matches(context: DerivationState) = sutra !in context.blockedSutras && target(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val at = requireNotNull(target(context))

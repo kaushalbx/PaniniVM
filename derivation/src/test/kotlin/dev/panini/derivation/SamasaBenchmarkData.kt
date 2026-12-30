@@ -140,10 +140,10 @@ object SamasaBenchmarkData {
             expectedSurface = "पित्रामाते",
         ),
 
-        // 4. Aluk Tatpuruṣa (6.3.6)
+        // 4. Aluk Tatpuruṣa (6.3.7)
         SamasaTestCase(
             id = "ALUK_001",
-            description = "6.3.6 Aluk Tatpurusa - atman + pada",
+            description = "6.3.7 Aluk Tatpurusa - atman + pada",
             padas = listOf(
                 SamasaPada("आत्मन्", Vibhakti.SASTHI),
                 SamasaPada("पद", Vibhakti.PRATHAMA),

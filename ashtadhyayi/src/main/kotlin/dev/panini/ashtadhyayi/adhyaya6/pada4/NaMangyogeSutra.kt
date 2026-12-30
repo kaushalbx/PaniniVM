@@ -22,7 +22,7 @@ object NaMangyogeSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.VIDHI,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
-    override fun matches(context: DerivationState) = context.saidWithMang() && sutra !in context.appliedSutras && pastLakaraEnvironment(context)
+    override fun matches(context: DerivationState) = context.saidWithMang() && sutra !in context.appliedSutras && "6.4.75" !in context.appliedSutras && pastLakaraEnvironment(context)
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = context.terms.first { it.kind == TermKind.DHATU }

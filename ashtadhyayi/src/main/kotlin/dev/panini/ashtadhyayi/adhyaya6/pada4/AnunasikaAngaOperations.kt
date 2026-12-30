@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.ashtadhyayi.adhyaya1.pada2.nisthaNotKit
 import dev.panini.derivation.isAshirling
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya2.pada4.AdiprabhritibhyahShapahSutra
@@ -49,7 +50,7 @@ internal fun DerivationState.followingAffix(root: DerivationTerm): FollowingAffi
     // Nor is a tiṅ ending read as the root's neighbour before the vikaraṇa (3.1.68 ff.) or स्य/तास् (3.1.33) or च्लि
     // (3.1.43) has been placed: गम् + शप् + तस् is गच्छतः, not गतः.
     if (affix.sourceTingAffix != null && effectiveContext.rupa.lakara != Lakara.LIT &&
-        appliedSutras.none { it in tinVikaranaSutras }) return null
+        appliedSutras.none { it in tinVikaranaSutras } && terms.none { it.id == "siyut" && "1.2.13" in it.establishedBySutras }) return null
     if (effectiveContext.rupa.lakara == Lakara.LIT && (affix.upadesha in rawLitEndings || affix.sourceTingAffix != null &&
             appliedSutras.none { it == "3.4.79" || it == "3.4.80" }) &&
         "3.4.81" !in appliedSutras && "3.4.82" !in appliedSutras) return null
@@ -78,18 +79,17 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     // 1.2.18 न क्त्वा सेट्: क्त्वा with इट् is not kit (खनित्वा, जनित्वा), save for the roots 1.2.7–8 make kit again
     // (रुदित्वा, गृहीत्वा, उदित्वा).
     // The इट् counts even once sandhi has merged it with the root (श्वे + इ → श्वयि): it was the affix's āgama.
-    if (affix.matchesAffix(KrtAffix.KTVA) &&
-        allEffectiveTerms.any { it.id == "it-agama" && it.augmentTargetId == affix.id } &&
-        verbalRoot()?.let { root -> root.varnas.toDevanagari() in ktvaKitRoots ||
-            // After samprasāraṇa the root is still the one 1.2.7–8 name (वद् → उद्, ग्रह् → गृह्).
-            root.sourceDhatuId?.let { id -> DhatuPatha.find(id)?.sourceSurface } in ktvaKitRoots } != true) return false
+    if (dev.panini.ashtadhyayi.adhyaya1.pada2.NaKtvaSetSutra.forbids(this, verbalRoot(), affix)) return false
+    if (verbalRoot()?.let { root -> nisthaNotKit(root, affix) } == true) return false
     // ल्यप् stands for the kit क्त्वा (1.1.56), with no इट् of its own: प्रबध्य, प्रशय्य.
     if (affix.matchesAffix(KrtAffix.LYAP)) return true
     // The ङ् of महिङ् only closes the pratyāhāra तिङ्, so it makes nothing ṅit: सस्यन्दिमहे.
     if (affix.hasEffectiveMarker(ItMarker.KIT) || affix.hasEffectiveMarker(ItMarker.NGIT) && affix.sourceTingAffix == null) return true
     if (verbalRoot()?.let { dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.makesNgit(it, affix) } == true || dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra.makesNgit(affix)) return true
+    // The सीयुट् of the liṅ that 1.2.13 made kit is a part of the ending: संगसीष्ट.
+    if (affix.sourceTingAffix != null && terms.any { it.id == "siyut" && "1.2.13" in it.establishedBySutras }) return true
     if ("1.2.5" in affix.establishedBySutras || "1.2.9" in affix.establishedBySutras ||
-        "1.2.8" in affix.establishedBySutras || "1.2.10" in affix.establishedBySutras || "1.2.14" in affix.establishedBySutras) return true
+        "1.2.8" in affix.establishedBySutras || "1.2.10" in affix.establishedBySutras || "1.2.13" in affix.establishedBySutras || "1.2.15" in affix.establishedBySutras || "1.2.16" in affix.establishedBySutras || "1.2.14" in affix.establishedBySutras) return true
     val rupa = effectiveContext.rupa
     // The pit आट् is in the ending; a श before it stays ṅit: किराणि, पृच्छानि.
     if (rupa.lakara == Lakara.LOT && rupa.purusha == Purusha.UTTAMA && affix.sourceTingAffix != null) return false
@@ -103,12 +103,8 @@ internal fun DerivationState.isKngit(affix: DerivationTerm): Boolean {
     val tinOrShit = (affix.sourceTingAffix != null && affix.upadesha !in setOf("स्य", "तास्", "सिच्", "शप्")) ||
         ownUpadesha.startsWith("श")
     val sarvadhatuka = tinOrShit && samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SARVADHATUKA }
-    return sarvadhatuka && !affix.hasEffectiveMarker(ItMarker.P)
+    return dev.panini.ashtadhyayi.adhyaya1.pada2.SarvadhatukamapitSutra.makesNgit(affix, sarvadhatuka)
 }
-
-/** 1.2.7 मृडमृदगुधकुषक्लिशवदवसः क्त्वा and 1.2.8 रुदविदमुषग्रहिस्वपिप्रच्छः संश्च: क्त्वा stays kit after these. */
-internal val ktvaKitRoots = setOf("मृड्", "मृद्", "गुध्", "कुष्", "क्लिश्", "वद्", "वस्",
-    "रुद्", "विद्", "मुष्", "ग्रह्", "स्वप्", "प्रच्छ्")
 
 internal val tinVikaranaSutras =setOf("3.1.68", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.70", "3.1.74", "3.1.71", "3.1.75", "3.1.76", "3.1.82", "3.1.80", "3.1.33", "3.1.43")
 

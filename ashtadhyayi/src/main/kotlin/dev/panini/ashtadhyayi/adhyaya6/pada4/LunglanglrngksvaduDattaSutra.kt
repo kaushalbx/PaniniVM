@@ -34,7 +34,7 @@ object LunglanglrngksvaduDattaSutra : Sutra<DerivationState, DerivationChange>(
         // यक् gives यज्, वह् and वच् their samprasāraṇa first, so that they are vowel-initial for 6.4.72: ऐज्येताम्, औह्येताम्.
         if (context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LANG && context.terms.any { it.upadesha == "यक्" } && (
                 dev.panini.ashtadhyayi.adhyaya6.pada1.VacisvapiyajadinamKitiSutra.matches(context) || dev.panini.ashtadhyayi.adhyaya6.pada1.GrahijyaSamprasaranaSutra.matches(context))) return false
-        if (awaitsYak(context)) return false
+        if ("6.4.73" in context.appliedSutras || awaitsYak(context)) return false
         val noAgamaYet = context.allEffectiveTerms.none { it.id == "at-agama" }
         // The आट् of 6.4.72 may still stand apart from the root (ऐरिरत्), and the abhīya rules do not see each other's work.
         return pastAugmentEnvironment(context) && noAgamaYet && "6.4.72" !in context.appliedSutras

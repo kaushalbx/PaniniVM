@@ -14,13 +14,14 @@ object VibhashaSvasrPatyorSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     type = SutraType.VIBHASHA, chapter = 6, pada = 3, optional = true, kramaValue = 630024,
     role = SutraRole.Vidhi, action = SutraAction.VIDHI, scope = SutraScope.DERIVATION,
     samasaType = SamasaType.ALUK_TATPURUSA, samasaPriority = 30,
-), SamasaSutra {
+), SamasaSutra, dev.panini.sutra.UniversalSamasaTransformation {
     override fun matches(context: SamasaRuleContext): Boolean = context.padas.size >= 2 &&
-        context.samasaType == SamasaType.ALUK_TATPURUSA &&
+        context.samasaType in setOf(SamasaType.ALUK_TATPURUSA, SamasaType.TATPURUSA) && context.purvaPadaVibhakti == dev.panini.core.Vibhakti.SASTHI &&
         context.purvaPada.varnas.lastOrNull() == Svara.R && context.uttaraPada.upadesha in setOf("स्वसृ", "पति") &&
         context.semanticRelations.any { it == SamasaSemanticRelation.STUDY_RELATION || it == SamasaSemanticRelation.BLOOD_RELATION }
 
     override fun apply(context: SamasaRuleContext): SamasaRuleResult = SamasaRuleResult.Formed(
         context.padas.joinToString("") { it.upadesha }, "6.3.24 optionally preserves the case ending before svasṛ or pati.",
+        keptCase = dev.panini.core.Vibhakti.SASTHI,
     )
 }

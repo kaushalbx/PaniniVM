@@ -1,9 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya3
 
 import dev.panini.ashtadhyayi.adhyaya3.pada1.AcoYatSutra
-import dev.panini.ashtadhyayi.adhyaya3.pada1.GeheKahSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.RhalorNyatSutra
-import dev.panini.ashtadhyayi.adhyaya3.pada1.SilpiniShvunSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.AnyaebhyopiDrshyateSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.AtoAnupasargeKahSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.LaksanaghetvohKriyahSutra
@@ -45,22 +43,6 @@ class Batch10KrtSutrasTest {
         assertEquals("ण्यत्", result.final.allEffectiveTerms.last().upadesha)
     }
 
-
-    @Test
-    fun `derives ka affix via GeheKahSutra`() {
-        val state = DerivationState(terms = listOf(DerivationTerm("root", "ग्रह्", TermKind.DHATU, upadesha = "ग्रह्")))
-        val result = DerivationEngine(listOf(GeheKahSutra)).derive(state)
-        assertTrue(result.applications.any { it.sutra == "3.1.144" })
-        assertEquals("क", result.final.allEffectiveTerms.last().upadesha)
-    }
-
-    @Test
-    fun `derives ṣvun affix via SilpiniShvunSutra`() {
-        val state = DerivationState(terms = listOf(DerivationTerm("root", "नृत्", TermKind.DHATU, upadesha = "नृत्")))
-        val result = DerivationEngine(listOf(SilpiniShvunSutra)).derive(state)
-        assertTrue(result.applications.any { it.sutra == "3.1.145" })
-        assertEquals("ष्वुन्", result.final.allEffectiveTerms.last().upadesha)
-    }
 
     @Test
     fun `derives ka affix via AtoAnupasargeKahSutra`() {

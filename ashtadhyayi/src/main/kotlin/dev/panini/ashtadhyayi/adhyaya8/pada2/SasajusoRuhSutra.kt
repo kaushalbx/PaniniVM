@@ -47,6 +47,7 @@ object SasajusoRuhSutra : Sutra<DerivationState, DerivationChange>(
         if (target.itProcessingPhase != dev.panini.derivation.ItProcessingPhase.PROCESSED ||
             target.itDesignations.isNotEmpty() || target.deferredItDesignations.isNotEmpty()) return false
         // The stem in क्वसु (जगन्वस्) is a prātipadika, not yet a pada.
+        if (target.establishedBySutras.contains("7.1.36")) return false
         if (target.upadesha in setOf("क्वसुँ", "ईयसुँन्") && target.kind == TermKind.PRATYAYA) return false
         // So too when a vowel sandhi has joined the affix to it: प्रेयस्, ज्यायस्, cited before any सुप्.
         if (context.effectiveContext.rupa.vibhakti == null && context.droppedTerms.any { it.upadesha == "ईयसुँन्" && it.mergedIntoTermId == target.id }) return false

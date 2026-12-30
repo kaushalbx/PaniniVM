@@ -13,6 +13,7 @@ object PadahPatSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "पाद् अन्त वाले भसंज्ञक अङ्ग के पाद् को पद् आदेश होता है।",
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640130,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION,
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
     private val paad = "पाद्".toVarnas()
 
@@ -22,7 +23,7 @@ object PadahPatSutra : Sutra<DerivationState, DerivationChange>(
         if (stem.kind != TermKind.PRATIPADIKA || stem.compoundHeadUpadesha != "पाद" || stem.varnas.takeLast(3) != paad) return null
         val affix = state.terms.last()
         if (affix.itProcessingPhase != ItProcessingPhase.PROCESSED) return null
-        return stem.takeIf { state.bhaJunction() != null || affix.id in ancBhaVowelSups && affix.varnas.firstOrNull() is Svara }
+        return stem.takeIf { state.bhaJunction() != null || state.bhaBeforeNgi() != null || affix.upadesha == "टाप्" || affix.id in ancBhaVowelSups && affix.varnas.firstOrNull() is Svara }
     }
 
     override fun matches(context: DerivationState) = stem(context) != null

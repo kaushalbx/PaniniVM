@@ -37,7 +37,7 @@ object NavyayibhavadAtoAmtvapancamyahSutra : Sutra<DerivationState, DerivationCh
     override fun matches(context: DerivationState): Boolean {
         val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
         val sup = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
-        return context.context.samasaType == SamasaType.AVYAYIBHAVA && stem.varnas.lastOrNull() == Svara.A &&
+        return "2.4.84" !in context.appliedSutras && context.context.samasaType == SamasaType.AVYAYIBHAVA && stem.varnas.lastOrNull() == Svara.A &&
             context.context.rupa.vibhakti != Vibhakti.PANCHAMI && !sup.matchesAffix(SupAffix.AM)
     }
 

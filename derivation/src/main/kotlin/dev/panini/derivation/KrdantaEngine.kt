@@ -173,22 +173,22 @@ class KrdantaEngine(
     internal val nominalSanadi = setOf("क्यच्", "काम्यच्", "क्यङ्", "यक्")
 
     /** The derivation with [affix], one of those [rule] gives. */
-    internal fun deriveGiven(request: KrdantaDerivationRequest, words: KrtWords, rule: dev.panini.ashtadhyayi.KrtAffixSutra, affix: String): DerivationResult {
+    internal fun deriveGiven(request: KrdantaDerivationRequest, words: KrtWords, rule: dev.panini.ashtadhyayi.KrtAffixSutra, affix: String, form: String?): List<DerivationResult> {
         val first = initialState(request, words)
         // कि and किन् are like लिट् (3.2.171 लिट् च), so the root is doubled before them: पपि, जग्मि.
-        val doubled = rule.sutra == "3.2.171" && first.context.requestedSanadi.isEmpty()
+        val doubled = (rule.sutra == "3.2.171" || affix == "क्वसुँ") && first.context.requestedSanadi.isEmpty()
         val initial = if (!doubled) first else first.copy(context = first.context.copy(rupa = Rupa(lakara = dev.panini.core.Lakara.LIT)))
         val ask = dev.panini.ashtadhyayi.KrtAsk.of(first)
         val selection = object : DerivationSutra by rule {
             override fun matches(context: DerivationState) = true
-            override fun apply(context: DerivationState) = rule.give(context, affix, ask)
+            override fun apply(context: DerivationState) = rule.give(context, affix, ask, form)
         }
         // खश् and श are सार्वधातुक (3.4.113): the vikaraṇa comes in with them, before any guṇa of the root.
         val shit = affix in dev.panini.ashtadhyayi.shitKrt
         val bootstrap = sanadiFirst(request).map(::canonicalSutra) + selection +
-            (if (shit) listOf("3.1.67", "3.1.69", "3.1.73", "3.1.77", "3.1.68") else if (doubled) listOf("6.1.8") /* 1.1.59: before the आ goes */ else if (affix == "क्त") listOf("1.1.26") else listOf("2.4.38")).map(::canonicalSutra)
+            (if (shit) listOf("3.1.67", "3.1.69", "3.1.73", "3.1.77", "3.1.68", "2.4.75", "6.1.10") else if (doubled) listOf("6.1.8") /* 1.1.59: before the आ goes */ else if (affix == "क्त") listOf("1.1.26") else listOf("2.4.38")).map(::canonicalSutra)
         val state = if (shit) initial.copy(context = initial.context.copy(environments = initial.context.environments - DerivationalEnvironment.ARDHADHATUKA)) else initial
-        return run(state, bootstrap, branching = false).single()
+        return run(state, bootstrap, branching = affix == "क्तिच्") // 6.4.45 gives साति, सति and सन्ति.
     }
 
     /**
@@ -329,7 +329,8 @@ class KrdantaEngine(
             if (request.future) add(canonicalSutra("3.1.33"))
             else if (request.samjna == Samjna.SATR || request.samjna == Samjna.SANAC) addAll(listOf("3.1.28", "3.1.29", "3.1.30", "3.1.67", "3.1.74", "3.1.69", "3.1.73", "3.1.77", "3.1.78", "3.1.79", "3.1.81", "3.1.68").map(::canonicalSutra))
             if (request.samjna == Samjna.KTVA && !request.upasarga.isNullOrBlank()) {
-                add(canonicalSutra("7.1.37"))
+                // In the Veda 7.1.38 has its choice first: परिधापयित्वा.
+                if (DerivationalEnvironment.CHANDAS !in request.environments) add(canonicalSutra("7.1.37"))
                 add(canonicalSutra("6.1.71"))
             }
         }

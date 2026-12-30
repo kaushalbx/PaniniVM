@@ -48,11 +48,16 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             context.terms.any { it.kind == TermKind.DHATU && it.gana == dev.panini.core.DhatuGana.CURADI } &&
             context.allEffectiveTerms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
         if (context.vrdadiAnit()) return false
+        // The ल्यप् of 7.1.37 stands for क्त्वा before any इट् is thought of: it does not begin with a वल्.
+        if (dev.panini.ashtadhyayi.adhyaya7.pada1.SamaseAnanpurveKtvoLyapSutra.matches(context)) return false
         // The markers of a kṛt affix are taken off before its first sound is looked at: शमिन्, not a वलादि घिनुण्.
         if (ending.id == "krt" && ending.itProcessingPending) return false
         if (NedVashiKrtiSutra.forbids(ending) || TitutratathasisusarakasesuCaSutra.forbids(ending)) return false
+        if ("6.4.76" in context.appliedSutras) return false // दध्रे: the रे stands for an ending that began with a vowel.
+        // षूङ् has its इट् at choice (7.2.44), and the Veda says सूतवे.
+        if (ending.id == "krt" && ending.upadesha in setOf("तवेङ्", "तवेन्") && context.terms.any { it.sourceDhatuId == "02.0025" }) return false
         // 7.2.11 श्र्युकः किति: भूष्णु.
-        if (ending.id == "krt" && ending.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let(::shriOrUk) == true) return false
+        if (ending.id == "krt" && ending.hasEffectiveMarker(dev.panini.core.ItMarker.KIT) && context.terms.firstOrNull { it.kind == TermKind.DHATU }?.let(ShryukahKitiSutra::names) == true) return false
         // The stem is made first: चिकामयिषिष्यते, not an इट् before its सन्.
         if (context.effectiveContext.requestedSanadi.any { asked -> (asked == "सन्" || asked == "यङ्") && context.allEffectiveTerms.none { it.upadesha == asked } }) return false
         // In लिट् the इट् of सन् comes while the stem is made, before that of any ending: मुमुषिषाञ्चकार.
@@ -81,6 +86,9 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         val isSipLet = context.allEffectiveTerms.any { it.id == "sip-aorist" }
         val isNicEndingDhatu = context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) } &&
             !ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU)
+        // A ṇyanta niṣṭhā takes इट् after णि, and 6.4.52 निष्ठायां सेटि then deletes णि: शोधित, गणित.
+        if (context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) } && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU))
+            return context.terms.any { it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I) } && context.terms.none { it.id == "it-agama" }
         val isAniKtvaKtaLyap = (ending.matchesAnyAffix(KrtAffix.KTVA, KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.LYAP) ||
             ending.varnas == listOf(dev.panini.shiksha.Vyanjana.YA, Svara.A)) &&
             (dhatu?.hasAnyCurrentForm(
@@ -102,23 +110,17 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
         // 7.2.15 यस्य विभाषा: no इट् before a niṣṭhā for a root whose इट् is optional elsewhere — the उदित् roots
         // (7.2.56 उदितो वा before क्त्वा), the ऊदित् and स्वृ-सू-धू roots (7.2.44) and the रधादि (7.2.45): ततः, शान्तः, गुप्तः.
-        if (!context.hasSvarthaStem() && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null &&
-            // So with 7.2.48: इष्ट, सोढ, लुब्ध, रिष्ट. रुष् keeps its option (7.2.28), and लुभ् of the sixth class its इट् (7.2.54).
-            (optionalItRoot(dhatu) || dhatu.sourceDhatuId in setOf("06.0078", "01.0988", "04.0023", "04.0153", "01.0790", "04.0144"))) return false
+        if (!context.hasSvarthaStem() && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && DhrshishasiVaiyatyeSutra.leaves(dhatu) && YasyaVibhashaSutra.forbids(dhatu)) return false
         // 7.2.56 उदितो वा: before क्त्वा an उदित् root takes इट् only optionally; that sūtra gives both branches.
         if (!context.hasSvarthaStem() && ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu) && context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
         // 7.2.45 रधादिभ्यश्च: the same for the रधादि roots before क्त्वा, तुमुन्, तृच्, तव्यत् (नंष्टुम्, नशितुम्).
         if (!context.hasSvarthaStem() && dhatu != null && radhadiOptionalItAffix(dhatu, ending)) return false
         if (dhatu != null && rushyadiNistha(dhatu, ending)) return false
         // 7.2.14 श्वीदितो निष्ठायाम्: nor for श्वि or an ईदित् root (जनीँ, दीपीँ): जातः, दीप्तः, शूनः.
-        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && shviOrIdit(dhatu)) return false
+        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && (ShviditoNisthayamSutra.forbids(dhatu) || DhrshishasiVaiyatyeSutra.leaves(dhatu) && AditashCaSutra.forbids(dhatu))) return false
         // 7.2.11 श्र्युकः किति: nor for श्रि or a one-vowel root that ends in उक् as taught (लून, तीर्ण, वृत), before a kit.
-        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA) && dhatu != null && shriOrUk(dhatu) &&
+        if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA) && dhatu != null && ShryukahKitiSutra.names(dhatu) &&
             context.allEffectiveTerms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
-        // A ṇyanta niṣṭhā takes iṭ after णि and 6.4.52 निष्ठायां सेटि deletes णि, leaving one इ. The engine keeps णि's इ
-        // for that इ (शोधित), so the root's own seṭ status adds none: गणित, not गणिइत.
-        if (context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) } &&
-            ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU)) return false
 
         // LIṬ is ārdhadhātuka by 3.4.114 even after the lakāra term has been
         // replaced by a freshly processed tiṅ substitution.
@@ -129,7 +131,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
             ending.hasAnyCurrentForm(PhonologicalIdentity.YU, PhonologicalIdentity.VU)
         return isArdhadhatuka &&
             // A stem in आय or ईयङ् has more than one vowel, so it is seṭ whatever its root is: गोपायिता.
-            (context.hasSvarthaStem() || context.terms.any { it.kind == TermKind.DHATU && (it.itStatus == ItStatus.SET || it.itStatus == ItStatus.VET) } ||
+            (context.hasSvarthaStem() || context.terms.any { it.kind == TermKind.DHATU && !EkacaUpadesheAnudattatSutra.forbids(it) } ||
                 isNicEndingDhatu) &&
             ending.kind == TermKind.PRATYAYA &&
             !vowelInitialAfterScheduledSubstitution &&
@@ -199,30 +201,16 @@ private fun litTakesIt(context: DerivationState, ending: DerivationTerm): Boolea
     // 7.2.65 विभाषा सृजिदृशोः gives these two their option.
     if (surface in setOf("सृज्", "दृश्")) return false
     val taught = entry?.sourceVarnas ?: root.varnas
-    return taught.last() !is Svara && Svara.A !in taught
+    return !AcasTasvatThalyanitoNityamSutra.forbids(taught) && !UpadesheAtvatahSutra.forbids(taught)
 }
 
 private val vibhashaItRoots = setOf("स्वृ", "षूङ्", "धूञ्", "रधँ", "णशँ", "तृपँ", "दृपँ", "द्रुहँ", "मुहँ", "ष्णुहँ", "ष्णिहँ")
 
-private fun shviOrIdit(dhatu: DerivationTerm): Boolean {
-    val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
-    // 7.2.16 आदितश्च, for the आदित् roots (ञिमिदाँ: मिन्न). त्वर् has its own option in 7.2.28, and फल् its nipātana फुल्ल.
-    val marked = withoutFinalShit(upadesha)
-    return marked.endsWith("ीँ") || upadesha.startsWith("ईँ") || upadesha == "टुओँश्वि" ||
-        (marked.endsWith("ाँ") && upadesha !in setOf("ञित्वराँ", "ञिफलाँ"))
-}
-
 /** A षित् root writes its ष् after the nasalised it-vowel (त्रपूँष्, क्षमूँष्); that vowel still marks it ऊदित्. */
-private fun withoutFinalShit(upadesha: String) = if (upadesha.endsWith("ष्")) upadesha.dropLast("ष्".length) else upadesha
-
-private fun shriOrUk(dhatu: DerivationTerm): Boolean {
-    val varnas = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.sourceVarnas } ?: return false
-    return varnas.count { it is Svara } == 1 &&
-        (dhatu.sourceDhatuId == "01.1044" || varnas.last() in setOf(Svara.U, Svara.UU, Svara.R, Svara.RR))
-}
+internal fun withoutFinalShit(upadesha: String) = if (upadesha.endsWith("ष्")) upadesha.dropLast("ष्".length) else upadesha
 
 /** The Dhātupāṭha upadeśa decides: a kṛdanta request carries the root without anubandhas. */
-private fun optionalItRoot(dhatu: DerivationTerm): Boolean {
+internal fun optionalItRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
     val marked = withoutFinalShit(upadesha)
     return marked.endsWith("ुँ") || marked.endsWith("ूँ") || upadesha.startsWith("उँ") ||
@@ -280,10 +268,7 @@ private fun sanTakesIt(context: DerivationState): Boolean {
     SanivantardhaSutra.decided(context.terms[index])?.let { return it }
     if (SanivantardhaSutra.governs(dhatu)) return false
     if (dhatu.itStatus != ItStatus.SET) return false
-    val entry = dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it) }
-    val taught = entry?.derivationalSurface?.toVarnas() ?: dhatu.varnas
-    if (taught.lastOrNull() in setOf(Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L)) return false
-    return entry?.upadesha !in setOf("ग्रहँ", "गुहूँ")
+    return !SaniGrahaguhoshCaSutra.forbids(dhatu)
 }
 
 /** An उदित् root as listed in the Dhātupāṭha (क्रमुँ, शमुँ): 7.2.56 उदितो वा. */

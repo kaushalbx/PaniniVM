@@ -230,7 +230,7 @@ class TaddhitaAffixesTest {
         सेनापति|TASYA_BHAVA||सैनापत्य सेनापतित्व सेनापतिता
         पुरोहित|TASYA_BHAVA||पौरोहित्य पुरोहितत्व पुरोहितता
         राजन्|TASYA_BHAVA||राज्य राजत्व राजता
-        युवन्|TASYA_BHAVA||यौवन युवत्व युवता
+        युवन्|TASYA_BHAVA||यौवनक यौवन युवत्व युवता
         शुचि|TASYA_BHAVA||शौच शुचित्व शुचिता
         मुनि|TASYA_BHAVA||मौन मुनित्व मुनिता
         रमणीय|TASYA_BHAVA||रामणीयक रमणीयत्व रमणीयता
@@ -246,7 +246,7 @@ class TaddhitaAffixesTest {
         एतद्|PARIMANA||एतावत्
         किम्|PARIMANA||कियत्
         इदम्|PARIMANA||इयत्
-        चूडा|MATVARTHA|PRANYANGA|चूडाल चूडावत्
+        चूडा|MATVARTHA|PRANYANGA|चूडाल चूडावत् चूडिन्
         वत्स|MATVARTHA||वत्सल
         फेन|MATVARTHA||फेनिल फेनल फेनवत्
         लोमन्|MATVARTHA||लोमश लोमवत्

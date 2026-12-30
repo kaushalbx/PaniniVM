@@ -40,7 +40,7 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.3.84"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("6.4.1" !in context.activeAdhikaras) return false
+        if ("6.4.1" !in context.activeAdhikaras || "6.4.57" in context.appliedSutras) return false
         // The इट् of 6.4.62 is asiddha for this rule (Kāśikā on 6.4.62), so णि stands before an aniṭ affix: कारिता, कारिषीष्ट.
         val ni = context.terms.indexOfFirst(::isNi)
         if (ni >= 0 && CinvadSutra.gradingAffix(context.terms, ni)?.let { CinvadSutra.CINVAT in it.establishedBySutras } == true) return true
@@ -64,7 +64,7 @@ object NerAnitiSutra : Sutra<DerivationState, DerivationChange>(
         if (dev.panini.ashtadhyayi.adhyaya7.pada4.NauCangyUpadhayaHrasvahSutra.matches(context)) return false
         val following = context.terms.drop(nicIndex + 1).firstOrNull { it.kind == TermKind.PRATYAYA } ?: return false
         val vowelInitialAfterItProcessing = following.upadesha == "यक्" || following.upadesha == "चिण्" || following.varnas.firstOrNull() is Svara ||
-            following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT) ||
+            following.matchesAnyAffix(KrtAffix.GHAN, KrtAffix.LYUT, KrtAffix.KVIP) ||
             // यत् (भाजि + यत्, भाज्य): 7.2.35 gives इट् only before a वल्-initial affix, and वल् excludes य, so a य-initial affix is aniṭ.
             (following.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA && !following.matchesAffix(KrtAffix.LYAP))
         // ल्यप् is consonant-initial but aniṭ. The heavy preceding syllable

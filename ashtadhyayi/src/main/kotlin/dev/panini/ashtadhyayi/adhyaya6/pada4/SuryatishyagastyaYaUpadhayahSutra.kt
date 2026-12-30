@@ -14,14 +14,11 @@ object SuryatishyagastyaYaUpadhayahSutra : Sutra<DerivationState, DerivationChan
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
     priority = SutraPriority.APAVADA, blocks = setOf("6.4.148"),
 ), DerivationSutra {
-    private fun target(state: DerivationState): TaddhitaJunction? = (state.bhaJunction() ?: beforeNgi(state))?.takeIf {
+    private fun target(state: DerivationState): TaddhitaJunction? = (state.bhaJunction() ?: state.bhaBeforeNgi())?.takeIf {
         it.stem.varnas.takeLast(2) == listOf(Vyanjana.YA, Svara.A) && (it.stem.upadesha in setOf("तिष्य", "पुष्य") && it.affix.upadesha == "अण्" &&
             state.context.requestedMeaning == DerivationalMeaning.NAKSHATRA_KALA ||
             // The vārttikas: सूर्य and अगस्त्य before छ and ङी, also with अण् after them (सौरीय, सौरी, आगस्तीय, आगस्ती), and मत्स्य before ङी (मत्सी).
             it.stem.upadesha in setOf("सूर्य", "सौर्य", "अगस्त्य", "आगस्त्य") && it.affix.upadesha in ngi + "छ" || it.stem.upadesha == "मत्स्य" && it.affix.upadesha in ngi) }
-
-    private fun beforeNgi(state: DerivationState) = state.terms.takeLast(2).takeIf { it.size == 2 && it[1].upadesha in ngi && !it[1].itProcessingPending && state.hasSamjna(it[0], Samjna.BHA) }
-        ?.let { (stem, affix) -> TaddhitaJunction(stem, affix) }
 
     private val ngi = setOf("ङीप्", "ङीष्", "ङीन्")
 

@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.BlockedOperationDomain
@@ -21,6 +23,7 @@ object NaShatsvasradibhyahSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "षट्-संज्ञक तथा स्वस्रादि प्रातिपदिकों से स्त्रीप्रत्यय नहीं होता।",
     type = SutraType.NISHEDHA, chapter = 4, pada = 1, optional = false, kramaValue = 410010,
     role = SutraRole.Nishedha, action = SutraAction.NISHEDHA, scope = SutraScope.DERIVATION,
+    stage = dev.panini.sutra.SutraStage.PRATYAYA_SELECTION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         BlockedOperationDomain.STRI_PRATYAYA_SELECTION !in context.blockedOperations &&
@@ -28,7 +31,7 @@ object NaShatsvasradibhyahSutra : Sutra<DerivationState, DerivationChange>(
             it.kind == TermKind.PRATIPADIKA &&
                 (context.samjnas.any { assignment ->
                     assignment.targetId == it.id && assignment.samjna == Samjna.SHAT
-                } || it.surface == "षट्" || GanaPatha.isEligibleMember(46, it.surface, it.lexicalUses))
+                } || it.surface == "षट्" || it.isSankhya() && it.varnas.last() in setOf(Vyanjana.NA, Vyanjana.SSA) || GanaPatha.isEligibleMember(46, it.surface, it.lexicalUses))
         }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(

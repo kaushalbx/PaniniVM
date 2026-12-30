@@ -38,7 +38,9 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
     dependencies = setOf("6.4.1"),
     blocks = setOf("1.4.14"),
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean {
+    override fun matches(context: DerivationState): Boolean = "6.4.9" !in context.appliedSutras && lengthens(context)
+
+    internal fun lengthens(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
 
@@ -66,7 +68,7 @@ object SarvanamasthaneCasambuddhauSutra : Sutra<DerivationState, DerivationChang
 
         // 6.4.12 इन्हन्पूषार्यम्णां शौ, 6.4.13 सौ च (niyamas): for an इन्-, हन्-, पूषन्- or अर्यमन्-final stem the
         // lengthening comes only before शि or सु (दण्डीनि, दण्डी, वृत्रहा; but दण्डिनौ, वृत्रहणौ).
-        if (isInHanPushanAryaman(stem) && affix.upadesha != "शि" && affix.sourceSupAffix != dev.panini.core.SupAffix.SU) return false
+        if (InhanpushaaryamnamShauSutra.names(stem) && !InhanpushaaryamnamShauSutra.lets(affix) && !SauCaSutra.lets(affix)) return false
 
         // पथिन् and the like have अ for their इ first (7.1.86): पन्थानौ.
         if (stem.upadesha in dev.panini.ashtadhyayi.adhyaya7.pada1.pathyadi && stem.varnas.takeLast(2) == listOf(Svara.I, Vyanjana.NA)) return false

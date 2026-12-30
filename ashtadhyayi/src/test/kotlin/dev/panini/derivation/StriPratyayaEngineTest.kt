@@ -128,8 +128,8 @@ class StriPratyayaEngineTest {
     fun `ti derives yuvati`() {
         val res = engine.derive(StriPratyayaRequest("युवन्", Samjna.TI_PRATYAYA))
         assertEquals("युवति", res.final.surface)
-        assertTrue(res.applications.any { it.sutra == "4.1.74" })
-        assertTrue(res.applications.single { it.sutra == "4.1.74" }.delta.changedTerms.isNotEmpty())
+        assertTrue(res.applications.any { it.sutra == "4.1.77" })
+        assertTrue(res.applications.single { it.sutra == "4.1.77" }.delta.changedTerms.isNotEmpty())
     }
 
     @Test

@@ -32,7 +32,9 @@ object SamaseAnanpurveKtvoLyapSutra : Sutra<DerivationState, DerivationChange>(
     stage = dev.panini.sutra.SutraStage.PRATYAYA_SELECTION,
     blocks = setOf("3.4.21"),
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean {
+    override fun matches(context: DerivationState): Boolean = "7.1.38" !in context.appliedSutras && gives(context)
+
+    internal fun gives(context: DerivationState): Boolean {
         if (target(context) == null) return false
         // The executable preverb construction supplies UPASARGA explicitly.
         // An orphan assignment or an identifier resembling a preverb is not grammar.
@@ -44,18 +46,17 @@ object SamaseAnanpurveKtvoLyapSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(context: DerivationState): DerivationTerm? =
         context.terms.lastOrNull()?.takeIf { it.hasCurrentAffix(KrtAffix.KTVA) }
 
-    override fun apply(context: DerivationState): DerivationChange {
+    override fun apply(context: DerivationState) = DerivationChange(lyap(context, sutra), "7.1.37 substitutes ल्यप् (य) for क्त्वा when preceded by an upasarga.")
+
+    internal fun lyap(context: DerivationState, by: String): DerivationState {
         val ktvaTerm = requireNotNull(target(context))
-        return DerivationChange(
-            state = context.replaceWholeAffix(
-                id = ktvaTerm.id,
-                replacementId = "lyap_pratyaya",
-                surface = KrtAffix.LYAP.initialSurface,
-                upadesha = KrtAffix.LYAP.upadesha,
-                sutra = sutra,
-                policy = dev.panini.derivation.WholeAffixDesignationPolicy.FreshUpadesha,
-            ),
-            explanation = "7.1.37 substitutes ल्यप् (य) for क्त्वा when preceded by an upasarga."
+        return context.replaceWholeAffix(
+            id = ktvaTerm.id,
+            replacementId = "lyap_pratyaya",
+            surface = KrtAffix.LYAP.initialSurface,
+            upadesha = KrtAffix.LYAP.upadesha,
+            sutra = by,
+            policy = dev.panini.derivation.WholeAffixDesignationPolicy.FreshUpadesha,
         )
     }
 }

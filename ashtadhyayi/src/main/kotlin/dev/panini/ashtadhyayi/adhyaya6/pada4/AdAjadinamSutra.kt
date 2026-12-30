@@ -15,6 +15,7 @@ object AdAjadinamSutra : Sutra<DerivationState, DerivationChange>(
         // उअश्, where 6.1.108 has still to join the two vowels, waits: औष्टाम्.
         ?.takeIf { it.varnas.firstOrNull() is Svara && it.varnas.getOrNull(1) !is Svara }
     override fun matches(context: DerivationState): Boolean {
+        if ("6.4.73" in context.appliedSutras) return false
         if (!pastAugmentEnvironment(context)) return false
         // ऋत् takes its ईयङ् first: आर्तीये.
         if (dev.panini.ashtadhyayi.adhyaya3.pada1.RterIyangSutra.matches(context)) return false

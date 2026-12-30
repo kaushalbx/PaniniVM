@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada2
 
+import dev.panini.ashtadhyayi.adhyaya6.pada4.verbalRoot
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
@@ -30,7 +31,11 @@ object JhaloJhaliSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.LOPA,
     scope = SutraScope.PRATYAYA,
 ), DerivationSutra {
+    /** भस् that has lost its अ by 6.4.100 has its स् between two झल् sounds: बब्धाम्. */
+    private fun bhas(context: DerivationState) = context.verbalRoot()?.takeIf { "6.4.100" in context.appliedSutras && it.varnas == listOf(Vyanjana.BHA, Vyanjana.SA) && context.terms.last().varnas.firstOrNull() in jhal }
+
     override fun matches(context: DerivationState): Boolean {
+        if (bhas(context) != null) return true
         val index = context.jhalSIndex()
         if (index <= 0 || index == context.terms.lastIndex) return false
         if (context.angaWorkPending()) return false
@@ -41,6 +46,7 @@ object JhaloJhaliSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
+        bhas(context)?.let { return DerivationChange(context.deleteTermVarnas(it.id, 1, 1, sutra), "8.2.26 drops the स् between two झल् sounds.") }
         val sic = context.terms[context.jhalSIndex()]
         return DerivationChange(context.removeTerm(sic.id, sutra),
             "8.2.26 drops ${sic.upadesha} between two झल् sounds.")

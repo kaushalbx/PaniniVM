@@ -13,7 +13,9 @@ object NastaddhiteTiSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
     private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf {
-        it.stem.varnas.lastOrNull() == Vyanjana.NA && it.stem.tiIndex() == it.stem.varnas.lastIndex - 1 && !state.forbidden(it, "6.4.144") }
+        it.stem.varnas.lastOrNull() == Vyanjana.NA && it.stem.tiIndex() == it.stem.varnas.lastIndex - 1 && !state.forbidden(it, "6.4.144") &&
+        // प्रकृत्याऽके राजन्यमनुष्ययुवानः (vārttika on 6.4.163): यौवनक.
+        !(it.affix.upadesha == "वुञ्" && it.stem.surface in setOf("युवन्", "यौवन्")) }
 
     override fun matches(context: DerivationState) = target(context) != null
 

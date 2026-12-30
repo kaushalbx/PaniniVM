@@ -10,9 +10,4 @@ object SamanatirtheVasiSutra : TaddhitaAffixSutra(
     setOf(DerivationalMeaning.VASATI), listOf("यत्"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("समानतीर्थ")
-
-    override fun shape(state: DerivationState, stem: DerivationTerm, affix: DerivationTerm) = when (stem.surface) {
-        "समानतीर्थ" -> state.stemBecomes(stem, "सतीर्थ")
-        else -> state
-    }
 }

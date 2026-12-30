@@ -50,7 +50,7 @@ object YasyetiCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.samjnas.none { it.targetId == stem.id && it.samjna == Samjna.BHA }) return false
 
         val isTaddhita = "4.1.76" in context.activeAdhikaras ||
-            affix.upadesha in setOf("अण्", "इञ्", "यञ्", "फक्", "ढक्", "वत्", "तसिल्", "त्रल्", "आयन्", "एय्", "ईन्", "ईय्", "इय्", "डट्", "तमट्", "तीयै", "टीयै", "डँ", "मयट्")
+            affix.upadesha in setOf("अण्", "इञ्", "यञ्", "फक्", "ष्फ", "ष्यङ्", "ढक्", "वत्", "तसिल्", "त्रल्", "आयन्", "एय्", "ईन्", "ईय्", "इय्", "डट्", "तमट्", "तीयै", "टीयै", "डँ", "मयट्")
 
         val isStriII = affix.upadesha in setOf("ङीप्", "ङीष्", "ङीन्")
 

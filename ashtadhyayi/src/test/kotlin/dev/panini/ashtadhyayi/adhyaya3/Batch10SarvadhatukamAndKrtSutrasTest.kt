@@ -1,6 +1,5 @@
 package dev.panini.ashtadhyayi.adhyaya3
 
-import dev.panini.ashtadhyayi.adhyaya3.pada1.EtiStuShaasVriDrJuShyahKyapSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada2.SatsudvisatrusadvisavahaSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada3.AkartariCaKarakeSamjnayamSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada3.LrtahSadVaSutra
@@ -26,17 +25,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class Batch10SarvadhatukamAndKrtSutrasTest {
-
-    @Test
-    fun `derives kyap affix via EtiStuShaasVriDrJuShyahKyapSutra`() {
-        val state = DerivationState(
-            terms = listOf(DerivationTerm("root", "स्तु", TermKind.DHATU, upadesha = "स्तु")),
-            context = DerivationalContext(requestedMeaning = DerivationalMeaning.BHAVA)
-        )
-        val result = DerivationEngine(listOf(EtiStuShaasVriDrJuShyahKyapSutra)).derive(state)
-        assertTrue(result.applications.any { it.sutra == "3.1.109" })
-        assertEquals("क्यप्", result.final.allEffectiveTerms.last().upadesha)
-    }
 
     @Test
     fun `derives kvip affix via SatsudvisatrusadvisavahaSutra`() {

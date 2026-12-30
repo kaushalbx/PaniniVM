@@ -14,5 +14,5 @@ import dev.panini.shiksha.Vyanjana
 internal object SatPadadyohSutra : ShatvaPratishedhaSutra("8.3.111", "सात्पदाद्योः",
     "साति प्रत्यय के सकार को और पद के आदि सकार को षकार नहीं होता, जैसे अग्निसात्, दधि सिञ्चति।", 830111) {
     override fun forbids(state: DerivationState, term: DerivationTerm, index: Int): Boolean =
-        index == 0 && term.upadesha == "साति" && state.previousTerm(term)?.let(::inKuNimitta) == true
+        index == 0 && term.upadesha?.replace("ँ", "") == "साति" && state.previousTerm(term)?.let(::inKuNimitta) == true
 }

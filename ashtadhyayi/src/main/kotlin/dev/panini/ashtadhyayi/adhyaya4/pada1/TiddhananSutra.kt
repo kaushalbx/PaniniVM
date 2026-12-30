@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
 import dev.panini.shiksha.Svara
 import dev.panini.core.Linga
 import dev.panini.derivation.*
@@ -17,6 +19,7 @@ object TiddhananSutra : Sutra<DerivationState, DerivationChange>(
     kramaValue = 410015, role = SutraRole.Vidhi,
     action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
     stage = SutraStage.PRATYAYA_SELECTION,
+    blocks = setOf("4.1.4"),
 ), DerivationSutra {
     private val listed = setOf("ट", "टक्", "ढ", "ढक्", "अण्", "अञ्", "द्वयसच्", "दघ्नच्", "मात्रच्", "तयप्", "ठक्", "ठञ्", "कञ्", "क्वरप्")
 
@@ -25,7 +28,7 @@ object TiddhananSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.rupa.linga != Linga.STRI) return false
         val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
         return stem.varnas.lastOrNull() == Svara.A && stem.sourceSuffixUpadeshas.any { it in listed || it.endsWith("ट्") } &&
-            context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.NIP } &&
+            stem.asksFor(Samjna.NIP, context) && !stem.isAjadi() &&
             context.terms.none { it.kind == TermKind.PRATYAYA }
     }
 

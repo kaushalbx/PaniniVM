@@ -22,7 +22,7 @@ object LitasTajhayorEshirecSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val ending = context.terms.last()
-        return context.effectiveContext.rupa.lakara == Lakara.LIT &&
+        return "6.4.76" !in context.appliedSutras && context.effectiveContext.rupa.lakara == Lakara.LIT &&
             ((ending.matchesUpadesha("त") && ending.varnas != listOf(Svara.E)) ||
                 (ending.matchesUpadesha("झ") && ending.varnas != listOf(Svara.I, Vyanjana.RA, Svara.E)))
     }

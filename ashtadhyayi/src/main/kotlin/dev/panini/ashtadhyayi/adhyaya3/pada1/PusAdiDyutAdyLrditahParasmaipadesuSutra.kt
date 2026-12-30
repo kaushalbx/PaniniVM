@@ -35,7 +35,7 @@ object PusAdiDyutAdyLrditahParasmaipadesuSutra : Sutra<DerivationState, Derivati
         val dyutadi = term.gana == DhatuGana.BHVADI && term.sourceDhatuKrama in 842..866 && term.sourceDhatuKrama != 852
         val lrdit = Svara.L in term.upadeshaVarnas
         // 3.1.46 श्लिष आलिङ्गने: embracing, श्लिष् takes क्स (अश्लिक्षत्).
-        if (term.sourceDhatuId == "04.0083" && dev.panini.derivation.DerivationalEnvironment.ALINGANA in context.effectiveContext.environments) return@firstOrNull false
+        if (term.sourceDhatuId == "04.0083" && ShlishaAlinganeSutra.matches(context)) return@firstOrNull false
         pusadi || dyutadi || lrdit
     }
 

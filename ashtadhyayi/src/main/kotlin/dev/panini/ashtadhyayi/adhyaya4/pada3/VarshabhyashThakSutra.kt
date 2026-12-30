@@ -9,5 +9,6 @@ object VarshabhyashThakSutra : TaddhitaAffixSutra(
     "वर्षा से शैषिक अर्थों में ठक् होता है।",
     TaddhitaArtha.shaishika, listOf("ठक्"), blocks = setOf("4.3.16"),
 ) {
-    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("वर्षा")
+    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("वर्षा") ||
+        stem.endsWith("वर्षा") && state.says(DerivationalEnvironment.AVAYAVA_VACANA) // ऋतोर्वृद्धिमद्विधाववयवानाम्: पूर्ववार्षिकम्
 }

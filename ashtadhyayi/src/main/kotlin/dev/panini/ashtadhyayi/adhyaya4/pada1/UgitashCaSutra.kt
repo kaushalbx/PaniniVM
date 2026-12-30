@@ -1,5 +1,8 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
+import dev.panini.ashtadhyayi.adhyaya6.pada4.isFromAnc
 import dev.panini.core.ItMarker
 import dev.panini.core.Linga
 import dev.panini.derivation.*
@@ -19,8 +22,9 @@ object UgitashCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.stage != DerivationStage.INITIAL && context.stage != DerivationStage.PRATYAYA_SELECTED) return false
         if (context.effectiveContext.rupa.linga != Linga.STRI) return false
         val stem = context.terms.firstOrNull { it.kind == TermKind.PRATIPADIKA } ?: return false
-        return ItMarker.U in stem.itMarkers &&
-            context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.NIP } &&
+        return (ItMarker.U in stem.itMarkers || stem.isFromAnc()) && // अञ्चतेश्चोपसंख्यानम्: प्राची
+           
+            stem.asksFor(Samjna.NIP, context) &&
             context.terms.none { it.kind == TermKind.PRATYAYA }
     }
 

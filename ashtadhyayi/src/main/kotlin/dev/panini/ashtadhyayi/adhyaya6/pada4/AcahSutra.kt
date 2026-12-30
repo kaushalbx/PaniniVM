@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
+import dev.panini.ashtadhyayi.bhaBeforeNgi
 import dev.panini.ashtadhyayi.bhaJunction
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
@@ -33,6 +34,7 @@ object AcahSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 6, pada = 4, optional = false, kramaValue = 640138,
     role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DERIVATION,
     nimittaScope = NimittaScope.BOTH, dependencies = setOf("6.4.1", "1.4.18"),
+    stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
     private val yanFor = mapOf(Svara.I to Vyanjana.YA, Svara.II to Vyanjana.YA, Svara.U to Vyanjana.VA, Svara.UU to Vyanjana.VA)
     private val shortOf = mapOf(Vyanjana.YA to Svara.I, Vyanjana.VA to Svara.U)
@@ -41,7 +43,7 @@ object AcahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.size < 2 || "6.4.138" in context.appliedSutras) return null
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()
-        if (affix.upadesha == "शि" || context.bhaJunction() == null && (affix.id !in ancBhaVowelSups || affix.varnas.firstOrNull() !is Svara)) return null
+        if (affix.upadesha == "शि" || context.bhaJunction() == null && context.bhaBeforeNgi() == null && (affix.id !in ancBhaVowelSups || affix.varnas.firstOrNull() !is Svara)) return null
         if (!stem.isFromAnc()) return null
         if (stem.purvapadaUpadesha == "तिरस्") return stem.takeIf { it.varnas == "तिर्यच्".toVarnas() }
         val purva = stem.purvapadaUpadesha?.toVarnas() ?: return null

@@ -1,5 +1,8 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
+import dev.panini.derivation.DerivationalEnvironment
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -32,11 +35,13 @@ object SharngaravadyanyoNginSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.APAVADA, chapter = 4, pada = 1, optional = false, kramaValue = 410073,
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
     stage = dev.panini.sutra.SutraStage.PRATYAYA_SELECTION,
+    blocks = setOf("4.1.4", "4.1.15", "4.1.63"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        HasMorphosyntax(linga = Linga.STRI).matches(context) &&
+        HasMorphosyntax(linga = Linga.STRI).matches(context) && !context.namesOtherThan(Samjna.NIN) &&
             (context.terms.any { it.kind == TermKind.PRATIPADIKA && it.varnas in nrForms } ||
-                context.terms.any { it.kind == TermKind.PRATIPADIKA && GanaPatha.isEligibleMember(51, it.surface, it.lexicalUses) }) &&
+                context.terms.any { it.kind == TermKind.PRATIPADIKA && (GanaPatha.isEligibleMember(51, it.surface, it.lexicalUses) ||
+                    it.madeWith("अञ्") && it.endsInA() && context.context.has(DerivationalEnvironment.JATI)) }) &&
             context.allEffectiveTerms.none { it.upadesha == "ङीन्" }
 
     override fun apply(context: DerivationState): DerivationChange {

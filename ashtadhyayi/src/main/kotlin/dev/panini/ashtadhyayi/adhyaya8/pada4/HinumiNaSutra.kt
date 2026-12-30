@@ -41,6 +41,10 @@ object HinumiNaSutra : Sutra<DerivationState, DerivationChange>(
             else return@firstNotNullOfOrNull null
         val nasal = (start + 1..verb.varnas.lastIndex).firstOrNull { verb.varnas[it] == Vyanjana.NA }
         UpasargadAsamasePiSutra.nasalAfterUpasarga(state, state.terms[i], verb, nasal)?.let { verb.id to it }
+    } ?: joinedVerb(state)?.let { joined ->
+        // प्र + अहिनोत्: प्राहिणोत्.
+        if (joined.word.varnas[joined.rootAt] != roots[joined.verb.hinuRootUpadesha()]) null
+        else joined.nasalInReach((joined.rootAt + 1..joined.word.varnas.lastIndex).firstOrNull { joined.word.varnas[it] == Vyanjana.NA })?.let { joined.word.id to it }
     }
 
     override fun matches(context: DerivationState) = target(context) != null

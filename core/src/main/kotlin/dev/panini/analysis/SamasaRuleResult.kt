@@ -27,6 +27,13 @@ sealed interface SamasaRuleResult {
         val samasantaSuffix: String? = null,
         val wholeStemOverride: Boolean = false,
         val samasantaAffix: SamasantaAffix? = null,
+        /** The ending the first member keeps (6.3.1 अलुगुत्तरपदे). */
+        val keptCase: dev.panini.core.Vibhakti? = null,
+        /** The gender and number a sūtra of 2.4 gives the whole. */
+        val linga: dev.panini.core.Linga? = null,
+        val vacana: dev.panini.core.Vacana? = null,
+        /** The other gender, where a sūtra allows two (2.4.31). */
+        val orLinga: dev.panini.core.Linga? = null,
     ) : SamasaRuleResult
 
     /**

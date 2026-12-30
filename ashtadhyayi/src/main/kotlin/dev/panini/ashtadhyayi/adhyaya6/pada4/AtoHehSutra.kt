@@ -29,7 +29,7 @@ object AtoHehSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         context.effectiveContext.rupa.lakara == Lakara.LOT &&
             // 6.4.22 असिद्धवदत्राभात्: the ज of 6.4.36 is asiddha to 6.4.105, so जहि keeps हि.
-            "6.4.36" !in context.appliedSutras && context.hiAngaSettled() &&
+            "6.4.36" !in context.appliedSutras && context.appliedSutras.none { it == "6.4.102" || it == "6.4.103" } && context.hiAngaSettled() &&
             context.terms.lastOrNull()?.varnas == imperativeHiVarnas &&
             context.terms.dropLast(1).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull() == Svara.A
 

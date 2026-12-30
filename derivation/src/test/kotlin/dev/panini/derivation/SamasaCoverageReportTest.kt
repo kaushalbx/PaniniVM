@@ -20,6 +20,7 @@ class SamasaCoverageReportTest {
         val evidenceText=listOf(
             File("derivation/src/test/kotlin/dev/panini/derivation/SamasaEngineTest.kt"),
             File("derivation/src/test/kotlin/dev/panini/derivation/SamasaPada2PipelineTest.kt"),
+            File("derivation/src/test/kotlin/dev/panini/derivation/SamasaRuleRowsTest.kt"),
             File("derivation/src/test/kotlin/dev/panini/derivation/Samasanta69To112PipelineTest.kt"),
             File("derivation/src/test/kotlin/dev/panini/derivation/Samasanta114To160PipelineTest.kt"),
             File("derivation/src/test/kotlin/dev/panini/derivation/SamasaCrossRuleConflictTest.kt"),

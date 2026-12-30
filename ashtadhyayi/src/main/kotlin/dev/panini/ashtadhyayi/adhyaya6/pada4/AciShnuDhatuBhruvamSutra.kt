@@ -61,19 +61,17 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
         val following = context.followingAffix(term) ?: return null
         // 7.3.88 keeps guṇa from सू before a tiṅ, so the उवङ् has its place there: सुवै.
         if (following.firstVarna !is Svara || !context.isKngit(following.affix) &&
-            !dev.panini.ashtadhyayi.adhyaya7.pada3.isSutiBeforeTin(root, following.affix)) return null
+            !dev.panini.ashtadhyayi.adhyaya7.pada3.BhusuvosTingiSutra.forbidsSu(root, following.affix)) return null
         val lakara = context.effectiveContext.rupa.lakara
         val sarvadhatuka = following.affix.sourceTingAffix != null && lakara != null &&
-            lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG) || following.affix.id == "krt" && following.affix.upadesha in dev.panini.ashtadhyayi.shitKrt // सुन्वत्
+            (lakara !in setOf(Lakara.LIT, Lakara.LUT, Lakara.LRT, Lakara.LRNG) || "3.4.117" in context.appliedSutras && lakara == Lakara.LIT) || following.affix.id == "krt" && following.affix.upadesha in dev.panini.ashtadhyayi.shitKrt // सुन्वत्
         if (term === root) {
             if (root.sourceDhatuId != "02.0041" && root.upadesha in setOf("इण्", "इ") && root.varnas == listOf(Svara.I)) return null              // 6.4.81
             if (final in iVarna && (ErAnekacoAsamyogapurvasyaSutra.matches(context) || anekacAsamyogapurva(context, root))) return null // 6.4.82
-            if (sarvadhatuka && root.varnas == listOf(Vyanjana.HA, Svara.U) &&
-                context.terms.any { it.id == "abhyasa" }) return null                                       // 6.4.87 हु
+            if (sarvadhatuka && HushnuvohSarvadhatukeSutra.takesYan(context, root)) return null // जुह्वति
             if (root.matchesUpadesha("भू") && (lakara == Lakara.LIT || lakara == Lakara.LUNG)) return null  // 6.4.88
         } else {
-            val before = context.terms.take(context.terms.indexOf(term)).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull()
-            if (sarvadhatuka && before is Svara) return null                                               // 6.4.87 श्नु
+            if (sarvadhatuka && HushnuvohSarvadhatukeSutra.takesYan(context, term)) return null // सुन्वन्ति
         }
         return term
     }
@@ -83,7 +81,7 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
         val last = stem.varnas.lastOrNull()
         (last in iVarna || last in uVarna) && (NaBhuSudhiyohSutra.forbids(stem) || !anekacAsamyogapurvaStem(stem.varnas)) }
 
-    override fun matches(context: DerivationState): Boolean = nominal(context) != null || sutra !in context.appliedSutras &&
+    override fun matches(context: DerivationState): Boolean = context.appliedSutras.none { it == "6.4.84" || it == "6.4.86" } && nominal(context) != null || sutra !in context.appliedSutras &&
         // Before the सन् with इट् the root is doubled and takes guṇa instead: शिश्रयिषति.
         !(context.terms.any { it.upadesha == "सन्" } && context.terms.none { it.id == "abhyasa" }) && target(context) != null
 

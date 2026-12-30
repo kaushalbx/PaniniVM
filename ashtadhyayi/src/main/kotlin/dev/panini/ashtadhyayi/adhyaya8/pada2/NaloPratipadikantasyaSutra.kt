@@ -52,13 +52,13 @@ object NaloPratipadikantasyaSutra : Sutra<DerivationState, DerivationChange>(
             // Do not extend this early compound operation to a newly n-final compound head:
             // that member still has its own inflectional lifecycle (e.g. vidvas -> vidvān).
             val isPratipadikaNanta = stem.upadeshaVarnas.lastOrNull() == Vyanjana.NA || insideSamasa ||
-                stem.adeshaOrigins.any { it.prescribingSutra in setOf("7.1.93", "7.1.94") }
+                stem.adeshaOrigins.any { it.prescribingSutra in setOf("7.1.93", "7.1.94") } || "7.1.76" in context.appliedSutras
 
             // पदस्य (8.1.16): a stem designated pada, e.g. by 1.4.17 before a taddhita (दशन् + कृत्वसुच् → दशकृत्वः).
             val isPada = context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.PADA }
             stem.takeIf {
                 isPratipadikaNanta && stem.kind == TermKind.PRATIPADIKA && stem.varnas.lastOrNull() == Vyanjana.NA &&
-                    (affix == null || isPada || affix.upadesha in setOf("भ्याम्", "भिस्", "भ्यस्", "सुप्", "मट्", "सु", "नाम्") ||
+                    (affix == null || isPada || affix.upadesha in setOf("भ्याम्", "भिस्", "भ्यस्", "सुप्", "मट्", "थट्", "सु", "नाम्") ||
                         (context.hasNutAugmentedGenitivePlural(affix) &&
                             context.samjnas.any { it.targetId == stem.id && it.samjna == Samjna.PADA }) ||
                         insideSankhyaCompound || insideSamasa || hasDroppedSup)

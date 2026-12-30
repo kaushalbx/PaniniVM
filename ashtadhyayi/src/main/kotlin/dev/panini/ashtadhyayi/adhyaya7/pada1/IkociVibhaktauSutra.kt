@@ -25,7 +25,7 @@ object IkociVibhaktauSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.3.108", "7.3.110", "7.3.111", "7.3.118", "7.3.119"),
 ), DerivationSutra {
     private fun stem(context: DerivationState): DerivationTerm? {
-        if (!HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context) || sutra in context.appliedSutras) return null
+        if (!HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context) || sutra in context.appliedSutras || "7.1.77" in context.appliedSutras) return null
         val affix = context.terms.last()
         if (affix.sourceSupAffix == null || affix.itProcessingPending || affix.upadesha in setOf("आम्", "अम्") || affix.upadesha == "शि" || affix.varnas.firstOrNull() !is Svara) return null
         if (TrtiyadishuBhashitapumskamSutra.pending(context)) return null

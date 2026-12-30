@@ -80,6 +80,8 @@ enum class SamasaMorphologicalFeature {
     SAMPRASARANA_FINAL,
     TADDHITA_LUK,
     IYAS_ENDING,
+    /** The member means a quality (2.2.7, 2.2.11). */
+    QUALITY,
 }
 
 /** Semantic facts supplied by the vigraha, rather than guessed from its words. */
@@ -173,6 +175,48 @@ enum class SamasaSemanticRelation {
     SPORT_OR_PLAY,
     /** The compound names the activity by which someone earns a livelihood (2.2.17). */
     LIVELIHOOD,
+    /** Two Vedic schools whose appearance is restated (2.4.3): कठकालापम्. */
+    CARANA_RESTATED,
+    /** The members are Soma rites of the अध्वर्यु's Veda (2.4.4). */
+    SOMA_RITES,
+    /** The members are near one another in the course of study (2.4.5): पदकक्रमकम्. */
+    NEAR_IN_STUDY,
+    /** The members are rivers (2.4.7), or the second is (2.1.20). */
+    RIVERS,
+    /** The members are countries, not villages (2.4.7). */
+    COUNTRIES,
+    /** The members are small creatures (2.4.8). */
+    SMALL_CREATURES,
+    /** The members are craftsmen not shut out from the vessels (2.4.10). */
+    CRAFTSMEN,
+    /** The classes of 2.4.12. */
+    TREES, DEER, GRASSES, GRAINS, CONDIMENTS, CATTLE, BIRDS,
+    /** The members are opposites and not substances (2.4.13): शीतोष्णम्. */
+    OPPOSITES,
+    /** The things the members name are counted (2.4.15): दश दन्तोष्ठाः. */
+    COUNTED_MEMBERS,
+    /** They are about so many (2.4.16): उपदशं दन्तोष्ठम्. */
+    NEARLY_COUNTED,
+    /** Each member means many things of its kind. */
+    MANY_OF_EACH,
+    /** The place is among the उशीनर (2.4.20). */
+    USHINARA,
+    /** The first beginning of a thing is told (2.4.21). */
+    FIRST_ORIGIN,
+    /** What the first member means is plentiful (2.4.22). */
+    ABUNDANCE,
+    /** सभा is a gathering and not a hall (2.4.24). */
+    GATHERING,
+    /** Overstatement in praise or blame (2.1.33): काकपेया नदी. */
+    OVERSTATEMENT,
+    /** यावत् sets the limit (2.1.8). */
+    LIMITATION,
+    /** The quarter between two quarters (2.2.26). */
+    BETWEEN_QUARTERS,
+    /** The word is one the grammarians use as a name (6.3.7): आत्मनेपदम्. */
+    GRAMMARIANS_TERM,
+    /** A tax or gift of the eastern people (6.3.10). */
+    EASTERN_DUE,
 }
 
 /**

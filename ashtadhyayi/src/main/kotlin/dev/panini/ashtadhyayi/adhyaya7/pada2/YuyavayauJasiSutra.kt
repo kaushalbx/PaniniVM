@@ -29,7 +29,7 @@ object YuyavayauJasiSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
-    override fun matches(context: DerivationState) = nominativeTarget(context, SupAffix.JAS, sutra) != null
+    override fun matches(context: DerivationState) = "7.1.39" !in context.appliedSutras && nominativeTarget(context, SupAffix.JAS, sutra) != null
     override fun apply(context: DerivationState): DerivationChange {
         val stem = requireNotNull(nominativeTarget(context, SupAffix.JAS, sutra))
         val replacement = if (stem.personalPronounIdentity() == PersonalPronounIdentity.YUSMAD)

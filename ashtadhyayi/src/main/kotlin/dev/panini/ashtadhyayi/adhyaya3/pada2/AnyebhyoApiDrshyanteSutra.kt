@@ -20,7 +20,7 @@ object AnyebhyoApiDrshyanteSutra : KrtAffixSutra(
         it.root("इ") && it.up("प्रातर्") -> "क्वनिँप्"
         it.root("जन्") && it.pre == "वि" || it.root("गम्") && it.up("अग्रे") -> "वनिँप्"
         it.root("रिष्") && it.upapada == null && it.pres.isEmpty() -> "विच्"
-        it.root("धा", "पा") && it.upapada == null && it.pres.isEmpty() -> "क्वनिँप्"
+        it.root("धा", "पा") && it.affix == "क्वनिँप्" && it.upapada == null && it.pres.isEmpty() -> "क्वनिँप्"
         else -> null
     }
 }

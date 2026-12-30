@@ -72,9 +72,9 @@ internal object CaseFormConstruction {
                     fits(index, Vibhakti.PANCHAMI) && (root.hasArtha(DhatuArthaClass.FEAR) || rooted("त्रा", "त्रैङ्", "रक्ष्", "रक्षँ") ||
                         "उद्" in prefixes && rooted("विज्", "ओँविजीँ")) ->
                         put(index, setOf(SemanticRelation.FEAR_CAUSE, SemanticRelation.FEAR_PROTECTION_ACTION_SENSE))
-                    // 1.4.24 कूपात् जलम् आहरति, सरसः पिबति: a thing taken leaves the place or person it is taken from.
+                    // 1.4.24 कूपात् जलम् आहरति, सरसः पिबति, वणिजः क्रीणाति: a thing taken leaves the place or person it is taken from.
                     fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && dev.panini.execution.FailureCause.named(pratipadika(index)) == null &&
-                        ((root?.operations.isNullOrEmpty() || root?.artha == "पाने") && root.hasArtha(DhatuArthaClass.TAKING) || "आङ्" in prefixes && rooted("हृञ्", "हृ")) ->
+                        ((root?.operations.isNullOrEmpty() || root?.artha == "पाने") && root.hasArtha(DhatuArthaClass.TAKING) || prefixes.isEmpty() && rooted("क्री", "डुक्रीञ्") || "आङ्" in prefixes && rooted("हृञ्", "हृ")) ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     fits(index, Vibhakti.CHATURTHI) && root.hasArtha(DhatuArthaClass.DELIGHT) ->
                         put(index, setOf(SemanticRelation.PLEASED_EXPERIENCER, SemanticRelation.RUCI_ACTION_SENSE))
@@ -83,9 +83,9 @@ internal object CaseFormConstruction {
                     onlyCase(index, Vibhakti.SASTHI) && rooted("स्मृ") ->
                         put(index, setOf(SemanticRelation.REMEMBERING_SENSE, SemanticRelation.DESIRED_OBJECT, SemanticRelation.SESHA_RELATION))
                     // 1.4.29 उपाध्यायादधीते: the teacher one learns from.
-                    fits(index, Vibhakti.PANCHAMI) && root.hasArtha(DhatuArthaClass.STUDY) -> put(index, setOf(SemanticRelation.FORMAL_INSTRUCTION_SOURCE))
+                    fits(index, Vibhakti.PANCHAMI) && (root.hasArtha(DhatuArthaClass.STUDY) || prefixes.isEmpty() && rooted("पठ्", "पठँ")) -> put(index, setOf(SemanticRelation.FORMAL_INSTRUCTION_SOURCE))
                     // 1.4.24 पर्वतादवरोहति, 1.4.26 अध्ययनात् पराजयते, 1.4.27 यवेभ्यो गां वारयति, 1.4.30 गोमयाद् वृश्चिको जायते, 1.4.31 हिमवतो गङ्गा प्रभवति.
-                    fits(index, Vibhakti.PANCHAMI) && "अव" in prefixes && rooted("रुह्", "रुहँ") ->
+                    fits(index, Vibhakti.PANCHAMI) && "अव" in prefixes && rooted("रुह्", "रुहँ", "तॄ") ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     fits(index, Vibhakti.PANCHAMI) && "परा" in prefixes && rooted("जि") -> put(index, setOf(SemanticRelation.UNBEARABLE_OBJECT))
                     fits(index, Vibhakti.PANCHAMI) && causativeStem && rooted("वृ", "वृञ्", "वृङ्") ->

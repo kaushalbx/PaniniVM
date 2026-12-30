@@ -7,8 +7,9 @@ import dev.panini.ashtadhyayi.adhyaya8.pada2.JhalamJashonteSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada3.MonusvarahSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.TorliSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.JhayoHonyatarasyamSutra
-import dev.panini.ashtadhyayi.adhyaya8.pada4.VaPadantasyaSutra
 import dev.panini.ashtadhyayi.adhyaya8.pada4.KhariCaSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.StosShcunaShcuhSutra
+import dev.panini.ashtadhyayi.adhyaya8.pada4.VaPadantasyaSutra
 import dev.panini.pratyahara.Pratyahara
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.toDevanagari
@@ -225,6 +226,9 @@ class SandhiEngine(
         if (JhayoHonyatarasyamSutra.matches(state)) {
             state = JhayoHonyatarasyamSutra.apply(state).state
         }
+        // उद् before a consonant: उच्चरति (8.4.40), उल्लिखति (8.4.60), उत्तपति, उत्कुरुते (8.4.55).
+        if (finalLeft is Vyanjana && initialRight is Vyanjana) for (rule in listOf(StosShcunaShcuhSutra, TorliSutra, KhariCaSutra))
+            if (rule.matches(state)) state = rule.apply(state).state
         // The joined varṇas are written as one word: उद् + आहरण is उदाहरण, not उद्आहरण.
         return state.surface
     }

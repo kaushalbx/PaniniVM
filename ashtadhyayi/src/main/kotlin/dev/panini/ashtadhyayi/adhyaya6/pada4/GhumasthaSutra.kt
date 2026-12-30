@@ -44,7 +44,7 @@ object GhumasthaSutra : Sutra<DerivationState, DerivationChange>(
             term.upadesha in setOf("सिँच्", "स्य") && !term.itProcessingPending && term.varnas.firstOrNull() is Vyanjana
         }?.let { return context.terms[it.index - 1] }
         val krt = context.terms.indexOfFirst {
-            it.kind == TermKind.PRATYAYA && !it.itProcessingPending && it.upadesha in kitKrtAffixes &&
+            it.kind == TermKind.PRATYAYA && !it.itProcessingPending && it.upadesha in kitKrtAffixes && !NaLyapiSutra.forbids(it) &&
                 it.hasEffectiveMarker(ItMarker.KIT) && it.varnas.firstOrNull() is Vyanjana
         }
         val root = context.terms.getOrNull(krt - 1)?.takeIf {

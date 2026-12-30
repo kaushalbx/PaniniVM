@@ -70,6 +70,7 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         // क्त, क्तवतु, क्त्वा (kit even with iṭ by 1.2.8) and its substitute ल्यप्: गृहीत, गृहीत्वा, सङ्गृह्य.
         val affix = context.terms.drop(index + 1).firstOrNull { it.kind != TermKind.AGAMA }
         if (affix != null && affix.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU, KrtAffix.KTVA, KrtAffix.KTIN, KrtAffix.LYAP)) return true
+        if (affix?.id == "krt" && affix.upadesha in setOf("क", "क्यप्")) return true // गृह, प्रगृह्य
         if (affix?.upadesha == "यक्" || affix?.upadesha == "यङ्" || affix?.upadesha == "सन्" && "1.2.8" in affix.establishedBySutras) return true // जरीगृह्यते, जिघृक्षति
         // 1.2.5 असंयोगाल्लिट् कित्: the apit लिट् endings are kit: जगृहतुः, जगृहुः.
         if (context.effectiveContext.rupa.lakara == Lakara.LIT && affix != null && affix.kind == TermKind.PRATYAYA &&

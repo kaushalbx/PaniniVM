@@ -42,7 +42,8 @@ class EkaDasaYogavibhagaTest {
         assertEquals("6.3.46", rule.source.parentSutra)
         assertEquals(1, Ashtadhyayi.registry.sutras.count { it.number == rule.number })
         assertFalse(Ashtadhyayi.cataloguedSutras.any { it.number == rule.number })
-        assertFalse(Ashtadhyayi.registry.sutras.any { it.number == "6.3.76" })
+        // 6.3.76 is एकान्नविंशति; it has no part in एकादश.
+        assertFalse("6.3.76" == rule.number)
         assertTrue(Ashtadhyayi.catalogIssues.none { it.sutra == rule.sutra }, Ashtadhyayi.catalogIssues.toString())
     }
 }

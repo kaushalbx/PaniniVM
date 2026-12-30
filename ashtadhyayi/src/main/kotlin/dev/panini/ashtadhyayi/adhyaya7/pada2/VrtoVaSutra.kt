@@ -30,7 +30,7 @@ object VrtoVaSutra : Sutra<DerivationState, DerivationChange>(
         // लेट् is Vedic and keeps its attested short इट्: तारिषत्.
         // The इट् of सन् is lengthened in any lakāra: विवरीषेत.
         val beforeSan = context.terms.getOrNull(context.terms.indexOfFirst { it.id == "it-agama" } + 1)?.upadesha == "सन्"
-        if ((lakara == Lakara.LIT || lakara == Lakara.LING) && !beforeSan || lakara == Lakara.LET || sutra in context.appliedSutras ||
+        if ((lakara == Lakara.LIT || NaLingiSutra.forbids(lakara)) && !beforeSan || lakara == Lakara.LET || sutra in context.appliedSutras ||
             "7.2.75" in context.appliedSutras) return false // not wanted there (Kāśikā on 7.2.75): चिकरिषति
         val index = context.terms.indexOfFirst { it.id == "it-agama" }
         if (index < 1 || context.terms[index].varnas != listOf(Svara.I)) return false
@@ -38,8 +38,7 @@ object VrtoVaSutra : Sutra<DerivationState, DerivationChange>(
         val upadesha = rootUpadesha(root)
         if (upadesha !in setOf("वृङ्", "वृञ्") && !(upadesha.contains("ॄ") && upadesha != "कॄतँ") && upadesha != "ॠ") return false
         val sic = context.terms.getOrNull(index + 1)
-        val parasmaipadaSic = sic?.upadesha == "सिँच्" && context.terms.last().sourceTingAffix?.pada == PadaType.PARASMAIPADA
-        return !parasmaipadaSic // 7.2.40
+        return !SiciCaParasmaipadeshuSutra.forbids(sic, context.terms.last())
     }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(

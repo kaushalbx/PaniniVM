@@ -636,6 +636,8 @@ class VyakaranamAstBuilder {
         val krtya = vakya.padas.lastOrNull() as? SubantaPada ?: return node
         val stem = krtya.pratipadika as? KridantaPratipadika ?: return node
         if (stem.krtPratyaya !in setOf("तव्यत्", "अनीयर्") || !krtya.sup.supports(Vibhakti.PRATHAMA)) return node
+        // त्वया सत्यम् वक्तव्यम्: with a speaker or hearer as its agent it states someone's duty, and is no work put off by the program.
+        if (vakya.padas.any { pada -> (pada as? SubantaPada)?.let { it.sup.supports(Vibhakti.TRTIYA) && (it.pratipadika as? MulaPratipadika)?.text in setOf("अस्मद्", "युष्मद्") } == true }) return node
         val accusative = mapOf("सुँ" to "अम्", "औ" to "औट्", "जस्" to "शस्")
         deferredCall(vakya, krtya, accusative)?.let { return it }
         val command = vakya.padas.joinToString(" ") { pada ->

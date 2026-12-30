@@ -76,7 +76,8 @@ object Ashtadhyayi {
         SutraStage.THUK_PHONOLOGY,
     )
     val striPratyayaSutras: List<DerivationSutra> =
-        executableSutrasUnder("4.1.3")
+        // 4.1.77–4.1.81 are feminine too, but stand after 4.1.76 तद्धिताः, which 4.1.3 does not govern here.
+        executableSutrasUnder("4.1.3") + executableSutras.filter { (it as? Sutra<*, *>)?.let { s -> s.krama in 410077..410081 || s.number == "7.1.96" } == true } // 7.1.96 goes before 4.1.5: क्रोष्ट्री
     val samasaSutras: List<DerivationSutra> =
         executableSutras.filter { (it as? Sutra<*, *>)?.let { s -> s.chapter == 2 && s.pada in 1..2 } == true }
 
@@ -142,7 +143,8 @@ object Ashtadhyayi {
         when (stage) {
             SutraStage.PRATYAYA_SELECTION -> striPratyayaSutras.at(stage)
             SutraStage.IT_PROCESSING -> executableSutrasAt(stage).filter { sutra ->
-                (sutra as? Sutra<*, *>)?.let { it.chapter == 1 && it.pada == 3 } == true
+                // 7.1.2 makes आयन of the फ of ष्फ: गार्ग्यायणी.
+                (sutra as? Sutra<*, *>)?.let { it.chapter == 1 && it.pada == 3 || it.number == "7.1.2" } == true
             }
             else -> executableSutrasAt(stage)
         }

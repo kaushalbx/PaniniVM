@@ -65,7 +65,7 @@ class OrdinalVarnaConditionTest {
     }
 
     @Test fun `thuk condition retains supported bases and raw it lifecycles`() {
-        for (surface in listOf("चतुर्", "चतुँर्", "चतुर्ऽ", "षष्", "षष्ऽ")) {
+        for (surface in listOf("चतुर्", "चतुँर्", "चतुर्ऽ", "षष्", "षष्ऽ", "कति", "कतिपय")) {
             val original = state(surface)
             assertTrue(ShatKatiKatipayaChaturamThukSutra.matches(original))
             val result = ShatKatiKatipayaChaturamThukSutra.apply(original).state
@@ -75,8 +75,7 @@ class OrdinalVarnaConditionTest {
             assertTrue(result.terms.drop(1).all { it.itProcessingPhase == ItProcessingPhase.RAW_UPADESHA })
             assertFalse(ShatKatiKatipayaChaturamThukSutra.matches(result))
         }
-        // Broader coverage named by the sutra needs separate grammatical implementation.
-        for (surface in listOf("चतुः", "षट्", "कति", "कतिपय"))
+        for (surface in listOf("चतुः", "षट्", "कतिप"))
             assertFalse(ShatKatiKatipayaChaturamThukSutra.matches(state(surface)))
         assertFalse(ShatKatiKatipayaChaturamThukSutra.matches(state("षष्", purana = false)))
     }

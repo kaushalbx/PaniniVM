@@ -38,6 +38,8 @@ data class TingantaDerivationRequest(
     val withoutSvarthaNic: Boolean = false,
     /** The upasargas the caller joins to the form; before some roots they fix its pada (1.3.17–1.3.85): पराजयते. */
     val upasargas: List<String> = emptyList(),
+    /** [dhatu] is a noun, and a verb is made of it in this sense (3.1.8–3.1.21): नमस्यति, शब्दायते, मुण्डयति. */
+    val nama: DerivationalMeaning? = null,
 ) {
     /** Typed input order, retaining unknown entries until validation diagnoses them. */
     val sanadiAffixes: List<SanadiAffix?> get() = sanadiPratyayas.map(SanadiAffix::fromUpadesha)
@@ -81,6 +83,7 @@ data class TingantaDerivationRequest(
                 else -> Kala.VARTAMANA
             },
             rupa = Rupa(purusha = purusha, prayoga = prayoga, vacana = vacana, lakara = lakara, pada = pada),
+            upasargas = upasargas,
             letAugment = letAugment,
             letFormation = letFormation,
             letEOption = letEOption,

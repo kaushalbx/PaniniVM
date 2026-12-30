@@ -27,11 +27,13 @@ object SiciVrddhihParasmaipadesuSutra : Sutra<DerivationState, DerivationChange>
 ), DerivationSutra {
     private val ik: Set<Varna> = setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR)
 
-    override fun matches(context: DerivationState): Boolean {
+    override fun matches(context: DerivationState): Boolean = "7.2.6" !in context.appliedSutras && gives(context)
+
+    internal fun gives(context: DerivationState): Boolean {
         val locus = sicLocus(context) ?: return false
         if (alreadyVrddhi(context, locus.dhatu)) return false
         // 7.2.5: जागृ and श्वि take no vṛddhi before इट्-सिच् (अजागरीत्, अश्वयीत्).
-        if ((locus.withIt || (context.allEffectiveTerms + context.droppedTerms).any { it.id == "it-agama" }) && rootUpadesha(locus.dhatu) in setOf("जागृ", "टुओँश्वि")) return false
+        if ((locus.withIt || (context.allEffectiveTerms + context.droppedTerms).any { it.id == "it-agama" }) && HmyantakshanashvasaSutra.forbids(locus.dhatu)) return false
         return locus.dhatu.varnas.lastOrNull() in ik
     }
 

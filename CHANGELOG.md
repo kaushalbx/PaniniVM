@@ -11,8 +11,24 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **A fold's first value** (§7.6) is said with शून्याद् आरभ्य: `शून्य + ङसिँ आङ् + रभँ + ल्यप् सूची + अम् योग + टा …`. The dative still runs, with the warning `OLDER_FOLD_START` and its fix.
 - **Plugin:** *Say what this is for, and check it…* writes such a purpose; an error code in the console links to its explanation; `भवतु` between two names already set gets a hint that offers स्थापय.
 - **Taddhitas of 4.1–5.4** (339 sūtras new): गौधेर, कौलेयक, नड्वत्, शाद्वल, पाशुक, वासुदेवक, गार्हपत्य, नाव्य, पथिक, विद्याचण, कर्णजाह and many more, each in the sense the speaker states.
-  Most of the affixes that are Vedic only (4.4.111–4.4.144) and many feminines of 4.1 are not in yet. 7.4.13 is new as well (नैषादकर्षुक).
+  7.4.13 is new as well (नैषादकर्षुक).
+- **The rest of the taddhitas of 4.1–5.1** (about 220 sūtras new), so that these five pādas lack only 4.1.1, 4.1.82, 4.1.89 and 4.2.66:
+  - descendants: गोत्र and युवन् told apart by who is alive (4.1.162–4.1.167: गार्ग्य, गार्ग्यायण), गार्ग beside गार्गिक in blame, पाञ्चाली but शूरसेनी with no affix (4.1.176–4.1.178);
+  - places and times: शाकलिक, आङ्गक, काच्छ, आरीहणकीय, पर्वतीय beside पार्वत, हैमन, पूर्वाह्णेतन, द्विवर्षीण beside द्विवार्षिक;
+  - affixes that go by लुक् or लुप्: आमलक the fruit of the आमलकी, पञ्चाल the land, पञ्चकपाल, अष्टक, कठ, and with 1.2.49 the feminine affix of the stem goes too;
+  - numbers and measures: द्विनिष्क beside द्विनैष्किक, and विंशति, त्रिंशत् … शत as 5.1.59 gives them;
+  - the Vedic ones, 4.4.111–4.4.144: पाथ्य, सगर्भ्य, अग्रिय, रेवत्य, नभस्य, सोम्य, सर्वताति, शिवताति.
+- **The feminines of 4.1.7–4.1.81** (new), with a benchmark of 306 words: धीवरी, पञ्चपूली, मनायी, इन्द्राणी, चन्द्रमुखी beside चन्द्रमुखा, वामोरू, युवति.
 - **Accents of compounds** (89 sūtras of 6.2, new) and of the new taddhitas.
+- **The rest of the taddhitas of 5.2–5.4**: अवटीट, निबिड, चिपिट, चूडाल beside चूडावत्, अश्वक, and the endings of compounds. None of 5.2, 5.3 and 5.4 is missing now.
+- **Kṛt, verb and tense rules of 3.1–3.4** (new): none of the four pādas is missing. `KrtSensesTest` has 1,037 words, each with the sūtra that gives it.
+- **Which pada a verb takes** (1.3.12–1.3.93): each rule is a sūtra of its own, and the speaker states the sense where the rule asks for one: संगच्छते, उदायत, कारयते beside कारयति. A desiderative of a causative takes the pada
+  the causative had (1.3.62).
+- **Compounds of 2.1, 2.2, 2.4 and 6.3** (new): only 2.1.2, a rule of accent, is missing from these pādas. The benchmark of compounds has 744 checks.
+- **The aṅga rules of 6.4, 7.1, 7.2 and 7.3** (new), all of them: जरसा beside जरया (7.2.101), क्षुब्ध, धृष्ट beside धर्षित, पूर्ववार्षिक, सौहार्द, न्यङ्कु and भोज्य beside भोग्य, and the Vedic त्राध्वम्, ससनिवांसम्, अक्षाः and ददत्.
+  1.2.4–1.2.26, which say what is कित् and what is not, are sūtras of their own.
+- **3,771 of the 3,959 sūtras** are executable now. **Fixed on the way:** a compound with टाप् after its last member keeps the affix (तदुत्तराभिः), आत्मनेपद comes by 6.3.7 and not 6.3.6, and उवाय stands beside ववौ again (2.4.41).
+- **A second benchmark of prose**: 101 new sentences. The first run had 344 of 394 words and 198 of 243 kārakas right; after corrections 390 of 396 and 235 of 243.
 - **A benchmark of story prose** (`ProseBenchmarkTest`): 160 sentences with every word and kāraka judged by hand. The first run had 502 of 577 words and 274 of 343 kārakas right; now it is 572 of 573 and
   338 of 340, after corrections to the engine and to the data.
 - **Faster:** the lists of derived participles are kept between runs and made again only when the engine that derives them changes.

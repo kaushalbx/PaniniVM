@@ -1,0 +1,14 @@
+package dev.panini.ashtadhyayi.adhyaya3.pada1
+
+import dev.panini.ashtadhyayi.*
+import dev.panini.derivation.*
+
+/** 3.1.150 आशिषि च: जीवतात् जीवकः, नन्दतात् नन्दकः. */
+object AshishiCaVunSutra : KrtAffixSutra(
+    "3.1.150", "आशिषि च",
+    "आशीर्वाद में धातुमात्र से वुन् होता है।",
+    senses = setOf(DerivationalMeaning.KARTR),
+    affixes = listOf("वुन्"), bars = setOf("*"),
+) {
+    override fun applies(it: KrtAsk) = it.says(DerivationalEnvironment.ASHIH) && !it.says(DerivationalEnvironment.SAMJNA)
+}

@@ -26,7 +26,9 @@ object AshvadibhyahPhanySutra : Sutra<DerivationState, DerivationChange>(
         HasRequestedMeaning(DerivationalMeaning.GOTRA).matches(context) &&
             context.terms.any { it.kind == TermKind.PRATIPADIKA && GanaPatha.isEligibleMember(60, it.surface, it.lexicalUses) &&
                 // The list has it only for आत्रेय (भरद्वाजे आत्रेये); elsewhere भारद्वाज by 4.1.104.
-                it.surface != "भरद्वाज" } &&
+                it.surface != "भरद्वाज" &&
+                // आर्जुनि of the Bharatas has इञ् (Kāśikā on 2.4.66).
+                !(it.surface == "अर्जुन" && dev.panini.derivation.DerivationalEnvironment.PRACYA_BHARATA in context.context.environments) } &&
             context.allEffectiveTerms.none { it.kind == TermKind.PRATYAYA }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(

@@ -77,7 +77,7 @@ object ChutuSutra : Sutra<DerivationState, DerivationChange>(
     private fun hasTaughtSubstitute(term: dev.panini.derivation.DerivationTerm) = term.createdBySutra?.substringBefore('.') in setOf("4", "5") &&
         (term.varnas.first() in setOf(Vyanjana.CHA, Vyanjana.DDHA, Vyanjana.TTHA) ||
             // The Kāśikā on 1.3.7: taught apart from 1.3.6 to show that it does not always hold: विद्याचुञ्चु, विद्याचण, कर्णजाह.
-            term.upadesha in setOf("चुञ्चुप्", "चणप्", "जाहच्"))
+            term.upadesha in setOf("चुञ्चुप्", "चणप्", "जाहच्", "टीटच्", "चरट्", "जातीयर्"))
 
     private fun isCu(varna: Varna): Boolean = varna in setOf(Vyanjana.CA, Vyanjana.CHA, Vyanjana.JA, Vyanjana.JHA, Vyanjana.NYA)
     private fun isTtu(varna: Varna): Boolean = varna in setOf(Vyanjana.TTA, Vyanjana.TTHA, Vyanjana.DDA, Vyanjana.DDHA, Vyanjana.NNA)

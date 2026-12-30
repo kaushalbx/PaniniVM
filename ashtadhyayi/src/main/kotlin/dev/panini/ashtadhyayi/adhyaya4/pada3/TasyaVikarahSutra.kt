@@ -7,5 +7,5 @@ import dev.panini.derivation.*
 object TasyaVikarahSutra : TaddhitaAffixSutra(
     "4.3.134", "तस्य विकारः",
     "षष्ठ्यन्त से उसका विकार अर्थ में अण् होता है।",
-    setOf(DerivationalMeaning.VIKARA), listOf("अण्"), general = true,
+    setOf(DerivationalMeaning.VIKARA, DerivationalMeaning.PHALA), listOf("अण्"), general = true,
 )

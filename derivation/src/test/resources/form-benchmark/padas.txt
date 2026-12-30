@@ -1,0 +1,180 @@
+# 1.3.12-1.3.93, from the examples and counterexamples of the Kāśikā, not from the engine.
+# Where a rule asks for a sense and the row does not state it, both padas are open (आह्वयति, of a call; आह्वयते, of a challenge).
+# upasargas|Dhātupāṭha id|lakāra|sanādi affix|senses|the third person: every pada the rules allow, parasmaipada first; "& pl" asks for the plural
+|02.0011|LAT|||आस्ते
+|02.0013|LAT|||वस्ते
+|02.0026|LAT|||शेते
+नि|06.0160|LAT|||निविशते
+नि|06.0160|LANG|||न्यविशत
+प्र|06.0160|LAT|||प्रविशति
+परि|09.0001|LAT|||परिक्रीणीते
+वि|09.0001|LAT|||विक्रीणीते
+अव|09.0001|LAT|||अवक्रीणीते
+वि|01.0642|LAT|||विजयते
+परा|01.0642|LAT|||पराजयते
+|01.0642|LAT|||जयति
+वि+अति|09.0016|LAT||KARMA_VYATIHARA pl|व्यतिलुनते
+वि+अति|01.1137|LAT||KARMA_VYATIHARA pl|व्यतिगच्छन्ति
+वि+अति|02.0002|LAT||KARMA_VYATIHARA pl|व्यतिघ्नन्ति
+वि+अति|01.0822|LAT||KARMA_VYATIHARA pl|व्यतिहसन्ति
+वि+अति|01.0381|LAT||KARMA_VYATIHARA pl|व्यतिपठन्ति
+वि+अति|09.0016|LAT||KARMA_VYATIHARA ITARETARA_UPAPADA PARARTHA pl|व्यतिलुनन्ति
+आङ्|03.0010|LAT||ASYA_VIHARANA PARARTHA|आददाति
+अनु|01.0405|LAT|||अनुक्रीडते
+सम्|01.0405|LAT||KUJANA pl|संक्रीडन्ति
+सम्|01.1077|LAT|||संतिष्ठते
+अव|01.1077|LAT|||अवतिष्ठते
+प्र|01.1077|LAT|||प्रतिष्ठते
+वि|01.1077|LAT|||वितिष्ठते
+|01.1077|LAT||PRAKASHANA|तिष्ठते
+|01.1077|LAT|||तिष्ठति
+उप|01.1077|LAT||AKARMAKA|उपतिष्ठते
+उप|01.1077|LAT||SAKARMAKA|उपतिष्ठति उपतिष्ठते
+उप|01.1077|LAT||SAKARMAKA MANTRAKARANA|उपतिष्ठते
+उद्|01.1140|LAT||AKARMAKA|उत्तपते
+उद्|01.1140|LAT||SAKARMAKA|उत्तपति
+उद्|01.1140|LAT||SAKARMAKA SVANGA_KARMAN|उत्तपते
+वि|01.1140|LAT||AKARMAKA|वितपते
+आङ्|01.1139|LAT||AKARMAKA|आयच्छते
+आङ्|02.0002|LAT||AKARMAKA|आहते
+आङ्|02.0002|LAT||SAKARMAKA|आहन्ति
+सम्|01.1137|LAT||AKARMAKA|संगच्छते
+सम्|01.1137|LAT||SAKARMAKA|संगच्छति
+सम्|06.0016|LAT||AKARMAKA|समृच्छते
+सम्|01.1092|LAT||AKARMAKA|संशृणुते
+नि|01.1163|LAT|||निह्वयते
+सम्|01.1163|LAT|||संह्वयते
+उप|01.1163|LAT|||उपह्वयते
+वि|01.1163|LAT|||विह्वयते
+आङ्|01.1163|LAT||SPARDHA|आह्वयते
+आङ्|01.1163|LAT||PARARTHA|आह्वयति आह्वयते
+उद्|08.0010|LAT||GANDHANA PARARTHA|उत्कुरुते
+अधि|08.0010|LIT||PRASAHANA PARARTHA|अधिचक्रे
+वि|08.0010|LAT||SHABDA_KARMAN SAKARMAKA PARARTHA|विकुरुते
+वि|08.0010|LAT||SAKARMAKA PARARTHA|विकरोति विकुरुते
+वि|08.0010|LAT||AKARMAKA PARARTHA pl|विकुर्वते
+उप|01.1049|LAT||SAMMANANA PARARTHA|उपनयते
+वि|01.1049|LAT||KARTRSTHA_KARMAN PARARTHA|विनयते
+वि|01.1049|LAT||PARARTHA|विनयति
+|01.0545|LAT||VRTTI_SARGA_TAYANA|क्रमते
+उप|01.0545|LAT||VRTTI_SARGA_TAYANA|उपक्रमते
+परा|01.0545|LAT||VRTTI_SARGA_TAYANA|पराक्रमते
+सम्|01.0545|LAT||VRTTI_SARGA_TAYANA|संक्रामति
+आङ्|01.0545|LAT||UDGAMANA|आक्रमते
+वि|01.0545|LAT||PADAVIHARANA|विक्रमते
+प्र|01.0545|LAT||ADIKARMAN|प्रक्रमते
+उप|01.0545|LAT||ADIKARMAN|उपक्रमते
+|01.0545|LAT|||क्रामति क्रमते
+अप|09.0043|LAT||APAHNAVA|अपजानीते
+|09.0043|LAT||PARARTHA|जानाति
+|09.0043|LAT||PARARTHA AKARMAKA|जानीते
+सम्|09.0043|LAT||ADHYANA|संजानाति
+|01.1164|LAT||BHASANA|वदते
+|01.1164|LAT|||वदति
+सम्+प्र|01.1164|LAT||SAMUCCARANA pl|संप्रवदन्ते
+सम्+प्र|01.1164|LAT||pl|संप्रवदन्ति
+अनु|01.1164|LAT||AKARMAKA|अनुवदते
+अनु|01.1164|LAT||SAKARMAKA|अनुवदति
+वि+प्र|01.1164|LAT||VIPRALAPA pl|विप्रवदन्ति विप्रवदन्ते
+अव|06.0146|LAT|||अवगिरते
+|06.0146|LAT|||गिरति
+सम्|06.0146|LAT||PRATIJNANA|संगिरते
+उद्|01.0640|LAT||SAKARMAKA|उच्चरते
+उद्|01.0640|LAT||AKARMAKA|उच्चरति
+सम्|01.0640|LAT||TRTIYA_YOGA|संचरते
+सम्+प्र|01.1079|LAT||CATURTHY_ARTHA|संप्रयच्छते
+उप|01.1139|LAT||SVAKARANA|उपयच्छते
+|09.0043|LAT|सन्||जिज्ञासते
+|01.1092|LAT|सन्||शुश्रूषते
+|01.1082|LAT|सन्||सुस्मूर्षते
+|01.1143|LAT|सन्||दिदृक्षते
+अनु|09.0043|LAT|सन्||अनुजिज्ञासति
+प्रति|01.1092|LAT|सन्||प्रतिशुश्रूषति
+आङ्|01.1092|LAT|सन्||आशुश्रूषति
+|06.0164|LAT|||शीयते
+|06.0164|LANG|||अशीयत
+|06.0164|LRT|||शत्स्यति
+|06.0139|LAT|||म्रियते
+|06.0139|LUNG|||अमृत
+|06.0139|LING||ASHIS|मृषीष्ट
+|06.0139|LRT|||मरिष्यति
+|06.0139|LRNG|||अमरिष्यत्
+|02.0011|LAT|सन्||आसिसिषते
+नि|06.0160|LAT|सन्||निविविक्षते
+|06.0164|LAT|सन्||शिशत्सति
+|06.0139|LAT|सन्||मुमूर्षति
+|01.0694|LIT|||ईक्षाञ्चक्रे
+प्र|07.0007|LAT||PARARTHA|प्रयुङ्क्ते
+उप|07.0007|LAT||PARARTHA|उपयुङ्क्ते
+प्र|07.0007|LAT||PARARTHA YAJNAPATRA|प्रयुनक्ति
+सम्|07.0007|LAT||PARARTHA|संयुनक्ति
+सम्|02.0032|LAT|||संक्ष्णुते
+|02.0032|LAT|||क्ष्णौति
+|07.0017|LAT||BHOJANA|भुङ्क्ते
+|07.0017|LAT||AVANA|भुनक्ति
+|03.0002|LAT|णिच्|HETUBHAYA PARARTHA|भीषयते
+वि|01.1099|LAT|णिच्|HETUBHAYA PARARTHA|विस्मापयते
+|04.0161|LAT|णिच्|PRALAMBHANA PARARTHA|गर्धयते
+|04.0161|LAT|णिच्|PARARTHA|गर्धयति
+|01.0216|LAT|णिच्|PRALAMBHANA PARARTHA|वञ्चयते
+|08.0010|LAT|णिच्|MITHYA_ABHYASA PARARTHA|कारयते
+|08.0010|LAT|णिच्|PARARTHA|कारयति
+|08.0010|LAT|णिच्|KARTR_ABHIPRAYA|कारयते
+|01.1157|LAT||KARTR_ABHIPRAYA|यजते
+|01.1157|LAT||PARARTHA pl|यजन्ति
+|01.1157|LAT||UPAPADA_PHALA|यजति यजते
+|08.0010|LAT||UPAPADA_PHALA|करोति कुरुते
+अप|01.1164|LAT||KARTR_ABHIPRAYA|अपवदते
+अप|01.1164|LAT||PARARTHA|अपवदति
+सम्|01.1139|LAT||KARTR_ABHIPRAYA|संयच्छते
+उद्|01.1139|LAT||KARTR_ABHIPRAYA|उद्यच्छते
+उद्|01.1139|LAT||KARTR_ABHIPRAYA GRANTHA|उद्यच्छति
+|09.0043|LAT||KARTR_ABHIPRAYA|जानीते
+अनु|08.0010|LAT||KARTR_ABHIPRAYA|अनुकरोति
+परा|08.0010|LAT||KARTR_ABHIPRAYA|पराकरोति
+अभि|06.0005|LAT||KARTR_ABHIPRAYA|अभिक्षिपति
+प्रति|06.0005|LAT||KARTR_ABHIPRAYA|प्रतिक्षिपति
+अति|06.0005|LAT||KARTR_ABHIPRAYA|अतिक्षिपति
+आङ्|06.0005|LAT||KARTR_ABHIPRAYA|आक्षिपते
+प्र|01.1159|LAT||KARTR_ABHIPRAYA|प्रवहति
+आङ्|01.1159|LAT||KARTR_ABHIPRAYA|आवहते
+परि|04.0060|LAT||KARTR_ABHIPRAYA|परिमृष्यति
+आङ्|04.0060|LAT||KARTR_ABHIPRAYA|आमृष्यते
+वि|01.0989|LAT|||विरमति
+आङ्|01.0989|LAT|||आरमति
+परि|01.0989|LAT|||परिरमति
+अभि|01.0989|LAT|||अभिरमते
+उप|01.0989|LAT||AKARMAKA|उपरमति उपरमते
+उप|01.0989|LAT||SAKARMAKA|उपरमति
+|04.0068|LAT|णिच्|KARTR_ABHIPRAYA|बोधयति
+|04.0069|LAT|णिच्|KARTR_ABHIPRAYA|योधयति
+|04.0091|LAT|णिच्|KARTR_ABHIPRAYA|नाशयति
+|04.0044|LAT|णिच्|KARTR_ABHIPRAYA|जनयति
+अधि|02.0041|LAT|णिच्|KARTR_ABHIPRAYA|अध्यापयति
+|01.1111|LAT|णिच्|KARTR_ABHIPRAYA|प्रावयति
+|01.1095|LAT|णिच्|KARTR_ABHIPRAYA|द्रावयति
+|01.1090|LAT|णिच्|KARTR_ABHIPRAYA|स्रावयति
+|07.0017|LAT|णिच्|KARTR_ABHIPRAYA|भोजयति
+|01.0924|LAT|णिच्|KARTR_ABHIPRAYA|चलयति
+|01.0435|LAT|णिच्|KARTR_ABHIPRAYA|कम्पयति
+|02.0001|LAT|णिच्|KARTR_ABHIPRAYA|आदयते
+|02.0011|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|आसयति
+|02.0026|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|शाययति
+|04.0080|LAT|णिच्|KARTR_ABHIPRAYA|शोषयते
+|01.1074|LAT|णिच्|KARTR_ABHIPRAYA|पाययते
+|04.0100|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|दमयते
+आङ्|04.0107|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|आयासयते
+परि|04.0095|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|परिमोहयते
+|01.0847|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|रोचयते
+|04.0010|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|नर्तयते
+|01.1164|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|वादयते
+|01.1160|LAT|णिच्|KARTR_ABHIPRAYA CITTAVAT_KARTR|वासयते
+|01.1050|LAT|णिच्|KARTR_ABHIPRAYA|धापयते
+वि|01.0842|LUNG|||व्यद्युतत् व्यद्योतिष्ट
+|01.0862|LRT|||वर्त्स्यति वर्तिष्यते
+|01.0862|LRNG|||अवर्त्स्यत् अवर्तिष्यत
+|01.0862|LAT|सन्||विवृत्सति विवर्तिषते
+|01.0862|LAT|||वर्तते
+|01.0866|LUT|||कल्प्ता कल्पिता
+|01.0866|LRT|||कल्प्स्यति कल्पिष्यते
+|01.0866|LAT|सन्||चिकॢप्सति चिकल्पिषते

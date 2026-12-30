@@ -12,7 +12,7 @@ import dev.panini.sutra.SutraType
 
 /**
  * 4.1.3: स्त्रियाम्.
- * Adhikāra sūtra governing feminine suffix rules through 4.1.75.
+ * Adhikāra sūtra governing the feminine affixes; the last ones, 4.1.77–4.1.81, stand past 4.1.76 and state the feminine themselves.
  */
 object StriyamSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.1.3",

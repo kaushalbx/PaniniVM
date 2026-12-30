@@ -1,6 +1,5 @@
 package dev.panini.ashtadhyayi
 
-import dev.panini.ashtadhyayi.adhyaya5.pada3.EdhaccaSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada3.SankhyayascavidhartheDhaSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.DvitrichaturbhyahSucSutra
 import dev.panini.ashtadhyayi.adhyaya5.pada4.SankhyayahKriyaAbhyavrttiKrtvasucSutra
@@ -31,15 +30,15 @@ class NumeralTaddhitaTest {
     }
 
     @Test
-    fun `test EdhaccaSutra matches eka and derives ekadha`() {
+    fun `test SankhyayascavidhartheDhaSutra matches eka and derives ekadha`() {
         val state = DerivationState(
             terms = listOf(
                 DerivationTerm(id = "s1", surface = "एक", kind = TermKind.PRATIPADIKA, upadesha = "एक")
             ),
             samjnas = setOf(SamjnaAssignment("s1", Samjna.TADDHITA))
         )
-        assertTrue(EdhaccaSutra.matches(state))
-        val change = EdhaccaSutra.apply(state)
+        assertTrue(SankhyayascavidhartheDhaSutra.matches(state))
+        val change = SankhyayascavidhartheDhaSutra.apply(state)
         assertEquals("धा", change.state.terms.last().surface)
     }
 

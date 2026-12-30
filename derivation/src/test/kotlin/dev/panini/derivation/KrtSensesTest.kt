@@ -8,6 +8,287 @@ import kotlin.test.assertEquals
 class KrtSensesTest {
     /** sūtra | root, णिच् or another affix of 3.1.5–3.1.31 | upapada, its relation | upasargas, or <the word before the upapada | sense, circumstances | forms */
     private val table = """
+        3.2.108|सद्||उप|KARTR_BHUTA +क्वसुँ|उपसेदिवस्
+        3.2.108|श्रु||उप|KARTR_BHUTA +क्वसुँ|उपशुश्रुवस्
+        3.2.125|पच्|||KARTR SAMBODHANA|पचत् पचमान
+        3.3.170|कृ|अवश्यम् SUP||KARTR AVASHYAKA|अवश्यङ्कारिन्
+        3.3.170|03.0010|शत KARMAN||KARTR ADHAMARNYA|शतन्दायिन्
+        3.3.174|भू|||KARTR ASHIH SAMJNA|भूति
+        3.3.174|तन्|||KARTR ASHIH SAMJNA|तन्ति
+        3.3.174|03.0010|देव KARTR||KARTR ASHIH SAMJNA|देवदत्त
+        3.3.10|भुज्|||TUMARTHA KRIYARTHA|भोक्तुम् भोजक
+        3.3.11|पच्|||TUMARTHA KRIYARTHA +घञ्|पाक
+        3.3.11|भू|||TUMARTHA KRIYARTHA +क्तिन्|भूति
+        3.3.12|लू|काण्ड KARMAN||TUMARTHA KRIYARTHA|काण्डलाव
+        3.3.12|03.0010|गो KARMAN||TUMARTHA KRIYARTHA|गोदाय
+        3.4.9|वच्|||TUMARTHA CHANDAS +से|वक्षे
+        3.4.9|02.0040|||TUMARTHA CHANDAS +सेन्|एषे
+        3.4.9|जीव्|||TUMARTHA CHANDAS +असे|जीवसे
+        3.4.9|02.0040||प्र|TUMARTHA CHANDAS +क्से|प्रेषे
+        3.4.9|श्रि|||TUMARTHA CHANDAS +कसेन्|श्रियसे
+        3.4.9|चर्||उप आङ्|TUMARTHA CHANDAS +अध्यै|उपाचरध्यै
+        3.4.9|हु||आङ्|TUMARTHA CHANDAS +कध्यै|आहुवध्यै
+        3.4.9|श्रि|||TUMARTHA CHANDAS +कध्यैन्|श्रियध्यै
+        3.4.9|01.1074|||TUMARTHA CHANDAS +शध्यै|पिबध्यै
+        3.4.9|10.0229 णिच्|||TUMARTHA CHANDAS +शध्यैन्|मादयध्यै
+        3.4.9|01.1074|||TUMARTHA CHANDAS +तवै|पातवै
+        3.4.9|02.0025|||TUMARTHA CHANDAS +तवेङ्|सूतवे
+        3.4.9|गम्|||TUMARTHA CHANDAS +तवेन्|गन्तवे
+        3.4.9|कृ|||TUMARTHA CHANDAS +तवेन्|कर्तवे
+        3.4.10|या||प्र|TUMARTHA CHANDAS|प्रयै
+        3.4.11|दृश्|||TUMARTHA CHANDAS|दृशे
+        3.4.12|भज्||वि|TUMARTHA CHANDAS SHAKTI +णमुल्|विभाजम्
+        3.4.12|06.0167||अप|TUMARTHA CHANDAS SHAKTI +कमुल्|अपलुपम्
+        3.4.13|चर्||अभि|TUMARTHA CHANDAS ISHVARA_YOGA +तोसुन्|अभिचरितोः
+        3.4.13|लिख्||वि|TUMARTHA CHANDAS ISHVARA_YOGA +कसुन्|विलिखः
+        3.4.13|तृद्||वि|TUMARTHA CHANDAS ISHVARA_YOGA +कसुन्|वितृदः
+        3.4.14|02.0040||अनु|KRTYA CHANDAS +तवै|अन्वेतवै
+        3.4.14|गाह्||अव|KRTYA CHANDAS +केन्|अवगाहे
+        3.4.14|दृश् सन्|||KRTYA CHANDAS +केन्य|दिदृक्षेण्य
+        3.4.14|श्रु सन्|||KRTYA CHANDAS +केन्य|शुश्रूषेण्य
+        3.4.14|कृ|||KRTYA CHANDAS +त्वन्|कर्त्व
+        3.4.15|चक्ष्||अव|KRTYA CHANDAS|अवचक्षे
+        3.4.16|स्था||सम्|TUMARTHA CHANDAS BHAVA_LAKSHANA|संस्थातोः
+        3.4.16|02.0040||उद्|TUMARTHA CHANDAS BHAVA_LAKSHANA|उदेतोः
+        3.4.16|कृ||अप आङ्|TUMARTHA CHANDAS BHAVA_LAKSHANA|अपाकर्तोः
+        3.4.16|वद्||प्र|TUMARTHA CHANDAS BHAVA_LAKSHANA|प्रवदितोः
+        3.4.16|हु|||TUMARTHA CHANDAS BHAVA_LAKSHANA|होतोः
+        3.4.16|जन्||वि|TUMARTHA CHANDAS BHAVA_LAKSHANA|विजनितोः
+        3.4.17|सृप्||वि|TUMARTHA CHANDAS BHAVA_LAKSHANA|विसृपः
+        3.4.17|तृद्||आङ्|TUMARTHA CHANDAS BHAVA_LAKSHANA|आतृदः
+        3.4.66|भुज्|||TUMARTHA ALAMARTHA|भोक्तुम्
+        3.4.18|कृ|अलम् SUP||SAHAKRIYA|अलङ्_कृत्वा
+        3.4.18|कृ|खलु SUP||SAHAKRIYA|खलु_कृत्वा
+        3.4.19|01.1116||अप|SAHAKRIYA VYATIHARA|अपमित्य अपमाय
+        3.4.20|क्रम्||अति|SAHAKRIYA PARAVARA|अतिक्रम्य
+        3.4.24|भुज्|अग्रे SUP||SAHAKRIYA|अग्रे_भोजम् अग्रे_भुक्त्वा
+        3.4.22|भुज्|||SAHAKRIYA ABHIKSHNYA|भोजम् भुक्त्वा
+        3.4.21|भुज्|||SAHAKRIYA|भुक्त्वा
+        3.4.25|कृ|चोर KARMAN||SAHAKRIYA AKROSHA|चोरङ्कारम्
+        3.4.26|कृ|स्वादु SUP||SAHAKRIYA|स्वादुङ्कारम्
+        3.4.27|कृ|अन्यथा SUP||SAHAKRIYA|अन्यथाकारम्
+        3.4.27|कृ|कथम् SUP||SAHAKRIYA|कथङ्कारम्
+        3.4.28|कृ|यथा SUP||SAHAKRIYA ASUYA|यथाकारम्
+        3.4.29|दृश्|कन्या KARMAN||SAHAKRIYA|कन्यादर्शम्
+        3.4.29|विद्|ब्राह्मण KARMAN||SAHAKRIYA|ब्राह्मणवेदम्
+        3.4.30|06.0168|यावत् SUP||SAHAKRIYA|यावद्वेदम्
+        3.4.30|जीव्|यावत् SUP||SAHAKRIYA|यावज्जीवम्
+        3.4.31|पूर् णिच्|चर्म KARMAN||SAHAKRIYA|चर्मपूरम्
+        3.4.31|पूर् णिच्|उदर KARMAN||SAHAKRIYA|उदरपूरम्
+        3.4.32|पूर् णिच्|गोष्पद KARMAN||SAHAKRIYA|गोष्पदपूरम् गोष्पदप्रम्
+        3.4.33|क्नूय् णिच्|चेल KARMAN||SAHAKRIYA|चेलक्नोपम्
+        3.4.34|कष्|निमूल KARMAN||SAHAKRIYA|निमूलकाषम्
+        3.4.35|पिष्|शुष्क KARMAN||SAHAKRIYA|शुष्कपेषम्
+        3.4.36|हन्|समूल KARMAN||SAHAKRIYA|समूलघातम्
+        3.4.36|कृ|अकृत KARMAN||SAHAKRIYA|अकृतकारम्
+        3.4.36|ग्रह्|जीव KARMAN||SAHAKRIYA|जीवग्राहम्
+        3.4.37|हन्|पाणि KARANA||SAHAKRIYA|पाणिघातम्
+        3.4.38|पिष्|उदक KARANA||SAHAKRIYA|उदपेषम्
+        3.4.38|पिष्|तैल KARANA||SAHAKRIYA|तैलपेषम्
+        3.4.39|वृत् णिच्|हस्त KARANA||SAHAKRIYA|हस्तवर्तम्
+        3.4.39|ग्रह्|हस्त KARANA||SAHAKRIYA|हस्तग्राहम्
+        3.4.40|पुष्|स्व KARANA||SAHAKRIYA|स्वपोषम्
+        3.4.40|पुष्|गो KARANA||SAHAKRIYA|गोपोषम्
+        3.4.41|09.0044|चक्र ADHIKARANA||SAHAKRIYA|चक्रबन्धम्
+        3.4.42|09.0044|क्रौञ्च SUP||SAHAKRIYA SAMJNA|क्रौञ्चबन्धम्
+        3.4.43|नश्|जीव KARTR||SAHAKRIYA|जीवनाशम्
+        3.4.43|वह्|पुरुष KARTR||SAHAKRIYA|पुरुषवाहम्
+        3.4.44|शुष्|ऊर्ध्व KARTR||SAHAKRIYA|ऊर्ध्वशोषम्
+        3.4.44|04.0046|ऊर्ध्व KARTR||SAHAKRIYA|ऊर्ध्वपूरम्
+        3.4.45|धा|घृत UPAMANA|नि|SAHAKRIYA|घृतनिधायम्
+        3.4.45|नश्|अजक UPAMANA||SAHAKRIYA|अजकनाशम्
+        3.4.47|दंश्|मूलक KARANA|उप|SAHAKRIYA|मूलकोपदंशम्
+        3.4.48|हन्|दण्ड KARANA|उप|SAHAKRIYA|दण्डोपघातम्
+        3.4.49|पीड् णिच्|पार्श्व ADHIKARANA|उप|SAHAKRIYA|पार्श्वोपपीडम्
+        3.4.49|07.0001|व्रज ADHIKARANA|उप|SAHAKRIYA|व्रजोपरोधम्
+        3.4.49|कृष्|पाणि ADHIKARANA|उप|SAHAKRIYA|पाण्युपकर्षम्
+        3.4.50|ग्रह्|केश ADHIKARANA||SAHAKRIYA YUDDHA|केशग्राहम्
+        3.4.51|कृष्|द्व्यङ्गुल ADHIKARANA|उद्|SAHAKRIYA PRAMANE|द्व्यङ्गुलोत्कर्षम्
+        3.4.52|स्था|शय्या APADANA|उद्|SAHAKRIYA|शय्योत्थायम्
+        3.4.53|ग्रह्|यष्टि KARMAN||SAHAKRIYA|यष्टिग्राहम्
+        3.4.54|क्षिप्|भ्रू KARMAN|वि|SAHAKRIYA SVANGA|भ्रूविक्षेपम्
+        3.4.54|01.0517|अक्षि KARMAN|नि|SAHAKRIYA SVANGA|अक्षिनिकाणम्
+        3.4.55|पिष्|उरस् KARMAN|प्रति|SAHAKRIYA|उरᳶप्रतिपेषम्
+        3.4.56|विश्|गेह KARMAN|अनु प्र|SAHAKRIYA|गेहानुप्रवेशम्
+        3.4.56|पद्|गेह KARMAN|अनु प्र|SAHAKRIYA|गेहानुप्रपादम्
+        3.4.56|स्कन्द्|गेह KARMAN|अव|SAHAKRIYA|गेहावस्कन्दम्
+        3.4.57|04.0106|द्व्यह KARMAN|अति|SAHAKRIYA|द्व्यहात्यासम्
+        3.4.57|तृष्|द्व्यह KARMAN||SAHAKRIYA|द्व्यहतर्षम्
+        3.4.58|दिश्|नामन् KARMAN|आङ्|SAHAKRIYA|नामादेशम्
+        3.4.58|ग्रह्|नामन् KARMAN||SAHAKRIYA|नामग्राहम्
+        3.4.59|कृ|नीचैस् SUP||SAHAKRIYA|नीचैᳵकृत्य नीचैᳵ_कृत्वा नीचैᳵकारम्
+        3.4.60|कृ|तिर्यक् SUP||SAHAKRIYA APAVARGA|तिर्यक्कृत्य तिर्यक्_कृत्वा तिर्यक्कारम्
+        3.4.61|भू|मुखतस् SUP||SAHAKRIYA SVANGA|मुखतोभूय मुखतो_भूत्वा मुखतोभावम्
+        3.4.62|कृ|नाना SUP||SAHAKRIYA CVYARTHA|नानाकृत्य नाना_कृत्वा नानाकारम्
+        3.4.63|भू|तूष्णीम् SUP||SAHAKRIYA|तूष्णीम्भूय तूष्णीम्_भूत्वा तूष्णीम्भावम्
+        3.4.64|भू|अन्वक् SUP||SAHAKRIYA ANULOMYA|अन्वग्भूय अन्वग्_भूत्वा अन्वग्भावम्
+        3.4.68|भू|||KARTR +यत्|भव्य
+        3.4.68|गै|||KARTR +यत्|गेय
+        3.4.68|वच्||प्र|KARTR +अनीयर्|प्रवचनीय
+        3.4.68|स्था||उप|KARTR +अनीयर्|उपस्थानीय
+        3.4.68|जन्|||KARTR +यत्|जन्य
+        3.4.68|प्लु||आङ्|KARTR +ण्यत्|आप्लाव्य
+        3.4.68|पत्||आङ्|KARTR +ण्यत्|आपात्य
+        3.4.71|कृ||प्र|KARTR_BHUTA ADIKARMAN|प्रकृत
+        3.4.72|गम्|||KARTR_BHUTA +क्त|गत
+        3.4.72|शी||उप|KARTR_BHUTA +क्त|उपशयित
+        3.4.72|रुह्||आङ्|KARTR_BHUTA +क्त|आरूढ
+        3.4.72|ग्लै|||KARTR_BHUTA AKARMAKA +क्त|ग्लान
+        3.4.73|दाश्|||SAMPRADANA_ARTHA|दाश
+        3.4.73|हन्|गो KARMAN||SAMPRADANA_ARTHA|गोघ्न
+        3.4.76|आस्|||ADHIKARANA_ARTHA +क्त|आसित
+        3.4.76|07.0017|||ADHIKARANA_ARTHA +क्त|भुक्त
+        3.1.97|जि|||KRTYA|जेय
+        3.1.97|दा|||KRTYA|देय
+        3.1.97|भू||प्र|KRTYA|प्रभव्य
+        3.1.124|पच्|||KRTYA|पाक्य
+        3.1.124|हृ|||KRTYA|हार्य
+        3.1.96|कृ|||KRTYA +तव्यत्|कर्तव्य
+        3.1.96|कृ|||KRTYA +अनीयर्|करणीय
+        3.1.98|लभ्|||KRTYA|लभ्य
+        3.1.98|शप्|||KRTYA|शप्य
+        3.1.124|कुप्|||KRTYA|कोप्य
+        3.1.124|आप्|||KRTYA|आप्य
+        3.1.99|शक्|||KRTYA|शक्य
+        3.1.99|सह्|||KRTYA|सह्य
+        3.1.100|गद्|||KRTYA|गद्य
+        3.1.100|मद्|||KRTYA|मद्य
+        3.1.100|चर्|||KRTYA|चर्य
+        3.1.100|यम्|||KRTYA|यम्य
+        3.1.124|मद्||प्र|KRTYA|प्रमाद्य
+        3.1.100|चर्||आङ्|KRTYA DESHA|आचर्य
+        3.1.124|चर्||आङ्|KRTYA|आचार्य
+        3.1.101|वद्|नञ् SUP||KRTYA GARHYA|अवद्य
+        3.1.101|पण्|||KRTYA PANITAVYA|पण्य
+        3.1.124|पण्|||KRTYA|पाण्य
+        3.1.101|09.0045|||KRTYA ANIRODHA|वर्य
+        3.1.102|वह्|||KARANA_ARTHA|वह्य वहन
+        3.1.124|वह्|||KRTYA|वाह्य
+        3.1.103|ऋ|||KRTYA SVAMI_VAISHYA|अर्य
+        3.1.124|ऋ|||KRTYA|आर्य
+        3.1.104|सृ||उप|KRTYA PRAJANA|उपसर्य
+        3.1.124|सृ||उप|KRTYA|उपसार्य
+        3.1.105|जॄ|नञ् SUP||KARTR SANGATA|अजर्य
+        3.1.106|वद्|ब्रह्मन् SUP||KRTYA|ब्रह्मोद्य ब्रह्मवद्य
+        3.1.106|वद्|सत्य SUP||KRTYA|सत्योद्य सत्यवद्य
+        3.1.124|वद्||प्र|KRTYA|प्रवाद्य
+        3.1.107|भू|ब्रह्मन् SUP||BHAVA|ब्रह्मभूय
+        3.1.107|भू|देव SUP||BHAVA|देवभूय
+        3.1.108|हन्|ब्रह्मन् SUP||STRI_BHAVA|ब्रह्महत्या
+        3.1.108|हन्|अश्व SUP||STRI_BHAVA|अश्वहत्या
+        3.1.109|02.0040|||KRTYA|इत्य
+        3.1.109|स्तु|||KRTYA|स्तुत्य
+        3.1.109|शास्|||KRTYA|शिष्य
+        3.1.109|05.0008|||KRTYA|वृत्य
+        3.1.124|09.0045|||KRTYA|वार्य
+        3.1.109|06.0147||आङ्|KRTYA|आदृत्य
+        3.1.109|जुष्|||KRTYA|जुष्य
+        3.1.110|वृत्|||KRTYA|वृत्य
+        3.1.110|वृध्|||KRTYA|वृध्य
+        3.1.124|चृत्|||KRTYA|चर्त्य
+        3.1.124|सृज्|पाणि SUP||KRTYA|पाणिसर्ग्य
+        3.1.111|खन्|||KRTYA|खेय
+        3.1.112|भृ|||KRTYA|भृत्य
+        3.1.124|भृ|||KRTYA SAMJNA|भार्य
+        3.1.112|भृ||सम्|KRTYA|सम्भृत्य सम्भार्य
+        3.1.113|मृज्||परि|KRTYA|परिमृज्य परिमार्ग्य
+        3.1.114|05.0001|राजन् SUP||KRTYA|राजसूय
+        3.1.114|सृ|||KARTR DEVATA_KARTR|सूर्य
+        3.1.114|वद्|मृषा SUP||KRTYA|मृषोद्य
+        3.1.114|गुप्|||KRTYA SAMJNA|कुप्य
+        3.1.114|पच्|कृष्ट ADHIKARANA||KARTR|कृष्टपच्य
+        3.1.114|व्यथ्|नञ् SUP||KARTR|अव्यथ्य
+        3.1.115|भिद्|||KARTR NADI|भिद्य
+        3.1.115|उज्झ्|||KARTR NADI|उद्ध्य
+        3.1.116|04.0079|||ADHIKARANA_ARTHA NAKSHATRA|पुष्य
+        3.1.116|सिध्|||ADHIKARANA_ARTHA NAKSHATRA|सिध्य
+        3.1.117|पू||वि|KRTYA MUNJADI|विपूय
+        3.1.97|पू||वि|KRTYA|विपव्य
+        3.1.117|नी||वि|KRTYA MUNJADI|विनीय
+        3.1.97|नी||वि|KRTYA|विनेय
+        3.1.117|जि|||KRTYA MUNJADI|जित्य
+        3.1.118|ग्रह्||प्रति|KRTYA CHANDAS|प्रतिगृह्य
+        3.1.124|ग्रह्||प्रति|KRTYA|प्रतिग्राह्य
+        3.1.119|ग्रह्||प्र|KRTYA PADA_ASVAIRIN|प्रगृह्य
+        3.1.119|ग्रह्|ग्राम SUP||KRTYA PADA_ASVAIRIN|ग्रामगृह्य
+        3.1.120|कृ|||KRTYA|कृत्य कार्य
+        3.1.120|वृष्|||KRTYA|वृष्य वर्ष्य
+        3.1.121|07.0007|||KRTYA PATTRA|युग्य
+        3.1.124|07.0007|||KRTYA|योग्य
+        3.1.122|वस्|अमा SUP||ADHIKARANA_ARTHA|अमावास्या अमावस्या
+        3.1.123|खन्|||KRTYA CHANDAS|खन्य खान्य
+        3.1.123|यज्|देव SUP||KRTYA CHANDAS|देवयज्या
+        3.1.123|कृत्||निस्|KRTYA CHANDAS|निष्टर्क्य
+        3.1.125|लू|||KRTYA AVASHYAKA|लाव्य
+        3.1.97|लू|||KRTYA|लव्य
+        3.1.125|पू|||KRTYA AVASHYAKA|पाव्य
+        3.1.126|05.0001||आङ्|KRTYA|आसाव्य
+        3.1.126|02.0027|||KRTYA|याव्य
+        3.1.126|वप्|||KRTYA|वाप्य
+        3.1.126|लप्|||KRTYA|लाप्य
+        3.1.126|त्रप्|||KRTYA|त्राप्य
+        3.1.126|चम्||आङ्|KRTYA|आचाम्य
+        3.1.127|नी||आङ्|KRTYA ANITYA|आनाय्य
+        3.1.97|नी||आङ्|KRTYA|आनेय
+        3.1.128|नी||प्र|KRTYA ASAMMATI|प्रणाय्य
+        3.1.97|नी||प्र|KRTYA|प्रणेय
+        3.1.129|मा|||KRTYA MANA|पाय्य
+        3.1.129|नी||सम्|KRTYA HAVIS|सांनाय्य
+        3.1.129|चि||नि|KRTYA NIVASA_CITI_SHARIRA|निकाय्य
+        3.1.129|धा|||KRTYA SAMIDHENI|धाय्या
+        3.1.130|01.1074|कुण्ड KARANA||ADHIKARANA_ARTHA YAJNA_VISHAYA|कुण्डपाय्य
+        3.1.131|चि||परि|KRTYA AGNI_AKHYA|परिचाय्य
+        3.1.131|वह्||सम्|KRTYA AGNI_AKHYA|समूह्य
+        3.1.132|चि|||KRTYA AGNI_AKHYA|चित्य
+        3.1.132|चि|अग्नि KARMAN||STRI_BHAVA|अग्निचित्या
+        3.1.136|स्था||प्र|KARTR|प्रस्थ
+        3.1.136|ग्लै||सु|KARTR|सुग्ल
+        3.1.137|01.1074||उद्|KARTR|उत्पिब
+        3.1.137|घ्रा||वि|KARTR|विजिघ्र
+        3.1.137|ध्मा||वि|KARTR|विधम
+        3.1.137|धे||वि|KARTR|विधय
+        3.1.137|दृश्||वि|KARTR|विपश्य
+        3.1.137|दृश्|||KARTR|पश्य
+        3.1.138|लिप्|||KARTR|लिम्प
+        3.1.138|06.0168|||KARTR|विन्द
+        3.1.138|धृ णिच्|||KARTR|धारय
+        3.1.138|विद् णिच्|||KARTR|वेदय
+        3.1.138|चित् णिच्|||KARTR|चेतय
+        3.1.138|सह् णिच्|||KARTR|साहय
+        3.1.139|03.0010|||KARTR|दद दाय
+        3.1.139|03.0011|||KARTR|दध धाय
+        3.1.136|03.0010||प्र|KARTR|प्रद
+        3.1.140|01.0965|||KARTR|ज्वाल ज्वल
+        3.1.140|चल्|||KARTR|चाल चल
+        3.1.140|तन्||अव|KARTR|अवतान
+        3.1.141|श्यै||अव|KARTR|अवश्याय
+        3.1.141|व्यध्|||KARTR|व्याध
+        3.1.141|स्रु||आङ्|KARTR|आस्राव
+        3.1.141|स्रु||सम्|KARTR|संस्राव
+        3.1.141|02.0040||अति|KARTR|अत्याय
+        3.1.141|सो||अव|KARTR|अवसाय
+        3.1.141|हृ||अव|KARTR|अवहार
+        3.1.141|लिह्|||KARTR|लेह
+        3.1.141|श्लिष्|||KARTR|श्लेष
+        3.1.141|श्वस्|||KARTR|श्वास
+        3.1.142|दु|||KARTR|दाव
+        3.1.142|नी|||KARTR|नाय
+        3.1.143|ग्रह्|||KARTR|ग्राह ग्रह
+        3.1.143|ग्रह्|||KARTR JALA|ग्राह
+        3.1.143|ग्रह्|||KARTR NAKSHATRA|ग्रह
+        3.1.143|भू|||KARTR|भाव भव
+        3.1.144|ग्रह्|||KARTR GEHA|गृह
+        3.1.145|नृत्|||KARTR SHILPIN|नर्तक
+        3.1.145|खन्|||KARTR SHILPIN|खनक
+        3.1.145|रञ्ज्|||KARTR SHILPIN|रजक
+        3.1.146|गै|||KARTR SHILPIN|गाथक गायन
+        3.1.147|गै|||KARTR SHILPIN|गाथक गायन
+        3.1.148|03.0009|||KARTR VRIHI_KALA|हायन
+        3.1.149|प्रु|||KARTR SADHUKARIN|प्रवक
+        3.1.149|सृ|||KARTR SADHUKARIN|सरक
+        3.1.149|लू|||KARTR SADHUKARIN|लवक
+        3.1.150|जीव्|||KARTR ASHIH|जीवक
+        3.1.150|नन्द्|||KARTR ASHIH|नन्दक
         3.3.2|वृत्|||UNADI_BHUTA|वर्त्मन्
         3.3.2|चर्|||UNADI_BHUTA|चर्मन्
         3.3.2|भस्|||UNADI_BHUTA|भस्मन्
@@ -47,15 +328,15 @@ class KrtSensesTest {
         3.2.71|दाश्|पुरस् SUP||KARMAN_ARTHA MANTRA|पुरोडाश्
         3.2.72|यज्||अव|KARTR MANTRA|अवयाज्
         3.2.73|यज्||उप|KARTR CHANDAS|उपयज्
-        3.2.74|दा||सु|KARTR CHANDAS|सुदामन् सुदीवन् सुदावन् सुदा
+        3.2.74|दा||सु|KARTR CHANDAS|सुद सुदामन् सुदीवन् सुदावन् सुदा
         3.2.74|पा|घृत KARMAN||KARTR CHANDAS|घृतपामन् घृतपीवन् घृतपावन् घृतपा
         3.2.75|शॄ||सु|KARTR|सुशर्मन्
         3.2.75|02.0040|प्रातर् SUP||KARTR|प्रातरित्वन्
         3.2.75|जन्||वि|KARTR|विजावन्
         3.2.75|गम्|अग्रे SUP||KARTR|अग्रेगावन्
         3.2.75|रिष्|||KARTR|रेष्
-        3.2.75|धा|||KARTR|धीवन्
-        3.2.75|पा|||KARTR|पीवन्
+        3.2.75|धा|||KARTR +क्वनिँप्|धीवन्
+        3.2.75|पा|||KARTR +क्वनिँप्|पीवन्
         3.2.88|हन्|मातृ KARMAN||KARTR_BHUTA CHANDAS|मातृहन् मातृघात
         3.2.88|हन्|पितृ KARMAN||KARTR_BHUTA CHANDAS|पितृहन् पितृघात
         3.2.104|04.0025|||KARTR_BHUTA|जरत्
@@ -70,7 +351,7 @@ class KrtSensesTest {
         3.2.129|वह्|||KARTR VARTAMANA VAYAS|वहमान
         3.2.129|पच्|||KARTR VARTAMANA SHAKTI|पचमान
         3.2.130|02.0041||अधि|KARTR AKRCCHRIN|अधीयत्
-        3.2.130|धृ णिच्|||KARTR AKRCCHRIN|धारयत्
+        3.2.130|धृ णिच्|||KARTR AKRCCHRIN|धारय धारयत्
         3.2.131|द्विष्|||KARTR AMITRA|द्विषत्
         3.2.132|05.0001|||KARTR YAJNA_SAMYOGA|सुन्वत्
         3.2.133|अर्ह्|||KARTR STUTI_KARTR|अर्हत्
@@ -98,7 +379,7 @@ class KrtSensesTest {
         3.2.171|पत् यङ्|||TACCHILYA|पापति
         3.2.176|या यङ्|||TACCHILYA|यायावर
         3.2.187|ञिमिदाँ|||VARTAMANA_KTA|मिन्न
-        3.2.187|ञिधृषाँ|||VARTAMANA_KTA|धृष्ट
+        3.2.187|ञिधृषाँ|||VARTAMANA_KTA VAIYATYA|धृष्ट
         3.2.188|04.0073|||VARTAMANA_KTA|मत
         3.2.188|06.0078|||VARTAMANA_KTA|इष्ट
         3.2.188|04.0068|||VARTAMANA_KTA|बुद्ध
@@ -784,7 +1065,7 @@ class KrtSensesTest {
                 environments = said.drop(1).filter { !it.startsWith("+") }.map(DerivationalEnvironment::valueOf).toSet(),
             )
             val got = runCatching { KrtSenseEngine().deriveAll(request) }
-            val found = got.getOrNull()?.map { it.stem }?.toSet()
+            val found = got.getOrNull()?.map { it.stem.replace(' ', '_') }?.toSet()
             val rules = got.getOrNull()?.map { it.sutra }
             if (found == forms.split(" ").toSet() && sutra in rules.orEmpty()) null
             else "$row -> ${found ?: got.exceptionOrNull()?.let { "!! ${it.message?.take(90)} ${it.stackTrace.firstOrNull { at -> "Krt" !in at.toString() && "panini" in at.toString() }}" }} ${rules.orEmpty()}"

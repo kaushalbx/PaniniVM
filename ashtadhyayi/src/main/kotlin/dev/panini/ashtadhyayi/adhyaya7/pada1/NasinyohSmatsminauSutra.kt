@@ -39,7 +39,9 @@ object NasinyohSmatsminauSutra : Sutra<DerivationState, DerivationChange>(
     nimittaScope = NimittaScope.EXTERNAL,
     dependencies = setOf("6.4.1", "1.1.27", "1.3.10")
 ), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean {
+    override fun matches(context: DerivationState): Boolean = "7.1.16" !in context.appliedSutras && gives(context)
+
+    internal fun gives(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
 

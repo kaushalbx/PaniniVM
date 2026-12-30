@@ -34,12 +34,13 @@ object EtadoAshSutra : Sutra<DerivationState, DerivationChange>(
             affix.sourceTaddhitaAffix in TaddhitaAffix.PRAGDISIYA && affix.varnas.firstOrNull() !in setOf(Vyanjana.RA, Vyanjana.THA)
     }
 
-    override fun apply(context: DerivationState): DerivationChange {
+    override fun apply(context: DerivationState) =
+        introduce(context, sutra, "5.3.5 introduces raw अश्; its श् must undergo इत् designation before 1.1.55 targets the whole stem.")
+
+    /** अश् as [by] gives it: this sūtra, or 2.4.33 in repeated mention. */
+    internal fun introduce(context: DerivationState, by: String, why: String): DerivationChange {
         val stem = context.terms.single { it.kind == TermKind.PRATIPADIKA }
-        return DerivationChange(
-            context.introduceRawAdesha(stem.id, ash, AdeshaPlacement.SHIT_WHOLE, sutra, carrierId),
-            "5.3.5 introduces raw अश्; its श् must undergo इत् designation before 1.1.55 targets the whole stem.",
-        )
+        return DerivationChange(context.introduceRawAdesha(stem.id, ash, AdeshaPlacement.SHIT_WHOLE, by, carrierId), why)
     }
 
     private const val carrierId = "adesha-5-3-5-ash"

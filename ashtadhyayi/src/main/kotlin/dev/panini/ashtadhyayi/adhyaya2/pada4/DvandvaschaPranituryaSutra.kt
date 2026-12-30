@@ -47,6 +47,7 @@ object DvandvaschaPranituryaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
         return SamasaRuleResult.Formed(
             compoundStem = compoundStem,
             explanation = "2.4.2: Formed Samāhāra Dvandva (neuter singular) for prāṇi/tūrya/senā limbs ($compoundStem).",
+            linga = dev.panini.core.Linga.NAPUMSAKA, vacana = dev.panini.core.Vacana.EKAVACANA,
         )
     }
 }

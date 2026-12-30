@@ -1,5 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya4.pada1
 
+import dev.panini.ashtadhyayi.*
+import dev.panini.shiksha.*
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationStage
@@ -29,13 +31,15 @@ object BahvadibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.PRATYAYA_SELECTION,
     scope = SutraScope.DERIVATION,
     dependencies = setOf("4.1.3"),
+    blocks = setOf("4.1.4"),
+    stage = dev.panini.sutra.SutraStage.PRATYAYA_SELECTION,
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
-        HasMorphosyntax(linga = Linga.STRI).matches(context) &&
+        HasMorphosyntax(linga = Linga.STRI).matches(context) && !context.namesOtherThan(Samjna.NIS) &&
             "4.1.3" in context.activeAdhikaras &&
             context.terms.any { term ->
                 term.kind == TermKind.PRATIPADIKA &&
-                    GanaPatha.isEligibleMember(49, term.surface, term.lexicalUses)
+                    GanaPatha.isEligibleMember(49, term.surface, term.lexicalUses) && !term.isAjadi()
             } &&
             context.allEffectiveTerms.none { it.upadesha == "ङीष्" }
 

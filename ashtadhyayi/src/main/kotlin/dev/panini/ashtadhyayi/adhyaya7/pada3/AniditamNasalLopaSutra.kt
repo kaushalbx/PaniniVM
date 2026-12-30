@@ -32,7 +32,7 @@ import dev.panini.sutra.SutraType
 /** An idit root (इदितो नुम् धातोः, 7.1.58) as the Dhātupāṭha gives it: its upadeśa ends in इँ. */
 private fun iditRoot(dhatu: DerivationTerm): Boolean {
     val upadesha = dhatu.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: dhatu.upadesha
-    return upadesha.endsWith("िँ")
+    return dev.panini.ashtadhyayi.adhyaya7.pada1.IditoNumDhatohSutra.names(upadesha)
 }
 
 /**
@@ -80,10 +80,10 @@ object AniditamNasalLopaSutra : Sutra<DerivationState, DerivationChange>(
         // After श्नम् the root's own न् is gone by 6.4.23, though this rule does not see that work: भङ्क्तः.
         if ("6.4.23" in context.appliedSutras) return null
         // 6.4.31 स्कन्दिस्यन्दोः: before क्त्वा these two keep the nasal (स्कन्त्वा, स्यन्त्वा).
-        if (isKtva(context, root) && root.varnas.toDevanagari() in setOf("स्कन्द्", "स्यन्द्")) return null
+        if (isKtva(context, root) && dev.panini.ashtadhyayi.adhyaya6.pada4.KtviSkandisyandohSutra.keeps(root)) return null
         if (IkShtipauDhatuNirdesheVartika.isNameIk(next)) return null
         // 6.4.30 नाञ्चेः पूजायाम्: honouring, अञ्च् keeps its nasal (अञ्च्यात्).
-        if (root.sourceDhatuId in setOf("01.0215", "01.0998") && dev.panini.derivation.DerivationalEnvironment.PUJA in context.effectiveContext.environments) return null
+        if (dev.panini.ashtadhyayi.adhyaya6.pada4.NancehPujayamSutra.keeps(root, context)) return null
         val kngit = next.matchesUpadesha("श्ना") || context.yasutAfter(root) != null && context.effectiveContext.isAshirling || context.followingAffix(root)?.let { context.isKngit(it.affix) } == true
         if (!kngit) return null
         return (root.varnas.size - 2).takeIf { root.varnas[it] in nasals && root.varnas.last() is Vyanjana }
@@ -102,8 +102,7 @@ object AniditamNasalLopaSutra : Sutra<DerivationState, DerivationChange>(
         val index = requireNotNull(nasalIndex(state))
         val drop = DerivationChange(state.replaceTermVarnaRange(root.id, index, 1, emptyList(), emptyMap(), sutra),
             "6.4.24 drops the penultimate nasal of the anidit root before a kit/ṅit affix.")
-        val nash = root.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } == "णशँ"
-        if (!isKtva(state, root) || (root.varnas.last() != Vyanjana.JA && !nash)) return listOf(drop)
+        if (!isKtva(state, root) || !dev.panini.ashtadhyayi.adhyaya6.pada4.JantanasamVibhashaSutra.mayKeep(root)) return listOf(drop)
         // The kept nasal is the upadeśa न (रन्जँ, भन्जोँ), which 8.3.24 and 8.4.58 bring to ङ् before क्: रङ्क्त्वा.
         val kept = state.retainTermVarna(root.id, index, root.varnas[index], "6.4.32")
             .let { if (root.varnas[index] == Vyanjana.NA) it else it.replaceTermVarna(root.id, index, listOf(Vyanjana.NA), "6.4.32") }
