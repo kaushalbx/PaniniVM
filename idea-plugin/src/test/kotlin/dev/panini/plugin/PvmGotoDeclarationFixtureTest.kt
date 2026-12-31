@@ -801,7 +801,12 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             myFixture.completeBasic()
             val expected = dev.panini.vyakaranam.parser.PaniniCompletionContext.expectedTokenNames(prefix)
             val rejected = myFixture.lookupElementStrings.orEmpty().filter { suggestion ->
-                !dev.panini.vyakaranam.parser.PaniniCompletionContext.acceptsNextToken(prefix, suggestion)
+                // उणादि(मनिन्) is several tokens: its first is judged here, and the whole is parsed below.
+                !dev.panini.vyakaranam.parser.PaniniCompletionContext.acceptsNextToken(prefix, suggestion.substringBefore('('))
+            }
+            myFixture.lookupElementStrings.orEmpty().filter { '(' in it }.forEach { suggestion ->
+                val file = myFixture.configureByText(PvmFileType.INSTANCE, "$prefix$suggestion + सुँ मुद्र् + णिच् + लोट् + सिप् ।")
+                assertTrue(com.intellij.psi.util.PsiTreeUtil.findChildOfType(file, com.intellij.psi.PsiErrorElement::class.java) == null, "$prefix$suggestion does not parse")
             }
             assertTrue(rejected.isEmpty(), "$prefix rejected $rejected; expected $expected")
         }
@@ -856,6 +861,21 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         myFixture.completeBasic()
         val suggestions = myFixture.lookupElementStrings.orEmpty()
         assertTrue("उणादि" in suggestions)
+    }
+
+    fun testAffixesOfTheUnadipathaAreOfferedAfterTheirRoot() {
+        myFixture.configureByText(PvmFileType.INSTANCE, "डुकृञ् + उणादि<caret>")
+        myFixture.completeBasic()
+        // One suggestion alone is written at once.
+        val offered = myFixture.lookupElementStrings.orEmpty() + myFixture.editor.document.text
+        assertTrue(offered.toString(), offered.any { "उणादि(मनिन्)" in it })
+    }
+
+    fun testAWordOfTheUnadipathaShowsItsSutraAndSense() {
+        val file = myFixture.configureByText(PvmFileType.INSTANCE, "डुकृञ् + उणादि(मनिन्) + सुँ मुद्र् + णिच् + लोट् + सिप् ।")
+        val docs = listOf("डुकृञ्", "मनिन्").map { word -> file.findElementAt(file.text.indexOf(word)).let { PvmDocumentationProvider().generateDoc(it, it).orEmpty() } }
+        assertTrue(docs.toString(), docs.any { "4.144" in it })
+        assertTrue(docs.toString(), docs.any { "कर्म" in it })
     }
 
     fun testFrequencyAffixesAreRestrictedToNumeralRepetitionRule() {

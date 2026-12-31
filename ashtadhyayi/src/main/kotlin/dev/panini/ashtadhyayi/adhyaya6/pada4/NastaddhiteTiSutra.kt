@@ -5,7 +5,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.4.144 नस्तद्धिते: the ṭi of a भ stem in न् goes before a taddhita: राजक, आत्मीय, हास्तिक. The Kāśikā's vārttikas on सब्रह्मचारिन् and the rest are not given. */
+/**
+ * 6.4.144 नस्तद्धिते: the ṭi of a भ stem in न् goes before a taddhita: राजक, आत्मीय, हास्तिक. The Kāśikā's vārttikas on सब्रह्मचारिन् and the rest are not given.
+ *
+ * Vārttika: `AshmanoVikareVartika`.
+ */
 object NastaddhiteTiSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.144", text = "नस्तद्धिते",
     hindiExplanation = "नकारान्त भसंज्ञक की टि का लोप होता है तद्धित परे।",

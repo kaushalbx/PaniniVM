@@ -488,6 +488,11 @@ class VyakaranamAstBuilder {
                     val verbAt = preceding.padas.indexOf(preceding.tinganta)
                     val carried = preceding.padas.drop(verbAt + 1)
                     if (carried.isEmpty()) return@forEachIndexed
+                    if (connector == SequenceConnector.SAMUCCAYA.surface) when (val last = carried.last()) {
+                        is SubantaPada -> last.withParticle(last.particle ?: connector)
+                        is AvyayaPada -> last.withParticle(last.particle ?: connector)
+                        else -> Unit
+                    }
                     val kept = preceding.padas.take(verbAt + 1)
                     statements[index] = (statements[index] as Invocation).copy(vakya = preceding.copy(
                         sourceText = kept.joinToString(" ") { it.sourceText }, padas = kept))
@@ -650,9 +655,13 @@ class VyakaranamAstBuilder {
             }
         }
         val parsed = PaniniParser(this).parse(command).body as? Invocation ?: return node
-        if (parsed.vakya.padas.none { (it as? SubantaPada)?.sup?.supports(Vibhakti.SAPTAMI) == true && it.pratipadika is MulaPratipadika })
+        if (parsed.vakya.padas.none { (it as? SubantaPada)?.sup?.supports(Vibhakti.SAPTAMI) == true && it.pratipadika is MulaPratipadika }) {
+            // अतिथिः सर्वदा पूजनीयः: no program can do this act, so the sentence says what ought to be and puts nothing off.
+            val roots = dev.panini.dhatupatha.DhatuPatha.writtenAs(stem.dhatu.mulaDhatu)
+            if (roots.isNotEmpty() && roots.all { it.operations.isEmpty() }) return node
             semanticError(context, PaniniSemanticDiagnosticCode.DEFERRED_WITHOUT_PLACE,
                 "करणीयं कुत्र स्थाप्यम् इति न उक्तम्। (A deferred value names the place it fills, in the locative.)")
+        }
         return parsed.copy(deferred = true)
     }
 
@@ -1538,7 +1547,7 @@ class VyakaranamAstBuilder {
 
     /**
      * एव restricts (avadhāraṇa): a PVM sentence already says exactly one thing, so it changes nothing and is
-     * dropped. इव likens one thing to another; equality "within a tolerance" would need a tolerance the sentence does
+     * only noted on the word before it, to be said again. इव likens one thing to another; equality "within a tolerance" would need a tolerance the sentence does
      * not give, so it is refused rather than guessed.
      */
     private fun buildVakyaPada(context: PaniniyaVyakaranamParser.VakyaPadaContext): List<Pada> {
@@ -1548,8 +1557,15 @@ class VyakaranamAstBuilder {
             "एव" -> emptyList()
             "इव" -> semanticError(context, PaniniSemanticDiagnosticCode.PARTICLE_WITHOUT_OPERATION,
                 "इव इत्यस्य क्रिया नास्ति। (इव likens; a likeness needs a tolerance the sentence does not give, so no operation reads it.)")
-            else -> padas
+            else -> padas.also { if (evaFollows(context)) when (val last = it.lastOrNull()) { is SubantaPada -> last.withParticle("एव"); is AvyayaPada -> last.withParticle("एव"); else -> Unit } }
         }
+    }
+
+    private fun evaFollows(context: PaniniyaVyakaranamParser.VakyaPadaContext): Boolean {
+        val written = if (context.parent is PaniniyaVyakaranamParser.PurvaVakyaPadaContext || context.parent is PaniniyaVyakaranamParser.UttaraVakyaPadaContext)
+            context.parent as org.antlr.v4.kotlinruntime.ParserRuleContext else context
+        val around = (written.parent as? org.antlr.v4.kotlinruntime.ParserRuleContext)?.children ?: return false
+        return around.getOrNull(around.indexOfFirst { it === written } + 1)?.text == "एव"
     }
 
     private fun buildVakyaPadaWritten(
@@ -1900,10 +1916,11 @@ class VyakaranamAstBuilder {
         context: PaniniyaVyakaranamParser.UnadyantaPratipadikaContext,
     ): UnadyantaPratipadika =
         UnadyantaPratipadika(
-            sourceText = context.text,
+            // Without the marker it is the same word, and holds the same value: वा + उण् and वा + उणादि(उण्).
+            sourceText = context.unadiPratyaya()!!.UNADI_PRATYAYA()?.let { plain -> "${context.text.removeSuffix(plain.text)}उणादि(${plain.text})" } ?: context.text,
             upasargas = buildUpasargas(context.upasargaKrama()),
             dhatu = buildDhatu(context.dhatuPrakriti()!!),
-            unadiPratyaya = context.unadiPratyaya()!!.IDENTIFIER()!!.text,
+            unadiPratyaya = context.unadiPratyaya()!!.let { it.UNADI_PRATYAYA()?.text ?: it.unadiNama()!!.text },
         )
 
     private fun buildSamasa(

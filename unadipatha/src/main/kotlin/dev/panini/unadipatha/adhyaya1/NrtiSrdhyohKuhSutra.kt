@@ -10,6 +10,7 @@ import dev.panini.shiksha.toVarnas
 import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
+import dev.panini.unadipatha.UnadiWord
 
 // 1.91: नृतिशृध्योः कूः
 object NrtiSrdhyohKuhSutra : UnadiSutra(
@@ -41,4 +42,9 @@ object NrtiSrdhyohKuhSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("नृतू और शृधू कित् कू-प्रत्ययान्त प्रातिपदिक हैं तथा क्रमशः नर्तक और अपान के वाचक हैं।"),
     hindiExplanation = "नृतीँ और शृधुँ धातुओं के बाद कू प्रत्यय होता है। प्रत्यय का आरम्भिक क् इत्संज्ञक होकर लुप्त होता है और ऊ सुनाई देता है। नृतीँ के नृत् आधार में कोई अतिरिक्त वर्णादेश बताए बिना नृत् + ऊ से नृतू बनता है, जिसे वृत्ति नर्तक कहती है और इसलिए पुल्लिङ्ग अभिलेखित है। उन्दन तथा शब्दकुत्सा-अर्थ वाली शृधुँ धातु के शृध् आधार से इसी प्रकार शृध् + ऊ = शृधू बनता है, जिसका अर्थ वृत्ति में अपान दिया है। शृधू का लिङ्ग स्रोत-पाठ में स्पष्ट नहीं है, इसलिए उसके लिए लिङ्ग अनुमान से नहीं जोड़ा गया।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("04.0010", "नृत्", "नृतू", "नर्तक", setOf(Linga.PUMS)),
+        UnadiWord("01.0864", "शृध्", "शृधू", "गुदा", setOf(Linga.PUMS)),
+    )
+}

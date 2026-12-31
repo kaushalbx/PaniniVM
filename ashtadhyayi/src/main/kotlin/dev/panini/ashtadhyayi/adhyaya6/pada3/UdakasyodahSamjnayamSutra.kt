@@ -11,11 +11,15 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 import dev.panini.sutra.UniversalSamasaTransformation
 
-/** 6.3.57: उदकस्योदः संज्ञायाम्. */
+/**
+ * 6.3.57: उदकस्योदः संज्ञायाम्.
+ *
+ * Vārttika: `UttarapadasyodakasyodahSamjnayamVartika`.
+ */
 object UdakasyodahSamjnayamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.57",
     text = "उदकस्योदः संज्ञायाम्",
-    hindiExplanation = "संज्ञा में उदक के स्थान पर उद् होता है।",
+    hindiExplanation = "संज्ञा में उदक के स्थान पर उद होता है।",
     type = SutraType.NITYA,
     chapter = 6,
     pada = 3,
@@ -29,5 +33,5 @@ object UdakasyodahSamjnayamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     override fun matches(context: SamasaRuleContext) =
         hasFirst(context, "उदक") &&
         SamasaSemanticRelation.PROPER_NAME in context.semanticRelations
-    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद्", "6.3.57")
+    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद", "6.3.57")
 }

@@ -19,16 +19,16 @@ import dev.panini.sutra.SutraType
 import dev.panini.sutra.UniversalSamasaTransformation
 import dev.panini.sutra.samasaRulePhaseOf
 
-private fun kramaOf(number: String) = number.split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() }
+private fun kramaOf(number: String) = placeOf(number).split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() }
 
 /** A sūtra that forms a compound, orders its members, gives it number or gender, or changes a member. [types] are the compounds it speaks of. */
 abstract class SamasaVidhiSutra(
     number: String, text: String, hindi: String, private val types: Set<SamasaType>, vibhasha: Boolean = false, priority: Int = 20, nishedha: Boolean = false,
 ) : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = number, text = text, hindiExplanation = hindi, type = if (nishedha) SutraType.NISHEDHA else if (vibhasha) SutraType.VIBHASHA else SutraType.NITYA,
-    chapter = number.substringBefore('.').toInt(), pada = number.split('.')[1].toInt(), optional = vibhasha, kramaValue = kramaOf(number),
+    chapter = placeOf(number).substringBefore('.').toInt(), pada = placeOf(number).split('.')[1].toInt(), optional = vibhasha, kramaValue = kramaOf(number),
     role = if (nishedha) SutraRole.Nishedha else SutraRole.Vidhi, action = if (nishedha) SutraAction.NISHEDHA else SutraAction.VIDHI, scope = SutraScope.DERIVATION,
-    samasaType = types.first(), samasaPriority = priority, samasaPhase = samasaRulePhaseOf(number.substringBefore('.').toInt(), number.split('.')[1].toInt(), kramaOf(number)),
+    samasaType = types.first(), samasaPriority = priority, samasaPhase = samasaRulePhaseOf(placeOf(number).substringBefore('.').toInt(), placeOf(number).split('.')[1].toInt(), kramaOf(number)),
 ), SamasaSutra, UniversalSamasaTransformation {
     protected abstract fun applies(context: SamasaRuleContext): Boolean
 

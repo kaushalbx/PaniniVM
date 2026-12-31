@@ -67,7 +67,7 @@ object PaniniCompletionContext {
         if (tokenName(surface) == null) return false
         val candidate = morphologyPrefix(sourcePrefix) + surface
         return completionEntries.any { entry ->
-            val parser = VyakaranamParser(CommonTokenStream(VyakaranamLexer(CharStreams.fromString(candidate)))).apply {
+            val parser = VyakaranamParser(CommonTokenStream(VyakaranamLexer(CharStreams.fromString(candidate))).also(AffixMarking::mark)).apply {
                 removeErrorListeners()
                 interpreter.predictionMode = PredictionMode.LL
             }

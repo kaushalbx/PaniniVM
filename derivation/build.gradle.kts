@@ -19,7 +19,24 @@ dependencies {
 // Lists derived once are kept here, under a fingerprint of the engine (DerivedListCache).
 val derivedLists = layout.buildDirectory.dir("derived-lists").get().asFile.path
 
+/**
+ * Derives the lists before the tests, where an engine change has made them old. A step of its own may use most of the processor and Java's optimising
+ * compiler, which pays off in a run this long; a test process may use neither. With lists that are still right it only compares the fingerprint.
+ */
+val deriveLists = tasks.register<JavaExec>("deriveLists") {
+    group = "verification"
+    description = "Derives the lists of kṛt stems and participles the tests read, if the engine has changed."
+    dependsOn(tasks.named("testClasses"))
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("dev.panini.derivation.DeriveLists")
+    maxHeapSize = "2g"
+    workingDir = rootDir
+    systemProperty("panini.cacheDir", derivedLists)
+    systemProperty("java.util.concurrent.ForkJoinPool.common.parallelism", (Runtime.getRuntime().availableProcessors() * 2 / 3).coerceAtLeast(1).toString())
+}
+
 tasks.withType<Test> {
+    dependsOn(deriveLists)
     useJUnitPlatform()
     systemProperty("panini.cacheDir", derivedLists)
     workingDir = rootDir

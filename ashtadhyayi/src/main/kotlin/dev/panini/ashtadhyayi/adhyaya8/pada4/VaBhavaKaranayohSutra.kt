@@ -11,7 +11,11 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraStage
 import dev.panini.sutra.SutraType
 
-/** 8.4.10 वा भावकरणयोः: पान meaning drinking or its instrument, optionally: क्षीरपाणम् / क्षीरपानम्. */
+/**
+ * 8.4.10 वा भावकरणयोः: पान meaning drinking or its instrument, optionally: क्षीरपाणम् / क्षीरपानम्.
+ *
+ * Vārttika: `GirinadyadinamVartika`.
+ */
 object VaBhavaKaranayohSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.4.10",
     text = "वा भावकरणयोः",

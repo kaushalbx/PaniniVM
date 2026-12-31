@@ -32,6 +32,7 @@ import com.intellij.ui.content.ContentManagerListener
 import com.intellij.ui.table.JBTable
 import com.intellij.util.Alarm
 import com.intellij.util.concurrency.AppExecutorUtil
+import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import dev.panini.plugin.PvmFile
@@ -340,7 +341,7 @@ internal class PvmKarakaPicture(private val open: (Int) -> Unit) : JComponent() 
     /** One centred line, made smaller where it would not fit. */
     private fun text(g: Graphics2D, text: String, area: Rectangle, color: Color, size: Float) {
         var font = PvmUiFonts.forText(JBUI.Fonts.label(), text, JBUI.scale(size))
-        while (font.size2D > JBUI.scale(8f) && g.getFontMetrics(font).stringWidth(text) > area.width - JBUI.scale(8)) font = font.deriveFont(font.size2D - 1)
+        while (font.size2D > JBUIScale.scale(8f) && g.getFontMetrics(font).stringWidth(text) > area.width - JBUI.scale(8)) font = font.deriveFont(font.size2D - 1)
         g.font = font
         g.color = color
         val metrics = g.fontMetrics

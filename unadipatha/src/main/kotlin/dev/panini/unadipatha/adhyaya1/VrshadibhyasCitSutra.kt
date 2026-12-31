@@ -18,6 +18,7 @@ import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val vrshadiMutAgama = UnadiVarnaAgama(
     listOf(Vyanjana.MA),
@@ -117,4 +118,18 @@ object VrshadibhyasCitSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("वृषल आदि चित्-कित् कल-प्रत्ययान्त प्रातिपदिक हैं।"),
     hindiExplanation = "वृषादिगण के धातुओं के बाद कल प्रत्यय होता है और इस सूत्र का ‘चित्’ प्रत्यय को चित् बनाता है। कल का क् इत्संज्ञक होकर लुप्त होता है, अतः सुनाई देने वाला अंश अल है। वृष् + अल से वृषल और पल् + अल से पलल बनते हैं। बाहुलक से सृ और तॄ में गुण होकर क्रमशः सर् तथा तर् आधार मिलते हैं, जिनसे सरल और तरल सिद्ध होते हैं। गणसूत्र १९६ ‘कमेर्बुक् च’ के अनुसार कम् और अल के बीच बुक् का ब्-वर्ण आता है: कम् + ब् + अल = कम्बल। मुसँ खण्डने से मुस् + अल = मुसल होता है। गणसूत्र १९७ ‘लङ्गेर्वृद्धिश्च’ लङ्ग् के अ की वृद्धि आ करता है, इसलिए लाङ्गल बनता है। गणसूत्र १९८ ‘कुटिकशिकौतिभ्यः प्रत्ययस्य मुट्’ में प्रत्यय से पहले मुट् का म्-वर्ण जुड़ता है; इससे कुट्मल, कश्मल तथा कौति-शाखा में बाहुलक-गुण सहित कोमल मिलते हैं। वृत्ति ‘कुडेरपि’ कहकर कुड्मल भी देती है। कुटि, कुडि, कशि और कौति को असंदिग्ध Dhātupāṭha प्रविष्टि से जबरन नहीं जोड़ा गया; वे स्रोत के ठीक textual root-references हैं। वृत्ति इन ग्यारह शब्दों के कोशार्थ नहीं बताती, इसलिए कोई कल्पित lexical अर्थ नहीं जोड़ा गया; उसके पुल्लिङ्ग/नपुंसकलिङ्ग citation-रूपों को ही attestations में सुरक्षित किया गया है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0803", "वृष्", "वृषल", "शूद्र", setOf(Linga.PUMS)),
+        UnadiWord("01.0973", "पल्", "पलल", "मांस", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.1085", "सृ", "सरल", "सीधा", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "सर्"),
+        UnadiWord("01.1124", "तॄ", "तरल", "चंचल", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "तर्"),
+        UnadiWord("01.0511", "कम्", "कम्बल", "कम्बल", setOf(Linga.PUMS), stem = "कम्ब्"),
+        UnadiWord("04.0130", "मुस्", "मुसल", "मूसल", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.0154", "लङ्ग्", "लाङ्गल", "हल", setOf(Linga.NAPUMSAKA), stem = "लाङ्ग्"),
+        UnadiWord("06.0093", "कुट्", "कुट्मल", "कली", setOf(Linga.PUMS), surface = "मल"),
+        UnadiWord("06.0113", "कुड्", "कुड्मल", "कली", setOf(Linga.PUMS), surface = "मल"),
+        UnadiWord("02.0016", "कश्", "कश्मल", "मोह", setOf(Linga.NAPUMSAKA), surface = "मल"),
+        UnadiWord("02.0037", "कु", "कोमल", "कोमल", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "को", surface = "मल"),
+    )
+}

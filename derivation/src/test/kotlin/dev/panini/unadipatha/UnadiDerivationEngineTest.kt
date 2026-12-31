@@ -10,14 +10,16 @@ class UnadiDerivationEngineTest {
     fun testDeriveUnadiForKruAndUn() {
         val result = UnadiDerivationEngine.derive("कृ", "उण्")
         assertTrue(result.applications.isNotEmpty() || result.final.surface.isNotEmpty())
-        assertEquals("root", result.initial.terms.first().id)
-        assertEquals("unadi_1.1", result.initial.terms[1].id)
+        assertEquals("dhatu_1", result.initial.terms.first().id)
+        assertEquals("उण्", result.initial.terms[1].upadesha)
+        assertEquals("कारु", result.final.surface)
     }
 
     @Test
-    fun testDeriveUnadiForPaaAndTrn() {
-        val result = UnadiDerivationEngine.derive("पा", "तृन्")
+    fun testDeriveUnadiForPaaAndTrc() {
+        val result = UnadiDerivationEngine.derive("पा", "तृच्")
         assertTrue(result.initial.terms.size == 2)
-        assertEquals("तृन्", result.initial.terms[1].upadesha)
+        assertEquals("तृच्", result.initial.terms[1].upadesha)
+        assertEquals("पितृ", result.final.surface)
     }
 }

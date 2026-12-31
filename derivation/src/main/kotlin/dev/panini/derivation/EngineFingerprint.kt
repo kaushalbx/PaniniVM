@@ -9,12 +9,14 @@ import java.util.zip.ZipFile
  * A digest of what some engines can run: their classes, every class those name, and so on, with the data beside them. A class can only run another that its
  * constant pool names, so a change outside that circle (the accent rules, the compounds, PVM) cannot change what the engines derive and does not change the digest.
  *
- * The registry names every sūtra. Two kinds of it are left out, unless an engine that uses them is in the circle: a taddhita sūtra that keeps the test of
- * [TaddhitaAffixSutra], which wants a sense that only a request for a taddhita states, and a sūtra that forms compounds only.
+ * The registry names every sūtra. Three kinds of it are left out, unless an engine that uses them is in the circle: a taddhita sūtra that keeps the test of
+ * [TaddhitaAffixSutra], which wants a sense that only a request for a taddhita states; a kṛt sūtra that keeps the test of [KrtAffixSutra], which wants the
+ * words that only [KrtSenseEngine] puts beside the root; and a sūtra that forms compounds only.
  */
 internal object EngineFingerprint {
     private const val TADDHITA = "dev/panini/ashtadhyayi/TaddhitaAffixSutra"
-    private val registry = Regex("dev/panini/ashtadhyayi/adhyaya\\d/pada\\d/Adhyaya\\dPada\\d")
+    private val registry = Regex("dev/panini/ashtadhyayi/(adhyaya\\d/pada\\d/Adhyaya\\dPada\\d|vartika/Vartikas)")
+    private const val KRT = "dev/panini/ashtadhyayi/KrtAffixSutra"
     private val names = Regex("dev/panini/[\\w/$]+")
 
     private class Compiled(val bytes: ByteArray) {
@@ -51,10 +53,11 @@ internal object EngineFingerprint {
         val places = classPath.filter(File::exists).map { place -> place to files(place) }
         val compiled = HashMap<String, Compiled?>()
         fun find(name: String) = compiled.getOrPut(name) { places.firstNotNullOfOrNull { it.second["$name.class"] }?.let { Compiled(it()) } }
-        var taddhitas = false; var compounds = false
+        var taddhitas = false; var krts = false; var compounds = false
         fun leftOut(name: String): Boolean {
             val found = find(name) ?: return false
             return !taddhitas && TADDHITA in found.parents && "matches" !in found.texts ||
+                !krts && KRT in found.parents && "matches" !in found.texts ||
                 !compounds && "dev/panini/sutra/SamasaSutra" in found.parents && "dev/panini/derivation/DerivationSutra" !in found.parents
         }
         fun circle(): Set<String> {
@@ -63,13 +66,14 @@ internal object EngineFingerprint {
                 val name = next.removeFirst()
                 val found = find(name) ?: continue
                 if (!seen.add(name)) continue
-                next += if (registry.matches(name)) found.named.filterNot(::leftOut) + TADDHITA else found.named
+                next += if (registry.matches(name)) found.named.filterNot(::leftOut) + TADDHITA + KRT else found.named
             }
             return seen
         }
         var reached = circle()
         taddhitas = "dev/panini/derivation/TaddhitaEngine" in reached; compounds = "dev/panini/derivation/SamasaEngine" in reached
-        if (taddhitas || compounds) reached = circle()
+        krts = "dev/panini/derivation/KrtSenseEngine" in reached
+        if (taddhitas || krts || compounds) reached = circle()
 
         val digest = MessageDigest.getInstance("SHA-256")
         for (name in reached + own) {

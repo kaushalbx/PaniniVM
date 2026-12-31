@@ -30,6 +30,7 @@ import com.intellij.xdebugger.XDebugProcessStarter
 import com.intellij.xdebugger.XDebugSession
 import com.intellij.xdebugger.XDebuggerManager
 import com.intellij.xdebugger.XDebuggerUtil
+import com.intellij.xdebugger.XExpression
 import com.intellij.xdebugger.XSourcePosition
 import com.intellij.xdebugger.breakpoints.XBreakpointHandler
 import com.intellij.xdebugger.breakpoints.XBreakpointProperties
@@ -46,7 +47,6 @@ import com.intellij.xdebugger.frame.XSuspendContext
 import com.intellij.xdebugger.frame.XInlineDebuggerDataCallback
 import com.intellij.xdebugger.frame.XValueChildrenList
 import com.intellij.xdebugger.frame.XValueModifier
-import com.intellij.xdebugger.XExpression
 import com.intellij.util.ThreeState
 import com.intellij.openapi.ui.MessageType
 import com.intellij.xdebugger.frame.XValueNode
@@ -279,9 +279,8 @@ internal object PvmDebugLines {
 
 private object PvmEditorsProvider : XDebuggerEditorsProvider() {
     override fun getFileType(): FileType = PvmFileType.INSTANCE
-    @Suppress("OVERRIDE_DEPRECATION")
-    override fun createDocument(project: Project, expression: String, sourcePosition: XSourcePosition?, mode: EvaluationMode): Document {
-        val file = PsiFileFactory.getInstance(project).createFileFromText("expression.pvm", PvmFileType.INSTANCE, expression, 0, true)
+    override fun createDocument(project: Project, expression: XExpression, sourcePosition: XSourcePosition?, mode: EvaluationMode): Document {
+        val file = PsiFileFactory.getInstance(project).createFileFromText("expression.pvm", PvmFileType.INSTANCE, expression.expression, 0, true)
         return requireNotNull(PsiDocumentManager.getInstance(project).getDocument(file))
     }
 }

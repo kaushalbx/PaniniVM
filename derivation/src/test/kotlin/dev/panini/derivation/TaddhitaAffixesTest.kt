@@ -77,7 +77,7 @@ class TaddhitaAffixesTest {
         अवारपार|JATA||अवारपारीण
         ग्राम|JATA||ग्राम्य ग्रामीण
         दक्षिणा|JATA||दाक्षिणात्य
-        पश्चात्|JATA||पाश्चात्त्य
+        पश्चात्|JATA||पाश्चात्त्य पश्चिम
         पुरस्|JATA||पौरस्त्य
         दिव्|TATRA_BHAVA||दिव्य
         प्राच्|TATRA_BHAVA||प्राच्य
@@ -94,7 +94,7 @@ class TaddhitaAffixesTest {
         अस्मद्|TASYEDAM||आस्माकीन अस्मदीय आस्माक
         युष्मद्|TASYEDAM|EKAVACANA_ARTHA|तावकीन त्वदीय तावक
         अस्मद्|TASYEDAM|EKAVACANA_ARTHA|मामकीन मदीय मामक
-        मध्य|TATRA_BHAVA||मध्यम
+        मध्य|TATRA_BHAVA||मध्यम मध्यीय माध्यम मध्यमीय माध्यंदिन
         आदि|TATRA_BHAVA||आद्य
         आदि|JATA||आदिम
         मास|TATRA_BHAVA|KALA_VACANA|मासिक
@@ -128,7 +128,7 @@ class TaddhitaAffixesTest {
         उपगु|TASYEDAM||औपगव
         कठ|TASYEDAM|CARANA|काठक
         गो|TASYEDAM|PURISHA|गोमय
-        अश्मन्|VIKARA||अश्ममय आश्मन
+        अश्मन्|VIKARA||अश्ममय आश्म
         मूर्वा|VIKARA||मूर्वामय मौर्व
         मुद्ग|VIKARA|BHAKSHYA_ACCHADANA|मौद्ग
         आम्र|VIKARA||आम्रमय

@@ -13,7 +13,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 5.4.119 उपसर्गाच्च: नासिका after an upasarga takes अच् and becomes नस. उन्नसः. */
+/**
+ * 5.4.119 उपसर्गाच्च: नासिका after an upasarga takes अच् and becomes नस. उन्नसः.
+ *
+ * Vārttika: `VerGrahVartika`.
+ */
 object UpasargacCaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.119",
     text = "उपसर्गाच्च",

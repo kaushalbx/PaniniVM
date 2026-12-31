@@ -102,11 +102,13 @@ abstract class KrtAffixSutra(
 ) : Sutra<DerivationState, DerivationChange>(
     number = number, text = text, hindiExplanation = hindi,
     type = if (vibhasha) SutraType.VIBHASHA else if (general) SutraType.UTSARGA else SutraType.APAVADA,
-    chapter = 3, pada = number.split('.')[1].toInt(), optional = vibhasha,
-    kramaValue = number.split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() },
+    chapter = placeOf(number).first().digitToInt(), pada = placeOf(number).split('.')[1].toInt(), optional = vibhasha,
+    kramaValue = placeOf(number).split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() },
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
     priority = if (general) SutraPriority.UTSARGA else SutraPriority.APAVADA,
 ), DerivationSutra {
+
+    override val source: dev.panini.sutra.runtime.SutraSource? get() = vartikaSource(number, text) ?: super.source
 
     /** A sūtra about roots says nothing of a stem in सन्, यङ् or क्यच् unless it names one (3.2.166, 3.3.102). */
     protected open val takesSanadi: Boolean get() = general

@@ -9,6 +9,7 @@ import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.toVarnas
 import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiSutra
+import dev.panini.unadipatha.UnadiWord
 
 // 1.78: एधिवह्योश्चतुः
 object EdhiVahyosCatuhSutra : UnadiSutra(
@@ -19,7 +20,7 @@ object EdhiVahyosCatuhSutra : UnadiSutra(
         BhvadiDhatus.all.single { it.id == "01.1159" },
     ),
     pratyaya = "चतु",
-    pratyayaSurface = "तु",
+    pratyayaSurface = "अतु",
     itMarkers = setOf(ItMarker.CIT),
     blocksItAgama = true,
     rootSamjnaMap = mapOf(
@@ -37,5 +38,10 @@ object EdhiVahyosCatuhSutra : UnadiSutra(
     relatedSutraNumbers = setOf("7.2.9"),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("एधतु और वहतु चतु-प्रत्ययान्त पुल्लिङ्ग प्रातिपदिक हैं।"),
-    hindiExplanation = "वृद्ध्यर्थक भ्वादिगणीय एधँ और प्रापणार्थक भ्वादिगणीय वहँ धातुओं के बाद चतु प्रत्यय होता है। चतु का आरम्भिक च् इत्संज्ञक होकर लुप्त होता है और तु शेष रहता है; 7.2.9 के अनुसार इस तु के पहले इट्-आगम नहीं होता। एध् + तु से एधतु और वह् + तु से वहतु रूप बिना किसी अतिरिक्त अप्रमाणित वर्ण-परिवर्तन के सिद्ध होते हैं। वृत्ति एधतु को पुरुष और वहतु को अनड्वान् अर्थात् भारवाही बैल का वाचक बताती है; दोनों रूप पुल्लिङ्ग में सुरक्षित किए गए हैं।",
-)
+    hindiExplanation = "वृद्ध्यर्थक भ्वादिगणीय एधँ और प्रापणार्थक भ्वादिगणीय वहँ धातुओं के बाद चतु प्रत्यय होता है। चतु का आरम्भिक च् इत्संज्ञक होकर लुप्त होता है और अतु शेष रहता है। एध् + अतु से एधतु और वह् + अतु से वहतु रूप बिना किसी अतिरिक्त अप्रमाणित वर्ण-परिवर्तन के सिद्ध होते हैं। वृत्ति एधतु को पुरुष और वहतु को अनड्वान् अर्थात् भारवाही बैल का वाचक बताती है; दोनों रूप पुल्लिङ्ग में सुरक्षित किए गए हैं।",
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0002", "एध्", "एधतु", "पुरुष", setOf(Linga.PUMS)),
+        UnadiWord("01.1159", "वह्", "वहतु", "बैल", setOf(Linga.PUMS)),
+    )
+}

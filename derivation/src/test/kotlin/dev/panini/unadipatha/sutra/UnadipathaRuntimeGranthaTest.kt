@@ -45,7 +45,7 @@ class UnadipathaRuntimeGranthaTest {
             ),
         )
 
-        assertEquals(157, grantha.sutras.size)
+        assertEquals(748, grantha.sutras.size)
         assertTrue(result.state.appliedSutras.contains(SutraId("1.1")))
         val pratyayaTerm = result.state.derivation.terms.firstOrNull { it.kind == TermKind.PRATYAYA }
         assertTrue(pratyayaTerm != null)

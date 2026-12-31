@@ -22,7 +22,6 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.refactoring.RefactoringActionHandler
 import com.intellij.refactoring.rename.RenameHandler
-import com.intellij.ui.SimpleListCellRenderer
 import dev.panini.execution.Imports
 import dev.panini.plugin.PvmFile
 import dev.panini.plugin.PvmLanguage
@@ -48,7 +47,11 @@ private inline fun orSay(editor: Editor, block: () -> Unit) {
 private fun <T> choose(editor: Editor, title: String, items: List<T>, shown: (T) -> String, chosen: (T) -> Unit) {
     val font = PvmUiFonts.forText(editor.component.font, items.joinToString("", transform = shown), editor.colorsScheme.editorFontSize2D)
     JBPopupFactory.getInstance().createPopupChooserBuilder(items).setTitle(title)
-        .setRenderer(SimpleListCellRenderer.create { label, item, _ -> label.font = font; label.text = item?.let(shown).orEmpty() })
+        .setRenderer(object : javax.swing.DefaultListCellRenderer() {
+            @Suppress("UNCHECKED_CAST")
+            override fun getListCellRendererComponent(list: javax.swing.JList<*>?, value: Any?, index: Int, selected: Boolean, focused: Boolean): java.awt.Component =
+                super.getListCellRendererComponent(list, (value as T?)?.let(shown).orEmpty(), index, selected, focused).also { it.font = font }
+        })
         .setNamerForFiltering(shown).setItemChosenCallback(chosen).createPopup().showInBestPositionFor(editor)
 }
 

@@ -17,6 +17,8 @@ import dev.panini.sutra.SutraType
 /**
  * 3.1.96: तव्यत्तव्यानीयरः.
  * Introduces the prescriptive kṛtya suffixes 'तव्यत्', 'तव्य', and 'अनीयर्' after a verbal root.
+ *
+ * Vārttikas: `KelimaraUpasankhyanamVartika`, `VasesTavyatKartariVartika`.
  */
 object TavyattavyaaniyarahSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.1.96",

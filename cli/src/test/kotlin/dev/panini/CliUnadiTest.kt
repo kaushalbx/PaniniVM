@@ -21,9 +21,9 @@ class CliUnadiTest {
 
     @Test
     fun testCliUnadiPair() {
-        val output = runCli(arrayOf("--unadi", "pair", "कृ", "कनिन्"))
+        val output = runCli(arrayOf("--unadi", "pair", "कृ", "मनिन्"))
         assertTrue(output.any { it.contains("Uṇādi Pair Analysis") })
-        assertTrue(output.any { it.contains("4.1") })
+        assertTrue(output.any { it.contains("4.144") })
     }
 
     @Test

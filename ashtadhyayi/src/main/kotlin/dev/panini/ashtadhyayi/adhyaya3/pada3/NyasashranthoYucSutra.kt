@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.3.107 ण्यासश्रन्थो युच्: कारणा, हारणा, आसना. */
+/**
+ * 3.3.107 ण्यासश्रन्थो युच्: कारणा, हारणा, आसना.
+ *
+ * Vārttikas: `GhattiVandiVidibhyahVartika`, `IsherAnicchartasyaVartika`.
+ */
 object NyasashranthoYucSutra : KrtAffixSutra(
     "3.3.107", "ण्यासश्रन्थो युच्",
     "ण्यन्त, आस्, श्रन्थ् से स्त्रीलिङ्ग में युच् होता है।",

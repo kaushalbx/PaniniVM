@@ -18,6 +18,8 @@ import dev.panini.ganapatha.YajakadiGana
  * 2.2.9: याजकादिभिश्च.
  *
  * Ṣaṣṭhī (6th case) nominals compound with agent nouns of the yājakādi group ('yājaka', 'pūjaka', 'paricāraka', 'bhāṣaka').
+ *
+ * Vārttika: `GunattarenaTaralopaVartika`.
  */
 object YajakadibhishchaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "2.2.9",

@@ -21,8 +21,8 @@ internal fun DerivationState.hasSamjna(term: DerivationTerm, samjna: Samjna) = s
 internal fun DerivationState.taddhitaIsGiven() = allEffectiveTerms.any { it.id == "taddhita" }
 
 /** The affix is taught in 4.1.76–5.4. */
-private fun DerivationTerm.isTaught() = createdBySutra?.split('.')?.mapNotNull(String::toIntOrNull)?.let { n ->
-    n.size == 3 && (n[0] == 5 || n[0] == 4 && (n[1] > 1 || n[2] > 76)) } == true
+private fun DerivationTerm.isTaught() = taughtAt().let { n ->
+    n.size == 3 && (n[0] == 5 || n[0] == 4 && (n[1] > 1 || n[2] > 76)) }
 
 /** The same, where the stem is भ (1.4.18): the affix begins with a vowel or य्. */
 internal fun DerivationState.bhaJunction() = taddhitaJunction()?.takeIf { hasSamjna(it.stem, Samjna.BHA) }

@@ -12,6 +12,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSequenceLopa
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra129Tyaj = BhvadiDhatus.all.single { it.id == "01.1141" }
 private val sutra129Tan = TanDhatu()
@@ -53,4 +54,10 @@ object TyajiTaniYajibhyoDitSutra : UnadiSutra(
     relatedSutraNumbers = setOf("1.127"),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA, Samjna.SARVANAMA),
     hindiExplanation = "त्यजि, तनि और यजि के रूप में निर्दिष्ट त्यजँ, तनुँ और यजँ धातुओं के बाद पिछले सूत्र से अदि प्रत्यय आता है और यह सूत्र उसे डित् करता है। अदि का इ उच्चारणार्थक इत् है; डित्त्व के कारण धातु के टि-अंश का लोप होता है। त्यज् में अन्तिम अ + ज् के लोप से त्य् बचता है और त्य् + अद् से त्यद् बनता है। तन् में अ + न् के लोप से त् बचता है और त् + अद् से तद् बनता है। यज् में अ + ज् के लोप से य् बचता है और य् + अद् से यद् बनता है। इन टिलोपों को अनुमानित stemादेश न मानकर वास्तविक Varna-श्रृंखला-लोप के रूप में रखा गया है। वृत्ति का ‘सर्वादयः’ कोई चौथा निष्पन्न शब्द नहीं, बल्कि इन शब्दों के सर्वादिगण में पठित होकर सर्वनामसंज्ञक होने का संकेत है; इसलिए सर्व को काल्पनिक output नहीं बनाया गया। तीनों सर्वनाम तीनों लिङ्गों में प्रयुक्त होते हैं, पर इस वृत्ति में उनके पृथक् अर्थ नहीं दिए गए, इसलिए lexical meanings नहीं गढ़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1141", "त्यज्", "त्यद्", "वह", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "त्य्"),
+        UnadiWord("08.0001", "तन्", "तद्", "वह", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "त्"),
+        UnadiWord("01.1157", "यज्", "यद्", "जो", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "य्"),
+    )
+}

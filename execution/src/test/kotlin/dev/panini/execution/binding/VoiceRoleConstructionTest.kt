@@ -188,7 +188,10 @@ class VoiceRoleConstructionTest {
         assertEquals(Karaka.KARTR, passive["राम+टा"])
         assertEquals(Karaka.KARMAN, passive["ग्राम+सुँ"])
         assertEquals(null, roles("दण्ड + टा घट + सुँ डुकृञ् + यक् + लट् + त")["दण्ड+टा"], "A tool stays open.")
-        assertEquals(null, roles("राम + टा परशु + टा वृक्ष + सुँ गम् + यक् + लट् + त")["राम+टा"], "Two instrumentals stay open.")
+        // An axe is a tool, so राम beside it is the one who acts; two who can both act stay open.
+        val axe = roles("राम + टा परशु + टा वृक्ष + सुँ गम् + यक् + लट् + त")
+        assertEquals(Karaka.KARTR to Karaka.KARANA, axe["राम+टा"] to axe["परशु+टा"])
+        assertEquals(null, roles("राम + टा देवदत्त + टा वृक्ष + सुँ गम् + यक् + लट् + त")["राम+टा"], "Two instrumentals stay open.")
         assertEquals(Karaka.KARTR, roles("राम + टा लक्ष्मण + सुँ ग्राम + अम् गम् + णिच् + यक् + लट् + त")["राम+टा"])
         assertEquals(Karaka.KARANA, roles("अध्यापक + सुँ राम + टा गम् + लट् + तिप्")["राम+टा"], "Active voice has its kartā, so this is the means.")
     }

@@ -7,6 +7,7 @@ import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.ItDesignation
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.taughtAt
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Varna
@@ -74,7 +75,7 @@ object ChutuSutra : Sutra<DerivationState, DerivationChange>(
     /**
      * The first sound of a taddhita in छ्, ढ् or ठ् is no marker, as 7.1.2 and 7.3.50 teach what replaces it: वत्सीय, आग्नेय, आक्षिक.
      */
-    private fun hasTaughtSubstitute(term: dev.panini.derivation.DerivationTerm) = term.createdBySutra?.substringBefore('.') in setOf("4", "5") &&
+    private fun hasTaughtSubstitute(term: dev.panini.derivation.DerivationTerm) = term.taughtAt().firstOrNull() in setOf(4, 5) &&
         (term.varnas.first() in setOf(Vyanjana.CHA, Vyanjana.DDHA, Vyanjana.TTHA) ||
             // The Kāśikā on 1.3.7: taught apart from 1.3.6 to show that it does not always hold: विद्याचुञ्चु, विद्याचण, कर्णजाह.
             term.upadesha in setOf("चुञ्चुप्", "चणप्", "जाहच्", "टीटच्", "चरट्", "जातीयर्"))

@@ -89,7 +89,9 @@ enum class SanadiAffix(
     AYA("आय"),
     KYAC("क्यच्"),
     KYANG("क्यङ्"),
-    KAMYAC("काम्यच्");
+    KAMYAC("काम्यच्"),
+    /** Only that of 3.1.27, which makes the roots of the कण्ड्वादि gaṇa; the यक् of the passive is no part of a root. */
+    YAK("यक्");
 
     companion object {
         fun fromUpadesha(value: String): SanadiAffix? = entries.singleOrNull { it.upadesha == value.trim() }

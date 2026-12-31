@@ -61,10 +61,15 @@ object AdesapratyayayohSutra : Sutra<DerivationState, DerivationChange>(
 
     private fun findRetroflexTarget(context: DerivationState): RetroflexTarget? {
         // निबिरीस: the affix बिरीसच् is taught with its स् after ई and keeps it (5.2.32).
-        if (context.allEffectiveTerms.any { it.upadesha == "बिरीसच्" }) return null
+        if (context.allEffectiveTerms.any { it.upadesha in setOf("बिरीसच्", "सोढच्", "दूसच्", "मरीसच्") }) return null // अविसोढ (vārttika on 4.2.36) too.
         // The से of the Vedic infinitives (3.4.9): वक्षे.
         context.terms.lastOrNull()?.takeIf { it.id == "krt" && it.upadesha in setOf("से", "सेन्", "क्से") && !it.itProcessingPending && it.varnas.firstOrNull() == Vyanjana.SA }?.let { affix ->
             if (context.terms.dropLast(1).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull() in ku) return RetroflexTarget(affix, 0)
+        }
+        // An uṇādi affix (3.3.1): अक्षर, स्नुषा.
+        context.terms.lastOrNull()?.takeIf { it.id == "krt" && it.createdBySutra == "3.3.1" && it.varnas.firstOrNull() == Vyanjana.SA }?.let { affix ->
+            val before = context.terms.dropLast(1).lastOrNull { it.varnas.isNotEmpty() }?.varnas?.lastOrNull()
+            if (before in ku || before != null && Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.IN, before)) return RetroflexTarget(affix, 0)
         }
         val isSipLet = context.allEffectiveTerms.any { it.id == "sip-aorist" }
         val isLungSic = context.effectiveContext.rupa.lakara == Lakara.LUNG &&

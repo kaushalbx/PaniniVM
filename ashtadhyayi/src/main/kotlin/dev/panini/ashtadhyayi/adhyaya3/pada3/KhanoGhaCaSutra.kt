@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.3.125 खनो घ च: आखान. */
+/**
+ * 3.3.125 खनो घ च: आखान.
+ *
+ * Vārttikas: `KhanerDahVartika`, `KhanerDarahVartika`, `KhanerIkahVartika`, `KhanerIkavakahVartika`.
+ */
 object KhanoGhaCaSutra : KrtAffixSutra(
     "3.3.125", "खनो घ च",
     "खन् से करण और अधिकरण में घ और घञ् होते हैं।",

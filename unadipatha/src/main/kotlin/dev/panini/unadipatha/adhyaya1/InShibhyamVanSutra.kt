@@ -12,6 +12,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra150In = AdadiDhatus.all.single { it.id == "02.0040" }
 private val sutra150Shi = AdadiDhatus.all.single { it.id == "02.0026" }
@@ -67,4 +68,9 @@ object InShibhyamVanSutra : UnadiSutra(
     ),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     hindiExplanation = "इण् (गतौ) और शीङ् (स्वप्ने) धातुओं के बाद वन् प्रत्यय होता है। वन् का अन्तिम न् इत्संज्ञक होकर लुप्त होता है, अतः श्रव्य प्रत्यय व है। इण् के इ का गुण ए और शीङ् के ई का गुण ए—दोनों परिवर्तन स्पष्ट Varna-आदेश के रूप में रखे गए हैं। इस प्रकार इ + व से एव और शी + व से शेव सिद्ध होते हैं। वृत्ति ‘एवो गन्ता’ कहकर एव का कर्तृवाचक प्रयोग तथा ‘ये च एवा मरुतः’ कहकर मरुतों के लिए उसका बहुवचन-प्रयोग दिखाती है। वही एव जब किसी सत्त्व अथवा द्रव्य का वाचक नहीं होता, तब ‘असत्वे निपातोऽयम्’ के अनुसार निपात/अव्यय है; इसलिए कृदन्त और अव्यय—दोनों प्रयोग अलग अभिलेखों में सुरक्षित हैं। ‘शेवं मित्राय वरुणाय’ से शेव का प्रयोग प्रमाणित है, पर वृत्ति उसका स्वतंत्र अर्थ या लिङ्ग स्पष्ट नहीं करती, इसलिए वे अनुमान से नहीं जोड़े गए हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("02.0040", "इ", "एव", "जाने वाला", setOf(Linga.PUMS)),
+        UnadiWord("02.0026", "शी", "शेव", "सुख", setOf(Linga.NAPUMSAKA)),
+    )
+}

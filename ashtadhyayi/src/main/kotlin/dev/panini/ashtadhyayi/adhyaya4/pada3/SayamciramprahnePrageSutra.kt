@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 
-/** 4.3.23 सायंचिरंप्राह्णेप्रगेऽव्ययेभ्यष्ट्युट्युलौ तुट् च: सायंतन, चिरंतन, प्राह्णेतन, दिवातन, प्राक्तन. ट्युट् differs in accent only. */
+/**
+ * 4.3.23 सायंचिरंप्राह्णेप्रगेऽव्ययेभ्यष्ट्युट्युलौ तुट् च: सायंतन, चिरंतन, प्राह्णेतन, दिवातन, प्राक्तन. ट्युट् differs in accent only.
+ *
+ * Vārttikas: `AgrapashcadDimacVartika`, `AntacCaVartika`, `CiraparutparAribhyasTnahVartika`.
+ */
 object SayamciramprahnePrageSutra : TaddhitaAffixSutra(
     "4.3.23", "सायंचिरंप्राह्णेप्रगेऽव्ययेभ्यष्ट्युट्युलौ तुट् च",
     "सायम्, चिरम्, प्राह्णे, प्रगे और कालवाची अव्यय से ट्युल् होता है और उसे तुट् आगम।",

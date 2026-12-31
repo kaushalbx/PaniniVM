@@ -8,6 +8,7 @@ import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.taughtAt
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -38,7 +39,7 @@ object TaddhitesvAcamAdehSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (sutra in context.blockedSutras) return false // 7.3.1–7.3.31 have placed the vṛddhi
         val pratyaya = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
-        if (pratyaya.id == "krt" || pratyaya.createdBySutra?.startsWith("3.") == true && context.terms.any { it.kind == TermKind.DHATU }) return false // a kṛt affix is no taddhita: प्रलापिन्
+        if (pratyaya.id == "krt" || pratyaya.taughtAt().firstOrNull() == 3 && context.terms.any { it.kind == TermKind.DHATU }) return false // a kṛt affix is no taddhita: प्रलापिन्
         if (pratyaya.id.endsWith("-kyan")) return false // मुण्डयति: the णिच् of a noun makes a root, not a noun.
         val isTaddhita = "4.1.76" in context.activeAdhikaras ||
             initialVrddhiTaddhitaIdentities.any(pratyaya::hasCurrentAffix)

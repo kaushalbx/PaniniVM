@@ -7,7 +7,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.4.170 न मपूर्वोऽपत्येऽवर्मणः: सौषामः, चान्द्रसामः; but सौत्वनः, चाक्रवर्मणः. */
+/**
+ * 6.4.170 न मपूर्वोऽपत्येऽवर्मणः: सौषामः, चान्द्रसामः; but सौत्वनः, चाक्रवर्मणः.
+ *
+ * Vārttika: `HitanamnoVaVartika`.
+ */
 object NaMapurvopatyevarmanahSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.170", text = "न मपूर्वोऽपत्येऽवर्मणः",
     hindiExplanation = "अपत्य अर्थ में मपूर्व अन्, वर्मन् को छोड़, प्रकृति से नहीं रहता।",

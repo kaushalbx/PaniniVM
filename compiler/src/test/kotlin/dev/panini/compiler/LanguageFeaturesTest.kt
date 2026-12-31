@@ -84,6 +84,11 @@ class LanguageFeaturesTest {
         assertTrue(forms.none { it.startsWith("प्रति") }, forms.toString())
     }
 
+    @Test fun `a word made with an affix tells its sutra and its sense`() {
+        both("गर्ग + यञ् + ङस् सूत्र + अम् मुद्र् + णिच् + लोट् + सिप् ।", "AffixSutra", "4.1.105 गर्गादिभ्यो यञ्")
+        both("संस्कृत + ङि अर्थ + ङि दधि + ठक् + ङस् अर्थ + अम् मुद्र् + णिच् + लोट् + सिप् ।", "AffixSense", "संस्कृत")
+    }
+
     @Test fun `eva restricts and changes nothing, iva is refused`() {
         both("द्वि + ओस् त्रि + आम् च योग + सुँ पञ्चन् + भिस् सम + सुँ एव भू + लिङ् + तिप् ।\n" +
             "द्वि + औट् त्रि + शस् च एव युज् + णिच् + लोट् + सिप् ।", "EvaParticle", "पञ्च")

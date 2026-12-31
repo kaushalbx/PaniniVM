@@ -95,7 +95,9 @@ object PvmScript {
                     it is dev.panini.vyakaranam.ast.RelativeSelection ||
                     it is dev.panini.vyakaranam.ast.Repeat ||
                     it is dev.panini.vyakaranam.ast.Recurrence ||
-                    (it is dev.panini.vyakaranam.ast.Invocation && it.implicitValuePada != null)
+                    (it is dev.panini.vyakaranam.ast.Invocation && it.implicitValuePada != null) ||
+                    // राम + ङस् तृतीया + अम्, गर्ग + यञ् + ङस् सूत्र + अम्: a phrase whose value must be found first.
+                    (it is dev.panini.vyakaranam.ast.Invocation && ValuePhrases.project(it, "__pvm_check_").operands.isNotEmpty())
             } == true
             if (requiresOrchestration) PvmSourceKind.SCRIPT else PvmSourceKind.UTTERANCE
         }

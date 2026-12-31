@@ -1,6 +1,7 @@
 package dev.panini.unadipatha.adhyaya1
 
 import dev.panini.core.ItMarker
+import dev.panini.core.Linga
 import dev.panini.dhatupatha.bhvadi.BhvadiDhatus
 import dev.panini.shiksha.Accent
 import dev.panini.shiksha.Artha
@@ -9,6 +10,7 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.17: नावञ्चेः
 object NauAncehSutra : UnadiSutra(
@@ -32,4 +34,8 @@ object NauAncehSutra : UnadiSutra(
     meaning = Artha.Rudhi("न्यङ्कु", "a kind of deer"),
     hindiExplanation = "‘नौ’ पद यहाँ नि उपसर्ग को बताता है। अतः गतिपूजनार्थक अन्चुँ धातु के पहले नि उपसर्ग और धातु के बाद उ प्रत्यय होता है। नि + अञ्च् के मेल से न्यञ्च् बनता है; ‘न्यङ्क्वादीनां च’ ७.३.५३ से च् को क् तथा उसके अनुसार पूर्ववर्ती ञ् को ङ् प्राप्त होकर न्यङ्कु रूप सिद्ध होता है। " +
         "१.९ से अनुवृत्त नित् के कारण प्रथम स्वर उदात्त है। ‘नियतम् अञ्चति’ इस व्युत्पत्ति के साथ न्यङ्कु एक विशेष प्रकार के मृग का नाम है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0215", "अञ्च्", "न्यङ्कु", "एक मृग", setOf(Linga.PUMS), stem = "अङ्क्", before = "नि"),
+    )
+}

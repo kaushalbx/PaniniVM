@@ -48,7 +48,7 @@ bug to report.
 | `UNKNOWN_OPERATION` | The root has no operation that can run. | §5 |
 | `DHATU_NOT_EXECUTABLE` | The root is in the Dhātupāṭha but has no operation bound to it. | §5 |
 | `ROLE_ASSIGNMENT_LIMIT` | More than one complete role assignment fits, or the analysis budget ran out; choose an unambiguous ending or name. | §16 |
-| `AMBIGUOUS_ATTACHMENT` | An avyaya that governs one word in its case finds several in that case; rephrase so only one stands there. | §3 |
+| `AMBIGUOUS_ATTACHMENT` | An avyaya that governs one word in its case finds several in that case, or an accusative may go with either of two actions; the message gives each reading and a way to write it. | §3 |
 | `RELATIVE_STATEMENT` | A यः … सः sentence states something in general and gives no command; to choose members of a list, name the list (सूच्याम् ये … तान् …). | §3 |
 | `AMBIGUOUS_COMPARISON_STANDARD` | A comparison has more than one standard (ablative or instrumental). | §9 |
 | `AMBIGUOUS_COPULAR_PREDICATE` | A copular sentence has more than one possible predicate. | §9 |
@@ -160,7 +160,7 @@ bug to report.
 | `UNSETTLED` | A `यङ्` call still changed after 1000 applications. | §19.6 |
 | `REPEATED_PUNAH_MARKER`, `REPETITION_MARKER_CONFLICT` | `पुनः` is written twice on one action, or with a count; use `कृत्वसुच्` for a count. | §10.1 |
 | `UNCHANGING_LOOP` | *Warning.* A loop's body changes nothing its condition reads. | §10.2 |
-| `DEFERRED_WITHOUT_PLACE`, `UNREAD_DEFERRED` | A kṛtya sentence names no place, or (*warning*) nothing reads it. | §19.3 |
+| `DEFERRED_WITHOUT_PLACE`, `UNREAD_DEFERRED` | A kṛtya sentence about work a program does names no place, or (*warning*) nothing reads it. | §19.3 |
 | `UNIT_MISMATCH`, `UNIT_CONVERSION` | Quantities of two measures are joined, or no ratio reaches a measure. | §19.11 |
 | `INVALID_INPUT`, `INPUT_ENDED`, `INPUT_CANCELLED` | Typed input is not of the asked kind, or input ended or was cancelled. | §8 |
 | `DOCUMENT_NAME`, `DOCUMENT_NOT_FOUND`, `DOCUMENT_UNREADABLE`, `DOCUMENT_UNWRITABLE` | A document's name is not one word, or the file cannot be found, read or written. | §8.2 |

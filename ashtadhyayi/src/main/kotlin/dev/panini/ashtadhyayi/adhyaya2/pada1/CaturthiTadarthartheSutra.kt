@@ -14,6 +14,8 @@ import dev.panini.sutra.SutraType
  * Sūtra 2.1.36: चतुर्थी तदर्थार्थबलिहितसुखरक्षितैः.
  * Prescribes Caturthī Tatpuruṣa compound: pūrvapada must be in caturthī (dative) case.
  * Matching: purely on purvaPadaVibhakti == CHATURTHI.
+ *
+ * Vārttika: `ArthenaNityasamasaVartika`.
  */
 object CaturthiTadarthartheSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "2.1.36",

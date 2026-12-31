@@ -7,7 +7,7 @@ import dev.panini.ashtadhyayi.vakya.Sthani
 import dev.panini.ashtadhyayi.vakya.Vakya
 import dev.panini.ashtadhyayi.vakya.VakyaReader
 import dev.panini.ashtadhyayi.vakya.VakyaSutra
-import dev.panini.ashtadhyayi.vartika.IkShtipauDhatuNirdesheVartika
+import dev.panini.ashtadhyayi.vartika.adhyaya3.pada3.IkShtipauDhatuNirdesheVartika
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra

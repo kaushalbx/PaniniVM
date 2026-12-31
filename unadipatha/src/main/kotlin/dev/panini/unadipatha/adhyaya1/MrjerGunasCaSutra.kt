@@ -11,6 +11,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 // 1.82: मृजेर्गुणश्च
 object MrjerGunasCaSutra : UnadiSutra(
@@ -34,4 +35,8 @@ object MrjerGunasCaSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("मर्जू ऊ-प्रत्ययान्त पुल्लिङ्ग प्रातिपदिक है और शुद्ध करने वाले का वाचक है।"),
     hindiExplanation = "पिछले सूत्र से ऊ प्रत्यय की अनुवृत्ति होती है। मृजूँ धातु के मृज् आधार में सूत्र का ‘गुणश्च’ ऋ-वर्ण के गुण अर् का विधान करता है; इसे ऋ के स्थान पर अ और र् के क्रमबद्ध Varna-विस्तार के रूप में रखा गया है। इस प्रकार मृज् से मर्ज् बनकर मर्ज् + ऊ = मर्जू प्रातिपदिक सिद्ध होता है। वृत्ति के ‘मर्जूः शुद्धिकृत्’ के अनुसार यह पुल्लिङ्ग में शुद्ध अथवा स्वच्छ करने वाले का वाचक है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("02.0061", "मृज्", "मर्जू", "शुद्ध करने वाला", setOf(Linga.PUMS), stem = "मर्ज्", barred = setOf("7.2.114")),
+    )
+}

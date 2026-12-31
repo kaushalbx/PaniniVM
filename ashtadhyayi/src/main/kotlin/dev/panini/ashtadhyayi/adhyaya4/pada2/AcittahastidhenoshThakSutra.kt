@@ -9,5 +9,5 @@ object AcittahastidhenoshThakSutra : TaddhitaAffixSutra(
     "अचेतनवाची तथा हस्तिन्, धेनु से समूह अर्थ में ठक् होता है।",
     setOf(DerivationalMeaning.SAMUHA), listOf("ठक्"),
 ) {
-    override fun applies(stem: DerivationTerm, state: DerivationState) = state.says(DerivationalEnvironment.ACITTA) || stem.isIn("हस्तिन्", "धेनु")
+    override fun applies(stem: DerivationTerm, state: DerivationState) = state.says(DerivationalEnvironment.ACITTA) || stem.isIn("हस्तिन्", "हस्तिनी", "धेनु")
 }

@@ -29,7 +29,7 @@ object SahSyardhadhatukeSutra : Sutra<DerivationState, DerivationChange>(
         if (affix.kind != TermKind.PRATYAYA && affix.id != "siyut" || affix.itProcessingPending || affix.varnas.firstOrNull() != Vyanjana.SA) return null
         // Once the इट् an affix may still take is settled.
         if (dev.panini.ashtadhyayi.adhyaya7.pada2.ArdhadhatukasyedValadehSutra.matches(context)) return null
-        return root.takeIf { affix.upadesha in setOf("स्य", "सन्", "सिँच्") || affix.id == "siyut" && context.effectiveContext.isAshirling } // वत्सीष्ट
+        return root.takeIf { affix.upadesha in setOf("स्य", "सन्", "सिँच्") || affix.createdBySutra == "3.3.1" /* वत्सर */ || affix.id == "siyut" && context.effectiveContext.isAshirling } // वत्सीष्ट
     }
 
     override fun matches(context: DerivationState) = root(context) != null

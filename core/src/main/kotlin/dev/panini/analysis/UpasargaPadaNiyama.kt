@@ -92,8 +92,8 @@ object UpasargaPadaNiyamas {
         UpasargaPadaNiyama("1.3.26", "अकर्मकाच्च", setOf(UPA), setOf("ष्ठा", "स्थाञँ"), A, NiyamaCondition.AKARMAKA),
         UpasargaPadaNiyama("1.3.27", "उद्विभ्यां तपः", setOf(UD, VI), setOf("तपँ"), A, NiyamaCondition.AKARMAKA_OR_MEANING, DerivationalEnvironment.SVANGA_KARMAN),
         UpasargaPadaNiyama("1.3.28", "आङो यमहनः", setOf(ANG), setOf("यमँ", "हनँ"), A, NiyamaCondition.AKARMAKA_OR_MEANING, DerivationalEnvironment.SVANGA_KARMAN),
-        // The Kāśikā reads प्रच्छि, स्वरति, अर्ति, श्रु and विदि in the sūtra; the Bhāṣya has them in its vārttika.
-        UpasargaPadaNiyama("1.3.29", "समो गम्यृच्छिभ्याम्", setOf(SAM), setOf("गमॢँ", "ऋछँ", "प्रछँ", "स्वृ", "ऋ", "श्रु", "विदँ"), A, NiyamaCondition.AKARMAKA),
+        // The Kāśikā reads प्रच्छि, स्वरति, अर्ति, श्रु and विदि in the sūtra; the Bhāṣya has them in its vārttika. दृशेश्च is a vārttika of its own.
+        UpasargaPadaNiyama("1.3.29", "समो गम्यृच्छिभ्याम्", setOf(SAM), setOf("गमॢँ", "ऋछँ", "प्रछँ", "स्वृ", "ऋ", "श्रु", "विदँ", "दृशिँर्"), A, NiyamaCondition.AKARMAKA),
         UpasargaPadaNiyama("1.3.30", "निसमुपविभ्यो ह्वः", setOf(NI, SAM, UPA, VI), setOf("ह्वेञ्"), A, ALWAYS),
         UpasargaPadaNiyama("1.3.31", "स्पर्धायामाङः", setOf(ANG), setOf("ह्वेञ्"), A, MEANING, DerivationalEnvironment.SPARDHA),
         UpasargaPadaNiyama("1.3.33", "अधेः प्रसहने", setOf(ADHI), setOf("डुकृञ्"), A, MEANING, DerivationalEnvironment.PRASAHANA),

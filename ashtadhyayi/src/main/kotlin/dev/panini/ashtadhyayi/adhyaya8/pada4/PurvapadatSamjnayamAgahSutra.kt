@@ -2,6 +2,7 @@ package dev.panini.ashtadhyayi.adhyaya8.pada4
 
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
+import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.DerivationalEnvironment
 import dev.panini.shiksha.Vyanjana
@@ -31,6 +32,18 @@ object PurvapadatSamjnayamAgahSutra : Sutra<DerivationState, DerivationChange>(
     stage = SutraStage.SANDHI,
 ), DerivationSutra {
     private fun site(state: DerivationState) = memberNatvaSite(state, DerivationalEnvironment.SAMJNA) { left, _ -> left.varnas.lastOrNull() != Vyanjana.GA }
-    override fun matches(context: DerivationState) = site(context) != null
-    override fun apply(context: DerivationState) = memberNatva(context, requireNotNull(site(context)), sutra, "in a name")
+    /**
+     * The members whose vowels have become one (अक्ष + ऊहिनी, नर + अयन) are one term: its first member runs up to the vowel both share, and the
+     * न् that a र् or ष् of that member reaches past it is the later member's: अक्षौहिणी, नारायण.
+     */
+    private fun mergedSite(state: DerivationState): Pair<DerivationTerm, Int>? {
+        if (!state.context.has(DerivationalEnvironment.SAMASA_PURVAPADA) || !state.context.has(DerivationalEnvironment.SAMJNA)) return null
+        return state.terms.firstNotNullOfOrNull { term ->
+            val shared = term.completedPadaOrigins.indexOfFirst { it.size > 1 }.takeIf { it > 0 } ?: return@firstNotNullOfOrNull null
+            reachedMemberNa(term.varnas.take(shared), term.varnas.drop(shared))?.let { term to shared + it }
+        }
+    }
+    private fun found(state: DerivationState) = site(state) ?: mergedSite(state)
+    override fun matches(context: DerivationState) = found(context) != null
+    override fun apply(context: DerivationState) = memberNatva(context, requireNotNull(found(context)), sutra, "in a name")
 }

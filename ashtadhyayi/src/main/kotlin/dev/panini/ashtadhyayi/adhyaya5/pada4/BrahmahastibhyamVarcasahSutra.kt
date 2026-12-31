@@ -11,7 +11,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 5.4.78 ब्रह्महस्तिभ्यां वर्चसः: वर्चस् after ब्रह्मन् or हस्तिन् takes अच्. ब्रह्मवर्चसम्, हस्तिवर्चसम्. */
+/**
+ * 5.4.78 ब्रह्महस्तिभ्यां वर्चसः: वर्चस् after ब्रह्मन् or हस्तिन् takes अच्. ब्रह्मवर्चसम्, हस्तिवर्चसम्.
+ *
+ * Vārttika: `PalyarajabhyamCaVartika`.
+ */
 object BrahmahastibhyamVarcasahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.78",
     text = "ब्रह्महस्तिभ्यां वर्चसः",

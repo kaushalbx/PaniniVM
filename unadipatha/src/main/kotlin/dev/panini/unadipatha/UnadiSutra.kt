@@ -8,6 +8,8 @@ import dev.panini.shiksha.Artha
 import dev.panini.shiksha.Accent
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Varna
+import dev.panini.shiksha.Svara
+import dev.panini.shiksha.toDevanagari
 import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.SutraGovernance
 import dev.panini.sutra.SutraRole
@@ -190,6 +192,44 @@ abstract class UnadiSutra(
     val meaning: Artha = Artha.Karaka.KARTA,
     val hindiExplanation: String? = null,
 ) {
+    /** The words that the sūtra makes, one or more from each root. */
+    abstract val words: List<UnadiWord>
+
+    private fun UnadiWord.affix() = affix ?: UnadiRootPratyaya(pratyaya.substringBefore(",").trim(), surface ?: pratyayaSurface, itMarkers)
+
+    protected fun UnadiWord.makes(dhatu: Dhatu) = root.id == dhatu.id || root.upadesha == dhatu.upadesha
+
+    /** The word as a match of the sūtra, with its own affix, sense and form. */
+    fun match(word: UnadiWord): UnadiMatch {
+        val affix = word.affix()
+        return UnadiMatch(
+            sutraNumber = number, sutraText = text, dhatu = word.root, pratyaya = affix.upadesha, pratyayaSurface = affix.surface,
+            pratyayaSurfaceVarnas = if (affix.surface.isEmpty()) emptyList() else affix.surface.toVarnas(),
+            derivedStemVarnas = word.form.toVarnas(), itMarkers = affix.itMarkers, samjnas = baseSamjnas + Samjna.Rudhi(word.form),
+            meaning = Artha.Explanation(word.meaning), hindiExplanation = hindiExplanation,
+        )
+    }
+
+    /** The matches of this sūtra for a root and an affix, named as upadeśa or as it sounds. */
+    fun matchesFor(dhatu: Dhatu, pratyaya: String): List<UnadiMatch> =
+        words.filter { it.makes(dhatu) }.map(::match).filter { it.pratyaya == pratyaya || it.pratyayaSurface == pratyaya }
+
+    /** The matches of this sūtra whose word is [word]. */
+    fun matchesOf(word: String): List<UnadiMatch> = words.filter { it.form == word }.map(::match)
+
+    /** The feminine [word] is an अ-stem with [vowel] of a feminine affix: आ of टाप् in शर्करा, ई of ङीष् in शर्वरी. */
+    private fun UnadiWord.feminineOf(vowel: Svara) = lingas == setOf(Linga.STRI) && form.toVarnas().last() == vowel &&
+        affix().surface.let { it.isNotEmpty() && it.toVarnas().last() != vowel }
+
+    fun tapFormed(word: UnadiWord): Boolean = word.feminineOf(Svara.AA)
+
+    fun niFormed(word: UnadiWord): Boolean = word.feminineOf(Svara.II)
+
+    /** The stem the kṛt affix gives, before a feminine affix: शर्कर of शर्करा, शर्वर of शर्वरी; for the rest, the word itself. */
+    fun krtStem(word: UnadiWord): String =
+        if (word.feminineOf(Svara.AA) || word.feminineOf(Svara.II)) (word.form.toVarnas().dropLast(1) + Svara.A).toDevanagari()
+        else word.form.toVarnas().toDevanagari()
+
     val sutraId: SutraId get() = SutraId(number)
 
     /** Operative suffix as phonological units; empty while the surface is unresolved. */
@@ -751,7 +791,7 @@ abstract class UnadiSutra(
     /**
      * Checks if this Uṇādi sūtra matches a given root.
      */
-    fun matchesRoot(dhatu: Dhatu): Boolean {
+    open fun matchesRoot(dhatu: Dhatu): Boolean {
         return roots.any {
             it.id == dhatu.id ||
             (it.javaClass != Dhatu::class.java && it::class == dhatu::class) ||
@@ -767,7 +807,7 @@ abstract class UnadiSutra(
     /**
      * Creates an UnadiMatch for a matching root.
      */
-    fun matchFor(dhatu: Dhatu): UnadiMatch {
+    open fun matchFor(dhatu: Dhatu): UnadiMatch {
         val specificRudhi = rootSamjnaMap[dhatu.upadesha]
             ?: rootSamjnaMap[dhatu.sourceSurface]
             ?: rootSamjnaMap.entries.firstOrNull { (k, _) -> dhatu.upadesha.startsWith(k) || dhatu.sourceSurface.startsWith(k) }?.value

@@ -16,6 +16,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSecondaryDerivative
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaLopa
+import dev.panini.unadipatha.UnadiWord
 
 // 1.51: इषिमदिमुदिखिदिच्छिदिभिदिमन्दिचन्दितिमिमिहिमुहिमुचिरुचिरुधिबन्धिशुषिभ्यः किरच्
 object IsiMadiMudiKhidiCchidiBhidiMandiCandiTimiMihiMuhiMuciRuciRudhiBandhiSusibhyahKiracSutra : UnadiSutra(
@@ -117,4 +118,24 @@ object IsiMadiMudiKhidiCchidiBhidiMandiCandiTimiMihiMuhiMuciRuciRudhiBandhiSusib
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("इस बहुधातुक नियम से इषिर आदि सोलह किरच्-प्रत्ययान्त प्रातिपदिक सिद्ध होते हैं; उनके रूढ़ अर्थ वृत्ति के अनुसार प्रत्येक धातु के साथ पृथक् रखे गए हैं।"),
     hindiExplanation = "सूत्र में इषि से शुषि तक सोलह धातुओं के बाद किरच् प्रत्यय विधान किया गया है। किरच् का आरम्भिक क् ‘लशक्वतद्धिते’ से और अन्तिम च् ‘हलन्त्यम्’ से इत्संज्ञक होकर लुप्त होते हैं; अतः प्रत्यय का श्रव्य Varna-क्रम इर रहता है। अधिकांश रूप धातु के प्रचलित आधार में इर जोड़ने से सीधे सिद्ध होते हैं—इषिर, मदिर, मुदिर, खिदिर, छिदिर, भिदिर, मन्दिर, चन्दिर, तिमिर, मिहिर, मुहिर, मुचिर, रुचिर, रुधिर और शुषिर। बन्ध् के विशेष रूप में नकार का लोप Varna-क्रिया के रूप में रखकर बध् + इर से बधिर सिद्ध किया गया है। मदिर और मन्दिर से स्त्रीलिङ्ग में टाप् लगने पर मदिरा और मन्दिरा भी वृत्ति में प्रमाणित हैं। वृत्ति जिन रूपों के अर्थ स्पष्ट करती है, उन्हीं को अर्थ-सहित रखा गया है: इषिर अग्नि, मदिरा सुरा, मुदिर कामुक या मेघ, खिदिर चन्द्रमा, छिदिर तलवार या कुठार, भिदिर वज्र, मन्दिर/मन्दिरा घर, चन्दिर चन्द्रमा या हाथी, तिमिर अन्धकार या नेत्ररोग, मिहिर सूर्य, मुहिर काम या असभ्य व्यक्ति, मुचिर दाता और शुषिर छिद्र। रुचिर, रुधिर तथा बधिर के लिए इस प्रविष्टि में केवल रूप दिया गया है, इसलिए उनके अप्रदत्त अर्थ model में अनुमान से नहीं जोड़े गए। ‘शुष्कम् इत्यन्ये’ वैकल्पिक मत का उल्लेख है, पर उसके लिए इस वृत्ति में कोई स्पष्ट किरच्-सम्बद्ध Varna-प्रक्रिया नहीं दी गई; इसलिए उसे अप्रमाणित परिवर्तन बनाकर नहीं जोड़ा गया।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("06.0078", "इष्", "इषिर", "अग्नि", setOf(Linga.PUMS)),
+        UnadiWord("04.0105", "मद्", "मदिरा", "मदिरा", setOf(Linga.STRI)),
+        UnadiWord("01.0016", "मुद्", "मुदिर", "कामुक, मेघ", setOf(Linga.PUMS)),
+        UnadiWord("04.0066", "खिद्", "खिदिर", "चन्द्र", setOf(Linga.PUMS)),
+        UnadiWord("07.0003", "छिद्", "छिदिर", "तलवार, कुल्हाड़ी", setOf(Linga.PUMS)),
+        UnadiWord("07.0002", "भिद्", "भिदिर", "वज्र", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.0013", "मन्द्", "मन्दिर", "घर", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.0013", "मन्द्", "मन्दिरा", "घर", setOf(Linga.STRI)),
+        UnadiWord("01.0071", "चन्द्", "चन्दिर", "चन्द्र, हाथी", setOf(Linga.PUMS)),
+        UnadiWord("04.0017", "तिम्", "तिमिर", "अन्धकार", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.1147", "मिह्", "मिहिर", "सूर्य", setOf(Linga.PUMS)),
+        UnadiWord("04.0095", "मुह्", "मुहिर", "सुन्दर, सभ्य", setOf(Linga.PUMS)),
+        UnadiWord("06.0166", "मुच्", "मुचिर", "दाता", setOf(Linga.PUMS)),
+        UnadiWord("01.0847", "रुच्", "रुचिर", "सुन्दर", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+        UnadiWord("07.0001", "रुध्", "रुधिर", "रक्त", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("09.0044", "बन्ध्", "बधिर", "बहरा", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+        UnadiWord("04.0080", "शुष्", "शुषिर", "छेद", setOf(Linga.NAPUMSAKA)),
+    )
+}

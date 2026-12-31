@@ -5,13 +5,11 @@ import dev.panini.core.Linga
 import dev.panini.dhatupatha.DhatuPatha
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.toVarnas
-import dev.panini.unadipatha.conditionedRootVarnas
 import dev.panini.vyakaranam.lexicon.PratipadikaEntry
 
 /** Stems the kṛt sūtras make, taken whole from the roots: action nouns in अप्, नङ् and the like (भव, यत्न; with an upasarga आगम, संग्रह: 3.3.57–3.3.90), agents in अच् (चर); तादृश and its like in कञ् (3.2.60), the participles भवत् and सत्, and Uṇādi words. */
 object TaughtAdjectives {
     private val MASCULINE = setOf("अप्", "नङ्", "नन्", "अच्", "घ")
-    private val unadiEngine = ThreadLocal.withInitial { DerivationEngine(dev.panini.ashtadhyayi.Ashtadhyayi.executableSutras) }
     private val BOTH = setOf(Linga.PUMS, Linga.NAPUMSAKA)
 
     fun entries(): List<PratipadikaEntry> {
@@ -21,12 +19,7 @@ object TaughtAdjectives {
         // भवत् and सत्, whose शतृ gives them नुम् (7.1.70): भवन्तः, सन्तः.
         val participles = listOf("भवत्", "सत्").map { PratipadikaEntry(it, setOf(Linga.PUMS), lingaPratyaya = KrtAffix.SHATR.upadesha) }
         // Words the Uṇādi sūtras derive and whose gender their own vṛtti gives: क्षुद्र, शिरस्.
-        val unadi = dev.panini.unadipatha.UnadiPatha.executableSutras.flatMap { sutra -> sutra.roots.map { sutra to it } }.parallelStream().map { (sutra, root) ->
-            runCatching {
-                val sounds = requireNotNull(sutra.conditionedRootVarnas(root))
-                unadiEngine.get().derive(dev.panini.unadipatha.UnadiDerivationBridge.createInitialState(root, sutra.matchFor(root), sounds)).final.surface
-            }.getOrNull()
-        }.toList().filterNotNull().distinct().mapNotNull { stem -> dev.panini.derivation.lexicon.UnadiLingaAttestations.find(stem)?.let { PratipadikaEntry(stem, it.lingas) } }
+        val unadi = dev.panini.unadipatha.UnadiPatha.executableSutras.flatMap { sutra -> sutra.words.map { it.form } }.distinct().mapNotNull { stem -> dev.panini.derivation.lexicon.UnadiLingaAttestations.find(stem)?.let { PratipadikaEntry(stem, it.lingas) } }
             .filter { it.text.last() in 'क'..'ह' || it.text.endsWith("ि") || it.text.endsWith("ु") || it.text.dropLast(2).lastOrNull() in 'क'..'ह' && it.text.endsWith("स्") }
         val senses = ThreadLocal.withInitial { KrtSenseEngine() }
         fun made(request: KrtSenseRequest) = runCatching { senses.get().deriveAll(request) }.getOrDefault(emptyList()).filter { it.affix in MASCULINE }.map { it.stem }

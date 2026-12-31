@@ -21,6 +21,7 @@ import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiUpapadaFormation
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.93: अन्दूदृम्भूजम्बूकफेलूकर्कन्धूदिधिषूः
 object AnduDrmbhuJambuKapheluKarkandhuDidhisuhSutra : UnadiSutra(
@@ -142,4 +143,15 @@ object AnduDrmbhuJambuKapheluKarkandhuDidhisuhSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("अन्दू आदि रूप कू-प्रत्ययान्त निपातित प्रातिपदिक हैं; वृत्ति के मुख्य तथा वैकल्पिक पाठ दोनों सुरक्षित हैं।"),
     hindiExplanation = "यह सूत्र अन्दू, दृम्भू, जम्बू, कफेलू, कर्कन्धू और दिधिषू को पिछले सूत्र के कित् कू प्रत्यय से बने हुए निपातित रूप बताता है; अतः केवल वृत्ति से प्रमाणित प्रक्रियाएँ ही अलग operations में रखी गई हैं। अदिँ बन्धने से अन्दू ‘बन्धन’ मिलता है। दृभीँ ग्रन्थे में नुम् के न् का भ् से पहले परसवर्ण म् होकर दृम्भू बनता है; कुछ आचार्य परसवर्णाभाव वाला दृन्भू भी निपातन से मानते हैं। जनीँ में बुक् का ब् और न्→म् से जम्बू बनता है; जमुँ अदने से भी यही व्युत्पत्ति मानी गई है तथा बाहुलक से ह्रस्व जम्बु मिलता है। कफम् उपपद के अन्तिम म्-लोप और ला के निपातित एत्व से कफेलू ‘श्लेष्मातक’ है। कर्कं दधाति से कर्कन्धू ‘बदरी’ तथा दिधिं धैर्यं स्यति से दिधिषू ‘पुनर्भू’ हैं; इन दोनों की पूरी वर्ण-प्रक्रिया वृत्ति नहीं खोलती, इसलिए कृत्रिम आदेश नहीं गढ़े गए। वैकल्पिक पाठ में दृन्फँ से दृम्फू ‘सर्पजाति’ और कमुँ में बुक् से कम्बू ‘परद्रव्य चुराने वाला’ भी सुरक्षित हैं। जहाँ वृत्ति लिङ्ग या अर्थ नहीं बताती वहाँ वे अनुमान से नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0064", "अन्द्", "अन्दू", "बन्धन", setOf(Linga.STRI), barred = setOf("6.4.24")),
+        UnadiWord("06.0048", "दृभ्", "दृम्भू", "दृम्भू", setOf(Linga.STRI), stem = "दृम्भ्"),
+        UnadiWord("04.0044", "जन्", "जम्बू", "जामुन", setOf(Linga.STRI), stem = "जम्ब्"),
+        UnadiWord("02.0053", "ला", "कफेलू", "लसोड़ा", setOf(Linga.PUMS), stem = "ल्", before = "कफे"),
+        UnadiWord("03.0011", "धा", "कर्कन्धू", "बेर", setOf(Linga.STRI), stem = "न्ध्", before = "कर्क"),
+        UnadiWord("04.0042", "सो", "दिधिषू", "पुनर्विवाहिता", setOf(Linga.STRI), stem = "ष्", before = "दिधि"),
+        UnadiWord("06.0039", "दृम्फ्", "दृम्फू", "साँप की एक जाति", setOf(Linga.STRI), barred = setOf("6.4.24")),
+        UnadiWord("01.0511", "कम्", "कम्बू", "चोर", setOf(Linga.PUMS), stem = "कम्ब्"),
+    )
+}

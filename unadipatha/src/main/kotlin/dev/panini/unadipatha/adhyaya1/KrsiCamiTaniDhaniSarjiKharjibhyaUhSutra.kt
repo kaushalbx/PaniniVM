@@ -14,6 +14,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 // 1.81: कृषिचमितनिधनिसर्जिखर्जिभ्य ऊः
 object KrsiCamiTaniDhaniSarjiKharjibhyaUhSutra : UnadiSutra(
@@ -61,4 +62,14 @@ object KrsiCamiTaniDhaniSarjiKharjibhyaUhSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("कर्षू, चमू, तनू, धनू, सर्जू और खर्जू—ये ऊ-प्रत्ययान्त प्रातिपदिक वृत्ति में निर्दिष्ट अर्थों में प्रयुक्त होते हैं।"),
     hindiExplanation = "कृषि, चमि, तनि, धनि, सर्जि और खर्जि—इन छह धातुओं के बाद ऊ प्रत्यय होता है। कृषँ के कृष् आधार में ऋ का गुण होकर अर् बनता है; इस Varna-विस्तार से कर्ष् + ऊ = कर्षू सिद्ध होता है। कर्षू पुल्लिङ्ग में करीष अथवा अग्नि और स्त्रीलिङ्ग में नदी का वाचक है, इसलिए दोनों अर्थ-लिङ्ग अलग अभिलेखित हैं। चमुँ + ऊ से चमू और तनुँ + ऊ से तनू बनते हैं; वृत्ति इनके लिए कोई अर्थ नहीं देती, अतः अर्थ अनुमान से नहीं जोड़े गए। धनँ + ऊ से धनू ‘शस्त्र’, षर्जँ के सर्ज् आधार + ऊ से सर्जू ‘वणिक्’ और खर्जँ + ऊ से खर्जू ‘पामा’ बनते हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1145", "कृष्", "कर्षू", "उपलों की आग", setOf(Linga.PUMS)),
+        UnadiWord("01.1145", "कृष्", "कर्षू", "नदी", setOf(Linga.STRI)),
+        UnadiWord("01.0540", "चम्", "चमू", "सेना", setOf(Linga.STRI)),
+        UnadiWord("08.0001", "तन्", "तनू", "शरीर", setOf(Linga.STRI)),
+        UnadiWord("03.0024", "धन्", "धनू", "धनुष", setOf(Linga.STRI)),
+        UnadiWord("01.0257", "सर्ज्", "सर्जू", "व्यापारी", setOf(Linga.PUMS)),
+        UnadiWord("01.0261", "खर्ज्", "खर्जू", "खुजली", setOf(Linga.STRI)),
+    )
+}

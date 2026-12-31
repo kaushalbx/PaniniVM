@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya4.pada1
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 4.1.85 दित्यदित्यादित्यपत्युत्तरपदाण्ण्यः: दैत्य, आदित्य, प्राजापत्य; by its vārttika याम्य. */
+/**
+ * 4.1.85 दित्यदित्यादित्यपत्युत्तरपदाण्ण्यः: दैत्य, आदित्य, प्राजापत्य; by its vārttika याम्य.
+ *
+ * Vārttikas: `BahishashTilopahVartika`, `LomnopatyeshuBahushuVartika`.
+ */
 object DityadityadityapatyuttarapadanNyahSutra : TaddhitaAffixSutra(
     "4.1.85", "दित्यदित्यादित्यपत्युत्तरपदाण्ण्यः",
     "दिति, अदिति, आदित्य और पति-अन्त से प्राग्दीव्यतीय अर्थों में ण्य होता है।",

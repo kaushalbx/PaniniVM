@@ -13,6 +13,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.92: ऋतेरम् च = ऋतेः अम् च
 object RterAmCaSutra : UnadiSutra(
@@ -50,4 +51,8 @@ object RterAmCaSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("रन्तू कित् कू-प्रत्ययान्त प्रातिपदिक है और देवनदी अथवा सत्यवाक् का वाचक है।"),
     hindiExplanation = "वृत्ति ‘ऋतिः सौत्रो धातुः’ कहती है, इसलिए धातुपाठ की किसी मिलती-जुलती प्रविष्टि को आरोपित न करके ऋति को अलग सौत्र धातु-सन्दर्भ रखा गया है। यहाँ धातु तकारान्त ऋत् है; अन्त का इ केवल निर्देशार्थ है। पिछले सूत्र से कित् कू प्रत्यय मिलता है, जिसका क् लुप्त होकर ऊ शेष रहता है। सूत्र-पाठ ‘ऋतेरम्’ का पदच्छेद ‘ऋतेः अम्’ है और वृत्ति का सन्धियुक्त ‘कूरमागमः’ भी ‘कूः अम्-आगमः’ बताता है। अम् धातु के ऋ-वर्ण के बाद आता है; स्वर के सामने ऋ का यण् र् और त् के पहले म् का परसवर्ण न् होने पर रन्त् आधार बनता है। उसमें ऊ जुड़कर रन्तू सिद्ध होता है। यह स्त्रीलिङ्ग में देवनदी और पुल्लिङ्ग में सत्य बोलने वाले का वाचक है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord(null, "ऋत्", "रन्तू", "देवनदी, सत्यवाणी", setOf(Linga.STRI), stem = "रन्त्"),
+    )
+}

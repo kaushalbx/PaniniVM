@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.3.108 रोगाख्यायां ण्वुल् बहुलम्: प्रवाहिका, विचर्चिका. */
+/**
+ * 3.3.108 रोगाख्यायां ण्वुल् बहुलम्: प्रवाहिका, विचर्चिका.
+ *
+ * Vārttika: `IkShtipauDhatuNirdesheVartika`.
+ */
 object RogakhyayamNvulBahulamSutra : KrtAffixSutra(
     "3.3.108", "रोगाख्यायां ण्वुल् बहुलम्",
     "रोग के नाम में ण्वुल् होता है।",

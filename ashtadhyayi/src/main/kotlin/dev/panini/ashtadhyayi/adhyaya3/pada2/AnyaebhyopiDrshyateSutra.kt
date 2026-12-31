@@ -16,6 +16,8 @@ import dev.panini.sutra.SutraType
 /**
  * Sūtra 3.2.178 अन्येभ्योऽपि दृश्यते.
  * Prescribes kvip affix diversely for other roots.
+ *
+ * Vārttikas: `DyutigamijuhotinamDveVartika`, `KvibVaciPracchiDirghaVartika`.
  */
 object AnyaebhyopiDrshyateSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.2.178", text = "अन्येभ्योऽपि दृश्यते",

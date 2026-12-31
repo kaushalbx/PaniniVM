@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya4.pada2
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 4.2.99 कापिश्याः ष्फक्: कापिशायन. */
+/**
+ * 4.2.99 कापिश्याः ष्फक्: कापिशायन.
+ *
+ * Vārttika: `BahlyurdipardibhyashCaVartika`.
+ */
 object KapishyahShphakSutra : TaddhitaAffixSutra(
     "4.2.99", "कापिश्याः ष्फक्",
     "कापिशी से शैषिक अर्थ में ष्फक् होता है।",

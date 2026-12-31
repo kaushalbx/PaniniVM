@@ -4,12 +4,16 @@ import dev.panini.core.Linga
 import dev.panini.core.SupAffix
 import dev.panini.shiksha.Samjna
 
+/** The place of the sūtra that gave the affix, [4, 3, 34]; a vārttika stands where the sūtra it is said on stands. */
+fun DerivationTerm.taughtAt(): List<Int> =
+    createdBySutra?.removePrefix("vartika:")?.substringBefore(':')?.split('.')?.mapNotNull(String::toIntOrNull).orEmpty()
+
 /** Svādi starts at sup (4.1.2) and extends through the nominal suffix domain
  * of chapters four and five. Verbal/kṛt affixes are not included merely
  * because they carry pratyaya designation. */
 fun DerivationTerm.isSvadiAffix(): Boolean = kind == TermKind.PRATYAYA &&
     (sourceSupAffix != null || sourceTaddhitaAffix != null ||
-        createdBySutra?.substringBefore('.') in setOf("4", "5"))
+        taughtAt().firstOrNull() in setOf(4, 5))
 
 /** Designation requires settled operative material; śi substitution must be
  * resolved before assigning a designation that excludes sarvanāmasthāna. */

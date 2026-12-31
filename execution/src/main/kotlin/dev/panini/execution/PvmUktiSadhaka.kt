@@ -24,6 +24,7 @@ import dev.panini.derivation.TingantaEngine
 import dev.panini.derivation.TaddhitaEngine
 import dev.panini.dhatupatha.Dhatu
 import dev.panini.dhatupatha.DhatuPatha
+import dev.panini.ganapatha.KandvadiRoots
 import dev.panini.analysis.SamasaPada
 import dev.panini.execution.binding.NumeralAstNormalizer
 import dev.panini.execution.binding.toSamasaPada
@@ -116,7 +117,7 @@ class PvmUktiSadhaka(
             // list speaks of the word itself, and it narrows a gender that is left open (तृणम्, भूतम्).
             val byShape = known.lingaRuleIds.any { it in shapeRules }
             if (listedGender != null && listedGender.linga != known.linga && (byShape && known.linga.none { it in listedGender.linga } || known.linga.containsAll(listedGender.linga))) return known.copy(linga = listedGender.linga)
-            if (byShape && listedGender == null) compoundGender(stem)?.let { return known.copy(linga = it.linga, lingaRuleIds = it.lingaRuleIds + "2.4.26") }
+            if (byShape && listedGender == null) (compoundGender(stem) ?: joinedGender(stem))?.let { return known.copy(linga = it.linga, lingaRuleIds = it.lingaRuleIds + "2.4.26") }
             return known
         }
         // A word without a gender there may be in the noun list the sandhi lexicon uses: सभा, सेना (feminine, with टाप्).
@@ -134,7 +135,15 @@ class PvmUktiSadhaka(
                 ?.takeIf { it.linga.isNotEmpty() } ?: continue
             return entry.copy(text = stem, upadesha = stem, lingaRuleIds = entry.lingaRuleIds + "2.4.26")
         }
-        return null
+        return joinedGender(stem)
+    }
+
+    /** अल्पाक्षर, हिमालय: a quality or a noun in अ or आ before a listed noun that begins with one of them (6.1.101), with the gender of that noun (2.4.26). */
+    private fun joinedGender(stem: String): dev.panini.vyakaranam.lexicon.PratipadikaEntry? = (2..stem.length - 3).firstNotNullOfOrNull { seam ->
+        val first = stem.substring(0, seam)
+        if (stem[seam] != 'ा' || first.last() !in 'क'..'ह' || listOf(first, first + "ा").none { Vacyalinga.contains(it) || dev.panini.derivation.ShabdaPratipadikas.find(it) != null }) null
+        else listOf("अ", "आ").firstNotNullOfOrNull { vowel -> dev.panini.derivation.ShabdaPratipadikas.find(vowel + stem.substring(seam + 1))?.takeIf { it.linga.size == 1 && it.text.length > 3 } }
+            ?.let { it.copy(text = stem, upadesha = stem, lingaRuleIds = it.lingaRuleIds + "2.4.26") }
     }
 
     /** Words whose ordinary gender no list here gives: नलः the king, वरः a boon (Amarakośa 3.3.173), नाटकम्, वनिका a grove. */
@@ -248,7 +257,12 @@ class PvmUktiSadhaka(
 
         ukti.sambodhana?.let { sambodhana ->
             val header = sambodhana.suchaka?.let { "$it " } ?: ""
-            val derivedSub = sadhayaSubanta(sambodhana.subanta)
+            // हे and the one addressed are words of the sentence too.
+            sambodhana.suchaka?.let { certificates?.add(WordCertificate(it, it, emptyList())) }
+            val derivedSub = if (certificates == null) addressed { sadhayaSubanta(sambodhana.subanta) } else {
+                val (surface, derivations) = dev.panini.derivation.DerivationRecorder.recording { addressed { sadhayaSubanta(sambodhana.subanta) } }
+                surface.also { certificates?.add(WordCertificate(sambodhana.subanta.sourceText, it, derivations)) }
+            }
             parts += "$header$derivedSub,"
         }
 
@@ -293,7 +307,9 @@ class PvmUktiSadhaka(
                 if (index > 0) {
                     val connector = node.connectors.getOrNull(index - 1) ?: "।"
                     // यः … सः: the pronouns join the two clauses and no word stands between them.
-                    if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.YATTAD) append(" ")
+                    // मयूराः च नृत्यन्ति: the clause itself has the च that joins it, after its first words.
+                    if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.YATTAD || node.connectorKinds.getOrNull(index - 1) == SequenceConnector.SAMUCCAYA &&
+                        (statement as? Invocation)?.vakya?.padas.orEmpty().any { particleOf(it) == SequenceConnector.SAMUCCAYA.surface }) append(" ")
                     else if (node.connectorKinds.getOrNull(index - 1) == SequenceConnector.TADANIM) {
                         append(" । ${SequenceConnector.TADANIM.surface} ")
                     } else {
@@ -352,7 +368,7 @@ class PvmUktiSadhaka(
             else -> render(node)
         }
         override fun visitQuotation(node: Quotation): String =
-            "${sadhayaPadas(node.quoted.vakya.padas)} इति ${node.reporting.accept(this)}"
+            "${sadhayaPadas(node.quoted.vakya.padas)} ${connective("इति")} ${node.reporting.accept(this)}"
         override fun visitRepeat(node: Repeat): String = render(node.body)
         override fun visitRecurrence(node: dev.panini.vyakaranam.ast.Recurrence): String =
             "पुनः ${render(node.body)}"
@@ -465,11 +481,13 @@ class PvmUktiSadhaka(
             saidWithMang = padas.any { it is AvyayaPada && it.form == "मा" }
             val linga = numeralAgreementLinga(padas, index) ?: predicateAgreementLinga(padas, index)
                 ?: anaphorLinga.takeIf { pada is SubantaPada && AnaphoricOperandProjection.agreement(pada) != null }
-            val sink = certificates ?: return@mapIndexed sadhayaPada(pada, linga)
+            relativePosition = saysAQuarter(padas, index)
+            val particle = particleOf(pada)
+            val sink = certificates ?: return@mapIndexed sadhayaPada(pada, linga) + particle?.let { " $it" }.orEmpty()
             lastAlternatives = emptyList()
             val (surface, derivations) = dev.panini.derivation.DerivationRecorder.recording { sadhayaPada(pada, linga) }
             sink += WordCertificate(pada.sourceText, surface, derivations, lastAlternatives)
-            surface
+            if (particle == null) surface else { sink += WordCertificate(particle, particle, emptyList()); "$surface $particle" }
         }.foldIndexed("") { index, text, word -> when {
             index == 0 -> word
             // A च्वि word is a गति (1.4.61) and is written with its verb: पिहितीकुरु.
@@ -483,11 +501,27 @@ class PvmUktiSadhaka(
     /** 6.4.74 न माङ्योगे: whether the verb being derived is said with मा. */
     private var saidWithMang = false
 
+    private fun particleOf(pada: Pada): String? = (pada as? SubantaPada)?.particle ?: (pada as? AvyayaPada)?.particle
+
+    /** 1.1.34 व्यवस्थायाम्: whether the word being declined is said of a relative position, which पूर्व beside a word for a quarter always is. */
+    private var relativePosition = false
+
+    private val quarters = setOf("दिश्", "दिशा", "आशा", "काष्ठा", "ककुभ्", "हरित्")
+
+    /** पूर्वस्यां दिशि: one of the seven of 1.1.34 with a word for a quarter in its own case. */
+    private fun saysAQuarter(padas: List<Pada>, index: Int): Boolean {
+        fun word(at: Int) = (padas.getOrNull(at) as? SubantaPada)?.let { pada -> (pada.pratipadika as? MulaPratipadika)?.let { it.text to pada.sup.text } }
+        val (stem, sup) = word(index) ?: return false
+        return dev.panini.ashtadhyayi.adhyaya1.pada1.SarvanamaSutra.isListedStem(stem) && listOf(index - 1, index + 1).any { at -> word(at)?.let { it.first in quarters && it.second == sup } == true }
+    }
+
     /** A predicative adjective agrees with the nominative subject of the copular clause. */
     private fun predicateAgreementLinga(padas: List<Pada>, index: Int): Linga? {
         val predicate = padas.getOrNull(index) as? SubantaPada ?: return null
         // तव नाम किम्: in a sentence without a verb the question word takes the gender of the one noun it asks about.
         val asks = predicate.pratipadika.let { it is MulaPratipadika && it.text == "किम्" && it.vikaras.isEmpty() } && index > 0 && padas.none { it is TingantaPada }
+        // पूर्वस्याम् दिशि: a word for a relative position goes with the quarter beside it.
+        if (saysAQuarter(padas, index)) return Linga.STRI
         // सर्वे मनुष्याः, इदम् गृहम्: a pronoun written before its noun describes it and has no gender of its own.
         if (!isAgreeingPredicate(predicate) && isPronoun(predicate)) padas.getOrNull(index + 1)?.let { next ->
             if (next is SubantaPada && !isPronoun(next) && !isAgreeingPredicate(next) && numeralValue(next) == null && next.sup.text == predicate.sup.text)
@@ -527,11 +561,13 @@ class PvmUktiSadhaka(
     private fun isAgreeingPredicate(pada: Pada): Boolean =
         ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.lexicalIdentity in agreeingPredicates || isAgreeingParticiple(pada) || isVacyalinga(pada)
 
-    private val pronouns = setOf("सर्व", "विश्व", "अन्य", "तद्", "एतद्", "इदम्", "अदस्", "यद्", "किम्")
+    private val pronouns = setOf("सर्व", "विश्व", "अन्य", "इतर", "पर", "अपर", "तद्", "एतद्", "इदम्", "अदस्", "यद्", "किम्")
 
     private fun isPronoun(pada: Pada): Boolean = ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.let { it.vikaras.isEmpty() && it.text in pronouns } == true
 
-    private fun isVacyalinga(pada: Pada): Boolean = ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.let { it.vikaras.isEmpty() && Vacyalinga.contains(it.text) } == true
+    private fun isVacyalinga(pada: Pada): Boolean = ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.let { word ->
+        // शीघ्रतरम्: what is compared (5.3.55, 5.3.57) is a quality, whatever the word.
+        word.vikaras.isEmpty() && Vacyalinga.contains(word.text) || word.vikaras.singleOrNull().let { it is TaddhitaVikara && it.pratyaya in setOf("तरप्", "तमप्") } } == true
 
     /** फलम् खादितम्: a participle whose gender is not stated takes that of its noun, unless it is itself a noun with a gender of its own (गणितम्). */
     private fun isAgreeingParticiple(pada: Pada): Boolean {
@@ -771,8 +807,8 @@ class PvmUktiSadhaka(
     private fun ownNeuter(entry: dev.panini.vyakaranam.lexicon.PratipadikaEntry): Linga? =
         Linga.NAPUMSAKA.takeIf { it in entry.linga && (entry.text in neuterWords || entry.lingaRuleIds.any { rule -> rule in neuterFirst }) }
 
-    /** Words the Liṅgānuśāsana allows in both genders whose neuter is the ordinary word: मधु is honey, and as a masculine the spring (56); पुस्तकम् (177); गृहम् (182). */
-    private val neuterWords = setOf("मधु", "पुस्तक", "गृह")
+    /** Words the Liṅgānuśāsana allows in both genders whose neuter is the ordinary word: मधु is honey, and as a masculine the spring (56); पुस्तकम् (177); गृहम् (182); सर्वम्, everything, where no noun stands beside it. पर्णम् is a leaf, and as a masculine the tree of that name. */
+    private val neuterWords = setOf("मधु", "पुस्तक", "गृह", "पर्ण", "सर्व")
 
     private fun entryLinga(entry: dev.panini.vyakaranam.lexicon.PratipadikaEntry): Linga? = ownNeuter(entry) ?: sourcedLinga(entry.linga)
 
@@ -886,6 +922,10 @@ class PvmUktiSadhaka(
         }
     }
 
+    /** 2.3.47 सम्बोधने च: whether the word being declined is said to someone, as भगवन् is. */
+    private var isAddressed = false
+    private fun addressed(word: () -> String): String { isAddressed = true; return try { word() } finally { isAddressed = false } }
+
     fun sadhayaSubanta(subanta: SubantaPada, lingaOverride: Linga? = null): String {
         // An ordinal adjective has numeric reference, but is not a cardinal
         // stem: preserving its nominal morphology is essential for rendering.
@@ -902,7 +942,13 @@ class PvmUktiSadhaka(
             return sandhiEngine.render(sandhiEngine.joinSamasaMembers("ऋण", declined))
         }
         // A word that no sūtra makes is shown as it is written.
-        StatedAffixReading.words(normalized.pratipadika)?.let { words -> return words.firstOrNull()?.let { declineStated(it, normalized, lingaOverride) } ?: subanta.sourceText }
+        StatedAffixReading.words(normalized.pratipadika)?.let { words ->
+            val word = words.firstOrNull() ?: return subanta.sourceText
+            if (!word.sutra.startsWith(dev.panini.derivation.UnadiWords.SOURCE)) return declineStated(word, normalized, lingaOverride)
+            // The word of an Uṇādi sūtra is a stem like any other, with the genders the sūtra gives it: कर्मन्, सरित्.
+            return sadhayaSubanta(normalized.copy(pratipadika = MulaPratipadika(word.stem, word.stem, normalized.pratipadika.vikarasOf())),
+                lingaOverride?.takeIf { word.lingas.isEmpty() || it in word.lingas } ?: word.lingas.firstOrNull())
+        }
         val samasa = normalized.pratipadika as? SamasaPratipadika
         if (samasa != null) {
             return try {
@@ -1100,7 +1146,8 @@ class PvmUktiSadhaka(
                 linga,
                 stemFormation,
                 // सर्वा is still सर्व, a pronoun (1.1.27), with टाप्: सर्वस्यै, सर्वासाम्.
-                pratipadikaUpadesha = if (isApFormed && derivationBase != baseText && dev.panini.ashtadhyayi.adhyaya1.pada1.SarvanamaSutra.isEligibleStem(baseText)) baseText else derivationBase,
+                pratipadikaUpadesha = if (isApFormed && derivationBase != baseText && dev.panini.ashtadhyayi.adhyaya1.pada1.SarvanamaSutra.let { it.isEligibleStem(baseText) || relativePosition && it.isListedStem(baseText) }) baseText else derivationBase,
+                lexicalUses = if (relativePosition) setOf(dev.panini.shiksha.LexicalUse.RELATIVE_POSITION) else emptySet(),
                 // A क्विबन्त stem is the dhātu itself (गिर् from गॄ); 8.2.76 reads its dhātu from here. A क्वसु stem needs it for
                 // its bha forms (6.4.131: जग्मुषः from जगन्वस्, निन्युषः from निनीवस्).
                 sourceDhatuId = sourceDhatuId?.takeIf { kridanta?.krtAffix in setOf(dev.panini.core.KrtAffix.KVIP, dev.panini.core.KrtAffix.KVASU) && linga != Linga.STRI ||
@@ -1117,6 +1164,7 @@ class PvmUktiSadhaka(
                         }
                     }
                 },
+                sambodhana = isAddressed && supAffix.vibhakti == Vibhakti.PRATHAMA,
             )
             subantaEngine.derive(req).final.surface.also { surface ->
                 // The other forms the options of the grammar allow: तुदती beside तुदन्ती (7.1.80), ददति beside ददन्ति (7.1.79).
@@ -1159,6 +1207,7 @@ class PvmUktiSadhaka(
         is MulaPratipadika -> vikaras
         is KridantaPratipadika -> vikaras
         is SamasaPratipadika -> vikaras
+        is UnadyantaPratipadika -> vikaras
         else -> emptyList()
     }
 
@@ -1214,7 +1263,7 @@ class PvmUktiSadhaka(
         }
         val derivationEntry = rootOf(matchingDhatus, tinganta)
         // With क्यङ् the "root" is a nominal stem (3.1.11), written as it is: शब्द is not the curādi root शब्दँ.
-        val derivationDhatu = if (tinganta.dhatu.sanadiPratyayas == listOf("क्यङ्")) rawDhatu else derivationEntry?.upadesha ?: rawDhatu
+        val derivationDhatu = if (tinganta.dhatu.sanadiPratyayas in setOf(listOf("क्यङ्"), listOf(KandvadiRoots.YAK))) rawDhatu else derivationEntry?.upadesha ?: rawDhatu
         // The upasarga joins read only the root's upadeśa as the Dhātupāṭha teaches it (6.1.89, 8.2.19, 8.3.64–8.3.102):
         // the Dhātupāṭha entry, not an executable one (स्थाञँ beside ष्ठा), and certain when the entries share it
         // (तपँ of 1.1140, 4.54 and 10.350).
@@ -1305,7 +1354,7 @@ class PvmUktiSadhaka(
             upasargas,
             future = future,
         ).surface
-        is UnadyantaPratipadika -> sourceText
+        is UnadyantaPratipadika -> StatedAffixReading.words(this)?.firstOrNull()?.stem ?: sourceText
         is SamasaPratipadika -> angas.joinToString("") { it.pratipadika.baseText() }
     }
 

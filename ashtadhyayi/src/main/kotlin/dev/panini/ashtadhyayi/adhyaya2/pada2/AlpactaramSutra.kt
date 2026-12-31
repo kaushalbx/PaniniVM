@@ -14,6 +14,8 @@ import dev.panini.shiksha.Svara
 
 /**
  * 2.2.34: अल्पाच्तरम्.
+ *
+ * Vārttikas: `BhraturJyayasahVartika`, `RtunakshatranamAnupurvyenaVartika`.
  */
 object AlpactaramSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "2.2.34",

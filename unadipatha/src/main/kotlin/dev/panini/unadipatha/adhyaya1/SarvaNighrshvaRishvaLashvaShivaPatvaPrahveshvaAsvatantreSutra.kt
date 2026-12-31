@@ -20,6 +20,7 @@ import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaLopa
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra151SrBhvadi = SrDhatu()
 private val sutra151SrJuhotyadi = JuhotyadiDhatus.all.single { it.id == "03.0018" }
@@ -143,4 +144,16 @@ object SarvaNighrshvaRishvaLashvaShivaPatvaPrahveshvaAsvatantreSutra : UnadiSutr
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("अस्वतन्त्र अर्थात् अकर्तृ अर्थ में वन्-प्रत्ययान्त निपातित शब्द"),
     hindiExplanation = "पिछले सूत्र से वन् प्रत्यय की अनुवृत्ति है; उसका अन्तिम न् इत्संज्ञक होकर लुप्त होता है और व शेष रहता है। ‘अस्वतन्त्रे’ का अर्थ यहाँ अकर्तरि है—ये स्वतंत्र कर्ता के अर्थ में नहीं, वृत्ति में बताए विशेष अर्थों में निपातित होते हैं। सृ के ऋ का गुण अर् (ऋ → अ + र् का Varna-विस्तार) करके सर् + व से नपुंसकलिङ्ग सर्व बनता है—‘जिससे समस्त विश्व पार किया गया’। नि-उपसर्गपूर्वक घृष् में वृत्ति स्पष्टतः गुणाभाव कहती है, अतः नि + घृष् + व से खुर-अर्थक निघृष्व बनता है। रिष् + व से हिंस्र-अर्थक रिष्व और लष् + व से नर्तक-अर्थक लष्व बनते हैं; अन्य आचार्यों के लिष्व पाठ में उपधा अ का वैकल्पिक इत्त्व Varna-आदेश से रखा गया है। शीङ् के ई का ह्रस्व इ होने पर शि + व से शम्भु-अर्थक शिव और पट् + व से रथ अथवा भूलोक-अर्थक पट्व बनता है। प्रपूर्वक ह्वेञ् के लिए वृत्ति आकार तथा वकार के लोप को बताती है; ह्वा आधार में उन दोनों वर्णों का लोप करके बचे ह् पर प्रत्यय का व जुड़ता है और प्रह्व बनता है। वैकल्पिक निर्वचन में प्रपूर्वक ओँहाक् के आकार का लोप करके भी प्र + ह् + व से वही प्रह्व मिलता है। ईष् + व से आचार्य-अर्थक ईष्व और ई का वैकल्पिक ह्रस्व इ होने पर अन्य-पाठ इष्व है। बाहुलक से ह्रस् + व का ह्रस्व रूप भी स्रोत में सुरक्षित है; उसका कोई पृथक् अर्थ वृत्ति नहीं देती, इसलिए अर्थ अनुमानित नहीं किया गया। सूत्र गणभेद नहीं बताता, अतः समान उपदेश वाली उपलब्ध धातुपाठ प्रविष्टियाँ सम्मिलित हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1085", "सृ", "सर्व", "सब", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+        UnadiWord("01.0805", "घृष्", "निघृष्व", "खुर", setOf(Linga.PUMS), before = "नि", barred = setOf("7.3.84", "7.3.86")),
+        UnadiWord("01.0790", "रिष्", "रिष्व", "हिंसक", setOf(Linga.PUMS), barred = setOf("7.3.84", "7.3.86")),
+        UnadiWord("01.1033", "लष्", "लष्व", "नर्तक", setOf(Linga.PUMS)),
+        UnadiWord("02.0026", "शी", "शिव", "शिव", setOf(Linga.PUMS), stem = "शि", barred = setOf("7.3.84", "7.3.86")),
+        UnadiWord("01.0333", "पट्", "पट्व", "रथ, भूलोक", setOf(Linga.PUMS)),
+        UnadiWord("01.1163", "ह्वे", "प्रह्व", "झुका हुआ", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "ह्", before = "प्र"),
+        UnadiWord("01.0695", "ईष्", "ईष्व", "आचार्य", setOf(Linga.PUMS)),
+        UnadiWord("01.0808", "ह्रस्", "ह्रस्व", "छोटा", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+    )
+}

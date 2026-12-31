@@ -19,20 +19,21 @@ class ProseBenchmarkTest {
     /** Written after the engine had been corrected by the second set as well. */
     private val third = rowsOf("prose_benchmark_third")
 
+    /** Written after the engine had been corrected by the third set. */
+    private val fourth = rowsOf("prose_benchmark_fourth")
+
+    /** Of another kind: the prose of the śāstras and talk between teacher and pupil. */
+    private val fifth = rowsOf("prose_benchmark_fifth")
+
+    /** Everyday matter: the field, the market, the road, the seasons, the house. */
+    private val sixth = rowsOf("prose_benchmark_sixth")
+
     private fun rowsOf(name: String) = javaClass.getResource("/$name.txt")!!.readText().lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split("|").map(String::trim) }
 
     /** Rows whose right answer needs the sense of the sentence, which its words do not state. They are still counted as wrong. */
     private val open = listOf(
-        // 1.1.27 with its gaṇa rule: पूर्व is a pronoun when it speaks of relative position, and the stem does not say so.
-        "पूर्वायाम्, not पूर्वस्याम्",
-        // 2.3.23: greed is the reason of the fall and no tool, which only the meaning of लोभ tells.
-        "पतॢँ + लङ् + तिप्: N at 2, not -",
-        // The instrumental beside a causative is the one made to act (ओदनं पाचयति देवदत्तेन) unless, like a trunk, it cannot act.
-        "मूलँ + णिच् + लट् + तिप्: K at 2, not N",
-        // A statement keeps एव out of its words, since it adds nothing a program could do.
-        "धर्मः मनुष्यम् रक्षति, not धर्मः एव मनुष्यम् रक्षति", "(the same sentence)",
-        // पठितुं पाठशालां गच्छति: 1.4.49 lets the one accusative go with either action, and the engine asks rather than chooses.
-        "पठ् + तुमुँन् पाठशाला + अम् गमॢँ + लट् + तिप्: ! AMBIGUOUS_ATTACHMENT")
+        // पठन् बालकः मातुः वचनं न शृणोति, त्वां द्रष्टुम् आगतः: 1.4.49 lets the one accusative go with either action, and the engine asks rather than chooses.
+        "श्रु + लट् + तिप्: ! AMBIGUOUS_ATTACHMENT", "आङ् + गमॢँ + क्त + सुँ: ! AMBIGUOUS_ATTACHMENT")
 
     private fun report(part: String, wrong: List<String>, asked: Int) {
         System.getenv("PANINI_FORM_REPORT")?.let { java.io.File("$it-prose-$part.txt").writeText("${asked - wrong.size} of $asked\n" + wrong.joinToString("\n")) }
@@ -43,13 +44,17 @@ class ProseBenchmarkTest {
     @Test fun freshWords() = words("fresh-words", fresh)
     @Test fun thirdWords() = words("third-words", third)
 
+    @Test fun fourthWords() = words("fourth-words", fourth)
+    @Test fun fifthWords() = words("fifth-words", fifth)
+    @Test fun sixthWords() = words("sixth-words", sixth)
+
     private fun words(part: String, rows: List<List<String>>) {
         var asked = 0
         val wrong = rows.flatMap { (source, words) ->
             val wanted = words.split(" ").map { it.split("/") }
             asked += wanted.size
             val said = runCatching { PvmUktiSadhaka().certify("$source ।").map { it.surface } }.getOrElse { listOf("! ${it.message}") }
-            if (said.size != wanted.size) List(wanted.size) { "$source: ${said.joinToString(" ")}, not $words" }.take(1) + List(wanted.size - 1) { "  (the same sentence)" }
+            if (said.size != wanted.size) List(wanted.size) { "$source: ${said.joinToString(" ")}, not $words" }.take(1) + List(wanted.size - 1) { "  (the same sentence: $source)" }
             else said.zip(wanted).filter { (word, right) -> word !in right }.map { (word, right) -> "$source: $word, not ${right.joinToString("/")}" }
         }
         report(part, wrong, asked)
@@ -58,6 +63,10 @@ class ProseBenchmarkTest {
     @Test fun karakas() = karakas("karakas", rows)
     @Test fun freshKarakas() = karakas("fresh-karakas", fresh)
     @Test fun thirdKarakas() = karakas("third-karakas", third)
+
+    @Test fun fourthKarakas() = karakas("fourth-karakas", fourth)
+    @Test fun fifthKarakas() = karakas("fifth-karakas", fifth)
+    @Test fun sixthKarakas() = karakas("sixth-karakas", sixth)
 
     private fun karakas(part: String, rows: List<List<String>>) {
         var asked = 0

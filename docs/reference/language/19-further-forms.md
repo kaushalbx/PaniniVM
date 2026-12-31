@@ -102,7 +102,7 @@ A kṛtya (3.1.96) names what is *to be* done (3.4.70), so a sentence ending in 
 
 (`द्वौ त्रीणि च योजयित्वा फलं मूल्ये स्थापयितव्यम्`.) Its object stands in the nominative, the kṛtya agreeing with it.
 It runs once, as the command in लोट्, just before the first later sentence that names its place (`मूल्य`). A kṛtya
-sentence with no locative place is `DEFERRED_WITHOUT_PLACE`; one whose place no later sentence names never runs, and
+sentence with no locative place is `DEFERRED_WITHOUT_PLACE` where the work is one a program does; where it is not, as in अतिथिः सर्वदा पूजनीयः, it is a plain statement and nothing runs; one whose place no later sentence names never runs, and
 the editor warns `UNREAD_DEFERRED`.
 
 A procedure call is deferred the same way, with `कृ` in the kṛtya:

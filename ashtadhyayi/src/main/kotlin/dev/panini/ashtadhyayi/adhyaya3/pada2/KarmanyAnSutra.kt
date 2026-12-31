@@ -6,7 +6,11 @@ import dev.panini.derivation.DerivationalEnvironment.*
 import dev.panini.core.Prayoga
 import dev.panini.core.ItMarker
 
-/** 3.2.1 कर्मण्यण्: कुम्भकार, नगरकार, काण्डलाव. */
+/**
+ * 3.2.1 कर्मण्यण्: कुम्भकार, नगरकार, काण्डलाव.
+ *
+ * Vārttikas: `IkshiKshamibhyamCaVartika`, `ShiliKamiBhakshyacaribhyoNahVartika`.
+ */
 object KarmanyAnSutra : KrtAffixSutra(
     "3.2.1", "कर्मण्यण्",
     "कर्म उपपद होने पर धातु से अण् प्रत्यय होता है।",

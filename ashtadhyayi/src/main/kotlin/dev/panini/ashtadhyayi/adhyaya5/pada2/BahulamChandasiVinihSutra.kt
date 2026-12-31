@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya5.pada2
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 5.2.122 बहुलं छन्दसि: तेजस्विन् in the Veda, and वर्चस्वत् without it; by the vārttika आमयाविन् everywhere, with a long vowel. */
+/**
+ * 5.2.122 बहुलं छन्दसि: तेजस्विन् in the Veda, and वर्चस्वत् without it; by the vārttika आमयाविन् everywhere, with a long vowel.
+ *
+ * Vārttikas: `BaladUlahVartika`, `HimacCeluhVartika`, `HrdayacCaluhVartika`, `MarmanashCaVartika`, `ParvamarudbhyamTanVartika`, `PhalabarhabhyamInacVartika`, `ShitoshnatrprebhyahAlucVartika`, `ShrngavrndabhyamArakanVartika`, `VatatSamuheCaVartika`.
+ */
 object BahulamChandasiVinihSutra : TaddhitaAffixSutra(
     "5.2.122", "बहुलं छन्दसि",
     "वेद में विनि बहुल से होता है; वार्तिक से आमय से सर्वत्र, दीर्घ के साथ।",

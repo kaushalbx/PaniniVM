@@ -15,6 +15,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra127Shr = KryadiDhatus.all.single { it.id == "09.0015" }
 private val sutra127Dr = DrDhatu()
@@ -50,7 +51,13 @@ object ShrDrBhasoAdihSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("शॄ, दॄ और भस् से अदि प्रत्यय लगकर शरत्, दरत् और भसत् प्रातिपदिक बनते हैं।"),
     hindiExplanation = "शॄ, दॄ और भस् धातुओं के बाद अदि प्रत्यय होता है। अदि का अन्तिम इ इत्संज्ञक होकर लुप्त होता है, इसलिए प्रत्यय का रूप अद् रहता है। शॄ और दॄ के ॠ का गुण अर् होता है; इसे ॠ → अ + र् के Varna-विस्तार से model किया गया है। प्रत्यय का पदान्त द् त् में बदलने पर शर् + अद् → शरत्, दर् + अद् → दरत् और भस् + अद् → भसत् बनते हैं। वृत्ति में ‘दरद्धृदयकूलयोः’ दरत् के बाद हृदय शब्द आने से बना संहितापाठ है; उसका मूल रूप दरत् ही है। इसी प्रकार ‘भसज्जघनम्’ भसत् + जघनम् की संधि है और मूल प्रातिपदिक भसत् है। वृत्ति दरत् को हृदय अथवा कूल और भसत् को जघन के अर्थ में रखती है। शरत् का कोई अर्थ इस संक्षिप्त वृत्ति में नहीं दिया गया, इसलिए उसके लिए अर्थ अनुमान से नहीं जोड़ा गया।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("09.0015", "शॄ", "शरद्", "शरद् ऋतु", setOf(Linga.STRI)),
+        UnadiWord("09.0026", "दॄ", "दरद्", "हृदय, तट", setOf(Linga.STRI)),
+        UnadiWord("03.0019", "भस्", "भसद्", "जघन", setOf(Linga.STRI)),
+    )
+}
 
 private fun adiMorphology(stem: String, hasLongR: Boolean): UnadiRootMorphology = UnadiRootMorphology(
     conditionedStem = stem.toVarnas(),

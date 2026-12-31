@@ -73,7 +73,7 @@ class SandhiMigrationRegistryTest {
 
     @Test fun `pada seven three has no invented out of range identities`() {
         assertTrue(Ashtadhyayi.registry.sutras.none {
-            it.chapter == 7 && it.pada == 3 && it.number.substringAfterLast('.').toInt() > 120
+            it.chapter == 7 && it.pada == 3 && it.number.removePrefix("vartika:").substringBefore(':').substringAfterLast('.').toInt() > 120
         })
         Ashtadhyayi.registry.get("7.3.117")?.let { assertEquals("इदुद्भ्याम्", it.text) }
         Ashtadhyayi.registry.get("7.3.118")?.let { assertEquals("औत्", it.text) }

@@ -13,6 +13,8 @@ import dev.panini.sutra.SutraType
 /**
  * 8.4.63: śaś cho'ṭi.
  * After a jhay consonant, 'ś' is optionally replaced by 'ch' when followed by an 'aṭ' sound (vowels, y, v, r, h).
+ *
+ * Vārttika: `ChatvamAmiVartika`.
  */
 object ShashChoAtiSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.4.63",

@@ -17,6 +17,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSecondaryDerivative
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra149Ash = AshDhatu()
 private val sutra149Prush = KryadiDhatus.all.single { it.id == "09.0063" }
@@ -91,4 +92,15 @@ object AshuPrushiLatiKaniKhatiVishibhyahKvanSutra : UnadiSutra(
     ),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     hindiExplanation = "अशूँ, प्रुषँ, लटँ, कणँ, खटँ और विशँ धातुओं के बाद क्वन् प्रत्यय होता है। क्वन् का आरम्भिक क् और अन्तिम न् इत्संज्ञक होकर लुप्त होते हैं, इसलिए श्रव्य प्रत्यय व है और कित्त्व बना रहता है। अश् + व से अश्व, प्रुष् + व से प्रुष्व, लट् + व से लट्व, कण् + व से कण्व, खट् + व से खट्व और विश् + व से विश्व सिद्ध होते हैं। वृत्ति प्रुषँ को स्नेहनादि अर्थ वाला बताती है; प्रुष्व पुल्लिङ्ग में ऋतु अथवा सूर्य और टाप् से बना प्रुष्वा स्त्रीलिङ्ग में जलकणिका है। लट्व पर टाप् से लट्वा बनती है, जो पक्षी-विशेष अथवा फल का वाचक है। कण्व नपुंसकलिङ्ग में पाप है; बाहुलक से कण् के अ का वैकल्पिक इत्त्व—अ → इ का स्पष्ट Varna-आदेश—होने पर किण्व भी मिलता है। खट्व पर टाप् से खट्वा और विश् + व से नपुंसकलिङ्ग विश्व बनता है। लटि और कणि के लिए सूत्र गणभेद नहीं करता, इसलिए उपलब्ध समान-पाठ धातुपाठ प्रविष्टियाँ सुरक्षित हैं। जहाँ वृत्ति अर्थ नहीं बताती वहाँ परिचित कोशार्थ अनुमान से नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("05.0020", "अश्", "अश्व", "घोड़ा", setOf(Linga.PUMS)),
+        UnadiWord("01.0800", "प्रुष्", "प्रुष्व", "ऋतु, सूर्य", setOf(Linga.PUMS)),
+        UnadiWord("01.0800", "प्रुष्", "प्रुष्वा", "जलकण", setOf(Linga.STRI)),
+        UnadiWord("01.0335", "लट्", "लट्वा", "एक पक्षी, फल", setOf(Linga.STRI)),
+        UnadiWord("01.0517", "कण्", "कण्व", "पाप", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.0517", "कण्", "किण्व", "पाप, खमीर", setOf(Linga.NAPUMSAKA), stem = "किण्"),
+        UnadiWord("01.0346", "खट्", "खट्वा", "खाट", setOf(Linga.STRI)),
+        UnadiWord("06.0160", "विश्", "विश्व", "सब", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+    )
+}

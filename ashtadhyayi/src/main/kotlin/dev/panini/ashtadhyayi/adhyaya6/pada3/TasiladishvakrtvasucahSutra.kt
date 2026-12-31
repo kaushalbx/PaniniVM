@@ -5,7 +5,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.3.35 तसिलादिष्वाकृत्वसुचः: before त्र, तस्, तर, तम, चर, जातीय, कल्प, देश्य, देशीय, रूप, पाश and तिल् a feminine with a masculine of its own is as in the masculine: पटुतरा, दर्शनीयतमा; and, by the vārttikas, before शस्, त्व, तल् and the ending of a भ stem other than ढ. */
+/**
+ * 6.3.35 तसिलादिष्वाकृत्वसुचः: before त्र, तस्, तर, तम, चर, जातीय, कल्प, देश्य, देशीय, रूप, पाश and तिल् a feminine with a masculine of its own is as in the masculine: पटुतरा, दर्शनीयतमा; and, by the vārttikas, before शस्, त्व, तल् and the ending of a भ stem other than ढ.
+ *
+ * Vārttikas: `BhasyadheTaddhiteVartika`, `ThakchasoshCaVartika`.
+ */
 object TasiladishvakrtvasucahSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.3.35", text = "तसिलादिष्वाकृत्वसुचः",
     hindiExplanation = "तसिल् से कृत्वसुच् से पहले तक के प्रत्ययों में भाषितपुंस्क स्त्रीलिङ्ग शब्द पुंवत् होता है।",

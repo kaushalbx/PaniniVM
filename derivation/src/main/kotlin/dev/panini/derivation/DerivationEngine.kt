@@ -609,6 +609,8 @@ class DerivationEngine(
             val sutra = rule.sutra
             if (suppressed.isNotEmpty() && rule.number in suppressed) continue
             if (state.blockedSutras.isNotEmpty()) {
+                // 3.3.1 उणादयो बहुलम्: before an uṇādi affix a rule may simply not apply.
+                if (state.blockedSutras[rule.number] == dev.panini.ashtadhyayi.adhyaya3.pada3.UnadayoBahulamSutra.sutra) continue
                 // A blocker that is not among these rules blocks nothing here.
                 val blocker = state.blockedSutras[rule.number]?.let { sutraMap[it] }
                 if (blocker != null && blocker.sutra !in suppressed && blocker.matches(state)) continue
@@ -870,20 +872,22 @@ class DerivationEngine(
             sutras.associate { sutra ->
                 sutra.sutra to all.filter { domain ->
                     val role = domain.role as SutraRole.Adhikara
-                    sutra.krama in (role.customStartKrama ?: domain.krama)..role.endKrama
+                    sutra.krama in (role.customStartKrama ?: domain.krama)..role.endKrama &&
+                        (sutra as? dev.panini.ashtadhyayi.TaddhitaAffixSutra)?.ungoverned != true
                 }
             }
         }
         /** The distinct sets of headings; a rule names its own by number. */
         val headings: List<List<DerivationSutra>> = adhikaras.values.distinct()
         private val all = headings.withIndex().associate { (i, it) -> it to i }.let { at -> sutras.mapIndexed { index, it -> Rule(it, index, at.getValue(adhikaras.getValue(it.sutra))) } }
-        val itProcessing = all.filter { it.stage == SutraStage.IT_PROCESSING }
+        // Arrays, since every step of every derivation goes through one of them.
+        val itProcessing = all.filter { it.stage == SutraStage.IT_PROCESSING }.toTypedArray()
         private val permitted = all.filter { it.permitted }
         // A rule that sees an earlier state (asiddhavat) is asked about that state, so it is in both.
-        val atBoundary = permitted.filter { it.asiddhavat || it.atBoundary }
-        val inWord = permitted.filter { it.asiddhavat || !it.padaBoundaryOnly }
-        val atBoundaryLate = atBoundary.filter(::remainsLate)
-        val inWordLate = inWord.filter(::remainsLate)
+        val atBoundary = permitted.filter { it.asiddhavat || it.atBoundary }.toTypedArray()
+        val inWord = permitted.filter { it.asiddhavat || !it.padaBoundaryOnly }.toTypedArray()
+        val atBoundaryLate = atBoundary.filter(::remainsLate).toTypedArray()
+        val inWordLate = inWord.filter(::remainsLate).toTypedArray()
         private fun remainsLate(rule: Rule) = rule.tripadi || rule.number in SEES_TRIPADI
     }
 

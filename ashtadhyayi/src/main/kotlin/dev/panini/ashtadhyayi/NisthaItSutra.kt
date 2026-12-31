@@ -47,7 +47,11 @@ abstract class NisthaItSutra internal constructor(
     override val appliesByDefault = !optional
     override val hasAlternatives = optional || both || cases.any { it.agama != null }
 
+    private val roots = cases.flatMapTo(HashSet()) { it.roots }
+
     private fun found(context: DerivationState): List<ItCase> {
+        // Few roots are named, so whether this is one of them is asked first.
+        if (context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" }?.sourceDhatuId !in roots) return emptyList()
         if (context.appliedSutras.any { it in settled } || context.allEffectiveTerms.any { it.id == "it-agama" }) return emptyList()
         val at = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val root = context.terms.getOrNull(at) ?: return emptyList()

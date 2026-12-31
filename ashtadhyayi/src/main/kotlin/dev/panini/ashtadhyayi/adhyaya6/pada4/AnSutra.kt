@@ -13,7 +13,7 @@ object AnSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Nishedha, action = SutraAction.NISHEDHA, scope = SutraScope.DERIVATION,
     priority = SutraPriority.APAVADA, blocks = setOf("6.4.144"),
 ), DerivationSutra {
-    private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.affix.upadesha == "अण्" && it.stem.varnas.takeLast(2) == an && !NaMapurvopatyevarmanahSutra.forbids(it, state) && !BrahmojatauSutra.forbids(it, state) && !AukshamAnapatyeSutra.drops(it, state) && !state.forbidden(it, "6.4.144") }
+    private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.affix.upadesha == "अण्" && it.stem.varnas.takeLast(2) == an && !NaMapurvopatyevarmanahSutra.forbids(it, state) && !dev.panini.ashtadhyayi.vartika.adhyaya6.pada4.AshmanoVikareVartika.drops(it.stem, state) && !BrahmojatauSutra.forbids(it, state) && !AukshamAnapatyeSutra.drops(it, state) && !state.forbidden(it, "6.4.144") }
 
     override fun matches(context: DerivationState) = target(context) != null
 

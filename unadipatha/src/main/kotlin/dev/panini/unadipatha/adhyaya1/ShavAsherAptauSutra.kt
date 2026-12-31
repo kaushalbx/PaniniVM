@@ -10,6 +10,7 @@ import dev.panini.shiksha.toVarnas
 import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiUpapadaFormation
+import dev.panini.unadipatha.UnadiWord
 
 // 1.44: शावशेराप्तौ
 object ShavAsherAptauSutra : UnadiSutra(
@@ -47,4 +48,8 @@ object ShavAsherAptauSutra : UnadiSutra(
     meaning = Artha.Rudhi("श्वशुर", "father of one's husband or wife"),
     hindiExplanation = "आप्त अर्थात् वैवाहिक सम्बन्धी के अर्थ में, शु उपपद के साथ व्याप्ति अर्थ वाले स्वादिगणीय अशूँ धातु के बाद उरन् प्रत्यय होता है। उरन् का अन्तिम न् इत्संज्ञक होकर लुप्त होता है और उर शेष रहता है। यहाँ शु, शीघ्र अर्थ वाले आशु शब्द का निपातित रूप है; आशु के आरम्भिक आ-वर्ण के लोप से शु प्राप्त होता है। " +
         "शु + अश् के संयोग में नियमित स्वर-सन्धि से श्वश् आधार और उर प्रत्यय के योग से श्वशुर प्रातिपदिक सिद्ध होता है। इसका अर्थ पति अथवा पत्नी का पिता है। वृत्ति साथ में श्वश्रू शब्द को पति अथवा पत्नी की माता के अर्थ में उद्धृत करती है; उसे lexical attestation के रूप में रखा गया है, इस उरन् प्रत्यय का प्रत्यक्ष समानान्तर output नहीं बनाया गया है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("05.0020", "अश्", "श्वशुर", "ससुर", setOf(Linga.PUMS), before = "शु"),
+    )
+}

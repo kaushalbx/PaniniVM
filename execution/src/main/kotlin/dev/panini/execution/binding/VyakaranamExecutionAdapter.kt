@@ -106,7 +106,28 @@ object VyakaranamExecutionAdapter {
     private val analysisCache = WeakIdentityMap<Ukti, UktiAnalysis>(maxEntries = 256)
 
     /** Grammar-only consumers receive partial frames with blocking diagnostics for unresolved heads. */
-    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = participialSentence(ukti)?.let { runCatching { analyzeUncached(it) }.getOrNull() } ?: analyze(ukti)
+    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = (participialSentence(ukti) ?: verblessSentence(ukti))?.let { runCatching { analyzeUncached(it) }
+        // Two readings are said, not hidden: त्वां द्रष्टुम् आगतः.
+        .getOrElse { problem -> if ((problem as? dev.panini.execution.PvmSemanticException)?.message.orEmpty().startsWith(CaseFormConstruction.AMBIGUOUS_ATTACHMENT)) throw problem else null } } ?: analyze(withRecipient(ukti))
+
+    /**
+     * पुत्राय पुस्तकं क्रीत्वा ददाति: giving asks for one who is given to (1.4.32) and buying does not, so a dative said before the gerund is read with the giving,
+     * as in पुस्तकं क्रीत्वा पुत्राय ददाति.
+     */
+    private fun withRecipient(ukti: Ukti): Ukti {
+        val invocation = ukti.body as? Invocation ?: return ukti
+        val vakya = invocation.vakya as? AkhyataVakya ?: return ukti
+        fun gives(dhatu: dev.panini.vyakaranam.ast.DhatuPrakriti) = DhatuCache.resolve(dhatu)?.artha?.contains("दाने") == true
+        if (vakya.tinganta.isKarmani || !gives(vakya.tinganta.dhatu)) return ukti
+        val at = vakya.padas.indexOfFirst { pada -> ((pada as? dev.panini.vyakaranam.ast.AvyayaPada)?.derivation as? dev.panini.vyakaranam.ast.AvyayaKridantaDerivation)
+            ?.let { it.krtAffix in setOf(dev.panini.core.KrtAffix.KTVA, dev.panini.core.KrtAffix.LYAP) && !gives(it.dhatu) } == true }
+        fun dative(pada: dev.panini.vyakaranam.ast.Pada) = (pada as? SubantaPada)?.sup?.affixCandidates?.let { sups -> sups.isNotEmpty() && sups.all { it.vibhakti == Vibhakti.CHATURTHI } } == true
+        val recipient = vakya.padas.filter(::dative).singleOrNull() ?: return ukti
+        val from = vakya.padas.indexOfFirst { it === recipient }
+        if (from > at) return ukti
+        val padas = vakya.padas.toMutableList().apply { add(at + 1, recipient); removeAt(from) }
+        return ukti.copy(body = invocation.copy(vakya = vakya.copy(padas = padas)))
+    }
 
     /**
      * रामेण रावणः हतः, पिता गतवान्: a sentence whose predicate is a participle, as one with a finite verb of the same root and voice. क्तवतुँ speaks
@@ -115,12 +136,17 @@ object VyakaranamExecutionAdapter {
     private fun participialSentence(ukti: Ukti): Ukti? {
         val vakya = (ukti.body as? Invocation)?.vakya as? dev.panini.vyakaranam.ast.NamaVakya ?: return null
         fun nominative(pada: dev.panini.vyakaranam.ast.Pada) = (pada as? SubantaPada)?.let { dev.panini.core.SupAffix.fromUpadesha(it.sup.text) }?.takeIf { it.vibhakti == Vibhakti.PRATHAMA }
-        val predicate = vakya.padas.lastOrNull() as? SubantaPada ?: return null
+        // अधीताः वेदाः तेन: the predicate may come first, and then it is the one participle there.
+        val predicate = (vakya.padas.lastOrNull() as? SubantaPada)?.takeIf { it.pratipadika is dev.panini.vyakaranam.ast.KridantaPratipadika } ?:
+            vakya.padas.filterIsInstance<SubantaPada>().filter { it.pratipadika is dev.panini.vyakaranam.ast.KridantaPratipadika }.singleOrNull() ?: return null
+        val others = vakya.padas.filter { it !== predicate }
         val number = nominative(predicate)?.vacana ?: return null
         val stem = predicate.pratipadika as? dev.panini.vyakaranam.ast.KridantaPratipadika ?: return null
         val krtya = stem.krtAffix in setOf(dev.panini.core.KrtAffix.TAVYAT, dev.panini.core.KrtAffix.ANIYAR, dev.panini.core.KrtAffix.YAT, dev.panini.core.KrtAffix.NYAT)
         if (!krtya && stem.krtAffix != dev.panini.core.KrtAffix.KTA && stem.krtAffix != dev.panini.core.KrtAffix.KTAVATU) return null
-        if (vakya.padas.dropLast(1).none { nominative(it)?.vacana == number }) return null
+        // माता पिता च पूजनीयौ: two joined by च are spoken of in the dual.
+        val joined = number != dev.panini.core.Vacana.EKAVACANA && others.any { it is AvyayaPada && it.form == "च" } && others.count { nominative(it) != null } > 1
+        if (!joined && others.none { nominative(it)?.vacana == number }) return null
         val dhatu = DhatuCache.resolve(stem.dhatu) ?: return null
         val instrumental = vakya.padas.any { (it as? SubantaPada)?.let { word -> dev.panini.core.SupAffix.fromUpadesha(word.sup.text)?.vibhakti } == Vibhakti.TRTIYA }
         val speaksOfAgent = !krtya && (stem.krtAffix == dev.panini.core.KrtAffix.KTAVATU || dhatu.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA && stem.dhatu.sanadiPratyayas.isEmpty() ||
@@ -129,7 +155,23 @@ object VyakaranamExecutionAdapter {
         val ending = when (number) { dev.panini.core.Vacana.EKAVACANA -> if (middle) "त" else "तिप्"; dev.panini.core.Vacana.DVIVACANA -> if (middle) "आताम्" else "तस्"; else -> if (middle) "झ" else "झि" }
         val verb = dev.panini.vyakaranam.ast.TingantaPada(predicate.sourceText, stem.upasargas, stem.dhatu, dev.panini.core.Lakara.LAT,
             dev.panini.vyakaranam.ast.TingPratyaya(ending, ending), if (speaksOfAgent) null else dev.panini.vyakaranam.ast.Vikarana.YAK)
-        return Ukti(ukti.sourceText, body = Invocation(AkhyataVakya(vakya.sourceText, vakya.padas.dropLast(1) + verb, verb)))
+        return Ukti(ukti.sourceText, body = Invocation(AkhyataVakya(vakya.sourceText, others + verb, verb)))
+    }
+
+    /**
+     * विद्या मित्रम् प्रवासे: a statement with no verb has अस्ति understood (vārttika on 2.3.1: अस्तिर्भवन्तीपरः प्रथमपुरुषोऽप्रयुज्यमानोऽप्यस्ति). Only a reader of the
+     * sentence is told so; a program still writes its verb.
+     */
+    private fun verblessSentence(ukti: Ukti): Ukti? {
+        val vakya = (ukti.body as? Invocation)?.vakya as? dev.panini.vyakaranam.ast.NamaVakya ?: return null
+        if (vakya.padas.any { it is dev.panini.vyakaranam.ast.TingantaPada }) return null
+        val nominatives = vakya.padas.mapNotNull { pada -> (pada as? SubantaPada)?.takeIf { it.pratipadika is dev.panini.vyakaranam.ast.MulaPratipadika }
+            ?.let { dev.panini.core.SupAffix.fromUpadesha(it.sup.text) }?.takeIf { it.vibhakti == Vibhakti.PRATHAMA }?.vacana }
+        if (nominatives.size != 2 || nominatives.distinct().size != 1) return null
+        val ending = when (nominatives.first()) { dev.panini.core.Vacana.EKAVACANA -> "तिप्"; dev.panini.core.Vacana.DVIVACANA -> "तस्"; else -> "झि" }
+        val verb = dev.panini.vyakaranam.ast.TingantaPada("असँ + लट् + $ending", emptyList(), dev.panini.vyakaranam.ast.DhatuPrakriti("असँ", "असँ"), dev.panini.core.Lakara.LAT,
+            dev.panini.vyakaranam.ast.TingPratyaya(ending, ending), null)
+        return Ukti(ukti.sourceText, body = Invocation(AkhyataVakya(vakya.sourceText, vakya.padas + verb, verb)))
     }
 
     /** The roles of the words outside a running sentence's frame, declaration words read from their own frames. */

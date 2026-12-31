@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.2.55 पाणिघताडघौ शिल्पिनि: पाणिघ, ताडघ. */
+/**
+ * 3.2.55 पाणिघताडघौ शिल्पिनि: पाणिघ, ताडघ.
+ *
+ * Vārttika: `RajaghaUpasankhyanamVartika`.
+ */
 object PanighatadaghauShilpiniSutra : KrtAffixSutra(
     "3.2.55", "पाणिघताडघौ शिल्पिनि",
     "शिल्पी कर्ता हो तो पाणिघ और ताडघ निपातन हैं।",

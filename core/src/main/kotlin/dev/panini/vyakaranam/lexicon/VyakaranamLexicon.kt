@@ -59,7 +59,7 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
                 ),
             )
         }
-        listOf("मूल्य", "परिमाण", "मान", "फल", "परीक्षण", "गणित").forEach { text ->
+        listOf("मूल्य", "परिमाण", "मान", "फल", "परीक्षण", "गणित", "वार्तिक", "वार्त्तिक").forEach { text ->
             put(text, PratipadikaEntry(text = text, linga = setOf(Linga.NAPUMSAKA)))
         }
         // Technical category and grammatical gender are independent metadata.
@@ -158,6 +158,8 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
         // भुज is named in Liṅgānuśāsana 43 (…स्तनभुजकण्ठ…अभिधानानि): words for the arm are masculine. The
         // geometric side (भुजः of a triangle) is the same word, so it keeps that gender.
         put("भुज", PratipadikaEntry("भुज", emptySet(), lingaSemanticClasses = setOf(LingaSemanticClass.BHUJA_ABHIDHANA)))
+        // शर is named there too (…खड्गशर…) and an arrow is masculine; 169 has the same word as a neuter.
+        put("शर", PratipadikaEntry("शर", setOf(Linga.PUMS, Linga.NAPUMSAKA)))
         // लम्ब "perpendicular": √लबिँ (अवस्रंसने, इदित्, so नुम् by 7.1.58) + अच् by 3.1.134 (पचादि, "what hangs
         // down"). Liṅgānuśāsana 37 घाजन्तश्च gives अच्-derivatives the masculine, as for विजय.
         put("लम्ब", PratipadikaEntry("लम्ब", emptySet(), lingaPratyaya = "अच्"))

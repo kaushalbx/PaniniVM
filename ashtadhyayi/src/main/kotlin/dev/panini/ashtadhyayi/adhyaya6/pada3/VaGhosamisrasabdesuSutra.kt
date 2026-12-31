@@ -10,7 +10,11 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 import dev.panini.sutra.UniversalSamasaTransformation
 
-/** 6.3.56: वा घोषमिश्रशब्देषु. */
+/**
+ * 6.3.56: वा घोषमिश्रशब्देषु.
+ *
+ * Vārttika: `NishkeCaVartika`.
+ */
 object VaGhosamisrasabdesuSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.56",
     text = "वा घोषमिश्रशब्देषु",

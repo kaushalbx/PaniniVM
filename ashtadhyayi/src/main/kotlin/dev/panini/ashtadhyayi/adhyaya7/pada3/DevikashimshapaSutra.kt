@@ -8,7 +8,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 7.3.1 देविकाशिंशपादित्यवाड्दीर्घसत्रश्रेयसामात्: दाविकमुदकम्, दाविकाकूलाः शालयः; शांशपश्चमसः; दात्यौहम्; दार्घसत्त्रम्; श्रायसम्. */
+/**
+ * 7.3.1 देविकाशिंशपादित्यवाड्दीर्घसत्रश्रेयसामात्: दाविकमुदकम्, दाविकाकूलाः शालयः; शांशपश्चमसः; दात्यौहम्; दार्घसत्त्रम्; श्रायसम्.
+ *
+ * Vārttika: `VahinarasyedVacanamVartika`.
+ */
 object DevikashimshapaSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.3.1", text = "देविकाशिंशपादित्यवाड्दीर्घसत्रश्रेयसामात्",
     hindiExplanation = "देविका, शिंशपा, दित्यवाह्, दीर्घसत्र, श्रेयस् के आदि अच् को वृद्धि के स्थान पर आ होता है।",

@@ -14,6 +14,8 @@ import dev.panini.sutra.SutraType
  * 8.4.11 प्रातिपदिकान्तनुम्विभक्तिषु च: after a prior member with the cause, a न् at the end of the later member's
  * stem, or of नुम्, or in its ending, optionally becomes ण्. Kāśikā: माषवापिणौ/माषवापिनौ, माषवापाणि/माषवापानि,
  * माषवापेण/माषवापेन.
+ *
+ * Vārttika: `YuvadinamPratishedhaVartika`.
  */
 object PratipadikantaNumVibhaktishuSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.4.11",

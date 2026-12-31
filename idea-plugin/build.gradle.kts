@@ -40,6 +40,9 @@ intellijPlatform {
     }
 }
 
+// Without this Kotlin writes a copy of every default method of an interface into the class, among them ones the platform keeps for itself (ToolWindowFactory).
+kotlin.compilerOptions.freeCompilerArgs.add("-Xjvm-default=all")
+
 sourceSets.test {
     resources.srcDir(rootProject.file("cli/examples"))
 }

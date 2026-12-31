@@ -5,16 +5,50 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 
 ## 0.3.0 — 2026-12-21
 
+- **Uṇādi words in programs** (§4.4): `वा + उण् + सुँ` is वायुः and `वसँ + ष्ट्रन् + सुँ` वस्त्रम्. Where the Aṣṭādhyāyī gives that root the same affix, the marker `उणादि` asks for the Uṇādi word: `तनुँ + क्त` is तत, `तनुँ + उणादि(क्त)` तात. The word can hold a value and be asked for its sūtra; an affix that no Uṇādi sūtra gives the root is the warning
+  `AFFIX_NOT_TAUGHT`. The editors offer the affixes after a root and show each word with its accent, sūtra and sense.
+- **Every sūtra of the Uṇādipāṭha has a rule**, written from the source text, one file each: 748 sūtras and 1,803 words (करेणु, वरुण, भूमि, शिरस्, मङ्गल, सिंह, मयूर).
+  Each word is derived from its root and affix by the rules of the Aṣṭādhyāyī and compared with the source. The older rules whose numbers and wording did not match the source are gone,
+  so `--unadi pair कृ मनिन्` now gives कर्मन् (4.144). The words whose gender the source gives are known to programs as nouns.
+- **Senses of words from the Amarakośa**: 143 lines name tools, limbs, states, places and qualities, each with the line it stands in. They tell the means from the doer (परशुना वृक्षः छिद्यते) and the place gone to from what is
+  studied there, in place of lists written by hand.
+- **More kārakas from the case alone**: नीडेभ्यः उड्डीयन्ते and पुष्पेभ्यः मधु सञ्चिन्वन्ति (what is left), हितम् with the dative, and a tool beside a causative form (लोहकारः मुद्गरेण लोहं ताडयति). A sixth set of prose had 229 of 246 words
+  and 144 of 158 kārakas right at its first run; now all of them.
+- **Fixed:** उड्डीयते has its ष्टुत्व (8.4.41); it was joined as उद्डीयते. अल्पाक्षर and other compounds with a joined vowel take the gender of the last member (2.4.26).
 - **Every affix the grammar teaches can make a word in a program** (§4.4): `गर्ग + यञ् + सुँ` is गार्ग्यः, `अश्व + ठक् + ङीप् + सुँ` आश्विकी, `कुम्भ-डुकृञ् + अण् + सुँ` कुम्भकारः, `नृतीँ + ष्वुन् + सुँ` नर्तकः. The affix is
   written and its sūtra makes the word; an affix that no sūtra gives there is the warning `AFFIX_NOT_TAUGHT`. A word in त्व, तल्, अण्, इञ् or छ used to be said without its affix, and now has it.
 - **Editors offer the affixes of a stem**: after `गर्ग + ` the plugin and the language server list each affix that a sūtra gives गर्ग, with the word and the sūtra (यञ्: गार्ग्य · 4.1.105).
+- **The sense of an affix can be stated, and a word asked how it was made** (§4.4): `संस्कृत + ङि अर्थ + ङि दधि + ठक् + सुँ` is दाधिकः by 4.4.3; `गर्ग + यञ् + ङस् सूत्र + अम्` gives `4.1.105 गर्गादिभ्यो यञ्`,
+  `सूत्र + शस्` every such sūtra and `अर्थ + अम्` the sense, गोत्र. **Editors** offer the kṛt affixes of a root too, and show the sense of each affix. The list for a new stem comes in about half a second, not three to five.
+- **A sense can be stated by its verb** (§4.4): `दिवुँ + लट् + तिप् इति अर्थ + ङि अक्ष + ठक् + सुँ` is आक्षिकः, one who plays with dice.
+- **Roots of the कण्ड्वादि list with यक्** (3.1.27): असूयति `असु + यक् + लट् + तिप्`, कण्डूयते, महीयते, with their participles, gerunds and passives.
+- **What ought to be done, as a statement** (§19.3): अतिथिः सर्वदा पूजनीयः no longer has to say where its result goes. Only work a program does must.
+- **`AMBIGUOUS_ATTACHMENT` shows both readings** of पठितुं वेदं गच्छति, each with a sentence that has only that one.
+- **Vocatives have their own form**: `हे भगवत् + सुँ` is said हे भगवन् (2.3.47, 6.1.69), not हे भगवान्.
+- **46 more vārttikas, found from the Kāśikā's own examples of them**, each in its own file: पीतक, डाकिनी, शतरुद्रीय, आचार्यभोगीन (with न), आश्म, वैहीनरि, दौष्क, देवदत्तीय and बृहस्पतिक; हेमन्तशिशिरवसन्ताः,
+  युधिष्ठिरार्जुनौ and दण्डपाणिः in their own order; प्राप्तजीविकः, अप्सुयोनिः, कुक्कुटाण्डम्, महाघासः, तिमिङ्गिलः, अन्यत्कारकम् and सीमन्तः; आदून, विगून, ईर्ष्यियिषति and संपश्यते. A compound in अर्थ
+  now has its feminine: ब्राह्मणार्था यवागूः.
+- **The vārttikas are arranged like the sūtras**, in `vartika/adhyaya1/pada1` and so on, and the comment on a sūtra names the vārttikas on it.
+- **Fixed in the IntelliJ plugin:** completion no longer loses the root where the word being typed ends in a vowel sign like ि or ा, and the affixes of the Uṇādipāṭha are offered after their root.
+- **99 more vārttikas the Kāśikā quotes**, each in its own file: राजवर्चसम्, विग्रः, पुष्यनेत्रा, द्विभूमः, लोहितोदः, पचेलिम, चलाचल, तादृक्ष, तिलपेज, गोयुग, अलाबूकट, अश्वति and the rest. **[A list of every
+  vārttika it quotes](docs/internals/vartikas.md)** says which have a rule, which are shown by a test and which are open.
+- **Fixed:** प्रणिनाय has its ण (8.4.14); उद and not उद् stands for उदक before a member that begins with a consonant (उदवाहन, उदबिन्दु, 6.3.57–6.3.60), and पद for पाद in पदोपहत (6.3.52).
+- **A fifth set of prose**, of the śāstras and of dialogue: its first run had 171 of 230 words and 83 of 118 kārakas right; now all of them.
+- **Faster tests:** the lists of participles are derived by a step of their own in half the time, and a change to a kṛt rule of a sense, a taddhita or a compound no longer makes them old.
+- **ण in names** (8.4.3): a name whose first member ends in a vowel now has it too, as in खुरणाः and खरणाः. Before, it was given only where vowels
+  met or the word was joined by hand. **Fixed:** सैनापत्य and पौरोहित्य keep the vṛddhi of 7.2.118.
+- **29 vārttikas the Kāśikā quotes** (new), each in its own file and counted apart from the 3,983 sūtras: अक्षौहिणी, स्वैर, प्रौढ, शकन्धु, वायसविद्यिक, श्राविष्ठीय, आक्शातुम् beside आख्यातुम्, विहग, भगन्दर, शयालु and others.
+- **The Kāśikā's own examples as a test** (`KashikaExamplesTest`): 313 rows on sandhi, ṣatva and ṇatva and 746 of verbs, nouns, kṛt words and taddhitas, with the engine faults they showed put right.
+- **What a sentence says keeps its particles**: एव, and the च of a second clause (मेघाः गर्जन्ति मयूराः च नृत्यन्ति), are no longer dropped. पूर्व beside a word for a quarter is a pronoun (पूर्वस्यां दिशि, 1.1.34), शर is masculine and पर्ण neuter.
+- **A question about a word typed alone** at the command line (`राम + ङस् तृतीया + अम् …`) is now answered with the form; it used to give back the question's own word.
+- **A fourth set of prose**: its first run had 274 of 294 words and 141 of 167 kārakas right; now 294 of 294 and 161 of 166.
 - **Every sūtra of the Aṣṭādhyāyī is registered**: 3,983 in the Kāśikā's numbering. New in this round:
   - sounds and doubling of 6.1, 7.4 and 8.2–8.4, with the ways of Śākaṭāyana, Śākalya and the teachers (अर्क beside अर्क्क, कयास्ते beside क आस्ते);
   - accents of single words (6.1.160–6.1.221), of compounds before अञ्च्, and of a word that belongs with a vocative (2.1.2: परशुना वृश्चन्);
   - names and limits of 1.1, 1.2 and 1.4: pronouns optional before जस् (प्रथमे, प्रथमाः), गति and कर्मप्रवचनीय words (पुरस्कृत्य, अस्तङ्गत्य), one word left for several (1.2.64–1.2.73), and what stays in one case (निष्कौशाम्बिः);
   - बहुखट्वकः beside बहुखट्वाकः and बहुखट्वः (7.4.15).
 - **`cli --coverage` counts right**: vārttikas are no longer counted as sūtras, and the total is the 3,983 of the numbering in use, not 3,959.
-- **A third set of prose**: its first run had 382 of 397 words and 189 of 219 kārakas right; now 393 and 217. The second set is right throughout (396 and 243), with यः … सः … read as one sentence.
+- **A third set of prose**: its first run had 382 of 397 words and 189 of 219 kārakas right; now 397 and 219. The second set is right throughout (396 and 243), with यः … सः … read as one sentence.
 - **What an action is for, checked** (§19.19): besides a comparison, a `तुमुँन्` clause can aim at a state (द्वारं पिहितं कर्तुम्), a size (राशिं त्रितयं कर्तुम्) or a member (राशौ त्रीणि कर्तुम्).
   Where it has not come about the sentence fails with `PURPOSE_UNMET`.
 - **`भवेत्` tests membership** (§9.5): `सूची + ङि एक + सुँ भू + लिङ् + तिप्`, also with `न`.
@@ -34,13 +68,13 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 - **Kṛt, verb and tense rules of 3.1–3.4** (new): none of the four pādas is missing. `KrtSensesTest` has 1,037 words, each with the sūtra that gives it.
 - **Which pada a verb takes** (1.3.12–1.3.93): each rule is a sūtra of its own, and the speaker states the sense where the rule asks for one: संगच्छते, उदायत, कारयते beside कारयति. A desiderative of a causative takes the pada
   the causative had (1.3.62).
-- **Compounds of 2.1, 2.2, 2.4 and 6.3** (new): the benchmark of compounds has 744 checks.
+- **Compounds of 2.1, 2.2, 2.4 and 6.3** (new): the benchmark of compounds has 561 rows.
 - **The aṅga rules of 6.4, 7.1, 7.2 and 7.3** (new), all of them: जरसा beside जरया (7.2.101), क्षुब्ध, धृष्ट beside धर्षित, पूर्ववार्षिक, सौहार्द, न्यङ्कु and भोज्य beside भोग्य, and the Vedic त्राध्वम्, ससनिवांसम्, अक्षाः and ददत्.
   1.2.4–1.2.26, which say what is कित् and what is not, are sūtras of their own.
 - **Fixed on the way:** a compound with टाप् after its last member keeps the affix (तदुत्तराभिः), आत्मनेपद comes by 6.3.7 and not 6.3.6, and उवाय stands beside ववौ again (2.4.41).
 - **A second benchmark of prose**: 101 new sentences. The first run had 344 of 394 words and 198 of 243 kārakas right; after the corrections made then, 390 of 396 and 235 of 243.
-- **A benchmark of story prose** (`ProseBenchmarkTest`): 160 sentences with every word and kāraka judged by hand. The first run had 502 of 577 words and 274 of 343 kārakas right; now it is 572 of 573 and
-  338 of 340, after corrections to the engine and to the data.
+- **A benchmark of story prose** (`ProseBenchmarkTest`): 160 sentences with every word and kāraka judged by hand. The first run had 502 of 577 words and 274 of 343 kārakas right; now it is 573 of 573 and
+  340 of 340, after corrections to the engine and to the data.
 - **Faster:** the lists of derived participles are kept between runs and made again only when the engine that derives them changes.
 - **An account book** ([`projects/aya-vyaya`](projects/aya-vyaya/)): a larger program in three files that reads a day-book, reports
   bad lines, totals by person and month, checks itself and saves a report.

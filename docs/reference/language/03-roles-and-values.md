@@ -187,9 +187,24 @@ A name may be made from another stem, or from a root, with any affix that a sūt
 | `कुम्भ-डुकृञ् + अण् + सुँ` | कुम्भकारः | 3.2.1 |
 | `गो-डुदाञ् + क + सुँ`, `प्रिय-वदँ + खच् + सुँ` | गोदः, प्रियंवदः | 3.2.3, 3.2.38 |
 
-- The affix is stated and the sense is not: `अश्व + ठक्` is आश्विक in each sense that takes ठक्. A word before a root, joined to it with `-`, is its upapada (2.2.19).
+- The sense may be left out: `अश्व + ठक्` is then आश्विक in whichever sense takes ठक्. To state it, put it before the word with `अर्थ + ङि`: `संस्कृत + ङि अर्थ + ङि दधि + ठक् + सुँ` is
+  दाधिकः, prepared with curds (4.4.3), and not one who eats with them (4.4.8). A sense that takes no such affix gets the warning `AFFIX_NOT_TAUGHT`. A sense is named by a noun (`गोत्र`, `विकार`, `भव`), or by its verb with `इति`:
+  `दिवुँ + लट् + तिप् इति अर्थ + ङि अक्ष + ठक् + सुँ` is आक्षिकः, one who plays with dice (4.4.2), and `तद् + अम् अधि + इङ् + लट् + त इति अर्थ + ङि व्याकरण + अण् + सुँ` वैयाकरणः (4.2.59).
+- The word tells how it was made. `सूत्र + अम्` is the sūtra that gives the affix, `सूत्र + शस्` the list of all that do, and `अर्थ + अम्` the sense:
+
+  ```pvm
+  गर्ग + यञ् + ङस् सूत्र + अम् मुद्र् + णिच् + लोट् + सिप् ।
+  गर्ग + यञ् + ङस् अर्थ + अम् मुद्र् + णिच् + लोट् + सिप् ।
+  ```
+
+  (`गार्ग्यस्य सूत्रं मुद्रय। गार्ग्यस्य अर्थं मुद्रय।`) They print `4.1.105 गर्गादिभ्यो यञ्` and `गोत्र`. A name that holds a value is still asked about the word as it is written.
+- A word before a root, joined to it with `-`, is its upapada (2.2.19).
 - Such a word is a name of its own: `गर्ग + यञ्` and `गर्ग` hold different values.
+- **Words of the Uṇādipāṭha** are written like the others, a root and its affix: `वा + उण् + सुँ` is वायुः (1.1), `कृक-वचँ + ञुण् + सुँ` कृकवाकुः (1.6), `वसँ + ष्ट्रन् + सुँ` वस्त्रम्.
+  Where the Aṣṭādhyāyī gives the same affix to that root too, the plain form is its word, and the marker `उणादि` asks for the other: `तनुँ + क्त + सुँ` is ततः, `तनुँ + उणादि(क्त) + सुँ` तातः (3.90).
+  The affixes that go after nearly any root there need the marker always: क्त, तृच्, तृन्, क्विप्, मनिन्, क्वनिप्, वनिप्, यत्, युच्, अच्, इञ्, इनि, वुन्, क and a few more, with सन्, यक् and उ, which stand in verbs: `डुकृञ् + उणादि(मनिन्) + सुँ`
+  is कर्म (4.144). With the marker or without it, it is the same word and holds the same value. Such a word can be declined, can hold a value, and can be asked for its `सूत्र` and its `अर्थ` like the others.
 - An affix that no sūtra gives to that stem is the warning `AFFIX_NOT_TAUGHT`, and the word is shown as it is written: `राम + यञ्`.
 - The one-letter affixes व, र, ण, श, य and अ are not read as affixes, since they are too easily taken for names. `मतुप्`, `तरप्`, `तमप्`, `चरट्` and `तयप्` keep the readings of
   their own sections.
-- After `stem +` the editors offer the affixes that some sūtra gives to that stem, each with its word and sūtra.
+- After `stem +` the editors offer the affixes that some sūtra gives to that stem, each with its word, sūtra and sense. After a root (`डुकृञ् +`, `उप + ष्ठा +`, `कुम्भ-डुकृञ् +`) they offer the kṛt affixes in the same way: क्रिया 3.3.100, कुम्भकार 3.2.1.

@@ -81,10 +81,4 @@ object UnadiAdhyaya1Registry {
         NanjiJahatehSutra,
         ShvanUkshanPushanPlihanKledanSnehanMurdhanMajjanAryamanVishvapsanParijmanMatarishvanMaghavanItiSutra,
     )
-
-    val legacySutras: List<UnadiSutra> = listOf(
-        KrvaPajiMiSvadisadhyashubhyoUnSutra, TabhyamAnyatrapiDrshyaKartaryUnSutra,
-        KrSrbhyamUnSutra, KrGrShrVrbhyahKuSutra, ArtiRbhyamThanSutra, MiderMataSutra,
-        GamerIniSutra, HrerIniSutra, SthaghvorIccaSutra, BhuvaKthunSutra,
-    )
 }

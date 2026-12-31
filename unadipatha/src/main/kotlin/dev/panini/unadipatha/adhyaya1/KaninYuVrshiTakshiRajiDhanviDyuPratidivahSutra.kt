@@ -13,6 +13,7 @@ import dev.panini.unadipatha.UnadiDerivedVariant
 import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra154Yu = YuDhatu()
 private val sutra154Vrsh = BhvadiDhatus.all.single { it.id == "01.0803" }
@@ -29,7 +30,7 @@ object KaninYuVrshiTakshiRajiDhanviDyuPratidivahSutra : UnadiSutra(
     roots = setOf(sutra154Yu, sutra154Vrsh, sutra154Taksh, sutra154Raj, sutra154Dhanv, sutra154Dyu, sutra154Div),
     pratyaya = "कनिन्",
     pratyayaSurface = "अन्",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.I),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.I, ItMarker.N),
     rootSamjnaMap = mapOf(
         sutra154Yu.upadesha to Samjna.Rudhi("युवन्"),
         sutra154Vrsh.upadesha to Samjna.Rudhi("वृषन्"),
@@ -72,4 +73,15 @@ object KaninYuVrshiTakshiRajiDhanviDyuPratidivahSutra : UnadiSutra(
     ),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     hindiExplanation = "यु, वृष्, तक्ष्, राज्, धन्व्, द्यु और प्रति-उपसर्गपूर्वक दिव् धातुओं के बाद कनिन् प्रत्यय होता है। कनिन् में आरम्भिक क् तथा मध्य का इ इत्संज्ञक होकर लुप्त होते हैं और अन् श्रव्य रहता है; अन्तिम न् शब्दाधार का अंग है, इसलिए मूल प्रातिपदिक युवन्, वृषन्, तक्षन्, राजन्, धन्वन्, द्युवन् और प्रतिदिवन् हैं। यु तथा द्यु के उ का स्वरादि प्रत्यय से पहले यण्-वकार होने पर युव् और द्युव् आधार मिलते हैं; शेष आधार स्रोत-पाठ के अनुरूप हैं। इनके उद्धृत प्रथमा-एकवचन रूप युवा, वृषा, तक्षा, राजा, धन्वा, द्युवा और प्रतिदिवा हैं। वृत्ति वृषा को इन्द्र, धन्वा को मरु, नपुंसकलिङ्ग धन्व को शरासन, द्युवा को सूर्य और प्रतिदिवा को दिवस बताती है। प्रतिदिवन् शाखा में प्रति को पृथक् आवश्यक उपसर्ग के रूप में रखा गया है। यु के लिए ‘यौतीति’, तक्ष् के लिए तक्षा और राज् के लिए राजा से अधिक कोई अर्थ इस वृत्ति में नहीं दिया गया, इसलिए परिचित कोशार्थ नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("02.0027", "यु", "युवन्", "युवा", setOf(Linga.PUMS)),
+        UnadiWord("01.0803", "वृष्", "वृषन्", "इन्द्र", setOf(Linga.PUMS)),
+        UnadiWord("01.0743", "तक्ष्", "तक्षन्", "बढ़ई", setOf(Linga.PUMS)),
+        UnadiWord("01.0956", "राज्", "राजन्", "राजा", setOf(Linga.PUMS)),
+        UnadiWord("01.0681", "धन्व्", "धन्वन्", "मरुभूमि", setOf(Linga.PUMS)),
+        UnadiWord("01.0681", "धन्व्", "धन्वन्", "धनुष", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("02.0035", "द्यु", "द्युवन्", "सूर्य", setOf(Linga.PUMS)),
+        UnadiWord("04.0001", "दिव्", "प्रतिदिवन्", "दिन", setOf(Linga.PUMS), before = "प्रति"),
+    )
+}

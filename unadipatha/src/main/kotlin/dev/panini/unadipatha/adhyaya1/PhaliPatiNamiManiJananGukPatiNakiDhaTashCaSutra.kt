@@ -1,6 +1,7 @@
 package dev.panini.unadipatha.adhyaya1
 
 import dev.panini.core.ItMarker
+import dev.panini.core.Linga
 import dev.panini.core.SanadiAffix
 import dev.panini.dhatupatha.bhvadi.BhvadiDhatus
 import dev.panini.dhatupatha.divadi.DivadiDhatus
@@ -14,6 +15,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra118Phali = BhvadiDhatus.all.single { it.id == "01.0608" }
 private val sutra118Pati = BhvadiDhatus.all.single { it.id == "01.0333" }
@@ -66,4 +68,12 @@ object PhaliPatiNamiManiJananGukPatiNakiDhaTashCaSutra : UnadiSutra(
     meaning = Artha.Explanation("इस सूत्र में प्रत्येक धातु से अपना पृथक रूढ़ शब्द बनता है।"),
     hindiExplanation = "फलँ, णिच्-युक्त पटँ, णमँ, मनँ और जनीँ—इन पाँच धातुओं के बाद उ प्रत्यय होता है। फल् में गुक् का प्रभावी ग् आगम होकर फल्गु बनता है। पट् के णिच्-युक्त पाटि रूप के स्थान पर पट् आदेश होकर पटु बनता है। " +
         "णमँ के स्थान पर नाक् आदेश से नाकु अर्थात् वल्मीक बनता है। मनँ के अन्तिम न् को ध् करने से मधु और जनीँ के अन्तिम न् को त् करने से जतु सिद्ध होता है। १.९ से अनुवृत्त नित् के कारण इन सभी शब्दों का प्रथम स्वर उदात्त है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0594", "फल्", "फल्गु", "सारहीन", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "फल्ग्"),
+        UnadiWord("01.0333", "पट्", "पटु", "चतुर", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+        UnadiWord("01.1136", "नम्", "नाकु", "बाँबी", setOf(Linga.PUMS), stem = "नाक्"),
+        UnadiWord("04.0073", "मन्", "मधु", "शहद", setOf(Linga.NAPUMSAKA), stem = "मध्"),
+        UnadiWord("04.0044", "जन्", "जतु", "लाख", setOf(Linga.NAPUMSAKA), stem = "जत्"),
+    )
+}

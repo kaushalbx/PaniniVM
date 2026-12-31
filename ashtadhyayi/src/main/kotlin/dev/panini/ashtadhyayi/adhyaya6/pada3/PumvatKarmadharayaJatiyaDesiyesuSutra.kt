@@ -11,7 +11,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 6.3.42: पुंवत्कर्मधारयजातीयदेशीयेषु (compound portion): even where 6.3.37–6.3.41 forbid it, as पाचकवृन्दारिका. */
+/**
+ * 6.3.42: पुंवत्कर्मधारयजातीयदेशीयेषु (compound portion): even where 6.3.37–6.3.41 forbid it, as पाचकवृन्दारिका.
+ *
+ * Vārttika: `KukkutyadinamAndadishuVartika`.
+ */
 object PumvatKarmadharayaJatiyaDesiyesuSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.42",
     text = "पुंवत्कर्मधारयजातीयदेशीयेषु",

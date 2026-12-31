@@ -5,7 +5,7 @@ import com.intellij.openapi.editor.Inlay
 import com.intellij.openapi.editor.colors.EditorFontType
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.openapi.editor.markup.TextAttributes
-import com.intellij.util.ui.UIUtil
+import com.intellij.ui.JBColor
 import java.awt.Color
 import java.awt.Graphics
 import java.awt.Graphics2D
@@ -49,7 +49,7 @@ class PvmInlineInlayRenderer(
             val hintFont = getHintFont(inlay)
             g2.font = hintFont
 
-            val isDark = UIUtil.isUnderDarcula()
+            val isDark = !JBColor.isBright()
             // Code block chip badge background (matching inline code highlighting)
             val chipBgColor = if (isDark) {
                 Color(60, 63, 65, 100) // ~40% opacity

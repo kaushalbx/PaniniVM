@@ -12,7 +12,11 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 import dev.panini.sutra.UniversalSamasaTransformation
 
-/** 6.3.61: इको ह्रस्वोऽङ्यो गालवस्य. */
+/**
+ * 6.3.61: इको ह्रस्वोऽङ्यो गालवस्य.
+ *
+ * Vārttika: `BhrukumsadinamAkaraVartika`.
+ */
 object IkoHrasvoAnyyoGalavasyaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.61",
     text = "इको ह्रस्वोऽङ्यो गालवस्य",

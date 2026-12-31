@@ -5,7 +5,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.Vyanjana
 import dev.panini.sutra.*
 
-/** Following sto is protected only from the preceding pada-final retroflex stop. */
+/**
+ * Following sto is protected only from the preceding pada-final retroflex stop.
+ *
+ * Vārttika: `AnamNavatiNagarinamVartika`.
+ */
 object NaPadantatTorAnamSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.4.42", text = "न पदान्ताट्टोरनाम्",
     hindiExplanation = "पदान्त टवर्ग से परे स्तु का ष्टुत्व नहीं होता, नाम् को छोड़कर।",
@@ -24,6 +28,7 @@ object NaPadantatTorAnamSutra : Sutra<DerivationState, DerivationChange>(
             if (right.varnas.first() !in stu || state.isBlockedAtBoundary("8.4.41", left.id, right.id)) continue
             // Nāṃ is augmented genitive plural ām, not any word spelled nām.
             if (right.sourceSupAffix == SupAffix.AM_6 && right.varnas.first() == Vyanjana.NA) continue
+            if (dev.panini.ashtadhyayi.vartika.adhyaya8.pada4.AnamNavatiNagarinamVartika.admits(right)) continue
             return left.id to right.id
         }
         return null

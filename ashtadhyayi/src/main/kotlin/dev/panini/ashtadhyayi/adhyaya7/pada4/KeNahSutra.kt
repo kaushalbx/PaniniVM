@@ -24,9 +24,9 @@ object KeNahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val short: Map<Varna, Varna> = mapOf(Svara.AA to Svara.A, Svara.II to Svara.I, Svara.UU to Svara.U)
 
-    /** अभीक is given whole by 5.2.74. */
+    /** अभीक is given whole by 5.2.74, and तूष्णीक has its long vowel in the vārttika that teaches it. */
     private fun target(state: DerivationState) = state.taddhitaJunction()?.takeIf {
-        it.affix.varnas.firstOrNull() == Vyanjana.KA && !NaKapiSutra.bars(it.affix) && it.stem.varnas.last() in short && "5.2.74" !in state.appliedSutras }
+        it.affix.varnas == listOf(Vyanjana.KA, Svara.A) && !NaKapiSutra.bars(it.affix) && it.stem.varnas.last() in short && "5.2.74" !in state.appliedSutras && it.affix.createdBySutra != "vartika:5.3.71:shile-ko-malopah" }
 
     override fun matches(context: DerivationState) = target(context) != null
 

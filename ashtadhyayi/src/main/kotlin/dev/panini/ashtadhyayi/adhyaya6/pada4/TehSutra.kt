@@ -63,7 +63,7 @@ object TehSutra : Sutra<DerivationState, DerivationChange>(
     /** The ड of 3.2.48–50 and 3.2.97–101 has its ड् for this alone (डित्यभस्याप्यनुबन्धकरणसामर्थ्यात्): अन्तग, तिमिह, उपसरज. */
     private fun beforeDa(context: DerivationState): dev.panini.derivation.DerivationTerm? {
         // Before a taddhita as well: त्रिंश (5.2.46), कुतुप (5.3.89), कतर, कतम (5.3.92, 5.3.93). विंशति has 6.4.142.
-        context.terms.lastOrNull()?.takeIf { (it.id == "taddhita" || it.upadesha == "डाप्") && it.upadesha in setOf("डाप्", "डुलच्", "डामहच्", "डतिँ", "डति", "डण्", "ड्यण्", "ड्यत्", "ड्य", "ड", "डुपच्", "डतरच्", "डतमच्", "ड्मतुँप्", "ड्मतुप्", "ड्वलच्") && !it.itProcessingPending }?.let { affix ->
+        context.terms.lastOrNull()?.takeIf { (it.id == "taddhita" || it.upadesha == "डाप्") && it.upadesha in setOf("डाप्", "डुलच्", "डामहच्", "डिमच्", "डिनिँ", "ड्वुन्", "डतिँ", "डति", "डण्", "ड्यण्", "ड्यत्", "ड्य", "ड", "डुपच्", "डतरच्", "डतमच्", "ड्मतुँप्", "ड्मतुप्", "ड्वलच्") && !it.itProcessingPending }?.let { affix ->
             context.terms.getOrNull(context.terms.indexOf(affix) - 1)?.takeIf { it.kind == TermKind.PRATIPADIKA && sutra !in context.appliedSutras && "6.4.142" !in context.appliedSutras && "6.4.144" !in context.appliedSutras &&
                 !TiVimshaterDitiSutra.matches(context) }?.let { return it }
         }

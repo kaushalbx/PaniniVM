@@ -13,6 +13,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 // 1.117: तरत्यादिभ्यश्च
 object TaratyadibhyasCaSutra : UnadiSutra(
@@ -44,4 +45,9 @@ object TaratyadibhyasCaSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("तरङ्ग और लवङ्ग अङ्गच्-प्रत्ययान्त प्रातिपदिक हैं।"),
     hindiExplanation = "पिछले सूत्र से अङ्गच् प्रत्यय की अनुवृत्ति होती है और ‘च’ से तॄ आदि धातुओं का ग्रहण होता है। अङ्गच् के अन्तिम च् का इत्संज्ञा-लोप होने पर अङ्ग शेष रहता है। तॄ के ॠ का गुण अर्—अर्थात् ॠ का अ + र् Varna-विस्तार—करने पर तर् आधार मिलता है; तर् + अङ्ग से तरङ्ग बनता है। ‘आदि’ में स्रोत से प्रमाणित लूञ् धातु के लू आधार का गुण अव्—ऊ का अ + व् विस्तार—करने पर लव् मिलता है; लव् + अङ्ग से लवङ्ग बनता है। वृत्ति तरङ्गः को पुल्लिङ्ग और लवङ्गम् को नपुंसकलिङ्ग में देती है। वह यहाँ इनके कोशार्थ नहीं बताती, इसलिए लौंग आदि बाहरी कोशार्थ model में नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1124", "तॄ", "तरङ्ग", "लहर", setOf(Linga.PUMS)),
+        UnadiWord("09.0016", "लू", "लवङ्ग", "लौंग", setOf(Linga.NAPUMSAKA)),
+    )
+}

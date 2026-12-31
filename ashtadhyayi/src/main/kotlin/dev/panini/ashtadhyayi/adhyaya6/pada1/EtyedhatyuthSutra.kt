@@ -14,6 +14,8 @@ import dev.panini.sutra.*
  * 6.1.89 एत्येधत्यूठ्सु — अवर्ण followed by an एच् of एति (इण्), एधति (एधँ) or the ऊठ् augment takes vṛddhi.
  * It overrides 6.1.94 एङि पररूपम्: उप + एति → उपैति, उप + एधते → उपैधते (not उपेति, उपेधते).
  * The roots are known by their Dhātupāṭha upadeśa, not by a surface spelling ए.
+ *
+ * Vārttikas: `AkshadUhinyamVartika`, `PradUdhodhyeshaishyeshuVartika`, `PravatsataradinamRneVartika`, `RnadashabhyamVartika`, `RteCaTrtiyasamaseVartika`, `SvadIrerinyohVartika`.
  */
 object EtyedhatyuthSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.89", text = "एत्येधत्यूठ्सु",

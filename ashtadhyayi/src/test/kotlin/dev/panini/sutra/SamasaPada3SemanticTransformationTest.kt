@@ -116,9 +116,9 @@ class SamasaPada3SemanticTransformationTest {
     @Test fun `6 3 50 to 60 lexical substitutions do not overmatch`() {
         val cases: List<Triple<SamasaSutra, SamasaRuleContext, String>> = listOf(
             Triple(HrdayasyaHrllekhayadanalasesuSutra,context("हृदय","लेख"),"हृद्लेख"),
-            Triple(PadasyaPadajyatigopahatesuSutra,context("पाद","उपहत"),"पद् उपहत"),
-            Triple(PesamVasaVahanaDhisuCaSutra,context("उदक","वाहन"),"उद्वाहन"),
-            Triple(ManthaudanaSaktuBinduVajraSutra,context("उदक","बिन्दु"),"उद्बिन्दु"),
+            Triple(PadasyaPadajyatigopahatesuSutra,context("पाद","उपहत"),"पद उपहत"),
+            Triple(PesamVasaVahanaDhisuCaSutra,context("उदक","वाहन"),"उदवाहन"),
+            Triple(ManthaudanaSaktuBinduVajraSutra,context("उदक","बिन्दु"),"उदबिन्दु"),
         )
         cases.forEach { (rule,c,expected) -> assertTrue(rule.matches(c)); assertEquals(expected,(rule.apply(c) as SamasaRuleResult.Formed).compoundStem) }
         assertFalse(HrdayasyaHrllekhayadanalasesuSutra.matches(context("हृदय","वन")))
@@ -126,8 +126,8 @@ class SamasaPada3SemanticTransformationTest {
 
     @Test fun `compound transformations expose structured member edits`() {
         val result=PadasyaPadajyatigopahatesuSutra.apply(context("पाद","उपहत")) as SamasaRuleResult.Formed
-        assertEquals(mapOf(0 to "पद्"),result.memberEdits)
-        assertEquals("पद् उपहत",result.compoundStem)
+        assertEquals(mapOf(0 to "पद"),result.memberEdits)
+        assertEquals("पद उपहत",result.compoundStem)
     }
 
     @Test fun `dvandva substitutions retain independently addressable members`() {

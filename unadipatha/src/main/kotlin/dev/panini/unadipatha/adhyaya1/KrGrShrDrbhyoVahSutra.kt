@@ -16,6 +16,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra153KrKryadiUbhaya = KryadiDhatus.all.single { it.id == "09.0018" }
 private val sutra153KrKryadiParasmai = KryadiDhatus.all.single { it.id == "09.0031" }
@@ -73,4 +74,11 @@ object KrGrShrDrbhyoVahSutra : UnadiSutra(
     ),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     hindiExplanation = "कॄ, गॄ, शॄ और दॄ धातुओं के बाद व प्रत्यय होता है। प्रत्यय में कोई इत्संज्ञक वर्ण नहीं है, इसलिए उसका पूरा व रूप श्रव्य रहता है। चारों धातुओं के दीर्घ ॠ का गुण अर् होता है; इसे ॠ → अ + र् के स्पष्ट Varna-विस्तार के रूप में रखा गया है। अतः कॄ → कर्, गॄ → गर्, शॄ → शर् और दॄ → दर् आधार बनते हैं; इनके साथ व जोड़ने पर क्रमशः कर्व, गर्व, शर्व और दर्व सिद्ध होते हैं। वृत्ति कर्व को काम अथवा आखु और दर्व को राक्षस बताती है। गर्व तथा शर्व के लिए इस स्थान पर कोई अर्थ नहीं दिया गया, इसलिए उनके परिचित कोशार्थ अनुमान से नहीं जोड़े गए हैं। सभी रूप ‘कर्वः’ आदि पुल्लिङ्ग रूप में उद्धृत हैं। सूत्र किसी गण का प्रतिबन्ध नहीं करता, इसलिए ठीक इन्हीं उपदेशों वाली उपलब्ध क्र्यादि, तुदादि तथा भ्वादि धातुपाठ प्रविष्टियाँ सुरक्षित रखी गई हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("06.0145", "कॄ", "कर्व", "काम, चूहा", setOf(Linga.PUMS)),
+        UnadiWord("06.0146", "गॄ", "गर्व", "गर्व", setOf(Linga.PUMS)),
+        UnadiWord("09.0015", "शॄ", "शर्व", "शिव", setOf(Linga.PUMS)),
+        UnadiWord("09.0026", "दॄ", "दर्व", "राक्षस", setOf(Linga.PUMS)),
+    )
+}

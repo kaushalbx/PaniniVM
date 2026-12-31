@@ -21,6 +21,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaLopa
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra142Ish = TudadiDhatus.all.single { it.id == "06.0078" }
 private val sutra142Yudh = DivadiDhatus.all.single { it.id == "04.0069" }
@@ -113,4 +114,15 @@ object IshiYudhiIndhiDasiShyaDhuSubhyoMakSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("इष्म आदि मक्-प्रत्ययान्त रूप अपने वृत्तिप्रदत्त अर्थों में सिद्ध होते हैं।"),
     hindiExplanation = "इषि, युधि, इन्धि, दसि, श्या, धू और सू के बाद मक् प्रत्यय होता है। मक् का अन्तिम क् इत्संज्ञक होकर लुप्त होता है, अतः श्रव्य प्रत्यय म है और कित्त्व सामान्य गुण को रोकता है। इष् + म से इष्म ‘काम अथवा वसन्त’ बनता है; वृत्ति के ईषि-पाठ में आरम्भिक स्वर दीर्घ रहने से ईष्म पाठान्तर भी सुरक्षित है। युध् + म से युध्म ‘बाण अथवा योद्धा’ बनता है। इन्ध् में न्-वर्ण का स्पष्ट लोप होने पर इध् + म से इध्म ‘समिधा’ सिद्ध होता है। सूत्र गणनिर्देश नहीं करता और दस् के उपक्षय तथा दर्शन-दंशन अर्थ वाले दो उपयुक्त धातुपाठीय आधार उपलब्ध हैं, इसलिए दोनों को दस्म ‘यजमान’ के साथ रखा गया है। श्यैङ् के ऐ का आादेश करके श्या + म से श्याम मिलता है। कम्पनार्थक धूञ् की स्वादि, क्र्यादि और चुरादि तीनों समान उपदेश वाली प्रविष्टियाँ तथा सू की अदादि, दिवादि और तुदादि प्रविष्टियाँ गण-प्रतिबन्ध के अभाव में सुरक्षित हैं; उनसे क्रमशः धूम और सूम ‘अन्तरिक्ष’ मिलते हैं। वृत्ति बाहुलक से ईर् + म का ईर्म ‘व्रण’ भी देती है; उसे मुख्य सात धातुओं में मिलाने के बजाय पृथक् derived variant रखा गया है। जिन रूपों का अर्थ वृत्ति ने नहीं बताया, उनके परिचित अर्थ अनुमान से नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("06.0078", "इष्", "इष्म", "काम, वसन्त", setOf(Linga.PUMS)),
+        UnadiWord("04.0069", "युध्", "युध्म", "बाण, योद्धा", setOf(Linga.PUMS)),
+        UnadiWord("07.0011", "इन्ध्", "इध्म", "समिधा", setOf(Linga.PUMS)),
+        UnadiWord("04.0110", "दस्", "दस्म", "यजमान", setOf(Linga.PUMS)),
+        UnadiWord("01.1118", "श्यै", "श्याम", "साँवला", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "श्या"),
+        UnadiWord("05.0010", "धू", "धूम", "धुआँ", setOf(Linga.PUMS)),
+        UnadiWord("02.0025", "सू", "सूम", "आकाश", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("02.0008", "ईर्", "ईर्म", "घाव", setOf(Linga.NAPUMSAKA)),
+    )
+}

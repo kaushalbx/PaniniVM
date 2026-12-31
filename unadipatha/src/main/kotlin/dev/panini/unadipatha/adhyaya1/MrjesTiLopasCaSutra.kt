@@ -12,6 +12,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSequenceLopa
+import dev.panini.unadipatha.UnadiWord
 
 // 1.107: मृजेष्टिलोपश्च
 object MrjesTiLopasCaSutra : UnadiSutra(
@@ -33,4 +34,8 @@ object MrjesTiLopasCaSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("मल कित् कल-प्रत्ययान्त नपुंसकलिङ्ग प्रातिपदिक है।"),
     hindiExplanation = "मृजूँ धातु के मृज् आधार के बाद पिछले कल-प्रत्यय का विधान जारी रहता है। कल का क् इत्संज्ञक होकर लुप्त होता है और अल शेष रहता है। सूत्र का ‘टिलोप’ मृज् के अन्तिम स्वर से आरम्भ होने वाले ऋज्-अंश का लोप करता है; इसे ऋ् और ज् की संयुक्त Varna-श्रृंखला के लोप के रूप में रखा गया है। फलतः मृज् से म् शेष रहता है और म् + अल से मल बनता है। वृत्ति ‘मलम्’ देती है, इसलिए नपुंसकलिङ्ग सुरक्षित है; कोई अतिरिक्त कोशार्थ नहीं गढ़ा गया।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("02.0061", "मृज्", "मल", "मैल", setOf(Linga.PUMS, Linga.NAPUMSAKA), stem = "म्"),
+    )
+}

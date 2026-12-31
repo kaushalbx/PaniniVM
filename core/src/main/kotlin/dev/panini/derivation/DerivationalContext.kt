@@ -509,6 +509,10 @@ enum class DerivationalMeaning {
     ASAHA,
     /** 5.2.28–5.2.30: a preverb with what it implies (विशाल, प्रकट, अवकुटार). */
     UPASARGA_SVARTHA,
+    /** The senses of vārttikas on 4.2.36 and 5.2.29: a ewe's milk, what bears no fruit, the place of cattle, a spread, a pair. */
+    DUGDHA, NISHPHALA, PASHU_STHANA, VISTARA, DVITVA,
+    /** Six of a kind, an oil, the dust of a plant (on 5.2.29), wet eyes (5.2.33), what is old (5.4.25). */
+    SHATTVA, SNEHA, RAJAS, KLINNA_CAKSHUS, PURATANA,
     /** 5.2.31 नते नासिकायाः: a flat nose (अवटीट). */
     NASIKA_NATA,
     /** 5.2.34 आसन्नारूढयोः: the land beside or upon a mountain (उपत्यका, अधित्यका). */

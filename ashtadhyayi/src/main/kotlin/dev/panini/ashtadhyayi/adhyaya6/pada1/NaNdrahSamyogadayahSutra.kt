@@ -14,6 +14,8 @@ import dev.panini.sutra.SutraType
 /**
  * 6.1.3 न न्द्राः संयोगादयः: in the second syllable that 6.1.2 doubles, a न्, द् or र् that begins a conjunct is not
  * doubled: उन्दिदिषति, अर्चिचिषति; अड्डिडिषति; but ईचिक्षिषते (Kāśikā). 6.1.2 reads [doubled] when it makes the abhyāsa.
+ *
+ * Vārttika: `IrshyatesTrtiyasyaVartika`.
  */
 object NaNdrahSamyogadayahSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.3",
@@ -38,6 +40,7 @@ object NaNdrahSamyogadayahSutra : Sutra<DerivationState, DerivationChange>(
 
     /** The consonants of the second syllable that are doubled: those before a following consonant, if न्/द्/र्, are not. */
     fun doubled(consonants: List<Varna>, upadesha: String? = null): List<Varna> {
+        dev.panini.ashtadhyayi.vartika.adhyaya6.pada1.IrshyatesTrtiyasyaVartika.doubled(consonants, upadesha)?.let { return it }
         var rest = consonants
         // अट्टँ is दोपध as well, by the Siddhāntakaumudī: आट्टिटत्.
         // अड्डँ is दोपध: its first ड् is a द् changed by ष्टुत्व (अड्डिडिषति). बकारस्याप्ययं प्रतिषेधः (vārttika): उब्जिजिषति.

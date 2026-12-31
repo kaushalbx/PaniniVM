@@ -14,5 +14,5 @@ import dev.panini.shiksha.Vyanjana
 internal object SodhahSutra : ShatvaPratishedhaSutra("8.3.115", "सोढः",
     "सोढ् रूप बने सह् धातु के सकार को षकार नहीं होता, जैसे परिसोढः।", 830115) {
     override fun forbids(state: DerivationState, term: DerivationTerm, index: Int): Boolean =
-        state.upasargaVerb(term, setOf("षहँ")) && term.textFrom(index).startsWith("सोढ")
+        state.upasargaVerb(term, setOf("षहँ")) && term.textFrom(index).let { it.startsWith("सोढ") || it.startsWith("सढ्") } // परि + सढ् + त on its way to सोढ
 }

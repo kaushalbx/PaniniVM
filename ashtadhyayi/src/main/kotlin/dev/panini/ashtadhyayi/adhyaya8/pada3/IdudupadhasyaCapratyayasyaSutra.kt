@@ -10,6 +10,8 @@ import dev.panini.sutra.*
  *
  * Only a visarga known not to come from a pratyaya is taken. An upasarga (निस्, दुस्) is such a word;
  * the visarga of अग्निः, from the सुँ of the case ending, is not, so अग्निः करोति keeps 8.3.37.
+ *
+ * Vārttika: `PumMuhusohPratishedhaVartika`.
  */
 object IdudupadhasyaCapratyayasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.3.41", text = "इदुदुपधस्य चाप्रत्ययस्य",
@@ -24,7 +26,7 @@ object IdudupadhasyaCapratyayasyaSutra : Sutra<DerivationState, DerivationChange
     private fun target(context: DerivationState): VisargaBoundary? = visargaBoundaries(context).firstOrNull { boundary ->
         val upadha = boundary.left.varnas.getOrNull(boundary.left.varnas.lastIndex - 1)
         !context.isBlockedAtBoundary(sutra, boundary.left.id, boundary.right.id) &&
-            upadha in setOf(Svara.I, Svara.U) &&
+            upadha in setOf(Svara.I, Svara.U) && !dev.panini.ashtadhyayi.vartika.adhyaya8.pada3.PumMuhusohPratishedhaVartika.forbids(boundary.left) &&
             kupuVisargaAllophone(boundary.following.first()) != null &&
             (SamjnaAssignment(boundary.left.id, Samjna.UPASARGA) in context.samjnas ||
                 boundary.left.upadesha == "चतुर्" && context.areNumeralMembers(boundary.left, boundary.right) ||

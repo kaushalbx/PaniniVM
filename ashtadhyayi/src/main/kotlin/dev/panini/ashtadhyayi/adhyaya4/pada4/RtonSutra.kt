@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 
-/** 4.4.49 ऋतोऽञ्: पौत्र, औद्गात्र. */
+/**
+ * 4.4.49 ऋतोऽञ्: पौत्र, औद्गात्र.
+ *
+ * Vārttikas: `VibhajayiturNilopahVartika`, `VishasiturIdlopahVartika`.
+ */
 object RtonSutra : TaddhitaAffixSutra(
     "4.4.49", "ऋतोऽञ्",
     "सूत्र में कहे शब्दों से उसके धर्म्य के अर्थ में अञ् होता है।",

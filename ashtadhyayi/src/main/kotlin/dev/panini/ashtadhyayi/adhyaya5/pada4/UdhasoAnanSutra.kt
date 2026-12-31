@@ -11,7 +11,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 5.4.131 ऊधसोऽनङ्: the final of ऊधस् is replaced by अनङ्. कुण्डोध्नी. */
+/**
+ * 5.4.131 ऊधसोऽनङ्: the final of ऊधस् is replaced by अनङ्. कुण्डोध्नी.
+ *
+ * Vārttika: `UdhasoNangiStrigrahanamVartika`.
+ */
 object UdhasoAnanSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.131",
     text = "ऊधसोऽनङ्",
@@ -27,7 +31,7 @@ object UdhasoAnanSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     samasaType = SamasaType.BAHUVRIHI,
     samasaPriority = 10,
 ), SamasaSutra {
-    override fun matches(context: SamasaRuleContext) = context.padas.size >= 2 && context.uttaraPada.upadesha == "ऊधस्"
+    override fun matches(context: SamasaRuleContext) = context.padas.size >= 2 && context.uttaraPada.upadesha == "ऊधस्" && dev.panini.ashtadhyayi.vartika.adhyaya5.pada4.UdhasoNangiStrigrahanamVartika.allows(context)
 
     override fun apply(context: SamasaRuleContext) =
         formedWithFinalMember(context, context.uttaraPada.varnas.dropLast(1) + Vyanjana.NA)

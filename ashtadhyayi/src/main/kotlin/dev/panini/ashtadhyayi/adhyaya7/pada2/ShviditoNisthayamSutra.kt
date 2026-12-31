@@ -14,7 +14,8 @@ object ShviditoNisthayamSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NISHEDHA, chapter = 7, pada = 2, optional = false, kramaValue = 720014,
     role = SutraRole.Nishedha, action = SutraAction.NISHEDHA, scope = SutraScope.DERIVATION, priority = SutraPriority.APAVADA,
 ), DerivationSutra {
-    fun forbids(dhatu: DerivationTerm) = rootUpadesha(dhatu).let { it == "टुओँश्वि" || withoutFinalShit(it).endsWith("ीँ") || it.startsWith("ईँ") }
+    fun forbids(dhatu: DerivationTerm) = rootUpadesha(dhatu).let { it == "टुओँश्वि" || withoutFinalShit(it).endsWith("ीँ") || it.startsWith("ईँ") } ||
+        dhatu.sourceDhatuId == "04.0030" // The डीङ् read among the ओदित् roots (स्वादय ओदितः) shows that it takes no इट् here: उड्डीन (Kāśikā).
 
     /** 7.2.35 asks it. */
     override fun matches(context: DerivationState) = false

@@ -307,10 +307,8 @@ class PvmDocumentationProvider : AbstractDocumentationProvider() {
         }
         when (val pratipadika = pada.pratipadika) {
             is UnadyantaPratipadika -> {
-                val sutras = UnadiPathaCatalog.sutras.filter { it.pratyaya == pratipadika.unadiPratyaya }
-                append("<li><b>Uṇādi pratyaya:</b> ").append(html(pratipadika.unadiPratyaya))
-                if (sutras.isNotEmpty()) append(" — ").append(html(sutras.take(4).joinToString { it.number }))
-                append("</li>")
+                append("<li><b>Uṇādi pratyaya:</b> ").append(html(pratipadika.unadiPratyaya)).append("</li>")
+                unadiWords(pratipadika).forEach { append("<li>").append(html(it)).append("</li>") }
             }
             is KridantaPratipadika -> append("<li><b>Kṛt derivation:</b> ")
                 .append(html(pratipadika.dhatu.mulaDhatu)).append(" + ")
@@ -519,7 +517,18 @@ class PvmDocumentationProvider : AbstractDocumentationProvider() {
         dev.panini.derivation.StatedAffixes.teaching(text).takeIf { it.isNotEmpty() }?.let { rules ->
             return affixHtml(text, "affix", rules.take(6).joinToString("; ") { (number, sutra) -> "$number $sutra" } + if (rules.size > 6) " …" else "")
         }
+        dev.panini.derivation.UnadiWords.teaching(text).takeIf { it.isNotEmpty() }?.let { sutras ->
+            return affixHtml(text, "Uṇādi", sutras.take(6).joinToString("; ") { sutra -> "${sutra.number} ${sutra.text} (${sutra.words.take(3).joinToString { it.form }})" } + if (sutras.size > 6) " …" else "")
+        }
         return null
+    }
+
+    /** Each word the Uṇādi sūtras make of [stem]: its accented form, sūtra, sense and gender. */
+    private fun unadiWords(stem: UnadyantaPratipadika): List<String> {
+        val made = dev.panini.derivation.UnadiWords.of(stem.dhatu.mulaDhatu, stem.unadiPratyaya, stem.upasargas).associateBy { it.sutra.removePrefix(dev.panini.derivation.UnadiWords.SOURCE) to it.stem }
+        return dev.panini.unadipatha.UnadiPatha.sutras.flatMap { sutra -> sutra.words.map { sutra to it } }.filter { (sutra, word) -> (sutra.number to word.form) in made }
+            .map { (sutra, word) -> listOfNotNull(dev.panini.derivation.WordAccent().unadi(sutra, word)?.marked() ?: word.form, "उणादि ${sutra.number} ${sutra.text}", word.meaning,
+                word.lingas.joinToString { it.name.lowercase() }.ifEmpty { null }).joinToString(" · ") }.distinct()
     }
 
     private fun affixHtml(upadesha: String, category: String, details: String): String =
@@ -533,7 +542,7 @@ class PvmDocumentationProvider : AbstractDocumentationProvider() {
             "तर्हि" to "<b>तर्हि</b> (Conditional Consequent): Marks the consequence of a <i>यदि</i> clause.",
             "हे" to "<b>हे</b> (Vocative Indicator): Address indicator used with Sambuddhi nominal forms.",
             "यन्त्र" to "<b>यन्त्र</b> (System Target): PaniniVM system invocation receiver.",
-            "उणादि" to "<b>उणादि</b> (Uṇādipāṭha): Prefix used to select and run Uṇādi nominal derivations."
+            "उणादि" to "<b>उणादि</b> (Uṇādipāṭha): asks for the Uṇādi word where the Aṣṭādhyāyī gives the root the same affix: <code>तनुँ + उणादि(क्त)</code> is तात (3.90), <code>तनुँ + क्त</code> तत. Elsewhere it may be left out: <code>वा + उण्</code> is वायु (1.1)."
         )
         val doc = map[text] ?: return null
         return "<html><body><h3>PaniniVM Control Keyword</h3><p>$doc</p></body></html>"

@@ -7,6 +7,7 @@ import dev.panini.vyakaranam.ast.Invocation
 import dev.panini.vyakaranam.ast.Pada
 import dev.panini.vyakaranam.ast.ProgramNode
 import dev.panini.vyakaranam.ast.ProgramNodeTransformer
+import dev.panini.vyakaranam.ast.Quotation
 
 /**
  * अङ्कम् एकेन करणेन वर्धय: an instruction that has a means may be told which word is it (1.4.42). The word करण then says only what the
@@ -14,7 +15,8 @@ import dev.panini.vyakaranam.ast.ProgramNodeTransformer
  */
 object StatedMeans {
     fun lower(node: ProgramNode): ProgramNode = object : ProgramNodeTransformer() {
-        override fun visitInvocation(node: Invocation): ProgramNode = unsaid(node)
+        override fun visitInvocation(node: Invocation): ProgramNode = unsaid(dev.panini.execution.StatedSense.marked(node))
+        override fun visitQuotation(node: Quotation): ProgramNode = dev.panini.execution.StatedSense.quoted(node)?.let(::visitInvocation) ?: super.visitQuotation(node)
     }.transform(node)
 
     /** [node] without the word that says what is its means, or [node] itself where there is none. */

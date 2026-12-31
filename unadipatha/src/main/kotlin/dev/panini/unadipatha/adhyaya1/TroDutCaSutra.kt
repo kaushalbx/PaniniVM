@@ -13,6 +13,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 // 1.89: त्रो दुट् च
 object TroDutCaSutra : UnadiSutra(
@@ -43,4 +44,8 @@ object TroDutCaSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("तर्दू ऊ-प्रत्ययान्त पुल्लिङ्ग प्रातिपदिक है और दारुहस्तक का वाचक है।"),
     hindiExplanation = "तॄ धातु के बाद ऊ प्रत्यय होता है और सूत्र उसके पहले दुट् आगम करता है। दुट् में उ उच्चारणार्थ तथा ट् इत्संज्ञक है, इसलिए सुनाई देने वाला द्-वर्ण प्रत्यय से ठीक पहले रहता है। तॄ के ॠ-वर्ण का गुण अर् होता है; इसे अ और र् के क्रमबद्ध Varna-विस्तार के रूप में अभिलेखित किया गया है। फलतः तॄ से तर्, फिर द्-आगम से तर्द् और ऊ प्रत्यय लगने पर तर्दू सिद्ध होता है। वृत्ति इसे पुल्लिङ्ग में दारुहस्तक का वाचक बताती है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1124", "तॄ", "तर्दू", "लकड़ी की कलछी", setOf(Linga.PUMS), stem = "तर्द्"),
+    )
+}

@@ -31,6 +31,20 @@ object AskedValue {
     private const val HEAVY = "heavy"
     private const val MATRAS = "matras"
 
+    private const val TOLD = "told"
+
+    /** What गर्ग + यञ् is asked beside its form: सूत्रम्, the sūtra that gives it its affix, सूत्राणि, each that does, and अर्थः, the sense it gives it in. */
+    private const val SUTRA = "सूत्र"
+
+    /** Answered from the word as it is written, whatever value it may hold; null where [stem] has no affix stated, or [head] asks nothing of the kind. */
+    internal fun told(head: String?, many: Boolean, stem: dev.panini.vyakaranam.ast.Pratipadika): String? {
+        if (head != SUTRA && head != StatedSense.ARTHA) return null
+        val words = StatedAffixReading.words(stem)?.ifEmpty { null } ?: return null
+        val all = if (head == SUTRA) words.map { word -> "${word.sutra.removePrefix("vartika:").substringBefore(':')} ${dev.panini.derivation.StatedAffixes.sutraText(word.sutra).orEmpty()}".trim() }
+            else words.map { it.senseName ?: dev.panini.derivation.SenseNames.of(it.sense) ?: return null }
+        return if (many) "$TOLD:many:${all.distinct().joinToString("|")}" else "$TOLD:one:${all.first()}"
+    }
+
     const val NOT_A_WORD: String = "NOT_A_WORD"
     const val NO_FORMER_VALUE: String = "NO_FORMER_VALUE"
 
@@ -72,6 +86,8 @@ object AskedValue {
     private val subanta by lazy { SubantaEngine() }
 
     fun answer(what: String, value: SanskritValue?): ExecutionResult {
+        if (what.startsWith("$TOLD:one:")) return success(SanskritValue.Shabda(what.removePrefix("$TOLD:one:")))
+        if (what.startsWith("$TOLD:many:")) return success(SanskritValue.Suchi(what.removePrefix("$TOLD:many:").split('|').map { SanskritValue.Shabda(it) }, ListMemberType.TEXT))
         val parts = what.split(':')
         return when (parts[0]) {
             SIZE -> membersOf(value)?.items?.size?.toLong()?.let(::number) ?: CollectionDiagnostics.failure(CollectionDiagnostics.notACollection())

@@ -43,13 +43,19 @@ All grammatical labels and meanings are centralized in `:core` under `dev.panini
 
 ## 2. Declarative Uṇādipāṭha Subsystem (`:unadipatha`)
 
-The Uṇādipāṭha module provides a pure declarative catalog of Uṇādi rules (33 sūtras across all 5 Adhyāyas under Aṣṭādhyāyī 3.3.1 *उणादयो बहुलम्*):
+The Uṇādipāṭha module states the Uṇādi rules (Aṣṭādhyāyī 3.3.1 *उणादयो बहुलम्*) as data:
+
+- **Source text**: all 748 sūtras are catalogued with their affix and the Siddhāntakaumudī on them (`UnadiPathaCatalog`).
+- **Rules**: every sūtra has a rule that follows the source text (`UnadiPatha.sutras`) and lists the words it makes, 1,803 in all, each with its root, the form of the root before the affix, the affix, the gender and the sense. The exceptions a word needs are named with it; the 61 words whose exceptions were worked out from the finished word, and are not in the commentary, are marked `inferred`.
 
 - **Suffix Assignment Only**: Performs suffix assignment without taking part directly in Sandhi or morpho-phonological rule applications.
 - **Etymological Reverse Lookup**: Maps `(Dhātu, Pratyaya) → Saṁjñās` and nominal words to their underlying root + suffix breakdown.
 - **Stem Classification**: `UnadiAnalyzer` classifies parsed nominal stems into `RUDHI_PRATIPADIKA` (conventional noun e.g. `दारु`, `शारु`) vs `YAUGIKA_PRATIPADIKA` (derivational noun e.g. `कारु`, `पायु`).
-- **Derivation Bridge (`UnadiDerivationEngine`)**: Bridges Uṇādi suffix assignment into `DerivationState` to execute step-by-step Aṣṭādhyāyī derivation rule applications (*Anubandha-lopa*, *Guṇa/Vṛddhi*, *Aṅga-kārya*).
-- **Vākya Sentence Integration**: `VakyaAnalyzer` automatically enriches nominal stem parses in sentences with Uṇādi etymological annotations.
+- **Derivation Bridge (`UnadiDerivationEngine`)**: Puts the root and the affix into a `DerivationState`, and the Aṣṭādhyāyī rules do the rest. Every word is derived this way and tested against the source (`UnadiWordsTest`), upapadas and ready-made forms (nipātana) included.
+- **Lexicon and gender**: Derived stems whose gender the vṛtti gives go into the noun lexicon (`TaughtAdjectives`, `UnadiLingaAttestations`).
+- **Kāraka**: A word taught in the sense of an instrument helps to tell the karaṇa from the kartā of a passive (`VoiceRoleConstruction`).
+- **PVM**: `वा + उण् + सुँ` in a program is वायुः, by 1.1 (`UnadiWords`), and `डुकृञ् + उणादि(मनिन्) + सुँ` कर्म, by 4.144. `PlainUnadiAffixes` says which affixes need the marker. The editors offer these affixes and show their words.
+- **Accent**: `WordAccent.unadi` gives the accent of a word from its affix (3.1.3, 6.1.163, 6.1.193, 6.1.197).
 
 ---
 

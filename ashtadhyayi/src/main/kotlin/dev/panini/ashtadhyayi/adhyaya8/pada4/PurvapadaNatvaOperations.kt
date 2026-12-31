@@ -33,13 +33,15 @@ internal fun crossMemberNa(state: DerivationState, left: DerivationTerm, right: 
     if (left.varnas.lastOrNull() == Vyanjana.SSA) null else reachedMemberNa(left, right)
 
 /** [crossMemberNa] before 8.4.35 is consulted. */
-internal fun reachedMemberNa(left: DerivationTerm, right: DerivationTerm): Int? {
+internal fun reachedMemberNa(left: DerivationTerm, right: DerivationTerm): Int? = reachedMemberNa(left.varnas, right.varnas)
+
+internal fun reachedMemberNa(left: List<Varna>, right: List<Varna>): Int? {
     val triggers = setOf(Vyanjana.RA, Vyanjana.SSA, Svara.R, Svara.RR)
-    val trigger = left.varnas.indexOfLast { it in triggers }.takeIf { it >= 0 } ?: return null
+    val trigger = left.indexOfLast { it in triggers }.takeIf { it >= 0 } ?: return null
     fun passable(v: Varna) = passesNatva(v)
-    if (!left.varnas.drop(trigger + 1).all(::passable)) return null
-    val target = right.varnas.indexOfFirst { !passable(it) }
-    if (target < 0 || right.varnas[target] != Vyanjana.NA || target == right.varnas.lastIndex) return null
+    if (!left.drop(trigger + 1).all(::passable)) return null
+    val target = right.indexOfFirst { !passable(it) }
+    if (target < 0 || right[target] != Vyanjana.NA || target == right.lastIndex) return null
     return target
 }
 
@@ -71,8 +73,6 @@ internal fun List<Varna>.startsWithSounds(prefix: List<Varna>) = size > prefix.s
 
 internal val kavarga = setOf(Vyanjana.KA, Vyanjana.KHA, Vyanjana.GA, Vyanjana.GHA, Vyanjana.NGA)
 
-/** Vārttika on 8.4.11 (युवादीनां प्रतिषेधः): आर्ययूना, क्षत्रिययूना, प्रपक्वानि, दीर्घाह्नी keep न्. */
-internal val yuvadi = listOf("यू", "युव", "पक्व", "अह्न", "अहन्").map { it.toVarnas() }
 
 /**
  * The site of 8.4.11–8.4.13: across a compound boundary, a न् of the right member that the left member's र्, ष् or
@@ -87,7 +87,7 @@ internal fun stemEndingNa(state: DerivationState): Triple<DerivationTerm, Int, L
         val stem = right.completedStem ?: continue
         // A stem-final vowel may have merged with the ending (वाप + इन → वापेन).
         if (stem.isEmpty() || right.varnas.size < stem.size || right.varnas.take(stem.size - 1) != stem.dropLast(1)) continue
-        if (yuvadi.any { right.varnas.take(it.size) == it }) continue
+        if (dev.panini.ashtadhyayi.vartika.adhyaya8.pada4.YuvadinamPratishedhaVartika.forbids(right)) continue
         val na = crossMemberNa(state, left, right) ?: continue
         if (na == stem.size - 1 || na >= stem.size) return Triple(right, na, stem)
     }

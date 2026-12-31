@@ -9,5 +9,5 @@ object BhavatashThakchasauSutra : TaddhitaAffixSutra(
     "भवत् (सर्वनाम) से शैषिक अर्थों में ठक् और छस् होते हैं।",
     TaddhitaArtha.shaishika, listOf("छस्", "ठक्"), blocks = setOf("4.2.114"),
 ) {
-    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("भवत्") && "शतृँ" !in stem.sourceSuffixUpadeshas && "शतृ" !in stem.sourceSuffixUpadeshas
+    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("भवत्", "भवती") && "शतृँ" !in stem.sourceSuffixUpadeshas && "शतृ" !in stem.sourceSuffixUpadeshas
 }

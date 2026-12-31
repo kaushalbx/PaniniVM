@@ -2,7 +2,7 @@ package dev.panini.derivation
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.ashtadhyayi.adhyaya8.pada4.ShashChoAtiSutra
-import dev.panini.ashtadhyayi.vartika.ChatvamAmiVartika
+import dev.panini.ashtadhyayi.vartika.adhyaya8.pada4.ChatvamAmiVartika
 import dev.panini.derivation.sutra.AshtadhyayiRuntimeGrantha
 import dev.panini.derivation.sutra.DerivationAvastha
 import dev.panini.derivation.sutra.DerivationSutraEffectInterpreter

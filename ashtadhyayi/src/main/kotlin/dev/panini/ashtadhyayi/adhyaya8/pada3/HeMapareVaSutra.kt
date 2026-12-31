@@ -10,7 +10,7 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraStage
 import dev.panini.sutra.SutraType
-
+/** Vārttika: `YavalapareYavalaVaVartika`. */
 object HeMapareVaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.3.26",
     text = "हे मपरे वा",

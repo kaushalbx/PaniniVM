@@ -10,6 +10,7 @@ import dev.panini.unadipatha.UnadiDerivedVariant
 import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiUpapadaFormation
+import dev.panini.unadipatha.UnadiWord
 
 // 1.49: नञि व्यथेः
 object NanjiVyathehSutra : UnadiSutra(
@@ -52,4 +53,9 @@ object NanjiVyathehSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("अव्यथिष पुल्लिङ्ग में समुद्र अथवा सूर्य का और अव्यथिषी स्त्रीलिङ्ग में पृथ्वी अथवा रात्रि का वाचक है।"),
     hindiExplanation = "भयसञ्चलन अर्थ वाले भ्वादिगणीय व्यथँ धातु के साथ नञ् उपस्थित होने पर यह सूत्र लागू होता है। ‘नञि’ सप्तमी से नञ् इस प्रत्यय-विधान का अनिवार्य पूर्वपद है, इसलिए उसे व्यथ् धातु का अंश नहीं माना गया है। 6.3.73 ‘नलोपो नञः’ के अनुसार नञ् का नकार लुप्त होकर यहाँ अ रूप रहता है। पूर्वसूत्र से टिषच् प्रत्यय की अनुवृत्ति होती है; उसके ट् और च् इत्संज्ञक होकर लुप्त होते हैं और इष शेष रहता है। इस प्रकार अ + व्यथ् + इष से अव्यथिष प्रातिपदिक बनता है। टित्त्व के कारण स्त्रीप्रत्यय लगने पर अव्यथिषी रूप सिद्ध होता है। वृत्ति अव्यथिष को पुल्लिङ्ग में समुद्र और सूर्य का तथा अव्यथिषी को स्त्रीलिङ्ग में पृथ्वी और रात्रि का वाचक बताती है; अतः दोनों रूप और उनके लिङ्गार्थ अलग-अलग lexical attestations में रखे गए हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0868", "व्यथ्", "अव्यथिष", "समुद्र, सूर्य", setOf(Linga.PUMS), before = "अ"),
+        UnadiWord("01.0868", "व्यथ्", "अव्यथिषी", "पृथ्वी, रात", setOf(Linga.STRI), before = "अ"),
+    )
+}

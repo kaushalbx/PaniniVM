@@ -101,6 +101,9 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
             engine.contains(Pratyahara.IC, rootVarnas[rootVarnas.lastIndex - 1])) return "8.4.31"
         if (rootVarnas.size >= 3 && engine.contains(Pratyahara.IC, rootVarnas.first()) && rootVarnas.last() is Vyanjana &&
             rootVarnas[rootVarnas.lastIndex - 1].let { it == Ayogavaha.ANUSVARA || it in nasalStops }) return "8.4.32"
+        // 8.4.32 limits 8.4.29: of roots with नुम् that end in a consonant only those that begin with इच् (Kāśikā: प्रमङ्गनम्, परिमङ्गनम्).
+        if (rootVarnas.size >= 3 && rootVarnas.last() is Vyanjana &&
+            rootVarnas[rootVarnas.lastIndex - 1].let { it == Ayogavaha.ANUSVARA || it in nasalStops }) return null
         val target = requireNotNull(findTarget(context))
         val before = phonologicalPositions(context).getOrNull(target.targetPosition - 1)?.varna
         return if (before != null && engine.contains(Pratyahara.AC, before)) "8.4.29" else null
@@ -168,6 +171,7 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
         // क्षुभान keeps its न too.
         if (context.allEffectiveTerms.any { it.sourceDhatuId == "09.0055" } && context.effectiveContext.requestedSanadi.isEmpty() && context.effectiveContext.requestedKrt.isEmpty()) return "8.4.39"
         // आचार्यानी, by the vārttika आचार्यादणत्वं च on 4.1.49.
+        if (dev.panini.ashtadhyayi.vartika.adhyaya5.pada1.AcaryadAnatvamCaVartika.names(context)) return "8.4.39"
         if (context.terms.any { it.upadesha == "आचार्य" } && "4.1.49" in context.appliedSutras) return "8.4.39"
         // क्षिप्नु is said with न (Kāśikā on 3.2.140).
         if (context.terms.any { it.id == "krt" && it.upadesha == "क्नु" }) return "8.4.39"

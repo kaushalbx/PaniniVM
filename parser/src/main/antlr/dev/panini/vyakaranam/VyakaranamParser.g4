@@ -660,7 +660,31 @@ unadyantaPratipadika
     ;
 
 unadiPratyaya
-    : UNADI LPAREN IDENTIFIER RPAREN
+    : UNADI LPAREN unadiNama RPAREN
+    | UNADI_PRATYAYA
+    ;
+
+// Many of these affixes are also spelled like one of the Aṣṭādhyāyī: तृच्, क्विप्, यत्.
+unadiNama
+    : IDENTIFIER
+    | krtPratyaya
+    | avyayaKrtPratyaya
+    | taddhitaPratyaya
+    | U_VIKARANA
+    | TU_AVYAYA
+    | ITI
+    | ATI
+    | NA
+    | YUK
+    | VI
+    | ATHA
+    | APA
+    | NI
+    | YAK
+    | SAN
+    | TA
+    | PRATYAYA_AMACH
+    | striPratyaya
     ;
 
 // ============================================================================
@@ -836,6 +860,7 @@ sanadiPratyaya
     | YAN
     | YUK_SAN
     | KYACH
+    | KANDVADI_YAK
     | KAAMYACH
     | KYASH
     | KYANG

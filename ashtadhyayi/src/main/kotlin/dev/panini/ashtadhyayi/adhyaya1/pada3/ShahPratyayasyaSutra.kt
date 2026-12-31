@@ -38,7 +38,7 @@ object ShahPratyayasyaSutra : Sutra<DerivationState, DerivationChange>(
 
         return state.terms.any { term ->
             if (pendingIds.isNotEmpty() && term.id !in pendingIds) return@any false
-            term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.firstOrNull() == Vyanjana.SSA &&
+            term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.upadesha != "षड्गवच्" && term.kind == TermKind.PRATYAYA && term.varnas.firstOrNull() == Vyanjana.SSA &&
                 (term.itDesignations + term.deferredItDesignations).none { it.start == 0 }
         }
     }
@@ -47,7 +47,7 @@ object ShahPratyayasyaSutra : Sutra<DerivationState, DerivationChange>(
         val pendingIds = state.terms.filter { it.itProcessingPending }.mapTo(mutableSetOf()) { it.id }
         val newTerms = state.terms.map { term ->
             if (pendingIds.isNotEmpty() && term.id !in pendingIds) return@map term
-            if (term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.kind == TermKind.PRATYAYA && term.varnas.firstOrNull() == Vyanjana.SSA) {
+            if (term.pendingRutvaUpadeshaIndex == null && term.isItUpadeshaVarna(0) && term.upadesha != "षड्गवच्" && term.kind == TermKind.PRATYAYA && term.varnas.firstOrNull() == Vyanjana.SSA) {
                 val end = term.orthographicEndAfterInitialVarna()
                 val designation = ItDesignation(
                     start = 0,
@@ -57,7 +57,7 @@ object ShahPratyayasyaSutra : Sutra<DerivationState, DerivationChange>(
                     designatedText = term.orthographicDesignationText(0, end),
                     // Preserve the current rule's scope: its dependent vowel is consumed too.
                     varnaIndices = if (term.varnas.getOrNull(1) is dev.panini.shiksha.Svara &&
-                        term.id != "krt" && term.varnas[1] != dev.panini.shiksha.Svara.A) setOf(0, 1) else setOf(0),
+                        term.id != "krt" && term.varnas[1] !in setOf(dev.panini.shiksha.Svara.A, dev.panini.shiksha.Svara.E)) setOf(0, 1) else setOf(0),
                 )
                 term.copy(
                     itMarkers = term.itMarkers + ItMarker.SH,

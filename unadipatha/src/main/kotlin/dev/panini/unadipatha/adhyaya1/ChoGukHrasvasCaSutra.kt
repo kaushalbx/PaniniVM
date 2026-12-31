@@ -15,6 +15,7 @@ import dev.panini.unadipatha.UnadiSecondaryDerivative
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.110: छो गुक् ह्रस्वश्च
 object ChoGukHrasvasCaSutra : UnadiSutra(
@@ -43,4 +44,8 @@ object ChoGukHrasvasCaSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("छगल कल-प्रत्ययान्त प्रातिपदिक है; प्रज्ञादि-व्युत्पत्ति से छागल भी प्रमाणित है।"),
     hindiExplanation = "छो धातु के बाद अनुवृत्त कित् कल प्रत्यय होता है। कल के क् का इत्संज्ञा-लोप होने पर अल शेष रहता है। सूत्र ‘गुक्’ आगम देता है; उसके उ और क् इत् होकर ग्-वर्ण धातु तथा प्रत्यय के बीच आता है। ‘ह्रस्वश्च’ से छो के ओ का ह्रस्व अादेश अ होता है। अतः छो → छ, फिर छ + ग् + अल से छगल सिद्ध होता है। वृत्ति ‘प्रज्ञादित्वाच्छागलः’ कहकर प्रज्ञादिगण के परवर्ती तद्धित-विधान से छागल रूप भी देती है; उसे मूल कल-निर्माण में मिलाने के बजाय पृथक् secondary derivative रखा गया है। स्रोत दोनों रूप पुल्लिङ्ग में उद्धृत करता है, पर यहाँ उनका कोई अलग कोशार्थ नहीं बताता।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("04.0041", "छो", "छगल", "बकरा", setOf(Linga.PUMS), stem = "छग्"),
+    )
+}

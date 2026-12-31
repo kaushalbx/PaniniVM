@@ -1,10 +1,12 @@
 package dev.panini.unadipatha.adhyaya1
 
+import dev.panini.core.Linga
 import dev.panini.dhatupatha.bhvadi.BhvadiDhatus
 import dev.panini.dhatupatha.divadi.DivadiDhatus
 import dev.panini.shiksha.Artha
 import dev.panini.shiksha.Samjna
 import dev.panini.unadipatha.UnadiSutra
+import dev.panini.unadipatha.UnadiWord
 
 // 1.8: अणश्च
 object AnashCaSutra : UnadiSutra(
@@ -33,4 +35,10 @@ object AnashCaSutra : UnadiSutra(
     meaning = Artha.Explanation("अणु, कटु और वटु शब्दों के रूढ़ अर्थ पृथक् हैं।"),
     hindiExplanation = "अण् धातु के बाद उ प्रत्यय होकर अणु शब्द बनता है, जिसका प्रयोग अत्यन्त छोटे कण या अल्प अंश के अर्थ में होता है। सूत्र के ‘च’ से कटि और वटि धातुओं का समुच्चय होता है; उनसे क्रमशः कटु और वटु शब्द सिद्ध होते हैं। " +
         "कटु रसना को तीक्ष्ण लगने वाले स्वाद का तथा वटु नवयुवक अथवा विद्यार्थी का रूढ़ नाम है। मूल पाठ अण् के गण का भेद नहीं बताता, इसलिए धातुपाठ में उपलब्ध दोनों अणँ प्रविष्टियाँ सुरक्षित रखी गई हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0512", "अण्", "अणु", "सूक्ष्म कण", setOf(Linga.PUMS)),
+        UnadiWord("01.0331", "कट्", "कटु", "तीखा", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+        UnadiWord("01.0337", "वट्", "वटु", "बालक", setOf(Linga.PUMS)),
+    )
+}

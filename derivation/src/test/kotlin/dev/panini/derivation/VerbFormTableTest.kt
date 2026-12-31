@@ -141,8 +141,8 @@ class VerbFormTableTest {
         ADADI|ब्रू|LRT|TIP|||वक्ष्यति
         ADADI|चक्ष्|LIT|TA|||चख्ये चचक्षे
         ADADI|चक्ष्|LIT|TIP|||चख्यौ
-        ADADI|चक्ष्|LRT|TIP|||ख्यास्यति
-        ADADI|चक्ष्|LRT|TA|||ख्यास्यते
+        ADADI|चक्ष्|LRT|TIP|||ख्यास्यति क्शास्यति
+        ADADI|चक्ष्|LRT|TA|||ख्यास्यते क्शास्यते
         BHVADI|अज्|LIT|TIP|||विवाय
         BHVADI|अज्|LIT|TAS|||विव्यतुः
         BHVADI|अज्|LIT|VAS|||विव्यिव आजिव
@@ -179,7 +179,7 @@ class VerbFormTableTest {
         TUDADI|कुट्|LUT|TIP|||कुटिता
         TUDADI|कुट्|LAT|TIP|||कुटति
         TUDADI|नू|LIT|SIP|||नुनुविथ
-        TUDADI|व्यच्|LIT|SIP|||विविचिथ
+        TUDADI|व्यच्|LIT|SIP|||विव्यचिथ
         ADADI|ऊर्णु|LIT|TIP|||ऊर्णुनाव
         ADADI|ऊर्णु|LIT|TAS|||ऊर्णुनुवतुः
         ADADI|ऊर्णु|LIT|SIP|||ऊर्णुनविथ ऊर्णुनुविथ
@@ -470,7 +470,7 @@ class VerbFormTableTest {
         ADADI|02.0026|LAT|TA||KARMANI|शय्यते
         ADADI|02.0060|LAT|TA||KARMANI|भूयते
         ADADI|02.0039|LAT|TA||KARMANI|उच्यते
-        ADADI|02.0007|LAT|TA||KARMANI|ख्यायते
+        ADADI|02.0007|LAT|TA||KARMANI|ख्यायते क्शायते
         BHVADI|01.1157|LANG|ATAM||KARMANI|ऐज्येताम्
         BHVADI|01.1157|LANG|JHA||KARMANI|ऐज्यन्त
         BHVADI|01.1130|LUNG|TA||KARMANI|अलाभि अलम्भि

@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya4.pada2
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 4.2.28 छ च. */
+/**
+ * 4.2.28 छ च.
+ *
+ * Vārttika: `ShatarudracChashCaGhashCaVartika`.
+ */
 object ChaCaSutra : TaddhitaAffixSutra(
     "4.2.28", "छ च",
     "अपोनप्तृ, अपांनप्तृ से सूत्र के अर्थ में छ होता है।",

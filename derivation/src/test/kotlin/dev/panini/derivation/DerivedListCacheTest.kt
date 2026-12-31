@@ -39,9 +39,9 @@ class DerivedListCacheTest {
     @Test fun `the fingerprint follows what the engine can use`() {
         val before = fingerprint(); val sutras = "dev/panini/ashtadhyayi"
         assertEquals(before, fingerprint())
-        for (used in listOf("$sutras/adhyaya7/pada2/YoAciSutra", "$sutras/TaddhitaAffixSutra", "dev/panini/shiksha/Svara", "dev/panini/dhatupatha/DhatuPatha",
+        for (used in listOf("$sutras/adhyaya7/pada2/YoAciSutra", "$sutras/TaddhitaAffixSutra", "$sutras/KrtAffixSutra", "$sutras/adhyaya3/pada2/KarmanyAnSutra", "dev/panini/shiksha/Svara", "dev/panini/dhatupatha/DhatuPatha",
             "$sutras/adhyaya4/pada3/SayamciramprahnePrageSutra")) assertNotEquals(before, fingerprint(used), used)
-        for (apart in listOf("$sutras/adhyaya4/pada3/KoshadDhanSutra", "dev/panini/derivation/SamasaEngine", "dev/panini/derivation/SentenceAccent", "$sutras/adhyaya1/pada2/GostriyorUpasarjanasyaSutra"))
+        for (apart in listOf("$sutras/adhyaya4/pada3/KoshadDhanSutra", "$sutras/vartika/adhyaya3/pada1/KelimaraUpasankhyanamVartika", "$sutras/vartika/adhyaya5/pada4/VerGrahVartika", "dev/panini/derivation/KrtSenseEngine", "dev/panini/derivation/SamasaEngine", "dev/panini/derivation/SentenceAccent", "$sutras/adhyaya1/pada2/GostriyorUpasarjanasyaSutra"))
             assertEquals(before, fingerprint(apart), apart)
     }
 

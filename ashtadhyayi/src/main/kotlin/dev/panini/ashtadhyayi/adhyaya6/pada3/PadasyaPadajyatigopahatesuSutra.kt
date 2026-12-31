@@ -14,7 +14,7 @@ import dev.panini.sutra.UniversalSamasaTransformation
 object PadasyaPadajyatigopahatesuSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.52",
     text = "पादस्य पदाज्यातिगोपहतेषु",
-    hindiExplanation = "आजि, आति, ग और उपहत उत्तरपद होने पर पाद के स्थान पर पद् होता है।",
+    hindiExplanation = "आजि, आति, ग और उपहत उत्तरपद होने पर पाद के स्थान पर पद होता है।",
     type = SutraType.NITYA,
     chapter = 6,
     pada = 3,
@@ -28,5 +28,5 @@ object PadasyaPadajyatigopahatesuSutra : Sutra<SamasaRuleContext, SamasaRuleResu
     override fun matches(context: SamasaRuleContext) =
         hasFirst(context, "पाद") &&
         context.uttaraPada.upadesha in setOf("आजि", "आति", "ग", "उपहत")
-    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "पद्", "6.3.52")
+    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "पद", "6.3.52")
 }

@@ -134,6 +134,7 @@ internal object DhatuCache {
         if (tinganta.hasContradictorySanadiVikarana()) return null
         // A stem with क्यङ् is a root by 3.1.32, not an entry of the Dhātupāṭha (§4.2).
         dev.panini.execution.DenominativeConversion.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)?.let { return it }
+        dev.panini.execution.KandvadiVerbs.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)?.let { return it }
         val text = tinganta.dhatu.mulaDhatu
         val requiredGana = tinganta.lexicalGanaConstraint()
         if (requiredGana != null) {
@@ -198,6 +199,7 @@ internal object DhatuCache {
     /** Resolves a non-finite derivation through the same canonical lexicon. */
     internal fun resolve(prakriti: DhatuPrakriti): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
+        dev.panini.execution.KandvadiVerbs.root(prakriti.mulaDhatu, prakriti.sanadiPratyayas)?.let { return it }
         return resolveSource(prakriti.mulaDhatu) ?: DhatuPatha.writtenAs(prakriti.mulaDhatu)
             // कुपितवती, विकीर्य: as for a finite verb, no चुरादि root without णिच् (3.1.25), and homonyms that all take an object read alike.
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || prakriti.sanadiAffixes.isNotEmpty() }.let { found ->

@@ -25,17 +25,17 @@ class UnadiAnalyzerTest {
         val analysis = UnadiAnalyzer.analyzeStem("कर्ण")
         assertTrue(analysis.isRudhi, "'कर्ण' should be recognized as a Rūḍhi Saṁjñā")
         assertEquals(StemClassification.RUDHI_PRATIPADIKA, analysis.classification)
-        assertEquals("कनिन्", analysis.pratyaya)
-        assertEquals("4.1", analysis.sutraNumber)
+        assertEquals("न", analysis.pratyaya)
+        assertEquals("3.10", analysis.sutraNumber)
     }
 
     @Test
-    fun testAnalyzePairKruAndKanin() {
-        val analysis = UnadiAnalyzer.analyzePair(KruDhatu(), "कनिन्")
-        assertNotNull(analysis, "Analysis should not be null for (KruDhatu, कनिन्)")
+    fun testAnalyzePairKruAndManin() {
+        val analysis = UnadiAnalyzer.analyzePair(KruDhatu(), "मनिन्")
+        assertNotNull(analysis, "Analysis should not be null for (KruDhatu, मनिन्)")
         assertTrue(analysis.isRudhi)
-        assertEquals("कर्ण", analysis.stem)
-        assertEquals("4.1", analysis.sutraNumber)
+        assertEquals("कर्मन्", analysis.stem)
+        assertEquals("4.144", analysis.sutraNumber)
     }
 
     @Test

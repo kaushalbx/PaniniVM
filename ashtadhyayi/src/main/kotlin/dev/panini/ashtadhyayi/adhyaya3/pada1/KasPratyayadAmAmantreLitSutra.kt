@@ -33,8 +33,12 @@ object KasPratyayadAmAmantreLitSutra : Sutra<DerivationState, DerivationChange>(
             // कास्यनेकाच इति वक्तव्यम् (vārttika): चकासाञ्चकार, दरिद्राञ्चकार. जागृ has its own option in 3.1.38, and ऊर्णु no आम् at all.
             context.allEffectiveTerms.none { it.id == "abhyasa" } && context.terms.any { it.sourceDhatuId in setOf("02.0068", "02.0069", "04.0056", "05.0034", "05.0035") } ||
             // प्रत्ययात्: a root ending in a sanādi pratyaya (3.1.32), such as णिच्: योजयाञ्चकार.
+            context.appliedSutras.any { it in namadhatuRules } || // पुत्रीयाञ्चकार, कण्डूयाञ्चकार
             context.allEffectiveTerms.any { term -> dev.panini.core.SanadiAffix.entries.any { term.matchesAffix(it) } }) &&
         context.allEffectiveTerms.none { it.upadesha == "आम्" }
+
+    /** What makes a root of a noun, and 3.1.27. */
+    private val namadhatuRules = (8..21).mapTo(mutableSetOf("3.1.27")) { "3.1.$it" }
 
     override fun apply(context: DerivationState): DerivationChange {
         val am = DerivationTerm("am", "आम्", TermKind.PRATYAYA, upadesha = "आम्")

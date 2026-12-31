@@ -18,6 +18,7 @@ import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaLopa
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.85: णित्कसिपद्यर्तेः
 object NitKasiPadyArtehSutra : UnadiSutra(
@@ -66,4 +67,10 @@ object NitKasiPadyArtehSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("कासू, पादू और आरू—ये णित् ऊ-प्रत्ययान्त प्रातिपदिक वृत्ति में निर्दिष्ट अर्थों में प्रयुक्त होते हैं।"),
     hindiExplanation = "कसि, पदि और ऋ धातु के बाद ऊ प्रत्यय होता है और यह सूत्र उसे णित् करता है। णित्त्व के कारण धातु-स्वर की वृद्धि होती है। कसिँ के कंस् आधार में अ का आ और अनुस्वार का लोप होकर कास् + ऊ से कासू ‘शक्ति’ बनता है। पदँ में अ का आ होकर पाद् + ऊ से पादू ‘चरणधारिणी’ बनता है। ऋ की वृद्धि आर् को क्रमबद्ध आ और र् Varna-विस्तार के रूप में रखा गया है; आर् + ऊ से आरू ‘पिङ्गल’ सिद्ध होता है। धातुपाठ में ऋ की भ्वादि और जुहोत्यादि—दो समान उपदेश वाली प्रविष्टियाँ हैं और सूत्र गण नहीं बताता, इसलिए दोनों सुरक्षित हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0996", "कस्", "कासू", "एक अस्त्र", setOf(Linga.STRI)),
+        UnadiWord("04.0065", "पद्", "पादू", "जूती", setOf(Linga.STRI)),
+        UnadiWord("01.1086", "ऋ", "आरू", "पिंगल", setOf(Linga.PUMS)),
+    )
+}

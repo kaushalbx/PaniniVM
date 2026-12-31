@@ -15,6 +15,8 @@ import dev.panini.sutra.SutraType
 /**
  * 5.4.116 अप् पूरणीप्रमाण्योः: a bahuvrīhi ending in a feminine ordinal or in प्रमाणी takes अप्. कल्याणीपञ्चमा
  * रात्रयः.
+ *
+ * Vārttika: `NeturNakshatreVartika`.
  */
 object ApPuraniPramanyohSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.116",

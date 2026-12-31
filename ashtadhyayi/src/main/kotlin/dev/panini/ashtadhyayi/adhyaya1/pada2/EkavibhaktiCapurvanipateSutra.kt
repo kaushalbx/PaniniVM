@@ -17,7 +17,7 @@ object EkavibhaktiCapurvanipateSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     /** The last member of a compound with प्र and the like, which stays in its own case: निष्क्रान्तः कौशाम्ब्याः. */
     fun names(context: dev.panini.analysis.SamasaRuleContext) = context.samasaType == SamasaType.TATPURUSA && context.padas.size == 2 && context.uttaraPada.vibhakti != Vibhakti.PRATHAMA &&
-        Upasarga.entries.any { it.upadesha == context.purvaPada.upadesha }
+        Upasarga.entries.any { it.upadesha == context.purvaPada.upadesha } || dev.panini.ashtadhyayi.vartika.adhyaya2.pada4.DvigupraptapannaPratishedhaVartika.names(context)
 
     /** 1.2.48 asks it. */
     override fun matches(context: DerivationState) = false

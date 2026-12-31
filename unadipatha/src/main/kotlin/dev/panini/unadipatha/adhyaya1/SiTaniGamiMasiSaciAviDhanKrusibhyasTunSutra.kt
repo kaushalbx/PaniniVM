@@ -17,6 +17,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.69: सितनिगमिमसिसच्यविधाञ्क्रुशिभ्यस्तुन्
 object SiTaniGamiMasiSaciAviDhanKrusibhyasTunSutra : UnadiSutra(
@@ -91,4 +92,15 @@ object SiTaniGamiMasiSaciAviDhanKrusibhyasTunSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("सेतु आदि आठ तुन्-प्रत्ययान्त प्रातिपदिक अपने वृत्तिप्रदत्त रूप और अर्थों में सिद्ध होते हैं।"),
     hindiExplanation = "सूत्र सि, तनि, गमि, मसि, सचि, अवि, धाञ् और क्रुशि—इन आठ धातुओं के बाद तुन् प्रत्यय करता है। तुन् का अन्तिम न् इत्संज्ञक होकर लुप्त होता है और तु शेष रहता है; 7.2.9 ‘तितुत्र...’ से इस तु-प्रत्यय के पहले इट्-आगम निषिद्ध है। षिञ् के सि आधार में इ का गुण ए होकर सेतु बनता है, जिसका निर्वचन ‘जो बाँधता है’ है। तन् + तु से तन्तु, गम् के म् का त् के सामने न् होकर गन्तु, मस् + तु से मस्तु और सच् के च् का कुत्व होकर सक्तु बनता है। वृत्ति मस्तु को दधिमण्ड बताती है। अव् के व् को 6.4.20 से ऊठ् अर्थात् ऊ-आदेश मिलता है; अ + ऊ के गुण से ओ आधार और तु के योग से ओतु बनता है, जिसका अर्थ बिडाल है। धा + तु से धातु बनता है। क्रुश् में उ का गुण ओ, श् का ष् और ष् + त् का ष्ट् होकर क्रोष्टु बनता है; 7.1.95 इस शब्द के विशेष विभक्ति-व्यवहार की पुष्टि करता है और वृत्ति में इसका अर्थ क्रोष्टा अर्थात् सियार है। जिन रूपों का पृथक् अर्थ वृत्ति में नहीं है, उनके अर्थ अनुमान से नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("05.0002", "सि", "सेतु", "पुल", setOf(Linga.PUMS)),
+        UnadiWord("08.0001", "तन्", "तन्तु", "धागा", setOf(Linga.PUMS)),
+        UnadiWord("01.1137", "गम्", "गन्तु", "पथिक", setOf(Linga.PUMS)),
+        UnadiWord("04.0131", "मस्", "मस्तु", "दही का पानी", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("01.0187", "सच्", "सक्तु", "सत्तू", setOf(Linga.PUMS)),
+        UnadiWord("01.0684", "अव्", "ओतु", "बिलाव", setOf(Linga.PUMS), stem = "ऊ"),
+        UnadiWord("03.0011", "धा", "धातु", "धातु", setOf(Linga.PUMS)),
+        UnadiWord("01.0992", "क्रुश्", "क्रोष्टु", "सियार", setOf(Linga.PUMS)),
+    )
+}

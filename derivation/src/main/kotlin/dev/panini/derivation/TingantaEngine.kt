@@ -1,5 +1,6 @@
 package dev.panini.derivation
 
+import dev.panini.ganapatha.KandvadiRoots
 import dev.panini.analysis.PadaRuleContext
 import dev.panini.ashtadhyayi.adhyaya1.pada3.PadaNiyama
 import dev.panini.ashtadhyayi.adhyaya3.pada1.*
@@ -34,20 +35,40 @@ class TingantaEngine(
     private fun denominative(request: TingantaDerivationRequest): List<DerivationResult>? {
         // 3.1.8: a longing for something for oneself: पुत्रीयति.
         val kyac = request.nama == null && request.sanadiPratyayas == listOf("क्यच्")
-        val meaning = request.nama ?: DerivationalMeaning.ACARA.takeIf { request.sanadiPratyayas == listOf("क्यङ्") }
-        if (meaning == null && !kyac) return null
+        val meaning = request.nama ?: DerivationalMeaning.ACARA.takeIf { request.sanadiPratyayas == listOf("क्यङ्") || request.sanadiPratyayas == listOf("क्विप्") }
+        // 3.1.9: the same wish, with काम्यच्: पुत्रकाम्यति.
+        val kamyac = request.nama == null && request.sanadiPratyayas == listOf("काम्यच्")
+        // The vārttika on 3.1.11: अवगल्भते, अश्वति.
+        val kvip = request.nama == null && request.sanadiPratyayas == listOf("क्विप्")
+        // 3.1.27: असूयति, कण्डूयते.
+        if (request.nama == null && request.sanadiPratyayas == listOf(KandvadiRoots.YAK)) {
+            val listed = requireNotNull(KandvadiRoots.find(request.dhatu)) { "${request.dhatu} is no root of the कण्ड्वादि gaṇa (3.1.27)." }
+            val pada = if (listed.takesBothPadas) PadaType.UBHAYAPADA else if (listed.isAtmanepadin) PadaType.ATMANEPADA else PadaType.PARASMAIPADA
+            return conjugated(request, KrdantaEngine().denominative(listed.upadesha.removeSuffix("ञ्").removeSuffix("ङ्"), KandvadiRoots.YAK, request.environments), pada)
+        }
+        if (meaning == null && !kyac && !kamyac) return null
         val stemState = DerivationState(listOf(DerivationTerm("stem", request.dhatu, TermKind.PRATIPADIKA)),
             samjnas = if (kyac) setOf(SamjnaAssignment("stem", dev.panini.shiksha.Samjna.KYAC)) else emptySet(),
-            context = DerivationalContext(requestedMeaning = meaning, environments = request.environments + (if (request.chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet())))
-        val stem = engine.deriveAll(stemState, config).first { result -> result.applications.none { it.sutra in phoneticOptions } }
+            context = DerivationalContext(requestedMeaning = meaning, requestedSanadi = if (kamyac) setOf("काम्यच्") else if (kvip) setOf("क्विप्") else emptySet(), environments = request.environments + (if (request.chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet())))
+        // पयायते or पयस्यते: every stem that the options of the noun give.
+        return engine.deriveAll(stemState, config).filter { result -> result.applications.none { it.sutra in phoneticOptions } }
+            .distinctBy { it.final.surface }.flatMap { conjugated(request, it, if (kyac || kamyac) PadaType.PARASMAIPADA else if (kvip) dev.panini.ashtadhyayi.vartika.adhyaya3.pada1.AcareKvipVartika.pada(request.dhatu) else if ("3.1.25" in it.final.appliedSutras) PadaType.UBHAYAPADA else PadaType.ATMANEPADA) }
+    }
+
+    /** The verb of [request] from the root that [stem] has become. */
+    private fun conjugated(request: TingantaDerivationRequest, stem: DerivationResult, own: PadaType): List<DerivationResult> {
         val rule = namadhatus.firstOrNull { it.sutra in stem.final.appliedSutras }
-        require(rule != null || request.nama == null || stem.final.appliedSutras.any { it in setOf("3.1.11", "3.1.12", "3.1.13", "3.1.18") }) { "No sūtra of 3.1.8–3.1.21 makes a verb of ${request.dhatu} in this sense." }
+        require(rule != null || request.nama == null || stem.final.appliedSutras.any { it in setOf("3.1.11", "3.1.12", "3.1.13", "3.1.18", "3.1.25") }) { "No sūtra of 3.1.8–3.1.21 makes a verb of ${request.dhatu} in this sense." }
         // The लिट्, लुङ् and the like of a stem in णि want चङ् and आम्, which are taught for the root that the णिच् follows.
-        require(rule?.affix !in setOf("णिच्", "णिङ्") || request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING) && !request.ashis) { "Only the sārvadhātuka lakāras are derived for a noun with णिच्." }
+        require(rule?.affix !in setOf("णिच्", "णिङ्") && "3.1.25" !in stem.final.appliedSutras || request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING) && !request.ashis) { "Only the sārvadhātuka lakāras are derived for a noun with णिच्." }
         val root = stem.final.terms.joinToString("") { it.surface }
-        val verb = TingantaDerivationRequest(root, request.vacana, request.purusha, request.lakara, pada = resolvePada(rule?.pada(request.dhatu) ?: if (kyac) PadaType.PARASMAIPADA else PadaType.ATMANEPADA, request.pada),
-            gana = dev.panini.core.DhatuGana.BHVADI).initialState().copy(appliedSutras = stem.final.appliedSutras.filter { it < "8.2" }) // The new root is a new beginning: what the Tripādī did to the stem hides nothing now.
+        val pada = resolvePada(if (request.prayoga != Prayoga.KARTARI) PadaType.ATMANEPADA else rule?.pada(request.dhatu) ?: own, request.pada)
+        val verb = TingantaDerivationRequest(root, request.vacana, request.purusha, request.lakara, pada = pada, prayoga = request.prayoga, ashis = request.ashis,
+            gana = dev.panini.core.DhatuGana.BHVADI).initialState().let { state ->
+                // A root of more than one vowel is seṭ (7.2.10): पुत्रीयिष्यति, असूयिता.
+                state.copy(terms = state.terms.map { if (it.kind == TermKind.DHATU) it.copy(itStatus = dev.panini.shiksha.ItStatus.SET) else it }) }.copy(appliedSutras = stem.final.appliedSutras.filter { it < "8.2" }) // The new root is a new beginning: what the Tripādī did to the stem hides nothing now.
         return engine.deriveAll(verb, config).filter { result -> result.applications.none { it.sutra in phoneticOptions } }
+            .flatMap { if (isAmanta(it)) periphrasticPerfects(it, request, pada) else listOf(it) }
             .map { DerivationResult(stem.initial, it.final.copy(appliedSutras = stem.final.appliedSutras + it.applications.map { rule -> rule.sutra }), stem.applications + it.applications, stem.events + it.events) }
     }
 

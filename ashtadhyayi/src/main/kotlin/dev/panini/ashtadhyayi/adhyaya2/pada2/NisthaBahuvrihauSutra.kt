@@ -16,6 +16,8 @@ import dev.panini.sutra.SutraType
  * Sūtra 2.2.36: निष्ठा.
  * Prescribes that a niṣṭhā (kta/ktavatu) participle is placed first in Bahuvrīhi.
  * Example: कृतं कृत्यं येन = कृतकृत्यः (kṛtakṛtyaḥ).
+ *
+ * Vārttika: `PraharanarthebhyashCaVartika`.
  */
 object NisthaBahuvrihauSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "2.2.36",

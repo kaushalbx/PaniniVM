@@ -14,7 +14,7 @@ import dev.panini.sutra.UniversalSamasaTransformation
 object ManthaudanaSaktuBinduVajraSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.60",
     text = "मन्थौदनसक्तुबिन्दुवज्रभारहारवीवधगाहेषु च",
-    hindiExplanation = "पठित उत्तरपदों से पहले उदक के स्थान पर विकल्प से उद् होता है।",
+    hindiExplanation = "पठित उत्तरपदों से पहले उदक के स्थान पर विकल्प से उद होता है।",
     type = SutraType.VIBHASHA,
     chapter = 6,
     pada = 3,
@@ -28,5 +28,5 @@ object ManthaudanaSaktuBinduVajraSutra : Sutra<SamasaRuleContext, SamasaRuleResu
     override fun matches(context: SamasaRuleContext) =
         hasFirst(context, "उदक") &&
         context.uttaraPada.upadesha in setOf("मन्थ", "ओदन", "सक्तु", "बिन्दु", "वज्र", "भार", "हार", "वीवध", "गाह")
-    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद्", "6.3.60")
+    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद", "6.3.60")
 }

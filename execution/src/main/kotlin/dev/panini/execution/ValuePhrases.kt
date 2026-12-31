@@ -269,8 +269,11 @@ object ValuePhrases {
     private fun asked(padas: List<Pada>, index: Int, verb: TingantaPada?): Match? {
         AskedValue.read(padas[index])?.let { (what, name) ->
             return Match(listOf(index), Phrase.Asked(if (name == PhalaReference.KEY) Source.PriorResult else Source.Name(name), what), (padas[index] as SubantaPada).sup) }
-        val word = (singularGenitive(padas, index) as? SubantaPada)?.takeIf { stem(it) != null } ?: return null
+        val owner = singularGenitive(padas, index) as? SubantaPada ?: return null
         val next = padas.getOrNull(index + 1) as? SupBearingPada ?: return null
+        AskedValue.told(stem(next), next.sup.affixCandidates.all { it.vacana == dev.panini.core.Vacana.BAHUVACANA }, owner.pratipadika)?.let { what ->
+            return Match(listOf(index, index + 1), Phrase.Asked(source(owner) ?: return null, what), next.sup) }
+        val word = owner.takeIf { stem(it) != null } ?: return null
         val after = padas.getOrNull(index + 2) as? SupBearingPada
         fun of(length: Int, what: String?, head: SupBearingPada): Match? =
             what?.let { Match((index until index + length).toList(), Phrase.Asked(source(word) ?: return null, it), head.sup) }

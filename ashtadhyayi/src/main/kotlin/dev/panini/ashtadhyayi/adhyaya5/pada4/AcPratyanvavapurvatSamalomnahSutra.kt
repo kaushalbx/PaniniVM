@@ -10,7 +10,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 5.4.75 अच् प्रत्यन्ववपूर्वात् सामलोम्नः: सामन् and लोमन् after प्रति, अनु or अव take अच्. प्रतिसामम्, अनुलोमम्. */
+/**
+ * 5.4.75 अच् प्रत्यन्ववपूर्वात् सामलोम्नः: सामन् and लोमन् after प्रति, अनु or अव take अच्. प्रतिसामम्, अनुलोमम्.
+ *
+ * Vārttikas: `KrshnodakpandupurvayaBhumehVartika`, `SankhyapurvayaBhumehVartika`.
+ */
 object AcPratyanvavapurvatSamalomnahSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.75",
     text = "अच् प्रत्यन्ववपूर्वात् सामलोम्नः",

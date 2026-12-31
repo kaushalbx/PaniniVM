@@ -66,6 +66,8 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
             if (leftTerm.upadesha == "यक्" && context.effectiveContext.rupa.lakara == Lakara.LANG && !context.saidWithMang() && context.allEffectiveTerms.none { it.id == "at-agama" }) return@any false
             // An upasarga with a root in अ or आ is 6.1.101: प्रात्य.
             if (leftTerm.id == "upasarga_1" && rightTerm.varnas.firstOrNull() in setOf(Svara.A, Svara.AA)) return@any false
+            // वह् with संप्रसारण still has its ह् to become ढ् (8.2.31), so the upasarga joins the finished word: उपोढ, and प्रौढ by the vārttika on 6.1.89.
+            if (leftTerm.id == "upasarga_1" && rightTerm.kind == TermKind.DHATU && rightTerm.sourceDhatuId == "01.1159" && rightTerm.varnas.firstOrNull() in setOf(Svara.U, Svara.UU)) return@any false
             // 6.1.90 is the rule for आट्: ऐरिरत्.
             if (leftTerm.upadesha == "आट्" && leftTerm.createdBySutra == "6.4.72") return@any false
             // आ + the अ of शप् is 6.1.101: गाते of गाङ्.

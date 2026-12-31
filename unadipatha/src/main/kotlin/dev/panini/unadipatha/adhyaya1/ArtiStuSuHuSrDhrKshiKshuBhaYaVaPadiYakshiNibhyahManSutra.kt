@@ -22,6 +22,7 @@ import dev.panini.unadipatha.UnadiSecondaryDerivative
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra137Arti = RiDhatu()
 private val sutra137Stu = AdadiDhatus.all.single { it.id == "02.0038" }
@@ -128,4 +129,21 @@ object ArtiStuSuHuSrDhrKshiKshuBhaYaVaPadiYakshiNibhyahManSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("सूत्र में निर्दिष्ट चौदह रूढ़ प्रातिपदिक"),
     hindiExplanation = "ऋ, स्तु, सु, हु, सृ, धृ, क्षि, क्षु, भा, या, वा, पद्, यक्ष् और नी—इन चौदह धातुओं के बाद मन् प्रत्यय होता है। अन्तिम न् इत्संज्ञक होकर लुप्त होता है, अतः श्रव्य प्रत्यय म है। ऋ/सृ/धृ के ऋ का अर्, स्तु/सु/हु/क्षु के उ का ओ, क्षि के इ का ए और नी के ई का ए गुणादेश Varna-रूप में रखा गया है; भा, या, वा, पद् और यक्ष् में अलग स्वरादेश नहीं है। इस प्रकार क्रमशः अर्म, स्तोम, सोम, होम, सर्म, धर्म, क्षेम, क्षोम, भाम, याम, वाम, पद्म, यक्ष्म और नेम सिद्ध होते हैं। वृत्ति अर्म को नेत्ररोग, स्तोम को समूह, सर्म को गमन, क्षेम को कुशल, भाम को आदित्य, वाम को शोभन तथा दुष्ट दोनों अर्थों में और यक्ष्म को रोगराज कहती है; शेष अर्थ अनुमान से नहीं जोड़े गए। उपलब्ध वेबसाइट-पाठ में ‘धृभिक्षु’ है, पर चौदह पदों की पारम्परिक व्याख्या और लघुसिद्धान्तकौमुदी का पाठ ‘धृ-क्षि-क्षु’ देता है; इसलिए मूल catalog text अक्षुण्ण रखते हुए क्रियात्मक धातु-सूची में क्षि क्षये और टुक्षु शब्दे दोनों रखे गए हैं। ‘प्रज्ञाद्यणि क्षौमं च’ के अनुसार क्षोम पर परवर्ती अण् से क्षौम बनता है; वह सीधे मन्-प्रत्ययान्त फल नहीं, इसलिए secondary derivative के रूप में दर्ज है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1086", "ऋ", "अर्म", "आँख का रोग", setOf(Linga.PUMS)),
+        UnadiWord("02.0038", "स्तु", "स्तोम", "समूह", setOf(Linga.PUMS)),
+        UnadiWord("05.0001", "सु", "सोम", "सोम", setOf(Linga.PUMS)),
+        UnadiWord("03.0001", "हु", "होम", "हवन", setOf(Linga.PUMS)),
+        UnadiWord("01.1085", "सृ", "सर्म", "गमन", setOf(Linga.PUMS)),
+        UnadiWord("01.1047", "धृ", "धर्म", "धर्म", setOf(Linga.PUMS)),
+        UnadiWord("01.0269", "क्षि", "क्षेम", "कुशल", setOf(Linga.PUMS, Linga.NAPUMSAKA)),
+        UnadiWord("02.0031", "क्षु", "क्षोम", "रेशमी वस्त्र", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("02.0046", "भा", "भाम", "सूर्य", setOf(Linga.PUMS)),
+        UnadiWord("02.0044", "या", "याम", "पहर", setOf(Linga.PUMS)),
+        UnadiWord("02.0045", "वा", "वाम", "सुन्दर, दुष्ट", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+        UnadiWord("04.0065", "पद्", "पद्म", "कमल", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("10.0215", "यक्ष्", "यक्ष्म", "राजयक्ष्मा", setOf(Linga.PUMS)),
+        UnadiWord("01.1049", "नी", "नेम", "आधा", setOf(Linga.PUMS)),
+    )
+}

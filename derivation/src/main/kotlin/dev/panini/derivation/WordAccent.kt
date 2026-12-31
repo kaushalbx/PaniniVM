@@ -3,6 +3,7 @@ package dev.panini.derivation
 import dev.panini.ashtadhyayi.adhyaya6.pada1.DivoJhalSutra
 import dev.panini.ashtadhyayi.adhyaya6.pada1.NaGoshvanSutra
 import dev.panini.ashtadhyayi.adhyaya6.pada1.NonGdhatvohSutra
+import dev.panini.core.ItMarker
 import dev.panini.core.Linga
 import dev.panini.core.SamasaType
 import dev.panini.core.Vacana
@@ -46,7 +47,7 @@ data class AccentedForm(val word: AccentedWord, val applications: List<Derivatio
  * optional rules allow, the default first.
  *
  * A case form needs the accent of its stem. [krdanta] gives it for a kṛt stem; for any other stem the speaker states it, since
- * the accents of underived stems are taught in lists (उणादि, Phiṭsūtra) that are not here.
+ * the accents of underived stems are taught in the Phiṭsūtras, which are not here, or come from the affix of an उणादि word, which this class is not told.
  */
 class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), private val krdantaEngine: KrdantaEngine = KrdantaEngine(),
     private val subantaEngine: SubantaEngine = SubantaEngine()) {
@@ -232,6 +233,13 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         put("एनप्", vowels = 2, mark = SvaraMark.PIT_OR_SUP)
         put("ब", "तु", "यस्", "आति", "असि", "आ", "त्रा", "साति", vowels = 1)
         put("अस्ताति", "आहि", "टेण्यण्", "चरट्", vowels = 2)
+        // The affixes that only a vārttika gives.
+        put("सोढच्", "दूसच्", "डिमच्", "गोष्ठच्", "पटच्", "आलुच्", "तैलच्", vowels = 2, mark = SvaraMark.TADDHITA_CIT)
+        put("मरीसच्", "गोयुगच्", "षड्गवच्", vowels = 3, mark = SvaraMark.TADDHITA_CIT)
+        put("आहञ्", vowels = 2, mark = SvaraMark.NNIT); put("रञ्", "तन्", vowels = 1, mark = SvaraMark.NNIT); put("आरकन्", vowels = 3, mark = SvaraMark.NNIT)
+        put("इमप्", "तनप्", vowels = 2, mark = SvaraMark.PIT_OR_SUP); put("त्नप्", vowels = 1, mark = SvaraMark.PIT_OR_SUP)
+        put("ल", "णस्", "त्न", "मण्", "डिनि", vowels = 1); put("शाकट", "शाकिन", vowels = 3)
+        put("पिञ्ज", "पेज", "एत्य", "ईय", "मीय", "दिनण्", "षेण्यण्", "चालु", "चेलु", "ऊल", "धेय", vowels = 2)
         // 6.1.217 उपोत्तमं रिति.
         put("जातीयर्", vowels = 3, mark = SvaraMark.RIT)
         put("छण्", "छस्", "ढ", "आमिनि", "रूप्य", "एण्य", "देश्य", vowels = 2)
@@ -274,6 +282,46 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val purvanta = (first.accents.size - 1).coerceAtMost(total - 1).let { if (first.accents.size > uttaradi) uttaradi else it }
         return compound(surface, first, type, purvapada, SamasaSvara(first.surface, second, type, purvanta, uttaradi, purvapada?.name, senses,
             firstAccents = accented(first), secondAccents = secondAccent?.let(::accented).orEmpty().map { it + uttaradi }))
+    }
+
+    /**
+     * The accent of the [word] that the Uṇādi [sutra] makes. The affix decides, as with any kṛt affix: न् or ञ् accents the first vowel (6.1.197), च् the last (6.1.163),
+     * ल् the vowel before the affix (6.1.193), प् leaves the root's (3.1.4), and any other affix has its own first vowel udātta (3.1.3). Where the sūtra names the
+     * udātta itself (4.136 सखि), that stands. After an upapada the kṛt word keeps its accent (6.2.139), and after नञ् the first vowel has it (6.2.2).
+     * A feminine in ई is worked out only where the its of the affix say which ई it is: ङीष् after षित् (4.1.41), ङीप् after टित् (4.1.15). Null where that, or which of two affixes the word has, is not said.
+     */
+    fun unadi(sutra: dev.panini.unadipatha.UnadiSutra, word: dev.panini.unadipatha.UnadiWord): AccentedForm? {
+        fun vowels(sounds: List<dev.panini.shiksha.Varna>) = sounds.count { it is Svara }
+        val affix = sutra.match(word)
+        val its = affix.itMarkers
+        val total = vowels(word.form.toVarnas())
+        val state = DerivationState(listOf(DerivationTerm("unadi", word.form, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL)
+        fun settled(steps: List<SvaraStep>) = SvaraWalk.all(state, steps).first().let { form(word.form, it.state, it.applications) }
+        word.udatta?.let { at -> return settled(listOf(SvaraStep(affix.pratyaya, 0, at, at, at - 1, emptySet(), prescribedBy = "3.3.1"))) }
+        // तृन्तृचौ of 2.94 and 2.95: the text does not say which of the two makes the word, and they differ in accent.
+        if (word.affix == null && ',' in sutra.pratyaya) return null
+        // The vowels of the upapada stand before the kṛt word, whose own count is that of its derivation.
+        val own = if (word.before == null) total else vowels(dev.panini.unadipatha.UnadiDerivationEngine.derive(sutra, word).final.surface.toVarnas()).coerceAtMost(total)
+        val start = total - own
+        val affixVowels = vowels(affix.pratyayaSurfaceVarnas).coerceAtMost(own)
+        val first = total - affixVowels
+        val steps = mutableListOf(SvaraStep(word.rootText, start, start, (first - 1).coerceAtLeast(start), start - 1, setOf(SvaraMark.DHATU)))
+        if (affixVowels > 0) steps += SvaraStep(affix.pratyaya, start, first, total - 1, (first - 1).coerceAtLeast(start), when {
+            // चित् by a statement of its own is stronger than the न् of the affix: कुमार (3.138).
+            ItMarker.CIT in its || ItMarker.C in its -> setOf(SvaraMark.CIT)
+            ItMarker.N in its || ItMarker.NYIT in its -> setOf(SvaraMark.NNIT)
+            ItMarker.LIT in its -> setOf(SvaraMark.LIT)
+            ItMarker.P in its -> setOf(SvaraMark.PIT_OR_SUP)
+            else -> emptySet()
+        }) else if (ItMarker.N in its || ItMarker.NYIT in its) steps += SvaraStep(affix.pratyaya, start, start, total - 1, start, setOf(SvaraMark.NNIT))
+        if (sutra.niFormed(word)) when {
+            ItMarker.SH in its -> steps += SvaraStep("ङीष्", start, total - 1, total - 1, (total - 2).coerceAtLeast(start), emptySet())
+            // 6.1.161: the udātta अ that 6.4.148 drops before ङीप् leaves its accent to the ई.
+            ItMarker.T in its -> steps += SvaraStep("ङीप्", start, total - 1, total - 1, (total - 2).coerceAtLeast(start), setOf(SvaraMark.PIT_OR_SUP))
+            else -> return null
+        }
+        if (word.before in setOf("अ", "अन्")) return compound(word.form, AccentedWord.of("अ", 0), SamasaType.NAN_TATPURUSA)
+        return settled(steps)
     }
 
     private fun accented(word: AccentedWord): List<Int> = word.accents.indices.filter { word.accents[it] != AccentType.ANUDATTA }

@@ -83,8 +83,12 @@ class KrdantaEngine(
         if (KrtAffix.fromUpadesha(pratyaya) == KrtAffix.LYAP && upasargas.isEmpty()) {
             return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.INVALID_AFFIX_CONTEXT)
         }
+        // कण्डूञ् + यक् + क्त्वा: a root of 3.1.27, asked without its marker.
+        val listed = if (sanadiPratyayas == listOf(dev.panini.ganapatha.KandvadiRoots.YAK)) dev.panini.ganapatha.KandvadiRoots.find(dhatu) else null
+        listed?.upadesha?.removeSuffix("ञ्")?.removeSuffix("ङ्")?.takeIf { it != dhatu }?.let { plain ->
+            return deriveSourceStem(plain, pratyaya, sanadiPratyayas, upasargas, upapada, meaning, prayoga, future) }
         val samjna = sourceAffixSamjna(pratyaya)
-        val hasDhatu = DhatuPatha.find(dhatu) != null || DhatuPatha.all.any { it.matchesSurface(dhatu) }
+        val hasDhatu = listed != null || DhatuPatha.find(dhatu) != null || DhatuPatha.all.any { it.matchesSurface(dhatu) }
         if (samjna == null) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_KRT_AFFIX)
         if (!hasDhatu) return KrdantaSourceStem.Unresolved(dhatu, KrdantaSourceStem.Unresolved.Reason.UNKNOWN_DHATU)
 
@@ -144,7 +148,7 @@ class KrdantaEngine(
     }
 
     /** A noun with क्यच्, काम्यच्, क्यङ् or यक् is a root by 3.1.32: पुत्रीय, पुत्रकाम्य, कण्डूय. */
-    private fun denominative(noun: String, affix: String, environments: Set<DerivationalEnvironment>): DerivationResult {
+    internal fun denominative(noun: String, affix: String, environments: Set<DerivationalEnvironment>): DerivationResult {
         // कण्डूञ् of the कण्ड्वादि gaṇa has an it of its own.
         val upadesha = if (affix != "यक्") noun else listOf(noun, noun + "ञ्", noun + "ङ्").firstOrNull { dev.panini.ganapatha.GanaPatha.isEligibleMember(35, it, emptySet()) } ?: noun
         val term = DerivationTerm("stem", noun, TermKind.PRATIPADIKA, upadesha = upadesha)
@@ -227,7 +231,8 @@ class KrdantaEngine(
         val prefix = final.terms.firstOrNull()
         if (upasargas.size != 1 || prefix?.id != "upasarga_1" || final.terms.size < 2) return final.surface
         if (prefix.surface.isEmpty() || !final.surface.startsWith(prefix.surface)) return final.surface
-        val rest = final.surface.removePrefix(prefix.surface)
+        // प्र + ऊढ: a vowel after the prefix would be written into its last letter.
+        val rest = if (final.terms[1].varnas.firstOrNull() is dev.panini.shiksha.Svara) final.terms.drop(1).flatMap { it.varnas }.toDevanagari() else final.surface.removePrefix(prefix.surface)
         if (rest.isEmpty()) return final.surface
         return SandhiEngine().joinPrefix(prefix.surface, rest, dhatu)
     }
@@ -302,7 +307,7 @@ class KrdantaEngine(
         // 3.1.25: a root of the tenth class has its own णिच् before any affix: चोरयत्, चोरित, चोरयितुम्.
         val request = if (asked.sanadiPratyayas.isEmpty() && findDhatu(asked.dhatu).gana == dev.panini.core.DhatuGana.CURADI)
             asked.copy(sanadiPratyayas = listOf(SanadiAffix.NIC.upadesha)) else asked
-        require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) in setOf(SanadiAffix.NIC, SanadiAffix.SAN, SanadiAffix.YANG) }) {
+        require(request.sanadiPratyayas.all { SanadiAffix.fromUpadesha(it) in setOf(SanadiAffix.NIC, SanadiAffix.SAN, SanadiAffix.YANG) } || request.sanadiPratyayas == listOf(SanadiAffix.YAK.upadesha)) {
             "Unsupported sanādi pratyaya in kṛdanta derivation: ${request.sanadiPratyayas.joinToString()}"
         }
         require(request.sanadiPratyayas.distinct().size == request.sanadiPratyayas.size) {
@@ -412,6 +417,9 @@ class KrdantaEngine(
         return candidates.firstOrNull { it.preferredForSourceDerivation }
             ?: candidates.firstOrNull { it.derivationalSurface.removeSuffix("्") == dhatu.removeSuffix("्") }
             ?: candidates.firstOrNull()
+            // असु, कण्डू: a root of 3.1.27 stands in the Gaṇapāṭha only.
+            ?: dev.panini.ganapatha.KandvadiRoots.find(dhatu)?.let { Dhatu("यक्.${it.upadesha}", 0, it.upadesha, dhatu, it.artha, it.artha, it.english, dev.panini.core.DhatuGana.BHVADI,
+                itStatus = dev.panini.shiksha.ItStatus.SET) }
             ?: throw IllegalArgumentException("Unknown dhātu in kṛdanta derivation: $dhatu")
     }
 
@@ -436,9 +444,11 @@ class KrdantaEngine(
         // An adanta curādi upadeśa (कथ, गण) keeps its final अ, which 6.4.48 deletes before णिच्.
         val adanta = entry.gana == dev.panini.core.DhatuGana.CURADI &&
             entry.upadesha.toVarnas().lastOrNull() == dev.panini.shiksha.Svara.A
-        val surface = if (!adanta && lexicalSurface.lastOrNull()?.let(Varnamala::isConsonant) == true) "$lexicalSurface्" else lexicalSurface
+        // कण्डूय, असूय: with यक् the root of 3.1.27 is a new one (3.1.32), and the kṛt affix is put after that.
+        val surface = if (request.sanadiPratyayas == listOf(SanadiAffix.YAK.upadesha)) denominative(request.dhatu, SanadiAffix.YAK.upadesha, request.environments).final.surface
+            else if (!adanta && lexicalSurface.lastOrNull()?.let(Varnamala::isConsonant) == true) "$lexicalSurface्" else lexicalSurface
         val dhatu = DerivationTerm("dhatu_1", surface, TermKind.DHATU, upadesha = surface, itStatus = entry.itStatus, gana = entry.gana, blocksNicGuna = entry.blocksNicGuna,
-            sourceDhatuId = entry.id, sourceDhatuKrama = entry.krama)
+            sourceDhatuId = entry.id.takeIf { it.first().isDigit() }, sourceDhatuKrama = entry.krama.takeIf { it > 0 })
         terms += dhatu
         samjnas += SamjnaAssignment(dhatu.id, Samjna.DHATU)
         samjnas += SamjnaAssignment(dhatu.id, request.samjna)

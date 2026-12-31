@@ -15,6 +15,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.121: छापूखडिभ्यः कित्
 object ChaPuKhadibhyahKitSutra : UnadiSutra(
@@ -61,4 +62,11 @@ object ChaPuKhadibhyahKitSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("छाग, पूग, खड्ग और बाहुलक से षिड्ग कित् गन्-प्रत्ययान्त प्रातिपदिक हैं।"),
     hindiExplanation = "छो/छा, पू और खड् धातुओं के बाद पिछले सूत्र से गन् प्रत्यय आता है और इस सूत्र से वह कित् होता है। गन् का अन्तिम न् इत्संज्ञक होकर लुप्त होता है, इसलिए श्रव्य प्रत्यय ग है। छो की सूत्रनिर्दिष्ट छा-शाखा को ओ से आ के Varna-आदेश से दिखाया गया है; छा + ग से छाग बनता है। धातुपाठ में पू की भ्वादि पूङ् और क्र्यादि पूञ् दोनों प्रविष्टियाँ हैं और सूत्र गणभेद नहीं करता, इसलिए दोनों से पू + ग = पूग सुरक्षित है। खडँ के खड् आधार से खड्ग बनता है। वृत्ति बाहुलक से ‘षिट् अनादरे’ भी ग्रहण करती है: यहाँ सामान्य आरम्भिक ष् का स्-भाव नहीं होता और ष् बना रहता है; ग् से पहले ट् का जश्त्व ड् का Varna-आदेश देता है, अतः षिट् → षिड् और षिड् + ग = षिड्ग। वृत्ति षिड्गः का अर्थ तरल बताती है। अन्य तीन रूपों के कोशार्थ इस स्रोतांश में नहीं हैं, इसलिए वे नहीं गढ़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("04.0041", "छो", "छाग", "बकरा", setOf(Linga.PUMS), stem = "छा"),
+        UnadiWord("09.0014", "पू", "पूग", "सुपारी, समूह", setOf(Linga.PUMS), stem = "पू"),
+        UnadiWord("10.0065", "खड्", "खड्ग", "तलवार", setOf(Linga.PUMS)),
+        UnadiWord("01.0341", "सिट्", "षिड्ग", "कामुक", setOf(Linga.PUMS), stem = "षिड्"),
+    )
+}

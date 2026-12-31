@@ -74,10 +74,10 @@ The public API accepts the same evaluator-free source through
 
 ```sh
 ./cli/build/install/cli/bin/cli --unadi lookup पितृ
-./cli/build/install/cli/bin/cli --unadi pair कृ कनिन्
+./cli/build/install/cli/bin/cli --unadi pair कृ मनिन्
 ./cli/build/install/cli/bin/cli --unadi list
 ./cli/build/install/cli/bin/cli --derive-unadi कृ उण्
-./cli/build/install/cli/bin/cli --derive-unadi पा तृन्
+./cli/build/install/cli/bin/cli --derive-unadi पा तृच्
 ```
 
 ### Derivations, numerals, and sūtra inspection

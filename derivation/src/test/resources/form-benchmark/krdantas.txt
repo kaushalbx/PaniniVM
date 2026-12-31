@@ -434,3 +434,16 @@ DIVADI|नृत्|SHATRU||नृत्यत्
 DIVADI|नृत्|LYUT||नर्तन
 TUDADI|तुद्|SHATRU||तुदत्
 ADADI|आस्|SHANAC||आसीन
+# Vārttikas, from the examples of the Kāśikā: 2.4.56, 7.1.102, 7.2.36, 8.2.44, 8.2.55
+BHVADI|01.0262|TRC|प्र|प्राजितृ/प्रवेतृ
+BHVADI|01.0262|TUMUN|प्र|प्राजितुम्/प्रवेतुम्
+KRYADI|09.0017|LYUT|आङ्|आस्तरण
+KRYADI|09.0017|NVUL|आङ्|आस्तारक
+KRYADI|09.0022|LYUT|नि|निपरण
+KRYADI|09.0022|NVUL|नि|निपारक
+TUDADI|गॄ|LYUT|नि|निगरण/निगलन
+TUDADI|गॄ|NVUL|नि|निगारक/निगालक
+BHVADI|01.1094|KTA|आङ्|आदून
+TUDADI|06.0134|KTA|वि|विगून
+BHVADI|01.0594|KTA|उद्|उत्फुल्ल
+BHVADI|01.0594|KTA|सम्|संफुल्ल/सम्फुल्ल

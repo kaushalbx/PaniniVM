@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.2.60 त्यदादिषु दृशोऽनालोचने कञ् च: तादृश्, यादृश्. */
+/**
+ * 3.2.60 त्यदादिषु दृशोऽनालोचने कञ् च: तादृश्, यादृश्.
+ *
+ * Vārttika: `DrshehKsashCaVartika`.
+ */
 object TyadadishuDrshahSutra : KrtAffixSutra(
     "3.2.60", "त्यदादिषु दृशोऽनालोचने कञ् च",
     "त्यद् आदि उपपद रहते दृश् से कञ् और क्विँन् होते हैं।",

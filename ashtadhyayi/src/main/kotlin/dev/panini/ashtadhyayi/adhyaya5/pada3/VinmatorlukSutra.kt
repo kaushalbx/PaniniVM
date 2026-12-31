@@ -7,7 +7,7 @@ import dev.panini.derivation.*
 object VinmatorlukSutra : TaddhitaAffixSutra(
     "5.3.65", "विन्मतोर्लुक्",
     "सूत्र में कहे शब्दों से सूत्र के अर्थ में इष्ठन् विकल्प से होता है।",
-    setOf(DerivationalMeaning.VIBHAJYA, DerivationalMeaning.ATISHAYANA), listOf("इष्ठन्"), vibhasha = true, blocks = setOf("5.3.55", "5.3.57"),
+    setOf(DerivationalMeaning.VIBHAJYA, DerivationalMeaning.ATISHAYANA), listOf("इष्ठन्", "ईयसुँन्"), vibhasha = true, blocks = setOf("5.3.55", "5.3.57"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = stem.madeWith("विनिँ", "मतुँप्")
 

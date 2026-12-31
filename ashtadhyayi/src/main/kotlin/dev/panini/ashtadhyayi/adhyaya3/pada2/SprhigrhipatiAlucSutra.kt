@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.2.158 स्पृहिगृहिपतिदयिनिद्रातन्द्राश्रद्धाभ्य आलुच्: दयालु, निद्रालु, श्रद्धालु. */
+/**
+ * 3.2.158 स्पृहिगृहिपतिदयिनिद्रातन्द्राश्रद्धाभ्य आलुच्: दयालु, निद्रालु, श्रद्धालु.
+ *
+ * Vārttika: `AluciShinoGrahanamVartika`.
+ */
 object SprhigrhipatiAlucSutra : KrtAffixSutra(
     "3.2.158", "स्पृहिगृहिपतिदयिनिद्रातन्द्राश्रद्धाभ्य आलुच्",
     "स्पृह्, गृह्, पत्, दय्, निद्रा, तन्द्रा, श्रद्धा से शील अर्थ में आलुच् होता है।",

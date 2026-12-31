@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.shiksha.toVarnas
 
-/** 4.2.138 गहादिभ्यश्च: गहीय. */
+/**
+ * 4.2.138 गहादिभ्यश्च: गहीय.
+ *
+ * Vārttikas: `DevasyaCaVartika`, `VenukadibhyashChanVartika`.
+ */
 object GahadibhyashCaSutra : TaddhitaAffixSutra(
     "4.2.138", "गहादिभ्यश्च",
     "गहादि से शैषिक अर्थों में छ होता है।",

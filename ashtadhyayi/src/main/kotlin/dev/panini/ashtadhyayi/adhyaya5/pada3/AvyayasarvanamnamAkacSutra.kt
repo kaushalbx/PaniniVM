@@ -5,7 +5,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 5.3.71 अव्ययसर्वनाम्नामकच् प्राक् टेः: उच्चकैः, सर्वक, यक: अकच् stands before the टि of an indeclinable or a pronoun, where another word has क. */
+/**
+ * 5.3.71 अव्ययसर्वनाम्नामकच् प्राक् टेः: उच्चकैः, सर्वक, यक: अकच् stands before the टि of an indeclinable or a pronoun, where another word has क.
+ *
+ * Vārttika: `ShileKoMalopahVartika`.
+ */
 object AvyayasarvanamnamAkacSutra : Sutra<DerivationState, DerivationChange>(
     number = "5.3.71", text = "अव्ययसर्वनाम्नामकच् प्राक् टेः",
     hindiExplanation = "अव्यय और सर्वनाम में टि से पहले अकच् होता है।",

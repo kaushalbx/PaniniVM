@@ -14,6 +14,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 // 1.96: हृषेरुलच्
 object HrserUlacSutra : UnadiSutra(
@@ -55,4 +56,9 @@ object HrserUlacSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("हर्षुल उलच्-प्रत्ययान्त रूप है; बाहुलक से चटुल भी इसी प्रत्यय का प्रमाणित रूप है।"),
     hindiExplanation = "हृषँ धातु के बाद उलच् प्रत्यय होता है; अन्तिम च् इत्संज्ञक होकर लुप्त होता है और उल शेष रहता है। हृष् के ऋ-वर्ण का गुण अर्—अ और र् का Varna-विस्तार—होने पर हर्ष् + उल से हर्षुल बनता है। वृत्ति ‘हर्षुलो मृगकामिनोः’ कहकर इसे मृग और कामी पुरुष के अर्थ में रखती है। वृत्ति बाहुलक से चटतेः भी यही प्रत्यय बताती है; भ्वादि चटेँ का चट् आधार + उल से चटुल बनता है और ‘शोभनम्’ अर्थ मिलता है। इस बाहुलक रूप को मुख्य धातु-विधान में छिपाने के बजाय पृथक् derived variant और lexical attestation के रूप में सुरक्षित किया गया है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("04.0142", "हृष्", "हर्षुल", "मृग, कामी", setOf(Linga.PUMS)),
+        UnadiWord("01.0330", "चट्", "चटुल", "सुन्दर", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI)),
+    )
+}

@@ -7,6 +7,8 @@ import dev.panini.sutra.*
 /**
  * 7.4.30 यङि च (with 7.4.29 अर्तिसंयोगाद्योः): before यङ् a root that begins with a conjunct and ends in ऋ takes guṇa:
  * सास्मर्यते.
+ *
+ * Vārttika: `HanterHimsayamGhniVartika`.
  */
 object YangiCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.4.30",

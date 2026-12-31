@@ -35,7 +35,7 @@ object NityamSamaseSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("8.3.34", "8.3.37"),
 ), DerivationSutra {
     private fun target(state: DerivationState) = if (!state.isPurvapadaBoundary()) null else
-        state.ownSVisargaBeforeKupu()?.takeIf { it.varnas.getOrNull(it.varnas.lastIndex - 1) in setOf(Svara.I, Svara.U) }
+        state.ownSVisargaBeforeKupu()?.takeIf { !dev.panini.ashtadhyayi.vartika.adhyaya8.pada3.PumMuhusohPratishedhaVartika.forbids(it) && it.varnas.getOrNull(it.varnas.lastIndex - 1) in setOf(Svara.I, Svara.U) }
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState): DerivationChange {
         val left = requireNotNull(target(context))

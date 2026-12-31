@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.2.41 पूःसर्वयोर्दारिसहोः: पुरन्दर, सर्वंसह. */
+/**
+ * 3.2.41 पूःसर्वयोर्दारिसहोः: पुरन्दर, सर्वंसह.
+ *
+ * Vārttika: `BhageCaDarehVartika`.
+ */
 object PuhsarvayorDarisahohSutra : KrtAffixSutra(
     "3.2.41", "पूःसर्वयोर्दारिसहोः",
     "पुर् रहते ण्यन्त दॄ से और सर्व रहते सह् से खच् होता है।",

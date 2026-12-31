@@ -11,13 +11,18 @@ import dev.panini.derivation.matchesAffix
 import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.ItProcessingPhase
 import dev.panini.derivation.TermKind
+import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 3.1.25: सत्यापपाशरूपवीणातूलश्लोकसेनालोमत्वचवर्मवर्णचूर्णचुरादिभ्यो णिच्. */
+/**
+ * 3.1.25: सत्यापपाशरूपवीणातूलश्लोकसेनालोमत्वचवर्मवर्णचूर्णचुरादिभ्यो णिच्.
+ *
+ * Vārttika: `ArthaVedaSatyanamApugVartika`.
+ */
 object CuradibhyoNicSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.1.25",
     text = "सत्यापपाशरूपवीणातूलश्लोकसेनालोमत्वचवर्मवर्णचूर्णचुरादिभ्यो णिच्",
@@ -31,7 +36,14 @@ object CuradibhyoNicSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.PRATYAYA_SELECTION,
     scope = SutraScope.DERIVATION,
 ), DerivationSutra {
+    /** सत्याप to चूर्ण; each verb has the sense the Kāśikā names for it (पाशाद् विमोचने, रूपाद् दर्शने …). अर्थ and वेद come by the vārttika on आपुक्. */
+    private val nouns = setOf("सत्य", "अर्थ", "वेद", "पाश", "रूप", "वीणा", "तूल", "श्लोक", "सेना", "लोमन्", "त्वच", "वर्मन्", "वर्ण", "चूर्ण").map { it.toVarnas() }
+
+    private fun noun(context: DerivationState) = context.terms.singleOrNull()?.takeIf {
+        it.kind == TermKind.PRATIPADIKA && context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.NAMA_KARANA && it.varnas in nouns }
+
     override fun matches(context: DerivationState): Boolean {
+        if (noun(context) != null) return true
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
         return dhatu.gana == DhatuGana.CURADI &&
             (context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } || context.terms.lastOrNull()?.isShitKrt() == true) &&
@@ -39,6 +51,10 @@ object CuradibhyoNicSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun apply(context: DerivationState): DerivationChange {
+        noun(context)?.let { stem ->
+            return DerivationChange(context.copy(terms = listOf(stem, DerivationTerm("${stem.id}-kyan", "णिच्", TermKind.PRATYAYA, upadesha = "णिच्", createdBySutra = sutra,
+                itProcessingPhase = ItProcessingPhase.RAW_UPADESHA))), "3.1.25 adds णिच् to ${stem.surface}.")
+        }
         val nic = DerivationTerm(
             "nic", "णिच्", TermKind.PRATYAYA,
             upadesha = "णिच्", createdBySutra = sutra,

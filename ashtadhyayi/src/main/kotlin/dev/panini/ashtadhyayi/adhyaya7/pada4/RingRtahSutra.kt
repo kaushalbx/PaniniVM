@@ -7,7 +7,7 @@ import dev.panini.sutra.*
 
 /**
  * 7.4.27 रीङ् ऋतः: before a यादि affix that is neither kṛt nor sārvadhātuka, here यङ्, the final ऋ becomes री:
- * चेक्रीयते, जेह्रीयते. After a conjunct 7.4.30 gives guṇa instead. च्वि and क्यच् are not routed here.
+ * चेक्रीयते, जेह्रीयते. After a conjunct 7.4.30 gives guṇa instead.
  */
 object RingRtahSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.4.27",
@@ -22,11 +22,15 @@ object RingRtahSutra : Sutra<DerivationState, DerivationChange>(
     action = SutraAction.ADESHA,
     scope = SutraScope.DHATU,
 ), DerivationSutra {
-    private fun root(context: DerivationState) = context.rtBeforeYang()?.takeIf { !takesArtiGuna(it) } ?: beforeTaddhita(context)
+    private fun root(context: DerivationState) = context.rtBeforeYang()?.takeIf { !takesArtiGuna(it) } ?: beforeTaddhita(context) ?: beforeKya(context)
 
     /** पित्र्य: before a taddhita in य् as well (Kāśikā). */
     private fun beforeTaddhita(context: DerivationState) = context.taddhitaJunction()?.takeIf {
         it.stem.varnas.last() == Svara.R && it.affix.varnas.firstOrNull() == Vyanjana.YA }?.stem
+
+    /** मात्रीयति, पित्रीयते: the noun before क्यच् and क्यङ्. */
+    private fun beforeKya(context: DerivationState) = context.terms.zipWithNext().firstOrNull { (stem, affix) ->
+        affix.upadesha in setOf("क्यच्", "क्यङ्") && affix.varnas.firstOrNull() == Vyanjana.YA && stem.varnas.lastOrNull() == Svara.R }?.first
 
     override fun matches(context: DerivationState) = root(context) != null
     override fun apply(context: DerivationState): DerivationChange {

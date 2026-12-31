@@ -32,7 +32,7 @@ object TanadiKrnjbhyahUhSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         val dhatu = context.terms.firstOrNull { it.kind == TermKind.DHATU } ?: return false
-        return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() && dhatu.gana == DhatuGana.TANADI &&
+        return !context.hasSanadyantaDhatu() && !context.hasArdhadhatukaTing() && !context.isBhavaKarman() && context.terms.none { it.createdBySutra == "3.1.67" } && dhatu.gana == DhatuGana.TANADI &&
             (context.terms.lastOrNull()?.upadesha in TingAffix.entries.map { it.upadesha } || context.terms.lastOrNull()?.isShitKrt() == true) &&
             context.allEffectiveTerms.none { it.id == "tanadi-u" }
     }

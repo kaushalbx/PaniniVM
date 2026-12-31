@@ -4,7 +4,7 @@ import dev.panini.vyakaranam.ast.MulaPratipadika
 
 /** Verified lexical slice of 2.3.29; añcu/āc/āhi derivations are not guessed from endings. */
 object ExclusionDirectionGovernance {
-    private val nominalStems = setOf("अन्य", "भिन्न", "अर्थान्तर", "विलक्षण", "इतर", "पूर्व", "उत्तर")
+    private val nominalStems = setOf("अन्य", "भिन्न", "अर्थान्तर", "विलक्षण", "इतर", "पूर्व", "उत्तर", "पर")
 
     fun hasConstruction(context: VibhaktiRuleContext): Boolean {
         val p = context.participant ?: return false

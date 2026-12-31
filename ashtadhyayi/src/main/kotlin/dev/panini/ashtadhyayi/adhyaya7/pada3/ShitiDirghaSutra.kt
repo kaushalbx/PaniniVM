@@ -25,12 +25,14 @@ object ShitiDirghaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     // क्लम् with शप् (3.1.70): क्लामति.
-    // The vārttika आङि चम इति वक्तव्यम् lengthens चम् only after आङ् (आचामति; चमति), and a verb is derived here before its upasarga is joined.
+    // The vārttika आङि चम इति वक्तव्यम् lengthens चम् only after आङ् (आचामति; चमति).
     private val roots = listOf("ष्ठिव्", "ष्ठिवु", "क्लम्").map { it.toVarnas() }
+    private val cam = listOf("चम्".toVarnas())
+    private fun roots(context: DerivationState) = if (dev.panini.ashtadhyayi.adhyaya7.pada4.nearestUpasarga(context) == "आङ्") roots + cam else roots
     override fun matches(context: DerivationState) =
-        context.rootBefore(roots, setOf("शप्", "श्यन्"))?.let { context.notYetApplied(it, sutra) } == true
+        context.rootBefore(roots(context), setOf("शप्", "श्यन्"))?.let { context.notYetApplied(it, sutra) } == true
     override fun apply(context: DerivationState): DerivationChange {
-        val root = requireNotNull(context.rootBefore(roots, setOf("शप्", "श्यन्")))
+        val root = requireNotNull(context.rootBefore(roots(context), setOf("शप्", "श्यन्")))
         return DerivationChange(lengthen(context, root, sutra), "7.3.75 lengthens the vowel of the root before a śit vikaraṇa.")
     }
 }

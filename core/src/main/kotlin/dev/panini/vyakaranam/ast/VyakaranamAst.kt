@@ -507,8 +507,13 @@ data class SubantaPada(
     override var sourceSpan: DocumentSourceSpan? = null
         private set
 
+    /** एव, or the च that joins this clause to the one before, written after the word. It asks nothing of a program, so like the place it is no part of the word itself. */
+    var particle: String? = null
+        private set
+
     fun locatedAt(span: DocumentSourceSpan?): SubantaPada = apply { sourceSpan = span }
-    fun inheritLocation(source: SubantaPada): SubantaPada = locatedAt(source.sourceSpan)
+    fun withParticle(said: String?): SubantaPada = apply { particle = said }
+    fun inheritLocation(source: SubantaPada): SubantaPada = locatedAt(source.sourceSpan).withParticle(source.particle)
 }
 
 data class TingantaPada(
@@ -563,6 +568,10 @@ data class AvyayaPada(
     override var sourceSpan: DocumentSourceSpan? = null
         private set
     fun locatedAt(span: DocumentSourceSpan?): AvyayaPada = apply { sourceSpan = span }
+    /** As in [SubantaPada.particle]. */
+    var particle: String? = null
+        private set
+    fun withParticle(said: String?): AvyayaPada = apply { particle = said }
     val function: AvyayaFunction? = AvyayaFunction.fromForm(form)
 }
 
@@ -930,6 +939,8 @@ enum class TaddhitaPratyayaClass {
 data class TaddhitaVikara(
     override val sourceText: String,
     val pratyaya: String,
+    /** The sense the sentence gives the affix (भवे अर्थे ग्राम्यः), by its name; null where it says none. */
+    val artha: String? = null,
 ) : PratipadikaVikara {
     val affix: TaddhitaAffix? get() = TaddhitaAffix.fromUpadesha(pratyaya)
     val pratyayaClass: TaddhitaPratyayaClass? = TaddhitaPratyayaClass.fromUpadesha(pratyaya)

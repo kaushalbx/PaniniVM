@@ -540,3 +540,92 @@
 औपकायन:BAHUVACANA लामकायन:BAHUVACANA|DVANDVA||उपकलमकाः
 आग्निवेश्य:BAHUVACANA दासेरकि:BAHUVACANA|DVANDVA||अग्निवेशदासेरकाः
 दर्शनीया:STRI:दर्शनीय मानिन्|TATPURUSA||दर्शनीयमानी
+# Vārttikas on 5.4.73, 5.4.75, 5.4.78, 5.4.116, 5.4.118, 5.4.119 and 6.3.57
+पल्य वर्चस्:NAPUMSAKA|TATPURUSA||पल्यवर्चसम्
+राजन् वर्चस्:NAPUMSAKA|TATPURUSA||राजवर्चसम्
+कृष्ण भूमि|BAHUVRIHI|PUMS|कृष्णभूमः
+पाण्डु भूमि|BAHUVRIHI|PUMS|पाण्डुभूमः
+द्वि भूमि|BAHUVRIHI|PUMS|द्विभूमः
+त्रि भूमि|BAHUVRIHI|PUMS|त्रिभूमः
+निस् त्रिंशत्|TATPURUSA|PUMS|निस्त्रिंशः
+पुष्य नेतृ|BAHUVRIHI|STRI|पुष्यनेत्रा
+मृग नेतृ|BAHUVRIHI|STRI|मृगनेत्रा
+देवदत्त नेतृ|BAHUVRIHI|PUMS|देवदत्तनेतृकः
+खुर नासिका|BAHUVRIHI PROPER_NAME|PUMS|खुरणाः
+खर नासिका|BAHUVRIHI PROPER_NAME|PUMS|खरणाः
+गो नासिका|BAHUVRIHI PROPER_NAME|PUMS|गोनसः
+वि नासिका|BAHUVRIHI|PUMS|विग्रः
+लोहित उदक|BAHUVRIHI PROPER_NAME|PUMS|लोहितोदः
+नील उदक|BAHUVRIHI PROPER_NAME|PUMS|नीलोदः
+क्षीर उदक|BAHUVRIHI PROPER_NAME|PUMS|क्षीरोदः
+उदक मेघ|TATPURUSA PROPER_NAME|PUMS|उदमेघः
+# 6.3.52, 6.3.58, 6.3.59, 6.3.60
+उदक वास|TATPURUSA|PUMS|उदवासः
+उदक धि|TATPURUSA|PUMS|उदधिः
+उदक मन्थ|TATPURUSA|PUMS|उदमन्थः&उदकमन्थः
+उदक ओदन|TATPURUSA|PUMS|उदौदनः&उदकौदनः
+उदक बिन्दु|TATPURUSA|PUMS|उदबिन्दुः&उदकबिन्दुः
+पाद उपहत|TATPURUSA|PUMS|पदोपहतः
+पाद ग|TATPURUSA|PUMS|पदगः
+# Vārttikas, from the examples of the Kāśikā: 2.1.36, 2.1.43, 2.1.53, 2.2.9, 2.2.24, 2.2.34, 2.2.36, 2.4.26
+ब्राह्मण:CHATURTHI अर्थ|TATPURUSA|NAPUMSAKA|ब्राह्मणार्थम्
+ब्राह्मण:CHATURTHI अर्थ|TATPURUSA|STRI|ब्राह्मणार्था
+मास:SAPTAMI देय:YAT:NAPUMSAKA|TATPURUSA||मासदेयम्
+संवत्सर:SAPTAMI देय:YAT:NAPUMSAKA|TATPURUSA||संवत्सरदेयम्/सव्ँवत्सरदेयम्
+वैयाकरण खसूचि|KARMADHARAYA CENSURE||वैयाकरणखसूचिः
+याज्ञिक कितव|KARMADHARAYA CENSURE||याज्ञिककितवः
+चन्दन:SASTHI गन्ध|TATPURUSA||चन्दनगन्धः
+कपित्थ:SASTHI रस|TATPURUSA||कपित्थरसः
+सर्व:SASTHI:BAHUVACANA श्वेततर|TATPURUSA||सर्वश्वेतः
+सर्व:SASTHI:BAHUVACANA महत्तर|TATPURUSA||सर्वमहान्
+उच्चैस् मुख:NAPUMSAKA|BAHUVRIHI|PUMS|उच्चैर्मुखः
+नीचैस् मुख:NAPUMSAKA|BAHUVRIHI|PUMS|नीचैर्मुखः
+उरस्:SAPTAMI:NAPUMSAKA लोमन्:NAPUMSAKA|BAHUVRIHI BODY_PART|PUMS|उरसिलोमा
+सुवर्ण:SASTHI:NAPUMSAKA अलंकार|BAHUVRIHI|PUMS|सुवर्णालंकारः/सुवर्णालङ्कारः
+प्र पर्ण:NAPUMSAKA|BAHUVRIHI|PUMS|प्रपर्णः
+प्र पलाश:NAPUMSAKA|BAHUVRIHI|PUMS|प्रपलाशः
+नञ् भार्या:STRI|BAHUVRIHI|PUMS|अभार्यः
+वसन्त हेमन्त शिशिर|DVANDVA||हेमन्तशिशिरवसन्ताः
+चित्रा:STRI स्वाति:STRI|DVANDVA||चित्रास्वाती
+कृत्तिका:STRI रोहिणी:STRI|DVANDVA||कृत्तिकारोहिण्यौ
+अर्जुन युधिष्ठिर|DVANDVA||युधिष्ठिरार्जुनौ
+असि उद्यत:KTA|BAHUVRIHI|PUMS|अस्युद्यतः
+पाणि:SAPTAMI दण्ड|BAHUVRIHI|PUMS|दण्डपाणिः
+प्राप्त:KTA जीविका:DVITIYA:STRI|TATPURUSA|PUMS|प्राप्तजीविकः
+आपन्न:KTA जीविका:DVITIYA:STRI|TATPURUSA|PUMS|आपन्नजीविकः
+अलम् जीविका:CHATURTHI:STRI|TATPURUSA|PUMS|अलंजीविकः/अलञ्जीविकः
+# 6.3.3, 6.3.11, 6.3.18, 6.3.21, 6.3.26, 6.3.42, 6.3.46, 6.3.56, 6.3.61, 6.3.70, 6.3.99, 6.1.94, 5.4.69
+अञ्जस्:TRTIYA:NAPUMSAKA कृत:KTA:NAPUMSAKA|TATPURUSA||अञ्जसाकृतम्
+अन्त:SAPTAMI गुरु|TATPURUSA||अन्तेगुरुः
+अप्:SAPTAMI:BAHUVACANA:STRI योनि:STRI|BAHUVRIHI|PUMS|अप्सुयोनिः
+दिव्:SASTHI:STRI दास|TATPURUSA PROPER_NAME||दिवोदासः
+अग्नि वायु|DVANDVA DEVATA_COORDINATION||अग्निवायू
+वायु अग्नि|DVANDVA DEVATA_COORDINATION||वाय्वग्नी
+कुक्कुटी:SASTHI:STRI:कुक्कुट:JATI अण्ड:NAPUMSAKA|TATPURUSA||कुक्कुटाण्डम्
+मृगी:SASTHI:STRI:मृग:JATI पद:NAPUMSAKA|TATPURUSA||मृगपदम्
+मृगी:SASTHI:STRI:मृग:JATI क्षीर:NAPUMSAKA|TATPURUSA||मृगक्षीरम्
+काकी:SASTHI:STRI:काक:JATI शाव|TATPURUSA||काकशावः
+महती:SASTHI:STRI:महत् घास|TATPURUSA||महाघासः
+महती:SASTHI:STRI:महत् कर|TATPURUSA||महाकरः
+पाद निष्क|TATPURUSA|PUMS|पन्निष्कः/पद्निष्कः&पादनिष्कः
+भ्रू:STRI कुंस|TATPURUSA||भ्रकुंसः/भ्रुकुंसः
+भ्रू:STRI कुटि:STRI|TATPURUSA||भ्रकुटिः/भ्रुकुटिः
+अस्तु कार|UPAPADA_TATPURUSA||अस्तुंकारः/अस्तुङ्कारः
+लोक पृण|UPAPADA_TATPURUSA||लोकंपृणः/लोकम्पृणः
+भ्राष्ट्र इन्ध|UPAPADA_TATPURUSA||भ्राष्ट्रमिन्धः
+अग्नि इन्ध|UPAPADA_TATPURUSA||अग्निमिन्धः
+तिमि गिल|UPAPADA_TATPURUSA||तिमिङ्गिलः
+तिमि गिलगिल|UPAPADA_TATPURUSA||तिमिङ्गिलगिलः
+उष्ण करण:NAPUMSAKA|TATPURUSA||उष्णंकरणम्/उष्णङ्करणम्
+भद्र करण:NAPUMSAKA|TATPURUSA||भद्रंकरणम्/भद्रङ्करणम्
+अनभ्याश इत्य|TATPURUSA||अनभ्याशमित्यः
+सूत:SASTHI दुहितृ:STRI|TATPURUSA||सूतपुत्री&सूतदुहिता
+राजन्:SASTHI दुहितृ:STRI|TATPURUSA||राजपुत्री&राजदुहिता
+भोज:SASTHI दुहितृ:STRI|TATPURUSA||भोजपुत्री&भोजदुहिता
+अन्य:SASTHI कारक:NAPUMSAKA|TATPURUSA||अन्यत्कारकम्
+सीमन्:SASTHI:STRI अन्त|TATPURUSA BODY_PART||सीमन्तः
+सीमन्:SASTHI:STRI अन्त|TATPURUSA||सीमान्तः
+धेनु:STRI भव्या:STRI|KARMADHARAYA||धेनुंभव्या/धेनुम्भव्या
+सु सक्थि:NAPUMSAKA|BAHUVRIHI|PUMS|सुसक्थः
+सु अक्षि:NAPUMSAKA|BAHUVRIHI|PUMS|स्वक्षः
+घट ऊधस्:NAPUMSAKA|BAHUVRIHI|NAPUMSAKA|घटोधः

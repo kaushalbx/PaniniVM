@@ -51,7 +51,8 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
             val isMergedLingYasut = context.effectiveContext.rupa.lakara == Lakara.LING &&
                 context.droppedTerms.any { it.matchesUpadesha("यासुट्") } &&
                 TingAffix.entries.any { it.upadesha == rightTerm.upadesha }
-            if (!hasPadaScope && !rootYBeforeNistha(context, leftTerm, rightTerm) && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
+            if (!hasPadaScope && !rootYBeforeNistha(context, leftTerm, rightTerm) &&
+                !(rightTerm.createdBySutra == "3.3.1" && leftTerm.varnas.lastOrNull() == Vyanjana.YA) /* स्त्री, Uṇādi 4.165 */ && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
             if (context.effectiveContext.rupa.lakara == Lakara.LUNG &&
                 leftTerm.id == "vuk" && rightTerm.upadesha in setOf("च्लि", "सिँच्")
             ) continue
@@ -84,7 +85,8 @@ object LopoVyorValiSutra : Sutra<DerivationState, DerivationChange>(
             val isMergedLingYasut = context.effectiveContext.rupa.lakara == Lakara.LING &&
                 context.droppedTerms.any { it.matchesUpadesha("यासुट्") } &&
                 TingAffix.entries.any { it.upadesha == rightTerm.upadesha }
-            if (!hasPadaScope && !rootYBeforeNistha(context, left, rightTerm) && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
+            if (!hasPadaScope && !rootYBeforeNistha(context, left, rightTerm) &&
+                !(rightTerm.createdBySutra == "3.3.1" && left.varnas.lastOrNull() == Vyanjana.YA) && !isLateLingVikarana && !isLingSiyut && !isLingYasut && !isMergedLingYasut) continue
             if (context.effectiveContext.rupa.lakara == Lakara.LUNG &&
                 left.id == "vuk" && rightTerm.upadesha in setOf("च्लि", "सिँच्")
             ) continue

@@ -1,7 +1,7 @@
 package dev.panini.derivation
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
-import dev.panini.ashtadhyayi.vartika.KharpareShariVisargaLopaVartika
+import dev.panini.ashtadhyayi.vartika.adhyaya8.pada3.KharpareShariVisargaLopaVartika
 import dev.panini.sutra.runtime.SutraSource
 import dev.panini.shiksha.*
 import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon

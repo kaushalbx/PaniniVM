@@ -11,7 +11,11 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 import dev.panini.sutra.UniversalSamasaTransformation
 
-/** 6.3.99: अषष्ठ्यतृतीयास्थस्यान्यस्य दुग्... (compound-member portion). */
+/**
+ * 6.3.99: अषष्ठ्यतृतीयास्थस्यान्यस्य दुग्... (compound-member portion).
+ *
+ * Vārttikas: `DugAvisheshenaKarakeVartika`, `DugCheVartika`.
+ */
 object AsasthyAtrtiyasthasyAnyasyaDugSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.99",
     text = "अषष्ठ्यतृतीयास्थस्यान्यस्य दुगाशीराशास्थास्थितोत्सुकोतिकारकरागच्छेषु",

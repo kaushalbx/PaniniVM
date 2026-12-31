@@ -50,9 +50,25 @@ internal object CaseFormConstruction {
         val root = frame.kriya?.dhatu
         fun rooted(vararg names: String) = names.any { it in roots }
         val causativeStem = dev.panini.core.SanadiAffix.NIC in pada?.dhatu?.sanadiAffixes.orEmpty()
+        // त्वत् विद्यां लब्धुम् इच्छामि: wishing takes nothing from anyone, so an ablative belongs to the infinitive (3.3.158).
+        val wished = frame.vakya.padas.mapNotNull { (it as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation }.singleOrNull { it.krtAffix == KrtAffix.TUMUN }
+            ?.takeIf { prefixes.isEmpty() && pada?.dhatu?.mulaDhatu in wishing }
+        val states = nominals.indices.filter { onlyCase(it, Vibhakti.PRATHAMA) }
         return buildMap {
             nominals.indices.forEach { index ->
                 when {
+                    // बालकेभ्यः हितम्: the vārttika हितयोगे च on 2.3.13. इन्द्रियेभ्यः परं मनः: a दिक्शब्द, of place or time or rank (2.3.29).
+                    fits(index, Vibhakti.CHATURTHI) && !onlyCase(index, Vibhakti.PANCHAMI) && root.hasArtha(DhatuArthaClass.BEING) && states.any { stem(it) == "हित" } ->
+                        put(index, setOf(SemanticRelation.HITA_BENEFICIARY))
+                    fits(index, Vibhakti.PANCHAMI) && root.hasArtha(DhatuArthaClass.BEING) && states.any { stem(it) == "पर" } ->
+                        put(index, setOf(SemanticRelation.DIRECTIONAL_EXCLUSION))
+                    wished != null && fits(index, Vibhakti.PANCHAMI) && DhatuCache.resolve(wished.dhatu).hasArtha(DhatuArthaClass.TAKING) ->
+                        put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
+                    // अन्नात् प्राणः भवति: 1.4.31 भुवः प्रभवः names भू itself, and with one nominative it is coming to be that is said.
+                    // A quality in the ablative is a reason instead (2.3.25).
+                    onlyCase(index, Vibhakti.PANCHAMI) && prefixes.isEmpty() && rooted("भू", "भूँ") && states.size == 1 && stem(index) != null && !WordKinds.isQuality(stem(index)) &&
+                        stem(states.single()).let { it != null && !dev.panini.execution.Vacyalinga.contains(it) && it !in setOf("अधिक", "न्यून") } ->
+                        put(index, setOf(SemanticRelation.FIRST_MANIFESTATION_SOURCE))
                     // 2.3.23 अध्ययनेन वसति: an action noun is no tool, and a mere copula needs no means, so these name the reason.
                     onlyCase(index, Vibhakti.TRTIYA) && !root.hasArtha(DhatuArthaClass.DOING) && stem(index) !in VoiceRoleConstruction.timeWords && (
                         (pratipadika(index) as? KridantaPratipadika)?.let { krt -> krt.krtAffix in bhavaAffixes &&
@@ -76,6 +92,9 @@ internal object CaseFormConstruction {
                     // 1.4.24 कूपात् जलम् आहरति, सरसः पिबति, वणिजः क्रीणाति: a thing taken leaves the place or person it is taken from.
                     fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && dev.panini.execution.FailureCause.named(pratipadika(index)) == null &&
                         ((root?.operations.isNullOrEmpty() || root?.artha == "पाने") && root.hasArtha(DhatuArthaClass.TAKING) || prefixes.isEmpty() && rooted("क्री", "डुक्रीञ्") || "आङ्" in prefixes && rooted("हृञ्", "हृ")) ->
+                        put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
+                    // पुष्पेभ्यः मधु सञ्चिन्वन्ति: with दुह्, चि and मुष् the thing drawn from is a karman only where it is not said to be left (1.4.51 अकथितं च); in the ablative it is said.
+                    fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && !causativeStem && rooted("चिञ्", "चि", "दुहँ", "दुह्", "मुषँ", "मुष्") ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     fits(index, Vibhakti.CHATURTHI) && root.hasArtha(DhatuArthaClass.DELIGHT) ->
                         put(index, setOf(SemanticRelation.PLEASED_EXPERIENCER, SemanticRelation.RUCI_ACTION_SENSE))
@@ -226,14 +245,31 @@ internal object CaseFormConstruction {
         fun distance(group: List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>, from: Int) = group.minOf { kotlin.math.abs(position(it.second) - from) }
         // द्वे त्रीणि च योजयितुं पञ्च मुद्रय: of two equally near, what stands before the action is its object.
         val nearest = groups.minWithOrNull(compareBy({ distance(it, at) }, { position(it.last().second) > at })) ?: return emptyList()
+        // पठितुं पाठशालां गच्छति: a place is gone to, and is not what is recited, said or eaten.
+        if (groups.size == 1 && finite is dev.panini.vyakaranam.ast.TingantaPada && DhatuCache.resolve(finite).hasArtha(DhatuArthaClass.MOTION) &&
+            nonFiniteRoot(action).hasArtha(DhatuArthaClass.STUDY, DhatuArthaClass.SPEECH, DhatuArthaClass.EATING) &&
+            nearest.all { (_, word) -> dev.panini.derivation.AmaraSenses.isPlace(((word as? SubantaPada)?.pratipadika as? MulaPratipadika)?.text) }) return emptyList()
         // ग्रामं पश्यन् गच्छति: one accusative, two sakarmaka actions. 1.4.49 fits both and word order is free,
         // so form cannot say whose karma it is; the program must.
         if (groups.size == 1 && verb >= 0 && finite != null) HistoryPhrase.ambiguous(
             "'${nearest.last().second.sourceText}' may be the karma of '${action.sourceText}' or of '${finite.sourceText}' (1.4.49); " +
-                "give each action its own karma", nearest.map { it.second } + listOf(action, finite))
+                "give each action its own karma. " + readings(nearest.last().second, action, finite), nearest.map { it.second } + listOf(action, finite))
         val nearer = verb < 0 || distance(nearest, at) < distance(nearest, verb)
         return nearest.map { it.first }.takeIf { groups.size > 1 || nearer }.orEmpty()
     }
+
+    /** Both readings, each written so that it is the only one. */
+    private fun readings(word: dev.panini.vyakaranam.ast.Pada, action: dev.panini.vyakaranam.ast.Pada?, finite: dev.panini.vyakaranam.ast.Pada): String {
+        val infinitive = ((action as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation)?.takeIf { it.krtAffix == KrtAffix.TUMUN }
+        val stem = word.sourceText.substringBeforeLast("+").trim()
+        // 2.3.65: beside a kṛt noun the object is in the genitive, and तुमर्थाच्च भाववचनात् (2.3.15) gives the noun the dative of a purpose.
+        val first = infinitive?.let { "$stem + ङस् ${(it.upasargas + it.dhatu.sourceText).joinToString(" + ")} + ल्युट् + ङे ${finite.sourceText}" }
+            ?: "${word.sourceText} ${action?.sourceText} in a sentence of its own"
+        return "1: it is what '${action?.sourceText}' acts on; write $first. 2: it is what '${finite.sourceText}' acts on; write ${word.sourceText} ${finite.sourceText} in a sentence of its own."
+    }
+
+    private fun nonFiniteRoot(action: dev.panini.vyakaranam.ast.Pada): dev.panini.dhatupatha.Dhatu? =
+        (((action as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation)?.dhatu ?: ((action as? SubantaPada)?.pratipadika as? KridantaPratipadika)?.dhatu)?.let(DhatuCache::resolve)
 
     private val wishing = setOf("इष्", "इषुँ", "इषँ", "शक्", "शकँ", "शकॢँ")
 

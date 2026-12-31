@@ -22,6 +22,7 @@ import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaLopa
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra157Shvi = BhvadiDhatus.all.single { it.id == "01.1165" }
 private val sutra157Plih = BhvadiDhatus.all.single { it.id == "01.0729" }
@@ -45,7 +46,7 @@ object ShvanUkshanPushanPlihanKledanSnehanMurdhanMajjanAryamanVishvapsanParijman
     rootReferences = setOf("उक्ष्", "पूष्"),
     pratyaya = "कनिन्",
     pratyayaSurface = "अन्",
-    itMarkers = setOf(ItMarker.KIT, ItMarker.I),
+    itMarkers = setOf(ItMarker.KIT, ItMarker.I, ItMarker.N),
     rootSamjnaMap = mapOf(
         sutra157Shvi.upadesha to Samjna.Rudhi("श्वन्"),
         "उक्ष्" to Samjna.Rudhi("उक्षन्"),
@@ -168,4 +169,20 @@ object ShvanUkshanPushanPlihanKledanSnehanMurdhanMajjanAryamanVishvapsanParijman
     isNipatita = true,
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     hindiExplanation = "यह सूत्र श्वन्, उक्षन्, पूषन्, प्लीहन्, क्लेदन्, स्नेहन्, मूर्धन्, मज्जन्, अर्यमन्, विश्वप्सन्, परिज्मन्, मातरिश्वन् और मघवन्—इन तेरह कनिन्-प्रत्ययान्त प्रातिपदिकों को निपातित करता है। कनिन् के क् और इ इत्संज्ञक होकर लुप्त होते हैं तथा अन् शेष रहता है; उद्धृत प्रथमा-एकवचन रूप क्रमशः श्वा आदि आकारान्त दिखाई देते हैं। श्वि के इ-लोप से श्वन् बनता है; उक्षन् और पूषन् के लिए वृत्ति कोई पृथक् धातु-क्रिया नहीं बताती, अतः केवल पाठगत धातु-सन्दर्भ रखे गए हैं। गतिवाचक प्लिहँ के इ का दीर्घ ई होकर प्लीहन् ‘कुक्षिरोग’ बनता है। क्लिदूँ और ष्णिहँ के इ का गुण ए होकर क्लेदन् ‘चन्द्र’ तथा स्नेहन् ‘सुहृद् अथवा चन्द्र’ बनते हैं। मुहँ में उपधा उ का दीर्घ ऊ, अन्तिम ह् का ध् आदेश और अन्तिम मूलस्वर के बाद रम् आगम का प्रभावी र् जोड़ने पर मूर्धन् बनता है। टुमस्जोँ के मज्ज् आधार से मज्जन् ‘अस्थिसार’ है। अर्य उपपदपूर्वक माङ् के आकार-लोप से अर्यमन्, विश्व उपपदपूर्वक प्सा के आकार-लोप से अग्नि-अर्थक विश्वप्सन्, और परि-पूर्वक जनीँ में उपधा अ-लोप तथा अन्तिम न् के म् आदेश से चन्द्र अथवा अग्नि-अर्थक परिज्मन् बनता है। मातरि उपपदपूर्वक श्वि के इ-लोप से मातरिश्वन् बनता है। पूजार्थक मह में ह् का घ् आदेश और वुक् आगम का प्रभावी व् जोड़ने पर इन्द्र-अर्थक मघवन् सिद्ध होता है। प्रत्येक स्पष्ट ध्वनि-क्रिया Varna के रूप में रखी गई है और जिन पदों का अर्थ वृत्ति नहीं बताती, उनके अर्थ अनुमान से नहीं जोड़े गए हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1165", "श्वि", "श्वन्", "कुत्ता", setOf(Linga.PUMS), stem = "श्व्"),
+        UnadiWord("01.0745", "उक्ष्", "उक्षन्", "बैल", setOf(Linga.PUMS)),
+        UnadiWord("01.0769", "पूष्", "पूषन्", "सूर्य", setOf(Linga.PUMS)),
+        UnadiWord("01.0729", "प्लिह्", "प्लीहन्", "तिल्ली", setOf(Linga.PUMS), stem = "प्लीह्"),
+        UnadiWord("04.0157", "क्लिद्", "क्लेदन्", "चन्द्र", setOf(Linga.PUMS), stem = "क्लेद्"),
+        UnadiWord("04.0097", "स्निह्", "स्नेहन्", "मित्र, चन्द्र", setOf(Linga.PUMS), stem = "स्नेह्"),
+        UnadiWord("04.0095", "मुह्", "मूर्धन्", "सिर", setOf(Linga.PUMS), stem = "मूर्ध्"),
+        UnadiWord("06.0151", "मस्ज्", "मज्जन्", "मज्जा", setOf(Linga.PUMS), stem = "मज्ज्"),
+        UnadiWord("03.0007", "मा", "अर्यमन्", "अर्यमा", setOf(Linga.PUMS), stem = "म्", before = "अर्य"),
+        UnadiWord("02.0050", "प्सा", "विश्वप्सन्", "अग्नि", setOf(Linga.PUMS), stem = "प्स्", before = "विश्व"),
+        UnadiWord("04.0044", "जन्", "परिज्मन्", "चन्द्र, अग्नि", setOf(Linga.PUMS), stem = "ज्म्", before = "परि"),
+        UnadiWord("01.1165", "श्वि", "मातरिश्वन्", "वायु", setOf(Linga.PUMS), stem = "श्व्", before = "मातरि"),
+        UnadiWord("01.0831", "मह्", "मघवन्", "इन्द्र", setOf(Linga.PUMS), stem = "मघव्"),
+    )
+}

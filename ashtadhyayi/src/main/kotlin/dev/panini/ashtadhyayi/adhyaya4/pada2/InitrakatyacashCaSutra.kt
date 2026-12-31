@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya4.pada2
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 4.2.51 इनित्रकट्यचश्च: खलिनी, गोत्रा, रथकट्या, beside खल्या, गव्या, रथ्या. */
+/**
+ * 4.2.51 इनित्रकट्यचश्च: खलिनी, गोत्रा, रथकट्या, beside खल्या, गव्या, रथ्या.
+ *
+ * Vārttika: `KhaladibhyaInirVartika`.
+ */
 object InitrakatyacashCaSutra : TaddhitaAffixSutra(
     "4.2.51", "इनित्रकट्यचश्च",
     "खल, गो, रथ से क्रम से इनि, त्र, कट्यच् भी होते हैं।",

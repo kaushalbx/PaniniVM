@@ -4,6 +4,10 @@ lexer grammar VyakaranamLexer;
 package dev.panini.parser;
 }
 
+// After a root of the कण्ड्वादि gaṇa यक् is part of the root (3.1.27); PaniniParser gives it this type.
+// वा + उण्: an affix that only the Uṇādipāṭha teaches needs no marker after its root; PaniniParser gives it the other type.
+tokens { KANDVADI_YAK, UNADI_PRATYAYA }
+
 // ============================================================================
 // संरचनाचिह्नानि
 // ============================================================================

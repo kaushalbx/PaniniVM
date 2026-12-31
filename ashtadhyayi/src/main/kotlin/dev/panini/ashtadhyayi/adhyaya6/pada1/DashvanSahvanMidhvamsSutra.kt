@@ -7,7 +7,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.1.12 दाश्वान् साह्वान् मीढ्वांश्च: दाश्, सह् and मिह् before क्वसु are not doubled and take no इट्: दाश्वान्, साह्वान्, मीढ्वान्. */
+/**
+ * 6.1.12 दाश्वान् साह्वान् मीढ्वांश्च: दाश्, सह् and मिह् before क्वसु are not doubled and take no इट्: दाश्वान्, साह्वान्, मीढ्वान्.
+ *
+ * Vārttikas: `CariCaliPatiVadinamVartika`, `HanterGhatvamCaVartika`, `KrnadinamKeVartika`.
+ */
 object DashvanSahvanMidhvamsSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.12", text = "दाश्वान् साह्वान् मीढ्वांश्च",
     hindiExplanation = "दाश्वस्, साह्वस् और मीढ्वस् क्वसु में निपातित हैं।",

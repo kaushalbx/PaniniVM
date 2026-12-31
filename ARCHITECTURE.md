@@ -108,7 +108,7 @@ capability approvals.
 - All 3,983 Aṣṭādhyāyī sūtras of the Kāśikā's numbering are registered (`cli --coverage`),
   across derivation,
   Sandhi, Samāsa, Kāraka, and Vibhakti scopes.
-- 33 declaratively registered Uṇādipāṭha sūtras.
+- The Uṇādipāṭha: all 748 sūtras have rules, and the 1,803 words they make are derived in a test.
 - Full classical non-Vedic coverage of Aṣṭādhyāyī 2.3 Vibhakti and
   1.4 Kāraka sūtras.
 - Classical nominal stem classes across three genders, pronouns, numerals, and

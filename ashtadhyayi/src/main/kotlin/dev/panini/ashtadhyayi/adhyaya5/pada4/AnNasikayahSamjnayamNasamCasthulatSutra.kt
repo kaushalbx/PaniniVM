@@ -16,6 +16,8 @@ import dev.panini.sutra.SutraType
 /**
  * 5.4.118 अञ्नासिकायाः संज्ञायां नसं चास्थूलात्: in a name नासिका takes अच् and becomes नस, but not after स्थूल.
  * द्रुणसः.
+ *
+ * Vārttika: `KhurakharabhyamNasVartika`.
  */
 object AnNasikayahSamjnayamNasamCasthulatSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.118",

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya8.pada4
 
+import dev.panini.ashtadhyayi.adhyaya8.pada3.abhyasaLength
 import dev.panini.ashtadhyayi.Ashtadhyayi
 import dev.panini.derivation.*
 import dev.panini.dhatupatha.DhatuPatha
@@ -35,7 +36,9 @@ object UpasargadAsamasePiSutra : Sutra<DerivationState, DerivationChange>(
         // A form starting with the upasarga नि (प्र + निनदति) has नि's न first, not the root's.
         val root = verb.sourceDhatuId?.let { DhatuPatha.find(it) }
         if (verb.varnas.getOrNull(0) == Vyanjana.NA && verb.varnas.getOrNull(1) == dev.panini.shiksha.Svara.I &&
-            root?.sourceSurface?.startsWith("नि") != true) return null
+            root?.sourceSurface?.startsWith("नि") != true &&
+            // प्रणिनाय: this नि is the root's own, doubled.
+            verb.abhyasaLength() == 0) return null
         return listOf(0, 1).firstOrNull { at ->
         (at == 0 || verb.varnas.firstOrNull() == dev.panini.shiksha.Svara.A) && verb.varnas.getOrNull(at) == Vyanjana.NA
     }
@@ -56,8 +59,12 @@ object UpasargadAsamasePiSutra : Sutra<DerivationState, DerivationChange>(
     internal fun isNashShanta(verb: DerivationTerm): Boolean {
         if (verb.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } != "णशँ") return false
         val nasal = rootNasal(verb) ?: return false
-        return verb.varnas.getOrNull(nasal + 2) == Vyanjana.SSA
+        return isShanta(verb, nasal)
     }
+
+    /** नष्, or नङ्क्ष् whose ष् has gone on to क् (8.2.41): षान्तभूतपूर्वस्यापि, प्रनङ्क्ष्यति (Kāśikā on 8.4.36). */
+    private fun isShanta(word: DerivationTerm, nasal: Int): Boolean = word.varnas.drop(nasal + 2)
+        .dropWhile { it == Vyanjana.NGA || it == dev.panini.shiksha.Ayogavaha.ANUSVARA }.firstOrNull().let { it == Vyanjana.SSA || it == Vyanjana.KA }
 
     internal fun intervenes(varna: Varna): Boolean =
         Ashtadhyayi.pratyaharaEngine.contains(Pratyahara.AT, varna) || varna in ku || varna in pu ||
@@ -71,7 +78,7 @@ object UpasargadAsamasePiSutra : Sutra<DerivationState, DerivationChange>(
     } ?: joinedVerb(state)?.let { joined ->
         // प्र + अनयत्: प्राणयत्. नश् with its ष् keeps न here too (8.4.36).
         if (!isNopadesha(joined.verb) || isNinsaNiksaNinda(joined.verb) ||
-            DhatuPatha.find(joined.verb.sourceDhatuId!!)?.upadesha == "णशँ" && joined.word.varnas.getOrNull(joined.rootAt + 2) == Vyanjana.SSA) return@let null
+            DhatuPatha.find(joined.verb.sourceDhatuId!!)?.upadesha == "णशँ" && isShanta(joined.word, joined.rootAt)) return@let null
         joined.nasalInReach(joined.rootAt)?.let { Target(joined.word.id, it) }
     }
 

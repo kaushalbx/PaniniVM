@@ -1,6 +1,7 @@
 package dev.panini.unadipatha.adhyaya1
 
 import dev.panini.core.ItMarker
+import dev.panini.core.Linga
 import dev.panini.dhatupatha.bhvadi.BhvadiDhatus
 import dev.panini.dhatupatha.bhvadi.DrshDhatu
 import dev.panini.dhatupatha.curadi.CuradiDhatus
@@ -15,6 +16,7 @@ import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra127Arj = BhvadiDhatus.all.single { it.id == "01.0256" }
 private val sutra127Drsh = DrshDhatu()
@@ -71,4 +73,13 @@ object ArjiDrshiKamyAmiPashiBadhamRjiPasiTukDhukDirghaHakarashCaSutra : UnadiSut
     meaning = Artha.Explanation("छः सूत्रनिर्दिष्ट धातुओं से छः पृथक् रूढ़ शब्द बनते हैं।"),
     hindiExplanation = "इस सूत्र में अर्ज्, दृश्, कम्, अम्, सौत्र पशि और बाध्—इन छः धातुओं के बाद कु प्रत्यय होता है; क् इत्संज्ञक होकर उ शेष रहता है। अर्ज् के स्थान पर ऋज् आदेश से ऋजु और दृश् के स्थान पर पश् आदेश से पशु बनता है। कम् में त्-आगम से कन्तु तथा अम् में ध्-आगम से अन्धु सिद्ध होता है। " +
         "सौत्र पशि के स्वर की दीर्घता से पांशु और बाध् के ध् को ह् आदेश करने से बाहु बनता है। टीका अम् के रोग तथा गति—दोनों पाठ स्वीकारती है, इसलिए दोनों धातुपाठ-प्रविष्टियाँ रखी गई हैं। अर्थ क्रमशः सीधा, पशु, कन्दर्प, कूप, धूलि और भुजा हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0256", "अर्ज्", "ऋजु", "सीधा", setOf(Linga.PUMS, Linga.NAPUMSAKA, Linga.STRI), stem = "ऋज्"),
+        UnadiWord("01.1143", "दृश्", "पशु", "पशु", setOf(Linga.PUMS), stem = "पश्"),
+        UnadiWord("01.0511", "कम्", "कन्तु", "कामदेव", setOf(Linga.PUMS), stem = "कन्त्"),
+        UnadiWord("01.0536", "अम्", "अन्धु", "कुआँ", setOf(Linga.PUMS), stem = "अन्ध्"),
+        UnadiWord("10.0107", "पंस्", "पांसु", "धूल", setOf(Linga.PUMS), stem = "पांस्"),
+        UnadiWord("01.0005", "बाध्", "बाहु", "भुजा", setOf(Linga.PUMS, Linga.STRI), stem = "बाह्"),
+    )
+}

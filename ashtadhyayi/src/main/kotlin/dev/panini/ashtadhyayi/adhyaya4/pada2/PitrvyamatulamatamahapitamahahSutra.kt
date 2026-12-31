@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya4.pada2
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 4.2.36 पितृव्यमातुलमातामहपितामहाः: पितृव्य, मातुल, पितामह, मातामह. */
+/**
+ * 4.2.36 पितृव्यमातुलमातामहपितामहाः: पितृव्य, मातुल, पितामह, मातामह.
+ *
+ * Vārttikas: `AverDugdheVartika`, `TilanNishphalatVartika`.
+ */
 object PitrvyamatulamatamahapitamahahSutra : TaddhitaAffixSutra(
     "4.2.36", "पितृव्यमातुलमातामहपितामहाः",
     "पितृ, मातृ से सूत्र के अर्थ में व्यत् होता है।",

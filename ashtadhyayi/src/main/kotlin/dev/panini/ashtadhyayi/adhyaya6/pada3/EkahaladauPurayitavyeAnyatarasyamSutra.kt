@@ -17,7 +17,7 @@ import dev.panini.sutra.UniversalSamasaTransformation
 object EkahaladauPurayitavyeAnyatarasyamSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.59",
     text = "एकहलादौ पूरयितव्येऽन्यतरस्याम्",
-    hindiExplanation = "जल से भरे जाने योग्य एक-हलादि उत्तरपद पर उदक के स्थान पर विकल्प से उद् होता है।",
+    hindiExplanation = "जल से भरे जाने योग्य एक-हलादि उत्तरपद पर उदक के स्थान पर विकल्प से उद होता है।",
     type = SutraType.VIBHASHA,
     chapter = 6,
     pada = 3,
@@ -33,5 +33,5 @@ object EkahaladauPurayitavyeAnyatarasyamSutra : Sutra<SamasaRuleContext, SamasaR
         SamasaSemanticRelation.WATER_FILLED in context.semanticRelations &&
         context.uttaraPada.varnas.firstOrNull() is Vyanjana &&
         context.uttaraPada.varnas.getOrNull(1) is Svara
-    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद्", "6.3.59")
+    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद", "6.3.59")
 }

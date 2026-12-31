@@ -16,6 +16,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.97: हृसृरुहियुषिभ्य इतिः
 object HrSrRuhiYusibhyaItihSutra : UnadiSutra(
@@ -70,4 +71,11 @@ object HrSrRuhiYusibhyaItihSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("हरित्, सरित्, रोहित् और योषित् इकारानुबन्धक इति-प्रत्ययान्त प्रातिपदिक हैं।"),
     hindiExplanation = "हृञ्, सृ, रुहँ और सौत्र युष् धातु के बाद इति प्रत्यय होता है। प्रत्यय का अन्तिम इ अनुबन्ध होकर लुप्त होता है और इत् शेष रहता है। हृ के ऋ का गुण अर् होकर हर् + इत् से हरित् बनता है; वृत्ति इसे ककुभ्, वर्ण तथा ‘तृणवाचिविशेष’ में रखती है, इसलिए इस पाठांश को बिना मनमाना विस्तार दिए सुरक्षित किया गया है। सृ के ऋ का गुण अर् होकर सरित् ‘नदी’ बनता है। रुह् के उ का गुण ओ होकर रोह् + इत् से रोहित् बनता है, जो मृगविशेष की स्त्री और भाष्य के अनुसार ऋश्य की मृगी है। युष् धातुपाठ में नहीं है; वृत्ति स्वयं उसे सौत्र कहती है। उसके उ का गुण ओ होकर योष् + इत् से स्त्रीलिङ्ग योषित् ‘नारी’ सिद्ध होता है। सृ की समान उपदेश वाली भ्वादि और जुहोत्यादि दोनों प्रविष्टियाँ सूत्र में गणनिर्देश न होने से सुरक्षित हैं।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.1046", "हृ", "हरित्", "दिशा", setOf(Linga.STRI)),
+        UnadiWord("01.1085", "सृ", "सरित्", "नदी", setOf(Linga.STRI)),
+        UnadiWord("01.0995", "रुह्", "रोहित्", "मृगी", setOf(Linga.STRI)),
+        UnadiWord(null, "युष्", "योषित्", "स्त्री", setOf(Linga.STRI)),
+    )
+}

@@ -14,7 +14,7 @@ import dev.panini.sutra.UniversalSamasaTransformation
 object PesamVasaVahanaDhisuCaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.58",
     text = "पेषंवासवाहनधिषु च",
-    hindiExplanation = "पेषम्, वास, वाहन और धि उत्तरपद होने पर उदक के स्थान पर उद् होता है।",
+    hindiExplanation = "पेषम्, वास, वाहन और धि उत्तरपद होने पर उदक के स्थान पर उद होता है।",
     type = SutraType.NITYA,
     chapter = 6,
     pada = 3,
@@ -28,5 +28,5 @@ object PesamVasaVahanaDhisuCaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     override fun matches(context: SamasaRuleContext) =
         hasFirst(context, "उदक") &&
         context.uttaraPada.upadesha in setOf("पेषम्", "पेषं", "वास", "वाहन", "धि")
-    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद्", "6.3.58")
+    override fun apply(context: SamasaRuleContext) = replaceFirst(context, "उद", "6.3.58")
 }

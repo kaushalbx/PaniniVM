@@ -13,6 +13,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.112: क्वादिभ्यः कित्
 object KvadibhyahKitSutra : UnadiSutra(
@@ -56,4 +57,11 @@ object KvadibhyahKitSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("कवर्गादि धातुओं से कित् ड-प्रत्ययान्त प्रातिपदिक बनते हैं।"),
     hindiExplanation = "‘क्वादिभ्यः’ की वृत्ति ‘कवर्गादिभ्यः’ कहती है: क्, ख्, ग्, घ् अथवा ङ् से आरम्भ होने वाले धातुओं के बाद पिछले सूत्र का ड प्रत्यय होता है और वह कित् होता है। कुणँ शब्दोपकरणयोः के कुण् आधार में ड जुड़कर कुण्ड बनता है। कमुँ कान्तौ में अनुनासिकान्त आधार का अ दीर्घ आ होता है और म् ण् में बदलकर काण् आधार देता है; काण् + ड = काण्ड। गुङ् के इत् ङ् के लोप से गु आधार रहता है और गु + ड = गुड होता है। घुणँ भ्रमणे के घुण् आधार से घुण्ड बनता है, जिसे वृत्ति भ्रमर बताती है। स्रोत कुण्डम् और काण्डम् को नपुंसकलिङ्ग तथा गुडः और घुण्डः को पुल्लिङ्ग में उद्धृत करता है। घुण्ड के भ्रमर-अर्थ के अतिरिक्त इस प्रविष्टि में कोई अर्थ नहीं दिया गया, इसलिए बाकी अर्थ अनुमान से नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("06.0061", "कुण्", "कुण्ड", "कुण्ड", setOf(Linga.NAPUMSAKA), barred = setOf("6.4.143", "6.4.15"), inferred = true),
+        UnadiWord("01.0511", "कम्", "काण्ड", "तना, भाग", setOf(Linga.PUMS, Linga.NAPUMSAKA), barred = setOf("6.4.143"), inferred = true),
+        UnadiWord("01.1100", "गु", "गुड", "गुड़", setOf(Linga.PUMS), barred = setOf("6.4.143"), inferred = true),
+        UnadiWord("06.0064", "घुण्", "घुण्ड", "भौंरा", setOf(Linga.PUMS), barred = setOf("6.4.143", "6.4.15"), inferred = true),
+    )
+}

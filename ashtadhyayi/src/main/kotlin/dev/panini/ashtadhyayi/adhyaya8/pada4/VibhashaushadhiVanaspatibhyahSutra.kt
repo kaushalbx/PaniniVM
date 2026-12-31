@@ -15,7 +15,9 @@ import dev.panini.sutra.SutraType
 /**
  * 8.4.6 विभाषौषधिवनस्पतिभ्यः: after a prior member naming a herb or a tree, optionally. Vārttika
  * द्व्यक्षरत्र्यक्षरेभ्य इति वक्तव्यम्: only one of two or three syllables. Kāśikā: दूर्वावणम् / दूर्वावनम्,
- * शिरीषवणम् / शिरीषवनम्. The meaning is supplied (OSHADHI_VANASPATI); the इरिकादि exceptions are not listed.
+ * शिरीषवणम् / शिरीषवनम्. The meaning is supplied (OSHADHI_VANASPATI).
+ *
+ * Vārttikas: `DvyaksharaTryaksharebhyahVartika`, `IrikadibhyahPratishedhaVartika`.
  */
 object VibhashaushadhiVanaspatibhyahSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.4.6",
@@ -33,7 +35,8 @@ object VibhashaushadhiVanaspatibhyahSutra : Sutra<DerivationState, DerivationCha
 ), DerivationSutra {
     private fun target(state: DerivationState) =
         if (DerivationalEnvironment.OSHADHI_VANASPATI !in state.context.environments) null
-        else vanaBoundary(state) { left -> left.varnas.count { it is Svara } in 2..3 }
+        else vanaBoundary(state) { left -> dev.panini.ashtadhyayi.vartika.adhyaya8.pada4.DvyaksharaTryaksharebhyahVartika.admits(left) &&
+            !dev.panini.ashtadhyayi.vartika.adhyaya8.pada4.IrikadibhyahPratishedhaVartika.forbids(left) }
     override fun matches(context: DerivationState) = target(context) != null
     override fun apply(context: DerivationState) = vanaNatva(context, requireNotNull(target(context)), sutra, "after a herb or tree")
 }

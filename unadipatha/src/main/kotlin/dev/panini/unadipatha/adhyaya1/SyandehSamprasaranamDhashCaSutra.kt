@@ -1,5 +1,7 @@
 package dev.panini.unadipatha.adhyaya1
 
+import dev.panini.core.ItMarker
+import dev.panini.core.Linga
 import dev.panini.dhatupatha.bhvadi.BhvadiDhatus
 import dev.panini.shiksha.Artha
 import dev.panini.shiksha.Samjna
@@ -7,6 +9,7 @@ import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.11: स्यन्देः संप्रसारणं धश्च
 object SyandehSamprasaranamDhashCaSutra : UnadiSutra(
@@ -39,4 +42,8 @@ object SyandehSamprasaranamDhashCaSutra : UnadiSutra(
     ),
     hindiExplanation = "स्यन्दूँ धातु के बाद पूर्वसूत्र से अनुवृत्त उ प्रत्यय होता है। सूत्र का ‘संप्रसारणम्’ पद धातु के य् को उसके इक्-वर्ण इ से बदलता है; अतः स्यन्द् से सिन्द् बनता है। " +
         "‘धश्च’ के विधान से द् के स्थान पर ध् आता है और उ प्रत्यय के योग से सिन्धु रूप सिद्ध होता है। सिन्धु रूढ़ रूप से देश, विशेष नदी, समुद्र अथवा सामान्य नदी का वाचक है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0865", "स्यन्द्", "सिन्धु", "समुद्र, नदी", setOf(Linga.PUMS, Linga.STRI), stem = "सिन्ध्"),
+    )
+}

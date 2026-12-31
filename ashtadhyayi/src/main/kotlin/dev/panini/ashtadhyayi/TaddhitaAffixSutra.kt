@@ -3,6 +3,14 @@ package dev.panini.ashtadhyayi
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
+import dev.panini.sutra.runtime.SutraSource
+
+/** Where [number] stands in the Aṣṭādhyāyī: 4.2.60 of `vartika:4.2.60:vidya-lakshana`. */
+internal fun placeOf(number: String) = number.removePrefix("vartika:").substringBefore(':')
+
+/** The source of [number], when it is a vārttika's. */
+internal fun vartikaSource(number: String, text: String): SutraSource? = if (!number.startsWith("vartika:")) null else placeOf(number).let {
+    SutraSource.Vartika(it, text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/${it.first()}/$it.htm") }
 
 /**
  * A sūtra of 4.1.76–5.4 that gives a taddhita affix in a sense the speaker states ([DerivationalContext.requestedMeaning]).
@@ -19,16 +27,20 @@ abstract class TaddhitaAffixSutra(
     blocks: Set<String> = emptySet(),
     /** The sūtra also teaches that the affix may go by लुक् (लुक् च): एकधुर beside एकधुरीण. */
     private val lukToo: Boolean = false,
+    /** A vārttika quoted under a heading whose senses are not its own (तीयादीकक् स्वार्थे under 4.2.8): the heading does not govern it. */
+    val ungoverned: Boolean = false,
 ) : Sutra<DerivationState, DerivationChange>(
     number = number, text = text, hindiExplanation = hindi,
     type = if (vibhasha) SutraType.VIBHASHA else if (general) SutraType.UTSARGA else SutraType.APAVADA,
-    chapter = number.substringBefore('.').toInt(), pada = number.split('.')[1].toInt(), optional = vibhasha || lukToo,
-    kramaValue = number.split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() },
+    chapter = placeOf(number).substringBefore('.').toInt(), pada = placeOf(number).split('.')[1].toInt(), optional = vibhasha || lukToo,
+    kramaValue = placeOf(number).split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() },
     role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION,
     priority = if (general) SutraPriority.UTSARGA else SutraPriority.APAVADA,
     // The sūtra that names the sense gives way to one that names its own stem (येन नाप्राप्ते).
     blocks = (if (lukToo) TaddhitaLuk.stemRules else emptySet()) + if (general) blocks else blocks + senses.mapNotNull(TaddhitaArtha.namedBy::get) - number,
 ), DerivationSutra {
+
+    override val source: SutraSource? get() = vartikaSource(number, text) ?: super.source
 
     /** Whether the sūtra is about this stem; the sense is already settled. */
     protected open fun applies(stem: DerivationTerm, state: DerivationState): Boolean = true
@@ -85,7 +97,7 @@ abstract class TaddhitaAffixSutra(
             // A word in तल् is feminine (तलन्तः): ता, as 5.1.119 gives it.
             val inFeminine = if (affix == "तल्") "ता" else if (feminine) mapOf("य" to "या", "त्र" to "त्रा", "कट्यच्" to "कट्या", "इनि" to "इनी", "वुन्" to "इका").getValue(affix) else null
             val term = if (inFeminine != null) DerivationTerm("taddhita", inFeminine, TermKind.PRATYAYA, upadesha = affix, createdBySutra = number)
-                else DerivationTerm("taddhita", when (affix) { "टिठन्" -> "ट्ठन्"; "ष्टरच्" -> "ष्तरच्"; else -> affix }, TermKind.PRATYAYA, upadesha = affix, createdBySutra = number,
+                else DerivationTerm("taddhita", when (affix) { "टिठन्" -> "ट्ठन्"; "ष्टरच्" -> "ष्तरच्"; "षेण्यण्" -> "षेन्यण्"; else -> affix }, TermKind.PRATYAYA, upadesha = affix, createdBySutra = number,
                     itProcessingPhase = ItProcessingPhase.RAW_UPADESHA)
             DerivationChange(shape(state.addTerm(term), stem, term).withSamjnas(setOf(SamjnaAssignment(term.id, Samjna.TADDHITA)))
                 .copy(stage = DerivationStage.PRATYAYA_SELECTED), "$number introduces $affix after ${stem.surface}.")
@@ -219,7 +231,7 @@ internal object TaddhitaArtha {
         DerivationalMeaning.PARIVRTA, DerivationalMeaning.UDDHRTA, DerivationalMeaning.SAMSKRTA_BHAKSHA, DerivationalMeaning.PAURNAMASI,
         DerivationalMeaning.DEVATA, DerivationalMeaning.SAMUHA, DerivationalMeaning.ADHYAYANA_VEDANA,
         DerivationalMeaning.APURVA_VACANA, DerivationalMeaning.SHAYITR_VRATA, DerivationalMeaning.BHRATR_ARTHA, DerivationalMeaning.PITR_ARTHA, DerivationalMeaning.VISHAYA_DESE,
-        DerivationalMeaning.PRAGATHA, DerivationalMeaning.SANGRAMA, DerivationalMeaning.KRIDA, DerivationalMeaning.ASYAM_KRIYA)
+        DerivationalMeaning.PRAGATHA, DerivationalMeaning.SANGRAMA, DerivationalMeaning.KRIDA, DerivationalMeaning.ASYAM_KRIYA, DerivationalMeaning.DUGDHA, DerivationalMeaning.NISHPHALA)
     /** 4.2.67–4.2.70, the four senses of a place-name. */
     val caturartha = setOf(DerivationalMeaning.ASMIN_ASTI_DESHA, DerivationalMeaning.NIRVRTTA_DESHA, DerivationalMeaning.NIVASA_DESHA, DerivationalMeaning.ADURABHAVA)
     /** 4.2.92 शेषे: 4.3.25–4.3.133. */

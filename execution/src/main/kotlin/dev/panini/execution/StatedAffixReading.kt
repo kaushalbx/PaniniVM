@@ -3,10 +3,12 @@ package dev.panini.execution
 import dev.panini.core.KrtAffix
 import dev.panini.core.Linga
 import dev.panini.derivation.DerivationalMeaning
+import dev.panini.derivation.SenseNames
 import dev.panini.derivation.StatedAffixes
 import dev.panini.derivation.StatedWord
 import dev.panini.derivation.StriPratyayaEngine
 import dev.panini.derivation.StriPratyayaRequest
+import dev.panini.derivation.UnadiWords
 import dev.panini.derivation.NominalStemFormation
 import dev.panini.derivation.lexicon.PaninianPratipadikaLexicon
 import dev.panini.dhatupatha.DhatuPatha
@@ -18,6 +20,7 @@ import dev.panini.vyakaranam.ast.PratipadikaVikara
 import dev.panini.vyakaranam.ast.StriVikara
 import dev.panini.vyakaranam.ast.SamasaPratipadika
 import dev.panini.vyakaranam.ast.TaddhitaVikara
+import dev.panini.vyakaranam.ast.UnadyantaPratipadika
 
 /** A word written as a stem, or a root, and an affix that a sūtra gives it: गर्ग + यञ् (4.1.105), कुम्भ-डुकृञ् + अण् (3.2.1). */
 object StatedAffixReading {
@@ -28,6 +31,7 @@ object StatedAffixReading {
     fun words(stem: Pratipadika): List<StatedWord>? = when (stem) {
         is SamasaPratipadika -> upapada(stem)
         is KridantaPratipadika -> if (KrtAffix.fromUpadesha(stem.krtPratyaya) in productive || stem.krtPratyaya in unread || !taught(stem.krtPratyaya)) null else root(stem, null)
+        is UnadyantaPratipadika -> UnadiWords.of(stem.dhatu.mulaDhatu, stem.unadiPratyaya, stem.upasargas).let { words -> if (words.isEmpty() || stem.vikaras.none { it is TaddhitaVikara && it.pratyaya !in ownReading }) words else built(words.first().stem, stem.vikaras) }
         is MulaPratipadika -> stem.vikaras.takeIf { all -> all.any { it is TaddhitaVikara } && all.none { it is TaddhitaVikara && it.pratyaya in ownReading } }?.let { all -> built(stem.text, all) }
         else -> null
     }
@@ -41,8 +45,8 @@ object StatedAffixReading {
                 val samjna = feminineAffix(vikara.pratyaya) ?: return emptyList()
                 stems = stems.mapNotNull { (stem, making) -> runCatching { StriPratyayaEngine().derive(StriPratyayaRequest(stem, samjna, sourceSuffixUpadeshas = making)).final.surface }.getOrNull()?.to(setOf(vikara.pratyaya)) }
             } else if (vikara is TaddhitaVikara) {
-                words = stems.flatMap { (stem, making) -> StatedAffixes.taddhita(stem, vikara.pratyaya, making) }
-                if (words.isEmpty() && vikaras.size == 1 && isRoot(text)) words = StatedAffixes.krt(text, vikara.pratyaya)
+                words = stems.flatMap { (stem, making) -> StatedAffixes.taddhita(stem, vikara.pratyaya, making, vikara.artha?.let(SenseNames::named)) }
+                if (words.isEmpty() && vikaras.size == 1 && vikara.artha == null && isRoot(text)) words = StatedAffixes.krt(text, vikara.pratyaya)
                 stems = words.map { it.stem to setOf(it.affix) }.distinct()
             }
         }
@@ -74,6 +78,7 @@ object StatedAffixReading {
         if (samasa.angas.size != 2) return null
         val before = (samasa.angas.first().pratipadika as? MulaPratipadika)?.takeIf { it.vikaras.isEmpty() }?.text ?: return null
         return when (val last = samasa.angas.last().pratipadika) {
+            is UnadyantaPratipadika -> UnadiWords.of(last.dhatu.mulaDhatu, last.unadiPratyaya, last.upasargas, before)
             is KridantaPratipadika -> if (taught(last.krtPratyaya)) root(last, before)?.ifEmpty { null } else null
             // अण् and क after a root are read as taddhitas by the grammar of the source, which does not know roots from stems.
             is MulaPratipadika -> last.vikaras.singleOrNull()?.takeIf { it is TaddhitaVikara && isRoot(last.text) }?.let { StatedAffixes.krt(last.text, (it as TaddhitaVikara).pratyaya, upapada = before) }

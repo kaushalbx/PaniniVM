@@ -10,7 +10,11 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 import dev.panini.sutra.UniversalSamasaTransformation
 
-/** 6.3.70: कारे सत्यागदस्य. */
+/**
+ * 6.3.70: कारे सत्यागदस्य.
+ *
+ * Vārttikas: `AstusatyagadasyaKaraVartika`, `BhrashtragnyorIndheVartika`, `DhenorBhavyayamVartika`, `DuhituhPutradVaVartika`, `GilagileCaVartika`, `GileGilasyaVartika`, `ItyeNabhyashasyaVartika`, `LokasyaPrneVartika`, `UshnabhadrayohKaraneVartika`.
+ */
 object KareSatyagadasyaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.70",
     text = "कारे सत्यागदस्य",

@@ -23,7 +23,7 @@ object SvadisvAsarvanamasthaneSutra : Sutra<DerivationState, DerivationChange>(
             context.isEligibleNonSarvanamasthanaSvadi(affix) &&
             context.samjnas.none { it.targetId == stem.id && it.samjna == Samjna.PADA } &&
             (context.samjnas.none { it.targetId == stem.id && it.samjna == Samjna.BHA } ||
-                affix.varnas.firstOrNull()?.let { it !is Svara && it != Vyanjana.YA } == true)
+                affix.upadesha != "रञ्" && affix.varnas.firstOrNull()?.let { it !is Svara && it != Vyanjana.YA } == true) // अग्नीधः शरणे रञ् भं च (vārttika on 4.3.120)
     }?.first
 
     override fun matches(context: DerivationState) = target(context) != null

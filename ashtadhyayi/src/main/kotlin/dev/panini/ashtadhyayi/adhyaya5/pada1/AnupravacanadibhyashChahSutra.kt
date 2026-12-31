@@ -3,7 +3,11 @@ package dev.panini.ashtadhyayi.adhyaya5.pada1
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 5.1.111 अनुप्रवचनादिभ्यश्छः: अनुप्रवचनीय, उत्थापनीय; by the vārttika स्वर्ग्य, यशस्य, आयुष्य, काम्य, धन्य. */
+/**
+ * 5.1.111 अनुप्रवचनादिभ्यश्छः: अनुप्रवचनीय, उत्थापनीय; by the vārttika स्वर्ग्य, यशस्य, आयुष्य, काम्य, धन्य.
+ *
+ * Vārttika: `PunyahavacanadibhyoLugVartika`.
+ */
 object AnupravacanadibhyashChahSutra : TaddhitaAffixSutra(
     "5.1.111", "अनुप्रवचनादिभ्यश्छः",
     "अनुप्रवचनादि से प्रयोजन अर्थ में छ, और वार्तिक से स्वर्गादि से यत् होता है।",

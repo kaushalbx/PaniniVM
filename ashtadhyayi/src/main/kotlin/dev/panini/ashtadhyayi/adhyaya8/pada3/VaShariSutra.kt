@@ -11,7 +11,7 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraStage
 import dev.panini.sutra.SutraType
-
+/** Vārttika: `KharpareShariVisargaLopaVartika`. */
 object VaShariSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.3.36",
     text = "वा शरि",

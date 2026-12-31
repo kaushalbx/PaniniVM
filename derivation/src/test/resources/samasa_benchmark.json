@@ -1875,8 +1875,8 @@
     ],
     "samasaType": "TATPURUSA",
     "outputLinga": "NAPUMSAKA",
-    "expectedStem": "उद्वाहन",
-    "expectedSurface": "उद्वाहनम्",
+    "expectedStem": "उदवाहन",
+    "expectedSurface": "उदवाहनम्",
     "classificationSutra": "2.2.8",
     "transformationSutras": "6.3.58",
     "forbiddenSutras": "6.3.57"

@@ -15,8 +15,10 @@ import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.toVarnas
 import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
+import dev.panini.unadipatha.UnadiRootPratyaya
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.72: कमिमनिजनिगाभायाहिभ्यश्च
 object KamiManiJaniGaBhaYaHibhyasCaSutra : UnadiSutra(
@@ -33,7 +35,6 @@ object KamiManiJaniGaBhaYaHibhyasCaSutra : UnadiSutra(
     ),
     pratyaya = "तु",
     pratyayaSurface = "तु",
-    itMarkers = setOf(ItMarker.KIT),
     blocksItAgama = true,
     rootSamjnaMap = mapOf(
         "कमुँ" to Samjna.Rudhi("कन्तु"),
@@ -80,5 +81,16 @@ object KamiManiJaniGaBhaYaHibhyasCaSutra : UnadiSutra(
     relatedSutraNumbers = setOf("1.71", "7.2.9"),
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("कन्तु आदि सात कित् तु-प्रत्ययान्त प्रातिपदिक वृत्ति में दिए अर्थों में प्रयुक्त होते हैं।"),
-    hindiExplanation = "पिछले सूत्र से कित् तु प्रत्यय की अनुवृत्ति लेकर यह सूत्र कमि, मनि, जनि, गा, भा, या और हि—इन सात धातुओं पर उसका विधान करता है; 7.2.9 के अनुसार इट्-आगम नहीं होता। कमुँ के कम् आधार में त् के सामने म् का न् होकर कन्तु बनता है, जिसका अर्थ कन्दर्प अथवा चित्त है। मनँ के मन् आधार से मन्तु ‘अपराध’ और जनीँ के जन् आधार से जन्तु ‘प्राणी’ बनता है। गा + तु से गातु बनता है, जिसे वृत्ति कोकिल, भृङ्ग, गन्धर्व और गायन का वाचक बताती है। भा वाले अपवाद में प्रत्यय के त् का न्-आदेश होकर भा + नु से भानु ‘आदित्य’ सिद्ध होता है। या + तु से यातु बनता है; यह पुल्लिङ्ग में अध्वग अथवा काल और नपुंसकलिङ्ग में रक्षस् का वाचक है, इसलिए दोनों लिङ्गार्थ अलग रखे गए हैं। हि में इ का गुण ए होकर हे + तु से हेतु ‘कारण’ बनता है; कित्त्व के बावजूद यह स्रोतसिद्ध औणादिक रूप अलग वर्णादेश के रूप में सुरक्षित है।",
-)
+    hindiExplanation = "पिछले सूत्र से तु प्रत्यय की अनुवृत्ति लेकर यह सूत्र कमि, मनि, जनि, गा, भा, या और हि—इन सात धातुओं पर उसका विधान करता है; 7.2.9 के अनुसार इट्-आगम नहीं होता। कमुँ के कम् आधार में त् के सामने म् का न् होकर कन्तु बनता है, जिसका अर्थ कन्दर्प अथवा चित्त है। मनँ के मन् आधार से मन्तु ‘अपराध’ और जनीँ के जन् आधार से जन्तु ‘प्राणी’ बनता है। गा + तु से गातु बनता है, जिसे वृत्ति कोकिल, भृङ्ग, गन्धर्व और गायन का वाचक बताती है। भा वाले अपवाद में प्रत्यय के त् का न्-आदेश होकर भा + नु से भानु ‘आदित्य’ सिद्ध होता है। या + तु से यातु बनता है; यह पुल्लिङ्ग में अध्वग अथवा काल और नपुंसकलिङ्ग में रक्षस् का वाचक है, इसलिए दोनों लिङ्गार्थ अलग रखे गए हैं। हि में इ का गुण ए होकर हे + तु से हेतु ‘कारण’ बनता है; कित्त्व के बावजूद यह स्रोतसिद्ध औणादिक रूप अलग वर्णादेश के रूप में सुरक्षित है।",
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0511", "कम्", "कन्तु", "कामदेव, चित्त", setOf(Linga.PUMS)),
+        UnadiWord("04.0073", "मन्", "मन्तु", "अपराध", setOf(Linga.PUMS)),
+        UnadiWord("04.0044", "जन्", "जन्तु", "प्राणी", setOf(Linga.PUMS)),
+        UnadiWord("01.1101", "गा", "गातु", "कोयल, भौंरा, गन्धर्व", setOf(Linga.PUMS)),
+        UnadiWord("02.0046", "भा", "भानु", "सूर्य", setOf(Linga.PUMS), affix = UnadiRootPratyaya("नु", "नु")),
+        UnadiWord("02.0044", "या", "यातु", "पथिक, काल", setOf(Linga.PUMS)),
+        UnadiWord("02.0044", "या", "यातु", "राक्षस", setOf(Linga.NAPUMSAKA)),
+        UnadiWord("05.0012", "हि", "हेतु", "कारण", setOf(Linga.PUMS)),
+    )
+}

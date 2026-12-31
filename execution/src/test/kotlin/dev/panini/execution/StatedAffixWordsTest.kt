@@ -44,9 +44,38 @@ class StatedAffixWordsTest {
         assertEquals("पञ्चन्", (run("गर्ग + अम् मुद्र् + णिच् + लोट् + सिप् ।") as ExecutionResult.Success).value)
     }
 
+    @Test fun `a word is asked which sutra makes it and what it means`() {
+        fun said(line: String) = (PaniniVM().eval("$line मुद्र् + णिच् + लोट् + सिप् ।", sessionKey = "s") as ExecutionResult.Success).value
+        assertEquals("4.1.105 गर्गादिभ्यो यञ्", said("गर्ग + यञ् + ङस् सूत्र + अम्"))
+        assertEquals("गोत्र", said("गर्ग + यञ् + ङस् अर्थ + अम्"))
+        assertEquals("3.2.1 कर्मण्यण्", said("कुम्भ-डुकृञ् + अण् + ङस् सूत्र + अम्"))
+        // The sense said before the word chooses among the sūtras that give it ठक्.
+        assertEquals("4.4.3 संस्कृतम्", said("संस्कृत + ङि अर्थ + ङि दधि + ठक् + ङस् सूत्र + अम्"))
+        assertEquals("संस्कृत", said("संस्कृत + ङि अर्थ + ङि दधि + ठक् + ङस् अर्थ + अम्"))
+    }
+
+    @Test fun `a sense named by a verb is quoted`() {
+        fun said(line: String) = (PaniniVM().eval("$line मुद्र् + णिच् + लोट् + सिप् ।", sessionKey = "s") as ExecutionResult.Success).value
+        val plays = "दिवुँ + लट् + तिप् इति अर्थ + ङि अक्ष + ठक् + ङस्"
+        assertEquals("दीव्यति", said("$plays अर्थ + अम्"))
+        assertEquals("4.4.2 तेन दीव्यति खनति जयति जितम्", said("$plays सूत्र + अम्"))
+        // The sense may be said as the sūtra has it: तेन दीव्यति.
+        assertEquals("दीव्यति", said("तद् + टा $plays अर्थ + अम्"))
+        // One root with a prefix, and one in the ātmanepada.
+        assertEquals("4.4.5 तरति", said("तॄ + लट् + तिप् इति अर्थ + ङि उडुप + ठक् + ङस् सूत्र + अम्"))
+        assertEquals("4.4.8 चरति", said("चरँ + लट् + तिप् इति अर्थ + ङि दधि + ठक् + ङस् सूत्र + अम्"))
+        assertEquals("4.2.59 तदधीते तद्वेद", said("तद् + अम् अधि + इङ् + लट् + त इति अर्थ + ङि व्याकरण + अण् + ङस् सूत्र + अम्"))
+        // The words before the sense are the sentence's own, and every word of it is said.
+        assertEquals("जनः दीव्यति इति अर्थे आक्षिकम् पश्यति",
+            PvmUktiSadhaka().certify("जन + सुँ दिवुँ + लट् + तिप् इति अर्थ + ङि अक्ष + ठक् + अम् दृशिँर् + लट् + तिप् ।").joinToString(" ") { it.surface })
+        assertEquals(emptyList(), PrakriyaScriptValidator.validate("जन + सुँ दिवुँ + लट् + तिप् इति अर्थ + ङि अक्ष + ठक् + अम् दृशिँर् + लट् + तिप् ।").map { it.code })
+    }
+
     @Test fun `an affix no sutra gives is a warning`() {
         fun codes(source: String) = PrakriyaScriptValidator.validate(source).map { it.code to it.offendingText }
         assertEquals(listOf<Pair<String?, String?>>("AFFIX_NOT_TAUGHT" to "राम + यञ् + सुँ"), codes("राम + यञ् + सुँ वन + अम् गमॢँ + लट् + तिप् ।"))
+        assertEquals(emptyList(), codes("गोत्र + ङि अर्थ + ङि गर्ग + यञ् + सुँ वन + अम् गमॢँ + लट् + तिप् ।"))
+        assertEquals(listOf<String?>("AFFIX_NOT_TAUGHT"), codes("विकार + ङि अर्थ + ङि गर्ग + यञ् + सुँ वन + अम् गमॢँ + लट् + तिप् ।").map { it.first })
         assertEquals(emptyList(), codes("गर्ग + यञ् + सुँ वन + अम् गमॢँ + लट् + तिप् ।"))
     }
 }

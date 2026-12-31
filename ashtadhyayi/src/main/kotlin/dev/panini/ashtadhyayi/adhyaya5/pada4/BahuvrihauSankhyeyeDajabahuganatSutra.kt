@@ -15,6 +15,8 @@ import dev.panini.sutra.SutraType
 /**
  * 5.4.73 बहुव्रीहौ संख्येये डजबहुगणात्: a bahuvrīhi whose referent is numbered takes डच्, but not with बहु or गण;
  * the spelling alone is not enough. उपदशाः.
+ *
+ * Vārttika: `NistrimshadyarthamDacVartika`.
  */
 object BahuvrihauSankhyeyeDajabahuganatSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "5.4.73",

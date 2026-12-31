@@ -65,7 +65,7 @@ class PvmCompletionContributor : CompletionContributor() {
         }
 
         private val unadiMarker = listOf(
-            Triple("उणादि", "उणादि-व्युत्पत्तिः", "Continue as उणादि(<pratyaya>); Uṇādipāṭha supplies the derivation data"),
+            Triple("उणादि", "उणादि-व्युत्पत्तिः", "For an affix that Pāṇini teaches too, continue as उणादि(<pratyaya>); Uṇādipāṭha supplies the derivation data"),
         )
 
         private val supAffixes = SupAffix.entries.map {
@@ -242,7 +242,7 @@ class PvmCompletionContributor : CompletionContributor() {
                 .subSequence(0, parameters.offset.coerceAtMost(parameters.editor.document.textLength))
                 .toString()
             val beforeCurrentToken = sourceBeforeCaret.dropLastWhile {
-                it.isLetter() || Character.getType(it) == Character.NON_SPACING_MARK.toInt()
+                it.isLetter() || Character.getType(it) == Character.NON_SPACING_MARK.toInt() || Character.getType(it) == Character.COMBINING_SPACING_MARK.toInt()
             }
             val afterSegmentSeparator = beforeCurrentToken.trimEnd().endsWith('+')
 
@@ -291,7 +291,8 @@ class PvmCompletionContributor : CompletionContributor() {
                 }
                 // The taddhitas a sūtra gives to this very stem come with their word and sūtra; the rest of the catalog follows.
                 val taught = dev.panini.execution.AffixSuggestions.after(beforeCurrentToken) { com.intellij.openapi.progress.ProgressManager.checkCanceled() }
-                    .filter { parserAccepts(it.affix) }
+                    // उणादि(मनिन्) is several tokens; whether it may stand here is decided by its first.
+                    .filter { parserAccepts(it.affix.substringBefore('(')) }
                 taught.forEach { given ->
                     result.addElement(com.intellij.codeInsight.completion.PrioritizedLookupElement.withPriority(
                         buildLookup(given.affix, "${given.word} · ${given.sutra}", given.sense, bold = true), 50.0))

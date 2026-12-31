@@ -8,6 +8,8 @@ import dev.panini.sutra.*
 /**
  * 6.1.94 एङि पररूपम् — an अवर्ण-final upasarga before an एङ्-initial dhātu takes the following
  * vowel (पररूप), against 6.1.88's vṛddhi and 6.1.87's guṇa: प्र + एजते → प्रेजते.
+ *
+ * Vārttikas: `EmannadishuChandasiVartika`, `OtvoshthayohSamaseVartika`, `ShakandhvadishuPararupamVartika`, `SimantahKesheshuVartika`.
  */
 object EngiPararupamSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.94", text = "एङि पररूपम्",

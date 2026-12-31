@@ -62,6 +62,7 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms[stemIndex].sourceDhatuId?.let { id ->
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.sourceVarnas?.lastOrNull() != Svara.A } == true) return false
         if (affix.upadesha == "चिण्" && !affix.itProcessingPending) return true // अवधि
+        if (affix.upadesha == "यक्" && !affix.itProcessingPending) return true // कण्डूय्यते; यक् is ārdhadhātuka by 3.4.114.
         if (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty()) return true
         // An āśīrliṅ ending is ārdhadhātuka by 3.4.116: वध्यात्.
         return affix.matchesAffix(SanadiAffix.NIC) || affix.upadesha == "यङ्" || context.effectiveContext.isAshirling ||

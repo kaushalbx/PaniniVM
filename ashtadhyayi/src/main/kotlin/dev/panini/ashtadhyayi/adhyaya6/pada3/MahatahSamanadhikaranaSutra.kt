@@ -17,6 +17,8 @@ import dev.panini.sutra.SutraType
  * Sūtra 6.3.46: आन्महतः समानाधिकरणजातीययोः.
  * Prescribes substitution of mahā for mahat before co-referential or jātīya terms.
  * Example: महाराजः (mahārājaḥ), महापुरुषः (mahāpuruṣaḥ).
+ *
+ * Vārttika: `GhasakaravishishteshuVartika`.
  */
 object MahatahSamanadhikaranaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.46",

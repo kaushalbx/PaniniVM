@@ -8,6 +8,7 @@ import dev.panini.derivation.DerivationStage
 import dev.panini.derivation.DerivationState
 import dev.panini.derivation.DerivationSutra
 import dev.panini.derivation.TermKind
+import dev.panini.derivation.taughtAt
 import dev.panini.sutra.Sutra
 import dev.panini.sutra.SutraAction
 import dev.panini.sutra.SutraRole
@@ -38,9 +39,10 @@ object KitiCaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean {
         if (sutra in context.blockedSutras) return false // 7.3.1–7.3.31 have placed the vṛddhi
         val pratyaya = context.terms.lastOrNull { it.kind == TermKind.PRATYAYA } ?: return false
-        if (pratyaya.id == "krt" || pratyaya.createdBySutra?.startsWith("3.") == true && context.terms.any { it.kind == TermKind.DHATU }) return false // a kṛt affix is no taddhita: प्रलापिन्
+        if (pratyaya.id == "krt" || pratyaya.taughtAt().firstOrNull() == 3 && context.terms.any { it.kind == TermKind.DHATU }) return false // a kṛt affix is no taddhita: प्रलापिन्
         // A sanādi affix (क्यङ् of 3.1.11) is no taddhita: श्येनायते, not *श्यैनायते.
-        if (dev.panini.derivation.SanadiAffixes.contains(pratyaya.upadesha ?: "")) return false
+        // The यक् of 5.1.128 is one, though that of 3.1.27 is written alike: सैनापत्य.
+        if (pratyaya.taughtAt().firstOrNull() !in 4..5 && dev.panini.derivation.SanadiAffixes.contains(pratyaya.upadesha ?: "")) return false
         val isTaddhita = "4.1.76" in context.activeAdhikaras ||
             initialVrddhiTaddhitaIdentities.any(pratyaya::hasCurrentAffix)
         if (!isTaddhita) return false

@@ -1,12 +1,14 @@
 package dev.panini.unadipatha.adhyaya1
 
 import dev.panini.core.ItMarker
+import dev.panini.core.Linga
 import dev.panini.dhatupatha.bhvadi.BhvadiDhatus
 import dev.panini.shiksha.Artha
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 // 1.13: ईषेः किच्च
 object IshehKicCaSutra : UnadiSutra(
@@ -28,4 +30,8 @@ object IshehKicCaSutra : UnadiSutra(
     meaning = Artha.Rudhi("इषु", "arrow"),
     hindiExplanation = "गतिहिंसादर्शनार्थक ईषँ धातु के बाद उ प्रत्यय होता है और सूत्र के ‘किच्च’ विधान से यह प्रत्यय कित् माना जाता है। साथ ही धातु के आदि ई-वर्ण के स्थान पर ह्रस्व इ-वर्ण आता है। " +
         "इस प्रकार ईष् से इष् और उ प्रत्यय के योग से इषु शब्द सिद्ध होता है। टीका में ‘ईषते—हिनस्ति’ कहा गया है; इषु रूढ़ रूप से बाण का वाचक है।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("01.0695", "ईष्", "इषु", "बाण", setOf(Linga.PUMS, Linga.STRI), stem = "इष्"),
+    )
+}

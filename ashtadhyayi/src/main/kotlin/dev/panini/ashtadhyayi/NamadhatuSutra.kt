@@ -40,4 +40,4 @@ abstract class NamadhatuSutra(
  * vowel before it is not lengthened: कलयति.
  */
 internal fun DerivationState.nounBeforeNi(): DerivationTerm? = terms.takeIf { it.size == 2 }?.let { (stem, affix) ->
-    stem.takeIf { it.kind == TermKind.PRATIPADIKA && affix.upadesha in setOf("णिच्", "णिङ्") && !affix.itProcessingPending && affix.varnas.firstOrNull() == Svara.I } }
+    stem.takeIf { "vartika:3.1.25:apuk" !in appliedSutras && !dev.panini.ashtadhyayi.vartika.adhyaya3.pada1.ArthaVedaSatyanamApugVartika.matches(this) && it.kind == TermKind.PRATIPADIKA && affix.upadesha in setOf("णिच्", "णिङ्") && !affix.itProcessingPending && affix.varnas.firstOrNull() == Svara.I } }

@@ -13,6 +13,7 @@ import dev.panini.unadipatha.UnadiLexicalAttestation
 import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaExpansion
+import dev.panini.unadipatha.UnadiWord
 
 // 1.94: मृग्रोरुतिः
 object MrGrorUtihSutra : UnadiSutra(
@@ -47,4 +48,9 @@ object MrGrorUtihSutra : UnadiSutra(
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     meaning = Artha.Explanation("मरुत् और गरुत् इकारानुबन्धक उति-प्रत्ययान्त प्रातिपदिक हैं; गरुत् पक्ष का वाचक है।"),
     hindiExplanation = "मृङ् और गॄ धातुओं के बाद उति प्रत्यय होता है। प्रत्यय का अन्तिम इ अनुबन्ध होकर लुप्त होता है और सुनाई देने वाला अंश उत् रहता है। मृङ् के मृ आधार में ऋ का गुण अर्—अ और र् का क्रमबद्ध Varna-विस्तार—होने से मर् + उत् = मरुत् बनता है। गॄ के ॠ का गुण भी अर् होकर गर् + उत् = गरुत् सिद्ध होता है, जिसे वृत्ति पक्ष अर्थात् पंख कहती है। वृत्ति मरुत् का कोई अर्थ या लिङ्ग यहाँ नहीं बताती, इसलिए प्रसिद्ध कोशार्थ इस नियम में अनुमान से नहीं जोड़े गए।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("06.0139", "मृ", "मरुत्", "वायु", setOf(Linga.PUMS)),
+        UnadiWord("06.0146", "गॄ", "गरुत्", "पंख", setOf(Linga.PUMS)),
+    )
+}

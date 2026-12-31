@@ -43,7 +43,7 @@ class PaniniParser(
             removeErrorListeners()
             addErrorListener(errors)
         }
-        val grammar = VyakaranamParser(CommonTokenStream(lexer)).apply {
+        val grammar = VyakaranamParser(CommonTokenStream(lexer).also(AffixMarking::mark)).apply {
             removeErrorListeners()
             addErrorListener(errors)
             interpreter.predictionMode = PredictionMode.LL

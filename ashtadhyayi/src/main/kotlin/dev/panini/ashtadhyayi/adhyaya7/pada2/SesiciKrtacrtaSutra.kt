@@ -25,10 +25,10 @@ object SesiciKrtacrtaSutra : Sutra<DerivationState, DerivationChange>(
     private val named = setOf("06.0171", "07.0010", "06.0049", "07.0008", "07.0009", "04.0010")
 
     private fun index(context: DerivationState): Int? {
-        if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.effectiveContext.requestedSanadi.isNotEmpty()) return null
+        if (context.allEffectiveTerms.any { it.id == "it-agama" } || context.effectiveContext.requestedSanadi.any { it != "सन्" }) return null
         val at = context.terms.indexOfFirst { it.upadesha in setOf("स्य", "लृट्", "लृङ्") ||
             // The सीयुट् of āśīrliṅ begins with स् too: छृत्सीष्ट, छर्दिषीष्ट.
-            context.effectiveContext.isAshirling && it.id == "siyut" && !it.itProcessingPending && it.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA }
+            it.upadesha == "सन्" && it.kind == TermKind.PRATYAYA && !it.itProcessingPending || context.effectiveContext.isAshirling && it.id == "siyut" && !it.itProcessingPending && it.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.SA }
         return at.takeIf { it > 0 && context.terms[it - 1].sourceDhatuId in named && context.terms[it - 1].itStatus != ItStatus.ANIT && sutra !in context.terms[it].establishedBySutras }
     }
 

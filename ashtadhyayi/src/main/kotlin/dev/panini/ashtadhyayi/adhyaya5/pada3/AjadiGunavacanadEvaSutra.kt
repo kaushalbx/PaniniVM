@@ -7,7 +7,7 @@ import dev.panini.derivation.*
 object AjadiGunavacanadEvaSutra : TaddhitaAffixSutra(
     "5.3.58", "अजादी गुणवचनादेव",
     "इष्ठन् और ईयसुन् गुणवाची से ही होते हैं।",
-    setOf(DerivationalMeaning.VIBHAJYA, DerivationalMeaning.ATISHAYANA), listOf("इष्ठन्"), vibhasha = true, blocks = setOf("5.3.55", "5.3.57"),
+    setOf(DerivationalMeaning.VIBHAJYA, DerivationalMeaning.ATISHAYANA), listOf("इष्ठन्", "ईयसुँन्"), vibhasha = true, blocks = setOf("5.3.55", "5.3.57"),
 ) {
     override fun applies(stem: DerivationTerm, state: DerivationState) = state.says(DerivationalEnvironment.GUNA_VACANA) || stem.isIn("प्रशस्य", "वृद्ध", "अन्तिक", "बाढ", "युवन्", "अल्प")
     override fun affixesFor(stem: DerivationTerm, state: DerivationState) = listOf(if (state.context.requestedMeaning == DerivationalMeaning.ATISHAYANA) "इष्ठन्" else "ईयसुँन्")

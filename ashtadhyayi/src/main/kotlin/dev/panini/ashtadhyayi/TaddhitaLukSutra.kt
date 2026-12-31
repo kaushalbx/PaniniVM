@@ -11,7 +11,7 @@ internal object TaddhitaLuk {
         "7.3.50", "7.3.51", "6.4.144", "6.4.146", "6.4.148", "6.4.151", "7.3.111", "7.4.13", "8.2.7", "8.2.30", "8.2.39", "8.4.56")
 
     /** The sūtras that elide by लुक्; लुप् (4.2.4, 4.2.81, 4.3.166 …) keeps the feminine affix of the stem (1.2.51). */
-    val byLuk = setOf("2.4.58", "2.4.59", "2.4.60", "2.4.62", "2.4.63", "2.4.64", "2.4.65", "2.4.66", "2.4.69", "2.4.70", "4.1.88", "4.1.176", "4.1.177", "4.2.64", "4.2.65", "4.3.34", "4.3.35", "4.3.36", "4.3.37", "4.3.107", "4.3.163", "4.4.24", "4.4.79", "5.1.28", "5.1.29", "5.1.30",
+    val byLuk = setOf("vartika:5.1.111:punyahavacanadibhyo-luk", "2.4.58", "2.4.59", "2.4.60", "2.4.62", "2.4.63", "2.4.64", "2.4.65", "2.4.66", "2.4.69", "2.4.70", "4.1.88", "4.1.176", "4.1.177", "4.2.64", "4.2.65", "4.3.34", "4.3.35", "4.3.36", "4.3.37", "4.3.107", "4.3.163", "4.4.24", "4.4.79", "5.1.28", "5.1.29", "5.1.30",
         "5.1.31", "5.1.55", "5.1.88", "5.1.89")
 }
 
@@ -37,10 +37,12 @@ abstract class TaddhitaLukSutra(
     number: String, text: String, hindi: String, private val senses: Set<DerivationalMeaning>, vibhasha: Boolean = false, blocks: Set<String> = emptySet(),
 ) : Sutra<DerivationState, DerivationChange>(
     number = number, text = text, hindiExplanation = hindi, type = if (vibhasha) SutraType.VIBHASHA else SutraType.APAVADA,
-    chapter = number.substringBefore('.').toInt(), pada = number.split('.')[1].toInt(), optional = vibhasha,
-    kramaValue = number.split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() },
+    chapter = placeOf(number).substringBefore('.').toInt(), pada = placeOf(number).split('.')[1].toInt(), optional = vibhasha,
+    kramaValue = placeOf(number).split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() },
     role = SutraRole.Vidhi, action = SutraAction.LOPA, scope = SutraScope.DERIVATION, priority = SutraPriority.APAVADA, blocks = blocks + TaddhitaLuk.stemRules,
 ), DerivationSutra, StandingNishedha {
+    override val source: dev.panini.sutra.runtime.SutraSource? get() = vartikaSource(number, text) ?: super.source
+
     protected abstract fun applies(stem: DerivationTerm, affix: DerivationTerm, state: DerivationState): Boolean
 
     /** Once the stem is called भ or पद before the affix, the affix has stayed. */

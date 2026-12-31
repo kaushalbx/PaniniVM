@@ -60,7 +60,7 @@ object AtaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
         if ("7.4.1" in context.appliedSutras || "7.4.3" in context.appliedSutras) return false
         if ("6.4.48" in context.appliedSutras) return false
         if (dev.panini.ashtadhyayi.adhyaya7.pada3.NodattopadeshasyaMantasyaSutra.forbids(context, stem, affix) ||
-            dev.panini.ashtadhyayi.adhyaya7.pada3.JanivadhyoshCaSutra.forbids(stem, affix)) return false
+            "7.3.35" !in context.blockedSutras && dev.panini.ashtadhyayi.adhyaya7.pada3.JanivadhyoshCaSutra.forbids(stem, affix)) return false
         // The नुम् of 7.1.61, 7.1.63 and 7.1.64 leaves the अ no upadhā: रन्धक, जम्भक, रम्भक, लम्भक. (लाभ has none by 7.1.67.)
         if (dev.panini.ashtadhyayi.adhyaya7.pada1.takesNumBeforeAcKrt(stem, affix)) return false
         // The guṇa of 7.3.85 is not lengthened again: जागरयति (Kāśikā on 7.3.85).

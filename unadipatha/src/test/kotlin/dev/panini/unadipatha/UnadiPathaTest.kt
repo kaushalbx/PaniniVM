@@ -4,7 +4,6 @@ import dev.panini.core.ItMarker
 import dev.panini.core.Linga
 import dev.panini.core.SanadiAffix
 import dev.panini.dhatupatha.adadi.VaaDhatu
-import dev.panini.dhatupatha.bhvadi.PumsDhatu
 import dev.panini.dhatupatha.tanadi.KruDhatu
 import dev.panini.shiksha.Artha
 import dev.panini.shiksha.Accent
@@ -53,7 +52,7 @@ class UnadiPathaTest {
 
     @Test
     fun `structured source migration starts in canonical order`() {
-        assertEquals((1..157).map { "1.$it" }, UnadiPatha.modeledSourceSutras.map { it.number })
+        assertEquals(UnadiPathaCatalog.sutras.map { it.number }, UnadiPatha.modeledSourceSutras.map { it.number })
         UnadiPatha.modeledSourceSutras.forEach { modeled ->
             val source = UnadiPathaCatalog.find(modeled.number)
             assertEquals(source?.text, modeled.text)
@@ -69,13 +68,15 @@ class UnadiPathaTest {
 
     @Test
     fun `canonical sutras contain no source-only placeholders`() {
-        assertEquals(157, UnadiPatha.sutras.size)
+        assertEquals(748, UnadiPatha.sutras.size)
         assertTrue(
-            UnadiPatha.sutras.all { sutra ->
+            UnadiAdhyaya1Registry.modeledSutras.all { sutra ->
                 sutra.pratyayaSurface.isNotEmpty() ||
                     (sutra.rootPratyayaMap.isNotEmpty() && sutra.rootPratyayaMap.values.all { it.surface.isNotEmpty() })
             },
         )
+        // Only the sūtras that extend another one (बहुलमन्यत्रापि) or change the one before give no word of their own.
+        assertEquals(setOf("2.23", "2.66", "4.222"), UnadiPatha.sutras.filterIsInstance<UnadiShabdaSutra>().filter { it.words.isEmpty() }.map { it.number }.toSet())
         assertEquals(UnadiPatha.sutras.map { it.number }, UnadiPatha.sutras.map { it.number }.distinct())
     }
 
@@ -1192,7 +1193,7 @@ class UnadiPathaTest {
     fun `sutra 1 72 models seven tu outputs and separates yatu genders`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.72" }
         assertEquals(7, sutra.roots.size)
-        assertEquals(setOf(ItMarker.KIT), sutra.itMarkers)
+        assertTrue(sutra.itMarkers.isEmpty())
         assertTrue(sutra.blocksItAgama)
         assertEquals(
             setOf("कन्तु", "मन्तु", "जन्तु", "गातु", "भानु", "यातु", "हेतु"),
@@ -1270,7 +1271,7 @@ class UnadiPathaTest {
     fun `sutra 1 78 removes cit c and preserves both catuh outputs`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.78" }
         assertEquals("चतु", sutra.pratyaya)
-        assertEquals("तु", sutra.pratyayaSurfaceVarnas.toDevanagari())
+        assertEquals("अतु", sutra.pratyayaSurfaceVarnas.toDevanagari())
         assertEquals(setOf(ItMarker.CIT), sutra.itMarkers)
         assertEquals(setOf("एधतु", "वहतु"), sutra.rootOutputVarnas.values.map { it.toDevanagari() }.toSet())
         assertEquals(
@@ -1295,7 +1296,7 @@ class UnadiPathaTest {
     fun `sutra 1 80 applies vrddhi and derives jaivatrka`() {
         val sutra = UnadiPatha.sutras.single { it.number == "1.80" }
         assertEquals("आतृक", sutra.pratyayaSurfaceVarnas.toDevanagari())
-        assertEquals(setOf(ItMarker.NIT), sutra.itMarkers)
+        assertEquals(setOf(ItMarker.NIT, ItMarker.N), sutra.itMarkers)
         assertEquals(
             UnadiVarnaSubstitution(Svara.II, Svara.AI),
             sutra.rootMorphology.getValue("जीवँ").varnaSubstitutions.single(),
@@ -2585,7 +2586,7 @@ class UnadiPathaTest {
         assertEquals(setOf("मी"), sutra.rootReferences)
         assertEquals("वण्", sutra.pratyaya)
         assertEquals("व", sutra.pratyayaSurfaceVarnas.toDevanagari())
-        assertEquals(setOf(ItMarker.N), sutra.itMarkers)
+        assertTrue(sutra.itMarkers.isEmpty())
         assertEquals(setOf("शेव", "यह्व", "जिह्वा", "ग्रीवा", "आप्वा", "मीवा"), sutra.rootOutputVarnas.values.map { it.toDevanagari() }.toSet())
         val sheva = sutra.rootMorphology.getValue("शीङ्")
         assertEquals(Accent.UDATTA, sheva.assignedAccent)
@@ -2620,7 +2621,7 @@ class UnadiPathaTest {
         val sutra154 = UnadiPatha.sutras.single { it.number == "1.154" }
         assertEquals("कनिन्", sutra154.pratyaya)
         assertEquals("अन्", sutra154.pratyayaSurfaceVarnas.toDevanagari())
-        assertEquals(setOf(ItMarker.KIT, ItMarker.I), sutra154.itMarkers)
+        assertEquals(setOf(ItMarker.KIT, ItMarker.I, ItMarker.N), sutra154.itMarkers)
         assertEquals(setOf("युवन्", "वृषन्", "तक्षन्", "राजन्", "धन्वन्", "द्युवन्", "प्रतिदिवन्"), sutra154.rootOutputVarnas.values.map { it.toDevanagari() }.toSet())
         assertEquals(setOf("प्रति"), sutra154.rootMorphology.getValue("दिवूँ").requiredUpasargas.map { it.toDevanagari() }.toSet())
 
@@ -2655,7 +2656,7 @@ class UnadiPathaTest {
 
     @Test
     fun `nit and initial udatta continue from sutra 1 9 through current range`() {
-        UnadiPatha.sutras.filter { it.number.substringAfter('.').toInt() in 9..18 }.forEach { sutra ->
+        UnadiAdhyaya1Registry.modeledSutras.filter { it.number.substringAfter('.').toInt() in 9..18 }.forEach { sutra ->
             assertTrue(ItMarker.N in sutra.itMarkers, "${sutra.number} must retain नित्")
             assertEquals(Accent.UDATTA, sutra.assignedAccent, sutra.number)
             assertEquals(0, sutra.accentVowelIndex, sutra.number)
@@ -2682,14 +2683,14 @@ class UnadiPathaTest {
 
 
     @Test
-    fun testReverseSamjnaLookupForKanin() {
-        val matches = UnadiPatha.findSamjna(KruDhatu(), "कनिन्")
-        assertTrue(matches.isNotEmpty(), "Should find reverse match for (KruDhatu, कनिन्)")
+    fun testReverseSamjnaLookupForManin() {
+        val matches = UnadiPatha.findSamjna(KruDhatu(), "मनिन्")
+        assertTrue(matches.isNotEmpty(), "Should find reverse match for (KruDhatu, मनिन्)")
 
         val match = matches.first()
-        assertEquals("4.1", match.sutraNumber)
-        assertTrue(match.samjnas.contains(Samjna.Rudhi("कर्ण")))
-        assertTrue(match.itMarkers.contains(ItMarker.KIT))
+        assertEquals("4.144", match.sutraNumber)
+        assertTrue(match.samjnas.contains(Samjna.Rudhi("कर्मन्")))
+        assertTrue(match.itMarkers.contains(ItMarker.N))
     }
 
     @Test
@@ -2700,18 +2701,15 @@ class UnadiPathaTest {
         val match = matches.first()
         assertEquals("1.1", match.sutraNumber)
         assertTrue(match.samjnas.contains(Samjna.Rudhi("वायु")))
-        assertEquals(Artha.Karaka.KARTA, match.meaning)
+        assertEquals(Artha.Explanation("वायु"), match.meaning)
     }
 
     @Test
     fun testEtymologicalNiruktaLookup() {
-        val matches = UnadiPatha.findByWord("पुमः")
-        assertTrue(matches.isNotEmpty(), "Should find etymological sūtra for 'पुमः'")
-
-        val match = matches.first()
-        assertEquals("3.1", match.sutraNumber)
-        assertEquals("असुन्", match.pratyaya)
-        assertEquals(PumsDhatu().upadesha, match.dhatu.upadesha)
+        val match = UnadiPatha.findByWord("पुंस्").single()
+        assertEquals("4.177", match.sutraNumber)
+        assertEquals("डुम्सुन्", match.pratyaya)
+        assertEquals("पा", match.dhatu.sourceSurface)
     }
 
     @Test
@@ -2726,19 +2724,8 @@ class UnadiPathaTest {
         assertTrue(bhrguMatches.isNotEmpty(), "Should find canonical sūtra for 'भृगु'")
         assertTrue(bhrguMatches.any { it.sutraNumber == "1.28" })
 
-        // Test 2.115 SmroNisSutra
-        val smarMatches = UnadiPatha.findByWord("स्मर")
-        assertTrue(smarMatches.isNotEmpty(), "Should find sūtra for 'स्मर'")
-        assertTrue(smarMatches.any { it.sutraNumber == "2.115" })
-
-        // Test 4.135 PhaleGrahirAtmambharishcaSutra
-        val phalaMatches = UnadiPatha.findByWord("फलग्रहि")
-        assertTrue(phalaMatches.isNotEmpty(), "Should find sūtra for 'फलग्रहि'")
-        assertTrue(phalaMatches.any { it.sutraNumber == "4.135" })
-
-        // Test 5.5 ShrVrbhyamAnakSutra
-        val varunaMatches = UnadiPatha.findByWord("वरुण")
-        assertTrue(varunaMatches.isNotEmpty(), "Should find sūtra for 'वरुण'")
-        assertTrue(varunaMatches.any { it.sutraNumber == "5.5" })
+        for ((word, number) in listOf("करेणु" to "2.1", "वरुण" to "3.53", "भूमि" to "4.45", "मङ्गल" to "5.70")) {
+            assertEquals(listOf(number), UnadiPatha.findByWord(word).map { it.sutraNumber }, word)
+        }
     }
 }

@@ -8,7 +8,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 1.1.73 वृद्धिर्यस्याचामादिस्तद् वृद्धम्: a word whose first vowel is आ, ऐ or औ is a वृद्ध: शाला, शालीयः. */
+/**
+ * 1.1.73 वृद्धिर्यस्याचामादिस्तद् वृद्धम्: a word whose first vowel is आ, ऐ or औ is a वृद्ध: शाला, शालीयः.
+ *
+ * Vārttika: `VaNamadheyasyaVrddhasamjnaVartika`.
+ */
 object VrddhirYasyacamadisSutra : Sutra<DerivationState, DerivationChange>(
     number = "1.1.73", text = "वृद्धिर्यस्याचामादिस्तद् वृद्धम्",
     hindiExplanation = "जिसके अचों में पहला वृद्धि हो वह वृद्ध होता है।",

@@ -1,6 +1,5 @@
 package dev.panini.unadipatha.adhyaya1
 
-import dev.panini.core.ItMarker
 import dev.panini.core.Linga
 import dev.panini.dhatupatha.adadi.AdadiDhatus
 import dev.panini.dhatupatha.svadi.SvadiDhatus
@@ -17,6 +16,7 @@ import dev.panini.unadipatha.UnadiRootMorphology
 import dev.panini.unadipatha.UnadiSutra
 import dev.panini.unadipatha.UnadiVarnaAgama
 import dev.panini.unadipatha.UnadiVarnaSubstitution
+import dev.panini.unadipatha.UnadiWord
 
 private val sutra152Shi = AdadiDhatus.all.single { it.id == "02.0026" }
 private val sutra152Ya = AdadiDhatus.all.single { it.id == "02.0044" }
@@ -32,7 +32,8 @@ object ShevaYahvaJihvaGrivaApvaMivahSutra : UnadiSutra(
     rootReferences = setOf("मी"),
     pratyaya = "वण्",
     pratyayaSurface = "व",
-    itMarkers = setOf(ItMarker.N),
+    // वण्, not वन्: शेव इत्यन्तोदात्तार्थम्. The ण् does not lengthen (निपातन).
+    itMarkers = emptySet(),
     rootSamjnaMap = mapOf(
         sutra152Shi.upadesha to Samjna.Rudhi("शेव"),
         sutra152Ya.upadesha to Samjna.Rudhi("यह्व"),
@@ -87,4 +88,13 @@ object ShevaYahvaJihvaGrivaApvaMivahSutra : UnadiSutra(
     isNipatita = true,
     baseSamjnas = setOf(Samjna.Affix.KRT, Samjna.Unit.PRATIPADIKA),
     hindiExplanation = "इस सूत्र में वण् प्रत्यय के साथ शेव, यह्व, जिह्वा, ग्रीवा, आप्वा और मीवा रूप निपातित हैं। वण् का अन्तिम ण् इत्संज्ञक होकर लुप्त होता है और व शेष रहता है। शेव को फिर से पढ़ने का प्रयोजन केवल उसका अन्तिम स्वर उदात्त करना है; इसलिए यह अन्तोदात्त विधान केवल शीङ्-शाखा में रखा गया है। शीङ् के ई का गुण ए करके शी → शे और शे + व से शेव बनता है। या धातु के आ का ह्रस्व अ और हुग् आगम का प्रभावी ह् प्रत्यय से पहले जोड़ने पर य + अ + ह् + व से यह्व बनता है—‘जिससे जाया जाता है’। लिहँ में ल् के स्थान पर ज् का स्पष्ट Varna-आदेश होता है और वृत्ति के गुणाभाव से इ यथावत् रहता है; निपातित जिह्वा ‘जिससे चाटा जाता है’ है। निगरणार्थक गॄ के ग्र् आधार और प्रत्यय के बीच ईड् का प्रभावी ई-वर्ण जुड़ने से ग्रीवा बनती है—‘जिससे निगला जाता है’। आपॢँ + व से निपातित आप्वा वायु का वाचक है। मीवा को वृत्ति उदरकृमि और अन्य आचार्यों के मत से वायु बताती है, किन्तु उसके लिए कोई निश्चित धातुपाठ-गण या अतिरिक्त वर्णक्रिया नहीं बताती; इसलिए केवल पाठ में निहित मी धातु-सन्दर्भ रखा गया है, कोई मनमाना गण नहीं चुना गया। जिह्वा, ग्रीवा, आप्वा और मीवा के अन्तिम आकार स्रोत के निपातित रूप का अंग हैं; वृत्ति टाप् आदि पृथक् प्रत्यय नहीं बताती, अतः ऐसा अप्रयुक्त चरण नहीं गढ़ा गया।",
-)
+) {
+    override val words: List<UnadiWord> = listOf(
+        UnadiWord("02.0026", "शी", "शेव", "सुख", setOf(Linga.PUMS)),
+        UnadiWord("02.0044", "या", "यह्व", "यजमान", setOf(Linga.PUMS), stem = "यह्"),
+        UnadiWord("02.0006", "लिह्", "जिह्वा", "जीभ", setOf(Linga.STRI), stem = "जिह्", barred = setOf("7.3.84", "7.3.86")),
+        UnadiWord("06.0146", "गॄ", "ग्रीवा", "गर्दन", setOf(Linga.STRI), stem = "ग्री", barred = setOf("7.3.84", "7.3.86")),
+        UnadiWord("05.0016", "आप्", "आप्वा", "वायु", setOf(Linga.STRI)),
+        UnadiWord("09.0004", "मी", "मीवा", "पेट का कीड़ा, वायु", setOf(Linga.STRI), barred = setOf("7.3.84", "7.3.86")),
+    )
+}
