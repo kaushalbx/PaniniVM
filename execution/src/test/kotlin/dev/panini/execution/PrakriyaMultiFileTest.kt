@@ -57,7 +57,7 @@ class PrakriyaMultiFileTest {
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             आवृत्ति + अम् मुद्र् + णिच् + लोट् + सिप् ॥
 
-            पञ्च + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
+            पञ्चन् + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
         val successes = PaniniVM().evalScript(script).filterIsInstance<ExecutionResult.Success>()
@@ -71,7 +71,7 @@ class PrakriyaMultiFileTest {
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             स्था + लोट् + सिप् ॥
 
-            पञ्च + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
+            पञ्चन् + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
         val results = PaniniVM().evalScript(script)
@@ -259,16 +259,16 @@ class PrakriyaMultiFileTest {
 
     @Test
     fun `AST invocation matcher extracts operation domain and karma roles`() {
-        val source = "पञ्च + शस् गणित + ङस् युज् + ल्युट् + टा कृ + लोट् + सिप् ।"
+        val source = "पञ्चन् + शस् गणित + ङस् युज् + ल्युट् + टा कृ + लोट् + सिप् ।"
         val shape = PrakriyaInvocationMatcher.match(PaniniParser().parse(source), setOf("युज् + ल्युट्"))
 
         assertNotNull(shape)
         assertEquals("युज् + ल्युट्", shape.operationStem)
         assertEquals("गणित", shape.domainStem)
-        assertEquals("पञ्च + शस्", shape.karmaText)
+        assertEquals("पञ्चन् + शस्", shape.karmaText)
 
         val taddhita = PrakriyaInvocationMatcher.match(
-            PaniniParser().parse("पञ्च + शस् गुण + वत् + ङस् वर्द्धन + टा कृ + लोट् + सिप् ।"),
+            PaniniParser().parse("पञ्चन् + शस् गुण + वत् + ङस् वर्द्धन + टा कृ + लोट् + सिप् ।"),
             setOf("वर्द्धन"),
         )
         assertNotNull(taddhita)
@@ -536,15 +536,15 @@ class PrakriyaMultiFileTest {
     fun `test taddhita struct matup creation and genitive attribute access`() {
         val vm = PaniniVM()
         val script = """
-            गुण + वत् + ङस् मूल्य + सुँ दश + जस् असँ + लट् + तिप् ।
-            गुण + वत् + ङस् परिमाण + सुँ पञ्च + जस् असँ + लट् + तिप् ।
+            गुण + वत् + ङस् मूल्य + सुँ दशन् + जस् असँ + लट् + तिप् ।
+            गुण + वत् + ङस् परिमाण + सुँ पञ्चन् + जस् असँ + लट् + तिप् ।
             गुण + वत् + ङस् मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
         """.trimIndent()
 
         val results = vm.evalScript(script)
         val successful = results.filterIsInstance<ExecutionResult.Success>()
         assertTrue(successful.isNotEmpty(), "Taddhita struct evaluation should succeed.")
-        assertEquals("दश", successful.last().value, "Accessing गुणवतः मूल्यम् should return दश (10).")
+        assertEquals("दशन्", successful.last().value, "Accessing गुणवतः मूल्यम् should return दश (10).")
     }
 
     @Test
@@ -554,7 +554,7 @@ class PrakriyaMultiFileTest {
             गुण + वत् + ङस् वर्द्धन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             प्रथम + अम् द्वितीय + अम् च युज् + णिच् + लोट् + सिप् ॥
 
-            पञ्च + शस् द्वि + औट् गुण + वत् + ङस् वर्द्धन + टा कृ + लोट् + सिप् ।
+            पञ्चन् + शस् द्वि + औट् गुण + वत् + ङस् वर्द्धन + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
         val results = vm.evalScript(script)

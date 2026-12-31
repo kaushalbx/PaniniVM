@@ -61,6 +61,7 @@ class KvipFormsTest {
         assertEquals("द्युत्", stem("द्युतँ"))
         assertEquals("आयतस्तू", stem("ष्टुञ्", upapada = "आयत"))
         assertEquals("कटप्रू", stem("प्रुङ्", upapada = "कट"))
+        assertEquals("अग्रेगू", stem("गमॢँ", upapada = "अग्रे"))
         assertEquals("ग्रावस्तुत्", stem("ष्टुञ्", upapada = "ग्राव"))
     }
 

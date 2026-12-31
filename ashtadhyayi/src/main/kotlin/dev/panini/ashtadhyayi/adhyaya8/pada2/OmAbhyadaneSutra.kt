@@ -19,7 +19,7 @@ object OmAbhyadaneSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
     blocks = vowelSandhiBeforePluta,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val situations = setOf(DerivationalEnvironment.ABHYADANA)
 
     private fun target(state: DerivationState): DerivationTerm? =

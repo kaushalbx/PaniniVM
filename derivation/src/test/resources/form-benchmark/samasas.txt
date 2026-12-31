@@ -501,6 +501,7 @@
 ग्राम:SAPTAMI वास|TATPURUSA||ग्रामेवासः&ग्रामवासः
 ग्राम:SAPTAMI वासिन्|UPAPADA_TATPURUSA||ग्रामेवासी&ग्रामवासी
 भूमि:SAPTAMI:STRI शय|UPAPADA_TATPURUSA||भूमिशयः
+# 6.3.19, सांकाश्यसिद्धः too; 6.3.20 below it, समस्थः
 स्थण्डिल:SAPTAMI वर्तिन्|UPAPADA_TATPURUSA||स्थण्डिलवर्ती
 सांकाश्य:SAPTAMI सिद्ध|TATPURUSA||सांकाश्यसिद्धः/साङ्काश्यसिद्धः
 चक्र:SAPTAMI बद्ध|TATPURUSA||चक्रबद्धः
@@ -629,3 +630,112 @@
 सु सक्थि:NAPUMSAKA|BAHUVRIHI|PUMS|सुसक्थः
 सु अक्षि:NAPUMSAKA|BAHUVRIHI|PUMS|स्वक्षः
 घट ऊधस्:NAPUMSAKA|BAHUVRIHI|NAPUMSAKA|घटोधः
+श्वन्:SASTHI दन्त|TATPURUSA||श्वादन्तः
+श्वन्:SASTHI दंष्ट्रा:STRI|TATPURUSA||श्वादंष्ट्रा
+श्वन्:SASTHI कर्ण|TATPURUSA||श्वाकर्णः
+श्वन् वराह|DVANDVA PERPETUAL_ENMITY||श्वावराहम्
+श्वन्:SASTHI पुच्छ:NAPUMSAKA|TATPURUSA||श्वापुच्छम्
+श्वन्:SASTHI पद|BAHUVRIHI||श्वापदः
+शत:PANCHAMI पर|TATPURUSA||परश्शतः
+सहस्र:PANCHAMI पर|TATPURUSA||परस्सहस्रः
+अष्टन् कपाल|DVIGU OBLATION|PUMS|अष्टाकपालः
+अष्टन् गो|DVIGU YOKED||अष्टागवम्
+बहु:PRATHAMA:STRI:masc=बहु श्रेयसी:PRATHAMA:STRI:IYAS_ENDING|BAHUVRIHI|PUMS|बहुश्रेयसी
+विद्यमान श्रेयसी:PRATHAMA:STRI:IYAS_ENDING|BAHUVRIHI|PUMS|विद्यमानश्रेयसी
+पुंस् गो|KARMADHARAYA||पुंगवः/पुङ्गवः
+पुंस्:SASTHI दास|TATPURUSA||पुंदासः/पुन्दासः
+पुंस् कोकिल|KARMADHARAYA||पुंस्कोकिलः/पुँस्कोकिलः
+पुंस्:SASTHI पुत्र|TATPURUSA||पुंस्पुत्रः/पुँस्पुत्रः
+श्वन्:SASTHI पुच्छ|TATPURUSA PROPER_NAME||शुनःपुच्छः/शुनᳶपुच्छः
+श्वन्:SASTHI लाङ्गूल|TATPURUSA PROPER_NAME||शुनोलाङ्गूलः
+मध्य:SAPTAMI गुरु|TATPURUSA||मध्येगुरुः
+अन्त:SAPTAMI गुरु|TATPURUSA||अन्तेगुरुः
+अपर अर्ध|KARMADHARAYA||पश्चार्धः
+दक्षिण अपर अर्ध|KARMADHARAYA||दक्षिणपश्चार्धः
+# Vārttikas on 2.1.37, 2.1.53, 2.2.7, 2.2.8, 2.2.24, 2.4.12, 2.4.84, and 8.4.42 between members
+वृक:PANCHAMI भीति:STRI|TATPURUSA||वृकभीतिः
+वृक:PANCHAMI भी:STRI|TATPURUSA||वृकभीः
+मीमांसक दुर्दुरूढ|KARMADHARAYA CENSURE||मीमांसकदुर्दुरूढः
+ईषत् रक्त:QUALITY:NAPUMSAKA|TATPURUSA||ईषद्रक्तम्
+ईषत् पीत:QUALITY:NAPUMSAKA|TATPURUSA||ईषत्पीतम्
+इध्म:SASTHI प्रव्रश्चन|TATPURUSA||इध्मप्रव्रश्चनः
+पलाश:SASTHI शातन|TATPURUSA||पलाशशातनः
+प्रपतित पलाश:NAPUMSAKA|BAHUVRIHI|PUMS|प्रपतितपलाशः
+प्रपतित पर्ण:NAPUMSAKA|BAHUVRIHI|PUMS|प्रपतितपर्णः
+अविद्यमान पुत्र|BAHUVRIHI|PUMS|अविद्यमानपुत्रः
+अविद्यमान भार्या:STRI|BAHUVRIHI|PUMS|अविद्यमानभार्यः
+शर शाद|DVANDVA GRASSES MANY_OF_EACH||शरशादम्&शरशादाः
+उन्मत्त गङ्गा:STRI|AVYAYIBHAVA||उन्मत्तगङ्गम्
+लोहित गङ्गा:STRI|AVYAYIBHAVA||लोहितगङ्गम्
+षष् सहस्र:NAPUMSAKA|DVANDVA||षट्सहस्रे
+सम्राज् सेना:STRI|KARMADHARAYA||सम्राट्सेना
+सम्राज् तनु:STRI|KARMADHARAYA||सम्राट्तनुः
+# 6.3.37 पाचिका, 6.3.38 दत्ता, 6.3.39 स्रौघ्नी, 6.3.40 दीर्घकेशी, 6.3.41 कठी
+पाचिका:STRI:K_UPADHA:पाचक भार्या:STRI|BAHUVRIHI|PUMS|पाचिकाभार्यः
+दत्ता:STRI:दत्त भार्या:STRI|BAHUVRIHI PROPER_NAME|PUMS|दत्ताभार्यः
+पञ्चमी:STRI:ORDINAL:पञ्चम भार्या:STRI|BAHUVRIHI|PUMS|पञ्चमीभार्यः
+स्रौघ्नी:STRI:VRDDHI_CAUSING_TADDHITA:स्रौघ्न भार्या:STRI|BAHUVRIHI|PUMS|स्रौघ्नीभार्यः
+दीर्घकेशी:STRI:BODY_PART_I_ENDING:दीर्घकेश भार्या:STRI|BAHUVRIHI|PUMS|दीर्घकेशीभार्यः
+कठी:STRI:JATI:कठ भार्या:STRI|BAHUVRIHI|PUMS|कठीभार्यः
+काषायी:STRI:VRDDHI_CAUSING_TADDHITA:COLOR_OR_MODIFICATION_TADDHITA:काषाय बृहतिका:STRI|BAHUVRIHI|PUMS|काषायबृहतिकः
+दर्शनीया:STRI:दर्शनीय भार्या:STRI|BAHUVRIHI|PUMS|दर्शनीयभार्यः
+स्थण्डिल:SAPTAMI शायिन्|TATPURUSA||स्थण्डिलशायी
+साङ्काश्य:SAPTAMI सिद्ध|TATPURUSA||साङ्काश्यसिद्धः
+चक्र:SAPTAMI बद्ध|TATPURUSA||चक्रबद्धः
+सम:SAPTAMI स्थ|TATPURUSA||समस्थः
+विषम:SAPTAMI स्थ|TATPURUSA||विषमस्थः
+# 5.4.77 in full, with the same members in other compounds, and पुंस् as the head (7.1.89)
+नञ् चतुर्|BAHUVRIHI||अचतुरः
+वि चतुर्|BAHUVRIHI||विचतुरः
+सु चतुर्|BAHUVRIHI||सुचतुरः
+स्त्री:STRI पुंस्|DVANDVA||स्त्रीपुंसौ
+धेनु:STRI अनडुह्|DVANDVA||धेन्वनडुहौ
+ऋच्:STRI सामन्:NAPUMSAKA|DVANDVA||ऋक्सामे
+वाच्:STRI मनस्:NAPUMSAKA|DVANDVA||वाङ्मनसे
+अक्षि:NAPUMSAKA भ्रू:STRI|DVANDVA|NAPUMSAKA|अक्षिभ्रुवम्
+दार गो|DVANDVA|NAPUMSAKA|दारगवम्
+ऊरु अष्ठीवत्|DVANDVA|NAPUMSAKA|ऊर्वष्ठीवम्
+पाद अष्ठीवत्|DVANDVA|NAPUMSAKA|पदष्ठीवम्
+नक्तम् दिवा|DVANDVA|NAPUMSAKA|नक्तंदिवम्/नक्तन्दिवम्
+रात्रि:STRI दिवा|DVANDVA|NAPUMSAKA|रात्रिंदिवम्/रात्रिन्दिवम्
+अहन्:NAPUMSAKA दिवा|DVANDVA|NAPUMSAKA|अहर्दिवम्
+सह रजस्:NAPUMSAKA|AVYAYIBHAVA||सरजसम्
+निस् श्रेयस्:NAPUMSAKA|TATPURUSA|NAPUMSAKA|निःश्रेयसम्/निश्श्रेयसम्
+पुरुष:SASTHI आयुस्:NAPUMSAKA|TATPURUSA||पुरुषायुषम्
+द्वि आयुस्:NAPUMSAKA|DVIGU||द्व्यायुषम्
+त्रि आयुस्:NAPUMSAKA|DVIGU||त्र्यायुषम्
+ऋच्:STRI यजुस्:NAPUMSAKA|DVANDVA|NAPUMSAKA|ऋग्यजुषम्
+जात उक्षन्|KARMADHARAYA||जातोक्षः
+महत् उक्षन्|KARMADHARAYA||महोक्षः
+वृद्ध उक्षन्|KARMADHARAYA||वृद्धोक्षः
+उप श्वन्:SASTHI|AVYAYIBHAVA||उपशुनम्
+गोष्ठ:SAPTAMI श्वन्|TATPURUSA||गोष्ठश्वः
+पुरुष आयुस्:NAPUMSAKA|DVANDVA||पुरुषायुषी
+जात उक्षन्|BAHUVRIHI||जातोक्षा
+महत् उक्षन्|BAHUVRIHI||महोक्षा
+सह रजस्:NAPUMSAKA|BAHUVRIHI|PUMS|सरजाः
+स्त्री:SASTHI:STRI पुंस्|TATPURUSA||स्त्रीपुमान्
+महत् पुंस्|KARMADHARAYA||महापुमान्
+# Pronouns as the last member, and vārttikas on compounds that no test had used.
+परम अस्मद्|KARMADHARAYA|PUMS|परमाहम्
+परम इदम्|KARMADHARAYA|PUMS|परमायम्
+परम अदस्|KARMADHARAYA|PUMS|परमासौ
+परम तद्|KARMADHARAYA|PUMS|परमसः
+उन्मत्ता:STRI:उन्मत्त गङ्गा:STRI|AVYAYIBHAVA||उन्मत्तगङ्गम्
+लोहिता:STRI:लोहित गङ्गा:STRI|AVYAYIBHAVA||लोहितगङ्गम्
+कल्याणी:STRI:कल्याण पञ्चमी:STRI|BAHUVRIHI|PUMS|कल्याणपञ्चमीकः
+एक:BAHUVACANA कृत:BAHUVACANA|KARMADHARAYA||एककृताः/एककृतः
+# More of the Kāśikā's examples of compounds.
+मास:TRTIYA देय:NAPUMSAKA|TATPURUSA|NAPUMSAKA|मासदेयम्
+वैयाकरण खसूचि|KARMADHARAYA|PUMS|वैयाकरणखसूचिः
+याज्ञिक कितव|KARMADHARAYA|PUMS|याज्ञिककितवः
+मीमांसक दुर्दुरूट|KARMADHARAYA|PUMS|मीमांसकदुर्दुरूटः
+दक्षिण तीर:NAPUMSAKA|KARMADHARAYA||दक्षिणतीरम्
+घृत:TRTIYA रौढि|TATPURUSA|PUMS|घृतरौढिः
+ब्राह्मणी:STRI मातृ:STRI|TATPURUSA||ब्राह्मणीमाता
+अन्त:SAPTAMI गुरु|TATPURUSA||अन्तेगुरुः
+मध्य:SAPTAMI गुरु|TATPURUSA||मध्येगुरुः
+सु सक्थि:NAPUMSAKA|BAHUVRIHI|PUMS|सुसक्थः
+# The vārttika on 5.4.77
+त्रि चतुर्|BAHUVRIHI NUMERICAL_REFERENT|PUMS|त्रिचतुरः
+उप चतुर्|BAHUVRIHI NUMERICAL_REFERENT|PUMS|उपचतुरः

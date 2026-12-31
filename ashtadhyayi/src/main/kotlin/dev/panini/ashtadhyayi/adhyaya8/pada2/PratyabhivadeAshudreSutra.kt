@@ -11,7 +11,7 @@ object PratyabhivadeAshudreSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820083,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val situations = setOf(DerivationalEnvironment.PRATYABHIVADA)
     override fun matches(context: DerivationState) = sentenceFinalPluta(context, situations) != null
     override fun apply(context: DerivationState) =

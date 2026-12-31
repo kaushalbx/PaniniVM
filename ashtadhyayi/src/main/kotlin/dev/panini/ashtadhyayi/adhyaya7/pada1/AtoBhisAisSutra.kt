@@ -17,7 +17,7 @@ import dev.panini.sutra.SutraType
 /**
  * 7.1.9: Ato bhis ais.
  * Replaces instrumental-plural 'bhis' with 'ais' after an a-final stem.
- * This is an Apavāda to the general rule (not yet implemented) that would keep 'bhis'.
+ * Elsewhere भिस् stays as it is taught: अग्निभिः.
  */
 object AtoBhisAisSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.1.9",

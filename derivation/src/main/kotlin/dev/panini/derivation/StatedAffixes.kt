@@ -31,10 +31,10 @@ object StatedAffixes {
 
     /**
      * The words of [stem] with [affix], one for each form and sūtra. [making] holds the affixes the stem itself was made with (टाप् in विनता, 4.1.120).
-     * [stated] keeps only the senses the speaker states, where any are stated.
+     * [stated] keeps only the senses the speaker states, where any are stated. [said] is what is known of the stem itself: that it is a feminine, and which (6.3.35 ff.).
      */
-    fun taddhita(stem: String, affix: String, making: Set<String> = emptySet(), stated: Set<DerivationalMeaning>? = null): List<StatedWord> =
-        taddhitas.getOrPut(listOf(stem, plain(affix), making, stated)) { made(stem, plain(affix), making, stated) }
+    fun taddhita(stem: String, affix: String, making: Set<String> = emptySet(), stated: Set<DerivationalMeaning>? = null, said: Set<DerivationalEnvironment> = emptySet()): List<StatedWord> =
+        taddhitas.getOrPut(listOf(stem, plain(affix), making, stated, said)) { made(stem, plain(affix), making, stated, said) }
 
     /** For each taddhita that some sūtra gives to [stem], the first word made with it. [onEach] is called before each derivation, so that a caller may stop. */
     fun taddhitasOf(stem: String, making: Set<String> = emptySet(), onEach: () -> Unit = {}): List<StatedWord> = taddhitas.getOrPut(listOf(stem, null, making)) {
@@ -51,7 +51,8 @@ object StatedAffixes {
         found.values.toList()
     }
 
-    private fun state(stem: String, sense: DerivationalMeaning, meant: DerivationalEnvironment?, making: Set<String>) = TaddhitaDerivationRequest(stem, sense, setOfNotNull(meant), making).initialState()
+    private fun state(stem: String, sense: DerivationalMeaning, meant: DerivationalEnvironment?, making: Set<String>, said: Set<DerivationalEnvironment> = emptySet()) =
+        TaddhitaDerivationRequest(stem, sense, said + setOfNotNull(meant), making).initialState()
 
     private fun DerivationSutra.takes(state: DerivationState) = runCatching { matches(state) }.getOrDefault(false)
 
@@ -62,21 +63,21 @@ object StatedAffixes {
     /** The Vedic words are left out: a program that means them has no way to say so. */
     private val conditions = DerivationalEnvironment.entries.filterNot { it.name.startsWith("CHANDAS") || it.name.startsWith("MANTRA") }
 
-    private fun made(stem: String, affix: String, making: Set<String>, stated: Set<DerivationalMeaning>?): List<StatedWord> {
+    private fun made(stem: String, affix: String, making: Set<String>, stated: Set<DerivationalMeaning>?, said: Set<DerivationalEnvironment>): List<StatedWord> {
         val rules = taddhitaRules.filter { it.affixes.any { given -> plain(given) == affix } }.flatMap { rule -> rule.senses.filter { stated == null || it in stated }.map { it to rule } }
-        fun senses(meant: DerivationalEnvironment?) = rules.filter { (sense, rule) -> rule.matches(state(stem, sense, meant, making)) }.map { it.first }
-        val others = (stated ?: DerivationalMeaning.entries).filter { sense -> state(stem, sense, null, making).let { state -> otherRules.any { it.takes(state) } } }
-        val words = (senses(null) + others).distinct().flatMap { words(stem, affix, it, null, making) }
+        fun senses(meant: DerivationalEnvironment?) = rules.filter { (sense, rule) -> rule.matches(state(stem, sense, meant, making, said)) }.map { it.first }
+        val others = (stated ?: DerivationalMeaning.entries).filter { sense -> state(stem, sense, null, making, said).let { state -> otherRules.any { it.takes(state) } } }
+        val words = (senses(null) + others).distinct().flatMap { words(stem, affix, it, null, making, said) }
             // The sūtra gives the affix only when something more is meant.
-            .ifEmpty { conditions.asSequence().map { meant -> senses(meant).distinct().flatMap { words(stem, affix, it, meant, making) } }.firstOrNull { it.isNotEmpty() }.orEmpty() }
+            .ifEmpty { conditions.asSequence().map { meant -> senses(meant).distinct().flatMap { words(stem, affix, it, meant, making, said) } }.firstOrNull { it.isNotEmpty() }.orEmpty() }
         // 4.1.105 is taught under तस्यापत्यम् and under गोत्रे (4.1.98); the narrower sense is the one it gives the word.
         return words.sortedBy { it.sense == DerivationalMeaning.APATYA && words.any { other -> other.sutra == it.sutra && other.sense == DerivationalMeaning.GOTRA } }
             .distinctBy { Triple(it.stem, it.affix, it.sutra) }
     }
 
-    private fun words(stem: String, affix: String?, sense: DerivationalMeaning, meant: DerivationalEnvironment?, making: Set<String>): List<StatedWord> {
+    private fun words(stem: String, affix: String?, sense: DerivationalMeaning, meant: DerivationalEnvironment?, making: Set<String>, said: Set<DerivationalEnvironment> = emptySet()): List<StatedWord> {
         val engine = TaddhitaEngine()
-        return runCatching { engine.deriveAll(TaddhitaDerivationRequest(stem, sense, setOfNotNull(meant), making)) }.getOrDefault(emptyList()).mapNotNull { result ->
+        return runCatching { engine.deriveAll(TaddhitaDerivationRequest(stem, sense, said + setOfNotNull(meant), making)) }.getOrDefault(emptyList()).mapNotNull { result ->
             val given = result.applications.firstNotNullOfOrNull { step -> step.after.terms.firstOrNull { it.kind == TermKind.PRATYAYA && it.createdBySutra == step.sutra } } ?: return@mapNotNull null
             val upadesha = given.upadesha ?: return@mapNotNull null
             if (affix != null && plain(upadesha) != affix) null else StatedWord(result.final.surface, upadesha, requireNotNull(given.createdBySutra), sense, result, meant)

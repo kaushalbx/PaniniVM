@@ -16,7 +16,11 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 5.2.51: षट्कतिकतिपयचतुरां थुक्। */
+/**
+ * 5.2.51: षट्कतिकतिपयचतुरां थुक्।
+ *
+ * Vārttika: `CaturashChayatauVartika`.
+ */
 object ShatKatiKatipayaChaturamThukSutra : Sutra<DerivationState, DerivationChange>(
     number = "5.2.51", text = "षट्कतिकतिपयचतुरां थुक्",
     hindiExplanation = "पूरणार्थे षष् और चतुर् के बाद थुक् आगम होता है।",

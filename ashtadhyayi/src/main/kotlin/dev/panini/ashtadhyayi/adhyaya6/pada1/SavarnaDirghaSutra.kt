@@ -30,7 +30,10 @@ import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraStage
 import dev.panini.sutra.SutraType
 
-/** 6.1.101: akaḥ savarṇe dīrghaḥ. Adjacent homogeneous vowels combine into a single long vowel. */
+/**
+ * 6.1.101: akaḥ savarṇe dīrghaḥ. Adjacent homogeneous vowels combine into a single long vowel.
+ * Vārttikas: `RtiRVaVacanamVartika`, `LtiLVaVacanamVartika`.
+ */
 object SavarnaDirghaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.101",
     text = "अकः सवर्णे दीर्घः",

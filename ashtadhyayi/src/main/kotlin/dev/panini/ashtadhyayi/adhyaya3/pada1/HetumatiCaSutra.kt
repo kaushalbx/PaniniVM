@@ -19,6 +19,8 @@ import dev.panini.sutra.SutraType
 /**
  * 3.1.26: हेतुमति च.
  * Introduces the causative suffix 'णिच्' (ṇic) after a verbal root when prompting another to act.
+ *
+ * Vārttika: `TatKarotiTyupasankhyanamVartika`.
  */
 object HetumatiCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "3.1.26",
@@ -39,7 +41,7 @@ object HetumatiCaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.ayadiBeforeSanPending()) return false // गोपाययति, गोपयति
         val isNicRequested = SanadiAffix.NIC.upadesha in context.effectiveContext.requestedSanadi ||
             context.samjnas.any { it.samjna == Samjna.NIC } ||
-            context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.BHAVA
+            context.context.requestedMeaning == dev.panini.derivation.DerivationalMeaning.BHAVA && context.terms.any { it.kind == TermKind.DHATU } && context.terms.none { it.id.endsWith("-kyan") } // not लोहितायति (3.1.13)
         val hasNic = context.allEffectiveTerms.any { it.matchesAffix(SanadiAffix.NIC) }
         return isNicRequested && !hasNic
     }

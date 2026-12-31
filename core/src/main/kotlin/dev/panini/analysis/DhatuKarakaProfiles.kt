@@ -51,6 +51,8 @@ enum class SemanticRelation {
     ABHINIVESH_LOCATIVE_USAGE,
     /** Vas construed as abstaining from food, excluded by the vārttika on 1.4.48. */
     FASTING_SENSE,
+    /** दास्या संप्रयच्छते: one it is not proper to give to (vārttika on 1.3.55). */
+    IMPROPER_RECIPIENT,
     DESIRED_OBJECT,
     INDEPENDENT_AGENT,
     PROMPTER_CAUSE,

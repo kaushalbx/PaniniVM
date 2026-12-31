@@ -104,7 +104,7 @@ object KarakaDhatuDomains {
 
     /** Verified lexical slice of the open rujārtha class; sense still requires independent evidence. */
     fun isDiseasePainVerb(context: VibhaktiRuleContext): Boolean =
-        !isExcludedDiseaseVerb(context) && (governingRoot(context)?.exact("रुज्", "रुज", "अम्", "अम") == true ||
+        !isExcludedDiseaseVerb(context) && (governingRoot(context)?.exact("रुज्", "रुज", "रुजोँ", "अम्", "अम") == true ||
             SemanticRelation.RUJA_ACTION_SENSE in context.participant?.semanticRelations.orEmpty())
 
     /** Causation is independent of active/passive voice; yak does not erase ṇic. */

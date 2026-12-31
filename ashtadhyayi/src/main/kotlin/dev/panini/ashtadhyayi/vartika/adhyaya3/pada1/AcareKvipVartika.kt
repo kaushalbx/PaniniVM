@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.core.PadaType
 import dev.panini.derivation.*
 import dev.panini.shiksha.Samjna
@@ -21,7 +22,7 @@ object AcareKvipVartika : Sutra<DerivationState, DerivationChange>(
     /** The three are taught with an अनुदात्त it, so they are ātmanepadin (1.3.12); the rest are not (1.3.78). */
     fun pada(stem: String) = if (stem in setOf("अवगल्भ", "क्लीब", "होड")) PadaType.ATMANEPADA else PadaType.PARASMAIPADA
 
-    fun asked(state: DerivationState) = "क्विप्" in state.context.requestedSanadi && state.context.requestedMeaning == DerivationalMeaning.ACARA
+    fun asked(state: DerivationState) = VartikaSetting.on && ("क्विप्" in state.context.requestedSanadi && state.context.requestedMeaning == DerivationalMeaning.ACARA)
 
     private fun stem(state: DerivationState) = state.terms.singleOrNull()?.takeIf { it.kind == TermKind.PRATIPADIKA && asked(state) && state.samjnas.none { given -> given.targetId == it.id && given.samjna == Samjna.DHATU } }
 

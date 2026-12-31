@@ -1,63 +1,27 @@
 package dev.panini.ashtadhyayi.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.NamadhatuSutra
 import dev.panini.derivation.DerivationChange
 import dev.panini.derivation.DerivationState
-import dev.panini.derivation.DerivationSutra
-import dev.panini.derivation.DerivationTerm
 import dev.panini.derivation.DerivationalMeaning
-import dev.panini.derivation.HasRequestedMeaning
-import dev.panini.derivation.TermKind
 import dev.panini.ganapatha.GanaPatha
 import dev.panini.shiksha.Vyanjana
-import dev.panini.sutra.Sutra
-import dev.panini.sutra.SutraAction
-import dev.panini.sutra.SutraRole
-import dev.panini.sutra.SutraScope
-import dev.panini.sutra.SutraType
 
-/** 3.1.12: भृशादिभ्यो भुव्यच्वेर्लोपश्च हलः. */
-object BhrshadibhyoBhuvyacverLopashCaHalahSutra : Sutra<DerivationState, DerivationChange>(
-    number = "3.1.12",
-    text = "भृशादिभ्यो भुव्यच्वेर्लोपश्च हलः",
-    hindiExplanation = "भू होने के अर्थ में भृशादि शब्दों से, च्वि प्रत्यय के बाद नहीं, क्यङ् होता है और अन्त का हल् लुप्त होता है।",
-    type = SutraType.APAVADA,
-    chapter = 3,
-    pada = 1,
-    optional = false,
-    kramaValue = 310012,
-    role = SutraRole.Vidhi,
-    action = SutraAction.PRATYAYA_SELECTION,
-    scope = SutraScope.DERIVATION,
-), DerivationSutra {
-    override fun matches(context: DerivationState): Boolean =
-        HasRequestedMeaning(DerivationalMeaning.BHAVA).matches(context) && context.terms.any { term ->
-            term.kind == TermKind.PRATIPADIKA &&
-                term.upadesha != "च्वि" &&
-                GanaPatha.isEligibleMember(32, term.surface, term.lexicalUses) &&
-                context.terms.none { it.id == "${term.id}-kyan" }
-        }
+/**
+ * 3.1.12 भृशादिभ्यो भुव्यच्वेर्लोपश्च हलः: भृशायते, शीघ्रायते; सुमनायते, of what was not so before and becomes so, with the last consonant gone. The words of लोहितादि
+ * other than लोहित are here too (vārttika on 3.1.13): नीलायते.
+ */
+object BhrshadibhyoBhuvyacverLopashCaHalahSutra : NamadhatuSutra(
+    "3.1.12", "भृशादिभ्यो भुव्यच्वेर्लोपश्च हलः",
+    "भू होने के अर्थ में भृशादि शब्दों से, च्वि प्रत्यय के बाद नहीं, क्यङ् होता है और अन्त्य हल् का लोप होता है।",
+    DerivationalMeaning.BHAVA, "क्यङ्",
+) {
+    override fun takes(stem: String, context: DerivationState) = !LohitadidajbhyahKyashSutra.takes(stem, context) && context.terms.first().let { term ->
+        GanaPatha.isEligibleMember(32, stem, term.lexicalUses) || GanaPatha.isEligibleMember(33, stem, term.lexicalUses) }
 
     override fun apply(context: DerivationState): DerivationChange {
-        var state = context
-        context.terms.forEach { term ->
-            if (
-                term.kind == TermKind.PRATIPADIKA &&
-                term.upadesha != "च्वि" &&
-                GanaPatha.isEligibleMember(32, term.surface, term.lexicalUses) &&
-                context.terms.none { it.id == "${term.id}-kyan" }
-            ) {
-                val final = term.varnas.lastOrNull()
-                if (final is Vyanjana) {
-                    state = state.deleteTermVarnas(term.id, term.varnas.lastIndex, 1, sutra)
-                }
-                state = state.addTerm(
-                    DerivationTerm("${term.id}-kyan", "क्यङ्", TermKind.PRATYAYA, upadesha = "क्यङ्", createdBySutra = number, itProcessingPhase = dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA),
-                )
-            }
-        }
-        return DerivationChange(
-            state = state,
-            explanation = "3.1.12 introduces क्यङ् after eligible भृशादि terms in the becoming sense and deletes a final hal.",
-        )
+        val noun = context.terms.first()
+        val shortened = if (noun.varnas.last() is Vyanjana) context.deleteTermVarnas(noun.id, noun.varnas.lastIndex, 1, sutra) else context
+        return super.apply(context).let { given -> given.copy(state = shortened.addTerm(given.state.terms.last())) }
     }
 }

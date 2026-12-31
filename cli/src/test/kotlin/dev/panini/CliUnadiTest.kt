@@ -20,6 +20,18 @@ class CliUnadiTest {
     }
 
     @Test
+    fun testCliAccentOfAnUnderivedStem() {
+        assertTrue(runCli(arrayOf("--accent", "घृत", "NAPUMSAKA")).single().contains("phit:1.21"))
+        assertTrue(runCli(arrayOf("--accent", "दक्षिण", "SVANGA")).size == 2)
+    }
+
+    @Test
+    fun testCliAccentsOfASentence() {
+        val said = runCli(arrayOf("--accents", "देवदत्त + सुँ पच् + लट् + तिप् ।"))
+        assertTrue(said.first() == "दे॒व॒द॒त्तः प॒च॒ति॒ ।" && said.size == 3 && said.last().contains("8.1.28"), said.joinToString("\n"))
+    }
+
+    @Test
     fun testCliUnadiPair() {
         val output = runCli(arrayOf("--unadi", "pair", "कृ", "मनिन्"))
         assertTrue(output.any { it.contains("Uṇādi Pair Analysis") })

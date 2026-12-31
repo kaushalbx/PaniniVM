@@ -130,7 +130,8 @@ class AccentFormBenchmarkTest : FormBenchmark() {
             }
             "NOUN" -> SupAffix.entries.zip(each).map { (sup, form) -> Triple("$word $sup", form) {
                 said(accent.inflect(AccentedWord.of(w[0].substringBefore(":"), w[0].substringAfter(":").toInt()), sup.vibhakti, sup.vacana, Linga.valueOf(w[1]),
-                    stemFormation = if (said == "AP") NominalStemFormation.AP else NominalStemFormation.UNSPECIFIED).first().word) } }
+                    stemFormation = if (said == "AP") NominalStemFormation.AP else NominalStemFormation.UNSPECIFIED,
+                    sourceSuffixUpadeshas = if (said == "UNG") setOf("ऊङ्") else emptySet()).first().word) } }
             "COMPOUND" -> {
                 val senses = said.split(" ").drop(1)
                 val kind = senses.firstNotNullOfOrNull { s -> PurvapadaKind.entries.firstOrNull { it.name == s } }

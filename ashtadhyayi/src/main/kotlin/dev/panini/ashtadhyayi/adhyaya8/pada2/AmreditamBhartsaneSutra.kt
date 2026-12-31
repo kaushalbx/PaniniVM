@@ -14,7 +14,7 @@ object AmreditamBhartsaneSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820095,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI, blocks = vowelSandhiBeforePluta,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     override val hasAlternatives = true
     private fun pair(state: DerivationState) = if (!state.env(DerivationalEnvironment.BHARTSANA)) null
         else state.terms.filter { it.surface.isNotEmpty() }.zipWithNext().firstOrNull { (a, b) ->

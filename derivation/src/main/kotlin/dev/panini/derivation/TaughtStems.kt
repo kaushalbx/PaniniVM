@@ -28,6 +28,7 @@ internal object TaughtStems {
         put("01.0001", "क्विप्", "भू")
         put("02.0002", "क्विप्", "वृत्रहन्", "ब्रह्महन्", "भ्रूणहन्") // 3.2.87
         put("01.1049", "क्विप्", "ग्रामणी", "सेनानी", "अग्रणी") // 6.4.82
+        put("04.0001", "कनिन्", "प्रतिदिवन्") // Uṇādi 1.154; 8.2.77
         put("09.0014", "क्विप्", "खलपू") // 6.4.83
         put("09.0016", "क्विप्", "यवलू")
         // In the feminine गोपा may be made with टाप्.
@@ -40,6 +41,7 @@ internal object TaughtStems {
         put("01.0654", "क्विप्", "धुर्") // धुर्व् without its व् (6.4.21), 8.2.76
         put("04.0062", "क्विप्", "उपानह्") // 6.3.116, 8.2.34
         put("02.0012", "क्विप्", "आशिस्") // the vārttika आशासः क्वौ on 6.4.34, 8.2.76
+        put("02.0070", "क्विप्", "मित्रशिस्", "आर्यशिस्") // the vārttika क्वौ च शास इत्त्वम् on 6.4.34, 8.2.76
         put("01.0286", "क्विप्", "परिव्राज्") // Uṇādi परौ व्रजेः षः पदान्ते
     }
 
@@ -94,6 +96,11 @@ internal object TaughtStems {
     fun identify(request: SubantaDerivationRequest): SubantaDerivationRequest {
         // आशिष् is आशिस् with the ष् it has before a vowel (8.3.60).
         if (request.pratipadika == "आशिष्") return identify(request.copy(pratipadika = "आशिस्", pratipadikaUpadesha = "आशिस्"))
+        // पुंस् is taught with म् (Uṇādi पातेर्डुमसुन्), which 7.1.89 needs: पुमान्, स्त्रीपुमान्.
+        if (request.pratipadika.endsWith("पुंस्")) return identify(request.copy(pratipadika = request.pratipadika.removeSuffix("ंस्") + "म्स्",
+            pratipadikaUpadesha = if (request.pratipadikaUpadesha == "पुंस्") "पुम्स्" else request.pratipadikaUpadesha))
+        // वृकभी, the fear of a wolf, is made of the root भी as भी is, and keeps its सु: वृकभीः.
+        if (request.compoundHeadUpadesha == "भी" && request.sourceDhatuId == null) return named.getValue("भी").let { request.copy(sourceDhatuId = it.dhatuId, sourceSuffixUpadeshas = setOf(it.affix)) }
         if (request.sourceDhatuId != null || request.sourceSuffixUpadeshas.isNotEmpty() || request.compoundHeadUpadesha != null) return request
         val stem = request.pratipadika
         val making = named[stem]?.takeIf { request.linga in it.lingas }

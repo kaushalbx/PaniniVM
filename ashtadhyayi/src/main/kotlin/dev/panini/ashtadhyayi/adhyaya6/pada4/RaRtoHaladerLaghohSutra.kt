@@ -1,6 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
 import dev.panini.ashtadhyayi.*
+import dev.panini.ashtadhyayi.vartika.adhyaya6.pada4.NavIshthavatVartika
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -15,7 +16,7 @@ object RaRtoHaladerLaghohSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val stems = setOf("पृथु", "मृदु", "भृश", "कृश", "दृढ", "परिवृढ")
 
-    private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.affix.upadesha in ishthemeyas && it.stem.surface in stems }
+    private fun target(state: DerivationState): TaddhitaJunction? = (state.bhaJunction()?.takeIf { it.affix.upadesha in ishthemeyas } ?: NavIshthavatVartika.junction(state))?.takeIf { it.stem.surface in stems }
 
     override fun matches(context: DerivationState) = target(context) != null
 

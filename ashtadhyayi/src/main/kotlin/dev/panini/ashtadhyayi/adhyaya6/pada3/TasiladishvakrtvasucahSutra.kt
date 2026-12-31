@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada3
 
+import dev.panini.ashtadhyayi.adhyaya2.pada4.retaining
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
@@ -19,16 +20,31 @@ object TasiladishvakrtvasucahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private val affixes = setOf("त्रल्", "तसिल्", "तरप्", "तमप्", "चरट्", "जातीयर्", "कल्पप्", "देश्य", "देशीयर्", "रूपप्", "पाशप्", "थमु", "थाल्", "तिल्", "तातिल्", "त्व", "तल्")
 
+    /** Before these 6.3.43–6.3.45 speak of a feminine in ई or ऊ first: ब्राह्मणितरा, पट्वितरा, स्त्रितरा. */
+    private val gha = setOf("तरप्", "तमप्", "रूपप्", "कल्पप्")
+
+    /** 6.3.42 पुंवत् कर्मधारयजातीयदेशीयेषु: before these two none of 6.3.37–6.3.41 holds (पाचकजातीया). */
+    private val always = setOf("जातीयर्", "देशीयर्")
+
     private fun stem(context: DerivationState): DerivationTerm? {
         if (!context.says(DerivationalEnvironment.STRYANTA)) return null
         val (stem, affix) = context.newTaddhita() ?: return null
-        return stem.takeIf { affix.upadesha in affixes && !affix.itProcessingPending && inMasculine(it.varnas) != it.varnas }
+        return stem.takeIf { affix.upadesha in affixes && (affix.upadesha in always || affix.upadesha in gha && beforeGha(it.varnas) != null || staysFeminine(it, context) == null) && !affix.itProcessingPending && (inMasculine(it.varnas) != it.varnas || affix.upadesha in gha && beforeGha(it.varnas) != null) && sutra !in context.appliedSutras }
     }
 
     override fun matches(context: DerivationState) = stem(context) != null
 
-    override fun apply(context: DerivationState): DerivationChange {
-        val stem = requireNotNull(stem(context))
-        return DerivationChange(context.replaceTermVarnaRange(stem.id, 0, stem.varnas.size, inMasculine(stem.varnas), emptyMap(), sutra), "6.3.35 puts ${stem.surface} as in the masculine.")
+    override val hasAlternatives = true
+
+    override fun applyAll(state: DerivationState): List<DerivationChange> {
+        val stem = requireNotNull(stem(state))
+        val forms = beforeGha(stem.varnas)?.takeIf { requireNotNull(state.newTaddhita()).second.upadesha in gha } ?: return listOf(masculine(state, stem))
+        return forms.map { (sounds, rule) -> DerivationChange(
+            (if (sounds == stem.varnas) state else state.replaceTermVarnaRange(stem.id, 0, stem.varnas.size, sounds, emptyMap(), rule)).retaining(sutra), "$rule gives ${sounds.toDevanagari()} for ${stem.surface}.") }
     }
+
+    override fun apply(context: DerivationState) = applyAll(context).first()
+
+    private fun masculine(context: DerivationState, stem: DerivationTerm) =
+        DerivationChange(context.replaceTermVarnaRange(stem.id, 0, stem.varnas.size, inMasculine(stem.varnas), emptyMap(), sutra), "6.3.35 puts ${stem.surface} as in the masculine.")
 }

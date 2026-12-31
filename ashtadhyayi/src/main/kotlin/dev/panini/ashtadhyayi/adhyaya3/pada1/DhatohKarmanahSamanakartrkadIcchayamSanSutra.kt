@@ -26,7 +26,7 @@ object DhatohKarmanahSamanakartrkadIcchayamSanSutra : Sutra<DerivationState, Der
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         ("सन्" in context.effectiveContext.requestedSanadi ||
-            (context.effectiveContext.rupa.lakara == null && context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA)) &&
+            (context.effectiveContext.rupa.lakara == null && context.effectiveContext.requestedMeaning == DerivationalMeaning.BHAVA && context.terms.any { it.kind == TermKind.DHATU } && context.terms.none { it.id.endsWith("-kyan") })) &&
         context.allEffectiveTerms.none { it.upadesha == "सन्" } &&
         // It goes on the finished stem: after णिच् (चुचोरयिषति), and after आय or णिङ् where they are chosen (जुगोपायिषति).
         !("णिच्" in context.effectiveContext.requestedSanadi && context.allEffectiveTerms.none { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }) &&

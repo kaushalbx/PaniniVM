@@ -4,9 +4,11 @@ import dev.panini.core.Linga
 import dev.panini.core.SupAffix
 import dev.panini.shiksha.Samjna
 
-/** The place of the sūtra that gave the affix, [4, 3, 34]; a vārttika stands where the sūtra it is said on stands. */
+/** The place of the sūtra that gave the affix, [4, 3, 34]; a vārttika stands where the sūtra it is said on stands. A taddhita that a
+ * vārttika on another book speaks of (घृतरौढीय, 1.1.73) stands under 4.1.83. */
 fun DerivationTerm.taughtAt(): List<Int> =
     createdBySutra?.removePrefix("vartika:")?.substringBefore(':')?.split('.')?.mapNotNull(String::toIntOrNull).orEmpty()
+        .let { if (id == "taddhita" && it.isNotEmpty() && it[0] !in 4..5) listOf(4, 1, 83) else it }
 
 /** Svādi starts at sup (4.1.2) and extends through the nominal suffix domain
  * of chapters four and five. Verbal/kṛt affixes are not included merely

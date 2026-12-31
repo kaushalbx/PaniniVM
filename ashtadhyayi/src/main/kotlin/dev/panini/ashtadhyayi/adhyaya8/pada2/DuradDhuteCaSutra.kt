@@ -11,7 +11,7 @@ object DuradDhuteCaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820084,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val situations = setOf(DerivationalEnvironment.DURAD_DHUTA)
     override fun matches(context: DerivationState) = context.terms.none { it.word() in haiHe } && sentenceFinalPluta(context, situations) != null
     override fun apply(context: DerivationState) =

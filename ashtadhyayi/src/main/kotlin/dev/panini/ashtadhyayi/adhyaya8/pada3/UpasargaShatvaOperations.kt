@@ -22,7 +22,7 @@ internal fun DerivationState.rootInitialSaIndex(roots: Set<String>, excluding: S
         val verb = terms[i + 1]
         if (samjnas.none { it.targetId == prefix.id && it.samjna == Samjna.UPASARGA }) return@firstNotNullOfOrNull null
         if (prefix.upadesha in excluding || (onlyAfter != null && prefix.upadesha !in onlyAfter)) return@firstNotNullOfOrNull null
-        val root = verb.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha } ?: return@firstNotNullOfOrNull null
+        val root = verb.sourceDhatuId?.let { DhatuPatha.find(it)?.upadesha ?: it } ?: return@firstNotNullOfOrNull null
         if (root !in roots) return@firstNotNullOfOrNull null
         val last = prefix.varnas.lastOrNull() ?: return@firstNotNullOfOrNull null
         val ownLast = prefix.upadesha.toVarnas().lastOrNull()

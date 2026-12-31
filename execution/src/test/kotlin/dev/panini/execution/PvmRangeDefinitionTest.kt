@@ -62,7 +62,7 @@ class PvmRangeDefinitionTest {
 
     @Test
     fun `locative upper bound is rejected as a range declaration`() {
-        val source = "एक + ङसिँ दश + सुप् इति सीमा + सुँ असँ + लट् + तिप् ।"
+        val source = "एक + ङसिँ दशन् + सुप् इति सीमा + सुँ असँ + लट् + तिप् ।"
 
         assertFailsWith<IllegalArgumentException> { PvmScript.parse(source) }
         assertTrue(PrakriyaScriptValidator.validate(source).any { "पर्यन्त" in it.message })

@@ -14,7 +14,7 @@ object HaiHePrayogeSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820085,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     override fun matches(context: DerivationState) = haiHeTerm(context) != null
     override fun apply(context: DerivationState) = markPluta(context, requireNotNull(haiHeTerm(context)), "as the है/हे of a call", sutra)
 }

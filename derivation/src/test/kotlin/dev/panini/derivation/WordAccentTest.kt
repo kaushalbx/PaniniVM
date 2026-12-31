@@ -4,6 +4,7 @@ import dev.panini.core.*
 import dev.panini.shiksha.Samjna
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.toVarnas
+import dev.panini.phitsutra.PhitWord
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -297,6 +298,15 @@ class WordAccentTest {
 
     @Test fun vocative() {
         assertEquals("देव॑दत्त", accent.inflect(AccentedWord.of("देवदत्त", 3), Vibhakti.PRATHAMA, Vacana.EKAVACANA, vocative = true).single().marked())
+    }
+
+    @Test fun `an underived stem has the accent of the Phitsutras and keeps it in its cases`() {
+        val ghrta = accent.stem(PhitWord("घृत", setOf(dev.panini.core.Linga.NAPUMSAKA))).single()
+        assertEquals(signs("घृ॒त"), signs(ghrta.marked()))
+        assertEquals("phit:1.21", ghrta.applications.single().sutra)
+        assertEquals(signs("क॒ल्याण॑"), signs(accent.stem(PhitWord("कल्याण")).single().marked()))
+        assertEquals(signs("वना॑नि"), signs(accent.inflect(accent.stem(PhitWord("वन", setOf(dev.panini.core.Linga.NAPUMSAKA))).single().word,
+            Vibhakti.PRATHAMA, Vacana.BAHUVACANA, dev.panini.core.Linga.NAPUMSAKA).single().marked()))
     }
 
     @Test fun `compounds`() {

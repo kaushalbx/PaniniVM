@@ -93,6 +93,8 @@ enum class DerivationalMeaning {
     PAURNAMASI,
     /** 4.2.24: that is its deity (ऐन्द्र). */
     DEVATA,
+    /** Vārttikas on 4.2.35: that is held in it (नावयज्ञिक, पौर्णमासी). */
+    ASMIN_VARTATE,
     /** 4.3.83: arises from there (हैमवत). */
     PRABHAVATI,
     /** 4.3.85: a road or messenger that goes there (स्रौघ्न). */
@@ -243,6 +245,10 @@ enum class DerivationalMeaning {
     PASHYATI,
     /** 4.4.47: what is by custom due from it (शौल्कशालिक). */
     DHARMYA,
+    /** Vārttikas on 4.4.1: says so (माशब्दिक). */
+    TAD_AHA,
+    /** Vārttika on 4.4.1: asks so (सौस्नातिक). */
+    PRCCHATI,
     /** 4.4.65: that food is good for one (आपूपिक). */
     HITA_BHAKSHA,
     /** 4.4.66: that is regularly given to one (आग्रभोजनिक). */
@@ -619,6 +625,13 @@ enum class DerivationalEnvironment {
      * costs no effort, plenty; boldness; the stout or strong; a lord; the hard to do or deep; not speech; nearness; a text gone through; hair; soma. */
     BHAVADIKARMAN, MANTHA, MANAS_ARTHA, TAMAS_ARTHA, SAKTA, AVISPASHTA, SVARA_ARTHA, ANAYASA, BHRSHA_ARTHA, VAIYATYA, STHULA_BALAVAT, PRABHU_ARTHA,
     KRCCHRA_GAHANA, AVISHABDANA, AVIDURYA, ADHYAYANA_ARTHA, LOMAN_ARTHA, SOMA_ARTHA,
+    /** The vārttikas on 7.2.29, 8.2.44, 7.1.51, 6.4.24 and 6.1.63: wonder or a blow; what is spoilt; a mouthful that binds of itself; craving; making the
+     * deer play; a sound of speech. */
+    VISMAYA, VINASHA, GRASA_KARMAKARTR, LALASA, MRGARAMANA, VARNA_ARTHA,
+    /** The vārttika वर्जने on 2.4.54: one to be shunned. */
+    VARJANIYA,
+    /** The vārttika ऊ च गमादीनाम् on 6.4.40: the word अग्रे stands before the root in क्विप्. */
+    KVIP_AGRE_UPAPADA,
     /** 1.2.20: forbearance. */
     TITIKSHA,
     /** 7.3.11–7.3.14: the first member names a part; a quarter of the sky. */
@@ -957,7 +970,9 @@ enum class DerivationalEnvironment {
     VAYAS,
     /** 3.2.20: the agent is the cause, has the habit, or is compliant (शोककर). */
     HETU_SHILA_ANULOMYA,
-    /** 3.2.40, 3.2.80: a vow (वाचंयम, स्थण्डिलशायिन्). */
+    /** 4.3.166 vārttika: a flower or a root (मल्लिका, बृहती). */
+    PUSHPA_MULA,
+    /** 3.2.40, 3.2.80, 7.4.41 vārttika: a vow (वाचंयम, स्थण्डिलशायिन्). */
     VRATA,
     /** 3.2.52: a mark that foretells the act (जायाघ्न). */
     LAKSHANA,
@@ -1011,6 +1026,11 @@ enum class DerivationalEnvironment {
     KALAVRTTI, CHATURARTHIKA, UNADI_LICENSED, DHATU_LOPA,
     /** The left word of a pada boundary is a non-final compound member, not itself an uttarapada. */
     SAMASA_PURVAPADA,
+    /** The vārttikas on 8.4.47: the speaker doubles a sound also beside a semivowel or a sibilant and at the end: उल्क्का, वत्स्सः, वाक्क्. */
+    DVITVA_VISHESHA,
+
+    /** The speaker allows ल् beside र् in वार, मूर, रघु, असुर, अङ्गुरि (a vārttika on 8.2.18). */
+    RALAYOR_VIKALPA,
     /** 6.1.140 लवने: कॄ means cutting; stated by the speaker. */
     LAVANA,
     /** 6.1.141 हिंसायाम्: the action hurts; stated by the speaker. */
@@ -1167,7 +1187,7 @@ enum class DerivationalEnvironment {
     SHARIRAVAYAVA,
     /** 4.3.81 हेतुमनुष्येभ्यः: the stem names a cause or a human being (देवदत्त). */
     HETU_MANUSHYA,
-    /** 4.2.47 अचित्त: the stem names something without a mind (अपूप). */
+    /** 4.2.47 अचित्त: the stem names something without a mind (अपूप); 3.1.134 (gaṇa): the agent has none (अकारिन्). */
     ACITTA,
     /** 4.3.77 विद्यायोनिसंबन्धेभ्यः: the stem names a tie of learning or birth (आचार्य, मातामह). */
     VIDYA_YONI_SAMBANDHA,
@@ -1211,6 +1231,8 @@ enum class DerivationalEnvironment {
     BUBHUKSHA, PIPASA, GARDHA, KATHAKA, RCI,
     /** 8.3.18 and 8.4.50 शाकटायनस्य, 8.4.51 शाकल्यस्य, 8.4.52 आचार्याणाम्: the speaker follows that teacher's view. */
     SHAKATAYANA_MATA, SHAKALYA_MATA, ACARYA_MATA,
+    /** 6.1.79 (vārttika): a measure of the road (गव्यूति). */
+    ADHVA_PARIMANA,
     /** 6.1.138 समवाये: कृ in the sense of a gathering. */
     SAMAVAYA,
     /** 6.1.139: उप + कृ for effort, alteration or supplying an ellipsis (प्रतियत्नवैकृतवाक्याध्याहार). */
@@ -1239,6 +1261,8 @@ enum class DerivationalEnvironment {
     AJADI_PRAGDIVYATIYA,
     /** 6.3.35, 6.3.36: the stem ends in a feminine affix and has a masculine of its own in the same sense (पट्वी beside पटु). */
     STRYANTA,
+    /** 6.3.39: the stem is made by a taddhita that gives वृद्धि, not in the sense of a dye or a product (माथुरी, स्रौघ्नी). */
+    VRDDHI_NIMITTA_TADDHITA,
     /** 6.3.55 ऋचः शे: the word is said of a verse of the Ṛgveda (पच्छः). */
     RC,
     /** 8.4.8 वाहनमाहितात्: the prior member names what is loaded on the vehicle. */

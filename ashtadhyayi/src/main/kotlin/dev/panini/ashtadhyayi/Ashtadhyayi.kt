@@ -56,8 +56,8 @@ object Ashtadhyayi {
     private val numbered = Regex("[1-8]\\.[1-4]\\.[0-9]+")
     val cataloguedSutras: List<Sutra<*, *>> = implementedSutras.filter { numbered.matches(it.number) }
 
-    /** Attested extensions have their own source and never inflate canonical pāṭha counts. */
-    val vartikas: List<Sutra<*, *>> = dev.panini.ashtadhyayi.vartika.Vartikas.sutras +
+    /** Attested extensions have their own source and never inflate canonical pāṭha counts. None where [dev.panini.ashtadhyayi.vartika.VartikaSetting] turns them off. */
+    val vartikas: List<Sutra<*, *>> = if (!dev.panini.ashtadhyayi.vartika.VartikaSetting.on) emptyList() else dev.panini.ashtadhyayi.vartika.Vartikas.sutras +
         // Those kept beside the sūtra they are read on: 6.3.109-v1, 8.3.5-v1 ….
         implementedSutras.filterNot { numbered.matches(it.number) }
     val yogavibhagas: List<Sutra<*, *>> = listOf(dev.panini.ashtadhyayi.yogavibhaga.EkaDasaAtvaYogavibhaga)

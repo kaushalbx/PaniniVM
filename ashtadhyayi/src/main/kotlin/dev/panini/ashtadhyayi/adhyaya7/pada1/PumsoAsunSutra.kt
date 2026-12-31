@@ -28,7 +28,7 @@ object PumsoAsunSutra : Sutra<DerivationState, DerivationChange>(
     private fun target(context: DerivationState) = context.terms.getOrNull(context.terms.lastIndex - 1)
         ?.takeIf { stem ->
             val affix = context.terms.last()
-            stem.kind == TermKind.PRATIPADIKA && stem.varnas == pums &&
+            stem.kind == TermKind.PRATIPADIKA && (stem.varnas == pums || stem.compoundHeadUpadesha == "पुंस्" && stem.varnas.takeLast(pums.size) == pums) &&
                 (context.samjnas.any { it.targetId == affix.id && it.samjna == Samjna.SARVANAMASTHANA } ||
                     (affix.hasSarvanamasthanaSupIdentity() && !HasMorphosyntax(linga = Linga.NAPUMSAKA).matches(context))) &&
                 sutra !in stem.establishedBySutras &&

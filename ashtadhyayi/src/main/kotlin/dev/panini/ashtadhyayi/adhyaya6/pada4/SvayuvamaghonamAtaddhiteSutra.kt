@@ -23,6 +23,9 @@ object SvayuvamaghonamAtaddhiteSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
     stage = dev.panini.sutra.SutraStage.ANGAKARYA,
 ), DerivationSutra {
+    /** The stems it names; 6.4.134 and 6.4.136 leave them to it. */
+    internal val stems = setOf("श्वन्", "युवन्", "मघवन्")
+
     private val van = listOf(Vyanjana.VA, Svara.A, Vyanjana.NA)
 
     /** शुनी, मघोनी. */
@@ -33,7 +36,7 @@ object SvayuvamaghonamAtaddhiteSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun matches(context: DerivationState): Boolean {
         val (stem, sup) = target(context) ?: return false
-        return stem.upadesha in setOf("श्वन्", "युवन्", "मघवन्") && stem.varnas.takeLast(3) == van && (isWeakVowelSup(sup) || isFeminineI(sup)) && sup.upadesha != "शि"
+        return stem.upadesha in stems && stem.varnas.takeLast(3) == van && (isWeakVowelSup(sup) || isFeminineI(sup)) && sup.upadesha != "शि"
     }
 
     override fun apply(context: DerivationState): DerivationChange {

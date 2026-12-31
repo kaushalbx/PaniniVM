@@ -15,7 +15,10 @@ import dev.panini.sutra.SutraRole
 import dev.panini.sutra.SutraScope
 import dev.panini.sutra.SutraType
 
-/** 4.1.96: बाह्वादिभ्यश्च. */
+/**
+ * 4.1.96: बाह्वादिभ्यश्च.
+ * Vārttika: `SamjnaShvashuradVartika`.
+ */
 object BaahvadibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.1.96", text = "बाह्वादिभ्यश्च",
     hindiExplanation = "अपत्य के अर्थ में बाह्वादि शब्दों से इञ् प्रत्यय होता है।",

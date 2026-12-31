@@ -20,6 +20,7 @@ import dev.panini.sutra.SutraType
  * 6.1.79: vānto yi pratyaye.
  * Substitutes 'av' and 'āv' (vānta) for 'o' and 'au' respectively
  * when followed by a suffix (pratyaya) beginning with 'y'.
+ * Vārttika: `AdhvaparimaneCaVartika`.
  */
 object VantoYiPratyayeSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.79",

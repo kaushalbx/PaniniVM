@@ -5,7 +5,7 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.4.174 दाण्डिनायनहास्तिनायनाथर्वणिकजैह्माशिनेयवासिनायनिभ्रौणहत्यधैवत्यसारवैक्ष्वाकमैत्रेयहिरण्मयानि: ऐक्ष्वाक, हिरण्मय: the उ of इक्ष्वाकु, and the य of हिरण्य before मयट्, are lost ready-made. The other words of the list are not made here. */
+/** 6.4.174 दाण्डिनायनहास्तिनायनाथर्वणिकजैह्माशिनेयवासिनायनिभ्रौणहत्यधैवत्यसारवैक्ष्वाकमैत्रेयहिरण्मयानि: ऐक्ष्वाक, हिरण्मय: the उ of इक्ष्वाकु, and the य of हिरण्य before मयट्, are lost ready-made; the others keep their final (दाण्डिनायन, हास्तिनायन, आथर्वणिक, जैह्माशिनेय, वासिनायनि), take त् (भ्रौणहत्य, धैवत्य) or lose a syllable (सारव, मैत्रेय). */
 object DandinayanahastinayanaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.174", text = "दाण्डिनायनहास्तिनायनाथर्वणिकजैह्माशिनेयवासिनायनिभ्रौणहत्यधैवत्यसारवैक्ष्वाकमैत्रेयहिरण्मयानि",
     hindiExplanation = "दाण्डिनायन आदि निपातन से सिद्ध होते हैं; इक्ष्वाकु के उ का लोप होता है।",

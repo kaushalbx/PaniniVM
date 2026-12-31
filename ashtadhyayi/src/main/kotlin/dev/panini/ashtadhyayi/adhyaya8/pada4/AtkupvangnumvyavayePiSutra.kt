@@ -295,6 +295,8 @@ object AtkupvangnumvyavayePiSutra : Sutra<DerivationState, DerivationChange>(
                 targetOwned.term.id == "krt" ||
                 // 6.1.77 has joined the आन of शानच् to the उ of the eighth class: कुर्वाण.
                 targetOwned.term.id == "tanadi-u" && "शानच्" in context.effectiveContext.requestedKrt ||
+                // and so is कानच्: सुषुवाण, चक्राण.
+                targetOwned.term.id == "kanac_pratyaya" ||
                 targetOwned.term.matchesAnyAffix(dev.panini.core.KrtAffix.KTA, dev.panini.core.KrtAffix.KTAVATU, dev.panini.core.KrtAffix.KTIN)
             if (triggerOwned.term.kind == TermKind.DHATU && !isKrdantaNimitta && shnu < 0 && !isLotAni(context, targetOwned.term)) return null
         }

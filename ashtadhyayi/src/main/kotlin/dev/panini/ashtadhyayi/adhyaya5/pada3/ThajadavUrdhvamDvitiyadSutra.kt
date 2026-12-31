@@ -8,7 +8,7 @@ import dev.panini.sutra.*
 /**
  * 5.3.83 ठाजादावूर्ध्वं द्वितीयादचः: देविक, देविय, देविल, of one named देवदत्त.
  *
- * Vārttikas: `AnajadauVibhashaLopaVartika`, `CaturthadAcaUrdhvasyaLopaVartika`.
+ * Vārttikas: `AnajadauVibhashaLopaVartika`, `CaturthadAcaUrdhvasyaLopaVartika`, `EkaksharapurvapadanamVartika`, `LopahPurvapadasyaVartika`, `VinapiPratyayenaVartika`.
  */
 object ThajadavUrdhvamDvitiyadSutra : Sutra<DerivationState, DerivationChange>(
     number = "5.3.83", text = "ठाजादावूर्ध्वं द्वितीयादचः",

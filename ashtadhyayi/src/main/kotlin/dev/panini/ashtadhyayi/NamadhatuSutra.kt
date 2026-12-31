@@ -7,14 +7,16 @@ import dev.panini.sutra.*
 /** A sūtra of 3.1.8–3.1.21 that makes a root of a noun: after the stems that [takes] names, [affix] comes in the sense [meaning]. */
 abstract class NamadhatuSutra(
     number: String, text: String, hindi: String,
-    private val meaning: DerivationalMeaning,
+    val meaning: DerivationalMeaning,
     val affix: String,
     blocks: Set<String> = emptySet(),
 ) : Sutra<DerivationState, DerivationChange>(
     number = number, text = text, hindiExplanation = hindi, type = SutraType.VIBHASHA, chapter = 3, pada = 1, optional = false,
-    kramaValue = 310000 + number.substringAfterLast('.').toInt(), role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = blocks,
+    kramaValue = 310000 + placeOf(number).substringAfterLast('.').toInt(), role = SutraRole.Vidhi, action = SutraAction.PRATYAYA_SELECTION, scope = SutraScope.DERIVATION, blocks = blocks,
 ), DerivationSutra {
-    protected abstract fun takes(stem: String, context: DerivationState): Boolean
+    override val source: dev.panini.sutra.runtime.SutraSource? get() = vartikaSource(number, text) ?: super.source
+
+    abstract fun takes(stem: String, context: DerivationState): Boolean
 
     /** The pada of the verb: ātmanepada by a ङ् (1.3.12), either after णिच् (1.3.74), else parasmaipada (1.3.78). */
     open fun pada(stem: String): dev.panini.core.PadaType = when {

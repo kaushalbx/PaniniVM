@@ -31,7 +31,7 @@ object AkrtsarvadhatukayorDirghahSutra : Sutra<DerivationState, DerivationChange
     private fun stemBeforeKyang(context: DerivationState): dev.panini.derivation.DerivationTerm? {
         val index = context.terms.indexOfFirst { it.kind == dev.panini.derivation.TermKind.PRATIPADIKA }
         val next = context.terms.getOrNull(index + 1) ?: return null
-        return context.terms.getOrNull(index)?.takeIf { next.upadesha == "क्यङ्" && !next.itProcessingPending && next.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA }
+        return context.terms.getOrNull(index)?.takeIf { next.upadesha in setOf("क्यङ्", "क्यष्") && !next.itProcessingPending && next.varnas.firstOrNull() == dev.panini.shiksha.Vyanjana.YA }
     }
 
     /** Before क्यच् an अ is ई by 7.4.33; इ and उ are long here (कवीयति), but not in the Veda (7.4.35). */

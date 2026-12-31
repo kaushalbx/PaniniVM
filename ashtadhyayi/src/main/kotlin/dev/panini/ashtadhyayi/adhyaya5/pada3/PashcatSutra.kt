@@ -3,7 +3,7 @@ package dev.panini.ashtadhyayi.adhyaya5.pada3
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 5.3.32 पश्चात्: पश्चात्, दक्षिणपश्चात्, उत्तरपश्चात्. */
+/** 5.3.32 पश्चात्: पश्चात्, दक्षिणपश्चात्, उत्तरपश्चात्. Vārttika: `ArdhottarapadasyaPashcabhavaVartika`. */
 object PashcatSutra : TaddhitaAffixSutra(
     "5.3.32", "पश्चात्",
     "अपर, दक्षिणापर, उत्तरापर से सूत्र के अर्थ में आति होता है।",

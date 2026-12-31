@@ -11,7 +11,9 @@ object UparisvidasidSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820102,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
+    override val plutaSvara = dev.panini.derivation.AccentType.ANUDATTA
+
     private val phrase = listOf("उपरि", "स्वित्", "आसीत्").map { it.toVarnas() }
     private fun same(a: List<Varna>, b: List<Varna>) = a == b || (a.size == b.size && a.dropLast(1) == b.dropLast(1) && a.last() == Vyanjana.DA && b.last() == Vyanjana.TA)
     private fun target(state: DerivationState) = state.terms.windowed(3).firstOrNull { w ->

@@ -51,6 +51,8 @@ class KrtAsk private constructor(
     val hasA get() = sounds.getOrNull(sounds.lastIndex - 1) == Svara.A
     /** 3.1.140: ज्वल् to कस्, 965 to 996 of the first class. A root named by its sounds alone (चल्) may be the one of this list. */
     val isJvaladi get() = id?.startsWith("01.") == true && DhatuPatha.all.any { it.id in "01.0965".."01.0996" && it.upadesha == upadesha }
+    /** 3.1.135: an इक् just before the last consonant. */
+    val isIgupadha get() = sounds.last() is Vyanjana && sounds.getOrNull(sounds.lastIndex - 1) in setOf(Svara.I, Svara.II, Svara.U, Svara.UU, Svara.R, Svara.RR, Svara.L, Svara.LL)
     val hasRUpadha get() = sounds.last() is Vyanjana && sounds.getOrNull(sounds.lastIndex - 1) == Svara.R
 
     val endsInVowelNotR get() = !nic && sounds.last() is Svara && sounds.last() != Svara.R && sounds.last() != Svara.RR
@@ -160,7 +162,7 @@ abstract class KrtAffixSutra(
     private val nasal = mapOf("णमुल्" to "णमुँल्", "कमुल्" to "कमुँल्", "खमुञ्" to "खमुँञ्", "तुमुन्" to "तुमुँन्", "तोसुन्" to "तोसुँन्", "कसुन्" to "कसुँन्")
 
     /** The root of [state] with [affix] after it. */
-    fun give(state: DerivationState, affix: String, ask: KrtAsk?, form: String? = ask?.let { rootForm(it, affix) }): DerivationChange {
+    open fun give(state: DerivationState, affix: String, ask: KrtAsk?, form: String? = ask?.let { rootForm(it, affix) }): DerivationChange {
         val root = state.terms.first { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val shaped = if (form == null) state else state.replaceTermVarnaRange(root.id, 0, root.varnas.size, form.toVarnas(), emptyMap(), number).let { changed ->
             changed.copy(terms = changed.terms.map { if (it.id == root.id) it.copy(upadesha = form) else it })
@@ -179,3 +181,6 @@ internal fun DerivationTerm.isShitKrt() = id == "krt" && createdBySutra != "3.3.
 
 /** The kṛt affixes with श् as their it. */
 val shitKrt = setOf("शध्यै", "शध्यैन्", "खश्", "श", "शतृँ", "शानच्", "शानन्", "चानश्")
+
+/** The state when the णिच् of the root has gone by लुक्, with nothing left of what it does to the root: दार, जार. */
+internal fun DerivationState.withoutNic() = copy(terms = terms.filterNot { it.matchesAffix(dev.panini.core.SanadiAffix.NIC) }, context = context.copy(requestedSanadi = context.requestedSanadi - "णिच्"))

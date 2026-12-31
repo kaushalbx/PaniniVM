@@ -50,10 +50,10 @@ class QuantifiedCollectionPredicateTest {
     fun `quantified predicate composes as a conditional condition`() {
         val results = PaniniVM().evalScript(
             "$declaration\nयदि सूची + ङस् कश्चित् सदस्य + सुँ द्वि + भ्याम् अधिक + सुँ असँ + लट् + तिप् " +
-                "तर्हि नव + जस् असँ + लट् + झि अन्यथा शून्य + सुँ असँ + लट् + तिप् ।",
+                "तर्हि नवन् + जस् असँ + लट् + झि अन्यथा शून्य + सुँ असँ + लट् + तिप् ।",
         )
 
-        assertEquals("नव", assertIs<ExecutionResult.Success>(results.last()).value)
+        assertEquals("नवन्", assertIs<ExecutionResult.Success>(results.last()).value)
     }
 
     @Test

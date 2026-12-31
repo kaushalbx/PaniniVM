@@ -8,9 +8,18 @@ import dev.panini.core.Linga
 import dev.panini.core.SamasaType
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
+import dev.panini.phitsutra.PhitArtha
+import dev.panini.phitsutra.PhitSutras
+import dev.panini.phitsutra.PhitWord
 import dev.panini.shiksha.Svara
 import dev.panini.shiksha.Vyanjana
 import dev.panini.shiksha.toVarnas
+import dev.panini.sutra.SutraAction
+import dev.panini.sutra.SutraRole
+import dev.panini.sutra.SutraScope
+
+/** The accented vowel of an upasarga, by the Phiṭsūtras 4.13 and 1.1. */
+internal fun upasargaVowel(upasarga: String): Int = PhitSutras.accentsOf(PhitWord(upasarga, arthas = setOf(PhitArtha.UPASARGA))).first().svara.udatta.single()
 
 /** What the first member of a tatpuruṣa is, where 6.2 asks for it. The speaker states it. */
 enum class PurvapadaKind { TULYARTHA, TRTIYA, SAPTAMI, UPAMANA, AVYAYA, DVITIYA, KRTYA, CATURTHI }
@@ -46,8 +55,8 @@ data class AccentedForm(val word: AccentedWord, val applications: List<Derivatio
  * Works out the accent of a word from its root, its affixes and, for a compound, its members. Each list holds every accent the
  * optional rules allow, the default first.
  *
- * A case form needs the accent of its stem. [krdanta] gives it for a kṛt stem; for any other stem the speaker states it, since
- * the accents of underived stems are taught in the Phiṭsūtras, which are not here, or come from the affix of an उणादि word, which this class is not told.
+ * A case form needs the accent of its stem. [krdanta] gives it for a kṛt stem; for any other stem the speaker states it, or takes it from
+ * [stem], by the Phiṭsūtras, or from [unadi].
  */
 class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), private val krdantaEngine: KrdantaEngine = KrdantaEngine(),
     private val subantaEngine: SubantaEngine = SubantaEngine()) {
@@ -68,6 +77,31 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val step = SvaraStep(form.surface, 0, 0, form.word.accents.lastIndex, 0, emptySet(), shabda = ShabdaSvara(form.surface, senses, affix))
         return SvaraWalk.all(state, listOf(step)).map { form(form.surface, it.state, form.applications + it.applications) }.ifEmpty { listOf(form) }
     }
+
+    /**
+     * The accents of a stem that is not worked out from a root and an affix, by the Phiṭsūtras: घृ॒त, क॒ल्याण॑. The speaker states its genders and what it means. Give one of
+     * them to [inflect] for a case form.
+     */
+    fun stem(word: PhitWord): List<AccentedForm> = PhitSutras.accentsOf(word).map { (svara, sutra) ->
+        val state = DerivationState(listOf(DerivationTerm("phit", word.text, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL)
+        val placed = state.copy(svaraAssignments = word.vowels.indices.map { i ->
+            SvaraAssignment(i, when (i) { in svara.udatta -> AccentType.UDATTA; in svara.svarita -> AccentType.SVARITA; else -> AccentType.ANUDATTA }, SvaraAssignmentSource.Lexical(sutra.source)) })
+        form(word.text, placed, listOf(DerivationApplication(sutra.source, SutraRole.Vidhi, SutraAction.VIDHI, SutraScope.DERIVATION, sutra.text, state, placed, sutra.hindiExplanation)))
+    }
+
+    /**
+     * The accents of a stem of which only the form and the genders are known. The numerals and the pronouns are closed lists, so they are known from the form too
+     * (फिट् 2.5 पञ्चन्, 2.6 सर्व); nothing else is taken of what it means.
+     */
+    fun stem(text: String, lingas: Set<Linga>): List<AccentedForm> = stem(PhitWord(text, lingas, setOfNotNull(
+        PhitArtha.SANKHYA.takeIf { text in numerals || dev.panini.sankhya.ShatNumeralIdentity.contains(text.toVarnas()) },
+        PhitArtha.SARVANAMAN.takeIf { dev.panini.ganapatha.GanaPatha.ganasContaining(text).any { it.sutra == "1.1.27" } })))
+
+    /** An upasarga (फिट् 4.13), and a nipāta (4.12, or 4.16 for the चादि). */
+    fun upasarga(text: String): AccentedForm = stem(PhitWord(text, arthas = setOf(PhitArtha.UPASARGA))).first()
+    fun nipata(text: String): List<AccentedForm> = stem(PhitWord(text, arthas = setOf(PhitArtha.NIPATA)))
+
+    private val numerals = setOf("द्वि", "त्रि", "चतुर्")
 
     /** The accents of a verb or kṛt word already derived. */
     fun accented(result: DerivationResult): List<AccentedForm> = of(result)
@@ -107,7 +141,9 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val sarvanamasthana = vibhakti == Vibhakti.PRATHAMA || vibhakti == Vibhakti.DVITIYA && vacana != Vacana.BAHUVACANA
         // The ending begins after the stem's last vowel, unless that vowel is gone or joined with the ending's own.
         val endingFirst = (if (yan || dropped) stemLast else stemLast + 1).coerceAtMost(total - 1)
-        val firstSound = sounds.withIndex().filter { (_, v) -> v is Svara }.map { it.index }.let { at -> sounds.getOrNull(at[endingFirst] - 1) }
+        val firstSound = sounds.withIndex().filter { (_, v) -> v is Svara }.map { it.index }.let { at ->
+            // The य् of भ्याम् and भ्यस् is their second sound: द्युभ्या॑म्, प॒ञ्चभ्यः॑.
+            (at[endingFirst] - 1).let { i -> if (sounds.getOrNull(i) == Vyanjana.YA && sounds.getOrNull(i - 1) == Vyanjana.BHA) sounds[i - 1] else sounds.getOrNull(i) } }
         val sup = SupSvara(stem.surface, vibhakti, vacana, firstSound, chandas, sourceSuffixUpadeshas)
         val ending = { marks: Set<SvaraMark> -> SvaraStep("सुप्", 0, endingFirst, total - 1, (endingFirst - 1).coerceAtLeast(0), marks, sup = sup.takeIf { !vocative }) }
         val lastStemVowel = stem.surface.toVarnas().last { it is Svara }
@@ -159,7 +195,7 @@ class WordAccent(private val tinantaEngine: TingantaEngine = TingantaEngine(), p
         val last = surface.toVarnas().count { it is Svara } - 1
         val state = DerivationState(listOf(DerivationTerm("tavai", surface, TermKind.PRATIPADIKA)), stage = DerivationStage.FINAL)
         val step = if (upasarga == null) SvaraStep("तवै", 0, last - 1, last, last - 2, setOf(SvaraMark.TAVAI))
-            else SvaraStep(upasarga, 0, last - 1, last, if (upasarga == "अभि") 1 else 0, setOf(SvaraMark.GATI_TAVAI))
+            else SvaraStep(upasarga, 0, last - 1, last, upasargaVowel(upasarga), setOf(SvaraMark.GATI_TAVAI))
         return SvaraWalk.all(state, listOf(step)).single().let { form(surface, it.state, it.applications) }
     }
 

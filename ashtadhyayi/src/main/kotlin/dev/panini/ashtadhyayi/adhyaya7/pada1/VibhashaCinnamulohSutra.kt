@@ -6,7 +6,8 @@ import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
 /**
- * 7.1.69 विभाषा चिण्णमुलोः: लभ् takes नुम् optionally before चिण् and णमुल्: अलाभि or अलम्भि, लाभंलाभम् or लम्भंलम्भम् (Kāśikā).
+ * 7.1.69 विभाषा चिण्णमुलोः: लभ् takes नुम् optionally before चिण् and णमुल्: अलाभि or अलम्भि, लाभंलाभम् or लम्भंलम्भम्. The option is fixed in its place
+ * (व्यवस्थितविभाषा, Kāśikā): after an upasarga the नुम् is always there: प्रालम्भि, प्रलम्भंप्रलम्भम्.
  */
 object VibhashaCinnamulohSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.1.69",
@@ -37,5 +38,6 @@ object VibhashaCinnamulohSutra : Sutra<DerivationState, DerivationChange>(
     }
 
     override fun applyAll(state: DerivationState): List<DerivationChange> =
-        listOf(apply(state), DerivationChange(state, "7.1.69 declined: no नुम्.", applied = false))
+        if (state.effectiveContext.upasargas.isNotEmpty() || state.terms.any { term -> state.samjnas.any { it.targetId == term.id && it.samjna == Samjna.UPASARGA } }) listOf(apply(state))
+        else listOf(apply(state), DerivationChange(state, "7.1.69 declined: no नुम्.", applied = false))
 }

@@ -41,6 +41,8 @@ enum class LakaraArtha {
     DHATU_SAMBANDHA, SAMABHIHARA, SAMUCCAYA,
     /** 3.4.8: a bargain or a fear. */
     UPASAMVADA,
+    /** The vārttikas on 3.2.110 and 3.2.111: one lay awake to the end of the night; an act unseen but known to all, which the speaker could have seen. */
+    RATRI_SHESHA_JAGARANA, LOKA_VIJNATA,
     /** The Veda. */
     CHANDAS,
 }
@@ -88,10 +90,13 @@ data class LakaraGift(val lakaras: Set<Lakara>, val krts: Set<String> = emptySet
 
 enum class Anuprayoga { SAME_ROOT, COMMON_VERB }
 
+/** Adhyāya, pāda and sūtra of a number; a vārttika has those of the sūtra it is on. */
+private fun place(number: String) = number.removePrefix("vartika:").substringBefore(':').split('.').map(String::toInt)
+
 /** A sūtra that is read when a lakāra is to be chosen. */
 abstract class LakaraChoiceSutra(number: String, text: String, hindi: String, type: SutraType, vibhasha: Boolean, role: SutraRole, action: SutraAction) : Sutra<LakaraAsk, LakaraGift>(
-    number = number, text = text, hindiExplanation = hindi, type = type, chapter = 3, pada = number.split('.')[1].toInt(), optional = vibhasha,
-    kramaValue = number.split('.').let { (a, p, n) -> a.toInt() * 100000 + p.toInt() * 10000 + n.toInt() }, role = role, action = action, scope = SutraScope.DERIVATION)
+    number = number, text = text, hindiExplanation = hindi, type = type, chapter = 3, pada = place(number)[1], optional = vibhasha,
+    kramaValue = place(number).let { (a, p, n) -> a * 100000 + p * 10000 + n }, role = role, action = action, scope = SutraScope.DERIVATION)
 
 /**
  * A sūtra of 3.2, 3.3 or 3.4 that gives a lakāra for what the speaker states. [vibhasha]: what would come without it stands beside it. Of two that match, the later

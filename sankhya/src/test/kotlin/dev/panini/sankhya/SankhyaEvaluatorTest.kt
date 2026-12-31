@@ -44,15 +44,15 @@ class SankhyaEvaluatorTest {
 
     @Test
     fun `evaluates additive unit plus ten`() {
-        assertEquals(13L, evaluator.evaluateStems(listOf("त्रि", "दश")).value)
+        assertEquals(13L, evaluator.evaluateStems(listOf("त्रि", "दशन्")).value)
         assertEquals(22L, evaluator.evaluateStems(listOf("द्वि", "विंशति")).value)
-        assertEquals(25L, evaluator.evaluateStems(listOf("पञ्च", "विंशति")).value)
+        assertEquals(25L, evaluator.evaluateStems(listOf("पञ्चन्", "विंशति")).value)
     }
 
     @Test
     fun `evaluates multiplicative coefficient times magnitude`() {
         assertEquals(200L, evaluator.evaluateStems(listOf("द्वि", "शत")).value)
-        assertEquals(5000L, evaluator.evaluateStems(listOf("पञ्च", "सहस्र")).value)
+        assertEquals(5000L, evaluator.evaluateStems(listOf("पञ्चन्", "सहस्र")).value)
     }
 
     @Test

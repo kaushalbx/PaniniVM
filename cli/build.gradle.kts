@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":compiler"))
     implementation(project(":derivation"))
     implementation(project(":unadipatha"))
+    implementation(project(":phitsutra"))
     implementation(project(":analysis"))
     implementation(project(":aryabhatiya"))
     implementation(project(":katapayadi"))
@@ -27,7 +28,9 @@ application {
     // The ahead-of-time cache (JEP 483, 514, 515) holds the classes a run loads and links, and the methods it profiles, so a
     // run starts with them. installDist trains it once; a run without it simply starts slower.
     applicationDefaultJvmArgs = listOf("-XX:+IgnoreUnrecognizedVMOptions", "-XX:AOTCache=__APP_HOME__/lib/pvm.aot",
-        "-Xlog:aot=off", "-Xlog:cds=off", "-Xlog:cds*=off")
+        "-Xlog:aot=off", "-Xlog:cds=off", "-Xlog:cds*=off",
+        // To read Devanagari arguments on Windows (WindowsArguments).
+        "--enable-native-access=ALL-UNNAMED")
 }
 
 tasks.named<CreateStartScripts>("startScripts") {

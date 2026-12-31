@@ -88,6 +88,8 @@ Use numeral stems directly:
 - **Gender.** Before a counted noun of the same case and number, a numeral takes
   that noun's gender (`द्वौ` masculine, `द्वे` feminine or neuter). Standing alone
   it is neuter. Lexical genders are kept: विंशति and त्रिंशत् feminine, शत neuter.
+- **The upadeśa.** A number is written by its taught stem: `पञ्चन्`, `षष्`, `सप्तन्`, `अष्टन्`, `नवन्`, `दशन्`. `पञ्च + शस्` is the error `SEGMENTED_NUMERAL`,
+  which offers `पञ्चन्`. `नव` is a stem of its own, the word for "new", in every number (`नव + अम् वस्त्र + अम्`, नवं वस्त्रम्; `नव + शस् वस्त्र + शस्`, नवानि वस्त्राणि).
 - **Compounds.** Write units before their ten: `एक + दशन् + जस्` (11),
   `षष् + दशन् + शस्` (16), `पञ्चन् + विंशति + अम्` (25). The engine derives
   द्वादश and अष्टादश (6.3.47), त्रयोदश (6.3.48) and षोडश (vārttika on 6.3.109).
@@ -146,6 +148,34 @@ name keeps the result:
 (`राशिः शब्दसाद् भवतु। राशिं सङ्ख्यासात् कुरु।`) It is wholly or not at all: a member that is no number word fails with
 `NOT_A_NUMBER` and its place, and the list stays as it was. Another stem before `साति` fails with `WHOLE_KIND`.
 
+#### 4.2.2 Verbs made of nouns
+
+Any other noun can be made a verb with the affix its sūtra gives it (3.1.8–3.1.25), and takes every ending and tense a root takes:
+
+| Written | Said | Sense |
+| --- | --- | --- |
+| `पुत्र + क्यच् + लट् + तिप्` | पुत्रीयति | wishes a son for himself (3.1.8); with an object, treats him as a son (3.1.10): छात्रम् पुत्रीयति |
+| `पुत्र + काम्यच् + लट् + तिप्` | पुत्रकाम्यति | wishes a son for himself (3.1.9) |
+| `श्येन + क्यङ् + लट् + त` | श्येनायते | acts as a hawk (3.1.11); `शब्द + क्यङ्` शब्दायते makes a sound (3.1.17) |
+| `लोहित + क्यष् + लट् + त` | लोहितायते | turns red (3.1.13); with `तिप्`, लोहितायति (1.3.90) |
+| `मुण्ड + णिच् + लट् + तिप्` | मुण्डयति | shaves (3.1.21) |
+| `अभि + सेना + णिच् + लट् + तिप्` | अभिषेणयति | marches with an army against someone (3.1.25, 8.3.65) |
+| `उद् + पुच्छ + णिङ् + लट् + त` | उत्पुच्छयते | lifts its tail (3.1.20) |
+| `कृष्ण + क्विप् + लट् + तिप्` | कृष्णति | acts as Kṛṣṇa (vārttika on 3.1.11) |
+
+Such a verb has the other forms of a root as well:
+
+| Written | Said |
+| --- | --- |
+| `पुत्र + क्यच् + तुमुँन्`, `पुत्र + क्यच् + क्त्वा` | पुत्रीयितुम्, पुत्रीयित्वा |
+| `पुत्र + क्यच् + शतृ + सुँ`, `शब्द + क्यङ् + शानच् + सुँ` | पुत्रीयन्, शब्दायमानः |
+| `मुण्ड + णिच् + क्त + सुँ` | मुण्डितः |
+| `पुत्र + क्यच् + यक् + लट् + त` | पुत्रीय्यते, the passive |
+| `पुत्र + क्यच् + णिच् + लट् + तिप्`, `पुत्र + क्यच् + सन् + लट् + तिप्` | पुत्रीययति, पुपुत्रीयिषति |
+
+क्यच्, णिच् and णिङ् may have an object beside them; काम्यच्, क्यङ्, क्यष् and क्विप् have none. णिच् and णिङ् are taken as those of a noun only after the nouns their sūtras name, and after अर्थ, वेद and सत्य;
+after a root, णिच् is the causative. These verbs are said and analysed, but do no work when a program runs. Only the five nouns of §4.2 with क्यङ् do.
+
 ### 4.3 Asking the grammar about a word
 
 A word in the genitive with one of these is its form or its parts, wherever a value may stand:
@@ -182,6 +212,7 @@ A name may be made from another stem, or from a root, with any affix that a sūt
 | `राष्ट्र + घ + सुँ` | राष्ट्रियः | 4.2.93 |
 | `अश्व + ठक् + सुँ`, feminine `अश्व + ठक् + ङीप् + सुँ` | आश्विकः, आश्विकी | 4.4.2, 4.1.15 |
 | `तारका + इतच् + सुँ` | तारकितः | 5.2.36 |
+| `मथुरा + अण् + ङीप् + पाशप् + टाप् + सुँ` | माथुरीपाशा | 5.3.47, 6.3.39 |
 | `लघु + इमनिँच् + सुँ`, `गुरु + तल् + सुँ`, `गुरु + त्व + सुँ` | लघिमा, गुरुता, गुरुत्वम् | 5.1.122, 5.1.119 |
 | `नृतीँ + ष्वुन् + सुँ`, `उप + स्था + उकञ् + सुँ` | नर्तकः, उपस्थायुकः | 3.1.145, 3.2.154 |
 | `कुम्भ-डुकृञ् + अण् + सुँ` | कुम्भकारः | 3.2.1 |
@@ -190,6 +221,9 @@ A name may be made from another stem, or from a root, with any affix that a sūt
 - The sense may be left out: `अश्व + ठक्` is then आश्विक in whichever sense takes ठक्. To state it, put it before the word with `अर्थ + ङि`: `संस्कृत + ङि अर्थ + ङि दधि + ठक् + सुँ` is
   दाधिकः, prepared with curds (4.4.3), and not one who eats with them (4.4.8). A sense that takes no such affix gets the warning `AFFIX_NOT_TAUGHT`. A sense is named by a noun (`गोत्र`, `विकार`, `भव`), or by its verb with `इति`:
   `दिवुँ + लट् + तिप् इति अर्थ + ङि अक्ष + ठक् + सुँ` is आक्षिकः, one who plays with dice (4.4.2), and `तद् + अम् अधि + इङ् + लट् + त इति अर्थ + ङि व्याकरण + अण् + सुँ` वैयाकरणः (4.2.59).
+- A feminine in the middle is made masculine before तर, कल्प, पाश and their like (6.3.35: `पटु + ङीष् + पाशप् + टाप्` पटुपाशा), unless its own affixes keep it: a taddhita that brings vṛddhi, not said of what is dyed or made
+  of a thing (माथुरीपाशा, 6.3.39), an ordinal (`पञ्चम + ङीप्` पञ्चमीपाशा, 6.3.38), क before the last vowel (6.3.37), or ङीष् that only a word for a class takes (`कठ + ङीष्` कठीपाशा, 6.3.41). Where the sense of the taddhita is
+  not stated and more than one is possible, the feminine is kept. That a word is someone's name (दत्ता, 6.3.38) is not told by its affixes.
 - The word tells how it was made. `सूत्र + अम्` is the sūtra that gives the affix, `सूत्र + शस्` the list of all that do, and `अर्थ + अम्` the sense:
 
   ```pvm

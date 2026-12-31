@@ -8,6 +8,8 @@ import dev.panini.sutra.*
 /**
  * 6.4.40 गमः क्वौ: before क्वि, गम् loses its nasal: अङ्गगत्, कलिङ्गगत्. The vārttika गमादीनाम् adds संयत् and परीतत् (Kāśikā), so यम् and तन्.
  * The त् is then 6.1.71's.
+ *
+ * Vārttika: `UCaGamadinamVartika`.
  */
 object GamahKvauSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.40",
@@ -25,6 +27,8 @@ object GamahKvauSutra : Sutra<DerivationState, DerivationChange>(
     private val gamadi = setOf("गमॢँ", "यमँ", "तनुँ")
 
     private fun root(context: DerivationState): DerivationTerm? = context.rootBeforeKvi()?.takeIf {
+        // अग्रेगू, by the vārttika ऊ च गमादीनाम्.
+        !(dev.panini.ashtadhyayi.vartika.VartikaSetting.on && context.context.has(dev.panini.derivation.DerivationalEnvironment.KVIP_AGRE_UPAPADA)) &&
         it.varnas.lastOrNull() in setOf(Vyanjana.MA, Vyanjana.NA) &&
             it.sourceDhatuId?.let { id -> dev.panini.dhatupatha.DhatuPatha.find(id)?.upadesha } in gamadi
     }

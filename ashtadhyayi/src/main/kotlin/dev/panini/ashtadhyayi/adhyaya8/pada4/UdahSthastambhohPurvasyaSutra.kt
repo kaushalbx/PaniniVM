@@ -9,6 +9,7 @@ import dev.panini.sutra.*
  * of what precedes. By 1.1.50 the nearest one to स (aghoṣa, mahāprāṇa) is थ: उद् + स्थानम् →
  * उद्थानम्, then 8.4.55 → उत्थ्थानम् and 8.4.65 → उत्थानम्. It applies only when the following
  * term is that dhātu by its upadeśa, not to any word beginning स्था.
+ * Vārttika: `RogeCetiVartika`.
  */
 object UdahSthastambhohPurvasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.4.61", text = "उदः स्थास्तम्भोः पूर्वस्य",

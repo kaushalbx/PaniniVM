@@ -37,7 +37,7 @@ class HeldProgram {
             results.filterIsInstance<ExecutionResult.Success>().lastOrNull()?.typedValue ?: error("This gives no value.")
         }
         // A number below twenty takes its own number: त्रि + शस्.
-        val ending = when (PrimitiveSankhya.fromAnnotatedPratipadika(asked)?.value?.let(SankhyaVacana::requiredFor)) {
+        val ending = when (PrimitiveSankhya.fromPratipadika(asked)?.value?.let(SankhyaVacana::requiredFor)) {
             Vacana.DVIVACANA -> "औट्"
             Vacana.BAHUVACANA -> "शस्"
             else -> "अम्"

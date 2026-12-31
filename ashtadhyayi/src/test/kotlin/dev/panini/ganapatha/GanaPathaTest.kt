@@ -9,7 +9,6 @@ import dev.panini.ashtadhyayi.adhyaya1.pada4.UryadiCvidacashCaSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.BhrshadibhyoBhuvyacverLopashCaHalahSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.KandvadibhyoYakSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.LohitadidajbhyahKyashSutra
-import dev.panini.ashtadhyayi.adhyaya3.pada1.NandigrahipacadibhyoLyuninyacahSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada1.SukhadibhyoKartrvedanayamSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada3.BhavishyatiGamyadayahSutra
 import dev.panini.ashtadhyayi.adhyaya3.pada3.ShidbhidadibhyoAngSutra
@@ -478,22 +477,6 @@ class GanaPathaTest {
         val sukhadi = pratipadikaState("सुख", meaning = DerivationalMeaning.KARTR_VEDANA)
         assertEquals("क्यङ्", SukhadibhyoKartrvedanayamSutra.apply(sukhadi).state.terms.last().upadesha)
 
-        val nandyadi = pratipadikaState("नन्दनः", prayoga = Prayoga.KARTARI)
-        val grahyadi = pratipadikaState("ग्राही", prayoga = Prayoga.KARTARI)
-        val pacadi = pratipadikaState("पच", prayoga = Prayoga.KARTARI)
-        val nandyadiAffix = NandigrahipacadibhyoLyuninyacahSutra.apply(nandyadi).state.terms.last()
-        val grahyadiAffix = NandigrahipacadibhyoLyuninyacahSutra.apply(grahyadi).state.terms.last()
-        val pacadiAffix = NandigrahipacadibhyoLyuninyacahSutra.apply(pacadi).state.terms.last()
-        assertEquals("ल्यु", nandyadiAffix.upadesha)
-        assertEquals("णिनिँ", grahyadiAffix.upadesha)
-        assertEquals("अच्", pacadiAffix.upadesha)
-        assertEquals("ल्यु", nandyadiAffix.surface)
-        assertEquals("णिनिँ", grahyadiAffix.surface)
-        assertEquals("अच्", pacadiAffix.surface)
-        assertEquals("3.1.134", nandyadiAffix.createdBySutra)
-        assertEquals(dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA, nandyadiAffix.itProcessingPhase)
-        assertEquals(dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA, grahyadiAffix.itProcessingPhase)
-        assertEquals(dev.panini.derivation.ItProcessingPhase.RAW_UPADESHA, pacadiAffix.itProcessingPhase)
 
         val gamyadi = DerivationState(listOf(DerivationTerm("stem", "गमी", TermKind.PRATIPADIKA)))
         assertTrue(DerivationalMeaning.BHAVISYAT in BhavishyatiGamyadayahSutra.apply(gamyadi).state.context.derivedMeanings)

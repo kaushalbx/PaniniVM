@@ -80,7 +80,7 @@ internal object PvmRefactor {
         val stem = Regex.escape(name)
         if (Regex("इति\\s+$stem\\s*\\+\\s*सुँ").containsMatchIn(before)) return "सूची"
         val placed = Regex("(?:^|[।॥])\\s*([^\\s+।॥]+)\\s*\\+\\s*[^\\s+।॥]+\\s+$stem\\s*\\+\\s*ङि\\s+स्था\\s*\\+\\s*णिच्").findAll(before).map { it.groupValues[1] }.toList()
-        return "सङ्ख्या".takeIf { placed.isNotEmpty() && placed.all { PrimitiveSankhya.fromAnnotatedPratipadika(it) != null } }
+        return "सङ्ख्या".takeIf { placed.isNotEmpty() && placed.all { PrimitiveSankhya.fromPratipadika(it) != null } }
     }
 
     /** What a person wrote as inputs: `अङ्क सङ्ख्या, दत्त सूची`. */
@@ -220,7 +220,7 @@ internal object PvmRefactor {
         if (after.isEmpty()) throw CannotEdit("The program ends with the result of this call.")
         val written = returned.sourceText.substringBeforeLast('+').trim()
         val stem = renamed[written] ?: written
-        val isName = returned is SubantaPada && PrimitiveSankhya.fromAnnotatedPratipadika(written) == null
+        val isName = returned is SubantaPada && PrimitiveSankhya.fromPratipadika(written) == null
         val vacana = returned.sup.affixCandidates.first { it.vibhakti == Vibhakti.PRATHAMA }.vacana
         var known = true
         val edits = mutableListOf<Edit>()

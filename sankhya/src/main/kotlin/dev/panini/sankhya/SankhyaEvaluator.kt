@@ -207,15 +207,15 @@ class SankhyaEvaluator {
             // An operand that was worked out already comes as its value.
             stem.toLongOrNull()?.let { return SankhyaExpressionBuilder().build(it) }
 
-            val prim = PrimitiveSankhya.fromAnnotatedPratipadika(stem)
+            val prim = PrimitiveSankhya.fromPratipadika(stem)
                 ?: error("Unrecognized primitive numeral stem: '$stem'")
             return SankhyaExpression.Primitive(prim)
         }
 
         if (stems.size == 2) {
-            val first = PrimitiveSankhya.fromAnnotatedPratipadika(stems[0])
+            val first = PrimitiveSankhya.fromPratipadika(stems[0])
                 ?: error("Unrecognized primitive numeral stem: '${stems[0]}'")
-            val second = PrimitiveSankhya.fromAnnotatedPratipadika(stems[1])
+            val second = PrimitiveSankhya.fromPratipadika(stems[1])
                 ?: error("Unrecognized primitive numeral stem: '${stems[1]}'")
 
             val firstExpr = SankhyaExpression.Primitive(first)
@@ -232,7 +232,7 @@ class SankhyaEvaluator {
 
         // For longer sequences, process recursively
         val lastStem = stems.last()
-        val lastPrim = PrimitiveSankhya.fromAnnotatedPratipadika(lastStem)
+        val lastPrim = PrimitiveSankhya.fromPratipadika(lastStem)
         if (lastPrim != null && isMagnitude(lastPrim)) {
             val coeffExpr = evaluateStems(stems.dropLast(1))
             return SankhyaExpression.Multiply(coefficient = coeffExpr, magnitude = SankhyaExpression.Primitive(lastPrim))
@@ -274,7 +274,7 @@ class SankhyaEvaluator {
                 val s = baseStems.single()
                 when (s) {
                     "प्रथ्" -> PrimitiveSankhya.EKA
-                    else -> PrimitiveSankhya.fromAnnotatedPratipadika(s)
+                    else -> PrimitiveSankhya.fromPratipadika(s)
                 }
             } else {
                 val evaluated = try { evaluateStems(baseStems) } catch (e: Throwable) { null }
@@ -296,7 +296,7 @@ class SankhyaEvaluator {
         val puranaVal = parsePuranaStemSequence(stems)?.value
         if (puranaVal != null) return puranaVal
         if (stems.size == 1) {
-            val primVal = PrimitiveSankhya.fromAnnotatedPratipadika(stems.single())?.value
+            val primVal = PrimitiveSankhya.fromPratipadika(stems.single())?.value
             if (primVal != null) return primVal
         }
         return 1L

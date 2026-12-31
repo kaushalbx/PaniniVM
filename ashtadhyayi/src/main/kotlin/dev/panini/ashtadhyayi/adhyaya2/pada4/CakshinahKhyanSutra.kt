@@ -7,10 +7,10 @@ import dev.panini.sutra.*
 
 /**
  * 2.4.54 चक्षिङः ख्याञ्: in the ārdhadhātuka चक्षिङ् is replaced by ख्याञ्: आख्याता, आख्यातुम्; its ञ् allows both padas
- * (आख्यास्यति, आख्यास्यते: Kāśikā). Before लिट् 2.4.55 makes it optional. The vārttikas that keep चक्ष् (संचक्ष्याः, विचक्षणः) are
- * not modelled.
+ * (आख्यास्यति, आख्यास्यते: Kāśikā). Before लिट् 2.4.55 makes it optional. Its vārttikas keep चक्ष् in
+ * संचक्ष्याः and विचक्षणः, and allow क्शा (आक्शाता).
  *
- * Vārttika: `KshadirApyayamAdeshahVartika`.
+ * Vārttikas: `AsanayoshCaPratishedhahVartika`, `KshadirApyayamAdeshahVartika`, `VarjanePratishedhahVartika`.
  */
 object CakshinahKhyanSutra : Sutra<DerivationState, DerivationChange>(
     number = "2.4.54",
@@ -26,12 +26,14 @@ object CakshinahKhyanSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.DHATU,
 ), DerivationSutra {
     private fun root(context: DerivationState) = context.rootForAdesha("02.0007")
-        ?.takeIf { sutra !in context.appliedSutras && context.ardhadhatukaVishaya() && !context.meansLit }
+        ?.takeIf { sutra !in context.appliedSutras && context.ardhadhatukaVishaya() && !context.meansLit && !dev.panini.ashtadhyayi.vartika.adhyaya2.pada4.VarjanePratishedhahVartika.keeps(context) &&
+            !dev.panini.ashtadhyayi.vartika.adhyaya2.pada4.AsanayoshCaPratishedhahVartika.keeps(context) }
 
     override val hasAlternatives = true
 
     /** ख्याञ्, or by the vārttika क्शा. */
-    override fun applyAll(state: DerivationState) = listOf(apply(state), dev.panini.ashtadhyayi.vartika.adhyaya2.pada4.KshadirApyayamAdeshahVartika.instead(state, requireNotNull(root(state))))
+    override fun applyAll(state: DerivationState) = listOfNotNull(apply(state),
+        if (dev.panini.ashtadhyayi.vartika.VartikaSetting.on) dev.panini.ashtadhyayi.vartika.adhyaya2.pada4.KshadirApyayamAdeshahVartika.instead(state, requireNotNull(root(state))) else null)
 
     override fun matches(context: DerivationState) = root(context) != null
 

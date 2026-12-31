@@ -4,7 +4,7 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 8.2.100 अनुदात्तं प्रश्नान्ताभिपूजितयोः: at the end of a question, or in praise: …अग्निभूता३इ. The accent is not modelled. */
+/** 8.2.100 अनुदात्तं प्रश्नान्ताभिपूजितयोः: at the end of a question, or in praise: …अग्निभूता३इ. */
 object PrashnantaSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.100",
     text = "अनुदात्तं प्रश्नान्ताभिपूजितयोः",
@@ -19,7 +19,9 @@ object PrashnantaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
     blocks = vowelSandhiBeforePluta,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
+    override val plutaSvara = dev.panini.derivation.AccentType.ANUDATTA
+
     private val situations = setOf(DerivationalEnvironment.PRASHNANTA, DerivationalEnvironment.ABHIPUJITA)
 
     private fun target(state: DerivationState) = sentenceFinalPluta(state, situations)

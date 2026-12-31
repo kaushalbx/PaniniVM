@@ -43,7 +43,7 @@ object TadohSahSauAnantyayohSutra : Sutra<DerivationState, DerivationChange>(
         else context.terms.firstOrNull { "7.2.107" in it.establishedBySutras }?.takeIf {
             context.droppedTerms.any { dropped -> dropped.sourceSupAffix == SupAffix.SU && dropped.droppedBySutra == "7.2.107" }
         }
-        if (stem == null || stem.kind != TermKind.PRATIPADIKA || stem.upadesha !in setOf("त्यद्", "तद्", "एतद्", "अदस्")) return null
+        if (stem == null || stem.kind != TermKind.PRATIPADIKA || stem.upadesha !in setOf("त्यद्", "तद्", "एतद्", "अदस्", "अदकस्")) return null
         val index = stem.varnas.indices.firstOrNull { it < stem.varnas.lastIndex && stem.varnas[it] in setOf(Vyanjana.TA, Vyanjana.DA) } ?: return null
         return stem to index
     }

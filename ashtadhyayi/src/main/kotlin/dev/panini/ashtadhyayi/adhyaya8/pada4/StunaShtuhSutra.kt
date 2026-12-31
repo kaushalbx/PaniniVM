@@ -67,10 +67,10 @@ object StunaShtuhSutra : Sutra<DerivationState, DerivationChange>(
             val curr = positions[i]
             val next = positions[i + 1]
             if (curr.termIndex == next.termIndex && context.settledTogether(context.terms[curr.termIndex], curr.varnaIndex, next.varnaIndex)) continue
-            // Inside one finished word a ण् beside a dental is a pada's own final or initial (दाण् in दाण्दृश्यर्ति…, ण्वुल् in तुमुन्ण्वुलौ), where
+            // Inside one finished word a ट् or ड् of a member (सम्राट्सेना, षट्सहस्र, षड्दर्शन) or a ण् beside a dental is a pada's own final or initial (दाण् in दाण्दृश्यर्ति…, ण्वुल् in तुमुन्ण्वुलौ), where
             // 8.4.42 न पदान्ताट्टोरनाम् or the speaker's pause keeps the two apart; the word's own ष्टुत्व was done when it was made.
             if (curr.termIndex == next.termIndex && context.terms[curr.termIndex].kind == dev.panini.derivation.TermKind.PRATIPADIKA &&
-                (curr.varna == Vyanjana.NNA && next.varna in stu || next.varna == Vyanjana.NNA && curr.varna in stu)) continue
+                (curr.varna in shtu && curr.varna != Vyanjana.SSA && next.varna in stu || next.varna == Vyanjana.NNA && curr.varna in stu)) continue
             if (curr.varna in stu && next.varna in shtu && !ToShiSutra.protects(curr.varna, next.varna)) {
                 return Match(curr.termIndex, curr.varnaIndex, next.varna)
             }

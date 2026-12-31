@@ -129,12 +129,16 @@ internal object DhatuCache {
      * Resolves the dhātu referred to by [tinganta].
      * Tries exact match first, then a normalised surface match.
      */
-    internal fun resolve(tinganta: TingantaPada): Dhatu? {
+    internal fun resolve(tinganta: TingantaPada): Dhatu? = lexical(tinganta) ?: dev.panini.execution.NamadhatuVerbs.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)
+
+    private fun lexical(tinganta: TingantaPada): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
         if (tinganta.hasContradictorySanadiVikarana()) return null
         // A stem with क्यङ् is a root by 3.1.32, not an entry of the Dhātupāṭha (§4.2).
         dev.panini.execution.DenominativeConversion.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)?.let { return it }
         dev.panini.execution.KandvadiVerbs.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)?.let { return it }
+        // पुत्रीयति: क्यच् and its like follow a noun only (3.1.8–3.1.13), whatever root is spelled the same.
+        if (tinganta.dhatu.sanadiPratyayas.singleOrNull() in nominal) return dev.panini.execution.NamadhatuVerbs.root(tinganta.dhatu.mulaDhatu, tinganta.dhatu.sanadiPratyayas)
         val text = tinganta.dhatu.mulaDhatu
         val requiredGana = tinganta.lexicalGanaConstraint()
         if (requiredGana != null) {
@@ -147,6 +151,13 @@ internal object DhatuCache {
             return candidates.filter { it.operations.isNotEmpty() }.singleOrNull()
                 ?: candidates.singleOrNull()
         }
+        // प्रेषयति: to send is to make go, so इष् with प्र and णिच् is the one गतौ (4.22) and not the one of wishing.
+        // Written इषँ it is that root in any case, for the one of wishing is इषुँ.
+        if ((text == "इष्" && "प्र" in tinganta.upasargas || text == "इषँ") && tinganta.dhatu.sanadiPratyayas == listOf("णिच्"))
+            DhatuPatha.writtenAs(text).firstOrNull { it.id == "04.0022" }?.let { return it }
+        // निषीदति: to sit, which both roots षदॢँ mean with नि; the one of the तुदादि list is the one listed as taking no object.
+        if (text in setOf("षदॢँ", "सद्") && "नि" in tinganta.upasargas && tinganta.dhatu.sanadiPratyayas.isEmpty())
+            DhatuPatha.writtenAs(text).firstOrNull { it.id == "06.0163" }?.let { return it }
         val source = resolveSource(text)
         // वेत्ति: the entry the machine works with (विदँ विचारणे) takes the other pada, so a homonym that takes the written one is meant.
         if (source != null && !tinganta.isKarmani && tinganta.upasargas.isEmpty() && tinganta.dhatu.sanadiPratyayas.isEmpty() && tinganta.priorAction == null &&
@@ -196,10 +207,13 @@ internal object DhatuCache {
             .minWithOrNull(compareBy({ it.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA }, { it.krama }))
     }
 
+    private val nominal = setOf("क्यच्", "काम्यच्", "क्यङ्", "क्यष्", "णिङ्", "क्विप्")
+
     /** Resolves a non-finite derivation through the same canonical lexicon. */
     internal fun resolve(prakriti: DhatuPrakriti): Dhatu? {
         dev.panini.dhatupatha.DhatuPathaRegistration.ensureRegistered()
         dev.panini.execution.KandvadiVerbs.root(prakriti.mulaDhatu, prakriti.sanadiPratyayas)?.let { return it }
+        if (prakriti.sanadiPratyayas.singleOrNull() in nominal) return dev.panini.execution.NamadhatuVerbs.root(prakriti.mulaDhatu, prakriti.sanadiPratyayas)
         return resolveSource(prakriti.mulaDhatu) ?: DhatuPatha.writtenAs(prakriti.mulaDhatu)
             // कुपितवती, विकीर्य: as for a finite verb, no चुरादि root without णिच् (3.1.25), and homonyms that all take an object read alike.
             .filter { it.gana != dev.panini.core.DhatuGana.CURADI || prakriti.sanadiAffixes.isNotEmpty() }.let { found ->

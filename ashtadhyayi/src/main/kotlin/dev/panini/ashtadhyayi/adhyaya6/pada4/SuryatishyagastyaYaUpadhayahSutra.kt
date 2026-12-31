@@ -5,7 +5,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.4.149 सूर्यतिष्यागस्त्यमत्स्यानां य उपधायाः: its vārttikas narrow it: तिष्य and पुष्य lose the य् before the अण् of an asterism (तैष, पौष). The feminine forms (सौरी, आगस्ती, मत्सी) are not given. */
+/**
+ * 6.4.149 सूर्यतिष्यागस्त्यमत्स्यानां य उपधायाः: its vārttikas narrow it: तिष्य and पुष्य lose the य् before the अण् of an asterism (तैष, पौष). The feminine forms (सौरी, आगस्ती, मत्सी) are not given.
+ *
+ * Vārttikas: `AntikasyaTasiKadilopahVartika`, `TameTadeshCaVartika`, `YeCaVartika`.
+ */
 object SuryatishyagastyaYaUpadhayahSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.149", text = "सूर्यतिष्यागस्त्यमत्स्यानां य उपधायाः",
     hindiExplanation = "सूर्य, तिष्य, अगस्त्य, मत्स्य के उपधा यकार का लोप होता है।",

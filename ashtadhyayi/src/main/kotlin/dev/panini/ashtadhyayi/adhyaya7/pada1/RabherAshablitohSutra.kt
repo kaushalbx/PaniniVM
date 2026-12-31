@@ -42,7 +42,7 @@ object RabherAshablitohSutra : Sutra<DerivationState, DerivationChange>(
     }
 }
 
-/** रध्, जभ् (7.1.61), रभ् (7.1.63) and लभ् (7.1.64) before a kṛt affix that begins with a vowel; लभ् with घञ् only after an upasarga (7.1.67), which is not modelled. */
+/** रध्, जभ् (7.1.61), रभ् (7.1.63) and लभ् (7.1.64) before a kṛt affix that begins with a vowel; लभ् with घञ् only after an upasarga (प्रलम्भ), which 7.1.67 sees to. */
 internal fun takesNumBeforeAcKrt(root: DerivationTerm, affix: DerivationTerm): Boolean {
     if (!affix.matchesAnyAffix(KrtAffix.NVUL, KrtAffix.GHAN, KrtAffix.LYUT, KrtAffix.ANIYAR)) return false
     return RadhijabhorAciSutra.isNumRoot(root) || root.sourceDhatuId == "01.1129" || root.sourceDhatuId == "01.1130" && !affix.matchesAffix(KrtAffix.GHAN)

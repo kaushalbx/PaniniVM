@@ -49,4 +49,4 @@ object GatisthaghupabhubhyahSicahParasmaipadesuSutra : Sutra<DerivationState, De
 internal fun isGatisthaGhuPaBhu(context: DerivationState, dhatu: dev.panini.derivation.DerivationTerm): Boolean =
     dhatu.matchesUpadesha("भू") || dhatu.sourceDhatuId in setOf("01.1077", "01.1074") ||
         dev.panini.derivation.SamjnaAssignment(dhatu.id, dev.panini.shiksha.Samjna.GHU) in context.samjnas ||
-        (dhatu.matchesUpadesha("इण्") && dhatu.surface == "गा")
+        ((dhatu.matchesUpadesha("इण्") || dhatu.matchesUpadesha("इक्")) && dhatu.surface == "गा")

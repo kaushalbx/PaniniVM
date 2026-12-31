@@ -40,7 +40,10 @@ class PvmExternalAnnotator : ExternalAnnotator<PvmExternalAnnotator.Source, List
         ?.let { Source(it, it.text, it.canonicalDocument()) }
 
     override fun doAnnotate(source: Source): List<Finding> {
-        val found = findings(source)
+        val all = findings(source)
+        // The two readings of an instrumental in a passive say more than that its relation is not settled, so only they are shown.
+        val open = all.filter { it.code == "ROLE_LEFT_OPEN" }.map { it.range }
+        val found = all.filterNot { it.code != "ROLE_LEFT_OPEN" && it.severity == HighlightSeverity.WARNING && it.range in open }
         // A warning the writer has settled is marked in the comment above its sentence.
         return found.filterNot { it.severity == HighlightSeverity.WARNING && PvmSuppression.isSuppressed(source.text, it.range.startOffset, it.code) }
     }

@@ -312,8 +312,11 @@ class PvmDocumentationProvider : AbstractDocumentationProvider() {
             }
             is KridantaPratipadika -> append("<li><b>Kṛt derivation:</b> ")
                 .append(html(pratipadika.dhatu.mulaDhatu)).append(" + ")
-                .append(html(pratipadika.krtPratyaya)).append("</li>")
+                .append(html(pratipadika.krtPratyaya)).append(dev.panini.execution.WordSource.of(pratipadika)?.let { " — " + html(it) }.orEmpty()).append("</li>")
             else -> Unit
+        }
+        dev.panini.execution.NounAccent.of(pada.pratipadika).takeIf { it.isNotEmpty() }?.let { accents ->
+            append("<li><b>स्वरः:</b> ").append(html(accents.joinToString("; "))).append("</li>")
         }
         if (frame != null && relation != null) {
             append("<li><b>प्रयोगः:</b> ").append(html(frame.prayoga.name.lowercase())).append("</li>")

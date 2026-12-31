@@ -20,11 +20,17 @@ internal class PvmSequenceExecutor {
         if (SequenceConnector.YATTAD in node.connectorKinds) throw PvmSemanticException(ExecutionDiagnostic(
             code = "RELATIVE_STATEMENT",
             message = "यत्तदोः वाक्यम् इदं सामान्यम्, न आज्ञा। (A यः … सः sentence states something in general and gives no command. " +
-                "To choose members of a list, name the list in the locative or genitive: सूच्यां ये … तान् ….)",
+                "To choose members of a list, name the list in the locative or genitive (2.3.41): सूच्यां ये … तान् ….)",
+            offendingText = node.sourceText,
+        ))
+        if (SequenceConnector.HETU in node.connectorKinds) throw PvmSemanticException(ExecutionDiagnostic(
+            code = "RELATIVE_STATEMENT",
+            message = "यतः इति हेतुम् आह, न आज्ञाम्। (यतः gives the reason of what is said before it and commands nothing. To act only where something is so, write यदि … तर्हि ….)",
             offendingText = node.sourceText,
         ))
         val independentConnectors = setOf(
             SequenceConnector.SAMUCCAYA,
+            SequenceConnector.VIRODHA,
             SequenceConnector.VAKYANTARA,
             SequenceConnector.TADANIM,
         )

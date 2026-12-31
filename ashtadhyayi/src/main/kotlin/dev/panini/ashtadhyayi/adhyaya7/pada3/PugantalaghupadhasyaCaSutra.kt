@@ -49,7 +49,7 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra, VakyaSutra {
     /**
      * The Kāśikā: पुगन्तस्य अङ्गस्य लघूपधस्य च इको गुणो भवति सार्वधातुकार्धधातुकयोः. Stated here is the laghūpadha half, the
-     * one this sūtra applies; the पुगन्त half (अर्पयति) is not implemented. After a root every affix is sārvadhātuka
+     * one this sūtra applies; the पुगन्त half (अर्पयति, ह्रेपयति) goes with the पुक् of 7.3.36. After a root every affix is sārvadhātuka
      * or ārdhadhātuka (3.4.113–114), so the nimitta is any following affix. A light upadhā stands before one consonant.
      */
     override val vakya = Vakya(
@@ -66,6 +66,8 @@ object PugantalaghupadhasyaCaSutra : Sutra<DerivationState, DerivationChange>(
         // The उव् of ऊर्णु before an affix that 1.2.3 has made ṅit: ऊर्णुविता.
         if (context.terms.any(dev.panini.ashtadhyayi.adhyaya1.pada2.VibhashornohSutra::makesNgit)) return false
         if (dev.panini.ashtadhyayi.adhyaya1.pada2.VijaItSutra.forbidsGuna(context)) return false
+        // समिधिता, दृषदिता: so does the अ of the क्य that 6.4.50 has dropped.
+        if ("6.4.50" in context.appliedSutras) return false
         // The अ that 6.4.48 dropped before णि still stands between (1.1.57), so the vowel before it is no upadhā: मृगयते, गृहयते.
         if ("6.4.48" in context.appliedSutras && (context.terms.any { it.matchesAffix(SanadiAffix.NIC) } || "6.4.51" in context.appliedSutras)) return false
         if ("6.4.92" in context.appliedSutras && context.terms.any { it.sourceDhatuId == "01.0887" }) return false // हिडयति

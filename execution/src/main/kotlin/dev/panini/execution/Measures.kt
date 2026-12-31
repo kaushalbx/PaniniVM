@@ -48,7 +48,7 @@ object Measures {
         val (larger, number, smaller) = words
         if (larger.substringBefore("+") !in measures || smaller.substringBefore("+") !in measures || !larger.endsWith("+सुँ")) return null
         if (number.substringAfterLast("+") != smaller.substringAfterLast("+") ||
-            dev.panini.sankhya.PrimitiveSankhya.fromAnnotatedPratipadika(number.substringBefore("+")) == null) return null
+            dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(number.substringBefore("+")) == null) return null
         return Triple(larger.substringBefore("+"), number, smaller.substringBefore("+"))
     }
 
@@ -98,7 +98,7 @@ object Measures {
             val invocation = ukti.body as? Invocation ?: return@map nested(sentence, measures, held)
             val padas = invocation.vakya.padas.flatMap { if (it is dev.panini.vyakaranam.ast.SamuccitaSubanta) it.members else listOf(it) }
             val numerals = padas.filter { it is SankhyaPada || (it as? SubantaPada)?.pratipadika is dev.panini.vyakaranam.ast.SankhyaPratipadika ||
-                stem(it)?.let { text -> dev.panini.sankhya.PrimitiveSankhya.fromAnnotatedPratipadika(text) } != null }
+                stem(it)?.let { text -> dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(text) } != null }
                 .mapTo(mutableSetOf()) { it.sourceText.filterNot(Char::isWhitespace) }
             // The written words, each its stem and endings joined by +.
             val words = mutableListOf<String>()
@@ -172,7 +172,7 @@ object Measures {
         if ("॥" in sentence.text) return sentence
         val words = words(sentence)
         fun ending(word: String) = word.substringAfterLast("+")
-        fun numeral(word: String) = dev.panini.sankhya.PrimitiveSankhya.fromAnnotatedPratipadika(word.substringBefore("+")) != null
+        fun numeral(word: String) = dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(word.substringBefore("+")) != null
         val stripped = words.indices.filter { index -> index > 0 && words[index].substringBefore("+") in measures &&
             numeral(words[index - 1]) && ending(words[index]) == ending(words[index - 1]) }.toSet()
         if (stripped.isEmpty() && held.isEmpty()) return sentence

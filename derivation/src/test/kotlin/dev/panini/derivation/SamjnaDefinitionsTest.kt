@@ -6,6 +6,7 @@ import dev.panini.ashtadhyayi.adhyaya1.pada2.*
 import dev.panini.ashtadhyayi.adhyaya1.pada4.*
 import dev.panini.core.*
 import dev.panini.shiksha.LexicalUse
+import dev.panini.shiksha.Svara
 import dev.panini.shiksha.toVarnas
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -222,6 +223,43 @@ class SamjnaDefinitionsTest {
             SamasaType.TATPURUSA, outputLinga = Linga.PUMS).final.surface
         assertEquals("निष्कौशाम्बिः", compound("निस्", "कौशाम्बी", Vibhakti.PANCHAMI))
         assertEquals("अतिमालः", compound("अति", "माला", Vibhakti.DVITIYA))
+    }
+
+    /** 1.1.30, 1.1.48, 3.4.4, 3.4.5, 4.2.66, 8.3.85, 8.4.50: rules that only another sūtra asks. */
+    @Test fun `rules that speak through others`() {
+        fun dative(environments: Set<DerivationalEnvironment>) = SubantaEngine().deriveAll(SubantaDerivationRequest("मासपूर्व", Vibhakti.CHATURTHI, Vacana.EKAVACANA, environments = environments)).plain().toSet()
+        assertEquals(setOf("मासपूर्वाय"), dative(setOf(DerivationalEnvironment.TRTIYA_SAMASA))) // 1.1.30
+        val word = DerivationTerm("stem", "इन्द्र", TermKind.PRATIPADIKA)
+        val said = DerivationState(listOf(word), context = DerivationalContext(environments = setOf(DerivationalEnvironment.SHAKATAYANA_MATA)))
+        fun bars(word: String, at: Int, state: DerivationState = said) = dev.panini.ashtadhyayi.adhyaya8.pada4.TriprabhrtishuShakatayanasyaSutra.bars(state, word.toVarnas(), at)
+        assertTrue(bars("इन्द्र", 1)); assertFalse(bars("अर्क", 2)); assertFalse(bars("इन्द्र", 1, DerivationState(listOf(word)))) // 8.4.50
+        val asvara = dev.panini.ashtadhyayi.adhyaya1.pada1.EcaIgGhrasvadesheSutra
+        assertEquals(listOf(Svara.I, Svara.U, Svara.I, Svara.U, null), listOf(Svara.E, Svara.O, Svara.AI, Svara.AU, Svara.AA).map(asvara::hrasva)) // 1.1.48
+        val taught = dev.panini.ashtadhyayi.adhyaya4.pada2.ChandobrahmananiCaTadvishayaniSutra
+        assertTrue(taught.mayNameTheText(DerivationState(listOf(word))))
+        assertFalse(taught.mayNameTheText(DerivationState(listOf(word), context = DerivationalContext(environments = setOf(DerivationalEnvironment.CHANDAS))))) // 4.2.66
+    }
+
+    /** 3.4.23 न यद्यनाकाङ्क्षे: with यद्, and nothing more expected, neither क्त्वा nor णमुल्. */
+    @Test fun `no gerund where nothing more is expected`() {
+        fun gerunds(vararg said: DerivationalEnvironment) = runCatching { KrtSenseEngine().deriveAll(KrtSenseRequest("भुज्", meaning = DerivationalMeaning.SAHAKRIYA, environments = said.toSet())).map { it.stem } }.getOrNull()
+        assertEquals(listOf("भुक्त्वा"), gerunds())
+        assertNull(gerunds(DerivationalEnvironment.YAD_ANAKANKSHA))
+    }
+
+    /** 8.4.67 keeps 8.4.66 from an anudātta that has an udātta or a svarita after it. */
+    @Test fun `a low vowel between two high ones stays low`() {
+        fun accents(vararg said: AccentType): List<AccentType> {
+            val rule = dev.panini.ashtadhyayi.adhyaya8.pada4.UdattadAnudattasyaSvaritahSutra
+            val source = SvaraAssignmentSource.Lexical("test")
+            val state = DerivationState(listOf(DerivationTerm("stem", "पचति", TermKind.PRATIPADIKA)), context = DerivationalContext(environments = setOf(DerivationalEnvironment.STATED_SVARA)),
+                svaraAssignments = said.mapIndexed { i, accent -> SvaraAssignment(i, accent, source) })
+            return (if (rule.matches(state)) rule.apply(state).state else state).svaraAssignments.sortedBy { it.vowelIndex }.map { it.accent }
+        }
+        val (high, low, falling) = listOf(AccentType.UDATTA, AccentType.ANUDATTA, AccentType.SVARITA)
+        assertEquals(listOf(high, falling, low), accents(high, low, low))
+        assertEquals(listOf(high, low, high), accents(high, low, high))
+        assertEquals(listOf(high, low, falling), accents(high, low, falling))
     }
 
     @Test fun `sounds and their names`() {

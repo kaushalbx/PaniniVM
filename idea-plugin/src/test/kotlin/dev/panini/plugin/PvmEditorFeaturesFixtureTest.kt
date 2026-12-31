@@ -18,9 +18,9 @@ import kotlin.io.path.createTempDirectory
 
 class PvmEditorFeaturesFixtureTest : BasePlatformTestCase() {
     fun testAWarningCanBeSettledInTheCommentAboveItsSentence() {
-        val source = "पञ्च + शस् मुद्र् + लोट् + सिप् ।"
+        val source = "नौ + भिस् वस्त्र + जस् आङ् + नी + यक् + लोट् + झ ।"
         myFixture.configureByText(PvmFileType.INSTANCE, "<caret>$source")
-        fun warnings() = myFixture.doHighlighting().filter { it.severity == HighlightSeverity.WARNING && "canonical numeral" in it.description.orEmpty() }
+        fun warnings() = myFixture.doHighlighting().filter { it.severity == HighlightSeverity.WARNING && "न निश्चितम्" in it.description.orEmpty() }
         assertEquals(1, warnings().size)
         val fix = myFixture.availableIntentions.first { it.text.startsWith("Suppress ") }
         myFixture.launchAction(fix)

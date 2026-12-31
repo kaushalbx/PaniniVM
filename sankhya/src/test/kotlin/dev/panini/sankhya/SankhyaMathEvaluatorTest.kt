@@ -15,13 +15,13 @@ class SankhyaMathEvaluatorTest {
 
     @Test
     fun `evaluates segmented multiplication Ashta Gunita Sata to 800`() {
-        val expr = evaluator.evaluateStems(listOf("अष्ट", "गुणित", "शत"))
+        val expr = evaluator.evaluateStems(listOf("अष्टन्", "गुणित", "शत"))
         assertEquals(800L, expr.value)
     }
 
     @Test
     fun `evaluates segmented square Varga Krita Pancha to 25`() {
-        val expr = evaluator.evaluateStems(listOf("वर्ग", "कृत", "पञ्च"))
+        val expr = evaluator.evaluateStems(listOf("वर्ग", "कृत", "पञ्चन्"))
         assertEquals(25L, expr.value)
     }
 

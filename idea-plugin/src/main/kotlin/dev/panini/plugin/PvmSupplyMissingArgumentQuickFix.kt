@@ -40,7 +40,7 @@ class PvmSupplyMissingArgumentQuickFix(
     /** द्वितीया of the supplied value; a cardinal below विंशति takes the द्वितीया of its own number (त्रि + शस्). */
     internal fun insertion(valueStem: String): String {
         val stem = valueStem.trim()
-        val number = dev.panini.sankhya.PrimitiveSankhya.fromAnnotatedPratipadika(stem)?.value
+        val number = dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(stem)?.value
         val sup = when (number?.let(dev.panini.sankhya.SankhyaVacana::requiredFor)) {
             dev.panini.core.Vacana.DVIVACANA -> "औट्"
             dev.panini.core.Vacana.BAHUVACANA -> "शस्"

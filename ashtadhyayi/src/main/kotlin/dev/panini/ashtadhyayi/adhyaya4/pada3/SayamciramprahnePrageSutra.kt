@@ -7,7 +7,7 @@ import dev.panini.shiksha.*
 /**
  * 4.3.23 सायंचिरंप्राह्णेप्रगेऽव्ययेभ्यष्ट्युट्युलौ तुट् च: सायंतन, चिरंतन, प्राह्णेतन, दिवातन, प्राक्तन. ट्युट् differs in accent only.
  *
- * Vārttikas: `AgrapashcadDimacVartika`, `AntacCaVartika`, `CiraparutparAribhyasTnahVartika`.
+ * Vārttikas: `AgrapashcadDimacVartika`, `AntacCaVartika`, `CiraparutparAribhyasTnahVartika`, `PragasyaGalopashCaVartika`.
  */
 object SayamciramprahnePrageSutra : TaddhitaAffixSutra(
     "4.3.23", "सायंचिरंप्राह्णेप्रगेऽव्ययेभ्यष्ट्युट्युलौ तुट् च",

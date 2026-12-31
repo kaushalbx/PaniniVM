@@ -91,7 +91,7 @@ class SamasaEngine(
         // 2.2.32: a घि member comes first, whichever way the two were named.
         // The seasons, the stars, brothers and weapons have an order of their own (vārttikas on 2.2.34 and 2.2.36).
         val asked = SamasaRuleContext(padas, type, outputLinga, outputVacana, semanticRelations, strictSemantics)
-        val own = RtunakshatranamAnupurvyenaVartika.ordered(asked) ?: BhraturJyayasahVartika.ordered(asked) ?: PraharanarthebhyashCaVartika.ordered(asked)
+        val own = if (!dev.panini.ashtadhyayi.vartika.VartikaSetting.on) null else RtunakshatranamAnupurvyenaVartika.ordered(asked) ?: BhraturJyayasahVartika.ordered(asked) ?: PraharanarthebhyashCaVartika.ordered(asked)
         (if (own != null) own.takeIf { it != padas } else if (type == SamasaType.DVANDVA) DvandveGhiSutra.ordered(asked) else null)
             ?.let { return derive(it, type, outputLinga, outputVacana, semanticRelations, strictSemantics, outputVibhakti) }
 
@@ -241,6 +241,7 @@ class SamasaEngine(
 
         // 9. Decline the compound Prātipadika via SubantaEngine (Pāṇinian Subanta pipeline)
         val collectiveByRule = type == SamasaType.DVANDVA && SamasaSemanticRelation.COLLECTIVE in semanticRelations
+        val readyMade = transformationResults.firstOrNull { (sutra, _) -> (sutra as Sutra<*, *>).number == "5.4.77" }?.second
         val (defaultVibhakti, vacana, linga) = subantaParams(
             type,
             padas,
@@ -250,15 +251,15 @@ class SamasaEngine(
             semanticRelations,
             collectiveByRule,
         ).let { asGiven(it, postClassificationSutras, context) }.let { (vibhakti, vacana, inferred) ->
-            // 2.4.29 रात्राह्नाहाः पुंसि and 2.4.30 अपथं नपुंसकम्; वाङ्मनस and ऋक्साम are neuter ready-made (5.4.77).
+            // 2.4.29 रात्राह्नाहाः पुंसि and 2.4.30 अपथं नपुंसकम्; 5.4.77 gives its ready-made words their gender and number.
             val stated = when {
                 type == SamasaType.DVANDVA && transformationSutras.any { it.number == "5.4.87" } && postClassificationSutras.none { it.number == "2.4.28" } -> Linga.PUMS
                 transformationSutras.any { it.number == "5.4.72" } && ApathamNapumsakamSutra.matches(context) -> Linga.NAPUMSAKA
-                type == SamasaType.DVANDVA && transformationSutras.any { it.number == "5.4.77" } && padas.last().upadesha in setOf("मनस्", "सामन्") -> Linga.NAPUMSAKA
+                readyMade?.linga != null -> readyMade.linga
                 type == SamasaType.AVYAYIBHAVA -> Linga.NAPUMSAKA
                 else -> null
             }
-            if (stated != null) Triple(vibhakti, vacana, stated) else Triple(vibhakti, vacana, if (type != SamasaType.DVIGU || strictSemantics || outputLinga != null || padas.last().linga != null) inferred
+            if (stated != null) Triple(vibhakti, outputVacana ?: readyMade?.vacana ?: vacana, stated) else Triple(vibhakti, vacana, if (type != SamasaType.DVIGU || strictSemantics || outputLinga != null || padas.last().linga != null) inferred
                 else if (RatrahnahahPumsiSutra.matches(context)) Linga.PUMS
                 else if (SaNapumsakamSutra.isFeminine(context)) Linga.STRI else inferred)
         }
@@ -285,7 +286,11 @@ class SamasaEngine(
         )
         applications.addAll(subantaResult.applications)
 
-        val finalSurface = subantaResult.final.surface
+        // उत्तरपदभूतानां त्यदादीनामकृतसन्धीनामादेशाः (vārttika on 7.2.107): a pronoun at the end is declined first and joined after: परमाहम्, परमायम्, परमानेन.
+        val finalSurface = if (type in setOf(SamasaType.KARMADHARAYA, SamasaType.TATPURUSA) && padas.last().upadesha in PRONOUNS)
+            subantaEngine.derive(SubantaDerivationRequest(padas.last().upadesha, vibhakti, vacana, outputLinga ?: padas.last().linga ?: Linga.PUMS)).also { applications.addAll(it.applications) }.final.surface
+                .let { word -> joinCompoundMembers(padas.dropLast(1).map { it.upadesha } + word, applications) }
+        else subantaResult.final.surface
         val finalSubantaSvara = subantaResult
         val alternatives = optionalAlternatives(
             context=context,
@@ -350,6 +355,8 @@ class SamasaEngine(
      * - Tatpuruṣa / Bahuvrihi: Prathama Ekavacana Pumliṅga (ends in ः)
      * - Dvandva: Prathama Dvivacana for 2 members (ौ), Bahuvacana for 3+ (ाः)
      */
+    private val PRONOUNS = setOf("अस्मद्", "युष्मद्", "इदम्", "अदस्", "तद्", "यद्", "एतद्", "त्यद्", "किम्")
+
     private fun subantaParams(
         type: SamasaType,
         padas: List<SamasaPada>,
@@ -504,7 +511,9 @@ class SamasaEngine(
         // A given numeral is सङ्ख्या without being named so: षट्कपालम्.
         /** अहन् as the first member: अहर्गण (8.2.69), but रुँ before रूप, रात्रि and रथन्तर (vārttika on 8.2.68). */
         fun ahanAsPada(index: Int, surface: String) = if (index < padas.lastIndex && type != SamasaType.ALUK_TATPURUSA && padas[index].upadesha == "अहन्" && surface in setOf("अह", "अहन्"))
-            if (padas[index + 1].upadesha in setOf("रूप", "रात्रि", "रात्र", "रथन्तर")) "अहस्" else "अहर्" else null
+            if (padas[index + 1].upadesha in setOf("रूप", "रात्रि", "रात्र", "रथन्तर")) "अहस्" else "अहर्"
+            // पुंस् ends in a cluster, whose last goes at the end of a pada (8.2.23): पुंगवः, पुंस्कोकिलः.
+            else if (index < padas.lastIndex && type != SamasaType.ALUK_TATPURUSA && surface in setOf("पुंस्", "पुम्स्")) "पुम्" else null
         val numerals=padas.indices.filter { Samjna.SANKHYA in padas[it].samjnas || dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(padas[it].upadesha)!=null }.toSet()
         val members=(effectiveMembers ?: padas.map { it.upadesha }).mapIndexed { index,surface ->
             val varnas=surface.toVarnas()

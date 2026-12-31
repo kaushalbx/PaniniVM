@@ -14,7 +14,7 @@ object AgnitPreshaneSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820092,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val openers = setOf("ओ".toVarnas(), "आ".toVarnas())
     private fun site(state: DerivationState) = if (!state.env(DerivationalEnvironment.AGNIT_PRESHANA)) null
         else state.terms.zipWithNext().firstOrNull { (a, b) -> a.word() in openers && b.word() == "श्रावय".toVarnas() && !state.hasAnyPluta(a) }

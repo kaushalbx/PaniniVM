@@ -25,8 +25,8 @@ object NadinyAkroshePutrasyaSutra : Sutra<DerivationState, DerivationChange>(
     /** The sound positions of such a त्. */
     internal fun forbidden(state: DerivationState, varnas: List<Varna>): Set<Int> {
         if (DerivationalEnvironment.AKROSHA !in state.context.environments) return emptySet()
-        val word = "पुत्रादिन्".toVarnas()
-        return varnas.indices.filter { i -> varnas.subList(i, minOf(varnas.size, i + word.size)) == word }.map { it + 2 }.toSet()
+        return listOf("पुत्रादिन्", dev.panini.ashtadhyayi.vartika.adhyaya8.pada4.TatpareCaVartika.word).map { it.toVarnas() }.flatMap { word ->
+            varnas.indices.filter { i -> varnas.subList(i, minOf(varnas.size, i + word.size)) == word }.map { it + 2 } }.toSet()
     }
 
     override fun matches(context: DerivationState) = false

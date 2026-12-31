@@ -28,13 +28,26 @@ private fun correlates(): Boolean {
     return words.count { it in lakaras } == 2 && correlatives.any { (relative, main) -> relative in words && main in words }
 }
 
-/** Whether यद् stands in the case of the noun right after it (यस्मात् वृक्षात्), and so describes it and picks nothing from a list. */
+/** Places, which hold no members to pick one from: यः भूमौ निधिं लभते tells where he finds it. */
+private val places = setOf("भूमि", "ग्राम", "नगर", "वन", "अरण्य", "गृह", "देश", "क्षेत्र", "नदी", "मार्ग", "पथिन्", "समुद्र", "पर्वत", "विदेश", "लोक")
+
+/** Times hold no members either: यः प्रातःकाले वेदं पठति. */
+private val times = setOf("काल", "प्रातःकाल", "समय", "दिन", "दिवस", "रात्रि", "मास", "वर्ष", "प्रभात", "मध्याह्न", "सायङ्काल", "ऋतु")
+
+/** Whether यद् stands in the case of the noun right after it (यस्मात् वृक्षात्), or before a place, and so picks nothing from a list. */
 private fun describesNoun(): Boolean {
     if (!correlates()) return false
     val words = generateSequence(1) { it + 1 }.map { tokenStream.LT(it) }
         .takeWhile { it != null && it.type != Tokens.DANDA && it.type != Tokens.DOUBLE_DANDA && it.type != -1 }.map { it!!.text.orEmpty() }.toList()
     val sup = words.getOrNull(words.indexOf("यद्") + 2) ?: return false
     val rest = words.drop(words.indexOf("यद्") + 3)
+    if (rest.firstOrNull() in places || rest.firstOrNull() in times) return true
+    // यः शीघ्रं कर्म करोति सः शोचति: a list is named in the locative or genitive (2.3.41), so any other case right after यद् names none.
+    if (words.firstOrNull() == "यद्" && rest.getOrNull(1) == "+") {
+        var end = 2
+        while (rest.getOrNull(end + 1) == "+") end += 2
+        if (rest.getOrNull(end) !in setOf("ङि", "ङस्", "सुप्", "आम्", "ओस्")) return true
+    }
     return rest.firstOrNull() != "यद्" && rest.getOrNull(rest.indexOf("+") + 1) == sup
 }
 
@@ -149,7 +162,9 @@ utterance
     | pipelineClause
     | conditionalClause
     | conditionalActionSequence
+    // ततः शशकाः सुखम् अवसन्: before the first word it takes up the sentence before, and joins nothing inside this one.
     | sambodhana?
+      opening=TATAH?
       vakya
       (vakyaSambandha vakya)*
     // यः परिश्रमं करोति सः सुखं लभते: the pronouns alone join the two.
@@ -311,7 +326,7 @@ conditionalClause
     ;
 
 conditionalExpression
-    : (YADI condition=conditionClause TARHI | condition=conditionClause CHET)
+    : (YADI condition=conditionClause (TARHI | TADA) | condition=conditionClause CHET)
       ( // अन्यथा closes the consequent, so a ततः chain before it can only belong to that arm.
         // After the alternate, or with no अन्यथा, ततः continues the whole conditional (conditionalClause).
         consequentChain=conditionalResultChain (DANDA)? ANYATHA (nested=conditionalExpression | alternate=conditionalArm)
@@ -857,6 +872,7 @@ dhatuMula
 sanadiPratyaya
     : SAN
     | NIC
+    | NING
     | YAN
     | YUK_SAN
     | KYACH
@@ -903,9 +919,11 @@ upasarga
 // तिङन्तपदम्
 // ============================================================================
 
+// कृष्ण + क्विप् + लट् + तिप्: क्विप् makes a verb of a noun (a vārttika on 3.1.11). As a kṛt it ends a stem and no lakāra follows it.
 tingantaPada
     : upasargaKrama?
       dhatuPrakriti
+      (PLUS KWIP)?
       (PLUS vikarana)?
       PLUS lakara
       PLUS tingPratyaya

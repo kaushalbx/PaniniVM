@@ -23,6 +23,9 @@ object TitutratathasisusarakasesuCaSutra : Sutra<DerivationState, DerivationChan
 ), DerivationSutra {
     fun forbids(ending: DerivationTerm): Boolean = ending.id == "krt" && ending.upadesha in setOf("ष्त्रन्", "क्त्रि", "क्तिच्")
 
+    /** The vārttika तितुत्रतथेष्वग्रहादीनाम्: roots that are seen with इट् before क्तिन्: निगृहीति, उपस्निहिति, निकुचिति, निपठिति. */
+    internal fun isGrahadi(upadesha: String) = upadesha.startsWith("ग्रह") || dev.panini.ashtadhyayi.vartika.VartikaSetting.on && listOf("ष्णिह", "स्निह", "कुच", "पठ").any(upadesha::startsWith)
+
     /** It acts through 7.2.35, which asks it. */
     override fun matches(context: DerivationState) = false
 

@@ -17,8 +17,7 @@ import dev.panini.sutra.SutraType
  * Before the uttarapada दश, षष् takes उ in place of its final, and the uttarapada's initial द takes
  * ṣṭutva (ड): षष् + दश → षउ + डश, which 6.1.87 joins as षोडश.
  *
- * Only the numeral uttarapada दश is modelled here. The vārttika's दत् and तृ, and धा with its optional
- * alternative (षोढा, षड्धा), are not yet implemented.
+ * दश and धा stand here and in `DhasuVaShashaUtvamVartika` (षोढा or षड्धा). दतृ is the दत् that 5.4.141 puts for दन्त (षोडन्).
  */
 object ShashaUtvaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.3.109-v1",

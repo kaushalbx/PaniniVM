@@ -38,7 +38,7 @@ class ExecutionLifecycleTest {
 
     @Test fun `resumed pronoun aliases do not overwrite session names or escape publication`() {
         val vm = PaniniVM(storageDir.resolve("pronoun-resume").toFile())
-        assertIs<ExecutionResult.Success>(vm.eval("नव + शस् मान + ङे दा + लोट् + सिप् ।", "pronoun"))
+        assertIs<ExecutionResult.Success>(vm.eval("नवन् + शस् मान + ङे दा + लोट् + सिप् ।", "pronoun"))
         val declaration = (dev.panini.vyakaranam.parser.PaniniParser().parse("मान + सुँ ।").body
             as dev.panini.vyakaranam.ast.Invocation).vakya.padas.single() as dev.panini.vyakaranam.ast.SubantaPada
         val locals = ProcedureLocalBindings.member(null, "मान", SanskritValue.Sankhya(5L, "पञ्च"), declaration)
@@ -62,7 +62,7 @@ class ExecutionLifecycleTest {
 
     @Test fun `resumed assignments update local slots without replacing caller names`() {
         val vm = PaniniVM(storageDir.resolve("local-resume").toFile())
-        assertIs<ExecutionResult.Success>(vm.eval("नव + शस् मान + ङे दा + लोट् + सिप् ।", "local"))
+        assertIs<ExecutionResult.Success>(vm.eval("नवन् + शस् मान + ङे दा + लोट् + सिप् ।", "local"))
         val locals = ProcedureLocalBindings.member(null, "मान", SanskritValue.Sankhya(5L, "पञ्च"))
         val scope = vm.defaultScope.copy(procedureBindings = locals,
             environment = vm.defaultScope.environment.mergedWith(ValueEnvironment.live(locals.values)))
@@ -135,7 +135,7 @@ class ExecutionLifecycleTest {
                 SanskritUktiInput(
                     speaker = "प्रयोक्ता",
                     listener = "यन्त्रम्",
-                    text = "यदि दश + शस् द्वि + औट् च विद् + णिच् + लोट् + सिप् " +
+                    text = "यदि दशन् + शस् द्वि + औट् च विद् + णिच् + लोट् + सिप् " +
                         "तर्हि एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् " +
                         "अन्यथा द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।",
                 ),
@@ -177,7 +177,7 @@ class ExecutionLifecycleTest {
                 SanskritUktiInput(
                     speaker = "प्रयोक्ता",
                     listener = "यन्त्रम्",
-                    text = "यदि दश + शस् द्वि + औट् च विद् + णिच् + लोट् + सिप् " +
+                    text = "यदि दशन् + शस् द्वि + औट् च विद् + णिच् + लोट् + सिप् " +
                         "तर्हि वार्ता + अम् प्रेष् + णिच् + लोट् + सिप् " +
                         "अन्यथा द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।",
                 ),

@@ -22,7 +22,9 @@ object SvaritamAmreditaSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
     blocks = vowelSandhiBeforePluta,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
+    override val plutaSvara = dev.panini.derivation.AccentType.SVARITA
+
     private val situations = setOf(DerivationalEnvironment.ASUYA, DerivationalEnvironment.SAMMATI, DerivationalEnvironment.KOPA, DerivationalEnvironment.KUTSANA)
 
     private fun target(state: DerivationState): DerivationTerm? =

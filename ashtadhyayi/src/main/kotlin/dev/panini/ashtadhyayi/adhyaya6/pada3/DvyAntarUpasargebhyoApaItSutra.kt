@@ -29,6 +29,8 @@ object DvyAntarUpasargebhyoApaItSutra : Sutra<SamasaRuleContext, SamasaRuleResul
     override fun matches(context: SamasaRuleContext) =
         atLeastTwo(context) &&
         context.uttaraPada.upadesha == "अप्" &&
+        // ईत्वमनवर्णात् (vārttika): प्राप, पराप.
+        !(dev.panini.ashtadhyayi.vartika.VartikaSetting.on && context.purvaPada.upadesha in setOf("प्र", "परा", "अप", "अव", "उप", "आङ्")) &&
         (context.purvaPada.upadesha in setOf("द्वि", "अन्तर्") || Samjna.UPASARGA in context.purvaPada.samjnas)
     override fun apply(context: SamasaRuleContext) =
         SamasaRuleResult.Formed(context.purvaPada.upadesha + "ई", "6.3.97 substitutes ई for अप्.", memberEdits = mapOf(1 to "ई"))

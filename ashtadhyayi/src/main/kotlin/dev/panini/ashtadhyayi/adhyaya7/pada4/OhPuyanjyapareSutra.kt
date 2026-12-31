@@ -14,8 +14,8 @@ import dev.panini.sutra.SutraType
 
 /**
  * 7.4.80 ओः पुयण्ज्यपरे: before सन्, an abhyāsa ending in उ takes इ when the root's next sound is a labial (पु), a
- * यण् or ज् followed by अ: पिपविषते (पू), यियविषति (यु), जिजविषति (जु), बिभावयिषति. Otherwise बुभूषति. These forms
- * need 1.1.59 द्विर्वचनेऽचि (the abhyāsa copied from the root before guṇa) and 7.2.74, which are not yet modelled.
+ * यण् or ज् followed by अ: पिपविषते (पू), यियविषति (यु), जिजविषति (जु), बिभावयिषति. Otherwise बुभूषति. The abhyāsa
+ * is copied from the root before its guṇa (1.1.59), and पू has its इट् by 7.2.74.
  */
 object OhPuyanjyapareSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.4.80",

@@ -35,6 +35,14 @@ object UnadiWords {
         (asked in setOf("अ", "अन्") && written in setOf("नञ्", "न", "अ") || asked == "दु" && written in setOf("दुस्", "दुर्") || asked == "नी" && written == "नि" ||
             asked == "कि" && written == "किम्" || asked == "पुरू" && written == "पुरु" || asked == "आ" && written == "आङ्")
 
+    /** The accents of the first word that [of] gives, by its affix. */
+    fun accents(dhatu: String, affix: String, upasargas: List<String>, by: WordAccent): List<AccentedForm> = of(dhatu, affix, upasargas).firstOrNull()?.let { said ->
+        all.firstOrNull { (sutra, word) -> SOURCE + sutra.number == said.sutra && word.form == said.stem }?.let { (sutra, word) -> by.unadi(sutra, word) } }.let(::listOfNotNull)
+
+    /** The accent of [stem] where the Uṇādi sūtras make it and all that do agree on it, else null: ओ॒द॒न by युच्. */
+    fun accentOf(stem: String, by: WordAccent): AccentedForm? = all.filter { (_, word) -> word.form == stem }.map { (sutra, word) -> by.unadi(sutra, word) }
+        .takeIf { found -> found.isNotEmpty() && null !in found && found.distinctBy { it?.word }.size == 1 }?.first()
+
     /** The sūtras that teach [affix]. */
     fun teaching(affix: String): List<UnadiSutra> = UnadiPatha.sutras.filter { sutra -> sutra.words.any { sutra.match(it).pratyaya == affix } }
 

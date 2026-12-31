@@ -14,7 +14,7 @@ import java.nio.file.StandardCopyOption
 internal object DerivedListCache {
     const val PROPERTY = "panini.cacheDir"
 
-    private val fingerprint: String by lazy { EngineFingerprint.of(ownClassPath(), ENGINES, OWN) }
+    private val fingerprint: String by lazy { EngineFingerprint.of(ownClassPath(), ENGINES, OWN) + if (dev.panini.ashtadhyayi.vartika.VartikaSetting.on) "" else "-sutras-only" }
 
     /** What [PrefixedKrdantas] derives its lists with. It is digested itself, but not everything it names: the rest only reads the lists. */
     private val ENGINES = listOf("KrdantaEngine", "StriPratyayaEngine").map { "dev/panini/derivation/$it" } + "dev/panini/dhatupatha/DhatuPatha" +

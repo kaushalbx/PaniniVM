@@ -37,6 +37,7 @@ object SenseNames {
         DerivationalMeaning.PHALA to "फल", DerivationalMeaning.HARATI to "हरति", DerivationalMeaning.UPASIKTA to "उपसिक्त", DerivationalMeaning.VARTATE to "वर्तते",
         DerivationalMeaning.PRAYACCHATI_GARHYAM to "प्रयच्छति", DerivationalMeaning.KAROTI to "करोति", DerivationalMeaning.DHAVATI to "धावति", DerivationalMeaning.GRHNATI to "गृह्णाति",
         DerivationalMeaning.ETI to "एति", DerivationalMeaning.SAMAVAITI to "समवैति", DerivationalMeaning.PASHYATI to "पश्यति", DerivationalMeaning.DHARMYA to "धर्म्य",
+        DerivationalMeaning.TAD_AHA to "आह", DerivationalMeaning.PRCCHATI to "पृच्छति", DerivationalMeaning.ASMIN_VARTATE to "वर्तते",
         DerivationalMeaning.HITA_BHAKSHA to "भक्ष", DerivationalMeaning.DIYATE_NIYUKTAM to "दीयते", DerivationalMeaning.ADHYAYIN to "अध्यायिन्", DerivationalMeaning.VYAVAHARATI to "व्यवहरति",
         DerivationalMeaning.VASATI to "वसति", DerivationalMeaning.GATA to "गत", DerivationalMeaning.DRSHYA to "दृश्य", DerivationalMeaning.AVARHIN to "आवर्हिन्",
         DerivationalMeaning.SAMYUKTA to "संयुक्त", DerivationalMeaning.TARYADI to "तार्य", DerivationalMeaning.NIRMITA to "निर्मित", DerivationalMeaning.BANDHANA_MANTRA to "बन्धन",

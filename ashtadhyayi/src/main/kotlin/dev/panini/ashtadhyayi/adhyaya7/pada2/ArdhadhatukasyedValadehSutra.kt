@@ -52,6 +52,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (dev.panini.ashtadhyayi.adhyaya7.pada1.SamaseAnanpurveKtvoLyapSutra.matches(context)) return false
         // The markers of a kṛt affix are taken off before its first sound is looked at: शमिन्, not a वलादि घिनुण्.
         if (ending.id == "krt" && ending.itProcessingPending) return false
+        if (SnukramorAnatmanepadanimitteSutra.forbidsKrt(context, ending)) return false
         if (NedVashiKrtiSutra.forbids(ending) || TitutratathasisusarakasesuCaSutra.forbids(ending)) return false
         if ("6.4.76" in context.appliedSutras) return false // दध्रे: the रे stands for an ending that began with a vowel.
         // षूङ् has its इट् at choice (7.2.44), and the Veda says सूतवे.
@@ -107,7 +108,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (ending.matchesAnyAffix(KrtAffix.NANG, KrtAffix.NAN)) return false
         // 7.2.9 तितुत्रतथसिसुसरकसेषु च: no इट् before the kṛt affix क्तिन् (ति): वृत्तिः, not वृतितिः. The vārttika
         // तितुत्रेष्वग्रहादीनाम् keeps इट् for the ग्रहादि roots (निगृहीतिः), which this guard leaves to the general rule.
-        if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.startsWith("ग्रह") != true) return false
+        if (ending.matchesAffix(KrtAffix.KTIN) && dhatu?.upadesha?.let { TitutratathasisusarakasesuCaSutra.isGrahadi(it) } != true) return false
         // 7.2.15 यस्य विभाषा: no इट् before a niṣṭhā for a root whose इट् is optional elsewhere — the उदित् roots
         // (7.2.56 उदितो वा before क्त्वा), the ऊदित् and स्वृ-सू-धू roots (7.2.44) and the रधादि (7.2.45): ततः, शान्तः, गुप्तः.
         if (!context.hasSvarthaStem() && ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && DhrshishasiVaiyatyeSutra.leaves(dhatu) && YasyaVibhashaSutra.forbids(dhatu)) return false
@@ -115,7 +116,7 @@ object ArdhadhatukasyedValadehSutra : Sutra<DerivationState, DerivationChange>(
         if (!context.hasSvarthaStem() && ending.matchesAffix(KrtAffix.KTVA) && dhatu != null && uditRoot(dhatu) && context.terms.none { it.matchesAffix(SanadiAffix.NIC) }) return false
         // 7.2.45 रधादिभ्यश्च: the same for the रधादि roots before क्त्वा, तुमुन्, तृच्, तव्यत् (नंष्टुम्, नशितुम्).
         if (!context.hasSvarthaStem() && dhatu != null && radhadiOptionalItAffix(dhatu, ending)) return false
-        if (dhatu != null && rushyadiNistha(dhatu, ending)) return false
+        if (dhatu != null && rushyadiNistha(context, dhatu, ending)) return false
         // 7.2.14 श्वीदितो निष्ठायाम्: nor for श्वि or an ईदित् root (जनीँ, दीपीँ): जातः, दीप्तः, शूनः.
         if (ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU) && dhatu != null && (ShviditoNisthayamSutra.forbids(dhatu) || DhrshishasiVaiyatyeSutra.leaves(dhatu) && AditashCaSutra.forbids(dhatu))) return false
         // 7.2.11 श्र्युकः किति: nor for श्रि or a one-vowel root that ends in उक् as taught (लून, तीर्ण, वृत), before a kit.

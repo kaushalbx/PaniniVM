@@ -109,7 +109,7 @@ class PvmLexerAdapter : LexerBase() {
                 "PRA", "PARAA", "APA", "SAM", "ANUU", "AVA", "NIS", "DUS", "VI",
                 "AANG", "NI", "ADHI", "ATI", "SU", "UD", "ABHI", "PRATI", "PARI", "UPA", "ANTAR"
             ) -> PvmTokenTypes.UPASARGA
-            name in setOf("SAN", "KYACH", "KAAMYACH", "KYANG", "KYASH", "NIC", "YAN", "YUK_SAN") -> PvmTokenTypes.SANADI
+            name in setOf("SAN", "KYACH", "KAAMYACH", "KYANG", "KYASH", "NIC", "NING", "YAN", "YUK_SAN") -> PvmTokenTypes.SANADI
             name in setOf("LAT", "LIT", "LUT", "LRT", "LET", "LOT", "LANG", "LIN", "LUNG", "LRNG") -> PvmTokenTypes.LAKARA
             name in TING_TOKEN_NAMES -> PvmTokenTypes.TING_AFFIX
             name.startsWith("SUP_") -> PvmTokenTypes.SUP_AFFIX
@@ -135,7 +135,7 @@ class PvmLexerAdapter : LexerBase() {
             ) -> PvmTokenTypes.KEYWORD
             name == "WS" -> PvmTokenTypes.WHITE_SPACE
             name == "LINE_COMMENT" -> PvmTokenTypes.COMMENT
-            name == "IDENTIFIER" && PrimitiveSankhya.fromAnnotatedPratipadika(text) != null -> PvmTokenTypes.NUMBER
+            name == "IDENTIFIER" && PrimitiveSankhya.fromPratipadika(text) != null -> PvmTokenTypes.NUMBER
             name == "IDENTIFIER" && text == "फल" -> PvmTokenTypes.PHALA
             name == "IDENTIFIER" && text in dhatuSurfaces -> PvmTokenTypes.DHATU
             else -> PvmTokenTypes.IDENTIFIER

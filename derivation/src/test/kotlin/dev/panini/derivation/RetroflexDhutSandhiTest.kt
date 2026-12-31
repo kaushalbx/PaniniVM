@@ -46,13 +46,18 @@ class RetroflexDhutSandhiTest {
         assertFalse(NaPadantatTorAnamSutra.matches(protected))
     }
 
+    @Test fun `a member that ends in a retroflex stays apart inside a finished word`() {
+        // 8.4.42: षड्दर्शन, and not षड्डर्शन.
+        assertFalse(StunaShtuhSutra.matches(DerivationState(listOf(DerivationTerm("stem", "षड्दर्शन", TermKind.PRATIPADIKA)))))
+    }
+
     @Test fun `boundary protection leaves internal retroflexion in following term available`() {
-        val state = boundary("मधुलिड्", DerivationTerm("right", "तड्द", TermKind.PRATIPADIKA))
+        val state = boundary("मधुलिड्", DerivationTerm("right", "तष्त", TermKind.PRATIPADIKA))
         val protected = NaPadantatTorAnamSutra.apply(state).state
         assertTrue(StunaShtuhSutra.matches(protected))
         val after = StunaShtuhSutra.apply(protected).state
         assertEquals(Vyanjana.TA, after.terms.last().varnas.first())
-        assertEquals(Vyanjana.DDA, after.terms.last().varnas[3])
+        assertEquals(Vyanjana.TTA, after.terms.last().varnas[3])
         assertEquals(3, after.substitutions.last().sourceVarnaIndex)
     }
 }

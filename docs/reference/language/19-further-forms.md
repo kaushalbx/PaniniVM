@@ -115,6 +115,12 @@ A procedure call is deferred the same way, with `कृ` in the kṛtya:
 
 ### 19.4 Particles
 
+`किन्तु` between two sentences says that both hold, the second against what the first leads one to expect: `मेघ + जस् गर्ज् + लट् + झि किन्तु न वृषुँ + लट् + झि`
+(मेघाः गर्जन्ति किन्तु न वर्षन्ति). A program runs both, in order, as with `च`.
+
+`यतः` gives the reason of what is said before it: चन्द्रः क्रुध्यति यतः शशकाः हताः. It commands nothing, so a program that comes to it stops with `RELATIVE_STATEMENT`; to act only where something is so, write `यदि … तर्हि`.
+At the head of a sentence `ततः` takes up the sentence before it (ततः शशकाः सुखेन अवसन्) and passes no result on. Between two actions it does, as `फल` (§5).
+
 `एव` restricts (avadhāraṇa). A sentence already says exactly one thing, so `एव` is accepted anywhere and changes
 nothing: `… पञ्चन् + भिस् सम + सुँ एव भू + लिङ् + तिप्` tests what the sentence without it tests. `इव` likens; a
 likeness would need a tolerance the sentence does not give, so it is `PARTICLE_WITHOUT_OPERATION`. `अपि` keeps its

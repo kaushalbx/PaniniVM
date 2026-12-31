@@ -204,7 +204,7 @@ class StructuredBytecodeCompilerTest {
             परीक्षण + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             निवेश + सुँ नाम मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             निवेश + अम् एक + अम् च युज् + लोट् + सिप् ॥
-            पञ्च + शस् मान + ङि स्था + णिच् + लोट् + सिप् ।
+            पञ्चन् + शस् मान + ङि स्था + णिच् + लोट् + सिप् ।
             नवन् + शस् मान + त्व + ङि स्था + णिच् + लोट् + सिप् ।
             मान + त्व + अम् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
@@ -437,7 +437,7 @@ class StructuredBytecodeCompilerTest {
     @Test
     fun `nested genitive retrieval follows derived references through compiler IR`() {
         val declarations = """
-            शब्द + मतुप् + ङस् मूल्य + सुँ पञ्च + जस् असँ + लट् + तिप् ।
+            शब्द + मतुप् + ङस् मूल्य + सुँ पञ्चन् + जस् असँ + लट् + तिप् ।
             शब्द + त्व + मतुप् + ङस् मूल्य + सुँ नवन् + जस् असँ + लट् + तिप् ।
             गुण + मतुप् + ङस् मान + सुँ शब्द + त्व + सुँ असँ + लट् + तिप् ।
         """.trimIndent()
@@ -482,7 +482,7 @@ class StructuredBytecodeCompilerTest {
     @Test
     fun `derived record owners and field names do not alias their base stems`() {
         val declarations = """
-            गुण + मतुप् + ङस् मूल्य + सुँ पञ्च + जस् असँ + लट् + तिप् ।
+            गुण + मतुप् + ङस् मूल्य + सुँ पञ्चन् + जस् असँ + लट् + तिप् ।
             गुण + त्व + मतुप् + ङस् मूल्य + सुँ सप्तन् + जस् असँ + लट् + तिप् ।
             गुण + त्व + मतुप् + ङस् मूल्य + त्व + सुँ नवन् + जस् असँ + लट् + तिप् ।
         """.trimIndent()
@@ -1403,12 +1403,12 @@ class StructuredBytecodeCompilerTest {
         val second = "जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप्"
         // The true branch tries the second member, न चेत् prints शून्य; अन्यथा is still the यदि's else.
         val source = list + "यदि एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप् तर्हि $second न चेत् शून्य + अम् मुद्र् + णिच् + लोट् + सिप् " +
-            "अन्यथा नव + शस् मुद्र् + णिच् + लोट् + सिप् ।"
+            "अन्यथा नवन् + शस् मुद्र् + णिच् + लोट् + सिप् ।"
         assertEquals("शून्य", interpreted(source))
         assertEquals("शून्य", compileAndInspect(source, "CompiledGuardedBranch").values.getValue("LastResult").toDisplayText())
         val otherwise = source.replace("यदि एक + सुँ एक + टा", "यदि एक + सुँ द्वि + भ्याम्")
-        assertEquals("नव", interpreted(otherwise))
-        assertEquals("नव", compileAndInspect(otherwise, "CompiledGuardedElse").values.getValue("LastResult").toDisplayText())
+        assertEquals("नवन्", interpreted(otherwise))
+        assertEquals("नवन्", compileAndInspect(otherwise, "CompiledGuardedElse").values.getValue("LastResult").toDisplayText())
         // At sentence level न चेत् is the same as अन्यथा.
         val plain = list + "$second न चेत् शून्य + अम् मुद्र् + णिच् + लोट् + सिप् ।"
         assertEquals("शून्य", interpreted(plain))
@@ -1755,7 +1755,7 @@ class StructuredBytecodeCompilerTest {
                 else "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।\n" +
                     "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।\n"
             val source = initial +
-                "पञ्च + कृत्वसुच् यावत् युज् + ल्युट् + ङस् ${qualifier}फल + सुँ त्रि + भिस् सम + सुँ असँ + लट् + तिप् तावत् " +
+                "पञ्चन् + कृत्वसुच् यावत् युज् + ल्युट् + ङस् ${qualifier}फल + सुँ त्रि + भिस् सम + सुँ असँ + लट् + तिप् तावत् " +
                 "द्वि + औट् त्रि + शस् च युज् + णिच् + क्त्वा नवन् + शस् मुद्र् + णिच् + लोट् + सिप् ।"
             val results = PaniniVM().evalScript(source)
             assertTrue(results.none { it is ExecutionResult.Failure }, results.toString())
@@ -1801,7 +1801,7 @@ class StructuredBytecodeCompilerTest {
     }
     @Test
     fun `multiple history operands reload inside bounded and unbounded loops`() {
-        for ((index, bound) in listOf("", "पञ्च + कृत्वसुच् ").withIndex()) {
+        for ((index, bound) in listOf("", "पञ्चन् + कृत्वसुच् ").withIndex()) {
             val source = "एक + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ।\n" +
                 "द्वि + औट् त्रि + शस् च युज् + णिच् + लोट् + सिप् ।\n" +
                 bound + "यावत् युज् + ल्युट् + ङस् फल + सुँ " +
@@ -2392,7 +2392,7 @@ class StructuredBytecodeCompilerTest {
             परिचय + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             एक + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
 
-            सप्त + शस् अवस्था + ङे दा + लोट् + सिप् ।
+            सप्तन् + शस् अवस्था + ङे दा + लोट् + सिप् ।
             अवस्था + अम् मुद्र् + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
@@ -2438,7 +2438,7 @@ class StructuredBytecodeCompilerTest {
 
         assertEquals(interpreted, values.getValue("LastResult"))
         assertEquals(7L, (values.getValue("अवस्था") as SanskritValue.Sankhya).value)
-        assertEquals("सप्त", values.getValue("LastResult").toDisplayText())
+        assertEquals("सप्तन्", values.getValue("LastResult").toDisplayText())
         assertTrue("storeValue" in runtimeCalls, runtimeCalls.toString())
         assertTrue("executeDirectValue" !in runtimeCalls, runtimeCalls.toString())
         assertTrue("evaluate" !in runtimeCalls, runtimeCalls.toString())
@@ -2451,7 +2451,7 @@ class StructuredBytecodeCompilerTest {
             परिचय + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             एक + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
 
-            पञ्च + शस् मुद्र् + लोट् + सिप् ।
+            पञ्चन् + शस् मुद्र् + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue
@@ -3320,7 +3320,7 @@ class StructuredBytecodeCompilerTest {
         val victory = """
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             द्वि + औट् एक + अम् च विद् + लोट् + थास् ॥
-            पञ्च + कृत्वसुच् यावत् फल + सुँ न तावत् प्रयत्न + टा कृ + लोट् + सिप् ।
+            पञ्चन् + कृत्वसुच् यावत् फल + सुँ न तावत् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()
 
         val exhaustedResults = execute(exhausted, "CompiledPhalaExhaustion")
@@ -3364,7 +3364,7 @@ class StructuredBytecodeCompilerTest {
             प्रयत्न + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             स्था + लोट् + सिप् ॥
 
-            पञ्च + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
+            पञ्चन् + कृत्वसुच् प्रयत्न + टा कृ + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>()
@@ -3432,7 +3432,7 @@ class StructuredBytecodeCompilerTest {
             परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च वि + युज् + णिच् + लोट् + सिप् ॥
 
-            दक्षिण + ङस् द्वि + औट् वाम + ङस् पञ्च + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
+            दक्षिण + ङस् द्वि + औट् वाम + ङस् पञ्चन् + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
         """.trimIndent()
         val interpreted = PaniniVM().evalScript(source)
             .filterIsInstance<ExecutionResult.Success>().last().typedValue

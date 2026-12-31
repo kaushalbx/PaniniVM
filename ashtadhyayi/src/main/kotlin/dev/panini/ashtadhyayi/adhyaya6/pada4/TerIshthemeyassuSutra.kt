@@ -15,8 +15,8 @@ object TerIshthemeyassuSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.affix.upadesha in ishthemeyas && sutra !in it.stem.establishedBySutras && sutra !in state.appliedSutras && it.stem.svaraCount() > 1 }
 
-    /** णाविष्ठवत् (vārttika): मुण्डयति. */
-    private fun beforeNi(state: DerivationState) = state.nounBeforeNi()?.takeIf { sutra !in state.appliedSutras }
+    /** `NavIshthavatVartika`: मुण्डयति, पटयति; a stem of one vowel keeps it (6.4.163): स्रजयति. */
+    private fun beforeNi(state: DerivationState) = state.nounBeforeNi()?.takeIf { sutra !in state.appliedSutras && it.svaraCount() > 1 }
 
     override fun matches(context: DerivationState) = target(context) != null || beforeNi(context) != null
 

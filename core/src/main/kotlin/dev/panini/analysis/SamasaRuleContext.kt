@@ -219,6 +219,10 @@ enum class SamasaSemanticRelation {
     GRAMMARIANS_TERM,
     /** A tax or gift of the eastern people (6.3.10). */
     EASTERN_DUE,
+    /** An offering in a rite (अष्टाकपाल, vārttika on 6.3.46). */
+    OBLATION,
+    /** Harnessed to it (अष्टागव, vārttika on 6.3.46). */
+    YOKED,
 }
 
 /**

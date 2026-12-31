@@ -30,7 +30,7 @@ object AffixSuggestions {
 
     private fun isRoot(text: String) = DhatuPatha.all.any { it.upadesha == text }
 
-    /** Suggestions for the text up to the caret: taddhitas after a stem, and after a root the kṛt affixes a sūtra gives it by name. [onEach] is called now and then, so that a caller may stop. */
+    /** Suggestions for the text up to the caret: taddhitas after a stem with the affixes that make a verb of it (3.1.8–3.1.25), and after a root the kṛt affixes a sūtra gives it by name. [onEach] is called now and then, so that a caller may stop. */
     fun after(before: String, onEach: () -> Unit = {}): List<Suggestion> {
         rootBefore(before)?.let { root ->
             return StatedAffixes.krtsOf(root.dhatu, root.upasargas, root.upapada, onEach).map(::suggestion) +
@@ -39,7 +39,7 @@ object AffixSuggestions {
         }
         val stem = stemBefore(before) ?: return emptyList()
         val making = if (PaninianPratipadikaLexicon.findPratipadika(stem)?.stemFormation == NominalStemFormation.AP) setOf("टाप्") else emptySet()
-        return StatedAffixes.taddhitasOf(stem, making, onEach).map(::suggestion)
+        return StatedAffixes.taddhitasOf(stem, making, onEach).map(::suggestion) + NamadhatuVerbs.of(stem)
     }
 
     private fun suggestion(word: StatedWord) = Suggestion(word.affix, word.stem, word.sutra, word.senseName ?: SenseNames.of(word.sense) ?: word.sense.name.lowercase().replace('_', ' '))

@@ -11,17 +11,22 @@ data class CanonicalNumeralStemSuggestion(
     val canonical: String,
 )
 
-/** Finds inflected numeral surfaces used as segmented prātipadikas before `+`. */
+/**
+ * Finds inflected numeral surfaces used as segmented prātipadikas before `+`: a number is written by its upadeśa, पञ्चन् + शस्. नव is not one of them, since
+ * it is a stem of its own, "new".
+ */
 object CanonicalNumeralStem {
     private val replacements = linkedMapOf(
         "पञ्च" to "पञ्चन्",
         "षट्" to "षष्",
         "सप्त" to "सप्तन्",
         "अष्ट" to "अष्टन्",
-        "नव" to "नवन्",
         "दश" to "दशन्",
     )
     private val candidate = Regex("(?<![\\p{L}\\p{M}])(${replacements.keys.joinToString("|")})(?=\\s*\\+)")
+
+    /** The upadeśa of a numeral written as it sounds: पञ्चन् for पञ्च. */
+    fun upadesha(surface: String): String? = replacements[surface]
 
     fun suggestions(source: String): List<CanonicalNumeralStemSuggestion> = buildList {
         var lineStart = 0

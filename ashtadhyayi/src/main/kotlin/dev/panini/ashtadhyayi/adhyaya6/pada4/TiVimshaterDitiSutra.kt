@@ -34,7 +34,7 @@ object TiVimshaterDitiSutra : Sutra<DerivationState, DerivationChange>(
         val base = context.terms[context.terms.lastIndex - 1]
         val suffix = context.terms.last()
         return base.kind == TermKind.PRATIPADIKA && base.varnas.takeLast(vimshati.size) == vimshati &&
-            suffix.kind == TermKind.PRATYAYA && suffix.upadesha in setOf("डट्", "ड्वुन्", "ड") && sutra !in context.appliedSutras
+            suffix.kind == TermKind.PRATYAYA && suffix.upadesha in setOf("डट्", "ड्वुन्", "ड", "डिनिँ") && sutra !in context.appliedSutras
     }
 
     override fun apply(context: DerivationState): DerivationChange {

@@ -93,22 +93,19 @@ class CompoundVarnaBoundaryTest {
     }
 
     @Test fun `acaturadi prescriptions record suffix and member operations explicitly`() {
+        // The Kāśikā: आद्यास्त्रयो बहुव्रीहयः, then the dvandvas; in another compound the words are not of the list.
         for (first in listOf("अ", "वि", "सु")) {
-            val result = AcaturadicCanonicalSutra.apply(context(first, "चतुर्"))
-            assertEquals("अ", result.samasantaSuffix)
-            assertTrue(result.memberEdits.isEmpty())
+            val result = AcaturadicCanonicalSutra.apply(context(first, "चतुर्", SamasaType.BAHUVRIHI))
+            assertEquals(mapOf(1 to "चतुर"), result.memberEdits)
             assertEquals(first + "चतुर", result.compoundStem)
+            assertFalse(AcaturadicCanonicalSutra.matches(context(first, "चतुर्")))
         }
-        for ((first, expected) in listOf("नक्तम्" to "नक्तं", "रात्रिम्" to "रात्रिं")) {
-            val result = AcaturadicCanonicalSutra.apply(context(first, "दिव"))
-            assertEquals(mapOf(0 to expected), result.memberEdits)
+        for ((first, expected) in listOf("नक्तम्" to "नक्तं", "रात्रिम्" to "रात्रिं", "अहन्" to "अहर्")) {
+            val result = AcaturadicCanonicalSutra.apply(context(first, "दिवा", SamasaType.DVANDVA))
+            assertEquals(mapOf(0 to expected, 1 to "दिव"), result.memberEdits)
             assertFalse(result.wholeStemOverride)
         }
-        val unchanged = AcaturadicCanonicalSutra.apply(context("अहर्", "दिव"))
-        assertTrue(unchanged.memberEdits.isEmpty())
-        assertEquals("अहर्दिव", unchanged.compoundStem)
-        assertFalse(unchanged.wholeStemOverride)
-        assertFalse(AcaturadicCanonicalSutra.matches(context("अह", "र्दिव")))
+        assertFalse(AcaturadicCanonicalSutra.matches(context("अह", "र्दिव", SamasaType.DVANDVA)))
     }
 
     @Test fun `hunter nipatana requires irma and leaves guna to boundary sandhi`() {

@@ -15,7 +15,7 @@ import dev.panini.sutra.SutraType
  * 6.1.3 न न्द्राः संयोगादयः: in the second syllable that 6.1.2 doubles, a न्, द् or र् that begins a conjunct is not
  * doubled: उन्दिदिषति, अर्चिचिषति; अड्डिडिषति; but ईचिक्षिषते (Kāśikā). 6.1.2 reads [doubled] when it makes the abhyāsa.
  *
- * Vārttika: `IrshyatesTrtiyasyaVartika`.
+ * Vārttikas: `IrshyatesTrtiyasyaVartika`, `YatheshtamNamadhatushuVartika`.
  */
 object NaNdrahSamyogadayahSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.3",

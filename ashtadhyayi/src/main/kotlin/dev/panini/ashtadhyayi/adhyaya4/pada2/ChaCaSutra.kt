@@ -6,7 +6,7 @@ import dev.panini.derivation.*
 /**
  * 4.2.28 छ च.
  *
- * Vārttika: `ShatarudracChashCaGhashCaVartika`.
+ * Vārttika: `ShatarudracChashCaGhashCaVartika`, `PaingakshiputradibhyahVartika`.
  */
 object ChaCaSutra : TaddhitaAffixSutra(
     "4.2.28", "छ च",

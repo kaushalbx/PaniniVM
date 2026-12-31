@@ -15,9 +15,10 @@ object AtashCaSutra : Sutra<DerivationState, DerivationChange>(
     /** What doubling leaves in front of the root, when it begins with a vowel. */
     private val doubled = setOf("ajadi", "abhyasa")
 
-    /** ऋ of the जुहोत्यादि gaṇa is doubled, and its abhyāsa is इय् (6.4.78), before the आट् joins it: ऐयः. */
+    /** ऋ of the जुहोत्यादि gaṇa is doubled, and its abhyāsa is इय् (6.4.78), before the आट् joins it: ऐयः. So is the इ of इङ् before a vowel (6.4.77): अध्यैयत, अध्यैयि. */
     private fun awaitsIyang(context: DerivationState) = context.effectiveContext.rupa.lakara == dev.panini.core.Lakara.LANG &&
-        context.terms.any { it.sourceDhatuId == "03.0017" } && context.effectiveContext.requestedSanadi.isEmpty() && "6.4.78" !in context.appliedSutras
+        context.effectiveContext.requestedSanadi.isEmpty() && (context.terms.any { it.sourceDhatuId == "03.0017" } && "6.4.78" !in context.appliedSutras ||
+            context.terms.any { it.sourceDhatuId == "02.0041" } && "6.4.77" !in context.appliedSutras && context.terms.none { it.upadesha == "यक्" } && context.terms.last().varnas.firstOrNull() is Svara)
 
     private fun target(state: DerivationState): Pair<DerivationTerm, DerivationTerm>? = state.terms.zipWithNext().firstOrNull { (augment, root) ->
         augment.kind == TermKind.AGAMA && augment.upadesha == "आट्" &&

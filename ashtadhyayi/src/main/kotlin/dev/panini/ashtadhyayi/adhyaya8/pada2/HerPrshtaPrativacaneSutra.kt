@@ -19,7 +19,7 @@ object HerPrshtaPrativacaneSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
     blocks = vowelSandhiBeforePluta,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val situations = setOf(DerivationalEnvironment.PRSHTA_PRATIVACANA)
 
     private val hi = "हि".toVarnas()

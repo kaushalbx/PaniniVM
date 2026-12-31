@@ -15,6 +15,7 @@ import dev.panini.sutra.SutraType
  * 2.1.39: स्तोकन्तिकदूरार्थकृच्छ्राणि कृच्छ्रेण.
  *
  * Stoka, antika, dūra, and kṛcchra nominals in Pañcamī compound with kṛt-stems in Tatpuruṣa.
+ * Vārttika: `ShatasahasrauParenaVartika`.
  */
 object StokantikadharthaniPancamyaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "2.1.39",

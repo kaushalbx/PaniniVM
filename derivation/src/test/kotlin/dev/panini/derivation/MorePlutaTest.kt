@@ -17,6 +17,11 @@ class MorePlutaTest {
         assertEquals(setOf("भोकृष्णमि३त्र", "भोकृष्णमित्र३"), forms(DerivationalEnvironment.DURAD_DHUTA, "भो", "कृष्णमित्र"))
     }
 
+    @Test fun `of ai and au the i or u is drawn out (8_2_106)`() {
+        assertTrue("भ ऐ३तिकायन" in forms(DerivationalEnvironment.DURAD_DHUTA, "भो", "ऐतिकायन"), forms(DerivationalEnvironment.DURAD_DHUTA, "भो", "ऐतिकायन").toString())
+        assertTrue("भ औ३पमन्यव" in forms(DerivationalEnvironment.DURAD_DHUTA, "भो", "औपमन्यव"), forms(DerivationalEnvironment.DURAD_DHUTA, "भो", "औपमन्यव").toString())
+    }
+
     @Test fun `om opening a recitation is pluta (8_2_87)`() {
         assertTrue(forms(DerivationalEnvironment.ABHYADANA, "ओम्", "अग्निम्").all { it.startsWith("ओ३म") })
         assertTrue(forms(emptySet(), "ओम्", "अग्निम्").none { "३" in it })

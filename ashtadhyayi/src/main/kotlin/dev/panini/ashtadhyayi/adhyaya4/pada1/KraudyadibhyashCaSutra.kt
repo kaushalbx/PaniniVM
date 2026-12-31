@@ -34,7 +34,7 @@ object KraudyadibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
     override fun matches(context: DerivationState): Boolean =
         HasMorphosyntax(linga = Linga.STRI).matches(context) &&
             (HasRequestedMeaning(DerivationalMeaning.GOTRA).matches(context) || context.feminineStem(Samjna.STRI_PRATYAYA) != null) &&
-            context.terms.any { it.kind == TermKind.PRATIPADIKA && (GanaPatha.isEligibleMember(52, it.surface, it.lexicalUses) || it.surface in alsoListed) } &&
+            context.terms.any { it.kind == TermKind.PRATIPADIKA && (GanaPatha.isEligibleMember(52, it.surface, it.lexicalUses) || it.surface in alsoListed) && !it.madeWith("ष्यङ्") } &&
             context.allEffectiveTerms.none { it.upadesha == "ष्यङ्" }
 
     override fun apply(context: DerivationState): DerivationChange = DerivationChange(

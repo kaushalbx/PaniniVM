@@ -45,7 +45,7 @@ internal object PvmWordForms {
         val stem = word.pratipadika.semanticKey()
         val linga = runCatching { PaninianPratipadikaLexicon.findPratipadika(stem) }.getOrNull()?.linga?.firstOrNull() ?: dev.panini.core.Linga.PUMS
         // A number word below twenty has its own number: द्वि is dual, त्रि plural.
-        val own = PrimitiveSankhya.fromAnnotatedPratipadika(stem)?.value?.let(SankhyaVacana::requiredFor)
+        val own = PrimitiveSankhya.fromPratipadika(stem)?.value?.let(SankhyaVacana::requiredFor)
         val engine = SubantaEngine()
         return SupAffix.entries.filter { it.vibhakti.ordinal < cases.size && (own == null || it.vacana == own) }.mapNotNull { sup ->
             if (sup.initialSurface == ending.text) return@mapNotNull null

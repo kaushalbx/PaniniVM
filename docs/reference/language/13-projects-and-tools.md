@@ -105,6 +105,15 @@ participle such as दत्त, or a मतुप् derivative) takes the gend
 qualifies, which the program does not state, so it is reported too. Write a compound
 name with a hyphen (`भुज-वर्ग`) to take its final member's gender (2.4.26).
 
+**Only the sūtras.** `--sutras-only`, anywhere on the command line, leaves out every vārttika, so only what Pāṇini's own sūtras give is derived: `हिम + यप् + सुँ`, a vārttika on 5.2.120, is then left as written.
+Where there is no command line, start Java with `-Dpanini.vartikas=off` or set `PANINI_VARTIKAS=off`.
+
+**Accent of a word.** `--accent घृत` marks the accent of a stem by the Phiṭsūtras and names the rule. A gender (`NAPUMSAKA`), a meaning a rule asks for (`MRGA`, `SVANGA`) and `--veda` may follow.
+
+**Accents of a sentence.** `--accents "देवदत्त + सुँ पच् + लट् + तिप् ।"`, or `--accents file.pvm`, prints each sentence with its accents and under it each word with the rules that give its own: दे॒व॒द॒त्तः प॒च॒ति॒, since a verb after another
+word loses its accent (8.1.28). The words stand as before sandhi. After the sentence may follow, by their names, what is meant (the senses of 8.1), the occasion of a prolated vowel (`PRASHNANTA`, a question) and the kind of the compounds
+(`TATPURUSA`); a name that is not known is answered with the list of them. A word whose accent cannot be told, such as a compound of a kind not stated, is printed without marks and the reason is given. A name in -दत्त is taken as a wish and accented at its end (6.2.148).
+
 Sūtra-grantha output has its own workflow:
 
 ```sh
@@ -237,7 +246,9 @@ The number of a sūtra in a comment or in a program's output, `6.1.77` or `६.�
 `cli --lsp` is a language server over standard input and output. An editor that speaks the Language Server Protocol
 (VS Code, Neovim, Helix, Emacs, Zed) gets the plugin's checks as diagnostics, each with its code and guide section, and
 completion of roots, upasargas and the file's procedures. After typed prefixes the roots taught with them come first,
-as in the plugin. Point the editor's generic LSP client at the installed launcher with the argument `--lsp` for
+as in the plugin. Over a noun it shows the text the word is read by, and the accent of
+its stem with the rule that gives it: `घृ॒त (फिट् 1.21 घृतादीनां च)`, `गार्ग्य॑ (6.1.197 ञ्नित्यादिर्नित्यम्)`; the plugin's quick documentation shows
+the same accent. Point the editor's generic LSP client at the installed launcher with the argument `--lsp` for
 `*.pvm` files.
 
 ## 16. Common errors

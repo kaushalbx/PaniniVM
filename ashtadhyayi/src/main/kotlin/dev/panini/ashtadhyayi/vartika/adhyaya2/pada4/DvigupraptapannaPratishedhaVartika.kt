@@ -13,7 +13,7 @@ object DvigupraptapannaPratishedhaVartika : SamasaVidhiSutra(
     setOf(SamasaType.TATPURUSA), priority = 60,
 ) {
     /** 1.2.44 asks it too, for the last member stays in its own case and is shortened. */
-    internal fun names(context: SamasaRuleContext) = context.samasaType == SamasaType.TATPURUSA && context.padas.size == 2 && when (context.purvaPada.upadesha) {
+    internal fun names(context: SamasaRuleContext) = dev.panini.ashtadhyayi.vartika.VartikaSetting.on && context.samasaType == SamasaType.TATPURUSA && context.padas.size == 2 && when (context.purvaPada.upadesha) {
         "प्राप्त", "आपन्न" -> context.uttaraPada.vibhakti == Vibhakti.DVITIYA
         "अलम्" -> context.uttaraPada.vibhakti == Vibhakti.CHATURTHI
         else -> false

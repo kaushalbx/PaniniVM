@@ -38,6 +38,14 @@ object SnukramorAnatmanepadanimitteSutra : Sutra<DerivationState, DerivationChan
             context.effectiveContext.rupa.pada == PadaType.ATMANEPADA &&
             context.terms.any { it.kind == TermKind.DHATU && it.sourceDhatuId in roots }
 
+    /**
+     * क्रमेस्तु कर्तर्यात्मनेपदविषयादसत्यात्मनेपदे कृति प्रतिषेधः (vārttika): where क्रम् would have the ātmanepada, a kṛt of the agent has no इट् either:
+     * प्रक्रन्तृ, उपक्रन्तृ, one who begins (1.3.42).
+     */
+    fun forbidsKrt(context: DerivationState, ending: dev.panini.derivation.DerivationTerm): Boolean = dev.panini.ashtadhyayi.vartika.VartikaSetting.on && 
+        ending.upadesha in setOf("तृच्", "तृन्") && context.context.has(dev.panini.derivation.DerivationalEnvironment.ADIKARMAN) && context.terms.any { it.sourceDhatuId == "01.0545" } &&
+        (context.context.krtWords?.upasargas?.singleOrNull() in setOf("प्र", "उप") || context.terms.any { it.upadesha in setOf("प्र", "उप") })
+
     override fun matches(context: DerivationState) = false
 
     override fun apply(context: DerivationState) = DerivationChange(context, "7.2.36 withholds इट्.", applied = false)

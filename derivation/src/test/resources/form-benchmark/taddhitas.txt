@@ -1953,7 +1953,7 @@
 एतद्|SAPTAMI_ARTHA|ANVADESHA|अत्र
 एतद्|APADANA|ANVADESHA|अतः/अतस्
 # 6.3.35, 6.3.64, 6.3.87, 6.3.88
-पट्वी|VIBHAJYA|STRYANTA|पटुतर/पटीयस्
+पट्वी|VIBHAJYA|STRYANTA|पट्वितर/पटीयस्
 दर्शनीया|VIBHAJYA|STRYANTA|दर्शनीयतर
 पट्वी|TASYA_BHAVA|STRYANTA|पटुत्व/पटुता/पाटव
 अजा|TASYA_BHAVA|CHANDAS|अजत्व&अजात्व
@@ -2011,3 +2011,7 @@
 श्वाभस्त्रि|TASYEDAM|+इञ्|श्वाभस्त्र
 दोस्|TARATI||दौष्क
 देवदत्त|TASYEDAM|SAMJNA|देवदत्तीय&दैवदत्त
+पाद|SHAS|RC|पच्छस्/पच्शस्
+पाद|SHAS||पादशस्/पादशः
+कार्षापण|SHAS||कार्षापणशस्/कार्षापणशः
+बहु|SHAS||बहुशस्/बहुशः

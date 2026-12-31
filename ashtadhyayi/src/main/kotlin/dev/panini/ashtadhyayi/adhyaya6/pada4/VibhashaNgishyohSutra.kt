@@ -24,7 +24,7 @@ object VibhashaNgishyohSutra : Sutra<DerivationState, DerivationChange>(
     private fun stem(state: DerivationState): DerivationTerm? {
         val affix = state.terms.lastOrNull() ?: return null
         if (sutra in state.appliedSutras || affix.id != "sup-ngi" && affix.upadesha != "शी" || affix.varnas.firstOrNull() !is Svara) return null
-        return state.terms.getOrNull(state.terms.size - 2)?.takeIf { it.varnas.takeLast(2) == listOf(Svara.A, Vyanjana.NA) && !AllopoAnahSutra.afterClusterInVaOrMa(it) }
+        return state.terms.getOrNull(state.terms.size - 2)?.takeIf { it.upadesha !in SvayuvamaghonamAtaddhiteSutra.stems && it.varnas.takeLast(2) == listOf(Svara.A, Vyanjana.NA) && !AllopoAnahSutra.afterClusterInVaOrMa(it) }
     }
 
     override fun matches(context: DerivationState) = stem(context) != null

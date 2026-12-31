@@ -19,7 +19,8 @@ object ShvaderInyiSutra : Sutra<DerivationState, DerivationChange>(
 
     fun names(stem: DerivationTerm) = stem.surface in words
 
-    fun forbids(stem: DerivationTerm, affix: DerivationTerm) = names(stem) && affix.varnas.firstOrNull() == Svara.I
+    fun forbids(stem: DerivationTerm, affix: DerivationTerm) = names(stem) && affix.varnas.firstOrNull() == Svara.I ||
+        dev.panini.ashtadhyayi.vartika.adhyaya7.pada3.TadantasyaCanyatrapiVartika.names(stem)
 
     /** 7.3.4 asks it. */
     override fun matches(context: DerivationState) = false

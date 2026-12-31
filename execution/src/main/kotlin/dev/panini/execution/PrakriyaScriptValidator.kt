@@ -123,8 +123,10 @@ object PrakriyaScriptValidator {
                 offset = suggestion.offset,
                 length = suggestion.surface.length,
                 message = "Use canonical numeral stem '${suggestion.canonical}' before a segmented suffix.",
-                severity = PrakriyaDiagnosticSeverity.WARNING,
+                severity = PrakriyaDiagnosticSeverity.ERROR,
                 replacement = suggestion.canonical,
+                code = "SEGMENTED_NUMERAL",
+                offendingText = suggestion.surface,
             )
         }
         segmentedNumeralSuggestions(source).forEach { diagnostics += it }
@@ -141,6 +143,8 @@ object PrakriyaScriptValidator {
         val statements = runCatching { parseSource(source) }.getOrElse { error ->
             val semantic = (error as? PaniniSemanticException)?.diagnostic
             val executionSemantic = (error as? PvmSemanticException)?.diagnostic
+            // Each number not written by its upadeśa is already named above, with its correction.
+            if (semantic?.code == dev.panini.vyakaranam.parser.PaniniSemanticDiagnosticCode.SEGMENTED_NUMERAL && diagnostics.any { it.offset == semantic.span?.start }) return diagnostics
             diagnostics += PrakriyaDiagnostic(
                 offset = semantic?.span?.start ?: executionSemantic?.span?.start ?: 0,
                 length = semantic?.span?.let { it.endExclusive - it.start }
@@ -164,6 +168,7 @@ object PrakriyaScriptValidator {
         diagnostics += UndoneIntents.analyze(source, statements)
         diagnostics += OlderFrames.analyze(source, statements)
         diagnostics += UntaughtAffixes.analyze(source, statements)
+        diagnostics += OpenRoles.analyze(source, statements)
         diagnostics += UnchangingLoops.analyze(source, statements)
         diagnostics += runCatching { Deferral.unread(PvmScript.parseWritten(source)) }.getOrDefault(emptyList()).map { unread ->
             val offset = source.indexOf(unread.text.trim()).coerceAtLeast(0)

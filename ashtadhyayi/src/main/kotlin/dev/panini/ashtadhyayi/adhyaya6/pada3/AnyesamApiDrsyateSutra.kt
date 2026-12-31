@@ -5,7 +5,10 @@ import dev.panini.core.SamasaType
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.3.137 is usage-governed, not a general license to lengthen arbitrary compounds. */
+/**
+ * 6.3.137 is usage-governed, not a general license to lengthen arbitrary compounds.
+ * Vārttika: `ShunoDantadishuVartika`.
+ */
 object AnyesamApiDrsyateSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.137", text = "अन्येषामपि दृश्यते",
     hindiExplanation = "शिष्टप्रयोग से सिद्ध कर्मव्यतिहार समासों में पूर्वपद का दीर्घ होता है।",

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya8.pada4
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -15,7 +16,7 @@ object DvyaksharaTryaksharebhyahVartika : Sutra<DerivationState, DerivationChang
 ), DerivationSutra {
     override val source = SutraSource.Vartika("8.4.6", text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/8/8.4.6.htm")
 
-    internal fun admits(left: DerivationTerm) = left.varnas.count { it is Svara } in 2..3
+    internal fun admits(left: DerivationTerm) = !VartikaSetting.on || left.varnas.count { it is Svara } in 2..3
 
     /** 8.4.6 asks it. */
     override fun matches(context: DerivationState) = false

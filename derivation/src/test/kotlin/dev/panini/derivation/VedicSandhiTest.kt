@@ -30,6 +30,14 @@ class VedicSandhiTest {
     private fun has(form: String, forms: Set<String>) = assertTrue(form in forms, "$form not in $forms")
     private fun hasNot(form: String, forms: Set<String>) = assertFalse(form in forms, "$form in $forms")
 
+    @Test fun `s before the forms of yushmad and tad (8_3_103 and 8_3_104)`() {
+        assertEquals(setOf("अग्निष्ट्वम्"), all("अग्निः", "त्वम्", CHANDAS))
+        assertEquals(setOf("अग्निष्टे"), all("अग्निः", "ते", CHANDAS))
+        assertEquals(setOf("अग्निष्टम्"), all("अग्निः", "तम्", CHANDAS))
+        assertEquals(setOf("अर्चिर्भिष्ट्वम्", "अर्चिर्भिस्त्वम्"), all("अर्चिर्भिः", "त्वम्", YAJUSH))
+        assertEquals(setOf("अग्निस्त्वम्"), all("अग्निः", "त्वम्"))
+    }
+
     @Test fun `e and o stay before a within a quarter of a rk (6_1_115)`() {
         assertEquals(setOf("ते अग्रे"), all("ते", "अग्रे", ANTAHPADA))
         assertEquals(setOf("ते अस्मिन्"), all("ते", "अस्मिन्", ANTAHPADA))

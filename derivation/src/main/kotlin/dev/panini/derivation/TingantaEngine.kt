@@ -32,10 +32,15 @@ class TingantaEngine(
      * A noun made a root by 3.1.8–3.1.21: the stem takes its affix and becomes a root by 3.1.32 (सङ्ख्याय, शब्दाय by 7.4.25), then that root is
      * conjugated like any root, in the pada its affix gives (1.3.12, 1.3.74): सङ्ख्यायताम्, श्येनायते, नमस्यति. The two phases keep their applications in order.
      */
-    private fun denominative(request: TingantaDerivationRequest): List<DerivationResult>? {
+    private fun denominative(asked: TingantaDerivationRequest): List<DerivationResult>? {
+        // पुत्रीययति, शब्दाययति: the root made of the noun takes णिच् like any other (3.1.26).
+        val causative = asked.sanadiPratyayas.size == 2 && asked.sanadiPratyayas.last() == "णिच्" && asked.sanadiPratyayas.first() in KrdantaEngine.nominalSanadi
+        val request = if (causative) asked.copy(sanadiPratyayas = asked.sanadiPratyayas.take(1)) else asked
         // 3.1.8: a longing for something for oneself: पुत्रीयति.
-        val kyac = request.nama == null && request.sanadiPratyayas == listOf("क्यच्")
+        val kyac = request.nama == null && request.sanadiPratyayas in listOf(listOf("क्यच्"), listOf("क्यच्", "सन्")) // पुत्रीयति, पुपुत्रीयिषति
         val meaning = request.nama ?: DerivationalMeaning.ACARA.takeIf { request.sanadiPratyayas == listOf("क्यङ्") || request.sanadiPratyayas == listOf("क्विप्") }
+            // 3.1.13: क्यष् is said of nothing but becoming: लोहितायते.
+            ?: DerivationalMeaning.BHAVA.takeIf { request.sanadiPratyayas == listOf("क्यष्") }
         // 3.1.9: the same wish, with काम्यच्: पुत्रकाम्यति.
         val kamyac = request.nama == null && request.sanadiPratyayas == listOf("काम्यच्")
         // The vārttika on 3.1.11: अवगल्भते, अश्वति.
@@ -52,24 +57,36 @@ class TingantaEngine(
             context = DerivationalContext(requestedMeaning = meaning, requestedSanadi = if (kamyac) setOf("काम्यच्") else if (kvip) setOf("क्विप्") else emptySet(), environments = request.environments + (if (request.chandas) setOf(DerivationalEnvironment.CHANDAS) else emptySet())))
         // पयायते or पयस्यते: every stem that the options of the noun give.
         return engine.deriveAll(stemState, config).filter { result -> result.applications.none { it.sutra in phoneticOptions } }
-            .distinctBy { it.final.surface }.flatMap { conjugated(request, it, if (kyac || kamyac) PadaType.PARASMAIPADA else if (kvip) dev.panini.ashtadhyayi.vartika.adhyaya3.pada1.AcareKvipVartika.pada(request.dhatu) else if ("3.1.25" in it.final.appliedSutras) PadaType.UBHAYAPADA else PadaType.ATMANEPADA) }
+            .distinctBy { it.final.surface }.flatMap { conjugated(request, it, if (kyac || kamyac) PadaType.PARASMAIPADA else if (kvip) dev.panini.ashtadhyayi.vartika.adhyaya3.pada1.AcareKvipVartika.pada(request.dhatu) else if ("3.1.25" in it.final.appliedSutras) PadaType.UBHAYAPADA else PadaType.ATMANEPADA, causative) }
     }
 
     /** The verb of [request] from the root that [stem] has become. */
-    private fun conjugated(request: TingantaDerivationRequest, stem: DerivationResult, own: PadaType): List<DerivationResult> {
+    private fun conjugated(request: TingantaDerivationRequest, stem: DerivationResult, own: PadaType, causative: Boolean = false): List<DerivationResult> {
         val rule = namadhatus.firstOrNull { it.sutra in stem.final.appliedSutras }
         require(rule != null || request.nama == null || stem.final.appliedSutras.any { it in setOf("3.1.11", "3.1.12", "3.1.13", "3.1.18", "3.1.25") }) { "No sūtra of 3.1.8–3.1.21 makes a verb of ${request.dhatu} in this sense." }
-        // The लिट्, लुङ् and the like of a stem in णि want चङ् and आम्, which are taught for the root that the णिच् follows.
-        require(rule?.affix !in setOf("णिच्", "णिङ्") && "3.1.25" !in stem.final.appliedSutras || request.lakara in setOf(Lakara.LAT, Lakara.LOT, Lakara.LANG, Lakara.LING) && !request.ashis) { "Only the sārvadhātuka lakāras are derived for a noun with णिच्." }
+        // The णि of a noun stands apart from the root, as after any root: मुण्ड्यते (6.4.51), अमुमुण्डत् (3.1.48), मुण्डयाञ्चकार (3.1.35).
+        val ofNi = rule?.affix in setOf("णिच्", "णिङ्") || "3.1.25" in stem.final.appliedSutras
         val root = stem.final.terms.joinToString("") { it.surface }
-        val pada = resolvePada(if (request.prayoga != Prayoga.KARTARI) PadaType.ATMANEPADA else rule?.pada(request.dhatu) ?: own, request.pada)
+        val pada = resolvePada(if (request.prayoga != Prayoga.KARTARI) PadaType.ATMANEPADA else if (causative) PadaType.UBHAYAPADA else rule?.pada(request.dhatu) ?: own, request.pada, request.isVedic)
         val verb = TingantaDerivationRequest(root, request.vacana, request.purusha, request.lakara, pada = pada, prayoga = request.prayoga, ashis = request.ashis,
-            gana = dev.panini.core.DhatuGana.BHVADI).initialState().let { state ->
+            gana = dev.panini.core.DhatuGana.BHVADI, sanadiPratyayas = request.sanadiPratyayas.filter { it == "सन्" },
+            environments = if ("सन्" in request.sanadiPratyayas) setOf(DerivationalEnvironment.NAMADHATU) else emptySet()).initialState().let { state ->
                 // A root of more than one vowel is seṭ (7.2.10): पुत्रीयिष्यति, असूयिता.
-                state.copy(terms = state.terms.map { if (it.kind == TermKind.DHATU) it.copy(itStatus = dev.panini.shiksha.ItStatus.SET) else it }) }.copy(appliedSutras = stem.final.appliedSutras.filter { it < "8.2" }) // The new root is a new beginning: what the Tripādī did to the stem hides nothing now.
-        return engine.deriveAll(verb, config).filter { result -> result.applications.none { it.sutra in phoneticOptions } }
+                state.copy(terms = state.terms.flatMap { if (ofNi && it.kind == TermKind.DHATU) NamadhatuStems.terms(stem.final) else listOf(it) }.map { if (it.kind == TermKind.DHATU) it.copy(itStatus = dev.panini.shiksha.ItStatus.SET) else it }, samjnas = if (causative) state.samjnas + SamjnaAssignment(state.terms.first { it.kind == TermKind.DHATU }.id, dev.panini.shiksha.Samjna.NIC) else state.samjnas) }.copy(appliedSutras = stem.final.appliedSutras.filter { it < "8.2" }) // The new root is a new beginning: what the Tripādī did to the stem hides nothing now.
+        val caused = if (causative) madeCausative(verb) else emptyList()
+        return engine.deriveAll(caused.lastOrNull()?.after ?: verb, config).filter { result -> result.applications.none { it.sutra in phoneticOptions } }
             .flatMap { if (isAmanta(it)) periphrasticPerfects(it, request, pada) else listOf(it) }
-            .map { DerivationResult(stem.initial, it.final.copy(appliedSutras = stem.final.appliedSutras + it.applications.map { rule -> rule.sutra }), stem.applications + it.applications, stem.events + it.events) }
+            .map { DerivationResult(stem.initial, it.final.copy(appliedSutras = stem.final.appliedSutras + caused.map { rule -> rule.sutra } + it.applications.map { rule -> rule.sutra }), stem.applications + caused + it.applications, stem.events + it.events) }
+    }
+
+    /** पुत्रीय + णिच् → पुत्रीय् + इ, before the lakāra comes: the णिच् of 3.1.26 without its its (1.3.7, 1.3.3), and the अ lost before it (6.4.48). */
+    private fun madeCausative(verb: DerivationState): List<DerivationApplication> {
+        fun step(rule: DerivationSutra, from: DerivationState, to: (DerivationState) -> DerivationState) = rule.apply(from).let { change ->
+            DerivationApplication(rule.sutra, rule.role, rule.action, rule.scope, rule.renderTrace(), from, to(change.state).copy(stage = verb.stage).recordAppliedSutra(rule.sutra, false), change.explanation) }
+        val added = step(dev.panini.ashtadhyayi.adhyaya3.pada1.HetumatiCaSutra, verb) { state -> state.copy(terms = state.terms.map { if (it.upadesha != "णिच्") it else
+            it.copy(id = "nic", surface = "इ", itMarkers = setOf(dev.panini.core.ItMarker.NIT, dev.panini.core.ItMarker.C), itProcessingPhase = ItProcessingPhase.PROCESSED) }, activeAdhikaras = state.activeAdhikaras + "6.4.1") }
+        val lopa = dev.panini.ashtadhyayi.adhyaya6.pada4.AtoLopahSutra
+        return listOf(added) + if (lopa.matches(added.after)) listOf(step(lopa, added.after) { it }) else emptyList()
     }
 
     private val namadhatus by lazy { dev.panini.ashtadhyayi.Ashtadhyayi.registry.sutras.filterIsInstance<dev.panini.ashtadhyayi.NamadhatuSutra>() }
@@ -194,7 +211,7 @@ class TingantaEngine(
             require(request.pada == null || request.pada == PadaType.ATMANEPADA) { "यङ् derives an Ātmanepada stem." }
             PadaType.ATMANEPADA
         } else {
-            resolvePada(lakaraPada(dhatu, request), request.pada)
+            resolvePada(lakaraPada(dhatu, request), request.pada, request.isVedic)
         }
         // विच्छ् takes आय (3.1.28), and that stem has शप्, not the श of its gaṇa: विच्छायति.
         val effectiveGana = if (request.sanadiPratyayas.isEmpty() && dhatu.id != "06.0159" && !request.withoutSvarthaNic && DerivationalEnvironment.ASHIR_ANG !in request.environments) dhatu.gana else DhatuGana.BHVADI
@@ -414,8 +431,12 @@ class TingantaEngine(
         }
     }
 
-    private fun resolvePada(dhatuPada: PadaType, requestedPada: PadaType?): PadaType {
+    private val TingantaDerivationRequest.isVedic get() = chandas || DerivationalEnvironment.CHANDAS in environments
+
+    private fun resolvePada(dhatuPada: PadaType, requestedPada: PadaType?, chandas: Boolean = false): PadaType {
         require(requestedPada != PadaType.UBHAYAPADA) { "A derivation must select a concrete pada." }
+        // 3.1.85 व्यत्ययो बहुलम्: in the Veda the pada may change (उपग्रह): शमीध्वम्, प्रतीपमन्य ऊर्मिर्युध्यति.
+        if (chandas && requestedPada != null) return requestedPada
         return when (dhatuPada) {
             PadaType.PARASMAIPADA -> {
                 require(requestedPada == null || requestedPada == PadaType.PARASMAIPADA) { "This dhātu is Parasmaipada only." }

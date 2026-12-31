@@ -7,7 +7,11 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 7.1.51 अश्वक्षीरवृषलवणानामात्मप्रीतौ क्यचि: अश्वस्यति वडवा, क्षीरस्यति माणवकः, वृषस्यति गौः, लवणस्यत्युष्ट्रः; elsewhere अश्वीयति. */
+/**
+ * 7.1.51 अश्वक्षीरवृषलवणानामात्मप्रीतौ क्यचि: अश्वस्यति वडवा, क्षीरस्यति माणवकः, वृषस्यति गौः, लवणस्यत्युष्ट्रः; elsewhere अश्वीयति.
+ *
+ * Vārttikas: `KshiralavanayorLalasayamVartika`, `SarvapratipadikebhyoLalasayamVartika`.
+ */
 object AshvakshiravrshaSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.1.51", text = "अश्वक्षीरवृषलवणानामात्मप्रीतौ क्यचि",
     hindiExplanation = "अपनी चाह के अर्थ में क्यच् परे अश्व, क्षीर, वृष, लवण को असुक् होता है।",

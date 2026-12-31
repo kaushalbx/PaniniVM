@@ -18,8 +18,12 @@ import org.eclipse.lsp4j.DidChangeWatchedFilesParams
 import org.eclipse.lsp4j.DidCloseTextDocumentParams
 import org.eclipse.lsp4j.DidOpenTextDocumentParams
 import org.eclipse.lsp4j.DidSaveTextDocumentParams
+import org.eclipse.lsp4j.Hover
+import org.eclipse.lsp4j.HoverParams
 import org.eclipse.lsp4j.InitializeParams
 import org.eclipse.lsp4j.InitializeResult
+import org.eclipse.lsp4j.MarkupContent
+import org.eclipse.lsp4j.MarkupKind
 import org.eclipse.lsp4j.Position
 import org.eclipse.lsp4j.PublishDiagnosticsParams
 import org.eclipse.lsp4j.Range
@@ -58,6 +62,7 @@ class PvmLanguageServer : LanguageServer, LanguageClientAware {
         CompletableFuture.completedFuture(InitializeResult(ServerCapabilities().apply {
             setTextDocumentSync(TextDocumentSyncKind.Full)
             completionProvider = CompletionOptions(false, listOf("+", " "))
+            setHoverProvider(true)
         }))
 
     override fun shutdown(): CompletableFuture<Any> = CompletableFuture.completedFuture(null)
@@ -71,6 +76,7 @@ class PvmLanguageServer : LanguageServer, LanguageClientAware {
             Diagnostic(range(text, found.offset, found.length), buildString {
                 append(found.message)
                 found.replacement?.let { append("\nWrite: $it") }
+                found.corrections.takeIf { found.replacement == null && it.isNotEmpty() }?.let { ways -> append("\nWrite: ${ways.joinToString(" or ") { it.replacement }}") }
                 ErrorGuide.hint(found.code)?.let { append("\n$it") }
             }).apply {
                 severity = if (found.severity == PrakriyaDiagnosticSeverity.WARNING) DiagnosticSeverity.Warning else DiagnosticSeverity.Error
@@ -110,6 +116,13 @@ class PvmLanguageServer : LanguageServer, LanguageClientAware {
         }
 
         override fun didSave(params: DidSaveTextDocumentParams) = check(params.textDocument.uri)
+
+        /** Which text a root with its affix was read by: तनुँ + क्त is तत here, and तात with the marker उणादि; and the accent of the stem. */
+        override fun hover(params: HoverParams): CompletableFuture<Hover?> {
+            val text = documents[params.textDocument.uri].orEmpty()
+            val told = dev.panini.execution.WordSource.hoverAt(text, offset(text, params.position))
+            return CompletableFuture.completedFuture(told?.let { Hover(MarkupContent(MarkupKind.PLAINTEXT, it)) })
+        }
 
         override fun completion(params: CompletionParams): CompletableFuture<Either<List<CompletionItem>, CompletionList>> {
             val text = documents[params.textDocument.uri].orEmpty()

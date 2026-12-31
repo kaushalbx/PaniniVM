@@ -19,7 +19,9 @@ object AnantyasyapiSutra : Sutra<DerivationState, DerivationChange>(
     scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
     blocks = vowelSandhiBeforePluta,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
+    override val plutaSvara = dev.panini.derivation.AccentType.SVARITA
+
     private val situations = setOf(DerivationalEnvironment.PRASHNANTA, DerivationalEnvironment.AKHYANA)
 
     private fun target(state: DerivationState): DerivationTerm? =

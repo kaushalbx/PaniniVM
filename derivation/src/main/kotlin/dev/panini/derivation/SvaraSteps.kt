@@ -236,7 +236,7 @@ internal object SvaraSteps {
             SvaraStep(affix.upadesha, start, first, total - 1, (first - 1).coerceAtLeast(start), marks))
         if (!gati) return steps
         val upasarga = state.terms.firstOrNull { term -> term.id == "upasarga_1" }?.upadesha
-        val gatiVowel = if (upasarga == "अभि") 1 else 0
+        val gatiVowel = upasarga?.let(::upasargaVowel) ?: 0
         val mark = when (affix) {
             KrtAffix.KTA -> SvaraMark.GATI_KTA
             KrtAffix.TUMUN, KrtAffix.KTIN -> SvaraMark.GATI_TADI_NIT

@@ -21,7 +21,7 @@ internal fun DerivationState.newTaddhita(): Pair<DerivationTerm, DerivationTerm>
 
 /** The affix goes, and with it the sense is expressed: no other affix is wanted. */
 internal fun DerivationState.elideTaddhita(affix: DerivationTerm, sutra: String): DerivationState =
-    listOf("8.2.30", "8.2.39", "8.4.56").fold(removeTerm(affix.id, sutra)) { state, other -> state.blockSutra(other, sutra) }.let { it.copy(context = it.context.copy(requestedMeaning = null)) }
+    listOf("8.2.7", "8.2.30", "8.2.39", "8.4.56").fold(removeTerm(affix.id, sutra)) { state, other -> state.blockSutra(other, sutra) }.let { it.copy(context = it.context.copy(requestedMeaning = null)) }
 
 /** 2.4.62 बहुषु तेनैवास्त्रियाम्: many are meant by this very affix, and not women. */
 internal fun DerivationState.isManyMen() = says(DerivationalEnvironment.BAHUSHU) && !says(DerivationalEnvironment.STRI_APATYA)

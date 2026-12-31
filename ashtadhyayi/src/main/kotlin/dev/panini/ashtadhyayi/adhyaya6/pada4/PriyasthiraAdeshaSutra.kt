@@ -1,6 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada4
 
 import dev.panini.ashtadhyayi.*
+import dev.panini.ashtadhyayi.vartika.adhyaya6.pada4.NavIshthavatVartika
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -16,7 +17,7 @@ object PriyasthiraAdeshaSutra : Sutra<DerivationState, DerivationChange>(
     private val adesha = mapOf("प्रिय" to "प्र", "स्थिर" to "स्थ", "स्फिर" to "स्फ", "उरु" to "वर्", "बहुल" to "बंहि", "गुरु" to "गर्", "वृद्ध" to "वर्षि",
         "तृप्र" to "त्रप्", "दीर्घ" to "द्राघि", "वृन्दारक" to "वृन्द")
 
-    private fun target(state: DerivationState): TaddhitaJunction? = state.bhaJunction()?.takeIf { it.affix.upadesha in ishthemeyas && it.stem.surface in adesha }
+    private fun target(state: DerivationState): TaddhitaJunction? = (state.bhaJunction()?.takeIf { it.affix.upadesha in ishthemeyas } ?: NavIshthavatVartika.junction(state))?.takeIf { it.stem.surface in adesha }
 
     override fun matches(context: DerivationState) = target(context) != null
 

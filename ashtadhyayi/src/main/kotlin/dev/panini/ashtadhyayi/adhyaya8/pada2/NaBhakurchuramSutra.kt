@@ -16,7 +16,8 @@ import dev.panini.sutra.SutraType
 
 /**
  * 8.2.79 न भकुर्छुराम्: 8.2.76–8.2.77 do not lengthen the vowel of कुर् (कृ as कुर्: कुर्मः, कुर्यात्) or of छुर्
- * (छुर्यात्). कृ's इर् is not कुर् (चिकीर्षति). The भ-saṃjñaka stems of the sūtra (धुर्यः) are not modelled.
+ * (छुर्यात्). कृ's इर् is not कुर् (चिकीर्षति). A stem that ends in र् or व् and is भ stays short too, since 8.2.77 looks only at
+ * roots there: धुर्य, दिव्य. The भ is said of the stem in र् or व्, so प्रतिदीव्ना, whose stem ends in न्, is long (Kāśikā).
  */
 object NaBhakurchuramSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.79",

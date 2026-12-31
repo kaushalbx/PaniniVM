@@ -11,7 +11,8 @@ object VaYauSutra : Sutra<DerivationState, DerivationChange>(
     hindiExplanation = "यु (ल्युट्) परे अज् को विकल्प से वी होता है।",
     type = SutraType.VIBHASHA, chapter = 2, pada = 4, optional = true, kramaValue = 240057,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION, priority = SutraPriority.APAVADA,
-    blocks = setOf("2.4.56"),
+    // The root is changed before उपसर्ग and root are joined: प्रवयण, not प्राजन alone.
+    blocks = setOf("2.4.56", "6.1.77", "6.1.87", "6.1.101"),
 ), DerivationSutra {
     private fun root(context: DerivationState) = context.rootForAdesha("01.0262")?.takeIf {
         sutra !in context.appliedSutras && "ल्युट्" in context.effectiveContext.requestedKrt }

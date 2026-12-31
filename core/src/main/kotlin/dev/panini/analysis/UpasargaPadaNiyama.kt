@@ -112,6 +112,8 @@ object UpasargaPadaNiyamas {
         UpasargaPadaNiyama("1.3.52", "समः प्रतिज्ञाने", setOf(SAM), setOf("गॄ"), A, MEANING, DerivationalEnvironment.PRATIJNANA),
         UpasargaPadaNiyama("1.3.53", "उदश्चरः सकर्मकात्", setOf(UD), setOf("चरँ"), A, NiyamaCondition.SAKARMAKA),
         UpasargaPadaNiyama("1.3.54", "समस्तृतीयायुक्तात्", setOf(SAM), setOf("चरँ"), A, MEANING, DerivationalEnvironment.TRTIYA_YOGA),
+        // समा युक्तात्, though प्र stands between: दास्या संप्रयच्छते.
+        UpasargaPadaNiyama("1.3.55", "दाणश्च सा चेच्चतुर्थ्यर्थे", setOf(PRA), setOf("दाण्"), A, MEANING, DerivationalEnvironment.CATURTHY_ARTHA),
         UpasargaPadaNiyama("1.3.56", "उपाद्यमः स्वकरणे", setOf(UPA), setOf("यमँ"), A, MEANING, DerivationalEnvironment.SVAKARANA),
         // Vārttika स्वराद्यन्तोपसृष्टात्: उद्युङ्क्ते, नियुङ्क्ते.
         UpasargaPadaNiyama("1.3.64", "प्रोपाभ्यां युजेरयज्ञपात्रेषु", setOf(PRA, UPA, UD, NI), setOf("युजिँर्"), A, MEANING, unless = DerivationalEnvironment.YAJNAPATRA),

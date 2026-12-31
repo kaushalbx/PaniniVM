@@ -10,8 +10,8 @@ class ProcedureLocalAssignmentTest {
             मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             एक + अम् मान + ङे दा + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            नव + शस् मान + ङे दा + लोट् + सिप् ।
-            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            नवन् + शस् मान + ङे दा + लोट् + सिप् ।
+            पञ्चन् + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
         val interpreted = assertIs<ExecutionResult.Success>(results.last(), results.toString())
@@ -45,7 +45,7 @@ class ProcedureLocalAssignmentTest {
             मान + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             एक + अम् मान + ङे दा + लोट् + सिप् ।
             प्रथम + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्चन् + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         assertParity(source, "AliasedLocalParameter", 2L)
     }
@@ -61,7 +61,7 @@ class ProcedureLocalAssignmentTest {
             त्रि + शस् मान + ङे दा + लोट् + सिप् ।
             द्वि + औट् गणन + टा डुकृञ् + उ + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
-            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्चन् + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         assertParity(source, "NestedLocalParameter", 4L)
     }
@@ -73,7 +73,7 @@ class ProcedureLocalAssignmentTest {
             सूची + ङस् मान + अम् प्रति एक + अम् मान + ङे दा + लोट् + सिप् ततः मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ।
             मान + अम् एक + अम् च युज् + णिच् + लोट् + सिप् ॥
             एक + सुँ द्वि + औ त्रि + जस् इति सूची + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्चन् + शस् परीक्षण + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val results = PaniniVM().evalScript(source)
         val additions = results.filterIsInstance<ExecutionResult.Success>().filter {

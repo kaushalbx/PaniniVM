@@ -146,7 +146,7 @@ locative, where the writing goes), and `अनु + लिख्` adds after its
 
 ## 9. Conditionals
 
-`यदि … तर्हि … अन्यथा`:
+`यदि … तर्हि … अन्यथा` (`यदि … तदा …` says the same):
 
 ```pvm
 यदि फल + सुँ रहस्य + टा सम + सुँ असँ + लट् + तिप्
@@ -409,7 +409,7 @@ point; without `अन्यथा` it rejects the program before it runs.
 ```pvm
 यदि एक + सुँ एक + टा सम + सुँ असँ + लट् + तिप्
 तर्हि जन + ङसिँ द्वि + तीय + ङि मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् न चेत् शून्य + अम् मुद्र् + णिच् + लोट् + सिप्
-अन्यथा नव + शस् मुद्र् + णिच् + लोट् + सिप् ।
+अन्यथा नवन् + शस् मुद्र् + णिच् + लोट् + सिप् ।
 ```
 
 Only failures while the program runs are caught. A sentence the grammar or the

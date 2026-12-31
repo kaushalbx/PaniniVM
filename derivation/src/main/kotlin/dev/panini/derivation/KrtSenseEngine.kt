@@ -83,7 +83,10 @@ class KrtSenseEngine(private val krdanta: KrdantaEngine = KrdantaEngine()) {
 
     /** The affix of a sense when no sūtra names the root: the older rules, asked for by the name of their affix. */
     private fun general(request: KrtSenseRequest): List<Affix> = when (request.meaning) {
-        DerivationalMeaning.KARTR -> if (request.upapada != null) emptyList() else listOf(named(request, "3.1.133", "ण्वुल्", Samjna.NVUL), named(request, "3.1.133", "तृच्", Samjna.TRC))
+        // 3.2.76 gives क्विप् after any upapada, when that is the affix stated: शास्त्रकृत्, मित्रशिस्.
+        DerivationalMeaning.KARTR -> if (request.affix == "क" && request.upapada == null && Ashtadhyayi.requireExecutable("3.1.135").matches(krdanta.initialState(plain(request, Samjna.KA), null)))
+            listOf(named(request, "3.1.135", "क", Samjna.KA)) // क्षिप, बुध, ज्ञ
+        else if (request.affix == "क्विप्") listOf(named(request, "3.2.76", "क्विप्", Samjna.KVIP)) else if (request.upapada != null) emptyList() else listOf(named(request, "3.1.133", "ण्वुल्", Samjna.NVUL), named(request, "3.1.133", "तृच्", Samjna.TRC))
         // 3.4.21, and 3.4.22 for an act done again and again (भोजं भोजं व्रजति).
         DerivationalMeaning.SAHAKRIYA -> if (request.upapada != null) emptyList() else if (DerivationalEnvironment.ABHIKSHNYA in request.environments)
             listOf(named(request, "3.4.22", "णमुल्", Samjna.NAMUL), named(request, "3.4.22", "क्त्वा", Samjna.KTVA)) else listOf(named(request, "3.4.21", "क्त्वा", Samjna.KTVA))
@@ -129,7 +132,7 @@ class KrtSenseEngine(private val krdanta: KrdantaEngine = KrdantaEngine()) {
             SandhiEngine().join(requireNotNull(request.upapada), stem).final.terms.filter { it.surface.isNotEmpty() }.joinToString(" ") { it.surface } to spelling }
         val before = request.upapada?.let { affix.upapadaForm ?: upapadaBefore(it, affix.upadesha) }
         val long = request.upasargas.singleOrNull()?.takeIf { before == null && teaching.any { rule -> rule.sutra == affix.sutra && rule.longUpasarga } }?.let(::lengthened)
-        val stems = if (request.sanadi in krdanta.nominalSanadi) listOf(result.final.surface to null) else if (long != null) krdanta.joinedWords(request.dhatu, emptyList(), long, affix.upadesha,
+        val stems = if (request.sanadi in KrdantaEngine.nominalSanadi) listOf(result.final.surface to null) else if (long != null) krdanta.joinedWords(request.dhatu, emptyList(), long, affix.upadesha,
                 result.final.copy(terms = result.final.terms.filterNot { SamjnaAssignment(it.id, Samjna.UPASARGA) in result.final.samjnas }))
             else krdanta.joinedWords(request.dhatu, request.upasargas, before, affix.upadesha, result.final)
         // The stem of क्वसु ends in स्, whatever the pause makes of it: उपसेदिवस्.
@@ -142,7 +145,7 @@ class KrtSenseEngine(private val krdanta: KrdantaEngine = KrdantaEngine()) {
         if (request.outer != null) return SandhiEngine().let { it.render(it.joinSamasaMembers(request.outer, stem)) }
         // णच् and इनुण् are never without अञ् (5.4.14) and अण् (5.4.15): व्यावक्रोशी, सांराविण.
         if (affix.sutra == "3.3.43" || affix.sutra == "3.3.44") {
-            val whole = TaddhitaEngine().deriveAll(TaddhitaDerivationRequest(stem, request.meaning)).first().final.surface
+            val whole = TaddhitaEngine().deriveAll(TaddhitaDerivationRequest(stem, request.meaning, emptySet(), setOf(if (affix.sutra == "3.3.43") "णच्" else "इनुण्"))).first().final.surface
             return if (affix.sutra == "3.3.44") whole else StriPratyayaEngine().derive(StriPratyayaRequest(whole, Samjna.NIP, sourceSuffixUpadeshas = setOf("अञ्"))).final.surface
         }
         // The feminine action nouns in अ take टाप् (4.1.4): इच्छा, कारणा; with 7.3.44 शायिका.

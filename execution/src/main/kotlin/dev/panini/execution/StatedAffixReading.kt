@@ -1,7 +1,9 @@
 package dev.panini.execution
 
+import dev.panini.core.ItMarker
 import dev.panini.core.KrtAffix
 import dev.panini.core.Linga
+import dev.panini.derivation.DerivationalEnvironment
 import dev.panini.derivation.DerivationalMeaning
 import dev.panini.derivation.SenseNames
 import dev.panini.derivation.StatedAffixes
@@ -38,20 +40,41 @@ object StatedAffixReading {
 
     /** Each affix is put after what the ones before it made: गर्ग + यञ् + फक्, विनत + टाप् + ढक्. A feminine affix at the end is left to the declension. */
     private fun built(text: String, vikaras: List<PratipadikaVikara>): List<StatedWord> {
-        var stems = listOf(text to if (PaninianPratipadikaLexicon.findPratipadika(text)?.stemFormation == NominalStemFormation.AP) setOf("टाप्") else emptySet())
+        var stems = listOf(Made(text, if (PaninianPratipadikaLexicon.findPratipadika(text)?.stemFormation == NominalStemFormation.AP) setOf("टाप्") else emptySet()))
         var words = emptyList<StatedWord>()
         for (vikara in vikaras.dropLastWhile { it is StriVikara }) {
             if (vikara is StriVikara) {
                 val samjna = feminineAffix(vikara.pratyaya) ?: return emptyList()
-                stems = stems.mapNotNull { (stem, making) -> runCatching { StriPratyayaEngine().derive(StriPratyayaRequest(stem, samjna, sourceSuffixUpadeshas = making)).final.surface }.getOrNull()?.to(setOf(vikara.pratyaya)) }
+                stems = stems.mapNotNull { feminine(it, samjna, vikara.pratyaya) }.distinct()
             } else if (vikara is TaddhitaVikara) {
-                words = stems.flatMap { (stem, making) -> StatedAffixes.taddhita(stem, vikara.pratyaya, making, vikara.artha?.let(SenseNames::named)) }
+                words = stems.flatMap { StatedAffixes.taddhita(it.stem, vikara.pratyaya, it.making, vikara.artha?.let(SenseNames::named), it.said) }
                 if (words.isEmpty() && vikaras.size == 1 && vikara.artha == null && isRoot(text)) words = StatedAffixes.krt(text, vikara.pratyaya)
-                stems = words.map { it.stem to setOf(it.affix) }.distinct()
+                stems = words.map { Made(it.stem, setOf(it.affix), if (bringsVrddhi(it)) setOf(DerivationalEnvironment.VRDDHI_NIMITTA_TADDHITA) else emptySet()) }.distinct()
+                    // The sense not being stated, that in which the feminine is kept is taken first.
+                    .sortedBy { it.said.isEmpty() }
             }
         }
         return words
     }
+
+    /** A stem on the way, the affixes it has and what they tell of it. */
+    private data class Made(val stem: String, val making: Set<String>, val said: Set<DerivationalEnvironment> = emptySet())
+
+    private val ordinals by lazy { dev.panini.sankhya.SankhyaGenerator().let { all -> (4L..100L).map { all.ordinal(it).final.surface }.toSet() } }
+
+    /** The affix written tells which sūtra is meant: ङीष् after उ is that of a quality (4.1.44, पट्वी), and one that no other sūtra gives is that of a class (4.1.63, कठी). */
+    private fun feminine(made: Made, samjna: Samjna, upadesha: String): Made? {
+        // An ordinal from चतुर्थ on is made with डट् (5.2.48), though written whole: पञ्चमी (4.1.15).
+        val making = made.making.ifEmpty { if (made.stem in ordinals) setOf("डट्") else emptySet() }
+        fun derived(vararg said: DerivationalEnvironment) =
+            runCatching { StriPratyayaEngine().derive(StriPratyayaRequest(made.stem, samjna, sourceSuffixUpadeshas = making, environments = setOf(*said))).final.surface }.getOrNull()
+        val known = made.said + DerivationalEnvironment.STRYANTA
+        return (derived() ?: derived(DerivationalEnvironment.GUNA_VACANA))?.let { Made(it, setOf(upadesha), known) } ?: derived(DerivationalEnvironment.JATI)?.let { Made(it, setOf(upadesha), known + DerivationalEnvironment.JATI) }
+    }
+
+    /** 6.3.39 वृद्धिनिमित्तस्य च तद्धितस्यारक्तविकारे: the affix has ञ्, ण् or क् as its marker (7.2.117, 7.2.118), and the word is neither what is dyed nor what is made of a thing. */
+    private fun bringsVrddhi(word: StatedWord) = word.sutra.first() in '4'..'5' && word.sense != DerivationalMeaning.RAKTA && word.sense != DerivationalMeaning.VIKARA &&
+        word.derivation.applications.any { step -> step.after.terms.any { term -> term.upadesha == word.affix && listOf(ItMarker.NYIT, ItMarker.NIT, ItMarker.KIT).any(term::hasEffectiveMarker) } }
 
     fun feminineAffix(upadesha: String): Samjna? = when (upadesha) {
         "टाप्" -> Samjna.TAP

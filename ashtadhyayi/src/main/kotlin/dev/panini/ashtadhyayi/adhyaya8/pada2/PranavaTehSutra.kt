@@ -14,7 +14,7 @@ object PranavaTehSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 8, pada = 2, optional = false, kramaValue = 820089,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private fun target(state: DerivationState) = if (!state.env(DerivationalEnvironment.PRANAVA)) null
         else state.terms.lastOrNull { it.surface.isNotEmpty() }?.takeIf { t ->
             t.varnas.any { it is Svara } && state.substitutions.none { it.targetId == t.id && it.sutra == sutra }

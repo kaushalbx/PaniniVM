@@ -19,7 +19,7 @@ object VarshabhvashcaSutra : Sutra<DerivationState, DerivationChange>(
     private val stems = setOf("वर्षाभू", "पुनर्भू", "काराभू", "दृन्भू")
 
     private fun site(context: DerivationState) = context.stemBeforeSup()?.takeIf { (stem, sup) -> stem.upadesha in stems && stem.varnas.last() == Svara.UU && sup.varnas.firstOrNull() is Svara &&
-        !sup.itProcessingPending && sup.sourceSupAffix !in setOf(SupAffix.AM, SupAffix.SAS).takeIf { stem.upadesha == "पुनर्भू" }.orEmpty() }
+        !sup.itProcessingPending }
 
     override fun matches(context: DerivationState) = sutra !in context.appliedSutras && "6.4.77" !in context.appliedSutras && site(context) != null
 

@@ -9,7 +9,7 @@ import kotlin.test.assertIs
 
 /** Ordinal member selection with any member noun that agrees, and with उद् + हृ. */
 class MemberSelectorTest {
-    private val list = "दश + जस् विंशति + सुँ त्रिंशत् + सुँ इति दत्त + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
+    private val list = "दशन् + जस् विंशति + सुँ त्रिंशत् + सुँ इति दत्त + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
 
     @Suppress("UNCHECKED_CAST")
     private fun compiled(source: String, name: String) =

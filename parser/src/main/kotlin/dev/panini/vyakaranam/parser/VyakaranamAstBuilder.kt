@@ -463,7 +463,25 @@ class VyakaranamAstBuilder {
             ?: context.conditionalActionSequence()?.let(::buildActionSequence)
             ?: run {
             val statements = context.vakya().mapTo(mutableListOf<ProgramNode>()) { Invocation(buildVakya(it)) }
+            context.opening?.let { opening ->
+                val first = statements.first() as Invocation
+                val word = AvyayaPada(sourceText = requireNotNull(opening.text), form = requireNotNull(opening.text))
+                statements[0] = first.copy(vakya = when (val vakya = first.vakya) {
+                    is AkhyataVakya -> vakya.copy(sourceText = "${word.form} ${vakya.sourceText}", padas = listOf(word) + vakya.padas)
+                    is NamaVakya -> vakya.copy(sourceText = "${word.form} ${vakya.sourceText}", padas = listOf(word) + vakya.padas)
+                })
+            }
             val connectors = context.vakyaSambandha().mapTo(mutableListOf()) { it.text }
+            // चन्द्रः क्रुध्यति यतः शशकाः हताः: the words after यतः are a sentence of their own, though it has no finite verb.
+            ((statements.singleOrNull() as? Invocation)?.vakya as? AkhyataVakya)?.let { whole ->
+                val at = whole.padas.indexOfFirst { it is AvyayaPada && it.form == SequenceConnector.HETU.surface }
+                if (at <= whole.padas.indexOf(whole.tinganta) || at == whole.padas.lastIndex) return@let
+                fun said(padas: List<Pada>) = padas.joinToString(" ") { it.sourceText }
+                val (before, after) = whole.padas.take(at) to whole.padas.drop(at + 1)
+                statements[0] = Invocation(whole.copy(sourceText = said(before), padas = before))
+                statements += Invocation(NamaVakya(said(after), after))
+                connectors += SequenceConnector.HETU.surface
+            }
             if (connectors.isEmpty() && statements.size == 2) connectors += SequenceConnector.YATTAD.surface
             while ("इति" in connectors) {
                 val boundary = connectors.indexOf("इति")
@@ -642,8 +660,8 @@ class VyakaranamAstBuilder {
         val krtya = vakya.padas.lastOrNull() as? SubantaPada ?: return node
         val stem = krtya.pratipadika as? KridantaPratipadika ?: return node
         if (stem.krtPratyaya !in setOf("तव्यत्", "अनीयर्") || !krtya.sup.supports(Vibhakti.PRATHAMA)) return node
-        // त्वया सत्यम् वक्तव्यम्: with a speaker or hearer as its agent it states someone's duty, and is no work put off by the program.
-        if (vakya.padas.any { pada -> (pada as? SubantaPada)?.let { it.sup.supports(Vibhakti.TRTIYA) && (it.pratipadika as? MulaPratipadika)?.text in setOf("अस्मद्", "युष्मद्") } == true }) return node
+        // त्वया सत्यम् वक्तव्यम्, मयि विश्वासः करणीयः: with a speaker or hearer as its agent or its place it states someone's duty, and is no work put off by the program.
+        if (vakya.padas.any { pada -> (pada as? SubantaPada)?.let { (it.sup.supports(Vibhakti.TRTIYA) || it.sup.supports(Vibhakti.SAPTAMI)) && (it.pratipadika as? MulaPratipadika)?.text in setOf("अस्मद्", "युष्मद्") } == true }) return node
         val accusative = mapOf("सुँ" to "अम्", "औ" to "औट्", "जस्" to "शस्")
         deferredCall(vakya, krtya, accusative)?.let { return it }
         val command = vakya.padas.joinToString(" ") { pada ->
@@ -943,7 +961,8 @@ class VyakaranamAstBuilder {
         val keys = mutableListOf<String?>()
         val predicates = tests.map { test ->
             val copula = test.last() as TingantaPada
-            demand(genitive || copula.ting.affix == ending,
+            // The ending may be of either pada: यः निधिं लभते as यः पठति.
+            demand(genitive || copula.ting.affix.let { it?.vacana == number && it.purusha == ending.purusha },
                 "The verb of the यद् clause agrees with यद् in number (${ending.upadesha}).")
             // यस्य मूल्यं …: the subject is the member's value under that key, which then stands in its place.
             val keyed = if (!genitive) null else test.indexOfFirst { it is SubantaPada &&
@@ -952,7 +971,8 @@ class VyakaranamAstBuilder {
                 "A genitive यद् owns the subject of its clause, a plain key word (यस्य मूल्यं पञ्च अस्ति).")
             keys += keyed?.let { ((test[it] as SubantaPada).pratipadika as MulaPratipadika).text }
             val said = if (keyed == null) test.dropLast(1) else test.dropLast(1).filterIndexed { index, _ -> index != keyed }
-            val head = if (many && copula.ting.affix != TingAffix.TIP) copula.copy(ting = TingPratyaya("तिप्", "तिप्")).inheritLocation(copula) else copula
+            val one = if (copula.ting.affix?.pada == dev.panini.core.PadaType.ATMANEPADA) TingAffix.TA else TingAffix.TIP
+            val head = if (many && copula.ting.affix != one) copula.copy(ting = TingPratyaya(one.upadesha, one.upadesha)).inheritLocation(copula) else copula
             val padas = listOf<Pada>(member) + said.map(::ofOne) + head
             Invocation(AkhyataVakya(padas.joinToString(" ") { it.sourceText }, padas, head))
         }
@@ -1397,7 +1417,7 @@ class VyakaranamAstBuilder {
     private fun primitiveCardinalValue(value: Pratipadika): Long? = when (value) {
         is SankhyaPratipadika -> value.semanticValue.value
         is MulaPratipadika -> if (value.vikaras.all { it.isRecognizedStriAffix })
-            dev.panini.sankhya.PrimitiveSankhya.fromAnnotatedPratipadika(value.text)?.value else null
+            dev.panini.sankhya.PrimitiveSankhya.fromPratipadika(value.text)?.value else null
         else -> null
     }
 
@@ -1832,13 +1852,18 @@ class VyakaranamAstBuilder {
         context: PaniniyaVyakaranamParser.SubantaPadaContext,
     ): SubantaPada {
         val pratipadika = buildPratipadika(context.pratipadika()!!)
+        (pratipadika as? MulaPratipadika)?.let { stem -> dev.panini.sankhya.CanonicalNumeralStem.upadesha(stem.text) }?.let { upadesha ->
+            val stem = context.pratipadika()!!.pratipadikaMula()!!
+            semanticError(stem, PaniniSemanticDiagnosticCode.SEGMENTED_NUMERAL, "सङ्ख्या उपदेशरूपेण लेख्या। (Write the number by its upadeśa: $upadesha.)",
+                fixes = listOf(dev.panini.vyakaranam.ast.SourceCorrection(DocumentSourceSpan(stem.start!!.startIndex, stem.stop!!.stopIndex + 1), upadesha, "$upadesha इति लिख (write $upadesha)")))
+        }
         val supText = context.supPratyaya()!!.text
         // A cardinal below विंशति carries its own number (एक singular, द्वि dual, त्रि–नवदशन् plural)
         // in every case, so a sup of another number is not a form of that numeral (पञ्चभ्यः, never पञ्चन् + ङसिँ).
         // A branch's value sentence relies on this check; segmented numerals are checked by the execution
         // binder once evaluated.
+        val candidates = SupAffix.candidates(supText)
         primitiveCardinalValue(pratipadika)?.let { number ->
-            val candidates = SupAffix.candidates(supText)
             if (!dev.panini.sankhya.SankhyaVacana.acceptsAny(number, candidates)) {
                 val fix = dev.panini.sankhya.SankhyaVacana.correctedSup(number, candidates.first())
                 semanticError(context, PaniniSemanticDiagnosticCode.NUMERAL_NUMBER_AGREEMENT,
@@ -1864,8 +1889,16 @@ class VyakaranamAstBuilder {
     ): Pratipadika {
         val mula = buildPratipadikaMula(context.pratipadikaMula()!!)
         val vikaras = context.pratipadikaVikara().map(::buildPratipadikaVikara)
+        rootWithKrt(mula, vikaras)?.let { return attachVikaras(it, vikaras.drop(1)) }
 
         return attachVikaras(mula, vikaras)
+    }
+
+    /** कमुँ + उकञ् (3.2.154): उकञ्, वुञ् and वुन् are taddhitas too (5.1.103), but a word taught with a nasal vowel (1.3.2) is a root, so after it they are kṛt affixes. */
+    private fun rootWithKrt(mula: Pratipadika, vikaras: List<PratipadikaVikara>): KridantaPratipadika? {
+        val root = (mula as? MulaPratipadika)?.takeIf { 'ँ' in it.text && it.vikaras.isEmpty() } ?: return null
+        val krt = (vikaras.firstOrNull() as? TaddhitaVikara)?.takeIf { it.pratyaya in setOf("उकञ्", "वुञ्", "वुन्") } ?: return null
+        return KridantaPratipadika(sourceText = "${root.sourceText}+${krt.pratyaya}", upasargas = emptyList(), dhatu = DhatuPrakriti(sourceText = root.sourceText, mulaDhatu = root.text), krtPratyaya = krt.pratyaya)
     }
 
     private fun buildPratipadikaMula(
@@ -2014,7 +2047,7 @@ class VyakaranamAstBuilder {
         TingantaPada(
             sourceText = context.text,
             upasargas = buildUpasargas(context.upasargaKrama()),
-            dhatu = buildDhatu(context.dhatuPrakriti()!!),
+            dhatu = buildDhatu(context.dhatuPrakriti()!!).let { if (context.KWIP() == null) it else it.copy(sourceText = "${it.sourceText}+क्विप्", sanadiPratyayas = it.sanadiPratyayas + "क्विप्") },
             lakara = Lakara.fromUpadesha(context.lakara()!!.text),
             ting = TingPratyaya(
                 sourceText = context.tingPratyaya()!!.text,

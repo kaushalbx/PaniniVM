@@ -245,3 +245,8 @@ The speaker states the sense; the engines never read it from a form.
 - **The accent of a sentence** (8.1.17–8.1.74, `SentenceAccent`). The words come before sandhi, one sentence at a time. The speaker states what each word is and what is
   meant. A particle goes with the next verb unless said otherwise. Where the Kāśikā reports two views, one is followed: किम् goes with every verb in doubt (8.1.44), and
   वाम्, नौ and the rest are optional only by 8.1.26, not everywhere outside an अन्वादेश. 8.1.67 is asked of a compound, by `SamasaSense.PUJANA`.
+- **The accent of a pluta vowel** (8.2.82–8.2.108, `PlutaAccent`). Each of those sūtras says which accent its vowel has. The words and the situation (a call, a question, a threat) are stated.
+- **Consonants doubled by the vārttikas on 8.4.47 and 8.4.48** (उल्क्का, वल्म्मीकः, वाक्क्): given only when `DVITVA_VISHESHA` is stated, since they change the spelling of ordinary words.
+- **Verbs made of nouns in programs** (`NamadhatuVerbs`). An object beside क्यच् is read as in 3.1.10. The place in प्रासादीयति कुट्याम् (vārttika on 3.1.10) is an ordinary locative.
+- **Accents of a program's sentence** (`SentenceAccents`). Not told: a compound of more than two members or of a kind not stated, a compound with an affix, and an indeclinable of more than one syllable that is no nipāta. The words are not joined by sandhi.
+- **A feminine before पाश told from its affixes** (`StatedAffixReading`, 6.3.35–6.3.41). ङीष् that only a word for a class takes is read as 4.1.63, though 4.1.48 (the wife of a गणक) is written the same. With the sense of the taddhita unstated the feminine is kept.

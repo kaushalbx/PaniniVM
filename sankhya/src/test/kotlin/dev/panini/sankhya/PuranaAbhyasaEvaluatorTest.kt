@@ -31,7 +31,7 @@ class PuranaAbhyasaEvaluatorTest {
 
     @Test
     fun `evaluates segmented frequency with kritvas`() {
-        val expr = evaluator.evaluateStems(listOf("पञ्च", "कृत्वः"))
+        val expr = evaluator.evaluateStems(listOf("पञ्चन्", "कृत्वः"))
         val freq = assertIs<SankhyaExpression.Frequency>(expr)
         assertEquals(5L, freq.value)
     }

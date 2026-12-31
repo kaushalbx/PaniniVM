@@ -3,7 +3,10 @@ package dev.panini.ashtadhyayi.adhyaya5.pada1
 import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 
-/** 5.1.10 सर्वपुरुषाभ्यां णढञौ: सार्व, पौरुषेय; सर्वीय too, for the ण is optional (vārttika). */
+/**
+ * 5.1.10 सर्वपुरुषाभ्यां णढञौ: सार्व, पौरुषेय; सर्वीय too, for the ण is optional (vārttika).
+ * Vārttika: `PurushadVadhavikaraVartika`.
+ */
 object SarvapurushabhyamNadhanauSutra : TaddhitaAffixSutra(
     "5.1.10", "सर्वपुरुषाभ्यां णढञौ",
     "सर्व से ण और पुरुष से ढञ् हित अर्थ में होते हैं।",

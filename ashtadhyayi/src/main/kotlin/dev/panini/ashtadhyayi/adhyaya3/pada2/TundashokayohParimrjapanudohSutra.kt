@@ -4,7 +4,11 @@ import dev.panini.ashtadhyayi.*
 import dev.panini.derivation.*
 import dev.panini.derivation.DerivationalEnvironment.*
 
-/** 3.2.5 तुन्दशोकयोः परिमृजापनुदोः: तुन्दपरिमृज, शोकापनुद. */
+/**
+ * 3.2.5 तुन्दशोकयोः परिमृजापनुदोः: तुन्दपरिमृज, शोकापनुद.
+ *
+ * Vārttika: `MulavibhujadibhyahVartika`.
+ */
 object TundashokayohParimrjapanudohSutra : KrtAffixSutra(
     "3.2.5", "तुन्दशोकयोः परिमृजापनुदोः",
     "तुन्द उपपद रहते परि-मृज् से और शोक रहते अप-नुद् से क होता है।",

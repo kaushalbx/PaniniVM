@@ -74,7 +74,7 @@ internal object NumeralPadaBinder {
         // The grammatical head decides the number: एक + ऊन + विंशति is a singular विंशति (19), while
         // एक + दशन् is a plural दशन् count (11). A segmented construction's head is its final stem.
         val value = (pada as? SankhyaPada)?.stems?.lastOrNull()
-            ?.let { PrimitiveSankhya.fromAnnotatedPratipadika(it)?.value }
+            ?.let { PrimitiveSankhya.fromPratipadika(it)?.value }
             ?.takeIf { it >= 20L } ?: written
         val candidates = dev.panini.core.SupAffix.candidates(sup.text)
         if (dev.panini.sankhya.SankhyaVacana.acceptsAny(value, candidates)) return
@@ -100,7 +100,7 @@ internal object NumeralPadaBinder {
                 "सङ्ख्यापदम् अतिमहत्। (The operand of such a numeral reaches ${Long.MAX_VALUE}.)" } }?.value
         is SubantaPada -> if (NumeralAstNormalizer.hasNonGenderDerivation(pada.pratipadika)) null
             else NumeralAstNormalizer.resolve(pada.pratipadika)?.semanticValue?.value
-                ?: PrimitiveSankhya.fromAnnotatedPratipadika(pada.pratipadika.sourceText)?.value
+                ?: PrimitiveSankhya.fromPratipadika(pada.pratipadika.sourceText)?.value
         is KatapayadiPada -> pada.value ?: katapayadiDecoder.decode(pada.word)
         is AryabhatiyaPada -> pada.value ?: aryabhatiyaDecoder.decode(pada.word)
         is BhutasamkhyaPada -> pada.value ?: bhutasamkhyaDecoder.decodeTerms(pada.terms)

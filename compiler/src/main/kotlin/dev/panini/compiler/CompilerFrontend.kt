@@ -382,6 +382,7 @@ internal object CompilerFrontend {
                 SequenceConnector.ANANTARYA,
                 SequenceConnector.PURVAKALA,
                 SequenceConnector.SAMUCCAYA,
+                SequenceConnector.VIRODHA,
                 SequenceConnector.VAKYANTARA,
                 SequenceConnector.TADANIM,
             )
@@ -1506,6 +1507,7 @@ internal object CompilerFrontend {
                     SequenceConnector.ANANTARYA,
                     SequenceConnector.PURVAKALA,
                     SequenceConnector.SAMUCCAYA,
+                    SequenceConnector.VIRODHA,
                     SequenceConnector.VAKYANTARA,
                     SequenceConnector.TADANIM,
                 ) }) {

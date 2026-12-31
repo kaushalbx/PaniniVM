@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.adhyaya7.pada2
 
+import dev.panini.ashtadhyayi.adhyaya2.pada4.retaining
 import dev.panini.core.SupAffix
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
@@ -13,13 +14,19 @@ object AdasAuSuLopahSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Apavada, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION,
     blocks = setOf("7.2.102"),
 ), DerivationSutra {
+    override val hasAlternatives = true
+
     override fun matches(context: DerivationState): Boolean {
         if ("6.4.1" !in context.activeAdhikaras) return false
         val stem = context.terms.getOrNull(context.terms.lastIndex - 1) ?: return false
         val suffix = context.terms.last()
-        return stem.kind == TermKind.PRATIPADIKA && stem.upadesha == "अदस्" && stem.varnas.lastOrNull() == Vyanjana.SA &&
+        return stem.kind == TermKind.PRATIPADIKA && (stem.upadesha == "अदस्" || stem.upadesha == "अदकस्" && sutra !in context.appliedSutras) && stem.varnas.lastOrNull() == Vyanjana.SA &&
             suffix.sourceSupAffix == SupAffix.SU && suffix.hasCurrentAffix(SupAffix.SU)
     }
+
+    /** With अकच् the औ may stay away (`AutvapratishedhahSakackadVartika`): असकौ, असुकः. */
+    override fun applyAll(state: DerivationState): List<DerivationChange> = listOfNotNull(apply(state),
+        DerivationChange(state.retaining(sutra), "7.2.107 declined with अकच्.").takeIf { state.terms[state.terms.lastIndex - 1].upadesha == "अदकस्" })
 
     override fun apply(context: DerivationState): DerivationChange {
         require(matches(context))

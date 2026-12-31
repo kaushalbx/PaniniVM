@@ -25,7 +25,7 @@ object KasPratyayadAmAmantreLitSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean =
         // The आम् stands between the root and लिट्, so लिट् is there first: कासाञ्चक्रे.
-        context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.last().kind == TermKind.PRATYAYA &&
+        context.effectiveContext.rupa.lakara == Lakara.LIT && context.terms.last().let { it.kind == TermKind.PRATYAYA && !it.matchesAffix(dev.panini.core.SanadiAffix.NIC) } &&
         // A सन् or यङ् stem is doubled and finished first: चिकीर्षाञ्चकार, जागदाञ्चक्रे.
         (context.allEffectiveTerms.any { it.id == "abhyasa" } || with(dev.panini.ashtadhyayi.adhyaya7.pada4.SaniMiMaGhuSutra) { context.withoutAbhyasa() } ||
             context.terms.none { it.upadesha == "सन्" || it.upadesha == "यङ्" && it.varnas.isNotEmpty() }) &&
@@ -34,7 +34,7 @@ object KasPratyayadAmAmantreLitSutra : Sutra<DerivationState, DerivationChange>(
             context.allEffectiveTerms.none { it.id == "abhyasa" } && context.terms.any { it.sourceDhatuId in setOf("02.0068", "02.0069", "04.0056", "05.0034", "05.0035") } ||
             // प्रत्ययात्: a root ending in a sanādi pratyaya (3.1.32), such as णिच्: योजयाञ्चकार.
             context.appliedSutras.any { it in namadhatuRules } || // पुत्रीयाञ्चकार, कण्डूयाञ्चकार
-            context.allEffectiveTerms.any { term -> dev.panini.core.SanadiAffix.entries.any { term.matchesAffix(it) } }) &&
+            context.allEffectiveTerms.any { term -> (dev.panini.core.SanadiAffix.entries - dev.panini.core.SanadiAffix.KVIP).any { term.matchesAffix(it) } }) &&
         context.allEffectiveTerms.none { it.upadesha == "आम्" }
 
     /** What makes a root of a noun, and 3.1.27. */

@@ -699,7 +699,7 @@ class DerivationEngine(
         // 1.1.12 specifically sees adas mutva despite pūrvatrāsiddham (Kāśikā/Nyāsa on adaso māt: vacanasāmarthya).
         "1.1.12" -> state.substitutions.any { it.sutra == "8.2.80" || it.sutra == "8.2.81" }
         // 8.2.2 makes the lopa of न् unseen only for सुप्, accent, saṃjñā and तुक्: ऊष्मायते, राजीयति.
-        "7.4.25", "7.4.33" -> state.appliedSutras.any { it == "8.2.7" } && state.terms.last().upadesha in setOf("क्यच्", "क्यङ्")
+        "7.4.25", "7.4.33" -> state.appliedSutras.any { it == "8.2.7" } && state.terms.last().upadesha in setOf("क्यच्", "क्यङ्", "क्यष्")
         "6.1.113", "6.1.114" -> state.appliedSutras.any { it == "8.2.66" || it == "8.2.68" }
         "6.3.111", "6.3.112", "6.3.113" -> state.substitutions.any { (it.sutra == "8.3.13" || it.sutra == "8.3.14") && it.replacement.isEmpty() }
         "6.1.87" -> state.substitutions.lastOrNull()?.sutra.let { it == "6.1.113" || it == "6.1.114" }

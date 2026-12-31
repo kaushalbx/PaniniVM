@@ -106,7 +106,7 @@ object VyakaranamExecutionAdapter {
     private val analysisCache = WeakIdentityMap<Ukti, UktiAnalysis>(maxEntries = 256)
 
     /** Grammar-only consumers receive partial frames with blocking diagnostics for unresolved heads. */
-    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = (participialSentence(ukti) ?: verblessSentence(ukti))?.let { runCatching { analyzeUncached(it) }
+    fun analyzeGrammar(ukti: Ukti): UktiAnalysis? = (participialSentence(ukti) ?: verblessSentence(ukti) ?: joinedParticipials(ukti))?.let { runCatching { analyzeUncached(it) }
         // Two readings are said, not hidden: त्वां द्रष्टुम् आगतः.
         .getOrElse { problem -> if ((problem as? dev.panini.execution.PvmSemanticException)?.message.orEmpty().startsWith(CaseFormConstruction.AMBIGUOUS_ATTACHMENT)) throw problem else null } } ?: analyze(withRecipient(ukti))
 
@@ -129,6 +129,16 @@ object VyakaranamExecutionAdapter {
         return ukti.copy(body = invocation.copy(vakya = vakya.copy(padas = padas)))
     }
 
+    /** चन्द्रः क्रुध्यति यतः त्वया शशकाः हताः: a clause with a participle for its verb, joined to another. */
+    private fun joinedParticipials(ukti: Ukti): Ukti? {
+        val sequence = ukti.body as? dev.panini.vyakaranam.ast.Sequence ?: return null
+        val statements = sequence.statements.map { statement -> participialSentence(Ukti(statement.sourceText, body = statement))?.body ?: statement }
+        return if (statements == sequence.statements) null else ukti.copy(body = sequence.copy(statements = statements))
+    }
+
+    /** The other roots whose क्त speaks of the one who acts, with the object left in the accusative: 3.4.72 names श्लिष् and those after it, and 2.1.24 has श्रित, प्राप्त and आपन्न. */
+    private val agentKta = setOf("श्लिष्", "शी", "स्था", "आस्", "वस्", "जन्", "रुह्", "जॄ", "श्रि", "आप्", "पद्")
+
     /**
      * रामेण रावणः हतः, पिता गतवान्: a sentence whose predicate is a participle, as one with a finite verb of the same root and voice. क्तवतुँ speaks
      * of the kartā (3.4.67), and so does क्त of roots of motion and those without an object (3.4.72); other क्त speaks of the object (3.4.70), and so do the kṛtya affixes: धर्मः रक्षणीयः.
@@ -149,8 +159,9 @@ object VyakaranamExecutionAdapter {
         if (!joined && others.none { nominative(it)?.vacana == number }) return null
         val dhatu = DhatuCache.resolve(stem.dhatu) ?: return null
         val instrumental = vakya.padas.any { (it as? SubantaPada)?.let { word -> dev.panini.core.SupAffix.fromUpadesha(word.sup.text)?.vibhakti } == Vibhakti.TRTIYA }
+        val accusative = vakya.padas.any { (it as? SubantaPada)?.let { word -> dev.panini.core.SupAffix.fromUpadesha(word.sup.text)?.vibhakti } == Vibhakti.DVITIYA }
         val speaksOfAgent = !krtya && (stem.krtAffix == dev.panini.core.KrtAffix.KTAVATU || dhatu.karmatva == dev.panini.shiksha.Karmatva.AKARMAKA && stem.dhatu.sanadiPratyayas.isEmpty() ||
-            dhatu.hasArtha(dev.panini.analysis.DhatuArthaClass.MOTION) && stem.dhatu.sanadiPratyayas.isEmpty() && !instrumental)
+            (dhatu.hasArtha(dev.panini.analysis.DhatuArthaClass.MOTION) || accusative && dhatu.derivationalSurface in agentKta) && stem.dhatu.sanadiPratyayas.isEmpty() && !instrumental)
         val middle = !speaksOfAgent || dhatu.pada == dev.panini.core.PadaType.ATMANEPADA
         val ending = when (number) { dev.panini.core.Vacana.EKAVACANA -> if (middle) "त" else "तिप्"; dev.panini.core.Vacana.DVIVACANA -> if (middle) "आताम्" else "तस्"; else -> if (middle) "झ" else "झि" }
         val verb = dev.panini.vyakaranam.ast.TingantaPada(predicate.sourceText, stem.upasargas, stem.dhatu, dev.panini.core.Lakara.LAT,
@@ -325,9 +336,11 @@ object VyakaranamExecutionAdapter {
                     (ProgramObjectConstruction.infer(akhyata, dhatu, initialFrame).keys + ProgramAgentConstruction.infer(akhyata, dhatu, initialFrame, akhyata.padas.any { (it as? dev.panini.vyakaranam.ast.AvyayaPada)?.form == "नाम" }).keys +
                         ProgramMeansConstruction.infer(akhyata, dhatu, objectFrame).keys + ProgramLocusConstruction.infer(akhyata, dhatu, objectFrame).keys))
             // ओदनं पक्त्वा अतिथिभ्यः ददाति: what is given is the object of the action before, which this clause leaves unsaid.
-            val unsaidObject = if (!afterAnother || initialFrame.nominalRelations?.nominalPadas.orEmpty().any { nominal ->
+            // पत्ये अकथयत्: telling has something told, said or not, and the one it is told to is the same (1.4.32).
+            val telling = akhyata.tinganta.dhatu.mulaDhatu == "कथ" && !akhyata.tinganta.isKarmani
+            val unsaidObject = if (!afterAnother && !telling || initialFrame.nominalRelations?.nominalPadas.orEmpty().any { nominal ->
                             nominal.supCandidates.any { it.vibhakti == Vibhakti.DVITIYA } }) emptyMap()
-                        else voiceRelations.filterValues { dev.panini.analysis.SemanticRelation.RECIPIENT in it }.keys.associateWith<Int, Int?> { null }
+                        else (voiceRelations + CaseFormConstruction.infer(initialFrame)).filterValues { dev.panini.analysis.SemanticRelation.RECIPIENT in it }.keys.associateWith<Int, Int?> { null }
             val frame = if (construction == objectContext && unsaidObject.isEmpty()) objectFrame else
                 analyzer.analyze(vakya, frameId, construction.copy(intendedObjects = unsaidObject))
             if (vakya !in suppliedObjectVakyas || dhatu == null ||

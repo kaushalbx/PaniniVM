@@ -59,7 +59,7 @@ object GrahijyaSamprasaranaSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.matchesAffix(KrtAffix.NANG) }) return false
         val following = context.terms.getOrNull(index + 1)
         // The other roots before any kit or ṅit affix: विध्यति, उष्टः, भृज्जति, पृष्ट. 1.2.5 leaves a लिट् ending after a cluster
-        // non-kit (बभ्रज्जतुः). वय् stands only for वे in लिट् and is not modelled.
+        // non-kit (बभ्रज्जतुः). वय् stands only for वे in लिट् (2.4.41), and 6.1.17 and 6.1.38 see to it: ऊयतुः.
         // The यासुट् of विधिलिङ् is ṅit (3.4.103): उश्यात्.
         val kitYasut = context.yasutAfter(context.terms[index]) != null
         if (context.terms[index].varnas in samprasarana && kitYasut) return true

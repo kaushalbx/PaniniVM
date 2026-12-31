@@ -40,6 +40,10 @@ abstract class UttarapadaVrddhiSutra internal constructor(number: String, text: 
         return place.ways.map { (first, later) ->
             // The later vowel is changed first, so that the earlier one keeps its place.
             val changed = spots.zip(listOf(first, later)).filter { it.second }.map { it.first }.sortedDescending().fold(kept) { now, index ->
+                // न य्वाभ्यां (7.3.3) holds for the later member too (vārttika): पूर्वत्रैयलिन्द.
+                val glide = sounds.getOrNull(index - 1)
+                if (index != spots[0] && state.says(DerivationalEnvironment.PADANTA_YAN) && (glide == Vyanjana.YA || glide == Vyanjana.VA)) return@fold now.replaceTermVarna(at.stem.id, index - 1,
+                    listOf(if (glide == Vyanjana.YA) Svara.AI else Svara.AU, glide), "7.3.3")
                 val long = requireNotNull(Varnamala.getVrddhi(sounds[index] as Svara))
                 if (long == listOf(sounds[index])) now else now.replaceTermVarna(at.stem.id, index, long, sutra) }
             DerivationChange(changed.retaining(sutra), "$number gives vṛddhi by member in ${at.stem.surface}.")

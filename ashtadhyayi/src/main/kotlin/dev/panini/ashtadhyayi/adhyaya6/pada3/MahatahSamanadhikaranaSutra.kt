@@ -18,7 +18,7 @@ import dev.panini.sutra.SutraType
  * Prescribes substitution of mahā for mahat before co-referential or jātīya terms.
  * Example: महाराजः (mahārājaḥ), महापुरुषः (mahāpuruṣaḥ).
  *
- * Vārttika: `GhasakaravishishteshuVartika`.
+ * Vārttika: `GhasakaravishishteshuVartika`, `AshtanahKapaleHavishiVartika`, `GaviCaYukteVartika`.
  */
 object MahatahSamanadhikaranaSutra : Sutra<SamasaRuleContext, SamasaRuleResult>(
     number = "6.3.46",

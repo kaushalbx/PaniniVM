@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya1.pada2
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.core.KrtAffix
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
@@ -16,7 +17,7 @@ object VyacehKutaditvamAnasiVartika : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val source = SutraSource.Vartika("1.2.1", text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/1/1.2.1.htm")
 
-    internal fun governs(root: DerivationTerm, affix: DerivationTerm) = root.sourceDhatuId == "06.0013" && KrtAffix.fromUpadesha(affix.upadesha.orEmpty()) != null
+    internal fun governs(root: DerivationTerm, affix: DerivationTerm) = VartikaSetting.on && (root.sourceDhatuId == "06.0013" && KrtAffix.fromUpadesha(affix.upadesha.orEmpty()) != null)
 
     /** 1.2.1 asks it. */
     override fun matches(context: DerivationState) = false

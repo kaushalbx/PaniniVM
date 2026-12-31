@@ -57,6 +57,9 @@ The Uṇādipāṭha module states the Uṇādi rules (Aṣṭādhyāyī 3.3.1 *
 - **PVM**: `वा + उण् + सुँ` in a program is वायुः, by 1.1 (`UnadiWords`), and `डुकृञ् + उणादि(मनिन्) + सुँ` कर्म, by 4.144. `PlainUnadiAffixes` says which affixes need the marker. The editors offer these affixes and show their words.
 - **Accent**: `WordAccent.unadi` gives the accent of a word from its affix (3.1.3, 6.1.163, 6.1.193, 6.1.197).
 
+The **Phiṭsūtras** (`:phitsutra`, which needs only `:core`) are the matching rules of accent for words that have no root and affix: 87 sūtras in four pādas, one file each. `WordAccent.stem` asks them.
+`SentenceAccents` (`:execution`) puts these together for a sentence of a program: the accents of its words, then `SentenceAccent` (8.1), then `PlutaAccent` (8.2) where an occasion is stated.
+
 ---
 
 ## 3. Executable Liṅgānuśāsanam Subsystem (`:linganushasanam`)

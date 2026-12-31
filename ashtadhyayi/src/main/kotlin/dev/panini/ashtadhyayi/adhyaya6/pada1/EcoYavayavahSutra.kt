@@ -1,6 +1,7 @@
 package dev.panini.ashtadhyayi.adhyaya6.pada1
 
 import dev.panini.ashtadhyayi.Ashtadhyayi
+import dev.panini.ashtadhyayi.nounBeforeNi
 import dev.panini.core.Lakara
 import dev.panini.core.SanadiAffix
 import dev.panini.core.KrtAffix
@@ -46,7 +47,7 @@ object EcoYavayavahSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
         // A root in एच् is first आ before an अशित् kṛt affix (6.1.45): क्षाण, ग्लान.
-        if (context.effectiveContext.requestedKrt.isNotEmpty() && dev.panini.ashtadhyayi.adhyaya7.pada3.AdecaUpadeshaNicSutra.matches(context)) return false
+        if (context.effectiveContext.requestedKrt.isNotEmpty() && dev.panini.ashtadhyayi.adhyaya6.pada1.AdecaUpadeshaNicSutra.matches(context)) return false
         if (context.stage == DerivationStage.INITIAL || context.stage == DerivationStage.PRATYAYA_SELECTED) return false
         if (futureStemPending(context)) return false
 
@@ -140,6 +141,7 @@ object EcoYavayavahSutra : Sutra<DerivationState, DerivationChange>(
             }
 
     private fun nicGradeStillPending(context: DerivationState, rightTermId: String): Boolean {
+        if (context.nounBeforeNi() != null) return false // स्थवयति
         val nic = context.terms.firstOrNull {
             it.id == rightTermId && it.matchesAffix(SanadiAffix.NIC) && it.varnas == listOf(Svara.I)
         }

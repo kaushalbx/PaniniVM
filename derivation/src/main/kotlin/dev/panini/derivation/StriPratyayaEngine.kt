@@ -60,7 +60,7 @@ class StriPratyayaEngine(
      * no affix (पटु beside पट्वी, सीमन् beside सीमा).
      */
     fun forms(request: StriPratyayaRequest): List<FeminineForm> =
-        pipeline.deriveAll(buildInitialState(request.copy(samjna = Samjna.STRI_PRATYAYA)), setOf(SutraStage.PRATYAYA_SELECTION)).flatMap { result ->
+        pipeline.deriveAll(buildInitialState(request.copy(samjna = Samjna.STRI_PRATYAYA)), setOf(SutraStage.PRATYAYA_SELECTION, SutraStage.ANGAKARYA)).flatMap { result ->
             val affix = result.applications.flatMap { it.delta.addedTerms }.firstOrNull { it.kind == TermKind.PRATYAYA }?.upadesha
             if (affix == "ष्फ" || affix == "ष्यङ्") forms(StriPratyayaRequest(result.final.surface, sourceAffixItMarkers = if (affix == "ष्फ") setOf(ItMarker.SH) else emptySet(),
                 sourceSuffixUpadeshas = setOf(affix))).map { it.copy(steps = listOf(result) + it.steps) }

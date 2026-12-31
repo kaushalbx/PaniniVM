@@ -10,5 +10,7 @@ object AshishiCaVunSutra : KrtAffixSutra(
     senses = setOf(DerivationalMeaning.KARTR),
     affixes = listOf("वुन्"), bars = setOf("*"),
 ) {
+    /** मेनका has ए by the vārttika नशिमन्योरलिट्येत्वम् (6.4.120). */
+    override fun readyForm(ask: KrtAsk): String? = if (ask.root("मन्")) "मेनक" else null
     override fun applies(it: KrtAsk) = it.says(DerivationalEnvironment.ASHIH) && !it.says(DerivationalEnvironment.SAMJNA)
 }

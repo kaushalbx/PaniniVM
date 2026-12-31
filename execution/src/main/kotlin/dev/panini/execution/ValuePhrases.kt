@@ -375,7 +375,7 @@ object ValuePhrases {
         val head = padas.getOrNull(index + 1) as? SubantaPada ?: return null
         val written = head.pratipadika.referenceKey()
         if (!written.endsWith("-गुण") || written in procedures || qualified(padas, index)) return null
-        val times = PrimitiveSankhya.fromAnnotatedPratipadika(written.removeSuffix("-गुण"))?.value ?: return null
+        val times = PrimitiveSankhya.fromPratipadika(written.removeSuffix("-गुण"))?.value ?: return null
         return Match((index..index + 1).toList(), Phrase.Product(listOf(source(base) ?: return null, Source.Literal(number(times)))), head.sup)
     }
 

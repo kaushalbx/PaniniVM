@@ -6,6 +6,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":dhatupatha"))
     implementation(project(":unadipatha"))
+    implementation(project(":phitsutra"))
     implementation(project(":ashtadhyayi"))
     implementation(project(":actions"))
     implementation(project(":analysis"))

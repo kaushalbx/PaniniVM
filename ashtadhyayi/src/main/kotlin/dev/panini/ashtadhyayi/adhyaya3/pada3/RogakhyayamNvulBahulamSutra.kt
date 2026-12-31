@@ -7,7 +7,7 @@ import dev.panini.derivation.DerivationalEnvironment.*
 /**
  * 3.3.108 रोगाख्यायां ण्वुल् बहुलम्: प्रवाहिका, विचर्चिका.
  *
- * Vārttika: `IkShtipauDhatuNirdesheVartika`.
+ * Vārttikas: `IkShtipauDhatuNirdesheVartika`, `DhatvarthanirdesheNvulVartika`.
  */
 object RogakhyayamNvulBahulamSutra : KrtAffixSutra(
     "3.3.108", "रोगाख्यायां ण्वुल् बहुलम्",

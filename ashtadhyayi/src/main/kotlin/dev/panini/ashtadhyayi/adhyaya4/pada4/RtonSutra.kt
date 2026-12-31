@@ -7,7 +7,7 @@ import dev.panini.shiksha.*
 /**
  * 4.4.49 ऋतोऽञ्: पौत्र, औद्गात्र.
  *
- * Vārttikas: `VibhajayiturNilopahVartika`, `VishasiturIdlopahVartika`.
+ * Vārttikas: `VibhajayiturNilopahVartika`, `VishasiturIdlopahVartika`, `NaracCaVartika`.
  */
 object RtonSutra : TaddhitaAffixSutra(
     "4.4.49", "ऋतोऽञ्",

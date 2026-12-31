@@ -8,11 +8,15 @@ import dev.panini.vyakaranam.ast.grammaticalInvocations
 internal object UntaughtAffixes {
     const val CODE = "AFFIX_NOT_TAUGHT"
 
-    fun analyze(source: String, statements: List<PvmScriptStatement>): List<PrakriyaDiagnostic> {
+    /** The nouns of every sentence, in the procedures too. */
+    fun nouns(statements: List<PvmScriptStatement>): List<SubantaPada> {
         val sentences = statements.filterIsInstance<PvmScriptStatement.Sentence>() +
             statements.filterIsInstance<PvmScriptStatement.PrakriyaDefinition>().flatMap { it.body }
-        return sentences.flatMap { it.program?.grammaticalInvocations().orEmpty() }.flatMap { (it.vakya as? AkhyataVakya)?.padas.orEmpty() }
-            .filterIsInstance<SubantaPada>().filter { StatedAffixReading.words(it.pratipadika)?.isEmpty() == true }.mapNotNull { pada ->
+        return sentences.flatMap { it.program?.grammaticalInvocations().orEmpty() }.flatMap { (it.vakya as? AkhyataVakya)?.padas.orEmpty() }.filterIsInstance<SubantaPada>()
+    }
+
+    fun analyze(source: String, statements: List<PvmScriptStatement>): List<PrakriyaDiagnostic> {
+        return nouns(statements).filter { StatedAffixReading.words(it.pratipadika)?.isEmpty() == true }.mapNotNull { pada ->
                 val span = pada.sourceSpan ?: return@mapNotNull null
                 PrakriyaDiagnostic(span.start, span.endExclusive - span.start,
                     "नास्ति सूत्रम्। (No sūtra gives this affix to ${pada.pratipadika.sourceText.substringBeforeLast('+').trim()}, so the word cannot be formed.)",

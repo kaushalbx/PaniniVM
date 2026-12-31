@@ -37,8 +37,8 @@ object ShasivasighasinamCaSutra : Sutra<DerivationState, DerivationChange>(
         // वस् may have joined its upasarga already: प्र + उस् + य is प्रोष्य.
         context.terms.firstOrNull { it.id == "upasarga_1" }?.takeIf { context.terms.none { t -> t.kind == TermKind.DHATU && t.varnas.isNotEmpty() } && it.varnas.lastOrNull() == Vyanjana.SA &&
             context.allEffectiveTerms.any { t -> t.sourceDhatuId == "01.1160" } && it.varnas.getOrNull(it.varnas.lastIndex - 1) in inKu }?.let { return it to it.varnas.lastIndex }
-        val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" || // आशिस् is आ + शास् with क्विप्: आशिषौ.
-            it.kind == TermKind.PRATIPADIKA && it.sourceDhatuId == "02.0012" && dev.panini.core.KrtAffix.KVIP.upadesha in it.sourceSuffixUpadeshas } ?: return null
+        val root = context.terms.firstOrNull { it.kind == TermKind.DHATU && it.id != "abhyasa" || // आशिस् is आ + शास् with क्विप्: आशिषौ, मित्रशिषौ.
+            it.kind == TermKind.PRATIPADIKA && it.sourceDhatuId in setOf("02.0012", "02.0070") && dev.panini.core.KrtAffix.KVIP.upadesha in it.sourceSuffixUpadeshas } ?: return null
         val upadesha = root.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } ?: root.upadesha
         val eligible = upadesha == "शासुँ" || upadesha == "घसॢँ" ||
             (upadesha == "वसँ" && root.gana == DhatuGana.BHVADI)

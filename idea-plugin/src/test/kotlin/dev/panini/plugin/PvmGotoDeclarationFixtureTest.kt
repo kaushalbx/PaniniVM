@@ -28,7 +28,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         ) as PvmFile
         val unrelated = myFixture.addFileToProject(
             "cache-unrelated.pvm",
-            "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ।",
+            "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ।",
         ) as PvmFile
         val original = requireNotNull(file.canonicalDocument())
 
@@ -142,11 +142,11 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         ) as PvmFile
         val namedCall = myFixture.addFileToProject(
             "rename-named.pvm",
-            "दक्षिण + ङि द्वि + औट् वाम + ङि पञ्च + शस् व्यवकलन + टा कृ + लोट् + सिप् ।",
+            "दक्षिण + ङि द्वि + औट् वाम + ङि पञ्चन् + शस् व्यवकलन + टा कृ + लोट् + सिप् ।",
         ) as PvmFile
         val positionalCall = myFixture.addFileToProject(
             "rename-positional.pvm",
-            "पञ्च + शस् द्वि + औट् च व्यवकलन + टा कृ + लोट् + सिप् ।",
+            "पञ्चन् + शस् द्वि + औट् च व्यवकलन + टा कृ + लोट् + सिप् ।",
         ) as PvmFile
         val parameter = com.intellij.psi.util.PsiTreeUtil.findChildrenOfType(
             library,
@@ -161,9 +161,9 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
 
         assertTrue(library.text.contains("पूर्व + सुँ नाम मान"))
         assertTrue(library.text.contains("पूर्व + अम् दक्षिण + अम्"))
-        assertTrue(namedCall.text.contains("पूर्व + ङि पञ्च + शस्"))
+        assertTrue(namedCall.text.contains("पूर्व + ङि पञ्चन् + शस्"))
         assertEquals(
-            "पञ्च + शस् द्वि + औट् च व्यवकलन + टा कृ + लोट् + सिप् ।",
+            "पञ्चन् + शस् द्वि + औट् च व्यवकलन + टा कृ + लोट् + सिप् ।",
             positionalCall.text,
         )
         assertNotNull(library.canonicalDocument())
@@ -176,12 +176,12 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "library.pvm",
             """
             गणित + ङस् युज् + णिच् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् द्वि + औट् च मुद्र् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् द्वि + औट् च मुद्र् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         ) as PvmFile
         val main = myFixture.configureByText(
             "main.pvm",
-            "पञ्च + शस् द्वि + औट् च गणित + ङस् युज् + णिच् + ल्युट् + टा ततः " +
+            "पञ्चन् + शस् द्वि + औट् च गणित + ङस् युज् + णिच् + ल्युट् + टा ततः " +
                 "गणित + ङस् युज् + णिच् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
         ) as PvmFile
         val declarationOffset = requireNotNull(library.canonicalDocument())
@@ -210,7 +210,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
     fun testFormatterNormalizesSeparatorsWithoutChangingGrammar() {
         val file = myFixture.configureByText(
             PvmFileType.INSTANCE,
-            "पञ्च+शस् मुद्र्+णिच्+लोट्+सिप् । द्वि+औट् वद्+लोट्+सिप् ।",
+            "पञ्चन्+शस् मुद्र्+णिच्+लोट्+सिप् । द्वि+औट् वद्+लोट्+सिप् ।",
         )
         val beforeKinds = requireNotNull((file as PvmFile).canonicalDocument()).items.map { it::class }
 
@@ -219,7 +219,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         }
 
         assertEquals(
-            "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् । द्वि + औट् वद् + लोट् + सिप् ।",
+            "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् । द्वि + औट् वद् + लोट् + सिप् ।",
             file.text,
         )
         val canonical = requireNotNull(file.canonicalDocument())
@@ -232,21 +232,21 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             """
             गणित + सुँ इति अधिकार + सुँ असँ + लट् + तिप् ।
             गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
         val unrelated = myFixture.addFileToProject(
             "unrelated.pvm",
             "मुद्र् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
-                "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
+                "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
         )
         val plain = myFixture.addFileToProject(
             "plain.pvm",
-            "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ।",
+            "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ।",
         )
         val anchor = myFixture.configureByText(
             "main.pvm",
-            "पञ्च + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + टा कृ + लोट् + सिप् ।",
+            "पञ्चन् + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + टा कृ + लोट् + सिप् ।",
         ) as PvmFile
 
         val files = FileBasedIndex.getInstance().getContainingFiles(
@@ -287,7 +287,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             PvmFileType.INSTANCE,
             """
             गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             राम +
             """.trimIndent(),
         ) as PvmFile
@@ -317,7 +317,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             PvmFileType.INSTANCE,
             """
             गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
         val provider = PvmBreadcrumbsProvider()
@@ -345,8 +345,8 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         assertEquals("प्रक्रिया गण + ल्युट्", provider.getElementInfo(declaration))
         assertEquals("शीर्षकम् गण + ल्युट्", provider.getElementInfo(header))
         assertEquals("गण + ल्युट्", provider.getElementInfo(name))
-        assertTrue(provider.getElementInfo(invocation).startsWith("क्रिया पञ्च + शस्"))
-        assertTrue(provider.getElementInfo(subanta).startsWith("कर्मन् पञ्च + शस्"))
+        assertTrue(provider.getElementInfo(invocation).startsWith("क्रिया पञ्चन् + शस्"))
+        assertTrue(provider.getElementInfo(subanta).startsWith("कर्मन् पञ्चन् + शस्"))
         assertTrue(provider.getElementInfo(tinganta).startsWith("क्रिया युज् + णिच्"))
     }
 
@@ -459,14 +459,14 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "public.pvm",
             """
             गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         ) as PvmFile
         val internalFile = myFixture.configureByText(
             "internal.pvm",
             """
             गणित + ङस् गम् + ल्युट् + सुँ नाम अन्तरङ्ग + टाप् + सुँ प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         ) as PvmFile
 
@@ -561,7 +561,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         )
         myFixture.configureByText(
             PvmFileType.INSTANCE,
-            "पञ्च + शस् द्वि + औट् च गणित + ङस् <caret>युज् + णिच् + ल्युट् + टा ततः गणित + ङस् युज् + णिच् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
+            "पञ्चन् + शस् द्वि + औट् च गणित + ङस् <caret>युज् + णिच् + ल्युट् + टा ततः गणित + ङस् युज् + णिच् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
         )
 
         val caretOffset = myFixture.editor.caretModel.offset
@@ -593,7 +593,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         )
         myFixture.configureByText(
             PvmFileType.INSTANCE,
-            "पञ्च + शस् द्वि + औट् च युज् + <caret>ल्युट् + टा ततः युज् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
+            "पञ्चन् + शस् द्वि + औट् च युज् + <caret>ल्युट् + टा ततः युज् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
         )
 
         assertNull(myFixture.file.findReferenceAt(myFixture.editor.caretModel.offset))
@@ -610,7 +610,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         ) as PvmFile
         val main = myFixture.addFileToProject(
             "main.pvm",
-            "पञ्च + शस् द्वि + औट् च गणित + ङस् युज् + णिच् + ल्युट् + टा ततः गणित + ङस् युज् + णिच् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
+            "पञ्चन् + शस् द्वि + औट् च गणित + ङस् युज् + णिच् + ल्युट् + टा ततः गणित + ङस् युज् + णिच् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।",
         ) as PvmFile
         myFixture.configureFromExistingVirtualFile(requireNotNull(main.virtualFile))
 
@@ -637,7 +637,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         )
 
         val warnings = myFixture.doHighlighting().filter {
-            it.severity == HighlightSeverity.WARNING &&
+            it.severity == HighlightSeverity.ERROR &&
                 it.description?.contains("canonical numeral stem") == true
         }
         assertEquals(2, warnings.size)
@@ -677,6 +677,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         assertTrue(documentation.contains("क्रिया:</b> <code>मुद्र्+णिच्+लोट्+सिप्"), documentation)
         assertTrue(documentation.contains("अष्टाध्यायी-प्रमाणम्:"), documentation)
         assertTrue(documentation.contains("1.4.49"), documentation)
+        assertTrue(documentation.contains("स्वरः:</b> फ"), documentation)
     }
 
     fun testOrdinaryUktiStructureAndBreadcrumbsShowResolvedSemanticRoles() {
@@ -878,6 +879,12 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         assertTrue(docs.toString(), docs.any { "कर्म" in it })
     }
 
+    fun testAParticipleNamesTheUnadiWordOfTheSameRootAndAffix() {
+        val file = myFixture.configureByText(PvmFileType.INSTANCE, "तनुँ + क्त + सुँ वन + अम् गमॢँ + लट् + तिप् ।")
+        val doc = file.findElementAt(0).let { PvmDocumentationProvider().generateDoc(it, it).orEmpty() }
+        assertTrue(doc, "तात" in doc && "तनुँ + उणादि(क्त)" in doc)
+    }
+
     fun testFrequencyAffixesAreRestrictedToNumeralRepetitionRule() {
         myFixture.configureByText(PvmFileType.INSTANCE, "राम + क<caret>")
         myFixture.completeBasic()
@@ -890,8 +897,8 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
     fun testPipelineStageNavigatesThroughEditorPsiToCanonicalDeclaration() {
         val source = """
             गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-            पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
-            पञ्च + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+            पञ्चन् + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val file = myFixture.configureByText(PvmFileType.INSTANCE, source)
         val offset = myFixture.editor.caretModel.offset
@@ -910,7 +917,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             गणित + सुँ इति अधि + कृ + घञ् + सुँ असँ + लट् + तिप् ।
             गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
             राम + अम् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
-            पञ्च + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।
+            पञ्चन् + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।
         """.trimIndent()
         val file = myFixture.configureByText(PvmFileType.INSTANCE, source)
 
@@ -930,7 +937,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             दक्षिण + सुँ नाम मान + सुँ शब्द + सुँ असँ + लट् + तिप् ।
             वाम + अम् मुद्र् + णिच् + लोट् + सिप् ॥
             द्वि + औट् राम + अम् च योजन + टा कृ + लोट् + सिप् ।
-            वाम + ङि पञ्च + शस् दक्षिण + ङि राम + अम् योजन + टा कृ + लोट् + सिप् ।
+            वाम + ङि पञ्चन् + शस् दक्षिण + ङि राम + अम् योजन + टा कृ + लोट् + सिप् ।
         """.trimIndent()
         val file = myFixture.configureByText(PvmFileType.INSTANCE, source)
 
@@ -954,7 +961,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         val slotDocumentation = PvmDocumentationProvider().generateDoc(slotPsi, slotPsi)
         assertTrue(slotDocumentation?.contains("प्रक्रिया-मानस्थानम्: वाम") == true)
         assertTrue(slotDocumentation?.contains("वाम+ङि") == true)
-        assertNull(file.findReferenceAt(source.indexOf("पञ्च + शस्", namedCall)))
+        assertNull(file.findReferenceAt(source.indexOf("पञ्चन् + शस्", namedCall)))
     }
 
     fun testPipelineStageNavigatesToPublicDeclarationInProjectFile() {
@@ -962,10 +969,10 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "library.pvm",
             """
                 गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-                पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+                पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
-        val source = "पञ्च + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।"
+        val source = "पञ्चन् + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।"
         val file = myFixture.configureByText("main.pvm", source)
         val offset = myFixture.editor.caretModel.offset
         val sourceElement = requireNotNull(file.findElementAt(offset))
@@ -982,10 +989,10 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "private.pvm",
             """
                 गणित + ङस् गण + ल्युट् + सुँ नाम अन्तरङ्ग + टाप् + सुँ प्रक्रिया + सुँ असँ + लट् + तिप् ।
-                पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+                पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
-        val source = "पञ्च + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।"
+        val source = "पञ्चन् + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा ततः गणित + ङस् गण + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।"
         val file = myFixture.configureByText("main.pvm", source)
         val offset = myFixture.editor.caretModel.offset
         val sourceElement = requireNotNull(file.findElementAt(offset))
@@ -1000,10 +1007,10 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "library.pvm",
             """
                 गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-                पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+                पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
-        val source = "पञ्च + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा कृ + लोट् + सिप् ।"
+        val source = "पञ्चन् + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा कृ + लोट् + सिप् ।"
         val file = myFixture.configureByText("main.pvm", source)
         val offset = myFixture.editor.caretModel.offset
         val sourceElement = requireNotNull(file.findElementAt(offset))
@@ -1020,14 +1027,14 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "library.pvm",
             """
                 गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-                पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+                पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
         myFixture.addFileToProject(
             "private.pvm",
             """
                 गणित + ङस् गम् + ल्युट् + सुँ नाम अन्तरङ्ग + टाप् + सुँ प्रक्रिया + सुँ असँ + लट् + तिप् ।
-                पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ॥
+                पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
         myFixture.configureByText("main.pvm", "ग<caret>")
@@ -1044,10 +1051,10 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
             "library.pvm",
             """
                 गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
-                पञ्च + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
+                पञ्चन् + शस् द्वि + औट् च युज् + णिच् + लोट् + सिप् ॥
             """.trimIndent(),
         )
-        val source = "पञ्च + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा कृ + लोट् + सिप् ।"
+        val source = "पञ्चन् + शस् द्वि + औट् च गणित + ङस् <caret>गण + ल्युट् + टा कृ + लोट् + सिप् ।"
         val file = myFixture.configureByText("main.pvm", source)
         val target = requireNotNull(file.findElementAt(myFixture.editor.caretModel.offset))
 
@@ -1098,9 +1105,9 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         val library = myFixture.addFileToProject(
             "library.pvm",
             "युज् + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
-                "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
+                "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
         ) as PvmFile
-        val anchor = myFixture.configureByText("main.pvm", "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ।") as PvmFile
+        val anchor = myFixture.configureByText("main.pvm", "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ।") as PvmFile
 
         fun projectNames() = PvmProjectFileIndex.documents(anchor)
             .flatMap { (_, document) -> document.items.filterIsInstance<dev.panini.vyakaranam.ast.Prakriya>() }
@@ -1112,7 +1119,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         WriteCommandAction.runWriteCommandAction(project) {
             document.setText(
                 "गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
-                    "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
+                    "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
             )
         }
         PsiDocumentManager.getInstance(project).commitDocument(document)
@@ -1139,7 +1146,7 @@ class PvmGotoDeclarationFixtureTest : BasePlatformTestCase() {
         myFixture.addFileToProject(
             "library.pvm",
             "गणित + ङस् गण + ल्युट् + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।\n" +
-                "पञ्च + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
+                "पञ्चन् + शस् मुद्र् + णिच् + लोट् + सिप् ॥",
         )
         myFixture.configureByText("main.pvm", call)
 

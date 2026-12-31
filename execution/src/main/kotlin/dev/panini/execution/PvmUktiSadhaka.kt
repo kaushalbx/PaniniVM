@@ -261,7 +261,7 @@ class PvmUktiSadhaka(
             sambodhana.suchaka?.let { certificates?.add(WordCertificate(it, it, emptyList())) }
             val derivedSub = if (certificates == null) addressed { sadhayaSubanta(sambodhana.subanta) } else {
                 val (surface, derivations) = dev.panini.derivation.DerivationRecorder.recording { addressed { sadhayaSubanta(sambodhana.subanta) } }
-                surface.also { certificates?.add(WordCertificate(sambodhana.subanta.sourceText, it, derivations)) }
+                surface.also { certificates?.add(WordCertificate(sambodhana.subanta.sourceText, it, derivations, pada = sambodhana.subanta, addressed = true)) }
             }
             parts += "$header$derivedSub,"
         }
@@ -314,7 +314,7 @@ class PvmUktiSadhaka(
                         append(" । ${SequenceConnector.TADANIM.surface} ")
                     } else {
                         // तथा + अपि is two nipātas; spoken, the sandhi engine joins them.
-                        append(" ${connector.split("+").map(String::trim).reduce { a, b -> sandhiEngine.render(sandhiEngine.join(a, b)) }} ")
+                        append(" ${connector.split("+").map(String::trim).reduce { a, b -> sandhiEngine.render(sandhiEngine.join(a, b)) }.let { if (it == SequenceConnector.VIRODHA.surface || it == SequenceConnector.HETU.surface) connective(it) else it }} ")
                     }
                 }
                 append(render(statement))
@@ -347,7 +347,8 @@ class PvmUktiSadhaka(
             append(when (node.relation) {
                 dev.panini.vyakaranam.ast.ConditionalRelation.TEMPORAL -> " " + connective("तदा") + " "
                 dev.panini.vyakaranam.ast.ConditionalRelation.WHENEVER -> " " + connective("तदा") + " " + connective("तदा") + " "
-                else -> " " + connective("तर्हि") + " "
+                // यदि … तदा says the same as यदि … तर्हि.
+                else -> " " + connective(if (node.sourceText.substringBefore(node.consequent.sourceText).endsWith("तदा")) "तदा" else "तर्हि") + " "
             })
             append(renderBranch(node.consequent, stripPipelineTarget = stripLoweredTargets))
             node.alternate?.let {
@@ -427,10 +428,10 @@ class PvmUktiSadhaka(
                 append(sankhyaAbhyasaRenderer.render("कृत्वसुच्", count))
                 append(' ')
             }
-            append("यावत् ")
+            append(connective("यावत्") + " ")
             append(sadhayaPadas(node.condition.vakya.padas))
             node.conjuncts.forEach { append(if (node.disjunctive) " वा " else " च "); append(sadhayaPadas(it.vakya.padas)) }
-            append(" तावत् ")
+            append(" " + connective("तावत्") + " ")
             if (node.maximumBoundaryPadas.isNotEmpty()) {
                 append(sadhayaPadas(node.maximumBoundaryPadas))
                 append(' ')
@@ -459,7 +460,9 @@ class PvmUktiSadhaka(
     /** One written word, the surface form derived for it and every derivation behind that form, in order. */
     /** [alternatives]: the other forms grammar allows for the same word (6.4.62 कारिष्यते beside करिष्यते). */
     data class WordCertificate(val source: String, val surface: String,
-        val derivations: List<dev.panini.derivation.DerivationResult>, val alternatives: List<String> = emptyList())
+        val derivations: List<dev.panini.derivation.DerivationResult>, val alternatives: List<String> = emptyList(),
+        /** The word as parsed, and whether it is the one addressed; a joining word (यदि, च) has none. */
+        val pada: Pada? = null, val addressed: Boolean = false)
 
     private var lastAlternatives: List<String> = emptyList()
 
@@ -486,7 +489,7 @@ class PvmUktiSadhaka(
             val sink = certificates ?: return@mapIndexed sadhayaPada(pada, linga) + particle?.let { " $it" }.orEmpty()
             lastAlternatives = emptyList()
             val (surface, derivations) = dev.panini.derivation.DerivationRecorder.recording { sadhayaPada(pada, linga) }
-            sink += WordCertificate(pada.sourceText, surface, derivations, lastAlternatives)
+            sink += WordCertificate(pada.sourceText, surface, derivations, lastAlternatives, pada)
             if (particle == null) surface else { sink += WordCertificate(particle, particle, emptyList()); "$surface $particle" }
         }.foldIndexed("") { index, text, word -> when {
             index == 0 -> word
@@ -527,6 +530,14 @@ class PvmUktiSadhaka(
             if (next is SubantaPada && !isPronoun(next) && !isAgreeingPredicate(next) && numeralValue(next) == null && next.sup.text == predicate.sup.text)
                 subjectLinga(next, padas)?.let { return it }
         }
+        // सरांसि सर्वाणि अशुष्यन्: all of them, said right after the noun.
+        if (saysAll(predicate)) padas.getOrNull(index - 1)?.let { noun ->
+            if (noun is SubantaPada && !isPronoun(noun) && !isAgreeingPredicate(noun) && numeralValue(noun) == null && noun.sup.text == predicate.sup.text)
+                subjectLinga(noun, padas)?.let { return it }
+        }
+        // वासांसि विहाय अपराणि गृह्णाति: other, or another, of what has been named in the same case and is not said again.
+        if (isOther(predicate)) (index - 1 downTo 0).firstOrNull { at -> (padas[at] as? SubantaPada)?.let { it.sup.text == predicate.sup.text && !isPronoun(it) && !isAgreeingPredicate(it) && numeralValue(it) == null } == true }
+            ?.let { at -> subjectLinga(padas[at], padas) }?.let { return it }
         if (!isAgreeingPredicate(predicate) && !asks) return null
         val predicateSup = SupAffix.fromUpadesha(predicate.sup.text) ?: return null
         // शुष्काणि पत्राणि पश्य: a word that only describes agrees in every case; the predicates only as such.
@@ -535,6 +546,8 @@ class PvmUktiSadhaka(
         // प्रथमा सङ्ख्या समा: the subject is a nominative agreeing with the predicate in number; word order does not choose it.
         val subjects = padas.filter { candidate -> candidate !== predicate && !isAgreeingPredicate(candidate) && supAffixOf(candidate)?.let {
             it.vibhakti == predicateSup.vibhakti && it.vacana == predicateSup.vacana } == true }
+            // Nor is अन्य a noun for another word to agree with, where there is one: शरीराणि विहाय जीर्णानि अन्यानि संयाति.
+            .let { found -> found.filterNot(::isOther).ifEmpty { found } }
         // त्वया सत्यम् वक्तव्यम्: with no noun beside it सत्य is itself the noun, the truth, and is neuter.
         fun isTruth(pada: Pada) = ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.lexicalIdentity in setOf(MulaPratipadikaIdentity.SATYA, MulaPratipadikaIdentity.ASATYA)
         if (subjects.isEmpty() && padas.size > 1 && (isTruth(predicate) || padas.any { it !== predicate && isTruth(it) && (it as SubantaPada).sup.text == predicate.sup.text }) &&
@@ -561,9 +574,14 @@ class PvmUktiSadhaka(
     private fun isAgreeingPredicate(pada: Pada): Boolean =
         ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.lexicalIdentity in agreeingPredicates || isAgreeingParticiple(pada) || isVacyalinga(pada)
 
-    private val pronouns = setOf("सर्व", "विश्व", "अन्य", "इतर", "पर", "अपर", "तद्", "एतद्", "इदम्", "अदस्", "यद्", "किम्")
+    private val pronouns = setOf("सर्व", "विश्व", "अन्य", "इतर", "पर", "अपर", "तद्", "एतद्", "इदम्", "अदस्", "यद्", "किम्", "स्व")
 
     private fun isPronoun(pada: Pada): Boolean = ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.let { it.vikaras.isEmpty() && it.text in pronouns } == true
+
+    /** अन्य, इतर and अपर are said of a thing of the same kind as one already named. */
+    private fun isOther(pada: Pada): Boolean = isPronoun(pada) && ((pada as SubantaPada).pratipadika as MulaPratipadika).text in setOf("अन्य", "इतर", "अपर")
+
+    private fun saysAll(pada: Pada): Boolean = isPronoun(pada) && ((pada as SubantaPada).pratipadika as MulaPratipadika).text in setOf("सर्व", "विश्व")
 
     private fun isVacyalinga(pada: Pada): Boolean = ((pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.let { word ->
         // शीघ्रतरम्: what is compared (5.3.55, 5.3.57) is a quality, whatever the word.
@@ -807,8 +825,8 @@ class PvmUktiSadhaka(
     private fun ownNeuter(entry: dev.panini.vyakaranam.lexicon.PratipadikaEntry): Linga? =
         Linga.NAPUMSAKA.takeIf { it in entry.linga && (entry.text in neuterWords || entry.lingaRuleIds.any { rule -> rule in neuterFirst }) }
 
-    /** Words the Liṅgānuśāsana allows in both genders whose neuter is the ordinary word: मधु is honey, and as a masculine the spring (56); पुस्तकम् (177); गृहम् (182); सर्वम्, everything, where no noun stands beside it. पर्णम् is a leaf, and as a masculine the tree of that name. */
-    private val neuterWords = setOf("मधु", "पुस्तक", "गृह", "पर्ण", "सर्व")
+    /** Words the Liṅgānuśāsana allows in both genders whose neuter is the ordinary word: मधु is honey, and as a masculine the spring (56); पुस्तकम् (177); गृहम् (182); सुवर्णम् is gold, and as a masculine a weight of it; सर्वम्, everything, where no noun stands beside it. पर्णम् is a leaf, and as a masculine the tree of that name. */
+    private val neuterWords = setOf("मधु", "पुस्तक", "गृह", "पर्ण", "सर्व", "सुवर्ण", "स्वर्ण", "भद्र", "कल्याण")
 
     private fun entryLinga(entry: dev.panini.vyakaranam.lexicon.PratipadikaEntry): Linga? = ownNeuter(entry) ?: sourcedLinga(entry.linga)
 
@@ -1098,6 +1116,8 @@ class PvmUktiSadhaka(
             explicitStri != null -> Linga.STRI
             intrinsicNumeralLinga != null -> intrinsicNumeralLinga
             lingaOverride != null -> lingaOverride
+            // सर्वे भवन्तु सुखिनः: with no noun said, सर्व is everything in the singular (सर्वम्) and everyone in the plural.
+            baseText == "सर्व" && subanta.pratipadika is MulaPratipadika && supAffix.vacana == Vacana.BAHUVACANA -> Linga.PUMS
             sankhya != null -> Linga.NAPUMSAKA
             // भावे ल्युडन्तः (Liṅgānuśāsana 119).
             kridanta?.krtPratyaya == "ल्युट्" -> lingaEngine.resolve(LingaRuleContext(baseText, pratyaya = "ल्युट्",
@@ -1263,12 +1283,15 @@ class PvmUktiSadhaka(
         }
         val derivationEntry = rootOf(matchingDhatus, tinganta)
         // With क्यङ् the "root" is a nominal stem (3.1.11), written as it is: शब्द is not the curādi root शब्दँ.
-        val derivationDhatu = if (tinganta.dhatu.sanadiPratyayas in setOf(listOf("क्यङ्"), listOf(KandvadiRoots.YAK))) rawDhatu else derivationEntry?.upadesha ?: rawDhatu
+        val nominalAffix = tinganta.dhatu.sanadiPratyayas.firstOrNull() in setOf("क्यङ्", "क्यच्", "काम्यच्", "क्यष्", "णिङ्", "क्विप्", KandvadiRoots.YAK)
+        // सेनयति, मुण्डयति: a णिच् after a noun that no root is spelled like (3.1.21, 3.1.25).
+        val nama = if (derivationEntry == null || nominalAffix) NamadhatuVerbs.root(rawDhatu, tinganta.dhatu.sanadiPratyayas) else null
+        val derivationDhatu = if (nominalAffix || nama != null) rawDhatu else derivationEntry?.upadesha ?: rawDhatu
         // The upasarga joins read only the root's upadeśa as the Dhātupāṭha teaches it (6.1.89, 8.2.19, 8.3.64–8.3.102):
         // the Dhātupāṭha entry, not an executable one (स्थाञँ beside ष्ठा), and certain when the entries share it
         // (तपँ of 1.1140, 4.54 and 10.350).
         val joinEntry = matchingDhatus.filter { it.operations.isEmpty() }.takeIf { it.distinctBy { d -> d.upadesha }.size == 1 }
-            ?.first() ?: derivationEntry
+            ?.first() ?: derivationEntry ?: nama
         val tingAffix = TingAffix.fromUpadesha(tinganta.ting.text) ?: return tinganta.sourceText
         val dhatuIdentity = tinganta.canonicalDhatuIdentity()
         val specialSurface = when {
@@ -1301,6 +1324,7 @@ class PvmUktiSadhaka(
                 pada = tingAffix.pada,
                 sanadiPratyayas = tinganta.dhatu.sanadiPratyayas,
                 gana = derivationEntry?.gana,
+                nama = nama?.let { NamadhatuVerbs.meaning(rawDhatu, tinganta.dhatu.sanadiPratyayas) },
                 // 3.1.67 सार्वधातुके यक्: the written यक् says the sentence is कर्मणि or भावे.
                 prayoga = if (tinganta.isKarmani) dev.panini.core.Prayoga.KARMANI
                     else dev.panini.core.Prayoga.KARTARI,

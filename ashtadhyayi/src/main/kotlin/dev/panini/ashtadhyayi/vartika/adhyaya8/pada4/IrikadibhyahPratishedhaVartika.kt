@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya8.pada4
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -17,7 +18,7 @@ object IrikadibhyahPratishedhaVartika : Sutra<DerivationState, DerivationChange>
 
     private val irikadi = listOf("इरिका", "तिमिर").map { it.toVarnas() }
 
-    internal fun forbids(left: DerivationTerm) = left.varnas in irikadi
+    internal fun forbids(left: DerivationTerm) = VartikaSetting.on && (left.varnas in irikadi)
 
     /** 8.4.6 asks it. */
     override fun matches(context: DerivationState) = false

@@ -160,10 +160,10 @@ class NaturalOperationResolverTest {
     @Test
     fun `state placement is derived from karman and adhikarana`() {
         val operation = assertIs<NaturalOperation.StatePlacement>(
-            resolve("सप्त + शस् अवस्था + ङि स्था + णिच् + लोट् + सिप्", allowStore = true),
+            resolve("सप्तन् + शस् अवस्था + ङि स्था + णिच् + लोट् + सिप्", allowStore = true),
         )
 
-        assertEquals("सप्त", operation.value.bindingName())
+        assertEquals("सप्तन्", operation.value.bindingName())
         assertEquals("अवस्था", operation.destination.bindingName())
     }
 

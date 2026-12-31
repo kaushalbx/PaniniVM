@@ -16,7 +16,7 @@ object NaglopisasvrditamSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Nishedha, action = SutraAction.NISHEDHA, scope = SutraScope.DERIVATION, priority = SutraPriority.APAVADA,
 ), DerivationSutra {
     /** अग्लोपिन्: 6.4.48 has dropped the अ of the stem, or णि has taken its ṭi. */
-    fun lostAk(context: DerivationState) = "6.4.48" in context.appliedSutras || context.hasAyaStem()
+    fun lostAk(context: DerivationState) = "6.4.48" in context.appliedSutras || "6.4.155" in context.appliedSutras || context.hasAyaStem()
 
     fun bars(root: DerivationTerm): Boolean = rootUpadeshaOf(root).let { it.endsWith("ृँ") || it == "शासुँ" || it == "पेबृ" }
 

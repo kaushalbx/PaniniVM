@@ -47,7 +47,9 @@ object ShidGauradibhyashCaSutra : Sutra<DerivationState, DerivationChange>(
                     context.droppedTerms.none { it.sourceSupAffix != null && it.mergedIntoTermId == term.id } &&
                     context.samjnas.none { it.targetId == term.id && it.samjna == Samjna.SHAT } &&
                     (term.hasEffectiveMarker(ItMarker.SH) ||
-                        GanaPatha.isEligibleMember(48, term.surface, term.lexicalUses))
+                        GanaPatha.isEligibleMember(48, term.surface, term.lexicalUses) ||
+                        // The gaṇa lists अनडुही and अनड्वाही with the affix already on them.
+                        term.surface == "अनडुह्")
             } &&
             context.allEffectiveTerms.none { it.upadesha == "ङीष्" }
 

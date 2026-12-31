@@ -142,6 +142,10 @@ enum class SequenceConnector(
     val resultFlow: SequenceResultFlow = SequenceResultFlow.NONE,
 ) {
     SAMUCCAYA("च"),
+    /** मेघाः गर्जन्ति किन्तु न वर्षन्ति: both sentences hold, the second against what the first leads one to expect. */
+    VIRODHA("किन्तु"),
+    /** चन्द्रः क्रुध्यति यतः शशकाः हताः: the second sentence gives the reason of the first. */
+    HETU("यतः"),
     /** यद्यपि ... तथापि: the second clause holds against the expectation raised by the first. Written तथा + अपि. */
     VYABHICARA("तथा+अपि"),
     /** A following independent sentence in the same selected branch. */

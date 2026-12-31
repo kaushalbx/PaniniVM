@@ -5,6 +5,57 @@ Changes to the PVM language and its tools, newest first. Each entry names the fo
 
 ## 0.3.0 — 2026-12-21
 
+- **A sentence with all its accents**: `cli --accents "देवदत्त + सुँ पच् + लट् + तिप् ।"` marks each word, दे॒व॒द॒त्तः प॒च॒ति॒, and names the rules: the accent of the word from its root and affixes, that of the sentence
+  (8.1), and a prolated vowel where the occasion is stated (`PRASHNANTA`). It takes a `.pvm` file too (§14).
+- **More forms of the verbs made of nouns** (§4.2.2): पुत्रीयितुम्, पुत्रीयित्वा, पुत्रीयन्, शब्दायमानः, मुण्डितः, the passive (पुत्रीय्यते, मुण्ड्यते), the causative (पुत्रीययति), the desiderative (पुपुत्रीयिषति), the aorist and
+  the perfect (अमुमुण्डत्), and क्विप्: `कृष्ण + क्विप् + लट् + तिप्` कृष्णति, acts as Kṛṣṇa. The editors offer क्विप् after a noun too.
+- **A feminine kept before पाश and its like is told from its affixes** (§4.4): `मथुरा + अण् + ङीप् + पाशप् + टाप्` is माथुरीपाशा (6.3.39) and `कठ + ङीष् + पाशप् + टाप्` कठीपाशा (6.3.41), but `पटु + ङीष् + पाशप् + टाप्` पटुपाशा.
+- **`यतः` gives the reason of a sentence, and `ततः` may open one** (§19.4). उपरि, अधः, पश्चात्, पुरस्तात् and the other words of 5.3.27–5.3.41 stand without an affix.
+- **Whole sentences from the Kāśikā** on case and relation (2.3, 1.4): 53, of which 22 of the first 52 were right at the first run and all are now: तादर्थ्य (यूपाय दारु), what is seen from a palace (प्रासादात् प्रेक्षते), and the like. लुङ् of
+  a night just passed spent awake (अहमत्रावात्सम्) and लङ् of what all know and the speaker could have seen (अरुणद् यवनः साकेतम्), by the vārttikas on 3.2.110 and 3.2.111.
+- **One for whom an action without an object is meant is sampradāna** (vārttika on 1.4.32): पत्ये शेते.
+- **A tenth set of prose**, four longer passages: its first run had 220 of 277 words and 112 of 138 kārakas right; now 271 and 132. From it:
+  - what a participle with अस् has of its own (यूयं देशात् आगताः स्थ), सर्व after its noun (सरांसि सर्वाणि), अन्य before one (अन्यत् वनम्), and a time or an adverb after यः (यः प्रातःकाले पठति);
+  - **Fixed:** the लङ् of इङ् before a vowel: अध्यैयत, अध्यैयाताम्, अध्यैयि; it gave अध्यायत.
+- **Seven more vārttikas**, each in its own file, the two on tense among them: त्रिचतुराः and उपचतुराः (5.4.77), श्वाभस्त्र (7.3.8), विश्वजनच्छत्रम् beside विश्वजनछत्रम् in the Veda (6.1.76), and कपिलक/कपिरक and लघु/रघु where the exchange is allowed (8.2.18).
+- **Verbs made of nouns in programs** (§4.2.2): पुत्रीयति `पुत्र + क्यच् + लट् + तिप्`, पुत्रकाम्यति, श्येनायते, शब्दायते, लोहितायति and लोहितायते, मुण्डयति, अभिषेणयति `अभि + सेना + णिच् + लट् + तिप्`, उत्पुच्छयते with णिङ्,
+  in every tense, each with what its nouns are to it (छात्रम् पुत्रीयति).
+- **`किन्तु` joins two sentences** (§19.4): मेघाः गर्जन्ति किन्तु न वर्षन्ति.
+- **The accent of a pluta vowel** (8.2.82–8.2.108): udātta, anudātta or svarita, by the sūtra that made it long.
+- **A ninth set of prose**, with verbs made of nouns: its first run had 171 of 193 words and 103 of 120 kārakas right; now all of them. From it:
+  - what is left with अप + हृ, and with मुच् (गृहात् अपाहरत्, व्याधेः विमुच्यते), what is longed for with स्पृह (मोदकेभ्यः स्पृहयति), the place with निषीदति, and वर्षासु as a time;
+  - स्व takes the gender of its noun (स्वानि गृहाणि), and so do पङ्किल and कुशल, skilled; सूर्ये अस्तम् गते takes no object.
+- **Fixed: feminines before तर and तम** (6.3.35, 6.3.43–6.3.45): पट्वितर, ब्राह्मणितर, ब्रह्मबन्धुतर and ब्रह्मबन्धूतर, स्त्रितर and स्त्रीतर, विदुषितर, विदुषीतर and विद्वत्तर. पट्वी used to give पटुतर. माथुरीपाशा, दत्तापाशा, पञ्चमीपाशा,
+  मद्रिकाकल्पा, दीर्घकेशीपाशा and कठीपाशा stay feminine (6.3.37–6.3.41), and पाचकजातीया does not (6.3.42).
+- **Fixed:** परमाहम्, परमायम् and परमसः, with a pronoun last; गार्गीमात, whose mother is Gārgī; एककृताः; उत्तरपूर्वस्यै beside उत्तरपूर्वायै (1.1.28).
+- **16 more vārttikas from the Kāśikā's own examples**, each in its own file: consonants doubled after य् र् ल् व् and before a pause (वाक्क्), when `DVITVA_VISHESHA` is stated; वाच्य, मात्य and पैतृमत्य; तपस्, इष, ऊर्ज, शुचि and शुक्र beside तपस्य, of a month.
+- **The Phiṭsūtras have a module of their own** (`phitsutra`): all 87 rules on the accent of words that are not worked out from a root and an affix, one file each. `cli --accent घृत` marks the accent of घृत and names the rule that gives it;
+  the gender and the meaning a rule asks for are stated (`--accent कृष्ण MRGA`).
+- **Only Pāṇini's own sūtras, if you ask for them**: with `--sutras-only` before or after any command no vārttika is asked, so `हिम + यप्` gives no word. `-Dpanini.vartikas=off` and `PANINI_VARTIKAS=off` do the same (§14).
+- **The editors say by which text a word is read**: over `तनुँ + क्त` they show the Aṣṭādhyāyī and that तात of the Uṇādipāṭha is written `तनुँ + उणादि(क्त)`.
+- **63 more vārttikas**, each in its own file: पैङ्गाक्षीपुत्रीय, पारदारिक, सौस्नातिक, प्राभूतिक, चातुर्वैद्य, श्वादन्त, अष्टागव, गव्यूति and others. The [list](docs/internals/vartikas.md) now says what each vārttika is about, and has a table by subject.
+- **Sūtras that were done in part are done in full.** Each note in the sources that something was missing was tried against the Kāśikā's examples; most were out of date, and these forms are new:
+  - all the ready-made compounds of 5.4.77: अचतुर, धेन्वनडुहौ, वाङ्मनसे, अक्षिभ्रुवम्, दारगवम्, पदष्ठीवम्, रात्रिंदिवम्, पुरुषायुषम्, द्व्यायुषम्, ऋग्यजुषम्, महोक्षः, उपशुनम्, गोष्ठश्वः, each only in its own kind of compound (जातोक्षा as a bahuvrīhi);
+  - षोढा beside षड्धा, by a vārttika of its own; संघुष्ट and संघुषित, आस्वान्त and आस्वनित (7.2.28); परिषित, निषय and विषय (8.3.70); स्तुवीयात् beside स्तुयात् (7.3.95);
+  - प्रतिदीव्ना (8.2.77), पीव्ना, since 6.4.137 keeps the अ only after two consonants; स्त्रीपुमान् and महापुमान् (7.1.89), and पुमान् from पुंस् as from पुम्स्;
+  - अयाचिन्, अवादिन्, अकारिन् with नञ् (3.1.134); अभिषेणयति and अभ्यषेणयत् (8.3.65); प्रालम्भि, never प्रालाभि (7.1.69);
+  - in the Veda जनिषे, अभ्यमीति and शमीध्वम् (2.4.73, 7.2.78, 7.3.95), and a verb in the other pada when `CHANDAS` is said (3.1.85).
+- **Numbers are written by their upadeśa** (§4.1): `पञ्चन्`, `षष्`, `सप्तन्`, `अष्टन्`, `नवन्`, `दशन्`. `पञ्च + शस्`, a warning until now, is the error `SEGMENTED_NUMERAL`, and the editors put in `पञ्चन्`. `नव` is the word for "new" in every number: `नव + शस् वस्त्र + शस्` is नवानि वस्त्राणि.
+- **A passive sentence that stays open is named** (§6.3): in `नौ + भिस् वस्त्र + जस् आङ् + नी + यक् + लोट् + झ` the boats may bring the clothes or be what they are brought by. The warning `ROLE_LEFT_OPEN` says so, and the editors offer `करण + भिस्` and `कर्तृ + भिस्` to settle it.
+- **The editors show accents**: over a noun they show its accent and the rule that gives it: घृ॒त (फिट् 1.21), गार्ग्य॑ (6.1.197).
+- **An eighth set of prose**, verse and the books of the śāstras: its first run had 195 of 210 words and 80 of 97 kārakas right; now 210 of 210 and 91 of 95. From it:
+  - several accusatives said one after another are all objects (पत्रं पुष्पं फलं तोयं प्रयच्छति), and a locative goes with a causative of any homonym (सुवर्णं वह्नौ तापयित्वा);
+  - क्त of श्रि, आप्, पद्, स्था and the other roots of 3.4.72 speaks of the doer where an accusative stands by it (अहं देहम् आश्रितः);
+  - अन्य, इतर and अपर take the gender of what was named before in the same case; सर्वे standing alone is everyone, and सर्वम् everything; भद्रम् and कल्याणम्, good fortune, are neuter.
+- **A seventh set of prose**, letters and one longer story: its first run had 202 of 249 words and 110 of 145 kārakas right; now 250 of 250 and 144 of 145. From it:
+  - प्रतिदिनम्, यथाशक्ति and their like, चित् and चन, and कुतस् with its स् are indeclinables of a program;
+  - `यदि … तदा` says the same as `यदि … तर्हि`, and the verb of a यद् clause may be ātmanepada (यः निधिं लभते);
+  - the one told, written to or sent to (पत्ये अकथयत्, मित्राय पत्रम् अलिखत्), both objects of वद् (राजानं सत्यम् अवदत्), what is given out of something (कलशात् अर्धम् अददात्) and मासात् परम् have their kārakas;
+  - मयि विश्वासः करणीयः is a statement and no work put off; सुवर्णम्, gold, is neuter.
+- **ल्यु, णिनि and अच् when they are stated** (3.1.134): नन्दन, रमण, ग्राहिन्, स्थायिन्, पच, देव, कोप. A root of 3.1.135–3.1.144 keeps the affix of its own sūtra.
+- **Fixed on Windows:** Sanskrit typed as an argument of `cli` arrives as it was typed. Java used to turn it into `???`.
+- **Fixed:** a noun made a verb with णिच्, सन् or क्यष् keeps its own meaning and vowel (लोहितायति); कानच् has its forms with न and ण (सुषुवाण, चक्राण, चिक्यान); the accents of द्युभ्याम् and पञ्चभ्यः before भ्याम् and भ्यस् (6.1.180, 6.1.183).
+- **Fixed:** पुंस् as a first member is पुम् (पुंगवः, पुंस्कोकिलः, 8.2.23); पुनर्भू has पुनर्भ्वम् and पुनर्भ्वः (6.4.84); क्विप् is given after any upapada (शास्त्रकृत्, वेदविद्, 3.2.76).
 - **Uṇādi words in programs** (§4.4): `वा + उण् + सुँ` is वायुः and `वसँ + ष्ट्रन् + सुँ` वस्त्रम्. Where the Aṣṭādhyāyī gives that root the same affix, the marker `उणादि` asks for the Uṇādi word: `तनुँ + क्त` is तत, `तनुँ + उणादि(क्त)` तात. The word can hold a value and be asked for its sūtra; an affix that no Uṇādi sūtra gives the root is the warning
   `AFFIX_NOT_TAUGHT`. The editors offer the affixes after a root and show each word with its accent, sūtra and sense.
 - **Every sūtra of the Uṇādipāṭha has a rule**, written from the source text, one file each: 748 sūtras and 1,803 words (करेणु, वरुण, भूमि, शिरस्, मङ्गल, सिंह, मयूर).

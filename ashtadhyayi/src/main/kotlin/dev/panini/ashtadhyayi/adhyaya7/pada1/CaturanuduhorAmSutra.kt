@@ -25,6 +25,8 @@ import dev.panini.sutra.SutraType
 /**
  * 7.1.98: catur-anaduhor ām.
  * Adds the augment 'ām' (ā) after the last vowel of 'catur' and 'anaḍuh' before a sarvanāmasthāna affix.
+ *
+ * Vārttika: `AnaduhahStriyamVetiVartika`.
  */
 object CaturanuduhorAmSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.1.98",

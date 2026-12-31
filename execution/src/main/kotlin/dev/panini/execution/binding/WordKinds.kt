@@ -25,5 +25,10 @@ internal object WordKinds {
     /** A limb acts for its owner, so it is the means and never the one made to act: गजः शुण्डया वृक्षम् उन्मूलयति. */
     fun isLimb(stem: String?): Boolean = stem in limbs || AmaraSenses.means(stem, AmaraSense.LIMB)
 
+    /** What is told, beside the one it is told to: राजानं सत्यं वदति. */
+    fun isSaying(stem: String?): Boolean = stem in sayings
+
+    private val sayings = setOf("सत्य", "असत्य", "अनृत", "मिथ्या", "वचन", "वचस्", "वाक्य", "वाच्", "वाणी", "कथा", "वृत्तान्त", "वार्त्ता", "वार्ता", "सन्देश", "धर्म", "रहस्य", "हित")
+
     private val limbs = setOf("शुण्डा", "अङ्गुली", "चञ्चू", "शृङ्ग")
 }

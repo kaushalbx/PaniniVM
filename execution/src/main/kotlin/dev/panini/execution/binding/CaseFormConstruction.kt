@@ -21,13 +21,29 @@ import dev.panini.vyakaranam.ast.SubantaPada
  * Reason (2.3.23) is mostly absent on purpose: दण्डेन and अध्ययनेन differ only in meaning.
  */
 internal object CaseFormConstruction {
-    private val accusativeGovernors = setOf("परितः", "अभितः", "सर्वतः", "उभयतः")
+    private val accusativeGovernors = setOf("परितः", "अभितः", "सर्वतः", "उभयतः", "समया", "निकषा", "धिक्", "हा", "उपर्युपरि", "अध्यधि", "अधोऽधः")
+    /** The प्रकृत्यादि words (vārttika on 2.3.18), with the measures of a price that the Kāśikā names there. */
+    val prakrtyadi = setOf("प्रकृति", "प्राय", "गोत्र", "सम", "विषम", "द्विद्रोण", "पञ्चक", "साहस्र")
+    /** Words in इनि after क्त (5.2.88) whose object stands in the locative. */
+    private val ktaIn = setOf("अधीतिन्", "परिगणितिन्", "आम्नातिन्", "इष्टिन्", "श्रुतिन्", "पठितिन्")
+    /** What an animal is killed for, joined to it (the verse चर्मणि द्वीपिनं हन्ति). */
+    private val taken = setOf("चर्मन्", "दन्त", "केश", "सीमन्")
+    private val pains = setOf("रोग", "आमय", "व्याधि")
     private val dativeGovernors = setOf("नमः", "स्वाहा", "स्वधा", "वषट्")
     private val bhavaAffixes = setOf(KrtAffix.GHAN, KrtAffix.KTIN, KrtAffix.LYUT, KrtAffix.A, KrtAffix.YUC, KrtAffix.KI)
     private val bodyParts = setOf("अक्षि", "नेत्र", "नयन", "चक्षुस्", "पाद", "चरण", "पाणि", "कर", "हस्त", "कर्ण", "श्रोत्र", "पृष्ठ", "चर्मन्", "त्वच्")
     private val deformities = setOf("काण", "खञ्ज", "कुणि", "कुण्ठ", "कुष्ठ", "कुब्ज", "बधिर")
     /** Words that end in तर without being तरप् comparatives. */
     private val notComparatives = setOf("अन्तर", "उत्तर", "इतर", "अपर", "तर")
+
+    /** मासात् परम्, ग्रामात् पूर्वम्: a word of direction or time in अम् right after the ablative it governs (2.3.29). */
+    fun isBeyond(frame: KriyaFrame, index: Int): Boolean {
+        val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
+        fun only(at: Int, case: Vibhakti) = nominals.getOrNull(at)?.supCandidates.orEmpty().let { sups -> sups.isNotEmpty() && sups.all { it.vibhakti == case } }
+        if (((nominals[index].pada as? SubantaPada)?.pratipadika as? MulaPratipadika)?.text !in setOf("पर", "पूर्व", "ऊर्ध्व", "अनन्तर")) return false
+        return only(index, Vibhakti.DVITIYA) && only(index - 1, Vibhakti.PANCHAMI) &&
+            frame.vakya.padas.indexOfFirst { it === nominals[index].pada } == frame.vakya.padas.indexOfFirst { it === nominals[index - 1].pada } + 1
+    }
 
     fun infer(frame: KriyaFrame): Map<Int, Set<SemanticRelation>> {
         val nominals = frame.nominalRelations?.nominalPadas.orEmpty()
@@ -54,14 +70,41 @@ internal object CaseFormConstruction {
         val wished = frame.vakya.padas.mapNotNull { (it as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation }.singleOrNull { it.krtAffix == KrtAffix.TUMUN }
             ?.takeIf { prefixes.isEmpty() && pada?.dhatu?.mulaDhatu in wishing }
         val states = nominals.indices.filter { onlyCase(it, Vibhakti.PRATHAMA) }
+        val governedDatives = frame.vakya.padas.any { (it as? AvyayaPada)?.form in dativeGovernors + "अलम्" }
+        val distances = VoiceRoleConstruction.timeWords + VoiceRoleConstruction.distanceWords + "योजन"
+        val becoming = (rooted("कृपूँ", "कृप्") || "सम्" in prefixes && rooted("पद्", "पदँ") || prefixes.isEmpty() && rooted("जन्", "जनीँ", "जनी")) && !causativeStem
+        val governed = VoiceRoleConstruction.genitiveRoles(frame)
+        // 2.3.54 चौरस्य रुजति रोगः: a disease is the agent.
+        val paining = rooted("रुज्", "रुजोँ", "रुजँ") && states.singleOrNull()?.let { stem(it) in pains } == true && nominals.indices.any { onlyCase(it, Vibhakti.SASTHI) }
         return buildMap {
             nominals.indices.forEach { index ->
                 when {
+                    // The vārttikas on 2.3.13: मूत्राय कल्पते यवागूः (what it comes to), वाताय कपिला विद्युत् (what an omen shows), यूपाय दारु (what it is for).
+                    onlyCase(index, Vibhakti.CHATURTHI) && becoming -> put(index, setOf(SemanticRelation.KLRP_RESULT))
+                    onlyCase(index, Vibhakti.CHATURTHI) && !governedDatives && prefixes.isEmpty() && root.hasArtha(DhatuArthaClass.BEING) && states.isNotEmpty() && states.none { stem(it) == "हित" } ->
+                        put(index, setOf(if (states.any { stem(it) in setOf("विद्युत्", "उत्पात", "उल्का") }) SemanticRelation.UTPATA_INDICATED else SemanticRelation.TADARTHYA_PURPOSE))
+                    // Vārttika on 2.3.28: गवीधुमतः साङ्काश्यं चतुर्षु योजनेषु, कार्त्तिक्या आग्रहायणी मासे. The point a distance or a time is measured from.
+                    onlyCase(index, Vibhakti.PANCHAMI) && prefixes.isEmpty() && root.hasArtha(DhatuArthaClass.BEING) && nominals.indices.any { it != index && stem(it) in distances && (onlyCase(it, Vibhakti.SAPTAMI) || onlyCase(it, Vibhakti.PRATHAMA)) } ->
+                        put(index, setOf(SemanticRelation.MEASURE_ORIGIN))
+                    // Vārttikas on 2.3.36: अधीती व्याकरणे, चर्मणि द्वीपिनं हन्ति.
+                    onlyCase(index, Vibhakti.SAPTAMI) && states.any { stem(it) in ktaIn } -> put(index, setOf(SemanticRelation.KTA_IN_OBJECT_LOCUS))
+                    onlyCase(index, Vibhakti.SAPTAMI) && stem(index) in taken && prefixes.isEmpty() && rooted("हन्", "हनँ") && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } ->
+                        put(index, setOf(SemanticRelation.NIMITTA_OBJECT_LOCUS))
+                    // Vārttika on 1.4.48: ग्रामे उपवसति. In the locative the word उपवसति says that one fasts there.
+                    onlyCase(index, Vibhakti.SAPTAMI) && prefixes == listOf("उप") && rooted("वस्", "वसँ") -> put(index, setOf(SemanticRelation.LOCATION, SemanticRelation.FASTING_SENSE))
+                    // 2.3.17 तृणाय मन्ये: the dative itself shows the disregard.
+                    fits(index, Vibhakti.CHATURTHI) && prefixes.isEmpty() && rooted("मन्", "मनँ") -> put(index, setOf(SemanticRelation.DESIRED_OBJECT, SemanticRelation.MAN_INANIMATE_DISREGARD_OBJECT))
+                    index in governed -> put(index, governed.getValue(index))
+                    paining && onlyCase(index, Vibhakti.SASTHI) -> put(index, setOf(SemanticRelation.DISEASE_PAIN_OBJECT, SemanticRelation.DESIRED_OBJECT, SemanticRelation.SESHA_RELATION))
+                    paining && index == states.single() -> put(index, setOf(SemanticRelation.INDEPENDENT_AGENT, SemanticRelation.BHAVA_EVENT))
+                    // Vārttika on 1.3.55: दास्या संप्रयच्छते. In the ātmanepada the instrumental is the one given to.
+                    onlyCase(index, Vibhakti.TRTIYA) && prefixes == listOf("सम्", "प्र") && rooted("दाण्") -> put(index, setOf(SemanticRelation.RECIPIENT, SemanticRelation.IMPROPER_RECIPIENT))
                     // बालकेभ्यः हितम्: the vārttika हितयोगे च on 2.3.13. इन्द्रियेभ्यः परं मनः: a दिक्शब्द, of place or time or rank (2.3.29).
                     fits(index, Vibhakti.CHATURTHI) && !onlyCase(index, Vibhakti.PANCHAMI) && root.hasArtha(DhatuArthaClass.BEING) && states.any { stem(it) == "हित" } ->
                         put(index, setOf(SemanticRelation.HITA_BENEFICIARY))
                     fits(index, Vibhakti.PANCHAMI) && root.hasArtha(DhatuArthaClass.BEING) && states.any { stem(it) == "पर" } ->
                         put(index, setOf(SemanticRelation.DIRECTIONAL_EXCLUSION))
+                    index + 1 in nominals.indices && isBeyond(frame, index + 1) -> put(index, setOf(SemanticRelation.DIRECTIONAL_EXCLUSION))
                     wished != null && fits(index, Vibhakti.PANCHAMI) && DhatuCache.resolve(wished.dhatu).hasArtha(DhatuArthaClass.TAKING) ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     // अन्नात् प्राणः भवति: 1.4.31 भुवः प्रभवः names भू itself, and with one nominative it is coming to be that is said.
@@ -69,8 +112,11 @@ internal object CaseFormConstruction {
                     onlyCase(index, Vibhakti.PANCHAMI) && prefixes.isEmpty() && rooted("भू", "भूँ") && states.size == 1 && stem(index) != null && !WordKinds.isQuality(stem(index)) &&
                         stem(states.single()).let { it != null && !dev.panini.execution.Vacyalinga.contains(it) && it !in setOf("अधिक", "न्यून") } ->
                         put(index, setOf(SemanticRelation.FIRST_MANIFESTATION_SOURCE))
+                    // देवदत्तेन नेतव्या अजा: beside a kṛtya or क्त word of the state, the one by whom (3.4.70 तयोरेव कृत्यक्तखलर्थाः).
+                    onlyCase(index, Vibhakti.TRTIYA) && root.hasArtha(DhatuArthaClass.BEING) && frame.prayoga == dev.panini.core.Prayoga.KARTARI && stem(index)?.let { !VoiceRoleConstruction.namesMeans(it) && !WordKinds.isReason(it, false) && it !in VoiceRoleConstruction.timeWords } == true &&
+                        states.any { (pratipadika(it) as? KridantaPratipadika)?.krtPratyaya in setOf("तव्यत्", "अनीयर्", "यत्", "ण्यत्", "क्यप्") } -> put(index, setOf(SemanticRelation.INDEPENDENT_AGENT))
                     // 2.3.23 अध्ययनेन वसति: an action noun is no tool, and a mere copula needs no means, so these name the reason.
-                    onlyCase(index, Vibhakti.TRTIYA) && !root.hasArtha(DhatuArthaClass.DOING) && stem(index) !in VoiceRoleConstruction.timeWords && (
+                    onlyCase(index, Vibhakti.TRTIYA) && stem(index) !in prakrtyadi && !root.hasArtha(DhatuArthaClass.DOING) && stem(index) !in VoiceRoleConstruction.timeWords && (
                         (pratipadika(index) as? KridantaPratipadika)?.let { krt -> krt.krtAffix in bhavaAffixes &&
                             // 3.3.114–3.3.117: a ल्युट् with a feminine affix is no bhāva noun but a means or locus (लेखनी).
                             !(krt.krtPratyaya == "ल्युट्" && krt.vikaras.any { it is dev.panini.vyakaranam.ast.StriVikara }) } == true ||
@@ -91,11 +137,27 @@ internal object CaseFormConstruction {
                         put(index, setOf(SemanticRelation.FEAR_CAUSE, SemanticRelation.FEAR_PROTECTION_ACTION_SENSE))
                     // 1.4.24 कूपात् जलम् आहरति, सरसः पिबति, वणिजः क्रीणाति: a thing taken leaves the place or person it is taken from.
                     fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && dev.panini.execution.FailureCause.named(pratipadika(index)) == null &&
-                        ((root?.operations.isNullOrEmpty() || root?.artha == "पाने") && root.hasArtha(DhatuArthaClass.TAKING) || prefixes.isEmpty() && rooted("क्री", "डुक्रीञ्") || "आङ्" in prefixes && rooted("हृञ्", "हृ")) ->
+                        ((root?.operations.isNullOrEmpty() || root?.artha == "पाने") && root.hasArtha(DhatuArthaClass.TAKING) || prefixes.isEmpty() && rooted("क्री", "डुक्रीञ्") || prefixes.any { it in setOf("आङ्", "अप", "उद्") } && rooted("हृञ्", "हृ")) ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     // पुष्पेभ्यः मधु सञ्चिन्वन्ति: with दुह्, चि and मुष् the thing drawn from is a karman only where it is not said to be left (1.4.51 अकथितं च); in the ablative it is said.
                     fits(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && !causativeStem && rooted("चिञ्", "चि", "दुहँ", "दुह्", "मुषँ", "मुष्") ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
+                    // रोगी व्याधेः विमुच्यते, बन्धनात् मोचयति: what one is freed from is what one parts from (1.4.24), in any voice.
+                    fits(index, Vibhakti.PANCHAMI) && rooted("मुचॢँ", "मुच्") && dev.panini.execution.FailureCause.named(pratipadika(index)) == null ->
+                        put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
+                    // कलशात् अर्धं कुम्भकाराय अददात्: so does a part or thing given out of something.
+                    onlyCase(index, Vibhakti.PANCHAMI) && nominals.indices.any { onlyCase(it, Vibhakti.DVITIYA) } && root?.artha?.contains("दाने") == true &&
+                        !WordKinds.isQuality(stem(index)) && dev.panini.execution.FailureCause.named(pratipadika(index)) == null ->
+                        put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
+                    // Vārttika on 1.4.32, क्रियया यमभिप्रैति सोऽपि सम्प्रदानम्: मित्राय पत्रं लिखति, पत्ये कथयति. The one told or written to.
+                    fits(index, Vibhakti.CHATURTHI) && (pratipadika(index) as? KridantaPratipadika) == null && (rooted("कथ", "लिख्", "लिखँ") ||
+                        // One sends a thing to me or to you; with any other word it may be what one is sent for (युद्धाय प्रेषयति).
+                        causativeStem && "प्र" in prefixes && rooted("इष्") && stem(index) in setOf("अस्मद्", "युष्मद्")) ->
+                        put(index, setOf(SemanticRelation.RECIPIENT))
+                    // Of an action without an object too: पत्ये शेते.
+                    fits(index, Vibhakti.CHATURTHI) && prefixes.isEmpty() && rooted("शीङ्", "शी") && (pratipadika(index) as? KridantaPratipadika) == null -> put(index, setOf(SemanticRelation.RECIPIENT))
+                    // 1.4.36 पुष्पेभ्यः स्पृहयति: what is longed for.
+                    fits(index, Vibhakti.CHATURTHI) && rooted("स्पृह") -> put(index, setOf(SemanticRelation.LONGED_FOR_OBJECT))
                     fits(index, Vibhakti.CHATURTHI) && root.hasArtha(DhatuArthaClass.DELIGHT) ->
                         put(index, setOf(SemanticRelation.PLEASED_EXPERIENCER, SemanticRelation.RUCI_ACTION_SENSE))
                     fits(index, Vibhakti.CHATURTHI) && prefixes.isEmpty() && root.hasArtha(DhatuArthaClass.ANGER) ->
@@ -112,7 +174,8 @@ internal object CaseFormConstruction {
                         put(index, setOf(SemanticRelation.PREVENTED_DESIRED_OBJECT))
                     onlyCase(index, Vibhakti.DVITIYA) && causativeStem && rooted("वृ", "वृञ्", "वृङ्") -> put(index, setOf(SemanticRelation.DESIRED_OBJECT))
                     // Vārttika on 1.4.24, जुगुप्साविरामप्रमादार्थानाम् उपसङ्ख्यानम्: अधर्माद् विरमति.
-                    onlyCase(index, Vibhakti.PANCHAMI) && prefixes == listOf("वि") && rooted("रम्", "रमुँ", "रमँ") ->
+                    onlyCase(index, Vibhakti.PANCHAMI) && (prefixes == listOf("वि") && rooted("रम्", "रमुँ", "रमँ") || prefixes == listOf("प्र") && rooted("मद्", "मदीँ") ||
+                        rooted("गुप्", "गुपँ") && dev.panini.core.SanadiAffix.SAN in pada?.dhatu?.sanadiAffixes.orEmpty()) ->
                         put(index, setOf(SemanticRelation.SOURCE, SemanticRelation.SEPARATION_REFERENCE))
                     // 1.4.28 उपाध्यायान्निलीयते, उपाध्यायादन्तर्धत्ते: whoever one hides from.
                     fits(index, Vibhakti.PANCHAMI) && ("नि" in prefixes && rooted("ली", "लीङ्") || "अन्तर्" in prefixes && rooted("धा", "डुधाञ्")) ->
@@ -166,7 +229,7 @@ internal object CaseFormConstruction {
                     "सह" -> inCase(Vibhakti.TRTIYA)?.let { put(it, setOf(SemanticRelation.ACCOMPANIMENT, SemanticRelation.NON_PRINCIPAL_ACCOMPANIMENT)) }
                     "विना", "पृथक्", "नाना" -> inCase(Vibhakti.TRTIYA, Vibhakti.PANCHAMI, Vibhakti.DVITIYA)?.let {
                         put(it, setOf(SemanticRelation.EXCLUSION_VINA, SemanticRelation.PRTHAG_VINA_NANA_LINK)) }
-                    "परितः", "अभितः", "सर्वतः", "उभयतः" -> inCase(Vibhakti.DVITIYA)?.let { put(it, emptySet()) }
+                    "परितः", "अभितः", "सर्वतः", "उभयतः", "समया", "निकषा", "धिक्", "हा", "उपर्युपरि", "अध्यधि", "अधोऽधः" -> inCase(Vibhakti.DVITIYA)?.let { put(it, emptySet()) }
                     "नमः", "स्वाहा", "स्वधा", "वषट्" -> inCase(Vibhakti.CHATURTHI)?.let { put(it, emptySet()) }
                 }
             }
@@ -231,6 +294,8 @@ internal object CaseFormConstruction {
     fun ownedBy(padas: List<dev.panini.vyakaranam.ast.Pada>, candidates: List<Pair<Int, dev.panini.vyakaranam.ast.Pada>>,
         action: dev.panini.vyakaranam.ast.Pada, finite: dev.panini.vyakaranam.ast.Pada?): List<Int> {
         if (akarmaka(action)) return emptyList()
+        // सूर्ये अस्तं गते: अस्तम् is one word with the action (1.4.68 अस्तं च), and to set takes no object.
+        if (padas.getOrNull(padas.indexOfFirst { it === action } - 1)?.sourceText?.trim() in setOf("अस्तम्", "अस्तं")) return emptyList()
         val groups = coordinated(padas, candidates)
         // 3.3.158 समानकर्तृकेषु तुमुन्, 3.4.65: of wishing and being able, the infinitive itself is what is wished, so त्वां द्रष्टुम् इच्छामि has one reading.
         if (finite is dev.panini.vyakaranam.ast.TingantaPada && ((action as? AvyayaPada)?.derivation as? AvyayaKridantaDerivation)?.krtAffix == KrtAffix.TUMUN &&

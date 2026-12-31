@@ -32,6 +32,6 @@ object SaptamyAdhikaraneCaSutra : Sutra<VibhaktiRuleContext, VibhaktiRuleResult>
         Vibhakti.SAPTAMI,
         KarakaEvidence(number, text, if (DistanceCaseConstructions.isNonSubstanceWord(context))
             "सप्तमी realizes the non-substance distance/proximity word under च (2.3.36)."
-            else "सप्तमी realizes ${context.karaka} in this construction."),
+            else "सप्तमी realizes ${context.karaka} in this construction.${dev.panini.analysis.VartikaCaseUses.note(context)}"),
     )
 }

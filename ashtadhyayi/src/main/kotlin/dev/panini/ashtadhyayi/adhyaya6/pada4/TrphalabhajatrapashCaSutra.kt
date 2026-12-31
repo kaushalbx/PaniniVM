@@ -9,7 +9,7 @@ import dev.panini.sutra.*
 /**
  * 6.4.122 तॄफलभजत्रपश्च: तॄ (whose अ is guṇa), फल् and भज् (whose abhyāsa has a substitute) and त्रप् (whose अ is not between
  * single consonants) also take ए and lose the abhyāsa: तेरतुः, तेरिथ, फेलतुः, भेजतुः, त्रेपे (Kāśikā). The vārttika on श्रन्थ्
- * (श्रेथतुः) is not modelled.
+ * (श्रेथतुः) is read with the ए of 6.4.120 (`EtvabhyasalopaOperations`).
  */
 object TrphalabhajatrapashCaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.4.122",

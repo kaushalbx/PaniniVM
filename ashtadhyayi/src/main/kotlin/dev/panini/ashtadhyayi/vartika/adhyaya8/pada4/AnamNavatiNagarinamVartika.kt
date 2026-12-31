@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya8.pada4
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.shiksha.toVarnas
 import dev.panini.sutra.*
@@ -17,7 +18,7 @@ object AnamNavatiNagarinamVartika : Sutra<DerivationState, DerivationChange>(
 
     private val words = listOf("नवति", "नगरी", "नगर्य")
 
-    internal fun admits(right: DerivationTerm): Boolean = words.any { it == right.upadesha || it.toVarnas().let { said -> right.varnas.take(said.size) == said } }
+    internal fun admits(right: DerivationTerm): Boolean = VartikaSetting.on && (words.any { it == right.upadesha || it.toVarnas().let { said -> right.varnas.take(said.size) == said } })
 
     override fun matches(context: DerivationState) = false
     override fun apply(context: DerivationState) = DerivationChange(context, "$sutra is asked by 8.4.42.")

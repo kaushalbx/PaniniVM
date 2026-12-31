@@ -1,10 +1,13 @@
 package dev.panini
 
 import dev.panini.core.Lakara
+import dev.panini.core.Linga
 import dev.panini.core.Prayoga
 import dev.panini.core.Vacana
 import dev.panini.core.Vibhakti
 import dev.panini.derivation.*
+import dev.panini.phitsutra.PhitArtha
+import dev.panini.phitsutra.PhitWord
 import dev.panini.unadipatha.UnadiDerivationEngine
 
 internal object DerivationCliCommands {
@@ -55,6 +58,25 @@ internal object DerivationCliCommands {
             }
             DerivationTraceRenderer.appendTo(this, result, includeRole = true)
         }
+    }
+
+    /** The accents of an underived stem by the Phiṭsūtras; after it come its genders and what it means, as the names of [Linga] and [PhitArtha]. */
+    fun accent(args: List<String>): List<String> {
+        val text = args.firstOrNull() ?: error("Usage: --accent <stem> [PUMS|STRI|NAPUMSAKA]... [${PhitArtha.entries.joinToString("|")}]... [--veda]")
+        val said = args.drop(1).filter { it != "--veda" }
+        val lingas = said.mapNotNull { name -> Linga.entries.find { it.name == name } }.toSet()
+        val arthas = said.filter { name -> Linga.entries.none { it.name == name } }
+            .map { name -> PhitArtha.entries.find { it.name == name } ?: error("'$name' is neither a gender nor a meaning the Phiṭsūtras ask for: ${PhitArtha.entries.joinToString()}") }.toSet()
+        return WordAccent().stem(PhitWord(text, lingas, arthas, "--veda" in args)).map { form -> "${form.marked()}  ${form.applications.joinToString { "${it.sutra} ${it.trace}" }}" }
+    }
+
+    /** A PVM sentence, or every sentence of a file, with the accents of its words, then each word with the rules that give its accent. After it come the names of what is meant. */
+    fun accents(args: List<String>): List<String> {
+        val source = args.firstOrNull() ?: error("Usage: --accents \"देवदत्त + सुँ पचँ + लट् + तिप् ।\"|file.pvm [${dev.panini.execution.SentenceAccents.names.joinToString("|")}]...")
+        val file = java.io.File(source).takeIf { source.endsWith(".pvm") }
+        val meant = dev.panini.execution.SentenceAccents.meant(args.drop(1))
+        return dev.panini.execution.SentenceAccents.of(file?.readText() ?: source, meant).flatMap { sentence ->
+            listOf(sentence.marked) + sentence.words.map { "  ${it.marked}  ${it.reason}" } }
     }
 
     fun unadi(args: List<String>): List<String> {

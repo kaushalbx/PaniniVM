@@ -135,15 +135,18 @@ object StandardPratipadikaLexicon : PratipadikaLexicon {
         // formation is lexical, not derived here. All six get their gender from Liṅgānuśāsana 11.
         // ज्या "bowstring, sine" (Amarakośa 2.8.86 मौर्वी ज्या शिञ्जिनी गुणः) is likewise a lexical feminine ā-stem;
         // as the final member it gives त्रिज्या its gender (2.4.26 परवल्लिङ्गं द्वन्द्वतत्पुरुषयोः).
-        for (stem in listOf("कथा", "विद्या", "भाषा", "सीता", "माला", "कन्या", "ज्या")) {
+        for (stem in listOf("कथा", "विद्या", "भाषा", "सीता", "माला", "कन्या", "ज्या", "घण्टा")) {
             put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्",
                 stemFormation = NominalStemFormation.AP))
         }
         // गदा: √गद् + अच् (पचादि) + टाप्; लङ्का is a name with आप्. Their case forms (गदया, लङ्कायाम्) are those of आबन्त stems.
         // बालिका: बाल + कन् + टाप्, with इ by 7.3.44.
-        for (stem in listOf("गदा", "लङ्का", "बालिका")) put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्", stemFormation = NominalStemFormation.AP))
+        // नौका: नौ + क + टाप्, a boat.
+        for (stem in listOf("गदा", "लङ्का", "बालिका", "नौका")) put(stem, PratipadikaEntry(stem, emptySet(), lingaPratyaya = "टाप्", stemFormation = NominalStemFormation.AP))
         // Exceptions to the rule for stems with ल before the final अ that the Liṅgānuśāsana does not name: नकुलः, तिलः.
         for (stem in listOf("नकुल", "तिल")) put(stem, PratipadikaEntry(stem, setOf(Linga.PUMS)))
+        // भद्र and कल्याण, good fortune, are neuter (Amarakośa, Kālavarga: श्वःश्रेयसं शिवं भद्रं कल्याणं मङ्गलं शुभम्); said of a man they are masculine.
+        for (stem in listOf("भद्र", "कल्याण")) put(stem, PratipadikaEntry(stem, setOf(Linga.NAPUMSAKA, Linga.PUMS)))
         // कार्य: √कृ + ण्यत् (3.1.124); as a noun, "what is to be done", neuter.
         put("कार्य", PratipadikaEntry("कार्य", setOf(Linga.NAPUMSAKA)))
         // आलस्य: अलस + ष्यञ् by 5.1.124. Liṅgānuśāsana 121 त्वष्यञौ तद्धितौ gives the neuter.

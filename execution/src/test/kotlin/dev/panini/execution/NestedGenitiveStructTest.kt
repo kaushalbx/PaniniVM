@@ -12,7 +12,7 @@ class NestedGenitiveStructTest {
     @Test
     fun `nested references distinguish derived nominal values from base records`() {
         val source = """
-            शब्द + मतुप् + ङस् मूल्य + सुँ पञ्च + जस् असँ + लट् + तिप् ।
+            शब्द + मतुप् + ङस् मूल्य + सुँ पञ्चन् + जस् असँ + लट् + तिप् ।
             शब्द + त्व + मतुप् + ङस् मूल्य + सुँ नवन् + जस् असँ + लट् + तिप् ।
             गुण + मतुप् + ङस् मान + सुँ शब्द + त्व + सुँ असँ + लट् + तिप् ।
             गुण + मतुप् + ङस् मान + मतुप् + ङस् मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
@@ -46,7 +46,7 @@ class NestedGenitiveStructTest {
     fun testSingleLevelGenitiveAttributeAccess() {
         val script = """
             # Construct base struct 'गुण' with attribute 'मूल्य' = 10 ('दश')
-            गुण + मतुप् + ङस् मूल्य + सुँ दश + जस् असँ + लट् + तिप् ।
+            गुण + मतुप् + ङस् मूल्य + सुँ दशन् + जस् असँ + लट् + तिप् ।
 
             # Single-level genitive query (1.1.49 षष्ठी स्थानेयोगा)
             गुण + मतुप् + ङस् मूल्य + अम् ग्रहँ + श्ना + लोट् + सिप् ।
@@ -55,7 +55,7 @@ class NestedGenitiveStructTest {
         val results = vm.evalScript(script)
         val success = results.filterIsInstance<ExecutionResult.Success>()
         assertTrue(success.isNotEmpty(), "Expected successful attribute query: $results")
-        assertEquals("दश", success.last().value, "Expected attribute 'मूल्य' to be 10 (दश)")
+        assertEquals("दशन्", success.last().value, "Expected attribute 'मूल्य' to be 10 (दश)")
     }
 
     @Test

@@ -89,12 +89,15 @@ enum class SanadiAffix(
     AYA("आय"),
     KYAC("क्यच्"),
     KYANG("क्यङ्"),
+    KYASH("क्यष्"),
     KAMYAC("काम्यच्"),
+    /** The vārttika on 3.1.11: कृष्णति. Nothing of it is heard. */
+    KVIP("क्विप्"),
     /** Only that of 3.1.27, which makes the roots of the कण्ड्वादि gaṇa; the यक् of the passive is no part of a root. */
     YAK("यक्");
 
     companion object {
-        fun fromUpadesha(value: String): SanadiAffix? = entries.singleOrNull { it.upadesha == value.trim() }
+        fun fromUpadesha(value: String): SanadiAffix? = value.trim().let { said -> entries.singleOrNull { it.upadesha == said || said in it.alternateUpadeshas } }
     }
 }
 

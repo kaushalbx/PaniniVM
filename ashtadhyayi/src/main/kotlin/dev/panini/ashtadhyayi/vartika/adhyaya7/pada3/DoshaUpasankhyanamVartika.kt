@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya7.pada3
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.ashtadhyayi.*
 import dev.panini.ashtadhyayi.adhyaya5.pada3.*
 import dev.panini.derivation.*
@@ -16,7 +17,7 @@ object DoshaUpasankhyanamVartika : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val source = SutraSource.Vartika("7.3.51", text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/7/7.3.51.htm")
 
-    internal fun names(stem: DerivationTerm) = stem.upadesha == "दोस्"
+    internal fun names(stem: DerivationTerm) = VartikaSetting.on && (stem.upadesha == "दोस्")
 
     /** 7.3.51 asks it. */
     override fun matches(context: DerivationState) = false

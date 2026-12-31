@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya8.pada3
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -17,7 +18,7 @@ object PumMuhusohPratishedhaVartika : Sutra<DerivationState, DerivationChange>(
 
     private val words = listOf("मुहुस्", "पुंस्", "पुम्स्")
 
-    internal fun forbids(left: DerivationTerm) = left.upadesha in words
+    internal fun forbids(left: DerivationTerm) = VartikaSetting.on && (left.upadesha in words)
 
     /** 8.3.41 and 8.3.45 asks it. */
     override fun matches(context: DerivationState) = false

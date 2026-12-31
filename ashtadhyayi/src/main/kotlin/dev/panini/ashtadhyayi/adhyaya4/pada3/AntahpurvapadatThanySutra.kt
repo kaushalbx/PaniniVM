@@ -6,7 +6,7 @@ import dev.panini.derivation.*
 /**
  * 4.3.60 अन्तःपूर्वपदाट्ठञ्: आन्तर्वेश्मिक, आन्तर्गेहिक; and by the vārttikas on it सामानिक, आध्यात्मिक, आधिदैविक, आधिभौतिक, और्ध्वदेहिक, ऐहलौकिक. The अध्यात्मादि are an open list, so लोक (लौकिक) is among them.
  *
- * Vārttikas: `JanaparayohKukCaVartika`, `MadhyashabdadIyahVartika`, `MadhyoMadhyamDinanVartika`, `ManmiyauCaVartika`, `MukhaparshvatasorIyahVartika`, `UrdhvamdamacCaThanVartika`.
+ * Vārttikas: `AjinantacCaVartika`, `JanaparayohKukCaVartika`, `MadhyashabdadIyahVartika`, `MadhyoMadhyamDinanVartika`, `ManmiyauCaVartika`, `MukhaparshvatasorIyahVartika`, `SthamnoLugVartika`, `UrdhvamdamacCaThanVartika`, `TadadeshCaVartika`.
  */
 object AntahpurvapadatThanySutra : TaddhitaAffixSutra(
     "4.3.60", "अन्तःपूर्वपदाट्ठञ्",

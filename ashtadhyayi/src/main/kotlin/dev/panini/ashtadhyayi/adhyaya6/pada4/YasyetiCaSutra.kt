@@ -42,6 +42,7 @@ object YasyetiCaSutra : Sutra<DerivationState, DerivationChange>(
         if ("6.4.1" !in context.activeAdhikaras) return false
         if (context.terms.size < 2) return false
         if ("6.4.148" in context.appliedSutras) return false
+        if ("vartika:6.4.149:ye-ca" in context.appliedSutras) return false // अन्तिय
 
         val stem = context.terms[context.terms.size - 2]
         val affix = context.terms.last()

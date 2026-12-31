@@ -45,6 +45,8 @@ object AllopoAnahSutra : Sutra<DerivationState, DerivationChange>(
         if (affix.upadesha == "शि") return false
 
         if (stem.varnas.takeLast(2) != an) return false
+        // 6.4.133 has these: शुना, यूना, मघोना.
+        if (stem.upadesha in SvayuvamaghonamAtaddhiteSutra.stems) return false
 
         // 6.4.137: na saṃyogād vamantāt - Elision of 'a' is blocked after conjuncts ending in v/m (ātmanā, brahmaṇā, karmaṇā)
         if (afterClusterInVaOrMa(stem)) return false

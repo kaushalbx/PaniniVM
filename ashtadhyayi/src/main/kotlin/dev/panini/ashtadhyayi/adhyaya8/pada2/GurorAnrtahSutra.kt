@@ -15,7 +15,7 @@ object GurorAnrtahSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.VIBHASHA, chapter = 8, pada = 2, optional = true, kramaValue = 820086,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val long = setOf(Svara.AA, Svara.II, Svara.UU, Svara.LL, Svara.E, Svara.AI, Svara.O, Svara.AU)
     private fun term(state: DerivationState) = if (!state.env(DerivationalEnvironment.DURAD_DHUTA)) null
         else state.terms.lastOrNull { it.surface.isNotEmpty() }?.takeIf { t -> state.samjnas.any { it.targetId == t.id && it.samjna == Samjna.Phono.PLUTA } }

@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya5.pada3
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.ashtadhyayi.*
 import dev.panini.ashtadhyayi.adhyaya5.pada3.*
 import dev.panini.derivation.*
@@ -16,7 +17,7 @@ object CaturthadAcaUrdhvasyaLopaVartika : Sutra<DerivationState, DerivationChang
 ), DerivationSutra {
     override val source = SutraSource.Vartika("5.3.83", text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/5/5.3.83.htm")
 
-    internal fun names(stem: DerivationTerm) = listOf("बृहस्पति", "प्रजापति").map { it.toVarnas() }.any { stem.varnas.size > it.size && stem.varnas.take(it.size) == it }
+    internal fun names(stem: DerivationTerm) = VartikaSetting.on && (listOf("बृहस्पति", "प्रजापति").map { it.toVarnas() }.any { stem.varnas.size > it.size && stem.varnas.take(it.size) == it })
 
     /** 5.3.83 asks it. */
     override fun matches(context: DerivationState) = false

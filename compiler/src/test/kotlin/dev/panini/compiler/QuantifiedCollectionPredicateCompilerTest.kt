@@ -78,7 +78,7 @@ class QuantifiedCollectionPredicateCompilerTest {
 
     @Test
     fun `quantified predicate composes with native conditional lowering and restores member scope`() {
-        val source = "यदि ${any.removeSuffix(" ।")} तर्हि नव + जस् असँ + लट् + झि अन्यथा शून्य + सुँ असँ + लट् + तिप् ।"
+        val source = "यदि ${any.removeSuffix(" ।")} तर्हि नवन् + जस् असँ + लट् + झि अन्यथा शून्य + सुँ असँ + लट् + तिप् ।"
         val initial = mapOf(
             "सूची" to SanskritValue.Suchi(listOf(SanskritValue.Sankhya(3, "त्रि"))),
             "सदस्य" to SanskritValue.Sankhya(9, "नव"),

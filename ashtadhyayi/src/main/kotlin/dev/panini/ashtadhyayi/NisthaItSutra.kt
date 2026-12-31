@@ -55,6 +55,8 @@ abstract class NisthaItSutra internal constructor(
         if (context.appliedSutras.any { it in settled } || context.allEffectiveTerms.any { it.id == "it-agama" }) return emptyList()
         val at = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         val root = context.terms.getOrNull(at) ?: return emptyList()
+        // 7.2.28 is later than these two and decides for सम्-घुष् and आङ्-स्वन् (Kāśikā).
+        if ((number == "7.2.18" || number == "7.2.23") && context.terms.getOrNull(at + 1)?.let { dev.panini.ashtadhyayi.adhyaya7.pada2.rushyadiNistha(context, root, it) } == true) return emptyList()
         return cases.filter { case ->
             val affix = context.terms.getOrNull(if (case.nic) at + 2 else at + 1)
             root.sourceDhatuId in case.roots && affix != null && affix.matchesAnyAffix(*case.affixes.toTypedArray()) &&

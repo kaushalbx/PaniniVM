@@ -26,7 +26,11 @@ object VartikaCaseUses {
     fun dative(context: VibhaktiRuleContext): Boolean = context.open(Vibhakti.CHATURTHI) &&
         dativeUses.keys.any { it in context.relations() }
     fun instrumental(context: VibhaktiRuleContext): Boolean = context.open(Vibhakti.TRTIYA) &&
-        SemanticRelation.PRAKRTYADI_MANNER in context.relations()
+        SemanticRelation.PRAKRTYADI_MANNER in context.relations() || improper(context)
+
+    /** अशिष्टव्यवहारे तृतीया चतुर्थ्यर्थे: दास्या मालां संप्रयच्छते. */
+    private fun improper(context: VibhaktiRuleContext) = !context.abhihita && context.karaka == Karaka.SAMPRADANA && Vibhakti.TRTIYA in context.morphologicalCandidates &&
+        SemanticRelation.IMPROPER_RECIPIENT in context.relations()
     fun ablative(context: VibhaktiRuleContext): Boolean = context.open(Vibhakti.PANCHAMI) &&
         (SemanticRelation.LYAB_LOPA_REFERENCE in context.relations() || SemanticRelation.MEASURE_ORIGIN in context.relations() ||
             SemanticRelation.QUESTION_ANSWER_SOURCE in context.relations())
@@ -42,9 +46,10 @@ object VartikaCaseUses {
     fun note(context: VibhaktiRuleContext): String = when {
         accusative(context) -> " Vārttika उभसर्वतसोः कार्या."
         dative(context) -> " Vārttika " + dativeUses.entries.first { it.key in context.relations() }.value + "."
+        improper(context) -> " Vārttika अशिष्टव्यवहारे तृतीया चतुर्थ्यर्थे भवति."
         instrumental(context) -> " Vārttika प्रकृत्यादिभ्य उपसंख्यानम्."
         ablative(context) -> " Vārttika ल्यब्लोपे कर्मण्यधिकरणे च or यतश्चाध्वकालनिर्माणम्."
-        locative(context) -> " Vārttika क्तस्येन्विषयस्य कर्मणि or साध्वसाधुप्रयोगे."
+        locative(context) -> " Vārttika क्तस्येन्विषयस्य कर्मणि, साध्वसाधुप्रयोगे or निमित्तात् कर्मसंयोगे."
         nimitta(context) -> " Vārttika निमित्तपर्यायप्रयोगे सर्वासां प्रायदर्शनम्."
         else -> ""
     }

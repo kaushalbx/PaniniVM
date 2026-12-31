@@ -30,10 +30,10 @@ object DaridraterArdhadhatukeSutra : Sutra<DerivationState, DerivationChange>(
         if (index < 0 || next.itProcessingPending || sutra in context.appliedSutras || "7.2.73" in context.appliedSutras || "6.4.64" in context.appliedSutras || "7.2.35" in context.appliedSutras) return null
         return context.terms[index].takeIf { context.effectiveContext.isAshirling && next.id == "yasut" || next.upadesha == "सिँच्" || next.upadesha == "यक्" || // दरिद्र्यते
             // Not before ण्वुल् and ल्युट् (दरिद्रायक, दरिद्राण); दरिद्रणीय, प्रदरिद्र्य.
-            next.matchesAnyAffix(dev.panini.core.KrtAffix.ANIYAR, dev.panini.core.KrtAffix.LYAP, dev.panini.core.KrtAffix.YAT, dev.panini.core.KrtAffix.GHAN) || next.matchesAffix(SanadiAffix.NIC) } // दरिद्रयति
+            next.matchesAnyAffix(dev.panini.core.KrtAffix.ANIYAR, dev.panini.core.KrtAffix.LYAP, dev.panini.core.KrtAffix.YAT, dev.panini.core.KrtAffix.GHAN) || next.upadesha == "अच्" || next.matchesAffix(SanadiAffix.NIC) } // दरिद्रयति
     }
 
-    override fun matches(context: DerivationState) = root(context) != null
+    override fun matches(context: DerivationState) = dev.panini.ashtadhyayi.vartika.VartikaSetting.on && root(context) != null
 
     override fun apply(context: DerivationState): DerivationChange {
         val root = requireNotNull(root(context))

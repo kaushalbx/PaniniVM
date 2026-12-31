@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya2.pada1
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.analysis.*
 import dev.panini.ashtadhyayi.*
 import dev.panini.ashtadhyayi.adhyaya6.pada3.*
@@ -13,7 +14,7 @@ object ArthenaNityasamasaVartika : SamasaVidhiSutra(
     setOf(SamasaType.TATPURUSA), priority = 90,
 ) {
     /** The compound has the gender of what is meant for one, with टाप् where that is feminine. */
-    fun names(context: SamasaRuleContext) = context.samasaType == SamasaType.TATPURUSA && context.purvaPada.vibhakti == Vibhakti.CHATURTHI && context.uttaraPada.upadesha == "अर्थ"
+    fun names(context: SamasaRuleContext) = VartikaSetting.on && (context.samasaType == SamasaType.TATPURUSA && context.purvaPada.vibhakti == Vibhakti.CHATURTHI && context.uttaraPada.upadesha == "अर्थ")
 
     override fun applies(context: SamasaRuleContext) = names(context)
 }

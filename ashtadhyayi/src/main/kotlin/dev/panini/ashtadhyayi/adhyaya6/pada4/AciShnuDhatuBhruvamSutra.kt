@@ -58,6 +58,8 @@ object AciShnuDhatuBhruvamSutra : Sutra<DerivationState, DerivationChange>(
         // The सीयुट् with its इट् after कुटादि is ṅit (1.2.1): कुविषीष्ट.
         if (term === root && dev.panini.ashtadhyayi.adhyaya1.pada2.GangkutadibhyoSutra.governs(root) && context.terms.any { it.id == "siyut" } &&
             context.terms.getOrNull(context.terms.indexOf(root) + 1)?.let { it.id == "it-agama" && it.varnas == listOf(Svara.I) } == true) return root
+        // The ṅit यासुट् with the ईट् of 7.3.95: स्तुवीयात्.
+        if (term === root && context.yasutAfter(root)?.varnas?.firstOrNull() == Svara.II) return root
         val following = context.followingAffix(term) ?: return null
         // 7.3.88 keeps guṇa from सू before a tiṅ, so the उवङ् has its place there: सुवै.
         if (following.firstVarna !is Svara || !context.isKngit(following.affix) &&

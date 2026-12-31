@@ -77,7 +77,7 @@ object Becoming {
     private fun state(node: Invocation): ProgramNode? {
         val (state, name, _) = becomes(node, "च्वि") ?: return null
         name ?: return null
-        val number = PrimitiveSankhya.fromAnnotatedPratipadika(state.pratipadika)?.value
+        val number = PrimitiveSankhya.fromPratipadika(state.pratipadika)?.value
         val value = parsed("${state.pratipadika} + ${ending(number, "अम्", "औट्", "शस्")} मुद्र् + णिच् + लोट् + सिप्").vakya.padas.first()
         val test = parsed("न एक + सुँ ${state.pratipadika} + ${ending(number, "टा", "भ्याम्", "भिस्")} सम + सुँ भू + लिङ् + तिप्")
         val check = test.withPadas(test.vakya.padas.map { if ((it as? SupBearingPada)?.sup?.text == "सुँ" && (it as? SubantaPada)?.let { p -> (p.pratipadika as? MulaPratipadika)?.text } != "सम") name.with("सुँ") else it })
@@ -96,7 +96,7 @@ object Becoming {
         val stem = (pada as? SubantaPada)?.pratipadika as? MulaPratipadika
         val vikaras = stem?.vikaras ?: ((pada as? SubantaPada)?.pratipadika as? SankhyaPratipadika)?.vikaras ?: return null
         if ((vikaras.firstOrNull() as? TaddhitaVikara)?.affix != dev.panini.core.TaddhitaAffix.TAYAP) return null
-        return stem?.let { PrimitiveSankhya.fromAnnotatedPratipadika(it.text)?.value } ?: ((pada as SubantaPada).pratipadika as SankhyaPratipadika).semanticValue.value
+        return stem?.let { PrimitiveSankhya.fromPratipadika(it.text)?.value } ?: ((pada as SubantaPada).pratipadika as SankhyaPratipadika).semanticValue.value
     }
 
     /** Whether [pada] is a number with तयप्. */

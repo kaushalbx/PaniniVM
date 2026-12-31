@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya3.pada1
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -18,7 +19,7 @@ object ArthaVedaSatyanamApugVartika : Sutra<DerivationState, DerivationChange>(
     private fun stem(state: DerivationState) = state.terms.takeIf { it.size == 2 && sutra !in state.appliedSutras && it[1].upadesha == "णिच्" }?.first()
         ?.takeIf { it.kind == TermKind.PRATIPADIKA && it.varnas in stems }
 
-    override fun matches(context: DerivationState) = stem(context) != null
+    override fun matches(context: DerivationState) = VartikaSetting.on && (stem(context) != null)
 
     /** 6.1.101: the final अ and the आ of आपुक् are one आ. */
     override fun apply(context: DerivationState) = requireNotNull(stem(context)).let { stem ->

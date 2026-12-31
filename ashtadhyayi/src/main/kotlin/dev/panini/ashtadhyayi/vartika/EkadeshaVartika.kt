@@ -23,6 +23,9 @@ abstract class EkadeshaVartika(
     /** Whether the vārttika names these two words. */
     protected abstract fun names(left: DerivationTerm, right: DerivationTerm, state: DerivationState): Boolean
 
+    /** The two vowels it is about: अ and any vowel after it, where nothing else is said. */
+    protected open fun meets(left: Varna?, right: Varna?) = left in setOf(Svara.A, Svara.AA) && right is Svara
+
     protected fun DerivationState.inCompound() = context.has(DerivationalEnvironment.SAMASA_PURVAPADA)
 
     protected fun DerivationTerm.isWord(vararg words: String) = words.any { varnas == it.toVarnas() }
@@ -32,7 +35,7 @@ abstract class EkadeshaVartika(
 
     private fun target(state: DerivationState): Pair<DerivationTerm, DerivationTerm>? = if (state.stage == DerivationStage.FINAL) null
         else state.terms.zipWithNext().firstOrNull { (left, right) ->
-            left.varnas.lastOrNull() in setOf(Svara.A, Svara.AA) && right.varnas.firstOrNull() is Svara && !state.isBlockedAtBoundary(sutra, left.id, right.id) &&
+            meets(left.varnas.lastOrNull(), right.varnas.firstOrNull()) && !state.isBlockedAtBoundary(sutra, left.id, right.id) &&
                 names(left, right, state) }
 
     override fun matches(context: DerivationState) = target(context) != null

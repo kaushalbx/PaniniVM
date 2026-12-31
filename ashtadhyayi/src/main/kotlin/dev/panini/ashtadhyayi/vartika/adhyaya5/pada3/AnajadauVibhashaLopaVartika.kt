@@ -19,7 +19,9 @@ object AnajadauVibhashaLopaVartika : Sutra<DerivationState, DerivationChange>(
     override val appliesByDefault = false
 
     private fun stem(state: DerivationState) = state.newTaddhita()?.takeIf { (stem, affix) -> affix.createdBySutra == "5.3.76" && state.says(DerivationalEnvironment.MANUSHYA_NAMAN) &&
-        !affix.itProcessingPending && sutra !in state.appliedSutras && stem.keptBefore(2) < stem.varnas.size }?.first
+        !affix.itProcessingPending && sutra !in state.appliedSutras && stem.keptBefore(2) < stem.varnas.size &&
+        // कुबेरक would lose the vowel before क.
+        stem.varnas[stem.keptBefore(2) - 1] is dev.panini.shiksha.Svara }?.first
 
     override fun matches(context: DerivationState) = stem(context) != null
 

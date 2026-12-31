@@ -10,7 +10,7 @@ internal data class AdasMutvaTarget(val stem: DerivationTerm, val dIndex: Int)
  * cannot identify the lexical head: eligibility uses the actual a-for-s history. */
 internal fun adasMutvaTarget(context: DerivationState): AdasMutvaTarget? {
     val stem = context.terms.firstOrNull() ?: return null
-    if (stem.upadesha != "अदस्") return null
+    if (stem.upadesha !in setOf("अदस्", "अदकस्")) return null
     if (context.allEffectiveTerms.none { it.sourceSupAffix != null }) return null
     if (context.substitutions.none { it.targetId == stem.id && it.sutra == "7.2.102" }) return null
     val index = stem.varnas.indexOf(Vyanjana.DA)

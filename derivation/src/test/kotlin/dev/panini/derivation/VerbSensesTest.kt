@@ -53,7 +53,7 @@ class VerbSensesTest {
         3.1.66|01.1140||TA|LUNG||KARMANI|अतापि
         3.1.72|04.0107||TIP|LAT||^सम्|यस्यति यसति
         3.1.69|04.0107||TIP|LAT||^प्र|यस्यति
-        3.1.84|09.0071||SIP|LOT||CHANDAS|गृभाय गृहाण
+        3.1.84|09.0071||SIP|LOT||CHANDAS|गृभाय गृहाण गृभाण
         3.1.84|बन्ध्|KRYADI|SIP|LOT||CHANDAS|बधाय बधान
         3.1.86|05.0017||MIP|LING||CHANDAS ASHIS|शकेयम् शक्यासम्
         3.1.86|01.1137||MAS|LING||CHANDAS ASHIS|गमेम गम्यास्म

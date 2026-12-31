@@ -591,7 +591,6 @@
 5.1.111v|T|काम यत्|काम्य
 5.1.111v|T|धन यत्|धन्य
 5.1.124v|T|चतुर्वर्ण ष्यञ्|चातुर्वर्ण्य
-5.1.124v|T|चतुर्वेद ष्यञ्|चातुर्वेद्य
 5.1.124v|T|चतुराश्रम ष्यञ्|चातुराश्रम्य
 5.1.124v|T|त्रिलोक ष्यञ्|त्रैलोक्य
 5.1.124v|T|षड्गुण ष्यञ्|षाड्गुण्य
@@ -748,3 +747,1066 @@
 3.1.25|V|- त्वच LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|त्वचयति
 3.1.25|V|- वर्मन् LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|वर्मयति
 3.1.25|V|- चूर्ण LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|चूर्णयति
+
+# The vārttikas of the Kāśikā that stood open, with their own examples.
+7.1.51|V|- क्षीर LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् :LALASA|क्षीरस्यति
+7.1.51|V|- दधि LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् :LALASA|दध्यस्यति दधिस्यति
+7.1.51|V|- मधु LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् :LALASA|मध्वस्यति मधुस्यति
+6.4.24|V|- 01.1154 LAT PARASMAIPADA PRATHAMA EKAVACANA णिच् :MRGARAMANA|रजयति !रञ्जयति
+6.4.24|V|- 01.1154 LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्|रञ्जयति !रजयति
+2.4.45|V|अधि 02.0042 LUNG PARASMAIPADA PRATHAMA EKAVACANA|अध्यगात्
+2.4.45|V|- 02.0040 LUNG PARASMAIPADA PRATHAMA EKAVACANA|अगात्
+3.2.5|W|कु-मुदँ क|कुमुद
+3.2.5|W|मूल-वि>भुजोँ क|मूलविभुज
+3.2.5|W|नख-मुचॢँ क|नखमुच
+3.2.5|W|काक-गुहूँ क|काकगुह
+3.2.5|W|मही-धृञ् क|महीध्र
+3.3.101|W|जागृ अ|जागरा
+3.3.101|W|जागृ श|जागर्या
+3.3.101|W|परि>चरँ श|परिचर्या
+3.3.101|W|परि>सृ श|परिसर्या
+3.3.101|W|मृग श|मृगया
+3.3.101|W|अटँ श|अटाट्या
+2.4.54|K|वि चक्षिङ् LYUT|विचक्षण
+2.4.54|W|सम्>चक्षिङ् ण्यत् =KRTYA :VARJANIYA|सञ्चक्ष्य
+5.2.122|T|मेखला =MATVARTHA :CHANDAS|मेखलाविन्
+5.2.122|T|उभय =MATVARTHA :CHANDAS|उभयाविन्
+5.2.122|T|हृदय =MATVARTHA :CHANDAS|हृदयाविन्
+5.1.58|T|पञ्चदशन् =ASYA_PARIMANA :CHANDAS|पञ्चदशिन्
+5.1.58|T|त्रिंशत् =ASYA_PARIMANA :CHANDAS|त्रिंशिन्
+5.1.58|T|विंशति =ASYA_PARIMANA :CHANDAS|विंशिन्
+5.3.83|T|वागाशीर्दत्त ठच्|वाचिक
+5.3.83|T|देवदत्त ठच्|देविक दत्तिक
+5.3.83|T|देवदत्त घन्|देविय दत्तिय
+5.3.83|T|देवदत्त इलच्|देविल दत्तिल
+5.3.83|T|देवदत्त =ANUKAMPA :MANUSHYA_NAMAN|देवदत्तक देवक दत्तक देविक दत्तिक
+5.3.71|T|तूष्णीम् =AJNATA|तूष्णीकाम्
+4.3.60|T|अश्वत्थामन् =TATRA_BHAVA|अश्वत्थामन्
+4.3.60|T|सिंहाजिन =TATRA_BHAVA|सिंहाजिन
+4.3.23|T|प्रग =TATRA_BHAVA :CHANDAS|प्रत्न
+4.4.1|T|सुखशयन ठक्|सौखशायनिक
+4.4.1|T|परदार ठक्|पारदारिक
+6.4.149|T|अन्तिक =ATISHAYANA|नेदिष्ठ अन्तिकतम अन्तम अन्तितम
+6.4.149|T|अन्तिक यत्|अन्तिय
+6.4.149|T|अन्तिक =APADANA|अन्तिकतः अन्तितः
+6.1.63|T|नासिका यत्|नस्य
+6.1.63|T|नासिका =TATRA_BHAVA :VARNA_ARTHA :SHARIRAVAYAVA|नासिक्य
+6.1.63|T|नासिका =APADANA|नस्तः
+8.2.44|K|- षिञ् KTA :GRASA_KARMAKARTR|सिन
+8.2.44|K|- 05.0002 KTA|सित
+8.2.44|K|- पूञ् KTA :VINASHA|पून
+7.2.29|K|- 01.0806 KTA :VISMAYA|हृष्ट हृषित
+7.2.36|W|प्र>क्रमुँ तृच् =KARTR :ADIKARMAN|प्रक्रन्तृ
+7.2.9|W|नि>कुचँ क्तिन्|निकुचिति
+7.2.9|W|नि>पठँ क्तिन्|निपठिति
+7.2.9|W|उप>ष्णिहँ क्तिन्|उपस्निहिति
+# The sūtras that no test had used, with the examples and counterexamples of the Kāśikā.
+2.4.46|V|- 02.0040 LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्|गमयति
+2.4.46|V|प्रति 02.0040 LAT PARASMAIPADA PRATHAMA EKAVACANA णिच् :BODHANA|प्रत्याययति
+2.4.46|V|अधि 02.0042 LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्|अधिगमयति
+2.4.57|K|प्र अजँ LYUT|प्रवयण प्राजन
+3.1.47|V|- दृशिँर् LUNG PARASMAIPADA PRATHAMA EKAVACANA|अदर्शत् अद्राक्षीत् !अदृक्षत्
+3.1.51|V|- 10.0430 LUNG PARASMAIPADA MADHYAMA EKAVACANA :CHANDAS|औनयीः
+4.1.145|T|भ्रातृ =APATYA :AMITRA|भ्रातृव्य
+4.1.145|T|भ्रातृ व्यन्|भ्रातृव्य
+4.3.93|T|सिन्धु =ABHIJANA|सैन्धव
+4.3.93|T|वर्णु =ABHIJANA|वार्णव
+4.3.93|T|तक्षशिला =ABHIJANA|ताक्षशिल
+4.4.103|T|गुड =TATRA_SADHU|गौडिक
+4.4.103|T|कुल्माष =TATRA_SADHU|कौल्माषिक
+4.4.103|T|सक्तु =TATRA_SADHU|साक्तुक
+5.3.100|T|देवपथ =PRATIKRTI|देवपथ
+5.3.100|T|हंसपथ =PRATIKRTI|हंसपथ
+6.1.34|V|- 01.1163 LAT ATMANEPADA UTTAMA EKAVACANA :CHANDAS|हुवे ह्वये
+6.1.138|K|सम् डुकृञ् KTA :SAMAVAYA|संस्कृत
+6.1.138|K|परि डुकृञ् KTA :SAMAVAYA|परिष्कृत
+6.1.138|K|उप डुकृञ् KTA :SAMAVAYA|उपस्कृत
+6.3.36|V|- एनी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|एतायते
+6.3.36|V|- श्येनी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|श्येतायते
+6.4.46|V|- डुकृञ् LUT PARASMAIPADA PRATHAMA EKAVACANA सन्|चिकीर्षिता
+6.4.46|V|- हृञ् LUT PARASMAIPADA PRATHAMA EKAVACANA सन्|जिहीर्षिता
+6.4.49|V|- भिदिँर् LUT ATMANEPADA PRATHAMA EKAVACANA यङ्|बेभिदिता
+6.4.50|V|- समिध् LUT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|समिध्यिता समिधिता
+6.4.50|V|- दृषद् LUT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|दृषद्यिता दृषदिता
+7.1.66|K|उप डुलभँष् NYAT :PRASHAMSA|उपलम्भ्य
+7.1.66|K|उप डुलभँष् YAT|उपलभ्य
+7.2.43|V|- ध्वृ LUNG ATMANEPADA PRATHAMA DVIVACANA KARMANI|अध्वृषाताम् अध्वरिषाताम्
+7.2.43|V|- स्मृ LUNG ATMANEPADA PRATHAMA DVIVACANA KARMANI|अस्मृषाताम् अस्मरिषाताम्
+7.2.60|V|- कृपूँ LUT PARASMAIPADA PRATHAMA EKAVACANA|कल्प्ता
+7.2.60|V|- कृपूँ LRT PARASMAIPADA PRATHAMA EKAVACANA|कल्प्स्यति
+7.2.60|V|- कृपूँ LRNG PARASMAIPADA PRATHAMA EKAVACANA|अकल्प्स्यत्
+7.2.60|V|- कृपूँ LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|चिकॢप्सति
+7.2.60|V|- कृपूँ LRT ATMANEPADA PRATHAMA EKAVACANA|कल्पिष्यते
+7.3.6|W|वि>अव>क्रुशँ णच्|व्यावक्रोशी
+7.3.6|W|वि>अव>हसेँ णच्|व्यावहासी
+7.3.34|V|- शमुँ LUNG ATMANEPADA PRATHAMA EKAVACANA KARMANI|अशमि
+7.3.34|V|- तमुँ LUNG ATMANEPADA PRATHAMA EKAVACANA KARMANI|अतमि
+7.3.34|V|- दमुँ LUNG ATMANEPADA PRATHAMA EKAVACANA KARMANI|अदमि
+7.3.34|K|- शमुँ NVUL|शमक
+7.3.34|K|- तमुँ NVUL|तमक
+7.3.34|K|- दमुँ NVUL|दमक
+7.3.34|K|- शमुँ GHAN|शम
+7.3.34|K|आङ् चमुँ NVUL|आचामक
+7.3.34|V|- रमुँ LUNG ATMANEPADA PRATHAMA EKAVACANA KARMANI|अरामि
+7.3.34|K|- रमुँ NVUL|रामक
+7.3.34|K|- 01.1139 NVUL|यामक
+7.3.34|K|- कमुँ GHAN|काम
+7.3.34|K|- टुवमँ GHAN|वाम
+7.3.59|K|- कूजँ GHAN|कूज
+7.3.59|K|- खर्जँ GHAN|खर्ज
+7.3.59|K|- गर्जँ GHAN|गर्ज
+7.3.59|K|- गर्जँ NYAT|गर्ज्य
+7.3.59|K|- कूजँ NYAT|कूज्य
+7.3.60|K|सम् अजँ GHAN|समाज
+7.3.60|K|परि व्रजँ GHAN|परिव्राज
+7.3.60|K|परि व्रजँ NYAT|परिव्राज्य
+7.3.60|K|उद् अजँ GHAN|उदाज
+7.3.66|K|- यजँ NYAT|याज्य
+7.3.66|K|- टुयाचृँ NYAT|याच्य
+7.3.66|K|- रुचँ NYAT|रोच्य
+7.3.66|K|प्र वचँ NYAT|प्रवाच्य
+7.3.66|K|- ऋचँ NYAT|अर्च्य
+7.4.8|V|- वृधुँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच् :CHANDAS|अवीवृधत् !अववर्धत्
+8.3.57|V|- षेवृँ LIT ATMANEPADA PRATHAMA EKAVACANA|सिषेवे
+8.3.57|V|- ञिष्वपँ LIT PARASMAIPADA PRATHAMA EKAVACANA|सुष्वाप
+8.3.57|V|- डुदाञ् LRT PARASMAIPADA PRATHAMA EKAVACANA|दास्यति
+8.3.62|V|- ञिष्विदाँ LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|सिस्वेदयिषति !सिष्वेदयिषति
+8.3.62|V|- ष्वदँ LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|सिस्वादयिषति !सिष्वादयिषति
+8.3.62|V|- षहँ LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|सिसाहयिषति !सिषाहयिषति
+8.3.89|K|नि ष्णा KTA :KAUSHALA|निष्णात
+8.3.89|K|नि ष्णा KTA|निस्नात
+8.3.90|K|प्रति ष्णा KTA :SUTRA_ARTHA|प्रतिष्णात
+8.3.90|K|प्रति ष्णा KTA|प्रतिस्नात
+8.3.92|W|प्र>ष्ठा क =KARTR :AGRAGAMI|प्रष्ठ
+8.3.93|K|वि स्तॄञ् AP :VRKSHA_ASANA|विष्टर
+8.3.93|K|वि स्तॄञ् AP|विस्तर
+8.3.116|V|परि 09.0007 LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|पर्यतस्तम्भत्
+8.3.116|V|परि षिवुँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|पर्यसीषिवत्
+8.3.116|V|परि षहँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|पर्यसीषहत्
+
+# Words that the vārttikas and the notes of the Kāśikā give, sūtra by sūtra.
+2.4.45|V|अधि 02.0042 LUNG PARASMAIPADA PRATHAMA BAHUVACANA|अध्यगुः
+2.4.56|K|प्र अजँ TUMUN|प्रवेतुम् प्राजितुम्
+3.1.7|V|- पुत्र LAT PARASMAIPADA PRATHAMA EKAVACANA काम्यच्|पुत्रकाम्यति
+3.1.14|V|- गहन LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =KRAMANA|गहनायते
+3.1.14|V|- सत्र LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =KRAMANA|सत्रायते
+3.1.14|V|- कक्ष LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =KRAMANA|कक्षायते
+3.1.16|V|- फेन LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =UDVAMANA|फेनायते
+3.1.17|V|- अटा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|अटायते
+3.1.17|V|- अट्टा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|अट्टायते
+3.1.17|V|- सोटा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|सोटायते
+3.1.17|V|- नीहार LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|नीहारायते
+3.1.17|V|- शीका LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|शीकायते
+3.1.17|V|- सुदिन LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|सुदिनायते
+3.1.44|V|- तृपँ LUNG PARASMAIPADA PRATHAMA EKAVACANA|अत्राप्सीत् अतार्प्सीत् अतर्पीत् अतृपत्
+3.1.44|V|- मृशँ LUNG PARASMAIPADA PRATHAMA EKAVACANA|अम्राक्षीत् अमार्क्षीत् अमृक्षत्
+3.1.44|V|- स्पृशँ LUNG PARASMAIPADA PRATHAMA EKAVACANA|अस्प्राक्षीत् अस्पार्क्षीत् अस्पृक्षत्
+3.1.44|V|- 01.1145 LUNG PARASMAIPADA PRATHAMA EKAVACANA|अक्राक्षीत् अकार्क्षीत् अकृक्षत्
+3.1.110|W|सम्>अव>सृजँ ण्यत्|समवसर्ग्य
+3.1.110|W|पाणि->सृजँ ण्यत्|पाणिसर्ग्य
+3.1.143|W|भू अच्|भव
+3.1.143|W|भू ण|भाव
+3.2.5|W|तुन्द-परि>मृजूँ क|तुन्दपरिमृज
+3.2.8|W|शीधु-पा टक्|शीधुप
+3.2.8|W|सुरा-पा टक्|सुराप
+3.2.13|W|कर्ण-जपँ अच्|कर्णेजप
+3.2.13|W|स्तम्ब-रमुँ अच्|स्तम्बेरम
+3.2.24|W|शकृत्-डुकृञ् इन्|शकृत्करि
+3.2.24|W|स्तम्ब-डुकृञ् इन्|स्तम्बकरि
+3.2.29|W|नासिका-धेट् खश्|नासिकन्धय
+3.2.29|W|नासिका-ध्मा खश्|नासिकन्धम
+3.2.60|W|अन्य-दृशिँर् कञ्|अन्यादृश
+3.2.60|W|अन्य-दृशिँर् क्विन्|अन्यादृश्
+3.2.60|W|समान-दृशिँर् कञ्|सदृश
+3.2.60|W|समान-दृशिँर् क्विन्|सदृश्
+3.2.61|W|वेद-विदँ क्विप्|वेदविद्
+3.2.89|W|शास्त्र-डुकृञ् क्विप्|शास्त्रकृत्
+3.2.89|W|भाष्य-डुकृञ् क्विप्|भाष्यकृत्
+3.3.16|W|स्पृशँ घञ्|स्पर्श
+3.3.17|W|वि>सृ घञ्|विसार
+3.3.17|W|सृ घञ्|सार
+3.3.20|W|जॄष् घञ्|जार
+3.3.21|W|शॄ घञ्|शार
+3.3.94|K|- राधँ KTIN|राद्धि
+3.3.94|K|- आपॢँ KTIN|आप्ति
+3.3.94|K|- दीपीँ KTIN|दीप्ति
+3.3.108|W|आसँ ण्वुल्|आसक
+4.1.65|T|सुतङ्गम =APATYA|सौतङ्गमि
+4.1.85|T|पितृमत् =APATYA|पैतृमत्य
+4.1.85|T|यम =APATYA|याम्य
+4.1.96|T|श्वशुर =APATYA :SAMJNA|श्वाशुरि
+4.1.96|T|श्वशुर =APATYA|श्वशुर्य
+4.1.96|T|श्वशुर =APATYA|श्वशुर्य !श्वाशुरि
+4.2.8|T|अग्नि =DRSHTA_SAMA|आग्नेय
+4.2.8|T|कलि =DRSHTA_SAMA|कालेय
+4.2.28|T|तार्णबिन्दव =DEVATA|तार्णबिन्दवीय
+4.2.28|T|पैङ्गाक्षीपुत्र =DEVATA|पैङ्गाक्षीपुत्रीय
+4.2.28|T|शतरुद्र =DEVATA|शतरुद्रीय शतरुद्रिय
+4.2.35|T|पाकयज्ञ =ASMIN_VARTATE|पाकयज्ञिक
+4.2.35|T|पूर्णमास =ASMIN_VARTATE|पौर्णमास
+4.2.35|T|नवयज्ञ =ASMIN_VARTATE|नावयज्ञिक
+4.2.60|T|यवक्रीत =ADHYAYANA_VEDANA|यावक्रीतिक
+4.2.60|T|वासवदत्ता =ADHYAYANA_VEDANA|वासवदत्तिक
+4.2.60|T|सुमनोत्तरा =ADHYAYANA_VEDANA|सौमनोत्तरिक
+4.2.60|T|उक्थ =ADHYAYANA_VEDANA|औक्थिक
+4.2.60|T|पुराण =ADHYAYANA_VEDANA|पौराणिक
+4.2.60|T|इतिहास =ADHYAYANA_VEDANA|ऐतिहासिक
+4.2.104|T|अरण्य ण|आरण्य
+4.2.104|T|उत्तर आहञ्|औत्तराह
+4.2.104|T|दूर एत्य|दूरेत्य
+4.2.129|T|अरण्य वुञ्|आरण्यक
+4.3.8|T|आदि म|आदिम
+4.3.8|T|अधस् म|अधम
+4.3.8|T|अवस् म|अवम
+4.3.60|T|अध्यात्म =TATRA_BHAVA|आध्यात्मिक
+4.3.60|T|इहलोक =TATRA_BHAVA|ऐहलौकिक
+4.3.60|T|परलोक =TATRA_BHAVA|पारलौकिक
+4.3.60|T|समान =TATRA_BHAVA|सामानिक
+4.3.60|T|अधिदेव =TATRA_BHAVA|आधिदैविक
+4.3.60|T|अधिभूत =TATRA_BHAVA|आधिभौतिक
+4.3.60|T|समानग्राम =TATRA_BHAVA|सामानग्रामिक
+4.3.60|T|समानदेश =TATRA_BHAVA|सामानदेशिक
+4.3.88|T|देवासुर =ADHIKRTYA_KRTA|दैवासुर
+4.3.88|T|रक्षोसुर =ADHIKRTYA_KRTA|राक्षोसुर
+4.3.88|T|गुणमुख्य =ADHIKRTYA_KRTA|गौणमुख्य
+4.4.1|T|नित्यशब्द =TAD_AHA|नैत्यशब्दिक
+4.4.1|T|परदार =GACCHATI|पारदारिक
+4.4.1|T|पर्याप्त =TAD_AHA|पार्याप्तिक
+4.4.1|T|प्रभूत =TAD_AHA|प्राभूतिक
+4.4.1|T|माशब्द =TAD_AHA|माशब्दिक
+4.4.1|T|सुखरात्रि =PRCCHATI|सौखरात्रिक
+4.4.1|T|सुखशयन =PRCCHATI|सौखशायनिक
+4.4.1|T|सुस्नात =PRCCHATI|सौस्नातिक
+4.4.1|T|कार्यशब्द =TAD_AHA|कार्यशब्दिक
+4.4.1|T|गुरुतल्प =GACCHATI|गौरुतल्पिक
+4.4.49|T|विशसितृ =DHARMYA|वैशस्त्र
+4.4.49|T|नर =DHARMYA|नार
+4.4.49|T|विभाजयितृ =DHARMYA|वैभाजित्र
+4.4.140|T|वसु यत् :CHANDAS|वसव्य
+5.1.33|T|खारी =KRITA|खारीक
+5.1.33|T|काकिणी =KRITA|काकिणीक
+5.1.35|T|पञ्चशत =KRITA :DVIGU|पञ्चशत्य पञ्चशत
+5.1.35|T|अध्यर्धशत =KRITA|अध्यर्धशत्य अध्यर्धशत
+5.1.124|T|उपमा ष्यञ्|औपम्य
+5.1.124|T|समीप ष्यञ्|सामीप्य
+5.1.124|T|चतुर्वर्ण ष्यञ्|चातुर्वर्ण्य
+5.1.124|T|चतुर्वेद =SVARTHA|चातुर्वैद्य
+5.1.124|T|चतुर्वेद ष्यञ्|चातुर्वैद्य
+5.1.124|T|सुख ष्यञ्|सौख्य
+5.1.124|T|सेना ष्यञ्|सैन्य
+5.1.124|T|त्रिलोक ष्यञ्|त्रैलोक्य
+5.1.124|T|षड्गुण ष्यञ्|षाड्गुण्य
+5.1.126|T|वणिज् य|वणिज्य
+5.1.126|T|वणिज् ष्यञ्|वाणिज्य
+5.1.126|T|दूत य|दूत्य
+5.2.37|T|तावत् द्वयसच्|तावद्द्वयस
+5.2.37|T|तावत् मात्रच्|तावन्मात्र
+5.2.103|T|कुण्डल =MATVARTHA|कौण्डल कुण्डलिन् कुण्डलवत् कुण्डलिक
+5.2.103|T|कुतप =MATVARTHA|कौतप
+5.2.103|T|तमिस्रा =MATVARTHA|तामिस्र
+5.2.103|T|विपादिका =MATVARTHA|वैपादिक
+5.2.103|T|विसर्प =MATVARTHA|वैसर्प
+5.2.114|T|तमस् =MATVARTHA_SAMJNA|तमिस्रा
+5.2.129|T|पिशाच =MATVARTHA|पिशाचकिन्
+5.2.135|T|अर्थ इनिँ|अर्थिन्
+5.2.135|T|धान्यार्थ इनिँ|धान्यार्थिन्
+5.3.9|T|अभि =SARVOBHAYA|अभितः
+5.3.9|T|परि =SARVOBHAYA|परितः
+5.4.44|T|आदि =ADYADI|आदितः
+6.1.51|W|ईषत्-नि>डुमिञ् खल्|ईषन्निमय
+6.1.51|W|नि>डुमिञ् अच्|निमय
+6.1.64|V|- षण्ड LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|षण्डीयति
+6.1.64|V|- षोड LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|षोडीयति
+6.1.64|V|- ष्ठिवुँ LAT PARASMAIPADA PRATHAMA EKAVACANA|ष्ठीवति
+6.1.64|V|- ष्वष्कँ LAT ATMANEPADA PRATHAMA EKAVACANA|ष्वष्कते
+6.1.101|S|होतृ ऋकारः|होतॄकारः होतृकारः
+6.1.101|C|होतृ ऋकार|होतृकार होतॄकार
+6.1.101|C|होतृ ऌकार|होतॢकार होतॄकार
+6.4.34|W|मित्र-शासुँ क्विप्|मित्रशिस्
+7.2.9|K|- 09.0071 KTIN|गृहीति
+7.2.59|V|- वृतुँ LRT ATMANEPADA PRATHAMA EKAVACANA|वर्तिष्यते
+7.3.8|T|श्वगण =CARATI|श्वागणिक
+7.3.8|T|श्वायूथ =CARATI|श्वायूथिक
+7.4.3|V|- कणँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|अचीकणत् अचकाणत्
+7.4.3|V|- वणँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|अवीवणत् अववाणत्
+7.4.10|V|- स्मृ LIT PARASMAIPADA PRATHAMA DVIVACANA|सस्मरतुः
+7.4.10|V|- स्वृ LIT PARASMAIPADA PRATHAMA EKAVACANA|सस्वार
+7.4.41|K|नि शो KTA|निशित निशात
+7.4.41|K|सम् शो KTA :VRATA|संशित
+7.4.54|V|- डुमिञ् LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|मित्सति
+7.4.54|V|- मीञ् LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|मित्सति
+8.2.3|V|- पूञ् LUNG PARASMAIPADA PRATHAMA EKAVACANA|अपावीत्
+8.2.3|V|- लूञ् LUNG PARASMAIPADA PRATHAMA EKAVACANA|अलावीत्
+8.2.44|K|- 09.0020 KTIN|धूनि
+8.2.44|K|- कॄ KTIN|कीर्णि
+8.2.44|K|- शॄ KTIN|शीर्णि
+8.2.44|K|- गॄ KTIN|गीर्णि
+8.2.44|K|- लूञ् KTIN|लूनि
+8.3.38|V|- पयस् LAT PARASMAIPADA PRATHAMA EKAVACANA काम्यच्|पयस्काम्यति
+8.3.38|V|- यशस् LAT PARASMAIPADA PRATHAMA EKAVACANA काम्यच्|यशस्काम्यति
+8.4.38|C|शुष्क गोमयेण|शुष्कगोमयेण
+8.4.45|S|वाक् मात्रम्|वाङ्मात्रम् वाग्मात्रम्
+8.4.45|T|त्वच् मयट्|त्वङ्मय
+8.4.45|T|वाच् मयट्|वाङ्मय
+8.4.61|W|उद्>स्कन्दिँर् ण्वुल् =KARTR :ROGA|उत्कन्दक
+5.3.32|T|अपर आतिँ|पश्चात्
+6.3.21|T|अमुष्य =GOTRA|आमुष्यायण
+6.4.34|W|आङ्>शासुँ क्विप्|आशिस्
+6.4.149|T|अन्तिक तमप्|अन्तम अन्तितम अन्तिकतम
+6.4.149|T|अन्तिक तसिँ|अन्तितः अन्तिकतः
+7.2.9|K|नि कुचँ KTIN|निकुचिति
+7.2.9|K|नि ग्रहँ KTIN|निगृहीति
+7.2.9|K|नि पठँ KTIN|निपठिति
+7.2.29|K|वि ष्मिङ् KTA|विस्मित
+7.2.68|K|- दृशिँर् KVASU|ददृशिवस् ददृश्वस्
+7.3.8|T|श्वगण =CARATI|श्वागणिक श्वगणिक
+7.3.34|W|आङ्>चमुँ घञ्|आचाम
+7.3.34|W|कमुँ घञ्|काम
+7.3.34|W|टुवमँ घञ्|वाम
+7.4.3|V|- कणँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|अचीकणत् अचकाणत्
+7.4.46|K|- डुदाञ् KTA|दत्त
+7.4.90|V|- 06.0012 LAT ATMANEPADA PRATHAMA EKAVACANA यङ्|वरीवृश्च्यते
+7.4.90|V|- 06.0149 LAT ATMANEPADA PRATHAMA EKAVACANA यङ्|परीपृच्छ्यते
+7.4.90|V|- ग्रहँ LAT ATMANEPADA PRATHAMA EKAVACANA यङ्|जरीगृह्यते
+7.4.90|V|- नृतीँ LAT ATMANEPADA PRATHAMA EKAVACANA यङ्|नरीनृत्यते
+8.2.3|K|- क्षीबृँ KTA|क्षीब
+8.2.18|C|वाल अन्त|वालान्त
+8.4.45|T|त्वच् मयट्|त्वङ्मय
+8.4.45|T|वाच् मयट्|वाङ्मय
+8.4.63|C|तद् श्मश्रु|तच्छ्मश्रु तच्श्मश्रु
+8.4.63|C|तद् श्लोक|तच्छ्लोक तच्श्लोक
+3.1.15|V|- रोमन्थ LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|रोमन्थायते
+3.1.145|W|01.1154 ष्वुन्|रजक
+3.1.145|W|खनुँ ष्वुन्|खनक
+3.1.145|W|नृतीँ ष्वुन्|नर्तक
+3.2.5|W|तुन्द-परि>मृजूँ अण्|तुन्दपरिमार्ज
+3.2.15|W|अवमूर्धन्-02.0026 अच्|अवमूर्धशय
+3.2.15|W|उत्तान-02.0026 अच्|उत्तानशय
+3.3.20|W|दॄ घञ्|दार
+3.3.94|K|- 09.0020 KTIN|धूनि
+3.3.94|K|- कॄ KTIN|कीर्णि
+3.3.94|K|- गॄ KTIN|गीर्णि
+3.3.94|K|- जॄष् KTIN|जीर्णि
+3.3.94|K|- लूञ् KTIN|लूनि
+3.3.94|K|- शॄ KTIN|शीर्णि
+4.2.8|T|उशनस् =DRSHTA_SAMA|औशनस औशन
+4.2.104|T|अरण्य =TATRA_BHAVA|आरण्य
+4.2.104|T|उत्तर =TATRA_BHAVA|औत्तराह
+4.2.104|T|दूर =TATRA_BHAVA|दूरेत्य
+4.2.129|T|अरण्य =TATRA_BHAVA :MANUSHYA|आरण्यक
+4.3.8|T|अधस् =TATRA_BHAVA|अधम
+4.3.8|T|अवस् =TATRA_BHAVA|अवम
+5.1.10|T|पुरुष =TASYEDAM|पौरुष
+5.1.10|T|पुरुष =VIKARA|पौरुषेय
+5.1.33|T|अध्यर्धखारी =KRITA|अध्यर्धखारीक
+5.1.52|T|द्रोण =SAMBHAVATI_PACATI|द्रौण द्रौणिक
+5.1.126|T|दूत =TASYA_BHAVA|दूत्य दूतत्व दूतता
+5.2.37|T|दिष्टि =PRAMANA|दिष्टि दिष्टिमात्र
+5.2.37|T|शम =PRAMANA|शम शममात्र
+5.2.107|T|कुञ्ज =MATVARTHA|कुञ्जर
+5.2.107|T|ख =MATVARTHA|खर
+5.2.107|T|मुख =MATVARTHA|मुखर
+5.2.129|T|वात =MATVARTHA|वातकिन्
+5.2.135|T|धान्यार्थ =MATVARTHA|धान्यार्थिन्
+5.4.44|T|आदि तसिँ|आदितः
+5.4.44|T|पार्श्व तसिँ|पार्श्वतः
+5.4.44|T|पृष्ठ तसिँ|पृष्ठतः
+5.4.44|T|मध्य तसिँ|मध्यतः
+7.4.41|K|सम् शो KTA|संशित संशात
+4.2.8|T|उशनस् =DRSHTA_SAMA|औशनस औशन
+5.1.52|T|द्रोण =SAMBHAVATI_PACATI|द्रौण द्रौणिक
+5.1.10|T|पुरुष =SAMUHA|पौरुषेय
+5.1.10|T|पुरुष =VIKARA|पौरुषेय
+5.1.10|T|पुरुष =KRTA_GRANTHA|पौरुषेय
+5.2.37|T|दिष्टि =PRAMANA|दिष्टि दिष्टिमात्र दिष्टिद्वयस दिष्टिदघ्न
+5.2.37|T|शम =PRAMANA|शम शममात्र शमद्वयस शमदघ्न
+6.1.79|C|गो यूति|गोयूति !गव्यूति
+6.1.79|C|गो यूति +ADHVA_PARIMANA|गव्यूति
+# The vārttikas on the forms of words that no test had used, with the examples of the Kāśikā.
+1.3.16v|V|वि+अति लूञ् LAT PARASMAIPADA PRATHAMA DVIVACANA :KARMA_VYATIHARA :ITARETARA_UPAPADA|व्यतिलुनीतः
+1.3.20v|V|वि+आङ् डुदाञ् LAT PARASMAIPADA PRATHAMA EKAVACANA :ASYA_VIHARANA|व्याददाति
+1.3.21v|V|- 01.1155 LAT ATMANEPADA PRATHAMA EKAVACANA|शपते
+1.3.27v|V|वि तपँ LAT ATMANEPADA PRATHAMA EKAVACANA :SVANGA_KARMAN|वितपते
+1.3.28v|V|आङ् हनँ LAT ATMANEPADA PRATHAMA EKAVACANA :SVANGA_KARMAN|आहते
+1.3.28v|V|आङ् यमँ LAT ATMANEPADA PRATHAMA EKAVACANA :SVANGA_KARMAN|आयच्छते
+2.4.45v|V|अधि इक् LUNG PARASMAIPADA PRATHAMA DVIVACANA|अध्यगाताम्
+2.4.45v|V|अधि इक् LUNG PARASMAIPADA PRATHAMA BAHUVACANA|अध्यगुः
+2.4.45v|V|अधि इक् LUNG PARASMAIPADA PRATHAMA EKAVACANA|अध्यगात्
+2.4.56v|K|प्र अजँ TUMUN|प्रवेतुम् प्राजितुम्
+2.4.56v|K|प्र अजँ TRC|प्रवेतृ प्राजितृ
+2.4.84v|C|उन्मत्त गङ्गा|उन्मत्तगङ्गा
+3.1.10v|V|- प्रासाद LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् =ACARA :UPAMANA_ADHIKARANA|प्रासादीयति
+3.1.10v|V|- पर्यङ्क LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् =ACARA :UPAMANA_ADHIKARANA|पर्यङ्कीयति
+3.1.14v|V|- कष्ट LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =KRAMANA|कष्टायते
+3.1.14v|V|- कृच्छ्र LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =KRAMANA|कृच्छ्रायते
+3.1.17|V|- शब्द LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|शब्दायते
+3.1.20v|V|- भाण्ड LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|भाण्डयते
+3.1.20v|V|- चीवर LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|चीवरयते
+3.1.20v|V|- पुच्छ LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|पुच्छयते
+3.1.26v|V|- सूत्र LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|सूत्रयति
+3.1.44v|V|- 04.0093 LUNG PARASMAIPADA PRATHAMA EKAVACANA|अद्राप्सीत् अदार्प्सीत् अदृपत्
+3.1.44v|V|- 01.1145 LUNG PARASMAIPADA PRATHAMA EKAVACANA|अक्राक्षीत् अकार्क्षीत् अकृक्षत्
+3.1.110v|W|पाणि-सृजँ ण्यत्|पाणिसर्ग्य
+3.1.110v|W|सम्>अव>सृजँ ण्यत्|समवसर्ग्य
+3.1.145v|W|01.1154 ष्वुन्|रजक
+3.1.145v|W|नृतीँ ष्वुन्|नर्तक
+3.1.145v|W|खनुँ ष्वुन्|खनक
+3.2.5v|W|तुन्द-परि>मृजूँ क|तुन्दपरिमृज
+3.2.5v|W|शोक-अप>06.0002 क|शोकापनुद
+3.2.5v|W|शोक-अप>06.0002 अण्|शोकापनोद
+3.2.24v|W|शकृत्-डुकृञ् इन्|शकृत्करि
+3.2.24v|W|स्तम्ब-डुकृञ् इन्|स्तम्बकरि
+3.2.29v|W|नासिका-ध्मा खश्|नासिकन्धम
+3.2.29v|W|नासिका-धेट् खश्|नासिकन्धय
+3.2.60v|W|समान-दृशिँर् कञ्|सदृश
+3.2.60v|W|अन्य-दृशिँर् कञ्|अन्यादृश
+3.2.60v|W|समान-दृशिँर् क्विन्|सदृश्
+3.3.20v|W|दॄ+णिच् घञ् =KARTR|दार
+3.3.20v|W|जॄष्+णिच् घञ् =KARTR|जार
+3.3.21v|W|शॄ घञ्|शार
+3.3.94v|W|लूञ् क्तिन्|लूनि
+3.3.94v|W|आपॢँ क्तिन्|आप्ति
+3.3.94v|W|कॄ क्तिन्|कीर्णि
+3.3.94v|W|राधँ क्तिन्|राद्धि
+3.3.94v|W|गॄ क्तिन्|गीर्णि
+3.3.94v|W|दीपीँ क्तिन्|दीप्ति
+3.3.94v|W|डुलभँष् क्तिन्|लब्धि
+3.3.94v|W|जॄष् क्तिन्|जीर्णि
+3.3.94v|W|शॄ क्तिन्|शीर्णि
+3.3.94v|K|- 09.0020 KTIN|धूनि
+3.3.94v|W|यजँ क्तिन्|इष्टि
+3.3.94v|W|ष्टुञ् क्तिन्|स्तुति
+3.3.94v|W|स्रन्सुँ क्तिन्|स्रस्ति
+3.3.94v|W|ध्वन्सुँ क्तिन्|ध्वस्ति
+3.3.94v|W|धूञ् क्तिन्|धूति
+3.3.94v|W|श्रु क्तिन्|श्रुति
+3.3.108v|W|अशँ ण्वुच्|आशिका
+3.3.108v|W|आसँ ण्वुल् =STRI_BHAVA|आसिका
+3.3.108v|W|अशँ ण्वुल् =STRI_BHAVA|आशिका
+3.3.108v|W|शीङ् ण्वुल् =STRI_BHAVA|शायिका
+4.1.65v|T|सुतङ्गम इञ्|सौतङ्गमि
+4.1.74v|T|पूतिमाष यञ्|पौतिमाष्य
+4.1.96v|T|जम्ब इञ्|जाम्बि
+4.2.38v|T|गोकक्ष यञ्|गौकक्ष्य
+4.2.60v|T|उक्थ ठक्|औक्थिक
+4.2.60v|T|उक्थ =ADHYAYIN|औक्थिक
+4.2.129v|T|अरण्य वुञ्|आरण्यक
+4.3.60v|T|ऊर्ध्वदेह =TATRA_BHAVA|और्ध्वदेहिक
+4.3.60v|T|अधिदेव =TATRA_BHAVA|आधिदैविक
+4.3.60v|T|अधिभूत =TATRA_BHAVA|आधिभौतिक
+4.3.60v|T|मुखतस् =TATRA_BHAVA|मुखतीय
+4.3.60v|T|अध्यात्म =TATRA_BHAVA|आध्यात्मिक
+4.3.60v|T|जन =TASYEDAM|जनकीय
+4.3.60v|T|पर =TASYEDAM|परकीय
+4.3.60v|T|पार्श्वतस् =TATRA_BHAVA|पार्श्वतीय
+4.3.60v|T|परलोक =TATRA_BHAVA|पारलौकिक
+4.3.60v|T|इहलोक =TATRA_BHAVA|ऐहलौकिक
+4.3.88v|T|देवासुर अण्|दैवासुर
+4.3.88v|T|देवासुर =ADHIKRTYA_KRTA :DVANDVA|दैवासुर
+4.3.88v|T|गुणमुख्य =ADHIKRTYA_KRTA :DVANDVA|गौणमुख्य
+4.4.60v|T|नास्ति ठक्|नास्तिक
+4.4.60v|T|अस्ति ठक्|आस्तिक
+4.4.60v|T|नास्ति =MATI|नास्तिक
+4.4.60v|T|दिष्ट =MATI|दैष्टिक
+5.1.30v|T|बहुनिष्क =KRITA :PARIMANA_VACANA :DVIGU|बहुनैष्किक बहुनिष्क
+5.1.33v|T|अध्यर्धकाकिणी ईकन्|अध्यर्धकाकिणीक
+5.1.33v|T|द्विकाकिणी ईकन्|द्विकाकिणीक
+5.1.33v|T|काकिणी =KRITA|काकिणीक
+5.1.33v|T|खारी =KRITA|खारीक
+5.1.33v|T|त्रिकाकिणी =KRITA :DVIGU|त्रिकाकिणीक
+5.1.124v|T|त्रिस्वर ष्यञ्|त्रैस्वर्य
+5.1.124v|T|सन्निधि ष्यञ्|सान्निध्य
+5.1.124v|T|सन्निधि =SVARTHA|सान्निध्य
+5.1.124v|T|सुख =SVARTHA|सौख्य
+5.1.124v|T|समीप =SVARTHA|सामीप्य
+5.1.124v|T|चतुर्वर्ण =SVARTHA|चातुर्वर्ण्य
+5.1.124v|T|उपमा =SVARTHA|औपम्य
+5.1.124v|T|सेना =SVARTHA|सैन्य
+5.1.124v|T|षड्गुण =SVARTHA|षाड्गुण्य
+5.1.124v|T|त्रिलोक =SVARTHA|त्रैलोक्य
+5.1.124v|T|चतुराश्रम =SVARTHA|चातुराश्रम्य
+5.1.124v|T|त्रिस्वर =SVARTHA|त्रैस्वर्य
+5.1.126v|T|वणिज् ष्यञ्|वाणिज्य
+5.2.37v|T|दशन् मात्रच्|दशमात्र
+5.2.37v|T|प्रस्थ मात्रच्|प्रस्थमात्र
+5.2.37v|T|पञ्चन् मात्रच्|पञ्चमात्र
+5.2.37v|T|यावत् मात्रच्|यावन्मात्र
+5.2.37v|T|शम मात्रच्|शममात्र
+5.2.37v|T|दिष्टि मात्रच्|दिष्टिमात्र
+5.2.37v|T|कुडव मात्रच्|कुडवमात्र
+5.2.37v|T|एतावत् मात्रच्|एतावन्मात्र
+5.2.37v|T|एतावत् द्वयसच्|एतावद्द्वयस
+5.2.37v|T|यावत् द्वयसच्|यावद्द्वयस
+5.2.46v|T|विंशति ड|विंश
+5.2.46v|T|एकविंशति =ADHIKA_ASMIN|एकविंश
+5.2.46v|T|विंशति =ADHIKA_ASMIN|विंश
+5.2.129v|T|पिशाच =MATVARTHA|पिशाचकिन्
+5.2.135v|T|धान्यार्थ इनि|धान्यार्थिन्
+5.2.135v|T|अर्थ इनि|अर्थिन्
+5.3.9v|T|परि =SARVOBHAYA|परितः
+5.3.9v|T|अभि =SARVOBHAYA|अभितः
+5.4.44v|T|आदि तसि|आदितः
+5.4.44v|T|पृष्ठ तसि|पृष्ठतः
+5.4.44v|T|मध्य तसि|मध्यतः
+5.4.44v|T|वर्ण तसि|वर्णतः
+5.4.44v|T|पार्श्व तसि|पार्श्वतः
+5.4.44v|T|स्वर तसि|स्वरतः
+6.1.3v|V|- अश्व LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्+सन्|अश्वीयियिषति अशिश्वीयिषति
+6.1.3|V|- इन्द्र LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्+सन्|इन्दिद्रीयिषति
+6.1.3v|V|- पुत्र LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्+सन्|पुपुत्रीयिषति पुतित्रीयिषति पुत्रीयियिषति पुत्रीयिषिषति
+6.1.12v|W|पटँ+णिच् अच् =KARTR|पाटूपट
+6.1.64v|V|- ष्वष्कँ LAT ATMANEPADA PRATHAMA EKAVACANA|ष्वष्कते
+6.1.64v|V|- षण्ड LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|षण्डीयति
+6.1.64v|V|- ष्ठिवुँ LAT PARASMAIPADA PRATHAMA EKAVACANA|ष्ठीवति
+6.1.64v|V|- षोड LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|षोडीयति
+6.4.120v|V|- दन्भुँ LIT PARASMAIPADA PRATHAMA BAHUVACANA|देभुः
+6.4.149v|T|अन्तिक तमप्|अन्तितम अन्तम
+6.4.155v|V|- लघु LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|लघयति
+6.4.155v|V|- स्थूल LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|स्थवयति
+6.4.155v|V|- प्रिय LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|प्रापयति
+6.4.155v|V|- एनी LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|एतयति
+6.4.155v|V|- युवन् LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|यवयति कनयति
+6.4.155v|V|- पृथु LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|प्रथयति
+6.4.155v|V|- वसुमत् LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|वसयति
+6.4.155v|V|- पटु LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|पटयति
+6.4.155v|V|- मृदु LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|म्रदयति
+6.4.155v|V|- स्रग्विन् LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|स्रजयति
+6.4.155v|V|- श्येनी LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|श्येतयति
+7.2.9v|K|नि पठँ KTIN|निपठिति
+7.2.9v|K|नि ग्रहँ KTIN|निगृहीति
+7.2.36v|K|उप 01.0545 TRC :ADIKARMAN|उपक्रन्तृ
+7.2.36v|K|प्र 01.0545 TRC :ADIKARMAN|प्रक्रन्तृ
+7.3.3v|T|पूर्वत्र्यलिन्द =TATRA_BHAVA :PRACYA_DESHA :DIK_PURVA :PADANTA_YAN|पूर्वत्रैयलिन्द
+7.3.8v|T|श्वभस्त्रि अण्|श्वाभस्त्र
+7.3.45v|T|उप त्यकन्|उपत्यक
+7.3.45v|T|अधि त्यकन्|अधित्यक
+7.4.3v|V|- 01.0517 LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|अचीकणत् अचकाणत्
+7.4.35v|V|- जन LAT PARASMAIPADA PRATHAMA BAHUVACANA क्यच् :CHANDAS|जनीयन्ति
+7.4.41v|K|सम् शो KTA|संशित
+7.4.90v|V|- प्रछँ LAT ATMANEPADA PRATHAMA EKAVACANA यङ्|परीपृच्छ्यते
+8.2.18v|C|परि योग|परियोग पलियोग
+1.3.16v|V|वि+अति लूञ् LAT PARASMAIPADA PRATHAMA BAHUVACANA :KARMA_VYATIHARA :ITARETARA_UPAPADA|व्यतिलुनन्ति
+1.3.22v|V|आङ् 01.1077 LAT ATMANEPADA PRATHAMA EKAVACANA :PRATIJNANA|आतिष्ठते
+1.3.24v|V|उद् 01.1077 LAT ATMANEPADA PRATHAMA EKAVACANA :IHA|उत्तिष्ठते
+1.3.27v|V|उद् तपँ LAT ATMANEPADA PRATHAMA EKAVACANA :SVANGA_KARMAN|उत्तपते
+1.3.29v|V|सम् दृशिँर् LAT ATMANEPADA PRATHAMA EKAVACANA :AKARMAKA|संपश्यते
+1.3.55v|V|सम्+प्र दाण् LAT ATMANEPADA PRATHAMA EKAVACANA :CATURTHY_ARTHA|संप्रयच्छते
+2.1.59v|C|एक कृत|एककृत
+2.4.29v|N|अनुवाक PUMS PRATHAMA EKAVACANA|अनुवाकः
+2.4.34v|N|एतद् NAPUMSAKA DVITIYA EKAVACANA :ANVADESHA|एनत्
+3.1.16v|V|- फेन LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =UDVAMANA|फेनायते
+3.1.134|W|डुपचँष् अच्|पच
+3.1.134|W|चरँ अच्|चर
+3.1.134|W|वदँ अच्|वद
+3.1.134|W|दिवुँ अच्|देव
+3.1.134|W|नृतीँ अच्|नर्त
+3.1.134|W|कुपँ अच्|कोप
+3.1.134|W|श्वन्-डुपचँष् अच्|श्वपच
+3.1.134|W|क्षिपँ अच्|!क्षेप
+3.1.134|W|टुनदिँ+णिच् ल्यु|नन्दन
+3.1.134|W|साधँ+णिच् ल्यु|साधन
+3.1.134|W|शुभँ+णिच् ल्यु|शोभन
+3.1.134|W|षहँ ल्यु|सहन
+3.1.134|W|दमुँ ल्यु|दमन
+3.1.134|W|रमुँ ल्यु|रमण
+3.1.134|W|तपँ ल्यु|तपन
+3.1.134|W|सम्>कृषँ ल्यु|सङ्कर्षण
+3.1.134|W|ग्रहँ णिनिँ|ग्राहिन्
+3.1.134|W|ष्ठा णिनिँ|स्थायिन्
+3.1.134|W|उद्>षहँ णिनिँ|उत्साहिन्
+3.1.134|W|सम्>मृदँ णिनिँ|सम्मर्दिन्
+3.1.134|W|नि>वसँ णिनिँ|निवासिन्
+3.1.134|W|नि>श्रु णिनिँ|निश्राविन्
+3.1.134|W|अप>राधँ णिनिँ|अपराधिन्
+3.1.134|W|उप>रुधिँर् णिनिँ|उपरोधिन्
+3.1.134|W|परि>भू णिनिँ|परिभाविन्
+3.2.13v|W|कर्ण-जपँ अच्|कर्णेजप
+3.2.13v|W|स्तम्ब-रमँ अच्|स्तम्बेरम
+4.1.18v|T|शकल यञ्|शाकल्य
+4.1.65v|T|मुनिचित्त इञ्|मौनिचित्ति
+4.2.8v|T|कलि =DRSHTA_SAMA|कालेय
+4.2.8v|T|अग्नि =DRSHTA_SAMA|आग्नेय
+5.2.45v|T|एकादशन् =ADHIKA_ASMIN|एकादश
+5.3.71|T|अदस् =AJNATA|अदकस्
+5.3.80|T|उपेन्द्रदत्त =ANUKAMPA :MANUSHYA_NAMAN|उपड उपक उपिय उपिल उपिक
+5.3.83v|T|देवदत्त =ANUKAMPA :MANUSHYA_NAMAN|दत्त देव दत्तक देवक
+5.3.83v|T|भानुदत्त =ANUKAMPA :MANUSHYA_NAMAN|भानुल
+5.3.83v|T|वसुदत्त =ANUKAMPA :MANUSHYA_NAMAN|वसुल
+5.3.83v|T|कहोड =ANUKAMPA :MANUSHYA_NAMAN|कहिक
+5.3.83v|T|लहोड =ANUKAMPA :MANUSHYA_NAMAN|लहिक
+5.3.83|T|वायुदत्त =ANUKAMPA :MANUSHYA_NAMAN|वायुक
+5.3.83|T|पितृदत्त =ANUKAMPA :MANUSHYA_NAMAN|पितृक
+5.3.83v|T|षडङ्गुलि =ANUKAMPA :MANUSHYA_NAMAN|षडिक
+6.1.79v|C|गो यूति +ADHVA_PARIMANA|गव्यूति
+6.1.86v|N|ब्रह्महू PUMS SAPTAMI BAHUVACANA|ब्रह्महूषु
+6.1.127v|C|कुमारी अर्थ|कुमार्यर्थ
+6.1.127v|C|वि आकरण|व्याकरण
+6.3.44v|T|लक्ष्मी तरप्|लक्ष्मीतर !लक्ष्मितर
+6.3.44v|T|तन्त्री तरप्|तन्त्रीतर !तन्त्रितर
+6.3.44v|T|लक्ष्मी =VIBHAJYA :STRYANTA|लक्ष्मीतर
+6.3.44v|T|तन्त्री =VIBHAJYA :STRYANTA|तन्त्रीतर
+6.3.97v|C|परा अप|पराप
+6.4.34v|W|आर्य-शासुँ क्विप्|आर्यशिस्
+6.4.34v|W|मित्र-शासुँ क्विप्|मित्रशिस्
+6.4.84v|N|काराभू PUMS PRATHAMA BAHUVACANA|काराभ्वः
+6.4.84v|N|पुनर्भू STRI PRATHAMA BAHUVACANA|पुनर्भ्वः
+6.4.84v|N|पुनर्भू STRI PRATHAMA DVIVACANA|पुनर्भ्वौ
+6.4.84v|N|काराभू PUMS PRATHAMA DVIVACANA|काराभ्वौ
+6.4.114v|W|दरिद्रा अच्|दरिद्र
+6.4.148v|N|कुड्य NAPUMSAKA PRATHAMA DVIVACANA|कुड्ये
+6.4.148v|N|काण्ड NAPUMSAKA PRATHAMA DVIVACANA|काण्डे
+6.4.148v|N|सौर्य NAPUMSAKA PRATHAMA DVIVACANA|सौर्ये
+7.1.72v|N|बहूर्ज् NAPUMSAKA PRATHAMA BAHUVACANA|बहूर्जि बहूर्ञ्जि
+7.2.13v|V|सम् डुकृञ् LIT PARASMAIPADA UTTAMA DVIVACANA|सञ्चकृव
+7.2.29v|K|- हृषुँ KTA :VISMAYA|हृष्ट हृषित
+7.2.29v|K|- 04.0142 KTA :VISMAYA|हृष्ट हृषित
+7.2.59v|V|- वृतुँ LRT ATMANEPADA PRATHAMA EKAVACANA|वर्तिष्यते
+7.2.60v|V|- कृपूँ LRT PARASMAIPADA PRATHAMA EKAVACANA|कल्प्स्यति
+7.2.60v|V|- कृपूँ LRT ATMANEPADA PRATHAMA EKAVACANA|कल्पिष्यते कल्प्स्यते
+7.2.107|N|अदस् PUMS PRATHAMA EKAVACANA|असौ
+7.2.107v|N|अदकस् PUMS PRATHAMA EKAVACANA|असकौ असुकः
+7.2.107v|N|अदकस् STRI PRATHAMA EKAVACANA|असकौ
+7.2.107v|N|अदकस् PUMS DVITIYA EKAVACANA|अमुकम्
+7.3.46v|T|सुनय कन्|सुनयक
+7.3.107v|N|अम्बिका STRI PRATHAMA EKAVACANA SAMBUDDHI|अम्बिके
+7.3.107v|N|अम्बाडा STRI PRATHAMA EKAVACANA SAMBUDDHI|अम्बाडे
+7.3.107v|N|अक्का STRI PRATHAMA EKAVACANA SAMBUDDHI|अक्क
+7.3.107v|N|अम्बा STRI PRATHAMA EKAVACANA SAMBUDDHI|अम्ब
+7.3.107v|N|अम्बाला STRI PRATHAMA EKAVACANA SAMBUDDHI|अम्बाले
+8.2.80v|N|अदस् NAPUMSAKA PRATHAMA EKAVACANA|अदः
+8.3.38v|C|प्रातः कल्प|प्रातःकल्प
+8.3.38v|T|पयस् कल्पप्|पयस्कल्प
+8.3.97v|C|सव्ये स्थृ|सव्येष्ठृ
+8.3.97v|C|परमे स्थिन्|परमेष्ठिन्
+8.3.101|T|सर्पिस् तरप्|सर्पिष्टर
+8.3.101v|T|भिन्द्युः =VIBHAJYA :TINGANTA|भिन्द्युस्तराम्
+8.3.101v|T|छिन्द्युः =VIBHAJYA :TINGANTA|छिन्द्युस्तराम्
+8.3.116v|V|परि षहँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|पर्यसीषहत्
+8.3.116v|V|परि षिवुँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|पर्यसीषिवत्
+8.3.116v|V|नि षिवुँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|न्यसीषिवत्
+8.3.116v|V|वि षहँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|व्यसीषहत्
+8.3.116v|V|परि स्तन्भुँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|पर्यतस्तम्भत्
+8.4.1v|N|पितृ PUMS SASTHI BAHUVACANA|पितॄणाम्
+8.4.1v|N|चतुर् STRI SASTHI BAHUVACANA|चतसृणाम्
+8.4.1v|N|मातृ STRI SASTHI BAHUVACANA|मातॄणाम्
+8.4.1v|N|तिसृ STRI SASTHI BAHUVACANA|तिसृणाम्
+8.4.1v|N|त्रि STRI SASTHI BAHUVACANA|तिसृणाम्
+1.1.28|N|उत्तरपूर्वा STRI CHATURTHI EKAVACANA|उत्तरपूर्वायै
+1.1.29|N|प्रियविश्व PUMS CHATURTHI EKAVACANA|प्रियविश्वाय
+1.1.31|N|पूर्वापर PUMS SASTHI BAHUVACANA|पूर्वापराणाम्
+1.1.40|C|कृत्वा अत्र|कृत्वात्र
+1.1.74|T|तद् छ|तदीय
+1.1.74|T|त्यद् छ|त्यदीय
+1.1.75|T|एणीपचन छ|एणीपचनीय
+1.1.75|T|गोनर्द छ|गोनर्दीय
+1.3.15|V|वि+अति गमॢँ LAT PARASMAIPADA PRATHAMA BAHUVACANA :KARMA_VYATIHARA|व्यतिगच्छन्ति
+1.3.15|V|वि+अति हनँ LAT PARASMAIPADA PRATHAMA BAHUVACANA :KARMA_VYATIHARA|व्यतिघ्नन्ति
+1.3.46|V|प्रति 09.0043 LAT ATMANEPADA PRATHAMA EKAVACANA|प्रतिजानीते
+1.3.46|V|सम् 09.0043 LAT ATMANEPADA PRATHAMA EKAVACANA|संजानीते
+1.3.58|V|अनु 09.0043 LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|अनुजिज्ञासति
+1.3.59|V|आङ् श्रु LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|आशुश्रूषति
+1.3.59|V|प्रति श्रु LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|प्रतिशुश्रूषति
+1.3.67|V|आङ् रुहँ LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|आरोहयते
+1.3.70|V|आङ् 04.0034 LAT ATMANEPADA PRATHAMA EKAVACANA णिच् :SAMMANANA|आलापयते
+1.3.72|V|- डुपचँष् LAT ATMANEPADA PRATHAMA EKAVACANA|पचते
+1.3.72|V|- यजँ LAT ATMANEPADA PRATHAMA EKAVACANA|यजते
+1.3.74|V|- डुकृञ् LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|कारयते
+1.3.78|V|- या LAT PARASMAIPADA PRATHAMA EKAVACANA|याति
+1.3.78|V|- विशँ LAT PARASMAIPADA PRATHAMA EKAVACANA|विशति
+1.3.88|V|- आसँ LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्|आसयति
+1.3.88|V|- शीङ् LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्|शाययति
+1.3.89|V|- 01.1074 LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|पाययते
+1.3.89|V|- दमुँ LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|दमयते
+1.3.89|V|- नृतीँ LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|नर्तयते
+1.3.89|V|- रुचँ LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|रोचयते
+1.3.89|V|परि मुहँ LAT ATMANEPADA PRATHAMA EKAVACANA णिच्|परिमोहयते
+1.3.90|V|- निद्रा LAT PARASMAIPADA PRATHAMA EKAVACANA =BHAVA|निद्रायति
+1.3.90|V|- लोहित LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|लोहितायते
+1.3.90|V|- लोहित LAT PARASMAIPADA PRATHAMA EKAVACANA =BHAVA|लोहितायति
+3.1.12|V|- उन्मनस् LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|उन्मनायते
+3.1.12|V|- भृश LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|भृशायते
+3.1.12|V|- शीघ्र LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|शीघ्रायते
+3.1.12|V|- सुमनस् LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|सुमनायते
+3.1.135|W|09.0002 क|प्रिय
+3.1.135|W|09.0043 क|ज्ञ
+3.1.135|W|कॄ क|किर
+3.1.135|W|बुधँ क|बुध
+3.1.135|W|वि>क्षिपँ क|विक्षिप
+3.1.13v|V|- नील LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|नीलायते
+3.1.13|V|- पटपटा LAT PARASMAIPADA PRATHAMA EKAVACANA =BHAVA|पटपटायति
+3.1.13|V|- वर्मन् LAT ATMANEPADA PRATHAMA EKAVACANA =BHAVA|वर्मायते
+3.1.50|V|- गुपूँ LUNG PARASMAIPADA MADHYAMA DVIVACANA :CHANDAS|अजूगुपतम्
+3.1.94|W|क्षिपँ क|क्षिप
+3.1.94|W|क्षिपँ ण्वुल्|क्षेपक
+3.2.106|K|- 05.0005 KANAC|चिक्यान
+3.2.106|K|- डुकृञ् KANAC|चक्राण
+3.2.106|K|- षुञ् KANAC|सुषुवाण
+3.4.46|V|- 01.0781 LAT PARASMAIPADA PRATHAMA EKAVACANA|कषति
+3.4.46|V|- कषँ LAT PARASMAIPADA PRATHAMA EKAVACANA|कषति
+6.4.85|N|प्रतिभू PUMS PRATHAMA BAHUVACANA|प्रतिभुवः
+6.4.85|N|प्रतिभू PUMS PRATHAMA DVIVACANA|प्रतिभुवौ
+6.4.85|N|सुधी PUMS PRATHAMA BAHUVACANA|सुधियः
+6.4.85|N|सुधी PUMS PRATHAMA DVIVACANA|सुधियौ
+8.3.56|C|जला साट्|जलाषाड्
+8.3.86|C|अभिनिस् स्तान +SHABDA_SAMJNA|अभिनिष्टान
+8.4.51|C|अर्क अत्र|अर्कात्र
+# Sūtras whose files said that a part of them was not done.
+7.1.64|K|- डुलभँष् NAMUL|लम्भम् लाभम्
+7.1.61|K|- जभीँ NVUL|जम्भक
+7.1.67|K|- डुलभँष् GHAN|लाभ
+7.2.28|K|- रुषँ KTA|रुष्ट रुषित
+7.4.80|V|- पूङ् LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|पिपावयिषति
+7.3.95|V|- तु LAT PARASMAIPADA PRATHAMA EKAVACANA|तौति तवीति
+7.2.28|K|- ञित्वराँ KTA|तूर्ण त्वरित
+7.1.68|K|सु डुलभँष् GHAN|सुलाभ
+7.1.63|K|आङ् रभँ NVUL|आरम्भक
+7.1.64|K|- डुलभँष् TRC|लब्धृ
+7.4.80|V|- भू LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|बिभावयिषति
+7.1.67|K|प्र डुलभँष् GHAN|प्रलम्भ
+2.4.54|K|आङ् चक्षिङ् TRC|आख्यातृ आक्शातृ
+7.1.64|K|- डुलभँष् NVUL|लम्भक
+7.1.61|K|- रधँ NVUL|रन्धक
+7.1.65|W|डुलभँष् यत्|लभ्य
+7.1.63|K|आङ् रभँ GHAN|आरम्भ
+7.2.78|V|- ईशँ LAT ATMANEPADA MADHYAMA BAHUVACANA|ईशिध्वे
+7.2.78|V|- ईडँ LOT ATMANEPADA MADHYAMA BAHUVACANA|ईडिध्वम्
+7.1.9|N|वृक्ष PUMS TRTIYA BAHUVACANA|वृक्षैः
+8.3.65|V|अभि षिचँ LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|अभिषिषिक्षति
+7.4.80|V|- भू LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|बुभूषति
+2.4.54|V|आङ् चक्षिङ् LRT PARASMAIPADA PRATHAMA EKAVACANA|आख्यास्यति
+7.4.80|V|- रु LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|रिरावयिषति
+8.3.65|V|अभि षुञ् LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्|अभिषावयति
+7.4.80|V|- हु LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|जुहावयिषति
+7.4.80|V|- यु LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|यियावयिषति
+7.4.80|V|- लूञ् LAT PARASMAIPADA PRATHAMA EKAVACANA णिच्+सन्|लिलावयिषति
+7.1.69|V|- डुलभँष् LUNG ATMANEPADA PRATHAMA EKAVACANA KARMANI|अलाभि अलम्भि
+8.3.70|V|परि षिवुँ LANG PARASMAIPADA PRATHAMA EKAVACANA|पर्यषीव्यत् पर्यसीव्यत्
+8.2.79|T|धुर् यत्|धुर्य
+6.4.174|T|हिरण्य मयट्|हिरण्मय
+8.2.79|T|दिव् यत्|दिव्य
+6.4.174|T|इक्ष्वाकु अण्|ऐक्ष्वाक
+6.3.109v|T|षष् =VIDHA|षोढा षड्धा
+7.1.69|V|प्र डुलभँष् LUNG ATMANEPADA PRATHAMA EKAVACANA KARMANI|प्रालम्भि !प्रालाभि
+7.2.28|K|सम् 01.0741 KTA|संघुष्ट संघुषित
+7.2.28|K|आङ् स्वनँ KTA|आस्वान्त आस्वनित
+7.2.28|K|आङ् स्वनँ KTA :MANAS_ARTHA|आस्वान्त आस्वनित
+7.2.18|K|- स्वनँ KTA :MANAS_ARTHA|स्वान्त
+7.2.18|K|- स्वनँ KTA|स्वनित
+8.2.79|N|प्रतिदिवन् PUMS TRTIYA EKAVACANA|प्रतिदीव्ना
+8.2.79|N|प्रतिदिवन् PUMS CHATURTHI EKAVACANA|प्रतिदीव्ने
+8.2.79|N|प्रतिदिवन् PUMS PRATHAMA EKAVACANA|प्रतिदिवा
+6.4.137|N|यज्वन् PUMS TRTIYA EKAVACANA|यज्वना
+6.4.133|N|मघवन् PUMS TRTIYA EKAVACANA|मघोना
+8.3.70|K|परि षिञ् KTA|परिषित
+8.3.70|K|नि षिञ् KTA|निषित
+8.3.70|K|वि षिञ् KTA|विषित
+8.3.70|W|परि>षिञ् अच्|परिषय
+8.3.70|W|नि>षिञ् अच्|निषय
+8.3.70|W|वि>षिञ् अच्|विषय
+8.3.65|V|अभि सेना LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|अभिषेणयति
+8.3.65|V|परि सेना LAT PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|परिषेणयति
+8.3.63|V|अभि सेना LANG PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|अभ्यषेणयत्
+8.3.63|V|परि सेना LANG PARASMAIPADA PRATHAMA EKAVACANA =NAMA_KARANA|पर्यषेणयत्
+7.2.78|V|- 04.0044 LAT ATMANEPADA MADHYAMA EKAVACANA :CHANDAS|जनिषे
+7.2.78|V|- 04.0044 LAT ATMANEPADA MADHYAMA BAHUVACANA :CHANDAS|जनिध्वे
+7.2.78|V|- 04.0044 LOT ATMANEPADA MADHYAMA BAHUVACANA :CHANDAS|जनिध्वम्
+7.2.78|V|- 04.0044 LOT ATMANEPADA MADHYAMA EKAVACANA :CHANDAS|जनिष्व
+7.2.78|V|- 04.0044 LAT ATMANEPADA MADHYAMA EKAVACANA|जायसे
+7.3.95|V|- शमुँ LOT ATMANEPADA MADHYAMA BAHUVACANA :CHANDAS|शमीध्वम् शाम्यध्वम्
+7.3.95|V|अभि 01.0536 LAT PARASMAIPADA PRATHAMA EKAVACANA :CHANDAS|अभ्यमीति अभ्यमति
+3.1.134|W|नञ्-टुयाचृँ णिनिँ|अयाचिन्
+3.1.134|W|नञ्-वि>आङ्>हृञ् णिनिँ|अव्याहारिन्
+3.1.134|W|नञ्-सम्>वि>आङ्>हृञ् णिनिँ|असंव्याहारिन्
+3.1.134|W|नञ्-व्रजँ णिनिँ|अव्राजिन्
+3.1.134|W|नञ्-वदँ णिनिँ|अवादिन्
+3.1.134|W|नञ्-वसँ णिनिँ|अवासिन्
+3.1.134|W|नञ्-डुकृञ् णिनिँ =KARTR :ACITTA|अकारिन्
+3.1.134|W|नञ्-हृञ् णिनिँ =KARTR :ACITTA|अहारिन्
+3.1.134|W|नञ्-वि>णीञ् णिनिँ =KARTR :ACITTA|अविनायिन्
+3.1.134|W|नञ्-वि>शीङ् णिनिँ =KARTR :ACITTA|अविशायिन्
+6.1.45|V|- ग्लै LRT PARASMAIPADA PRATHAMA EKAVACANA|ग्लास्यति
+6.4.133|N|युवन् PUMS TRTIYA EKAVACANA|यूना
+6.4.134|N|पीवन् PUMS TRTIYA EKAVACANA|पीव्ना
+6.4.137|N|पर्वन् NAPUMSAKA TRTIYA EKAVACANA|पर्वणा
+5.4.141|C|षष् दन्त|षड्दन्त
+8.2.8|N|चर्मन् NAPUMSAKA SAPTAMI EKAVACANA :CHANDAS|चर्मन्
+8.2.8|N|व्योमन् NAPUMSAKA SAPTAMI EKAVACANA :CHANDAS|व्योमन्
+7.3.95|V|- स्तु LING PARASMAIPADA PRATHAMA EKAVACANA|स्तुयात्
+7.1.89|N|पुंस् PUMS PRATHAMA EKAVACANA|पुमान्
+7.1.89|N|पुंस् PUMS PRATHAMA DVIVACANA|पुमांसौ
+7.1.89|N|पुंस् PUMS TRTIYA EKAVACANA|पुंसा
+7.1.89|N|पुंस् PUMS SAPTAMI BAHUVACANA|पुंसु
+7.3.95|V|- 02.0038 LING PARASMAIPADA PRATHAMA EKAVACANA|स्तुयात् स्तुवीयात्
+7.3.95|V|- 02.0028 LING PARASMAIPADA PRATHAMA EKAVACANA|रुयात् रुवीयात्
+7.3.95|V|- 02.0029 LING PARASMAIPADA PRATHAMA DVIVACANA|तुयाताम् तुवीयाताम्
+7.3.95|V|- 02.0038 LING PARASMAIPADA PRATHAMA BAHUVACANA|स्तुयुः स्तुवीयुः
+7.3.95|V|- 02.0038 LING ATMANEPADA PRATHAMA EKAVACANA|स्तुवीत
+# Vārttikas that no test had used, the feminines before तर (6.3.43–6.3.45), and the definitions and rules of reading that no test named, with the examples of the Kāśikā.
+1.1.21|N|इदम् PUMS TRTIYA DVIVACANA|आभ्याम्
+1.1.36v|N|तृतीया STRI CHATURTHI EKAVACANA|तृतीयस्यै तृतीयायै
+1.1.36v|N|द्वितीय PUMS PRATHAMA BAHUVACANA|द्वितीयाः !द्वितीये
+1.1.36v|N|द्वितीय PUMS SAPTAMI EKAVACANA|द्वितीयस्मिन् द्वितीये
+1.1.36v|N|द्वितीय PUMS CHATURTHI EKAVACANA|द्वितीयस्मै द्वितीयाय
+1.1.36v|N|तृतीय PUMS CHATURTHI EKAVACANA|तृतीयस्मै तृतीयाय
+1.1.36v|N|द्वितीय PUMS PANCHAMI EKAVACANA|द्वितीयस्मात् द्वितीयात्
+1.1.44|V|- टुओँश्वि LIT PARASMAIPADA PRATHAMA EKAVACANA|शुशाव शिश्वाय
+1.1.45|K|- यजँ KTA|इष्ट
+1.1.45|K|- वचँ KTA|उक्त
+1.1.51|V|- गॄ LAT PARASMAIPADA PRATHAMA EKAVACANA|गिरति
+1.1.51|V|- कॄ LAT PARASMAIPADA PRATHAMA EKAVACANA|किरति
+1.1.52|N|यद् PUMS PRATHAMA EKAVACANA|यः
+1.1.52|N|तद् PUMS PRATHAMA EKAVACANA|सः
+1.1.54|W|आसँ शानच्|आसीन
+1.1.58|V|- शिषॢँ LOT PARASMAIPADA MADHYAMA EKAVACANA|शिण्ढि
+1.1.58|V|- अदँ LIT PARASMAIPADA PRATHAMA DVIVACANA|जक्षतुः
+1.1.63|V|- हु LAT PARASMAIPADA PRATHAMA DVIVACANA|जुहुतः
+1.1.63|V|- मृजूँ LAT PARASMAIPADA PRATHAMA DVIVACANA|मृष्टः
+1.1.64|V|- डुपचँष् LAT ATMANEPADA PRATHAMA EKAVACANA|पचते
+1.1.64|V|- डुपचँष् LAT ATMANEPADA PRATHAMA DVIVACANA|पचेते
+1.1.72|W|चिञ् अच्|चय
+1.1.72|W|जि अच्|जय
+1.1.73v|T|वृद्धाम्भि =TASYEDAM|वृद्धाम्भीय
+1.1.73v|T|घृतरौढि =TASYEDAM|घृतरौढीय
+1.1.73v|T|वृद्धकाश्यप =TASYEDAM|वृद्धकाश्यपीय
+1.1.73v|T|ओदनपाणिनि =TASYEDAM|ओदनपाणिनीय
+1.2.6v|V|- ग्रन्थँ LIT PARASMAIPADA PRATHAMA DVIVACANA|ग्रेथतुः
+1.2.6v|V|- श्रन्थँ LIT PARASMAIPADA PRATHAMA DVIVACANA|श्रेथतुः
+1.3.22v|V|आङ् ष्ठा LAT ATMANEPADA PRATHAMA EKAVACANA :PRATIJNANA|आतिष्ठते
+1.4.10|K|- भिदिँर् TRC|भेत्तृ
+1.4.10|K|- छिदिँर् TRC|छेत्तृ
+1.4.12|V|- ऊहँ LIT ATMANEPADA PRATHAMA EKAVACANA|ऊहाञ्चक्रे
+1.4.12|V|- ईहँ LIT ATMANEPADA PRATHAMA EKAVACANA|ईहाञ्चक्रे
+1.4.65v|W|अन्तर्>डुधाञ् कि|अन्तर्धि
+1.4.100|V|- आसँ LAT ATMANEPADA PRATHAMA EKAVACANA|आस्ते
+1.4.101|V|- डुपचँष् LAT PARASMAIPADA UTTAMA EKAVACANA|पचामि
+1.4.102|V|- डुपचँष् LAT PARASMAIPADA MADHYAMA BAHUVACANA|पचथ
+1.4.103|N|वृक्ष PUMS PRATHAMA DVIVACANA|वृक्षौ
+2.4.28v|T|पैङ्गाक्षीपुत्र =DEVATA|पैङ्गाक्षीपुत्रीय
+2.4.28v|T|शतरुद्र =DEVATA|शतरुद्रीय शतरुद्रिय
+2.4.34v|N|एनद् NAPUMSAKA DVITIYA EKAVACANA|एनत्
+2.4.34v|N|इदम् NAPUMSAKA DVITIYA EKAVACANA :ANVADESHA|एनत्
+2.4.54v|K|वि चक्षिङ् LYUT|विचक्षण
+2.4.54v|K|परि चक्षिङ् LYUT|परिचक्षण
+3.1.10v|V|- पर्यङ्क LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|पर्यङ्कीयति
+3.1.20v|V|सम् चीवर LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|संचीवरयते सञ्चीवरयते
+3.1.20v|V|उद् पुच्छ LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|उत्पुच्छयते
+3.1.20v|V|परि पुच्छ LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|परिपुच्छयते
+3.1.20v|V|सम् भाण्ड LAT ATMANEPADA PRATHAMA EKAVACANA =NAMA_KARANA|संभाण्डयते सम्भाण्डयते
+3.1.110v|W|पाणि-सृजँ ण्यत् =KRTYA|पाणिसर्ग्य
+3.1.110v|W|सम्>अव>सृजँ ण्यत् =KRTYA|समवसर्ग्य
+3.1.143v|W|भू ण =KARTR|भाव
+3.1.145v|W|रन्जँ ष्वुन्|रजक
+3.2.5v|W|शोक-अप>णुदँ अण्|शोकापनोद
+3.2.5v|W|तुन्द-परि>मृजूँ अण्|तुन्दपरिमार्ज
+3.2.5v|W|शोक-अप>णुदँ क|शोकापनुद
+3.2.13v|W|स्तम्ब-रमुँ अच्|स्तम्बेरम
+3.2.60v|W|अन्य-दृशिँर् क्विन्|अन्यादृश्
+3.2.71v|N|श्वेतवस् PUMS PRATHAMA EKAVACANA|श्वेतवाः
+3.2.71v|N|श्वेतवाह् PUMS PRATHAMA DVIVACANA|श्वेतवाहौ
+3.2.71v|N|श्वेतवस् PUMS TRTIYA DVIVACANA|श्वेतवोभ्याम्
+3.2.71v|N|श्वेतवाह् PUMS TRTIYA DVIVACANA|श्वेतवोभ्याम्
+3.2.71v|N|श्वेतवाह् PUMS PRATHAMA EKAVACANA|श्वेतवाः
+3.2.71v|N|उक्थशास् PUMS PRATHAMA EKAVACANA|उक्थशाः
+3.2.71v|N|पुरोडाश् PUMS PRATHAMA EKAVACANA|पुरोडाः
+3.2.71v|N|श्वेतवाह् PUMS TRTIYA BAHUVACANA|श्वेतवोभिः
+3.3.94v|K|- राधँ KTIN|राद्धि
+3.3.94v|K|- गॄ KTIN|गीर्णि
+3.3.94v|K|- दीपीँ KTIN|दीप्ति
+3.3.94v|K|- जॄष् KTIN|जीर्णि
+3.3.94v|K|- स्रन्सुँ KTIN|स्रस्ति
+3.3.94v|K|- ध्वन्सुँ KTIN|ध्वस्ति
+3.3.94v|K|- डुलभँष् KTIN|लब्धि
+3.3.94v|K|- कॄ KTIN|कीर्णि
+3.3.94v|K|- आपॢँ KTIN|आप्ति
+3.3.94v|K|- शॄ KTIN|शीर्णि
+3.3.94v|K|- लूञ् KTIN|लूनि
+4.1.53v|N|प्रवृद्धविलूनी STRI PRATHAMA EKAVACANA|प्रवृद्धविलूनी
+4.1.85v|T|यम =TASYEDAM|याम्य
+4.1.85v|T|वाच् =TASYEDAM :CHANDAS|वाच्य
+4.1.85v|T|पितृमत् =TASYEDAM :CHANDAS|पैतृमत्य
+4.1.85v|T|मति =TASYEDAM :CHANDAS|मात्य
+4.1.96v|T|बाहु =APATYA|बाहवि
+4.1.96v|T|श्वशुर =APATYA :SAMJNA|श्वाशुरि
+4.1.96v|T|जम्ब =APATYA|जाम्बि
+4.1.96v|T|श्वशुर =APATYA|श्वशुर्य
+4.1.96v|T|उपबाहु =APATYA|औपबाहवि
+4.2.8v|T|अग्नि ढक् |आग्नेय
+4.3.88v|T|गुणमुख्य अण्|गौणमुख्य
+4.3.166v|T|मल्लिका =VIKARA :PUSHPA_MULA|मल्लिका
+4.3.166v|T|कदम्ब =VIKARA :PUSHPA_MULA|कदम्ब
+4.3.166v|T|बृहती =VIKARA :PUSHPA_MULA|बृहती
+4.4.60v|T|अस्ति =MATI|आस्तिक
+4.4.128v|T|इष् =MATVARTHA :CHANDAS :MASA_TANU|इष
+4.4.128v|T|तपस् =MATVARTHA :CHANDAS :MASA_TANU|तपस् तपस्य
+4.4.128v|T|शुच् =MATVARTHA :CHANDAS :MASA_TANU|शुचि
+4.4.128v|T|ऊर्ज् =MATVARTHA :CHANDAS :MASA_TANU|ऊर्ज
+4.4.128v|T|मधु =MATVARTHA :CHANDAS :MASA_TANU|मधु माधव मधव्य
+4.4.140v|T|छन्दस् =SVARTHA :CHANDAS|छन्दस्य
+4.4.140v|T|वसु =SVARTHA :CHANDAS|वसव्य
+5.1.30v|T|बहुनिष्क =KRITA :DVIGU :PARIMANA_VACANA|बहुनिष्क बहुनैष्किक
+5.1.33v|T|अध्यर्धकाकिणी =KRITA|अध्यर्धकाकिणीक
+5.1.33v|T|द्विकाकिणी =KRITA :DVIGU|द्विकाकिणीक
+5.1.47v|T|पञ्चन् =ASMIN_DIYATE|पञ्चक
+5.2.37v|T|विंशति =ASYA_PARIMANA :CHANDAS|विंशिन्
+5.2.46v|T|त्रिंशत् =ADHIKA_ASMIN|त्रिंश
+5.2.46v|T|एकत्रिंशत् =ADHIKA_ASMIN|एकत्रिंश
+5.2.129v|T|वात इनिँ|वातकिन्
+5.2.129v|T|पिशाच इनिँ|पिशाचकिन्
+5.2.135v|T|धान्यार्थ इनिँ|धान्यार्थिन्
+5.2.135v|T|अर्थ इनिँ|अर्थिन्
+5.4.44v|T|पार्श्व तसिँ|पार्श्वतः
+5.4.44v|T|आदि तसिँ|आदितः
+5.4.44v|T|मध्य तसिँ|मध्यतः
+5.4.44v|T|पृष्ठ तसिँ|पृष्ठतः
+6.1.6|V|- जक्षँ LAT PARASMAIPADA PRATHAMA BAHUVACANA|जक्षति
+6.1.6|V|- चकासृँ LAT PARASMAIPADA PRATHAMA BAHUVACANA|चकासति
+6.1.6|V|- दरिद्रा LAT PARASMAIPADA PRATHAMA BAHUVACANA|दरिद्रति
+6.1.12v|W|हनँ अच्|घनाघन हन
+6.1.14v|N|गार्गी STRI PRATHAMA EKAVACANA|गार्गी
+6.1.64v|V|- षोडन् LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|षोडीयति
+6.1.72|S|दधि अत्र|दध्यत्र
+6.1.72|S|मधु अत्र|मध्वत्र
+6.1.85|N|वृक्ष PUMS PRATHAMA DVIVACANA|वृक्षौ
+6.3.35v|T|पट्वी =PRAKARAVACANA :STRYANTA|पटुजातीय
+6.3.35v|T|दर्शनीया =VIBHAJYA :STRYANTA|दर्शनीयतर
+6.3.35v|T|वृकी =PRASHASTA|वृकीरूप
+6.3.35v|T|दर्शनीया =PRASHASTA :STRYANTA|दर्शनीयरूप
+6.3.35v|T|दर्शनीया =YAPYA :STRYANTA|दर्शनीयपाश
+6.3.35v|T|दर्शनीया =ISHADASAMAPTI :STRYANTA|दर्शनीयकल्प दर्शनीयदेश्य दर्शनीयदेशीय
+6.3.35v|T|दर्शनीया =ATISHAYANA :STRYANTA|दर्शनीयतम
+6.3.35v|T|पट्वी =TASYA_BHAVA :STRYANTA|पटुत्व पटुता
+6.3.43|T|पट्वी =PRASHASTA :STRYANTA|पट्विरूप
+6.3.43|T|आमलकी =VIBHAJYA :STRYANTA|आमलकीतर
+6.3.43|T|ब्राह्मणी =VIBHAJYA :STRYANTA|ब्राह्मणितर
+6.3.43|T|ब्राह्मणी =ATISHAYANA :STRYANTA|ब्राह्मणितम
+6.3.44|T|स्त्री =VIBHAJYA :STRYANTA|स्त्रीतर स्त्रितर
+6.3.45|T|ब्रह्मबन्धू =VIBHAJYA :STRYANTA|ब्रह्मबन्धूतर ब्रह्मबन्धुतर
+6.3.45|T|श्रेयसी =VIBHAJYA :STRYANTA|श्रेयसीतर श्रेयसितर
+6.3.45|T|विदुषी =VIBHAJYA :STRYANTA|विदुषितर विदुषीतर विद्वत्तर
+6.3.45|T|श्रेयसी =VIBHAJYA :STRYANTA|श्रेयस्तर
+6.3.46v|C|महत् घास|महद्घास
+6.3.114|S|गो अग्रम्|गवाग्रम्
+6.4.84v|N|काराभू STRI PRATHAMA DVIVACANA|काराभ्वौ
+6.4.84v|N|काराभू STRI PRATHAMA BAHUVACANA|काराभ्वः
+6.4.106v|V|आङ् 08.0001 LOT PARASMAIPADA MADHYAMA EKAVACANA :CHANDAS|आतनुहि आतनु
+6.4.120v|W|मनँ वुन् =KARTR :ASHIH|मेनक
+6.4.120v|V|- णशँ LUNG PARASMAIPADA UTTAMA EKAVACANA|अनशम् अनेशम्
+6.4.149v|T|अन्तिक तमप्|अन्तिकतम अन्तितम अन्तम
+6.4.149v|T|अन्तिक तसिँ|अन्तितः
+7.2.9v|K|उप ष्णिहँ KTIN|उपस्निहिति
+7.2.9v|K|नि कुचँ KTIN|निकुचिति
+7.2.13v|V|- डुकृञ् LIT PARASMAIPADA UTTAMA DVIVACANA|चकृव
+7.2.29v|K|- हृषँ KTA :VISMAYA|हृष्ट हृषित
+7.2.36v|K|- क्रमुँ TRC|क्रमितृ
+7.2.36v|K|उप क्रमुँ TRC :ADIKARMAN|उपक्रन्तृ
+7.2.36v|K|निस् क्रमुँ TRC :ADIKARMAN|निष्क्रमितृ
+7.2.36v|K|प्र क्रमुँ TRC :ADIKARMAN|प्रक्रन्तृ
+7.2.59v|K|- वृतुँ TRC|वर्तितृ
+7.2.68v|K|- दृशिँर् KVASU :CHANDAS|ददृशिवस् ददृश्वस्
+7.3.3v|T|त्र्यलिन्द =TATRA_BHAVA :PADANTA_YAN|त्रैयलिन्द
+7.3.3v|T|पूर्वत्र्यलिन्द =TATRA_BHAVA :PADANTA_YAN :PRACYA_DESHA :DIK_PURVA|पूर्वत्रैयलिन्द
+7.3.8v|T|श्वगण =CARATI|श्वागणिक
+7.3.10|T|अपरहेमन्त =TATRA_BHAVA :AVAYAVA_VACANA|अपरहैमन
+7.3.10|T|पूर्ववर्षा =TATRA_BHAVA :AVAYAVA_VACANA|पूर्ववार्षिक
+7.3.107v|N|देवता STRI PRATHAMA EKAVACANA SAMBUDDHI :CHANDAS|देवत देवते
+7.3.107v|N|देवता STRI SAPTAMI EKAVACANA :CHANDAS|देवते देवतायाम्
+7.3.107v|N|अम्बाडा STRI PRATHAMA EKAVACANA SAMBUDDHI :CHANDAS|अम्बाड अम्बाडे
+7.3.107v|N|गार्गीमातृ PUMS PRATHAMA EKAVACANA SAMBUDDHI|!गार्गीमात
+7.3.107v|N|गार्गीमातृ PUMS PRATHAMA EKAVACANA SAMBUDDHI :PRASHAMSA|गार्गीमात
+7.3.109v|N|अम्बा STRI PRATHAMA EKAVACANA SAMBUDDHI|अम्ब
+7.4.3v|V|- भणँ LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|अबीभणत् अबभाणत्
+7.4.10v|V|- स्मृ LIT PARASMAIPADA PRATHAMA EKAVACANA|सस्मार
+7.4.10v|V|- स्वृ LIT PARASMAIPADA PRATHAMA EKAVACANA|सस्वार
+7.4.35v|V|- पुत्र LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् :CHANDAS|पुत्रीयति
+7.4.35v|V|- जन LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच् :CHANDAS|जनीयति
+7.4.35v|V|- पुत्र LAT PARASMAIPADA PRATHAMA EKAVACANA क्यच्|पुत्रीयति
+7.4.41v|K|सम् शो KTA|संशित संशात
+7.4.41v|K|सम् शो KTA :VRATA|संशित !संशात
+7.4.54v|V|प्र डुमिञ् LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|प्रमित्सति
+7.4.54v|V|- मीञ् LAT PARASMAIPADA PRATHAMA EKAVACANA सन्|मित्सति
+7.4.90v|V|- ओँव्रस्चूँ LAT ATMANEPADA PRATHAMA EKAVACANA यङ्|वरीवृश्च्यते
+8.2.17v|T|रथिन् =VIBHAJYA :CHANDAS|रथीतर
+8.2.35v|K|- ग्रहँ TRC :CHANDAS|ग्रभीतृ ग्रहीतृ
+8.2.35v|V|- हृञ् LIT ATMANEPADA PRATHAMA BAHUVACANA :CHANDAS|जभ्रिरे जह्रिरे
+8.2.35v|K|- ग्रहँ TRC|ग्रहीतृ !ग्रभीतृ
+# Vārttikas with the Kāśikā's examples, second batch
+2.4.28v|T|शतरुद्र =DEVATA :CHANDAS|शतरुद्रीय शतरुद्रिय
+3.1.17v|V|- अटा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|अटायते
+3.1.17v|V|- अट्टा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|अट्टायते
+4.2.104v|T|उत्तर =JATA|औत्तराह
+4.2.104v|T|अरण्य =JATA|आरण्य
+4.2.104v|T|दूर =JATA|दूरेत्य
+4.2.129v|T|अरण्य =JATA :MANUSHYA|आरण्यक
+4.3.60v|T|समान =TATRA_BHAVA|सामानिक
+4.3.60v|T|समानग्राम =TATRA_BHAVA|सामानग्रामिक
+5.1.126v|T|वणिज् =TASYA_BHAVA|वणिज्य
+5.1.126v|T|दूत =TASYA_BHAVA|दूत्य
+5.2.33v|T|क्लिन्न ल|चिल्ल पिल्ल
+5.2.135v|T|धान्यार्थ =MATVARTHA|धान्यार्थिन्
+6.3.21v|T|अमुष्य =APATYA|आमुष्यायण
+6.4.149v|T|अन्तिक =ATISHAYANA|अन्तम अन्तिकतम
+7.1.89v|N|पुंस् PUMS PRATHAMA EKAVACANA|पुमान्
+7.2.9v|W|नि>ग्रहँ क्तिन्|निगृहीति
+7.2.9v|W|नि>कुचँ क्तिन्|निकुचिति
+7.2.13v|V|सम् डुकृञ् LIT PARASMAIPADA UTTAMA DVIVACANA :SASUTKA :BHUSHANA|सञ्चस्करिव
+7.2.13v|V|सम् डुकृञ् LIT PARASMAIPADA UTTAMA BAHUVACANA :SASUTKA :BHUSHANA|सञ्चस्करिम
+7.4.3v|V|- 01.0514 LUNG PARASMAIPADA PRATHAMA EKAVACANA णिच्|अवीवणत् अववाणत्
+8.4.47v|N|षष् PUMS PRATHAMA BAHUVACANA :DVITVA_VISHESHA|षट् षट्ट्
+8.4.47v|N|तद् NAPUMSAKA PRATHAMA EKAVACANA :DVITVA_VISHESHA|तत् तत्त्
+8.4.47v|N|वाच् STRI PRATHAMA EKAVACANA :DVITVA_VISHESHA|वाक् वाक्क्
+8.4.47v|N|त्वच् STRI PRATHAMA EKAVACANA :DVITVA_VISHESHA|त्वक् त्वक्क्
+8.4.47v|N|वल्मीक PUMS PRATHAMA EKAVACANA :DVITVA_VISHESHA|वल्मीकः वल्म्मीकः
+8.4.47v|N|उल्का STRI PRATHAMA EKAVACANA :DVITVA_VISHESHA|उल्का उल्क्का
+8.4.47v|N|अप्सरस् STRI PRATHAMA EKAVACANA :DVITVA_VISHESHA|अप्सराः अप्स्सराः
+8.4.47v|S|+DVITVA_VISHESHA दधि अत्र|दध्यत्र दध्य्यत्र
+8.4.47v|S|+DVITVA_VISHESHA मधु अत्र|मध्वत्र मध्व्वत्र
+8.4.47v|N|वत्स PUMS PRATHAMA EKAVACANA :DVITVA_VISHESHA|वत्सः वत्स्सः
+8.4.47v|N|इक्षु PUMS PRATHAMA EKAVACANA :DVITVA_VISHESHA|इक्षुः इक्ष्षुः
+8.4.48v|S|+AKROSHA पुत्र पुत्रादिनी|पुत्रपुत्रादिनी !पुत्त्रपुत्रादिनी
+# 6.3.37–6.3.42, the feminines that stay as they are before पाश, कल्प and क्यङ्.
+6.3.37|T|मद्रिका =YAPYA :STRYANTA|मद्रिकापाश
+6.3.37|T|मद्रिका =ISHADASAMAPTI :STRYANTA|मद्रिकाकल्प मद्रकदेशीय
+6.3.37|V|- मद्रिका LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|मद्रिकायते
+6.3.38|T|दत्ता =YAPYA :STRYANTA :SAMJNA|दत्तापाश
+6.3.38|T|पञ्चमी =YAPYA :STRYANTA|पञ्चमीपाश
+6.3.38|V|- दत्ता LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् :STRYANTA :SAMJNA|दत्तायते
+6.3.38|V|- दत्ता LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|दत्तायते
+6.3.38|V|- पञ्चमी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|पञ्चमीयते
+6.3.39|T|माथुरी =YAPYA :STRYANTA :VRDDHI_NIMITTA_TADDHITA|माथुरीपाश
+6.3.39|T|माथुरी =VIBHAJYA :STRYANTA :VRDDHI_NIMITTA_TADDHITA|माथुरितर
+6.3.39|V|- माथुरी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|माथुरीयते
+6.3.40|T|दीर्घकेशी =YAPYA :STRYANTA|दीर्घकेशीपाश
+6.3.40|V|- दीर्घकेशी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् :STRYANTA|दीर्घकेशीयते
+6.3.40|V|- दीर्घकेशी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|दीर्घकेशीयते
+6.3.41|T|कठी =YAPYA :STRYANTA :JATI|कठीपाश
+6.3.41|V|- कठी LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ्|कठीयते
+6.3.42|T|पाचिका =PRAKARAVACANA :STRYANTA|पाचकजातीय
+# Vārttikas no test had quoted: the examples of the Kāśikā
+3.1.17v|V|- प्लुष्टा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|प्लुष्टायते
+3.1.17v|V|- प्रुष्टा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|प्रुष्टायते
+3.1.17v|V|- कोटा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|कोटायते
+3.1.17v|V|- पोटा LAT ATMANEPADA PRATHAMA EKAVACANA क्यङ् =NAMA_KARANA|पोटायते
+3.1.123v|W|उप>चिञ् ण्यत्|उपचाय्य
+5.2.135v|T|हिरण्यार्थ =MATVARTHA|हिरण्यार्थिन्
+6.1.76v|C|+CHANDAS विश्वजन छत्र|विश्वजनच्छत्र
+6.1.76v|C|विश्वजन छत्रम्|विश्वजनच्छत्रम् !विश्वजनछत्रम्
+6.1.76v|S|+CHANDAS न छायाम्|नच्छायाम् नछायाम्
+6.1.76v|C|+CHANDAS विश्वजन छत्रम्|विश्वजनच्छत्रम् विश्वजनछत्रम्
+6.1.79v|C|+ADHVA_PARIMANA गो यूति|गव्यूति
+6.1.79v|C|+CHANDAS गो यूति|गव्यूति
+6.4.34v|N|मित्रशिस् PUMS PRATHAMA DVIVACANA|मित्रशिषौ
+6.4.34v|N|मित्रशिस् PUMS PRATHAMA EKAVACANA|मित्रशीः
+7.2.13v|V|सम् डुकृञ् LIT PARASMAIPADA MADHYAMA EKAVACANA :BHUSHANA :SASUTKA|संचस्करिथ सञ्चस्करिथ
+7.3.8v|T|श्वाभस्त्रि अण्|श्वाभस्त्र
+8.2.18v|N|वार PUMS PRATHAMA EKAVACANA|वारः !वालः
+8.2.18v|N|वार PUMS PRATHAMA EKAVACANA :RALAYOR_VIKALPA|वारः वालः
+8.2.18v|N|मूर NAPUMSAKA PRATHAMA EKAVACANA :RALAYOR_VIKALPA|मूरम् मूलम्
+8.2.18v|N|कपिरक PUMS PRATHAMA EKAVACANA :SAMJNA|कपिरकः कपिलकः
+8.2.18v|N|असुर PUMS PRATHAMA EKAVACANA :RALAYOR_VIKALPA|असुरः असुलः
+8.2.18v|N|रघु NAPUMSAKA PRATHAMA EKAVACANA :RALAYOR_VIKALPA|रघु लघु
+8.2.18v|N|अङ्गुरि STRI PRATHAMA EKAVACANA :RALAYOR_VIKALPA|अङ्गुरिः अङ्गुलिः
+8.2.18v|N|कर्मन् NAPUMSAKA PRATHAMA EKAVACANA :CHANDAS|कर्म कल्म
+8.2.18v|N|पांशुर NAPUMSAKA PRATHAMA EKAVACANA :SAMJNA|पांशुरम् पांशुलम्
+8.2.18v|N|शुक्र PUMS PRATHAMA EKAVACANA :SAMJNA|शुक्रः शुक्लः
+8.2.18v|N|रोमन् NAPUMSAKA PRATHAMA BAHUVACANA :SAMJNA|रोमाणि लोमानि
+8.2.80v|S|अदः अत्र|अदोऽत्र

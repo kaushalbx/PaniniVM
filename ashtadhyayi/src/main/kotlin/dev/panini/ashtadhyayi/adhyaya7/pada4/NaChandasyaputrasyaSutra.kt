@@ -23,7 +23,7 @@ object NaChandasyaputrasyaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     /** The stem that keeps its short अ. */
     internal fun governs(context: DerivationState, stem: DerivationTerm) =
-        context.context.has(DerivationalEnvironment.CHANDAS) && "क्यच्" in context.context.requestedSanadi && stem.upadesha != "पुत्र"
+        context.context.has(DerivationalEnvironment.CHANDAS) && "क्यच्" in context.context.requestedSanadi && stem.upadesha != "पुत्र" && !(stem.upadesha == "जन" && dev.panini.ashtadhyayi.vartika.VartikaSetting.on)
 
     override fun matches(context: DerivationState) = sutra !in context.appliedSutras && context.terms.zipWithNext().any { (stem, affix) ->
         affix.upadesha == "क्यच्" && affix.varnas.firstOrNull() == Vyanjana.YA && stem.varnas.lastOrNull() == Svara.A && governs(context, stem)

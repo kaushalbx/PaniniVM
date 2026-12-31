@@ -51,6 +51,8 @@ class CompoundAccentTest {
         6.1.223|कृताकृत|3|कृत:1|अकृत|KARMADHARAYA||KTANTA,NISHTHANTA_PURVA
         6.2.47|कष्टश्रित|1|कष्ट:1|श्रित|TATPURUSA|DVITIYA|KTANTA
         6.2.48|वज्रहत|1|वज्र:1|हत|TATPURUSA|TRTIYA|KTANTA,KARMANI
+        6.2.54|ईषत्कडार|1 4|ईषत्:1|कडार|TATPURUSA||
+        6.2.55|द्विसुवर्णधन|3 5|द्विसुवर्ण:3|धन|KARMADHARAYA||HIRANYA_PARIMANA
         6.2.57|कतरकठ|2 4|कतर:2|कठ|KARMADHARAYA||
         6.2.58|आर्यब्राह्मण|1~ 4|आर्य:1~|ब्राह्मण|KARMADHARAYA||
         6.2.59|राजब्राह्मण|0 4|राजन्:0|ब्राह्मण|KARMADHARAYA||

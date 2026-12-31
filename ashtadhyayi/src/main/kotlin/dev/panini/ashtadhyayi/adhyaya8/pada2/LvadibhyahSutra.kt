@@ -7,7 +7,7 @@ import dev.panini.sutra.*
 /**
  * 8.2.44 ल्वादिभ्यः: after the kryādi roots लूञ् … व्री (9.16–9.40): लून, जीन.
  *
- * Vārttika: `DugvorDirghashCaVartika`.
+ * Vārttikas: `DugvorDirghashCaVartika`, `PunoVinasheVartika`, `SinoterGrasakarmakartrkasyaVartika`.
  */
 object LvadibhyahSutra : Sutra<DerivationState, DerivationChange>(
     number = "8.2.44", text = "ल्वादिभ्यः",

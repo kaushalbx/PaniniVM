@@ -6,7 +6,8 @@ import dev.panini.core.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** 3.2–3.4: the speaker states the time and the circumstances; the sūtras pick the lakāra. The rows are the Kāśikā's cases. */
+/** 3.2–3.4: the speaker states the time and the circumstances; the sūtras pick the lakāra. The rows are the Kāśikā's cases:
+ * 3.2.113 with यद् beside अभिज्ञा, 3.3.135 क्रियाप्रबन्ध and सामीप्य, 3.3.136 and 3.3.137 the nearer part of a span, 3.3.138 the farther. */
 class LakaraSenseEngineTest {
     /** time | circumstances | words beside the verb | lakāras, KRTYA where kṛtya affixes stand too; root after @ */
     private val table = """
@@ -16,6 +17,9 @@ class LakaraSenseEngineTest {
         VARTAMANA|||LAT
         BHAVISHYAT|||LRT
         BHAVISHYAT_ANADYATANA|||LUT
+        BHUTA_ANADYATANA|RATRI_SHESHA_JAGARANA|@वस्|LUNG
+        BHUTA_ANADYATANA|RATRI_SHESHA_JAGARANA|@गम्|LANG
+        BHUTA_PAROKSHA|LOKA_VIJNATA||LANG
         BHUTA|CHANDAS||LIT LUNG
         BHUTA_ANADYATANA||ABHIJNA|LRT
         BHUTA_ANADYATANA||ABHIJNA यद्|LANG
@@ -119,6 +123,8 @@ class LakaraSenseEngineTest {
     @Test
     fun `the verb is made in the lakara chosen`() {
         assertEquals(listOf("3.2.119" to "करोति"), form("08.0010", LakaraAsk(KriyaKala.BHUTA_ANADYATANA, words = setOf("स्म"))))
+        assertEquals(listOf("vartika:3.2.110:vasater-lung" to "अवात्सम्"), form("01.1160", LakaraAsk(KriyaKala.BHUTA_ANADYATANA, setOf(LakaraArtha.RATRI_SHESHA_JAGARANA), dhatu = "वस्"), Purusha.UTTAMA))
+        assertEquals(listOf("vartika:3.2.111:lokavijnate" to "अरुणत्"), form("07.0001", LakaraAsk(KriyaKala.BHUTA_PAROKSHA, setOf(LakaraArtha.LOKA_VIJNATA))))
         // लुनीहि लुनीहीत्येवायं लुनाति: the ending of the second person for a third person.
         assertEquals(listOf("3.4.2" to "लुनीहि"), form("लू", LakaraAsk(KriyaKala.VARTAMANA, setOf(LakaraArtha.DHATU_SAMBANDHA, LakaraArtha.SAMABHIHARA))))
         assertEquals(Anuprayoga.SAME_ROOT, LakaraSenseEngine().choose(LakaraAsk(KriyaKala.VARTAMANA, setOf(LakaraArtha.SAMABHIHARA))).single().anuprayoga)

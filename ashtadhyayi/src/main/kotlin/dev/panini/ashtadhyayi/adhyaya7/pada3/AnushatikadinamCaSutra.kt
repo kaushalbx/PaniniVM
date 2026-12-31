@@ -12,7 +12,7 @@ object AnushatikadinamCaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NITYA, chapter = 7, pada = 3, optional = false, kramaValue = 730020,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION,
 ), DerivationSutra {
-    private val firstMembers = listOf("अङ्गार", "अनु", "असि", "अधि", "अभि", "कुरु", "उदक", "इह", "पर", "सर्व", "सूत्र", "प्र", "चतुर्", "पुष्कर", "वध्").map { it.toVarnas() }
+    private val firstMembers = listOf("शत", "सुख", "अङ्गार", "अनु", "असि", "अधि", "अभि", "कुरु", "उदक", "इह", "पर", "सर्व", "सूत्र", "प्र", "चतुर्", "पुष्कर", "वध्").map { it.toVarnas() }
 
     private fun laterVowel(stem: DerivationTerm): Int? = firstMembers.firstOrNull { stem.varnas.take(it.size) == it }?.let { first ->
         (first.size until stem.varnas.size).firstOrNull { stem.varnas[it] is Svara }?.takeIf {

@@ -25,7 +25,7 @@ object KrtGovernanceEvidence {
     private fun isProhibited(affix: KrtAffix, governor: dev.panini.vyakaranam.ast.KridantaPratipadika, context: KarakaRuleContext): Boolean {
         if (affix !in prohibited) return false
         val root = governor.dhatu.mulaDhatu
-        if (affix == KrtAffix.UKAN && root in setOf("कम्", "कमु")) return false
+        if (affix == KrtAffix.UKAN && root in setOf("कम्", "कमु", "कमुँ")) return false
         if (affix == KrtAffix.SHATR && root in setOf("द्विष्", "द्विष") &&
             dev.panini.core.Vibhakti.SASTHI in context.participant.possibleVibhaktis) return false
         return true

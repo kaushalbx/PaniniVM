@@ -42,7 +42,7 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
     blocks = setOf("7.2.115", "6.4.51"),
 ), DerivationSutra {
     override fun matches(context: DerivationState): Boolean {
-        if ("6.4.1" !in context.activeAdhikaras) return false
+        if ("6.4.1" !in context.activeAdhikaras || "6.4.50" in context.appliedSutras /* समिधिता: the अ has gone with the य् */) return false
         ayaIndex(context)?.let { aya ->
             // The आय of 3.1.28 before an ārdhadhātuka: गोपायिता, गोपायाम्, गोपाय्यात्.
             val next = context.terms.getOrNull(aya + 1) ?: return false
@@ -62,6 +62,8 @@ object AtoLopahSutra : Sutra<DerivationState, DerivationChange>(
         if (context.effectiveContext.requestedKrt.isNotEmpty() && context.terms[stemIndex].sourceDhatuId?.let { id ->
                 dev.panini.dhatupatha.DhatuPatha.find(id)?.sourceVarnas?.lastOrNull() != Svara.A } == true) return false
         if (affix.upadesha == "चिण्" && !affix.itProcessingPending) return true // अवधि
+        // The सन् of a verb made from a noun: पुपुत्रीयिषति.
+        if (affix.upadesha == "सन्" && context.context.has(DerivationalEnvironment.NAMADHATU)) return context.terms.getOrNull(stemIndex + 1)?.id == "it-agama"
         if (affix.upadesha == "यक्" && !affix.itProcessingPending) return true // कण्डूय्यते; यक् is ārdhadhātuka by 3.4.114.
         if (affix.upadesha == "सिँच्" && affix.varnas.isNotEmpty()) return true
         // An āśīrliṅ ending is ārdhadhātuka by 3.4.116: वध्यात्.

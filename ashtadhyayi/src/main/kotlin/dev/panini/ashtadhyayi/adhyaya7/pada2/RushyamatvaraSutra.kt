@@ -17,7 +17,8 @@ import dev.panini.sutra.SutraType
 
 /**
  * 7.2.28 रुष्यमत्वरसङ्घुषास्वनाम्: the niṣṭhā takes इट् only optionally after these: रुष्ट/रुषित, अभ्यान्त/अभ्यमित,
- * तूर्ण/त्वरित. संघुष् and आस्वन्, which need their upasarga, are not modelled.
+ * तूर्ण/त्वरित; and घुष् after सम् and स्वन् after आङ्: संघुष्ट/संघुषित, आस्वान्त/आस्वनित. Being later, it decides for these two
+ * whatever 7.2.23 and 7.2.18 say of the bare root (Kāśikā).
  */
 object RushyamatvaraSutra : Sutra<DerivationState, DerivationChange>(
     number = "7.2.28", text = "रुष्यमत्वरसङ्घुषास्वनाम्",
@@ -51,12 +52,19 @@ object RushyamatvaraSutra : Sutra<DerivationState, DerivationChange>(
         if (context.terms.any { it.kind == TermKind.DHATU && it.itStatus == dev.panini.shiksha.ItStatus.ANIT }) return null
         val rootIndex = context.terms.indexOfFirst { it.kind == TermKind.DHATU && it.id != "abhyasa" }
         if (rootIndex < 0 || rootIndex != context.terms.lastIndex - 1) return null
-        if (!rushyadiNistha(context.terms[rootIndex], context.terms.last())) return null
+        if (!rushyadiNistha(context, context.terms[rootIndex], context.terms.last())) return null
         return rootIndex + 1
     }
 }
 
-/** The niṣṭhā after रुष्, अम् or त्वर्; 7.2.35 leaves it to 7.2.28. */
-internal fun rushyadiNistha(dhatu: DerivationTerm, ending: DerivationTerm): Boolean =
-    dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha } in setOf("रुषँ", "अमँ", "ञित्वराँ") &&
-        ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU)
+/** The niṣṭhā after रुष्, अम्, त्वर्, सम्-घुष् or आङ्-स्वन्; 7.2.35 leaves it to 7.2.28. */
+internal fun rushyadiNistha(context: DerivationState, dhatu: DerivationTerm, ending: DerivationTerm): Boolean {
+    if (!ending.matchesAnyAffix(KrtAffix.KTA, KrtAffix.KTAVATU)) return false
+    val before = context.terms.takeWhile { it.id != dhatu.id }.lastOrNull { term -> context.samjnas.any { it.targetId == term.id && it.samjna == dev.panini.shiksha.Samjna.UPASARGA } }?.upadesha
+    return when (dhatu.sourceDhatuId?.let { dev.panini.dhatupatha.DhatuPatha.find(it)?.upadesha }) {
+        "रुषँ", "अमँ", "ञित्वराँ" -> true
+        "घुषिँर्" -> before == "सम्"
+        "स्वनँ" -> before == "आङ्" || before == "आ"
+        else -> false
+    }
+}

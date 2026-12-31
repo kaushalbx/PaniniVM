@@ -22,5 +22,6 @@ object SacchoranyatarasyamSutra : Sutra<DerivationState, DerivationChange>(
 
     override fun apply(context: DerivationState) = DerivationChange(requireNotNull(site(context)).let { context.replaceTermVarna(it.id, it.varnas.lastIndex, listOf(Svara.I), sutra) }, "7.4.41 replaces the final आ with इ before the त-initial kit affix.")
 
-    override fun applyAll(state: DerivationState) = listOf(apply(state), DerivationChange(state, "7.4.41 declined.", applied = false))
+    override fun applyAll(state: DerivationState) = if (state.says(DerivationalEnvironment.VRATA)) listOf(apply(state)) // श्यतेरित्त्वं व्रते नित्यम्: संशितव्रत.
+        else listOf(apply(state), DerivationChange(state, "7.4.41 declined.", applied = false))
 }

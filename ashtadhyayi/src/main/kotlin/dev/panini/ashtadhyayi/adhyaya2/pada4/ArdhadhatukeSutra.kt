@@ -21,5 +21,5 @@ object ArdhadhatukeSutra : Sutra<DerivationState, DerivationChange>(
     override fun apply(context: DerivationState) = DerivationChange(context.activateAdhikara(sutra), "2.4.35: an ārdhadhātuka affix is meant.")
 
     /** अद्, हन्, इण्, इङ्, अस्, ब्रू, चक्ष्, अज्: the roots of 2.4.36–2.4.57. */
-    private val roots = setOf("02.0001", "02.0002", "02.0040", "02.0041", "02.0060", "02.0039", "02.0007", "01.0262", "01.1161")
+    private val roots = setOf("02.0001", "02.0002", "02.0040", "02.0041", "02.0042", "02.0060", "02.0039", "02.0007", "01.0262", "01.1161")
 }

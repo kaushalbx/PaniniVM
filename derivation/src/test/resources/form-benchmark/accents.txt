@@ -1,6 +1,6 @@
 # Written from the accent sūtras, not from the engine. form:n is a form whose vowel n, from 0, has the udātta; "s" after it, an independent svarita.
 # "/" separates forms that are all right, "-" is a place left out.
-# VERB|gaṇa root lakāra pada|sanādi senses|9 forms;  NOUN|stem:its accent liṅga|AP for a टाप् stem|21 forms;  KRT|root|affix|stem
+# VERB|gaṇa root lakāra pada|sanādi senses|9 forms;  NOUN|stem:its accent liṅga|AP for a टाप् stem, UNG for one in ऊङ्|21 forms;  KRT|root|affix|stem
 # COMPOUND|first:its accent second[:its accent]|type, what the first member is, senses|word;  TADDHITA|stem:its accent|affix|word
 VERB|BHVADI भू LAT PARASMAIPADA| |भवति:0 भवतः:0 भवन्ति:0 भवसि:0 भवथः:0 भवथ:0 भवामि:0 भवावः:0 भवामः:0
 VERB|BHVADI भू LING PARASMAIPADA| |भवेत्:0 भवेताम्:0 भवेयुः:0 भवेः:0 भवेतम्:0 भवेत:0 भवेयम्:0 भवेव:0 भवेम:0
@@ -197,3 +197,9 @@ COMPOUND|सु:0 कर्मन्|BAHUVRIHI|सुकर्मन्:1
 COMPOUND|सु:0 यशस्|BAHUVRIHI|सुयशस्:1
 COMPOUND|सु:0 क्रतु|BAHUVRIHI|सुक्रतु:1
 COMPOUND|शिति:0 कण्ठ|BAHUVRIHI SAMJNA|शितिकण्ठ:2
+NOUN|गो:0 PUMS||गौः:0 गावौ:0 गावः:0 गाम्:0 गावौ:0 गाः:0 गवा:0 गोभ्याम्:0 गोभिः:0 गवे:0 गोभ्याम्:0 गोभ्यः:0 गोः:0 गोभ्याम्:0 गोभ्यः:0 गोः:0 गवोः:0 गवाम्:0 गवि:0 गवोः:0 गोषु:0
+# 6.1.182 श्वन्, 6.1.183 दिव्, 6.1.175 ब्रह्मबन्धू
+NOUN|श्वन्:0 PUMS||श्वा:0 श्वानौ:0 श्वानः:0 श्वानम्:0 श्वानौ:0 शुनः:0 शुना:0 श्वभ्याम्:0 श्वभिः:0 शुने:0 श्वभ्याम्:0 श्वभ्यः:0 शुनः:0 श्वभ्याम्:0 श्वभ्यः:0 शुनः:0 शुनोः:0 शुनाम्:0 शुनि:0 शुनोः:0 श्वसु:0
+NOUN|दिव्:0 STRI||- - - - - - दिवा:1 द्युभ्याम्:0 द्युभिः:0 दिवे:1 द्युभ्याम्:0 द्युभ्यः:0 दिवः:1 द्युभ्याम्:0 द्युभ्यः:0 दिवः:1 दिवोः:1 दिवाम्:1 दिवि:1 दिवोः:1 द्युषु:0
+NOUN|ब्रह्मबन्धू:3 STRI|UNG|- - - - - - ब्रह्मबन्ध्वा:3s - - ब्रह्मबन्ध्वै:3s - - ब्रह्मबन्ध्वाः:3s - - ब्रह्मबन्ध्वाः:3s ब्रह्मबन्ध्वोः:3s - - ब्रह्मबन्ध्वोः:3s -
+NOUN|पञ्चन्:0 PUMS||- - पञ्च:0 - - पञ्च:0 - - पञ्चभिः:1/पञ्चभिः:2 - - पञ्चभ्यः:1/पञ्चभ्यः:2 - - पञ्चभ्यः:1/पञ्चभ्यः:2 - - पञ्चानाम्:2 - - पञ्चसु:1/पञ्चसु:2

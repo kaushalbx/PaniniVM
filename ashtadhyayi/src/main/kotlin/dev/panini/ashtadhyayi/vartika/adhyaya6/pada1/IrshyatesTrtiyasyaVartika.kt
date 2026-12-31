@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya6.pada1
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.ashtadhyayi.*
 import dev.panini.ashtadhyayi.adhyaya5.pada3.*
 import dev.panini.derivation.*
@@ -17,7 +18,7 @@ object IrshyatesTrtiyasyaVartika : Sutra<DerivationState, DerivationChange>(
     override val source = SutraSource.Vartika("6.1.3", text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/6/6.1.3.htm")
 
     /** Of र्, ष् and य् the last alone is doubled. */
-    internal fun doubled(consonants: List<Varna>, upadesha: String?) = consonants.takeLast(1).takeIf { upadesha == "ईर्ष्यँ" }
+    internal fun doubled(consonants: List<Varna>, upadesha: String?) = if (!VartikaSetting.on) null else consonants.takeLast(1).takeIf { upadesha == "ईर्ष्यँ" }
 
     /** 6.1.3 asks it. */
     override fun matches(context: DerivationState) = false

@@ -7,7 +7,7 @@ import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
 
-/** 6.1.7 तुजादीनां दीर्घोऽभ्यासस्य: in the Veda the abhyāsa of तुज् and the like is long before some affixes: दाधार, तूताव, मामहे. */
+/** 6.1.7 तुजादीनां दीर्घोऽभ्यासस्य: in the Veda the abhyāsa of तुज् and the like is long before some affixes: दाधार, तूताव, मामहे; अजूगुपतम्. */
 object TujadinamDirghobhyasasyaSutra : Sutra<DerivationState, DerivationChange>(
     number = "6.1.7", text = "तुजादीनां दीर्घोऽभ्यासस्य",
     hindiExplanation = "वेद में तुज् आदि के अभ्यास को दीर्घ होता है।",
@@ -15,11 +15,11 @@ object TujadinamDirghobhyasasyaSutra : Sutra<DerivationState, DerivationChange>(
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.DERIVATION, priority = SutraPriority.APAVADA,
     blocks = setOf("7.4.59"),
 ), DerivationSutra {
-    private val roots = setOf("01.0277", "01.0831", "01.1047", "01.1115", "02.0029")
+    private val roots = setOf("01.0277", "01.0461", "01.0831", "01.1047", "01.1115", "02.0029")
     private val long = mapOf<Varna, Varna>(Svara.A to Svara.AA, Svara.I to Svara.II, Svara.U to Svara.UU)
 
     private fun abhyasa(context: DerivationState) = context.terms.firstOrNull { it.id == "abhyasa" && it.varnas.lastOrNull() in long }?.takeIf {
-        context.effectiveContext.rupa.lakara == Lakara.LIT && it.varnas.count { sound -> sound is Vyanjana } == 1 &&
+        (context.effectiveContext.rupa.lakara == Lakara.LIT || "3.1.50" in context.appliedSutras /* अजूगुपतम् */) && it.varnas.count { sound -> sound is Vyanjana } == 1 &&
             context.terms.any { root -> root.kind == TermKind.DHATU && root.id != "abhyasa" && root.sourceDhatuId in roots } }
 
     override fun matches(context: DerivationState) = context.says(DerivationalEnvironment.CHANDAS) && sutra !in context.appliedSutras && abhyasa(context) != null

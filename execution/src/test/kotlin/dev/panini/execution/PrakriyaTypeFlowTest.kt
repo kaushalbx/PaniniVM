@@ -11,7 +11,7 @@ import kotlin.test.assertNotNull
 class PrakriyaTypeFlowTest {
     @Test
     fun `validator produces identical diagnostics from a canonical document`() {
-        val source = "पञ्च + शस् दश + शस् च मुद्र् + लोट् + सिप् ।"
+        val source = "पञ्चन् + शस् दशन् + शस् च मुद्र् + लोट् + सिप् ।"
         val document = PaniniParser().parseDocument(source)
 
         assertEquals(
@@ -75,7 +75,7 @@ class PrakriyaTypeFlowTest {
         val diagnostics = PrakriyaScriptValidator.validate("पञ्च + शस् दश + शस् च मुद्र् + लोट् + सिप् ।")
 
         assertEquals(listOf("पञ्चन्", "दशन्"), diagnostics.mapNotNull(PrakriyaDiagnostic::replacement))
-        assertTrue(diagnostics.all { it.severity == PrakriyaDiagnosticSeverity.WARNING })
+        assertTrue(diagnostics.all { it.severity == PrakriyaDiagnosticSeverity.ERROR })
     }
 
     @Test

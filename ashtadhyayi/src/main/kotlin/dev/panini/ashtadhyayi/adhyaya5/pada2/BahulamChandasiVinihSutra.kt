@@ -6,7 +6,7 @@ import dev.panini.derivation.*
 /**
  * 5.2.122 बहुलं छन्दसि: तेजस्विन् in the Veda, and वर्चस्वत् without it; by the vārttika आमयाविन् everywhere, with a long vowel.
  *
- * Vārttikas: `BaladUlahVartika`, `HimacCeluhVartika`, `HrdayacCaluhVartika`, `MarmanashCaVartika`, `ParvamarudbhyamTanVartika`, `PhalabarhabhyamInacVartika`, `ShitoshnatrprebhyahAlucVartika`, `ShrngavrndabhyamArakanVartika`, `VatatSamuheCaVartika`.
+ * Vārttikas: `AshtramekhaladinamDirghatvamVartika`, `BaladUlahVartika`, `HimacCeluhVartika`, `HrdayacCaluhVartika`, `MarmanashCaVartika`, `ParvamarudbhyamTanVartika`, `PhalabarhabhyamInacVartika`, `ShitoshnatrprebhyahAlucVartika`, `ShrngavrndabhyamArakanVartika`, `VatatSamuheCaVartika`.
  */
 object BahulamChandasiVinihSutra : TaddhitaAffixSutra(
     "5.2.122", "बहुलं छन्दसि",

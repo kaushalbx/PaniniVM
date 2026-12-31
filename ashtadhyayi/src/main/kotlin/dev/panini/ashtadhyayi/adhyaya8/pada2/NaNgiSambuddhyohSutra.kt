@@ -8,7 +8,7 @@ import dev.panini.sutra.*
 
 /**
  * 8.2.8 न ङिसम्बुद्ध्योः — 8.2.7 does not delete a prātipadika's final न् before ङि or a सम्बुद्धि:
- * हे राजन्. Only the सम्बुद्धि half is modelled (the ङि half is Vedic in practice: चर्मन् तिलम्).
+ * हे राजन्. The ङि half is Vedic, where 7.1.39 takes the ending: लोहिते चर्मन्.
  * The सम्बुद्धि comes from the requested address (2.3.47, 2.3.49), which survives 6.1.68's deletion of सुँ.
  * It changes nothing by itself; 8.2.7 consults [protects].
  */

@@ -6,7 +6,14 @@ import java.io.PrintStream
 import java.nio.charset.StandardCharsets
 import kotlin.system.exitProcess
 
-fun main(args: Array<String>) {
+/** With this, anywhere on the command line, only Pāṇini's own sūtras are asked and no vārttika. */
+private const val SUTRAS_ONLY = "--sutras-only"
+
+fun main(received: Array<String>) {
+    val given = WindowsArguments.asTyped(received)
+    // Before anything of the grammar is loaded, which reads it once.
+    if (SUTRAS_ONLY in given) System.setProperty(dev.panini.ashtadhyayi.vartika.VartikaSetting.PROPERTY, "off")
+    val args = given.filter { it != SUTRAS_ONLY }.toTypedArray()
     val output = PrintStream(FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8)
     System.setOut(output)
 

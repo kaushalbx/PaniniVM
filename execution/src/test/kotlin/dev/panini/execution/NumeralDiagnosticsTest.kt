@@ -12,6 +12,26 @@ import kotlin.test.assertTrue
 
 /** Numeral errors are typed, source-located diagnostics with a fix, never a crash. */
 class NumeralDiagnosticsTest {
+    @Test fun `a number is written by its upadesha`() {
+        val vm = PaniniVM()
+        for ((sounded, taught) in listOf("पञ्च" to "पञ्चन्", "षट्" to "षष्", "सप्त" to "सप्तन्", "अष्ट" to "अष्टन्", "दश" to "दशन्")) {
+            val source = "$sounded + शस् मुद्र् + णिच् + लोट् + सिप् ।"
+            val found = PrakriyaScriptValidator.validate(source).single { it.severity == PrakriyaDiagnosticSeverity.ERROR }
+            assertEquals(listOf("SEGMENTED_NUMERAL", sounded, taught), listOf(found.code, found.offendingText, found.replacement))
+            assertEquals(PaniniSemanticDiagnosticCode.SEGMENTED_NUMERAL, kotlin.test.assertFailsWith<PaniniSemanticException> { vm.eval(source) }.diagnostic.code)
+            kotlin.test.assertIs<ExecutionResult.Success>(vm.eval(source.replaceFirst(sounded, taught)))
+        }
+        // The same before an affix that counts turns.
+        assertEquals("पञ्चन्", PrakriyaScriptValidator.validate("पञ्च + कृत्वसुच् एक + अम् मुद्र् + णिच् + लोट् + सिप् ।").first().replacement)
+    }
+
+    @Test fun `nine is navan and nava is new`() {
+        fun said(source: String) = PvmUktiSadhaka().certify(source).joinToString(" ") { it.surface }
+        assertEquals("नव वस्त्राणि", said("नवन् + शस् वस्त्र + शस् ।"))
+        assertEquals("नवानि वस्त्राणि", said("नव + शस् वस्त्र + शस् ।"))
+        assertEquals("नवम् वस्त्रम्", said("नव + अम् वस्त्र + अम् ।"))
+    }
+
     private fun failure(source: String): ExecutionResult.Failure =
         assertIs<ExecutionResult.Failure>(PaniniVM().evalScript(source).last())
 

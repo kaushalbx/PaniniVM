@@ -4,7 +4,7 @@ import dev.panini.sutra.Sutra
 
 object Adhyaya8Pada2 {
     val sutras: List<Sutra<*, *>> = listOf(
-        PlutavaicaIdutauSutra, NasherVaSutra, VaDruhamuhaSutra, PurvatrasiddhamSutra, NalopahSupsvaraSutra, NaMuNeSutra, VakyasyaTehPlutaUdattahSutra,
+        DaderDhatorGhahSutra, EkacoBashoBhashSutra, HoDhahSutra, NahoDhahSutra, PlutavaicaIdutauSutra, NasherVaSutra, VaDruhamuhaSutra, PurvatrasiddhamSutra, NalopahSupsvaraSutra, NaMuNeSutra, VakyasyaTehPlutaUdattahSutra,
         NaloPratipadikantasyaSutra, NaNgiSambuddhyohSutra,
         MatorVahSutra, JhayahSutra, SamjnayamSutra, AsandivadAdiSutra, UdanvanUdadhauCaSutra, RajanvanSaurajyeSutra,
         ChandasIrahSutra, AnoNutSutra, NadGhasyaSutra,

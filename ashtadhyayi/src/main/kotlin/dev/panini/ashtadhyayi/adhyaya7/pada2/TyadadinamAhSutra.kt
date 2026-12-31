@@ -40,7 +40,7 @@ object TyadadinamAhSutra : Sutra<DerivationState, DerivationChange>(
         val affix = context.terms.last()
         if (context.substitutions.any { it.targetId == stem.id && it.sutra == "7.2.108" }) return false
         if (stem.varnas == listOf(Svara.A, Vyanjana.YA, Svara.A, Vyanjana.MA)) return false
-        val isTyadadi = SarvadiGana.antarGanasContaining(stem.upadesha).any { it.name == "त्यदादिः" }
+        val isTyadadi = SarvadiGana.antarGanasContaining(stem.upadesha).any { it.name == "त्यदादिः" } || stem.upadesha == "अदकस्"
         // The prescription targets the lexical ending, not any later consonant
         // (in particular not num newly inserted by 7.1.72).
         val hasConsonantEnding = stem.varnas.lastOrNull() is Vyanjana &&

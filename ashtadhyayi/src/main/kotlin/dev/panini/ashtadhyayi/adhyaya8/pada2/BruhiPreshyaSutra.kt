@@ -14,7 +14,7 @@ object BruhiPreshyaSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.VIBHASHA, chapter = 8, pada = 2, optional = true, kramaValue = 820091,
     role = SutraRole.Vidhi, action = SutraAction.ADESHA, scope = SutraScope.VARNA,
     stage = SutraStage.VOWEL_SANDHI,
-), DerivationSutra {
+), DerivationSutra, PlutaSutra {
     private val words = listOf("ब्रूहि", "प्रेष्य", "श्रौषट्", "वौषट्", "आवह").map { it.toVarnas() }
     private fun site(state: DerivationState): Pair<DerivationTerm, Int>? = if (!state.env(DerivationalEnvironment.YAJNAKARMA)) null
         else state.terms.firstNotNullOfOrNull { t ->

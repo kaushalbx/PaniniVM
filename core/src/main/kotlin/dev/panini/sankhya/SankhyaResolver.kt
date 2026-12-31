@@ -13,7 +13,7 @@ object SankhyaResolver {
     fun isSankhya(stem: String, samjnas: Set<Samjna> = emptySet()): Boolean {
         if (samjnas.contains(Samjna.SANKHYA)) return true
 
-        if (PrimitiveSankhya.fromAnnotatedPratipadika(stem) != null) return true
+        if (PrimitiveSankhya.fromPratipadika(stem) != null) return true
 
         if (stem in tatiQuantifiers || stem.endsWith("वत्")) return true
 

@@ -9,5 +9,5 @@ object AdhyardhapurvadvigorlugasamjnayamSutra : TaddhitaLukSutra(
     "सूत्र में कहे शब्दों के बाद आए तद्धित का लुक् या लुप् होता है।",
     TaddhitaArtha.arhiya,
 ) {
-    override fun applies(stem: DerivationTerm, affix: DerivationTerm, state: DerivationState) = stem.isAdhyardhaOrDvigu(state) && !state.says(DerivationalEnvironment.SAMJNA_VISHAYA) && !stem.endsWith("कुलिज") && listOf("कार्षापण", "सहस्र", "निष्क", "बिस्त").none(stem::endsWith) && affix.createdBySutra !in setOf("5.1.32", "5.1.33", "5.1.34", "5.1.35", "5.1.36", "5.1.54", "5.1.55")
+    override fun applies(stem: DerivationTerm, affix: DerivationTerm, state: DerivationState) = stem.isAdhyardhaOrDvigu(state) && !state.says(DerivationalEnvironment.SAMJNA_VISHAYA) && !stem.endsWith("कुलिज") && listOf("कार्षापण", "सहस्र", "निष्क", "बिस्त").none(stem::endsWith) && affix.createdBySutra !in setOf("5.1.32", "5.1.33", "5.1.34", "5.1.35", "vartika:5.1.35:shatac-ca", "5.1.36", "5.1.54", "5.1.55")
 }

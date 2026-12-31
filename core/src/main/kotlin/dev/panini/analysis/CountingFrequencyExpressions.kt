@@ -15,7 +15,7 @@ object CountingFrequencyExpressions {
         return when (val derivation = pada.derivation) {
             null -> lexicalCounts[pada.form]
             is AvyayaTaddhitaDerivation -> {
-                val value = PrimitiveSankhya.fromAnnotatedPratipadika(derivation.pratipadika)?.value ?: return null
+                val value = PrimitiveSankhya.fromPratipadika(derivation.pratipadika)?.value ?: return null
                 when (derivation.pratyaya) {
                     FrequencyAffix.SUC.upadesha -> value.takeIf { it in 1L..4L }
                     FrequencyAffix.KRTVASUC.upadesha -> value.takeIf { it >= 5L }
@@ -24,7 +24,7 @@ object CountingFrequencyExpressions {
             }
             is SankhyaAvyayaDerivation -> {
                 if (derivation.kind != "KRITVAS") return null
-                derivation.stems.singleOrNull()?.let(PrimitiveSankhya::fromAnnotatedPratipadika)
+                derivation.stems.singleOrNull()?.let(PrimitiveSankhya::fromPratipadika)
                     ?.value?.takeIf { it > 0L }
             }
             else -> null

@@ -31,6 +31,8 @@ object StriyahPumvadBhasitapumskatSutra : Sutra<SamasaRuleContext, SamasaRuleRes
         (context.samasaType == SamasaType.KARMADHARAYA && context.outputLinga == Linga.STRI ||
             // 6.3.36 names मानिन्, which need not be feminine or of the same case: दर्शनीयमानी.
             context.uttaraPada.upadesha == "मानिन्" && context.samasaType in setOf(SamasaType.TATPURUSA, SamasaType.UPAPADA_TATPURUSA) ||
+            // उन्मत्तगङ्गम् (2.1.21), whose members are of the same case too.
+            context.samasaType == SamasaType.AVYAYIBHAVA && context.purvaPada.linga == Linga.STRI && context.uttaraPada.linga == Linga.STRI ||
             context.samasaType == SamasaType.BAHUVRIHI && context.uttaraPada.linga == Linga.STRI) &&
         pumvadEligible(context)
     override fun apply(context: SamasaRuleContext) = masculineStem(context, "6.3.34")

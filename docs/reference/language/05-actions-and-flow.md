@@ -247,7 +247,9 @@ nominative, and the verb agrees with it:
 of a passive may be the agent or the means (2.3.18); beside an instruction that takes a means it is the means. With
 an agent and an instrument in one passive sentence, the sentence says which is which: `करण` after the instrument, or `कर्तृ` after the
 agent, in the same case and number. `राम + टा फल + सुँ यन्त्र + टा करण + टा खाद् + यक् + लट् + त` (रामेण फलं यन्त्रेण करणेन खाद्यते).
-`मया`, `त्वया`, an agent noun in ण्वुल् or तृच् and an instrument noun such as दात्र (3.2.182) need no such word. An
+`मया`, `त्वया`, an agent noun in ण्वुल् or तृच् and an instrument noun such as दात्र (3.2.182) need no such word. Where one
+instrumental could be either, `नौ + भिस् वस्त्र + जस् आङ् + नी + यक् + लोट् + झ` (नौभिः वस्त्राणि आनीयन्ताम्), the checker gives the warning
+`ROLE_LEFT_OPEN` and offers both words: `नौ + भिस् करण + भिस्` for the means, `नौ + भिस् कर्तृ + भिस्` for the ones who act. An
 instruction that has a means may say so too, in the active or the passive: `अङ्क + अम् एक + टा करण + टा वृधुँ + णिच् + लोट् + सिप्`
 (अङ्कम् एकेन करणेन वर्धय) does what it does without the word. The impersonal (भावे) `वि + रमुँ + यक् + लोट् + त`
 (विरम्यताम्) stops the script and `स्था + यक् + लोट् + त` (स्थीयताम्) a loop. Passive

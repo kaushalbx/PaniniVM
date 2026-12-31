@@ -17,7 +17,7 @@ import dev.panini.sutra.SutraType
 /**
  * 4.2.60: क्रतूक्थादिसूत्रान्ताट्ठक्.
  *
- * Vārttika: `VidyaLakshanaKalpantatVartika`.
+ * Vārttika: `VidyaLakshanaKalpantatVartika`, `AkhyanakhyayiketihasapuranebhyahVartika`.
  */
 object KratukthadisutrantatThakSutra : Sutra<DerivationState, DerivationChange>(
     number = "4.2.60", text = "क्रतूक्थादिसूत्रान्ताट्ठक्",

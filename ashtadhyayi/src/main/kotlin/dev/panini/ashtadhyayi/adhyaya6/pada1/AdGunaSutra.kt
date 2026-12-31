@@ -114,7 +114,7 @@ object AdGunaSutra : Sutra<DerivationState, DerivationChange>(
     private val parasmaipadaTin = setOf("तिप्", "तस्", "झि", "सिप्", "थस्", "थ", "मिप्", "वस्", "मस्")
 
     /** Rules that leave an उ right after अ inside one term: रुँ → उ (6.1.113, 6.1.114) and षष् → षउ (6.3.109-v1). */
-    private val utvaSources = setOf("6.1.113", "6.1.114", "6.3.109-v1")
+    private val utvaSources = setOf("6.1.113", "6.1.114", "6.3.109-v1", "vartika:6.3.109:dhasu")
 
     /** The term that holds such an अउ. In a long numeral it may wait while the other members (another त्रयस्, 8.2.7) take their turn. */
     private fun utvaTarget(context: DerivationState): dev.panini.derivation.DerivationTerm? {

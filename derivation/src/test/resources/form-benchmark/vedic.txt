@@ -17,3 +17,5 @@ TANADI|कृ|JHI|LUNG||MANTRA|अक्रन्
 BHVADI|गम्|JHI|LUNG||MANTRA|अग्मन्
 DIVADI|जन्|JHA|LUNG||MANTRA|अज्ञत
 ADADI|02.0001|TAS|LANG||CHANDAS|आत्ताम्&अघस्ताम्
+BHVADI|01.1163|IT|LAT||CHANDAS|हुवे&ह्वये
+BHVADI|01.0461|THAS|LUNG||CHANDAS|अजूगुपतम्&अगौप्तम्&अगोपिष्टम्&अगोपायिष्टम्

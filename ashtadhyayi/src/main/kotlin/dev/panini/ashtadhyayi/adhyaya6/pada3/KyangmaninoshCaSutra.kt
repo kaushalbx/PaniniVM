@@ -16,7 +16,7 @@ object KyangmaninoshCaSutra : Sutra<DerivationState, DerivationChange>(
     private fun stem(context: DerivationState): DerivationTerm? {
         val affix = context.terms.lastOrNull()?.takeIf { it.upadesha == "क्यङ्" && !it.itProcessingPending } ?: return null
         val stem = context.terms.dropLast(1).singleOrNull { it.kind == TermKind.PRATIPADIKA } ?: return null
-        return stem.takeIf { affix.id != it.id && (context.says(DerivationalEnvironment.STRYANTA) || it.surface in setOf("एनी", "श्येनी")) && inMasculine(it.varnas) != it.varnas }
+        return stem.takeIf { affix.id != it.id && (context.says(DerivationalEnvironment.STRYANTA) || it.surface in setOf("एनी", "श्येनी")) && inMasculine(it.varnas) != it.varnas && staysFeminine(it, context) == null }
     }
 
     override fun matches(context: DerivationState) = stem(context) != null

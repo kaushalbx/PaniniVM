@@ -142,7 +142,7 @@ internal object PvmVoice {
         val person = when { "अस्मद्" in stems -> Purusha.UTTAMA; "युष्मद्" in stems -> Purusha.MADHYAMA; else -> Purusha.PRATHAMA }
         val numbers = words.map { word -> word.sup.affixCandidates.first { it.vibhakti == vibhakti }.vacana }
         val number = when {
-            stems.any { PrimitiveSankhya.fromAnnotatedPratipadika(it) != null } || numbers.size == 1 -> numbers.last()
+            stems.any { PrimitiveSankhya.fromPratipadika(it) != null } || numbers.size == 1 -> numbers.last()
             numbers.size == 2 && numbers.all { it == Vacana.EKAVACANA } -> Vacana.DVIVACANA
             else -> Vacana.BAHUVACANA
         }

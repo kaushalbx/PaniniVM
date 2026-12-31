@@ -42,17 +42,11 @@ enum class PrimitiveSankhya(
     companion object {
         private val byValue = entries.associateBy(PrimitiveSankhya::value)
         private val byPratipadika = entries.associateBy(PrimitiveSankhya::pratipadika)
-        /** A numeral may be written without the न् that 8.2.7 drops (पञ्च), and षष् as षट्. */
-        private val annotatedPratipadikas = (entries.flatMap { sankhya ->
-            setOf(sankhya.pratipadika, sankhya.pratipadika.removeSuffix("न्")).map { it to sankhya }
-        } + ("षट्" to SHASH)).toMap()
 
         fun fromValue(value: Long): PrimitiveSankhya? = byValue[value]
 
+        /** By the upadeśa alone: पञ्चन् and षष्, not पञ्च and षट्, which 8.2.7 and 8.2.39 make of them; and नव is the word for "new". */
         fun fromPratipadika(text: String): PrimitiveSankhya? = byPratipadika[text]
-
-        /** Resolves only an explicitly annotated numeral prātipadika, never a surface subanta. */
-        fun fromAnnotatedPratipadika(text: String): PrimitiveSankhya? = annotatedPratipadikas[text]
     }
 
     /** Parsed once at the lexical boundary, never from a changing term surface. */

@@ -34,6 +34,8 @@ internal fun runCli(args: Array<String>): List<String> = when (args.firstOrNull(
             if (sutra.exceptions.isNotEmpty()) add("exceptions=${sutra.exceptions.joinToString()}")
         }
     }
+    "--accent" -> DerivationCliCommands.accent(args.drop(1))
+    "--accents" -> DerivationCliCommands.accents(args.drop(1))
     "--verb" -> DerivationCliCommands.verb(args.drop(1))
     "--verb-table" -> VerbTableCliCommand.run(args.drop(1))
     "--unadi", "--unadipatha" -> {
@@ -123,7 +125,7 @@ internal fun runCli(args: Array<String>): List<String> = when (args.firstOrNull(
         "loaded=${Ashtadhyayi.pathitaCount}; executable=${Ashtadhyayi.kriyavatCount}; total=${Ashtadhyayi.expectedSutraCount}; remaining=${Ashtadhyayi.remainingCount}",
         "roles=" + Ashtadhyayi.registry.sutras.groupingBy { it.role::class.simpleName }.eachCount().entries.joinToString { "${it.key}=${it.value}" },
     )
-    else -> listOf("Usage: --render-readable file.pvm|directory | --eval file.pvm | --test file.pvm|directory | --emit-grantha file.pvm [output.sutra] | --check-grantha file.sutra | --grantha file.sutra | --compile file.pvm | --paradigm राम | --derive राम SASTHI BAHUVACANA | --derive-unadi कृ उण् | --verb भू | --unadi [lookup|pair|list] | --sankhya 23 | --sutra 7.1.54 | --explain CODE | --trace file.pvm | --lsp | --coverage")
+    else -> listOf("Usage: --render-readable file.pvm|directory | --eval file.pvm | --test file.pvm|directory | --emit-grantha file.pvm [output.sutra] | --check-grantha file.sutra | --grantha file.sutra | --compile file.pvm | --paradigm राम | --derive राम SASTHI BAHUVACANA | --derive-unadi कृ उण् | --accent घृत [NAPUMSAKA] [SVANGA] [--veda] | --accents SENTENCE|file.pvm [WHAT IS MEANT]... | --verb भू | --unadi [lookup|pair|list] | --sankhya 23 | --sutra 7.1.54 | --explain CODE | --trace file.pvm | --lsp | --coverage; with --sutras-only no vārttika is asked")
 }
 
 private enum class SankhyaKind { CARDINAL, ORDINAL }

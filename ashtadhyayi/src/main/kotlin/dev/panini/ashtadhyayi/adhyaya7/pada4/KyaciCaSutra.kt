@@ -23,7 +23,7 @@ object KyaciCaSutra : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     private fun stem(context: DerivationState) = context.terms.zipWithNext().firstOrNull { (stem, affix) ->
         affix.upadesha == "क्यच्" && affix.varnas.firstOrNull() == Vyanjana.YA && stem.varnas.lastOrNull() in setOf(Svara.A, Svara.AA) &&
-            (!context.context.has(DerivationalEnvironment.CHANDAS) || stem.upadesha == "पुत्र")
+            (!context.context.has(DerivationalEnvironment.CHANDAS) || !NaChandasyaputrasyaSutra.governs(context, stem))
     }?.first
 
     // The nipātas of 7.4.34 and 7.4.36–7.4.38 keep their आ.

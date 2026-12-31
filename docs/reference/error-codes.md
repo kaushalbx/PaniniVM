@@ -34,7 +34,7 @@ bug to report.
 | Code | Meaning | Guide |
 |---|---|---|
 | `NUMERAL_NUMBER_AGREEMENT` | A cardinal's ending is not in its own number (`दशन् + अम्`); the message gives the right ending. | §4.1 |
-| `SEGMENTED_NUMERAL` | A finished numeral stands before `+`; write its stem (`पञ्चन् + शस्`). | §4.1, §15 |
+| `SEGMENTED_NUMERAL` | A finished numeral stands before `+` (`पञ्च + शस्`); write its upadeśa (`पञ्चन् + शस्`). | §4.1, §15 |
 | `RESERVED_NUMERAL_NAME` | A cardinal was used as a name. | §7 |
 | `RESERVED_PRATYAHARA_NAME` | A pratyāhāra was used as a name. | §7.12.2 |
 | `READ_BEFORE_SET` | *Warning.* A name is read before the sentence that sets it; until then the word stands for itself (1.1.68). | §15 |
@@ -48,8 +48,9 @@ bug to report.
 | `UNKNOWN_OPERATION` | The root has no operation that can run. | §5 |
 | `DHATU_NOT_EXECUTABLE` | The root is in the Dhātupāṭha but has no operation bound to it. | §5 |
 | `ROLE_ASSIGNMENT_LIMIT` | More than one complete role assignment fits, or the analysis budget ran out; choose an unambiguous ending or name. | §16 |
+| `ROLE_LEFT_OPEN` | *Warning.* An instrumental in a passive sentence may be the doer or the means (नौभिः वस्त्राणि आनीयन्ताम्, 2.3.18). Say which with `करण` or `कर्तृ` after it, in the same case and number. | §6 |
 | `AMBIGUOUS_ATTACHMENT` | An avyaya that governs one word in its case finds several in that case, or an accusative may go with either of two actions; the message gives each reading and a way to write it. | §3 |
-| `RELATIVE_STATEMENT` | A यः … सः sentence states something in general and gives no command; to choose members of a list, name the list (सूच्याम् ये … तान् …). | §3 |
+| `RELATIVE_STATEMENT` | A यः … सः sentence states something in general and gives no command; to choose members of a list, name the list (सूच्याम् ये … तान् …). So does a reason with यतः. | §3 |
 | `AMBIGUOUS_COMPARISON_STANDARD` | A comparison has more than one standard (ablative or instrumental). | §9 |
 | `AMBIGUOUS_COPULAR_PREDICATE` | A copular sentence has more than one possible predicate. | §9 |
 | `DERIVED_COMPARISON_PREDICATE` | A comparison word is further derived, so it is not the plain सम, न्यून or अधिक. | §9 |

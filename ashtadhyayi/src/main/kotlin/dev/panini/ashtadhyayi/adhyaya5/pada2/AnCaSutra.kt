@@ -9,5 +9,5 @@ object AnCaSutra : TaddhitaAffixSutra(
     "तपस्, सहस्र और ज्योत्स्नादि से मत्वर्थ में अण् होता है।",
     setOf(DerivationalMeaning.MATVARTHA), listOf("अण्"), vibhasha = true, blocks = setOf("5.2.115"),
 ) {
-    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("तपस्", "सहस्र", "ज्योत्स्ना") || stem.inGana(182)
+    override fun applies(stem: DerivationTerm, state: DerivationState) = stem.isIn("तपस्", "सहस्र", "ज्योत्स्ना", "तमिस्रा") || stem.inGana(182)
 }

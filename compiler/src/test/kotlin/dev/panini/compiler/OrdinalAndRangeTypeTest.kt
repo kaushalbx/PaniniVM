@@ -10,7 +10,7 @@ import kotlin.test.assertIs
 
 /** पूरण (5.2.48 तस्य पूरणे डट्) and सीमा as declared parameter and result types. */
 class OrdinalAndRangeTypeTest {
-    private val list = "दश + जस् विंशति + सुँ त्रिंशत् + सुँ इति दत्तसूची + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
+    private val list = "दशन् + जस् विंशति + सुँ त्रिंशत् + सुँ इति दत्तसूची + सुँ नाम सङ्ख्या + आम् सूची + सुँ असँ + लट् + तिप् ।\n"
     private val takesPlace = list + """
         चयन + सुँ नाम प्रक्रिया + सुँ असँ + लट् + तिप् ।
         क्रमाङ्क + सुँ नाम मान + सुँ पूरण + सुँ असँ + लट् + तिप् ।

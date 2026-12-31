@@ -29,7 +29,8 @@ phase ends with tests and an entry in [sandhi-modeling-gaps.md](sandhi-modeling-
   greeting, end of a yājyā); not in a threat (विष्णुभूते३), a call from afar, or ये३ यजामहे.
 - 8.2.106 प्लुतावैच इदुतौ is settled without a code change: it says which part of a pluta ऐ/औ carries the length
   (ऐ३तिकायन, औ३पमन्यव); the written form is the same.
-- Accent (udātta, svarita, anudātta pluta) is not modelled.
+- The accent of the pluta vowel (udātta of 8.2.83–8.2.99 and by 8.2.82, anudātta of 8.2.100–8.2.102, svarita of 8.2.103–8.2.105) is given by `PlutaAccent`, which
+  reads it from the sūtra that made the vowel long.
 
 ## Phase 4: ṇatva across padas (8.4.3–8.4.16, 8.4.48 done)
 

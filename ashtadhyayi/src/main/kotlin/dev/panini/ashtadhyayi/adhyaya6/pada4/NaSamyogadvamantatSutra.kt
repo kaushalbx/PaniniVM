@@ -14,8 +14,7 @@ object NaSamyogadvamantatSutra : Sutra<DerivationState, DerivationChange>(
     type = SutraType.NISHEDHA, chapter = 6, pada = 4, optional = false, kramaValue = 640137,
     role = SutraRole.Nishedha, action = SutraAction.NISHEDHA, scope = SutraScope.DERIVATION, priority = SutraPriority.APAVADA,
 ), DerivationSutra {
-    fun forbids(stem: DerivationTerm) = stem.varnas.takeLast(4).let { it.size == 4 && it[0] is Vyanjana && it[1] in setOf(Vyanjana.VA, Vyanjana.MA) } ||
-        stem.varnas.takeLast(3) == listOf(Vyanjana.VA, Svara.A, Vyanjana.NA)
+    fun forbids(stem: DerivationTerm) = stem.varnas.takeLast(4).let { it.size == 4 && it[0] is Vyanjana && it[1] in setOf(Vyanjana.VA, Vyanjana.MA) }
 
     /** 6.4.134 asks it. */
     override fun matches(context: DerivationState) = false

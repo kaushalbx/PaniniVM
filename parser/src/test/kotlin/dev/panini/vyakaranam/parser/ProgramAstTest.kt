@@ -275,11 +275,11 @@ class ProgramAstTest {
     fun `yavat tavat builds a bounded condition loop`() {
         val loop = assertIs<WhileLoop>(
             parser.parse(
-                "पञ्च + कृत्वसुच् यावत् विजय + सुँ न तावत् प्रयत्न + अम् कृ + लोट् + सिप् ।",
+                "पञ्चन् + कृत्वसुच् यावत् विजय + सुँ न तावत् प्रयत्न + अम् कृ + लोट् + सिप् ।",
             ).body,
         )
 
-        assertEquals(listOf("पञ्च"), loop.maximumIterationStems)
+        assertEquals(listOf("पञ्चन्"), loop.maximumIterationStems)
         assertEquals("विजय+सुँन", loop.condition.sourceText)
         assertIs<Invocation>(loop.body)
     }
@@ -289,7 +289,7 @@ class ProgramAstTest {
         listOf("कृत्वस्", "कृत्वः").forEach { renderedForm ->
             assertFailsWith<PaniniParseException> {
                 parser.parse(
-                    "पञ्च + $renderedForm यावत् विजय + सुँ न तावत् प्रयत्न + अम् कृ + लोट् + सिप् ।",
+                    "पञ्चन् + $renderedForm यावत् विजय + सुँ न तावत् प्रयत्न + अम् कृ + लोट् + सिप् ।",
                 )
             }
         }
@@ -829,26 +829,26 @@ class ProgramAstTest {
 
     @Test
     fun `purvapara syntax builds a pipeline directly`() {
-        val source = "पञ्च + शस् द्वि + औट् च गणित + ङस् गुण् + ल्युट् + ङस् " +
+        val source = "पञ्चन् + शस् द्वि + औट् च गणित + ङस् गुण् + ल्युट् + ङस् " +
             "गणित + ङस् रन्ध्र + ल्युट् + ङस् पूर्व + ङस् पर + ङस् एका + सुँ कृ + लोट् + सिप् ।"
 
         val pipeline = assertIs<Pipeline>(parser.parse(source).body)
 
-        assertEquals(listOf("पञ्च", "द्वि"), pipeline.arguments)
+        assertEquals(listOf("पञ्चन्", "द्वि"), pipeline.arguments)
         assertEquals(listOf("गुण् + ल्युट्", "रन्ध्र + ल्युट्"), pipeline.stages.map { it.operationStem })
     }
 
     @Test
     fun `instrumental stages joined by tatah build a pipeline directly`() {
         val source =
-            "पञ्च + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + टा ततः " +
+            "पञ्चन् + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + टा ततः " +
                 "गणित + ङस् वि + युज् + णिच् + ल्युट् + टा डुकृञ् + उ + लोट् + सिप् ।"
 
         val pipeline = assertIs<Pipeline>(parser.parse(source).body)
 
-        assertEquals(listOf("पञ्च", "द्वि"), pipeline.arguments)
+        assertEquals(listOf("पञ्चन्", "द्वि"), pipeline.arguments)
         assertEquals(
-            listOf("पञ्च", "द्वि"),
+            listOf("पञ्चन्", "द्वि"),
             pipeline.argumentPadas.map { assertIs<SubantaPada>(it).pratipadika.semanticKey() },
         )
         assertEquals(listOf("गण + ल्युट्", "वि + युज् + णिच् + ल्युट्"), pipeline.stages.map { it.operationStem })
@@ -858,7 +858,7 @@ class ProgramAstTest {
     fun `sequential pipeline stages require instrumental operations`() {
         assertFailsWith<IllegalArgumentException> {
             parser.parse(
-                "पञ्च + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + ङस् ततः " +
+                "पञ्चन् + शस् द्वि + औट् च गणित + ङस् गण + ल्युट् + ङस् ततः " +
                     "गणित + ङस् वि + युज् + णिच् + ल्युट् + ङस् डुकृञ् + उ + लोट् + सिप् ।",
             )
         }

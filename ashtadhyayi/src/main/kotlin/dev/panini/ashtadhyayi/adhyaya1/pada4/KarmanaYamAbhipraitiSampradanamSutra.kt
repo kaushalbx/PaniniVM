@@ -48,7 +48,8 @@ object KarmanaYamAbhipraitiSampradanamSutra : Sutra<KarakaRuleContext, KarakaRul
             is IntendedObject.Written -> context.allParticipants.singleOrNull { it.id == binding.participantId }
                 ?.let(::isObject) == true
             IntendedObject.Implied -> true
-            null -> eligibleWrittenObject
+            // क्रियाग्रहणमपि कर्तव्यम् (vārttika): what is meant for one may be an action without an object: पत्ये शेते.
+            null -> eligibleWrittenObject || dev.panini.ashtadhyayi.vartika.VartikaSetting.on && context.dhatu.sakarmaka == false
         }
     }
 

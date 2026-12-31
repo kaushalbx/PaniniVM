@@ -105,7 +105,7 @@ class ExplicitPrakriyaSignatureTest {
             परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च वि + युज् + णिच् + लोट् + सिप् ॥
 
-            दक्षिण + ङि द्वि + औट् वाम + ङि पञ्च + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
+            दक्षिण + ङि द्वि + औट् वाम + ङि पञ्चन् + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
             """.trimIndent(),
         )
 
@@ -123,7 +123,7 @@ class ExplicitPrakriyaSignatureTest {
             परिणाम + सुँ सङ्ख्या + सुँ असँ + लट् + तिप् ।
             वाम + अम् दक्षिण + अम् च वि + युज् + णिच् + लोट् + सिप् ॥
 
-            दक्षिण + ङि द्वि + औट् वाम + ङि पञ्च + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
+            दक्षिण + ङि द्वि + औट् वाम + ङि पञ्चन् + शस् व्यवकलन + टा कृ + लोट् + सिप् ।
             """.trimIndent(),
         )
         val definition = assertIs<PvmScriptStatement.PrakriyaDefinition>(parsed[0])
@@ -143,7 +143,7 @@ class ExplicitPrakriyaSignatureTest {
         )
 
         assertEquals(listOf("वाम", "दक्षिण"), resolution.arguments.map { it.parameter?.nameStem })
-        assertEquals(listOf("पञ्च", "द्वि"), resolution.arguments.map { it.argument.term })
+        assertEquals(listOf("पञ्चन्", "द्वि"), resolution.arguments.map { it.argument.term })
         assertEquals(listOf("वाम+ङि", "दक्षिण+ङि"), resolution.arguments.map {
             it.parameterPada?.sourceText
         })

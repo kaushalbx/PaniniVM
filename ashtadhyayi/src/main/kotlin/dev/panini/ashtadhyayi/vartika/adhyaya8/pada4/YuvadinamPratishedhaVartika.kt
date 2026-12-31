@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya8.pada4
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.shiksha.*
 import dev.panini.sutra.*
@@ -17,7 +18,7 @@ object YuvadinamPratishedhaVartika : Sutra<DerivationState, DerivationChange>(
 
     private val yuvadi = listOf("यू", "युव", "पक्व", "अह्न", "अहन्").map { it.toVarnas() }
 
-    internal fun forbids(right: DerivationTerm) = yuvadi.any { right.varnas.take(it.size) == it }
+    internal fun forbids(right: DerivationTerm) = VartikaSetting.on && (yuvadi.any { right.varnas.take(it.size) == it })
 
     /** 8.4.11 asks it. */
     override fun matches(context: DerivationState) = false

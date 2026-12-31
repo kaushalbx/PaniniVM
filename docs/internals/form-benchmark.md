@@ -2,17 +2,17 @@
 
 Whole declensions and conjugations of common words, with the right forms written from the grammars. The forms never come from the engine, so a wrong rule shows up as a wrong form.
 
-| Part | File | Size | Right (2026-12-30) | First run |
+| Part | File | Size | Right (2026-12-31) | First run |
 | --- | --- | --- | --- | --- |
 | Nouns, pronouns, numerals | `derivation/src/test/resources/form-benchmark/nouns.txt` | 5,328 forms of 256 declensions | 5,328 | 4,051 of 4,213, then 986 of 1,031 added |
 | Verbs in ten lakāras, causatives, passives, desideratives, intensives | `derivation/src/test/resources/form-benchmark/verbs.txt` | 32,725 forms | 32,725 | 17,512 of 17,683, then 8,865 of 8,964 added; every wrong one of the last 702 rows was a mistake in the row |
 | Kṛdantas | `derivation/src/test/resources/form-benchmark/krdantas.txt` | 446 words | 446 | 425, then 444 of 446 |
-| Taddhitas | `derivation/src/test/resources/form-benchmark/taddhitas.txt` | 2,004 rows, 2,680 checks | 2,680 | 103 of the first 137, then 354 of 466, 707 of 731, 1,243 of 1,344, 1,907 of 1,999 and 2,634 of 2,677 |
-| Feminines of 4.1.3–4.1.81 | `derivation/src/test/resources/form-benchmark/feminines.txt` | 306 rows | 306 | 265 |
-| Compounds | `derivation/src/test/resources/form-benchmark/samasas.txt` | 621 rows, 843 checks | 843 | 78 of the first 105, then 387 of 435 and 799 of 843 |
-| Accents of verbs, nouns, kṛdantas, taddhitas and compounds | `derivation/src/test/resources/form-benchmark/accents.txt` | 1,049 words | 1,049 | 992 of 997, then 1,040 of 1,049 |
+| Taddhitas | `derivation/src/test/resources/form-benchmark/taddhitas.txt` | 2,008 rows, 2,684 checks | 2,684 | 103 of the first 137, then 354 of 466, 707 of 731, 1,243 of 1,344, 1,907 of 1,999 and 2,634 of 2,677 |
+| Feminines of 4.1.3–4.1.81 | `derivation/src/test/resources/form-benchmark/feminines.txt` | 327 rows | 327 | 265 |
+| Compounds | `derivation/src/test/resources/form-benchmark/samasas.txt` | 724 rows, 948 checks | 948 | 78 of the first 105, then 387 of 435 and 799 of 843; 6 of the 25 words of 5.4.77 |
+| Accents of verbs, nouns, kṛdantas, taddhitas and compounds | `derivation/src/test/resources/form-benchmark/accents.txt` | 1,119 words | 1,119 | 992 of 997, then 1,040 of 1,049 |
 | Which pada a verb takes (1.3.12–1.3.93) | `derivation/src/test/resources/form-benchmark/padas.txt` | 183 rows | 183 | not kept |
-| Vedic verbs | `derivation/src/test/resources/form-benchmark/vedic.txt` | 17 rows, 26 checks | 26 | not kept |
+| Vedic verbs | `derivation/src/test/resources/form-benchmark/vedic.txt` | 19 rows, 32 checks | 32 | not kept |
 | Kṛt words by sense, with the sūtra that gives each | `KrtSensesTest` | 1,037 rows | 1,037 | not kept |
 | Forms by the sūtra that makes them (1.2, 5.2, 6.4, 7.1–7.3) | `AngaFormsTest` | 400 rows | 400 | not kept |
 | PVM words and sentences | `execution/src/test/resources/pvm_form_benchmark.txt` | 134 | 134 | 128 |
@@ -22,8 +22,13 @@ Whole declensions and conjugations of common words, with the right forms written
 | Fourth prose set | `execution/src/test/resources/prose_benchmark_fourth.txt` | 67 sentences: 294 words, 166 kārakas | 294 and 161 | 274 of 294 and 141 of 167 |
 | Fifth prose set (śāstra prose and dialogue) | `execution/src/test/resources/prose_benchmark_fifth.txt` | 62 sentences: 231 words, 119 kārakas | 231 and 119 | 171 of 230 and 83 of 118 |
 | Sixth prose set | `execution/src/test/resources/prose_benchmark_sixth.txt` | 68 sentences: 246 words, 158 kārakas | 246 and 158 | 229 of 246 and 144 of 158 |
+| Seventh prose set (letters and a story) | `execution/src/test/resources/prose_benchmark_seventh.txt` | 52 sentences: 250 words, 145 kārakas | 250 and 144 | 202 of 249 and 110 of 145 |
+| Eighth prose set (verse and technical books) | `execution/src/test/resources/prose_benchmark_eighth.txt` | 47 sentences: 210 words, 95 kārakas | 210 and 91 | 195 of 210 and 80 of 97 |
+| Ninth prose set (court, kitchen, road, stage and school) | `execution/src/test/resources/prose_benchmark_ninth.txt` | 51 sentences: 194 words, 119 kārakas | 194 and 119 | 171 of 193 and 103 of 120 |
+| Tenth prose set (four longer passages) | `execution/src/test/resources/prose_benchmark_tenth.txt` | 48 sentences: 277 words, 138 kārakas | 271 and 132 | 220 of 277 and 112 of 138 |
+| The Kāśikā's sentences on case and relation | `execution/src/test/resources/kashika_sentences.txt` | 53 sentences | 53 | 22 of 52 |
 | The Kāśikā's examples on sandhi, ṣatva and ṇatva | `derivation/src/test/resources/form-benchmark/kashika_sandhi.txt` | 313 rows | 313 | not kept |
-| The Kāśikā's examples of verbs, kṛt words and taddhitas | `derivation/src/test/resources/form-benchmark/kashika_forms.txt` | 746 rows | 746 | not kept |
+| The Kāśikā's examples of verbs, kṛt words and taddhitas | `derivation/src/test/resources/form-benchmark/kashika_forms.txt` | 1,797 rows | 1,797 | not kept, but 48 of 77 for the sūtras noted as done in part and 99 of 123 for the vārttikas no test had used |
 
 The first runs are not a pure measure of the engine: some of those misses were mistakes in the data. Those were corrected only where a sūtra decides the matter:
 
@@ -90,6 +95,37 @@ a participle written before its noun or after it (गुरुणा शिष�
 written as the language writes them or left out a second right form, and the header of the file names them. The faults of the engine, since put right, were उद्डीयते for उड्डीयते (8.4.41), पूर्वस्मिन् for पूर्वस्याम्
 beside a word for a quarter, a hammer taken for the doer of ताडयति, and the one left or drawn from in नीडेभ्यः उड्डीयन्ते and पुष्पेभ्यः मधु सञ्चिन्वन्ति. It is now 246 of 246 and 158 of 158.
 
+`prose_benchmark_seventh.txt` is a seventh set of 52 sentences: letters, and one longer story told through. Its first run had 202 of 249 words (81%) and 110 of 145 kārakas (76%) right, the lowest since the fifth, because one word that
+is not read loses its whole sentence. Four rows were corrected, and the header names them. The faults of the engine, since put right, were indeclinables it did not know (प्रतिदिनम्, चित्, कुतस्), नवम् read as nine, `यदि … तदा`, an
+ātmanepada verb in a यद् clause, and the kārakas of telling, writing, sending and giving out of something. After वद् a short list
+of words such as सत्य and कथा says what is told, which is a judgement and not a rule. It is now 250 of 250 and 144 of 145. One is left open: in नौभिः वस्त्राणि आनीयन्ताम् the words do not say whether the boats are the means or the doers.
+
+`prose_benchmark_eighth.txt` is an eighth set of 47 sentences of a new kind: verse, whose words stand in no set order, and the language of medicine, astronomy, measuring and building. Its first run had 195 of 210 words (93%) and 80 of
+97 kārakas (82%) right. Six rows were corrected, and the header names them. The faults of the engine, since put right, were three or more objects said without च, a locative beside a causative whose root is one of several of that
+name, the active क्त of 3.4.72 with an object (देहम् आश्रितः), and the gender of सर्वे, भद्राणि, अपराणि and अन्यानि. It is now 210 of 210 and 91 of 95: nine is written `नवन्`, so नवानि can be new ones. Four kārakas
+are left open. In क्षीरेण सिक्तम्, गुणनेन लभ्यते, छायया ज्ञायते, ताम्रेण निर्मीयते a passive does not say whether its instrumental is the doer or the means, and the engine takes the doer. That milk does nothing itself is known of the world. `करण` after the word says it.
+
+`prose_benchmark_ninth.txt` is a ninth set of 51 sentences: the court and the state, the kitchen, the road, the stage, the sick-room and the school, with verbs made of nouns among them. Its first run had 171 of 193 words (89%)
+and 103 of 120 kārakas (86%) right. Rows were corrected where the Dhātupāṭha or a sūtra decides, and the header names them. The faults of the engine, since put right, were `किन्तु` between two sentences, what is taken with
+अप and हृ or what one is freed from (गृहात् अपाहरत्, व्याधेः विमुच्यते), the place with निषीदति, the dative plural with स्पृह, the gender of स्वानि and पङ्किलाः, an object after सूर्ये अस्तं गते, and वर्षासु read as the group
+among which and not as when. One kāraka is no longer asked: दुःखेन पीड्यन्ते does not say whether grief is the doer or the means.
+
+`prose_benchmark_tenth.txt` is a tenth set of 48 sentences in four passages, each told through with its pronouns, relative clauses and absolutives: the mongoose, the elephants and the hares, the teacher and his pupils, and the farmer's day.
+Its first run had 220 of 277 words (79%) and 112 of 138 kārakas (81%) right. A sentence that is not read at all counts every word as wrong, and seven sentences were not. Four rows were corrected, and the header names them. The faults of the engine,
+since put right, were `ततः` at the head of a sentence, `यतः` between two, उपरि, a time or an adverb after यः taken for a list, यावत् and तावत् left out of what is said, सर्व after its noun, अन्य before one, what a participle with अस् has of its
+own, `इषँ + णिच्` read as the root of wishing, and अध्यैयत. It is now 271 of 277 and 132 of 138. Three sentences are left open: a program refuses इव (§19.4), so पुत्रम् इव is not read; विद्यां लब्धुम् आगताः has one accusative and two actions
+that could take it; and in गजैः शशकाः हताः the elephants may be the doers or the means.
+
+`kashika_sentences.txt` has the sentences the Kāśikā gives under the sūtras and vārttikas of 2.3 and 1.4, with the kāraka of a word or the sūtra of its case. It tests rules on a sentence, which a table of words cannot.
+
+## Which sūtras the tests use
+
+Each sūtra that changed something while the tests ran was written down. Of the 3,983 sūtras, 704 recorded no action, and 79 of those were named in no test either. The 704 are for the most part definitions, headings and rules of
+reading, which do their work through other sūtras and make no change of their own. The 79 were read one by one, and nearly all with an example in the Kāśikā now have it in a table under their number: the definitions of 1.1 and 1.4, the
+tenses of 3.3.135–3.3.138, the accents of 6.1.175, 6.1.182 and 6.1.183, the case not kept in 6.3.19 and 6.3.20, and the feminines of 6.3.37–6.3.41, where the engine was found to be wrong before पाश and कल्प (माथुरीपाशा came out
+as माथुरपाशा) and was put right. What is left are headings and remarks without an example (1.2.53–1.2.57, 1.4.56, 2.1.1, 3.1.92, 3.4.1), 3.3.141, which governs the sūtras after it, and 6.3.55, whose पच्छस् stands in the
+taddhita table without the number.
+
 ## How it is run
 
 ```
@@ -108,4 +144,4 @@ They are ordinary tests, so a form that goes wrong fails the suite. With `PANINI
 ## What it does not cover
 
 Eleven compounds are declined in every case, and the others are asked only in the nominative. Accents are asked of 28 rows of
-taddhitas and 24 of compounds. Most of the rows for a taddhita rule are the Kāśikā's own examples of it, so they show that the rule is there, and not how far it carries. Outside the prose part the words are those the rules are taught with, and in 489 sentences of prose there is much that does not occur; other words may still go wrong.
+taddhitas and 24 of compounds. Most of the rows for a taddhita rule are the Kāśikā's own examples of it, so they show that the rule is there, and not how far it carries. Outside the prose part the words are those the rules are taught with, and in 755 sentences of prose there is much that does not occur; other words may still go wrong.

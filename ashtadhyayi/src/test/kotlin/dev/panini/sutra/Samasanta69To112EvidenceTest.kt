@@ -20,7 +20,7 @@ class Samasanta69To112EvidenceTest {
             RkPurAbDhurPathamSutra to c("विष्णु", "पुर्"),
             AcPratyanvavapurvatSamalomnahSutra to c("प्रति", "सामन्"),
             AksnoAdarsanatSutra to c("पर", "अक्षि", SamasaType.AVYAYIBHAVA, semantics = setOf(SamasaSemanticRelation.NOT_LITERAL_EYE)),
-            AcaturadicCanonicalSutra to c("अ", "चतुर्"),
+            AcaturadicCanonicalSutra to c("अ", "चतुर्", SamasaType.BAHUVRIHI),
             BrahmahastibhyamVarcasahSutra to c("ब्रह्म", "वर्चस्"),
             AvasamandhebhyasTamasahSutra to c("अव", "तमस्"),
             SvasoVasiyahSreyasahSutra to c("श्वस्", "श्रेयस्"),

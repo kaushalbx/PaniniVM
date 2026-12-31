@@ -1,5 +1,6 @@
 package dev.panini.ashtadhyayi.vartika.adhyaya5.pada1
 
+import dev.panini.ashtadhyayi.vartika.VartikaSetting
 import dev.panini.derivation.*
 import dev.panini.sutra.*
 import dev.panini.sutra.runtime.SutraSource
@@ -13,7 +14,7 @@ object AcaryadAnatvamCaVartika : Sutra<DerivationState, DerivationChange>(
 ), DerivationSutra {
     override val source = SutraSource.Vartika("5.1.9", text, "https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/5/5.1.9.htm")
 
-    internal fun names(state: DerivationState) = state.terms.any { it.upadesha == "आचार्यभोग" }
+    internal fun names(state: DerivationState) = VartikaSetting.on && (state.terms.any { it.upadesha == "आचार्यभोग" })
 
     /** 8.4.39 asks it. */
     override fun matches(context: DerivationState) = false

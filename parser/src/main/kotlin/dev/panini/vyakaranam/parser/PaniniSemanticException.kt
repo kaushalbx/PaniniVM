@@ -21,6 +21,8 @@ enum class PaniniSemanticDiagnosticCode {
     PRAKRIYA_UNSUPPORTED_QUALIFIER,
     PRAKRIYA_MISSING_MARKER,
     NUMERAL_NUMBER_AGREEMENT,
+    /** A number written as it sounds and not by its upadeśa: पञ्चन् + शस् for पञ्चन् + शस्. */
+    SEGMENTED_NUMERAL,
     /** A finite verb is required but not written. */
     VERBLESS_SENTENCE,
     /** A construction-specific grammatical requirement (case, number, referent) is not met. */
